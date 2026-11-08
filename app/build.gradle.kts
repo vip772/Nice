@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.nice.mm"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.nice.mm"
         minSdk = 27

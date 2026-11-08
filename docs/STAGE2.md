@@ -22,7 +22,7 @@
 - 任务取消是协作式中断，业务必须检查 Session.isActive，不能保证不配合中断的代码停止。
 - VM Error、native 崩溃及框架自身故障不承诺恢复；紧急停用仍需在注入框架中关闭 Nice 后重启。
 - Android 后台 Provider 启动及跨 UID 通知是否被设备系统允许，必须实机验证。失败会安全停用。
-- API102 AAR 要求编译 SDK37；使用 AGP9.0.1/内建 Kotlin，targetSdk 保持35。
+- 官方 API102 AAR 声明 SDK37，但 SDK 仓库尚不可获取该平台；仅提取官方 classes.jar 作为 compileOnly 接口，SDK36 编译，AGP9.0.1/内建 Kotlin，targetSdk 保持35。API 实现不打入 APK。
 
 ## 验证及提交状态
 

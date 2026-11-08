@@ -1,11 +1,27 @@
 plugins { id("com.android.library") }
+// API is supplied by the framework. Extract only official classes, not Android AAR metadata.
+val xposedApi by configurations.creating {
+    isCanBeResolved = true
+    isCanBeConsumed = false
+    isTransitive = false
+}
+val extractXposedApi by tasks.registering(Sync::class) {
+    from(provider { zipTree(xposedApi.singleFile) })
+    include("classes.jar")
+    into(layout.buildDirectory.dir("api102"))
+}
 android {
     namespace = "com.nice.mm.runtime"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig { minSdk = 27 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-dependencies { implementation(project(":core")); compileOnly("io.github.libxposed:api:102.0.0") }
+dependencies {
+    implementation(project(":core"))
+    xposedApi("io.github.libxposed:api:102.0.0@aar")
+    compileOnly(files(extractXposedApi.map { it.destinationDir.resolve("classes.jar") }))
+    compileOnly("androidx.annotation:annotation:1.9.1")
+}
