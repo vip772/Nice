@@ -1,0 +1,28 @@
+"""Initial source guardrails, not a complete semantic architecture audit."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+root = Path(__file__).resolve().parents[1]
+for p in root.rglob('*.xml'):
+    if 'build' not in p.parts:
+        ET.parse(p)
+for module in ['runtime','core']:
+    for p in (root/module).rglob('*'):
+        if p.suffix in {'.java','.kt','.kts'}:
+            text=p.read_text()
+            assert not re.search(r'androidx\.compose|com\.nice\.mm\.ui|project\(":app"\)',text),p
+for p in root.rglob('*'):
+    if p.suffix in {'.java','.kt'} and 'build' not in p.parts:
+        text=p.read_text()
+        assert 'getSharedPreferences(' not in text and 'PreferenceManager' not in text,p
+assert 'applicationId = "com.nice.mm"' in (root/'app/build.gradle.kts').read_text()
+for p in (root/'app/src/main/res').glob('mipmap-anydpi-*/*.xml'):
+    assert '@drawable/ic_launcher_foreground' in p.read_text(),p
+sources=list((root/'core/src').rglob('*.java'))
+with tempfile.TemporaryDirectory(prefix='nice-check-') as output:
+    subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',output,*map(str,sources)],check=True)
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.CoreChecks'],check=True)
+print('PASS: XML, application identity and initial source boundary guardrails')

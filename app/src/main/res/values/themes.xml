@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Nice" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <color name="launcher_background">#FF9800</color>
+</resources>

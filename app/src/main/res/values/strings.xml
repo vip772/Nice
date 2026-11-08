@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Nice</string>
+    <string name="tagline">简洁有序，轻盈运行</string>
+    <string name="status_title">基础工程已就绪</string>
+    <string name="status_body">微信注入尚未接入，当前版本不包含微信功能。</string>
+    <string name="features_title">功能</string>
+    <string name="features_body">后续功能将在这里统一管理。默认关闭，按需启用。</string>
+    <string name="backup_title">配置与备份</string>
+    <string name="backup_body">备份策略基础已建立，导入与导出将在后续阶段接入。</string>
+    <string name="runtime_title">运行规范</string>
+    <string name="runtime_body">资源归属明确 · 关闭统一清理 · 主线程保持轻量</string>
+    <string name="about">Nice · com.nice.mm · 0.1.0</string>
+</resources>
