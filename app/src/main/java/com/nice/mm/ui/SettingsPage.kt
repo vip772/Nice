@@ -28,7 +28,7 @@ internal fun SettingsPage(model: SettingsModel, logs: () -> Unit, modifier: Modi
             if (model.message.isNotBlank()) Text(model.message, style = MaterialTheme.typography.bodySmall)
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = logs)) { Text("运行日志", Modifier.padding(20.dp)) }
-        Text("作者：浪浪", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        Card(Modifier.fillMaxWidth()) { Text("作者：浪浪", Modifier.padding(20.dp)) }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false },
         title = { Text("导入配置？") }, text = { Text("校验通过后替换配置；已删除的历史选项不会恢复。") },

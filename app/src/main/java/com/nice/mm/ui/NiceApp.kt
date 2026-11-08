@@ -21,12 +21,22 @@ fun NiceApp(model: SettingsModel) {
     var selected by rememberSaveable { mutableStateOf(Destination.HOME) }
     var showLogs by rememberSaveable { mutableStateOf(false) }
     var featureRoute by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(showLogs || featureRoute != null) { showLogs = false; featureRoute = null }
+    var showEnabledFeatures by rememberSaveable { mutableStateOf(false) }
+    BackHandler(showLogs || featureRoute != null || showEnabledFeatures) {
+        showLogs = false
+        featureRoute = null
+        showEnabledFeatures = false
+    }
     Scaffold(bottomBar = {
         NavigationBar {
             Destination.entries.forEach { destination ->
                 NavigationBarItem(selected = selected == destination,
-                    onClick = { selected = destination; showLogs = false; featureRoute = null },
+                    onClick = {
+                        selected = destination
+                        showLogs = false
+                        featureRoute = null
+                        showEnabledFeatures = false
+                    },
                     icon = { Icon(destination.icon, contentDescription = null) },
                     label = { Text(destination.label) })
             }
@@ -34,7 +44,13 @@ fun NiceApp(model: SettingsModel) {
     }) { padding ->
         when (selected) {
             Destination.HOME -> HomePage(model, Modifier.padding(padding))
-            Destination.FEATURES -> FeaturesPage(featureRoute, { featureRoute = it }, Modifier.padding(padding))
+            Destination.FEATURES -> when {
+                showEnabledFeatures -> EnabledFeaturesPage(Modifier.padding(padding))
+                else -> FeaturesPage(featureRoute, {
+                    if (it == ENABLED_FEATURES_ROUTE) showEnabledFeatures = true
+                    else featureRoute = it
+                }, Modifier.padding(padding))
+            }
             Destination.PLUGINS -> Box(Modifier.fillMaxSize().padding(padding))
             Destination.SETTINGS -> if (showLogs) LogPage(model, { showLogs = false }, Modifier.padding(padding))
                 else SettingsPage(model, { showLogs = true }, Modifier.padding(padding))

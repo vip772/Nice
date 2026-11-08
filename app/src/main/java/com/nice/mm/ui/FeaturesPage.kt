@@ -12,7 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.nice.mm.core.feature.FeatureCatalog
+
+internal const val ENABLED_FEATURES_ROUTE = "enabled-features"
 
 internal enum class Categories(val title: String, val route: String) {
     CHAT("聊天功能", "category-chat"),
@@ -26,7 +27,11 @@ internal enum class Categories(val title: String, val route: String) {
 @Composable
 internal fun FeaturesPage(route: String?, navigate: (String) -> Unit, modifier: Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
-    val results = remember(query) { FeatureCatalog.search(query) }
+    val normalizedQuery = query.trim()
+    val visibleCategories = remember(normalizedQuery) {
+        Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
+    }
+
     Page(modifier) {
         OutlinedTextField(value = query, onValueChange = { query = it.take(128) },
             modifier = Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
@@ -36,28 +41,22 @@ internal fun FeaturesPage(route: String?, navigate: (String) -> Unit, modifier: 
             FeatureScreens.Content(route)
             return@Page
         }
-        Text("已开启功能", style = MaterialTheme.typography.titleMedium)
+        Card(Modifier.fillMaxWidth().clickable { navigate(ENABLED_FEATURES_ROUTE) }) {
+            Text("已开启功能", Modifier.padding(20.dp))
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxWidth().height(204.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(Categories.entries.size) { index ->
-                val category = Categories.entries[index]
+            items(visibleCategories.size) { index ->
+                val category = visibleCategories[index]
                 OutlinedButton(
                     onClick = { navigate(category.route) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 ) { Text(category.title) }
             }
         }
-        Text("功能目录", style = MaterialTheme.typography.titleMedium)
-        results.forEach { entry ->
-            Card(Modifier.fillMaxWidth().clickable { navigate(entry.route()) }) {
-                Text(entry.title(), Modifier.padding(20.dp))
-            }
-        }
-        if (results.isEmpty()) Text(if (query.isBlank()) "暂无其他功能" else "未找到相关功能",
-            style = MaterialTheme.typography.bodyMedium)
     }
 }
