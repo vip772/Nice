@@ -35,3 +35,9 @@
 5. 导出再导入配置；旧 0.3.0 备份可校验迁移且不恢复退役行为；损坏文件拒绝。日志仅有加载或错误记录。
 
 本项未经用户新版实机验收。第五项未启动，没有长期内存、兼容性或流畅度收益结论。
+
+## 云端交付证据
+
+源码 e9b26749c470b95b96025346e0a0ac2d0dc5cd99，CI [42452549496](https://github.com/vip772/Nice/actions/runs/42452549496) 全部成功：Lint、Debug、R8 Release、runtime、最终 API102/作用域/无 Launcher/模块设置入口检查。
+测试包 /sdcard/Download/Nice/0.4.0/app-debug.apk，ZIP CRC 通过。SHA256：3c3899c08bc1af95da304da5fc71b7cd6a7d4e334e46f90e4ff9279507e43575。
+源码与云端交付完成，等待用户统一实机验收；完成数仍 3/5。
