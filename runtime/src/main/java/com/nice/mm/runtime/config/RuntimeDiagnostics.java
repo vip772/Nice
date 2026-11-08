@@ -62,6 +62,27 @@ public final class RuntimeDiagnostics {
         }
     }
 
+    public void clearEvents() throws IOException {
+        synchronized (LOCK) {
+            try {
+                JSONObject root = read();
+                root.put("events", new JSONArray());
+                byte[] bytes = root.toString().getBytes(StandardCharsets.UTF_8);
+                FileOutputStream output = null;
+                try {
+                    output = file.startWrite();
+                    output.write(bytes);
+                    file.finishWrite(output);
+                } catch (IOException | RuntimeException failure) {
+                    if (output != null) file.failWrite(output);
+                    throw failure;
+                }
+            } catch (JSONException failure) {
+                throw new IOException("Diagnostics format invalid", failure);
+            }
+        }
+    }
+
     public Bundle snapshot() throws IOException {
         synchronized (LOCK) {
             try {

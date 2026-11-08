@@ -19,15 +19,25 @@ public final class NiceEntry extends XposedModule {
         if (!mainProcess || installed || !"com.tencent.mm".equals(param.getPackageName())) return;
         installed=true;
         AtomicReference<XposedInterface.HookHandle> bootstrap=new AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean launched = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.atomic.AtomicBoolean unhooking = new java.util.concurrent.atomic.AtomicBoolean();
         try {
             bootstrap.set(hook(Application.class.getDeclaredMethod("attach",Context.class))
                 .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                 .intercept(chain -> {
                     Object result=chain.proceed(); // Never swallow a host exception.
-                    XposedInterface.HookHandle handle=bootstrap.getAndSet(null);
-                    if (handle!=null) {
-                        try { handle.unhook(); } catch (RuntimeException ignored) { }
+                    XposedInterface.HookHandle handle=bootstrap.get();
+                    if (handle != null && unhooking.compareAndSet(false, true)) {
+                        try {
+                            handle.unhook();
+                            bootstrap.compareAndSet(handle, null);
+                        } catch (RuntimeException ignored) {
+                            // Keep the handle for a later callback to retry cleanup.
+                        } finally {
+                            unhooking.set(false);
+                        }
                     }
+                    if (!launched.compareAndSet(false, true)) return result;
                     Application app=(Application)chain.getThisObject();
                     try {
                         HostRuntime runtime=new HostRuntime(app, NiceEntry.this);

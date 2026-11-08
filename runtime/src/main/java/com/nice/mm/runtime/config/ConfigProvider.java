@@ -25,6 +25,10 @@ public final class ConfigProvider extends ContentProvider {
                     if (self || extras == null) throw new SecurityException("Host report required");
                     new RuntimeDiagnostics(context).report(extras);
                     Bundle accepted = new Bundle(); accepted.putBoolean("ok", true); return accepted;
+                case "clear-logs":
+                    if (!self) throw new SecurityException("Private status");
+                    new RuntimeDiagnostics(context).clearEvents();
+                    Bundle cleared = new Bundle(); cleared.putBoolean("ok", true); return cleared;
                 case "status":
                     if (!self) throw new SecurityException("Private status");
                     Bundle status = new RuntimeDiagnostics(context).snapshot();

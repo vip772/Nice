@@ -6,12 +6,12 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 import java.util.Objects;
 
-/** Shared executor is borrowed, never shut down. Completed and cancelled tasks leave the owner. */
+/** Shared executor is borrowed, never shut down. Completed tasks leave the owner; cancellation retains running work until exit. */
 public final class TaskOwner implements AutoCloseable {
     private final ThreadPoolExecutor executor;
     private final int capacity;
     private final Consumer<Throwable> errors;
-    private final Set<FutureTask<Void>> tasks = new HashSet<>();
+    private final Set<OwnedTask> tasks = new HashSet<>();
     private boolean closed;
 
     public TaskOwner(ThreadPoolExecutor executor, int capacity, Consumer<Throwable> errors) {
@@ -24,31 +24,48 @@ public final class TaskOwner implements AutoCloseable {
     public synchronized Future<?> submit(Runnable work) {
         Objects.requireNonNull(work);
         if (closed || tasks.size() >= capacity) throw new RejectedExecutionException("Owner unavailable");
-        FutureTask<Void> task=new FutureTask<Void>(() -> { work.run(); return null; }) {
-            @Override protected void done() {
-                synchronized (TaskOwner.this) { tasks.remove(this); }
-                executor.remove(this);
-                if (!isCancelled()) {
-                    try { get(); }
-                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
-                    catch (ExecutionException failure) {
-                        try { errors.accept(failure.getCause()); } catch (RuntimeException ignored) { }
-                    }
-                }
-            }
-        };
+        OwnedTask task = new OwnedTask(work);
         tasks.add(task);
         try { executor.execute(task); }
         catch (RejectedExecutionException rejected) { task.cancel(false); throw rejected; }
         return task;
     }
+    private final class OwnedTask extends FutureTask<Void> {
+        private boolean running;
+        OwnedTask(Runnable work) { super(work, null); }
+        @Override public void run() {
+            synchronized (TaskOwner.this) {
+                if (isCancelled()) { tasks.remove(this); return; }
+                running = true;
+            }
+            try { super.run(); }
+            finally {
+                synchronized (TaskOwner.this) { tasks.remove(this); }
+            }
+        }
+        @Override protected void done() {
+            synchronized (TaskOwner.this) {
+                if (!running) tasks.remove(this);
+            }
+            executor.remove(this);
+            if (!isCancelled()) {
+                try { get(); }
+                catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                catch (ExecutionException failure) {
+                    try { errors.accept(failure.getCause()); } catch (RuntimeException ignored) { }
+                }
+            }
+        }
+    }
+    /** Includes cancelled work until its run method has actually returned. */
     public synchronized int size() { return tasks.size(); }
     @Override public void close() {
         FutureTask<?>[] pending;
         synchronized (this) {
             if (closed) return;
-            closed=true; pending=tasks.toArray(new FutureTask<?>[0]); tasks.clear();
+            closed = true;
+            pending = tasks.toArray(new FutureTask<?>[0]);
         }
-        for (FutureTask<?> task:pending) task.cancel(true);
+        for (FutureTask<?> task : pending) task.cancel(true);
     }
 }

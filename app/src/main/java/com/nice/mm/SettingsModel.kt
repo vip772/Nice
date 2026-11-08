@@ -2,6 +2,7 @@ package com.nice.mm
 
 import android.app.Application
 import android.net.Uri
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -44,11 +45,11 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     val snapshot = getApplication<Application>().contentResolver
                         .call(ConfigStore.URI, "status", null, null) ?: error("诊断读取失败")
                     check(snapshot.getBoolean("ok")) { "诊断读取失败" }
-                    main.post {
+                    if (!cleared) main.post {
                         if (!cleared) { diagnostics = snapshot; message = success; busy = false; drainReload() }
                     }
                 } catch (_: Exception) {
-                    main.post {
+                    if (!cleared) main.post {
                         if (!cleared) { message = "操作失败，文件可能损坏或无法访问，请检查后重试。"; busy = false; drainReload() }
                     }
                 }
@@ -67,6 +68,20 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)
             ?: error("无法打开文件")
+    }
+    fun clearLogs() = operate("日志已清空") {
+        val result = getApplication<Application>().contentResolver
+            .call(ConfigStore.URI, "clear-logs", null, null) ?: error("日志清空失败")
+        check(result.getBoolean("ok")) { "日志清空失败" }
+    }
+    fun exportLogs(uri: Uri) = operate("日志导出成功") {
+        val snapshot = getApplication<Application>().contentResolver
+            .call(ConfigStore.URI, "status", null, null) ?: error("日志读取失败")
+        check(snapshot.getBoolean("ok")) { "日志读取失败" }
+        val content = snapshot.getStringArrayList("logs").orEmpty().joinToString("\n", postfix = "\n")
+        getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
+            it.write(content)
+        } ?: error("无法打开导出文件")
     }
     fun restore(uri: Uri) = operate("配置导入成功，已移除的历史选项不会恢复。") {
         getApplication<Application>().contentResolver.openInputStream(uri)?.use(store::restore)

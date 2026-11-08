@@ -64,8 +64,30 @@ public final class FrameworkChecks {
             check(entered.await(3,TimeUnit.SECONDS));
             Future<?> queued=owner.submit(() -> { throw new AssertionError("queued task ran"); });
             reject(() -> owner.submit(() -> {}));
-            owner.close(); check(running.isCancelled() && queued.isCancelled() && owner.size()==0);
+            owner.close(); check(running.isCancelled() && queued.isCancelled() && owner.size()<=1);
             check(executor.getQueue().isEmpty()); reject(() -> owner.submit(() -> {})); exit.countDown();
+            long ownerDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+            while (owner.size() != 0 && System.nanoTime() < ownerDeadline) Thread.yield();
+            check(owner.size() == 0);
+            TaskOwner stubborn = new TaskOwner(executor, 1, error -> {});
+            CountDownLatch stubbornEntered = new CountDownLatch(1), release = new CountDownLatch(1);
+            Future<?> stubbornFuture = stubborn.submit(() -> {
+                stubbornEntered.countDown();
+                boolean finished = false;
+                while (!finished) {
+                    try { release.await(); finished = true; }
+                    catch (InterruptedException ignored) { /* Simulate a non-cooperative operation. */ }
+                }
+            });
+            check(stubbornEntered.await(3, TimeUnit.SECONDS));
+            stubborn.close();
+            check(stubbornFuture.isCancelled() && stubborn.size() == 1);
+            release.countDown();
+            executor.submit(() -> {}).get(3, TimeUnit.SECONDS);
+            check(stubborn.size() == 0);
+            ErrorBudget budget = new ErrorBudget(10);
+            check(budget.acquire(-20) && !budget.acquire(-19));
+            check(budget.acquire(-10) && !budget.acquire(-1) && budget.acquire(0));
             TaskOwner completed=new TaskOwner(executor,2,error -> {});
             for (int i=0;i<100;i++) {
                 completed.submit(() -> {}).get(3,TimeUnit.SECONDS);

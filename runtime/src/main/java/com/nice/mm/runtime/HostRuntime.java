@@ -23,6 +23,11 @@ public final class HostRuntime implements AutoCloseable {
     private final AtomicBoolean dirty = new AtomicBoolean();
     private final AtomicBoolean scheduled = new AtomicBoolean();
     private final AtomicBoolean closed = new AtomicBoolean();
+    private final AtomicBoolean started = new AtomicBoolean();
+    private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
+    private final AtomicBoolean cleanupScheduled = new AtomicBoolean();
+    private final com.nice.mm.core.lifecycle.ErrorBudget errorBudget =
+            new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private long version;
     private volatile boolean observing;
     private boolean loadedReported;
@@ -41,7 +46,9 @@ public final class HostRuntime implements AutoCloseable {
         features = new FeatureRegistry(ConfigStore.SCHEMA, error -> reportError("feature.lifecycle", error));
     }
     public void start() {
-        control.execute(() -> {
+        if (closed.get() || !started.compareAndSet(false, true)) return;
+        try { control.execute(() -> {
+            if (closed.get()) return;
             try {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
@@ -50,7 +57,7 @@ public final class HostRuntime implements AutoCloseable {
                 else reportError("settings.unsupported_version", new IllegalStateException());
                 refresh();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
-        });
+        }); } catch (RejectedExecutionException ignored) { close(); }
     }
     private void requestRefresh() {
         dirty.set(true);
@@ -72,7 +79,7 @@ public final class HostRuntime implements AutoCloseable {
         try {
             control.execute(() -> {
                 if (!closed.get()) refresh();
-                if (reply != null) reply.send(0, null);
+                if (!closed.get() && reply != null) reply.send(0, null);
             });
         } catch (RejectedExecutionException ignored) { }
     }
@@ -87,8 +94,9 @@ public final class HostRuntime implements AutoCloseable {
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
+            if (closed.get()) return;
             features.apply(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true), version);
-            if (!loadedReported) {
+            if (!closed.get() && !loadedReported) {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 loadedReported = reportLoaded(info);
             }
@@ -120,11 +128,15 @@ public final class HostRuntime implements AutoCloseable {
         return send(status);
     }
     private void enqueueError(String stage, Throwable failure) {
-        if (closed.get()) return;
-        try { control.execute(() -> reportError(stage, failure)); }
+        if (closed.get() || !errorBudget.acquire(System.nanoTime())) return;
+        try { control.execute(() -> reportErrorAccepted(stage, failure)); }
         catch (RejectedExecutionException ignored) { /* Bounded diagnostics never block a host callback. */ }
     }
     private void reportError(String stage, Throwable failure) {
+        if (!errorBudget.acquire(System.nanoTime())) return;
+        reportErrorAccepted(stage, failure);
+    }
+    private void reportErrorAccepted(String stage, Throwable failure) {
         // Messages can contain host content. Emit only reason classes and module code locations.
         StringBuilder reason = new StringBuilder(stage).append(": ").append(failure.getClass().getSimpleName());
         Throwable cause = failure.getCause();
@@ -151,11 +163,42 @@ public final class HostRuntime implements AutoCloseable {
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;
-        if (observing) {
-            observing = false;
-            try { context.getContentResolver().unregisterContentObserver(observer); }
-            catch (RuntimeException ignored) { }
+        // Cleanup belongs to the control worker. Never wait for Binder or hooks on the caller.
+        try {
+            control.execute(this::cleanup);
+            cleanupScheduled.set(true);
+            control.shutdown();
+        } catch (RejectedExecutionException ignored) {
+            Thread retry = new Thread(() -> {
+                while (!cleanupScheduled.get() && !control.isShutdown()) {
+                    try {
+                        control.execute(this::cleanup);
+                        cleanupScheduled.set(true);
+                        control.shutdown();
+                    } catch (RejectedExecutionException full) {
+                        try { Thread.sleep(10); }
+                        catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                            return;
+                        }
+                    }
+                }
+            }, "Nice-cleanup");
+            retry.setDaemon(true);
+            retry.start();
         }
-        features.close(); resources.close(); control.shutdownNow();
+    }
+    private void cleanup() {
+        if (!cleanupClaimed.compareAndSet(false, true)) return;
+        try {
+            if (observing) {
+                observing = false;
+                try { context.getContentResolver().unregisterContentObserver(observer); }
+                catch (RuntimeException ignored) { /* Do not perform Binder or disk diagnostics during cleanup. */ }
+            }
+        } finally {
+            try { features.close(); }
+            finally { resources.close(); }
+        }
     }
 }

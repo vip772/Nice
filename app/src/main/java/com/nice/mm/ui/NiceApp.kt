@@ -52,7 +52,7 @@ fun NiceApp(model: SettingsModel) {
                 }, Modifier.padding(padding))
             }
             Destination.PLUGINS -> Box(Modifier.fillMaxSize().padding(padding))
-            Destination.SETTINGS -> if (showLogs) LogPage(model, { showLogs = false }, Modifier.padding(padding))
+            Destination.SETTINGS -> if (showLogs) LogPage(model, Modifier.padding(padding))
                 else SettingsPage(model, { showLogs = true }, Modifier.padding(padding))
         }
     }

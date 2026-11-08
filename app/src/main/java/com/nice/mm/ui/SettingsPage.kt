@@ -9,7 +9,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.nice.mm.BuildConfig
 import com.nice.mm.SettingsModel
 
 @Composable
@@ -21,10 +20,19 @@ internal fun SettingsPage(model: SettingsModel, logs: () -> Unit, modifier: Modi
     var confirm by rememberSaveable { mutableStateOf(false) }
     Page(modifier) {
         Text("设置", style = MaterialTheme.typography.headlineLarge)
-        DetailCard("版本信息") { Text("Nice ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"); Text("com.nice.mm") }
         DetailCard("配置") {
-            OutlinedButton(onClick = { export.launch("Nice-backup.nice") }, enabled = !model.busy) { Text("导出配置") }
-            OutlinedButton(onClick = { confirm = true }, enabled = !model.busy) { Text("导入配置") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = { export.launch("Nice-backup.nice") },
+                    modifier = Modifier.weight(1f),
+                    enabled = !model.busy
+                ) { Text("导出配置") }
+                OutlinedButton(
+                    onClick = { confirm = true },
+                    modifier = Modifier.weight(1f),
+                    enabled = !model.busy
+                ) { Text("导入配置") }
+            }
             if (model.message.isNotBlank()) Text(model.message, style = MaterialTheme.typography.bodySmall)
         }
         Card(Modifier.fillMaxWidth().clickable(onClick = logs)) { Text("运行日志", Modifier.padding(20.dp)) }
