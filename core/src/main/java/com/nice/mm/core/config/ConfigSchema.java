@@ -4,9 +4,6 @@ import java.util.*;
 
 /** Single registry used by persistence, IPC and backup. New settings cannot omit a policy. */
 public final class ConfigSchema {
-    public static final SettingKey<Boolean> MODULE = new SettingKey<>("module.enabled","framework",Boolean.class,false,1,BackupPolicy.INCLUDE,v -> true);
-    public static final SettingKey<Boolean> SAFE = new SettingKey<>("module.safe_mode","framework",Boolean.class,true,1,BackupPolicy.INCLUDE,v -> true);
-    public static final SettingKey<Boolean> KEEP_SCREEN_ON = new SettingKey<>("keep_screen_on.enabled","keep_screen_on",Boolean.class,false,1,BackupPolicy.INCLUDE,v -> true);
     private final Map<String,SettingKey<?>> keys;
     public ConfigSchema(Collection<SettingKey<?>> definitions) {
         Map<String,SettingKey<?>> registered=new TreeMap<>();
@@ -18,7 +15,14 @@ public final class ConfigSchema {
         if (registered.size()>256) throw new IllegalArgumentException("Too many settings");
         keys=Collections.unmodifiableMap(registered);
     }
-    public static ConfigSchema standard() { return new ConfigSchema(Arrays.asList(MODULE,SAFE,KEEP_SCREEN_ON)); }
+    public static ConfigSchema standard() { return new ConfigSchema(Collections.emptyList()); }
+    /** Explicit compatibility schema, never used to activate removed settings. */
+    public static ConfigSchema legacy() {
+        return new ConfigSchema(Arrays.asList(
+            new SettingKey<>("module.enabled", "retired", Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true),
+            new SettingKey<>("module.safe_mode", "retired", Boolean.class, true, 1, BackupPolicy.INCLUDE, v -> true),
+            new SettingKey<>("keep_screen_on.enabled", "retired", Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true)));
+    }
     public Collection<SettingKey<?>> keys() { return keys.values(); }
     public Map<String,Object> defaults() {
         Map<String,Object> result=new TreeMap<>();

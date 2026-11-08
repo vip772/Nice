@@ -1,0 +1,43 @@
+package com.nice.mm.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nice.mm.SettingsModel
+
+private enum class Destination(val label: String, val icon: ImageVector) {
+    HOME("首页", Icons.Outlined.Home), FEATURES("功能", Icons.Outlined.Widgets),
+    PLUGINS("插件", Icons.Outlined.Extension), SETTINGS("设置", Icons.Outlined.Settings)
+}
+
+@Composable
+fun NiceApp(model: SettingsModel) {
+    var selected by rememberSaveable { mutableStateOf(Destination.HOME) }
+    var showLogs by rememberSaveable { mutableStateOf(false) }
+    var featureRoute by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(showLogs || featureRoute != null) { showLogs = false; featureRoute = null }
+    Scaffold(bottomBar = {
+        NavigationBar {
+            Destination.entries.forEach { destination ->
+                NavigationBarItem(selected = selected == destination,
+                    onClick = { selected = destination; showLogs = false; featureRoute = null },
+                    icon = { Icon(destination.icon, contentDescription = null) },
+                    label = { Text(destination.label) })
+            }
+        }
+    }) { padding ->
+        when (selected) {
+            Destination.HOME -> HomePage(model, Modifier.padding(padding))
+            Destination.FEATURES -> FeaturesPage(featureRoute, { featureRoute = it }, Modifier.padding(padding))
+            Destination.PLUGINS -> Box(Modifier.fillMaxSize().padding(padding))
+            Destination.SETTINGS -> if (showLogs) LogPage(model, { showLogs = false }, Modifier.padding(padding))
+                else SettingsPage(model, { showLogs = true }, Modifier.padding(padding))
+        }
+    }
+}

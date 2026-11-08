@@ -7,60 +7,69 @@ import com.nice.mm.core.config.*;
 import java.io.*;
 import java.util.*;
 
-/** Only this class touches the configuration file. Call from a worker, never a UI/Hook thread. */
+/** Sole configuration disk owner. Call from a worker, never a UI or hook callback. */
 public final class ConfigStore {
-    public static final Uri URI=Uri.parse("content://com.nice.mm.config/settings");
-    public static final ConfigSchema SCHEMA=ConfigSchema.standard();
-    private static final Object LOCK=new Object();
+    public static final Uri URI = Uri.parse("content://com.nice.mm.config/settings");
+    public static final ConfigSchema SCHEMA = ConfigSchema.standard();
+    private static final Object LOCK = new Object();
     private final Context context;
     private final AtomicFile file;
+    private final AtomicFile legacy;
+
     public ConfigStore(Context context) {
-        this.context=context.getApplicationContext();
-        file=new AtomicFile(new File(this.context.getFilesDir(),"nice-config-v1.bin"));
+        this.context = context.getApplicationContext();
+        file = new AtomicFile(new File(this.context.getFilesDir(), "nice-config-v2.bin"));
+        legacy = new AtomicFile(new File(this.context.getFilesDir(), "nice-config-v1.bin"));
+    }
+    private static boolean exists(AtomicFile file) {
+        return file.getBaseFile().exists() || new File(file.getBaseFile() + ".bak").exists();
     }
     public Map<String,Object> read() throws IOException {
         synchronized (LOCK) {
-            if (!file.getBaseFile().exists() && !new File(file.getBaseFile()+".bak").exists()) return SCHEMA.defaults();
-            try (InputStream in=file.openRead()) {
-                return ConfigCodec.decode(SCHEMA,ConfigCodec.readBounded(in),false);
+            if (!exists(file)) {
+                if (exists(legacy)) {
+                    try (InputStream input = legacy.openRead()) {
+                        ConfigCodec.decode(ConfigSchema.legacy(), ConfigCodec.readBounded(input), false);
+                    }
+                    write(SCHEMA.defaults());
+                    legacy.delete();
+                }
+                return SCHEMA.defaults();
+            }
+            try (InputStream input = file.openRead()) {
+                return ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false);
             }
         }
     }
     public void update(String id, Object value) throws IOException {
         synchronized (LOCK) {
-            Map<String,Object> values=new TreeMap<>(read()); values.put(id,value); write(values);
+            Map<String,Object> values = new TreeMap<>(read());
+            values.put(id, value);
+            write(values);
         }
     }
     private void write(Map<String,?> values) throws IOException {
-        byte[] bytes=ConfigCodec.encode(SCHEMA,values,false);
+        byte[] bytes = ConfigCodec.encode(SCHEMA, values, false);
         synchronized (LOCK) {
-            FileOutputStream out=null;
+            FileOutputStream output = null;
             try {
-                out=file.startWrite(); out.write(bytes); file.finishWrite(out);
+                output = file.startWrite(); output.write(bytes); file.finishWrite(output);
             } catch (IOException | RuntimeException failure) {
-                if (out!=null) file.failWrite(out);
+                if (output != null) file.failWrite(output);
                 throw failure;
             }
         }
-        try { context.getContentResolver().notifyChange(URI,null); }
-        catch (RuntimeException ignored) { /* Persisted state remains valid; restart reads it. */ }
+        try { context.getContentResolver().notifyChange(URI, null); }
+        catch (RuntimeException ignored) { /* Committed data remains valid. */ }
     }
-    public void exportBackup(OutputStream out) throws IOException {
-        out.write(ConfigCodec.encode(SCHEMA,read(),true));
+    public void exportBackup(OutputStream output) throws IOException {
+        output.write(ConfigCodec.encode(SCHEMA, read(), true));
     }
-    public void restore(InputStream in) throws IOException {
-        Map<String,Object> restored=ConfigCodec.decode(SCHEMA,ConfigCodec.readBounded(in),true);
-        // Recovery never auto-enables host code from a file.
-        Map<String,Object> safe=new TreeMap<>(restored);
-        safe.put(ConfigSchema.MODULE.id(),false); safe.put(ConfigSchema.SAFE.id(),true);
-        synchronized (LOCK) {
-            Map<String,Object> merged=new TreeMap<>(read());
-            for (SettingKey<?> key:SCHEMA.keys()) {
-                if (key.backupPolicy()==BackupPolicy.INCLUDE) merged.put(key.id(),safe.get(key.id()));
-            }
-            write(merged);
-        }
+    public void restore(InputStream input) throws IOException {
+        write(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(input), true));
     }
-    /** Explicit recovery works even if the old configuration is corrupt. */
-    public void reset() throws IOException { write(SCHEMA.defaults()); }
+    public void reset() throws IOException {
+        write(SCHEMA.defaults());
+        synchronized (LOCK) { legacy.delete(); }
+    }
 }

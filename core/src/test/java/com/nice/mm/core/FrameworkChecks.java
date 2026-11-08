@@ -28,7 +28,7 @@ public final class FrameworkChecks {
         controller.close(); controller.close(); check(released.get()==2 && !old.isActive());
         check(controller.enable(s -> session[0]=s)); check(!old.isActive() && session[0].isActive()); controller.close();
         ConfigSchema schema=ConfigSchema.standard();
-        Map<String,Object> values=new TreeMap<>(schema.defaults()); values.put(ConfigSchema.MODULE.id(),true);
+        Map<String,Object> values=new TreeMap<>(schema.defaults());
         byte[] backup=ConfigCodec.encode(schema,values,true);
         check(ConfigCodec.decode(schema,backup,true).equals(values));
         reject(() -> ConfigCodec.decode(schema,backup,false));
@@ -36,24 +36,24 @@ public final class FrameworkChecks {
         reject(() -> ConfigCodec.decode(schema,Arrays.copyOf(backup,backup.length-1),true));
         reject(() -> ConfigCodec.readBounded(new ByteArrayInputStream(new byte[ConfigCodec.MAX_BYTES+1])));
         reject(() -> schema.validate(Collections.singletonMap("unknown",true)));
-        reject(() -> schema.validate(Collections.singletonMap(ConfigSchema.MODULE.id(),"true")));
-        reject(() -> new ConfigSchema(Arrays.asList(ConfigSchema.MODULE,ConfigSchema.MODULE)));
+
+
         SettingKey<String> secret=new SettingKey<>("test.secret","test",String.class,"",1,BackupPolicy.EXCLUDE_SENSITIVE,v -> true);
         ConfigSchema privateSchema=new ConfigSchema(Arrays.asList(secret));
         byte[] sanitized=ConfigCodec.encode(privateSchema,Collections.singletonMap(secret.id(),"private-value"),true);
         check("".equals(ConfigCodec.decode(privateSchema,sanitized,true).get(secret.id())));
         SettingKey<Boolean> enabled=new SettingKey<>("test.enabled","test",Boolean.class,false,1,BackupPolicy.INCLUDE,v -> true);
-        ConfigSchema featureSchema=new ConfigSchema(Arrays.asList(ConfigSchema.MODULE,ConfigSchema.SAFE,enabled));
+        ConfigSchema featureSchema=new ConfigSchema(Arrays.asList(enabled));
         FeatureRegistry registry=new FeatureRegistry(featureSchema,error -> {});
         AtomicInteger installs=new AtomicInteger(), closes=new AtomicInteger();
         registry.register(new FeatureRegistry.Definition("test",enabled,Collections.singleton(123L),s -> {
             installs.incrementAndGet(); s.own(closes::incrementAndGet);
         },8));
         Map<String,Object> on=new TreeMap<>(featureSchema.defaults());
-        on.put(ConfigSchema.MODULE.id(),true); on.put(ConfigSchema.SAFE.id(),false); on.put(enabled.id(),true);
+        on.put(enabled.id(),true);
         registry.apply(on,999L); check(installs.get()==0);
         registry.apply(on,123L); registry.apply(on,123L); check(installs.get()==1);
-        on.put(ConfigSchema.SAFE.id(),true); registry.apply(on,123L); check(closes.get()==1); registry.close();
+        on.put(enabled.id(),false); registry.apply(on,123L); check(closes.get()==1); registry.close();
         ThreadPoolExecutor executor=new ThreadPoolExecutor(1,1,1,TimeUnit.SECONDS,new ArrayBlockingQueue<>(2));
         try {
             TaskOwner owner=new TaskOwner(executor,2,error -> {});

@@ -33,12 +33,12 @@ public final class NiceEntry extends XposedModule {
                         HostRuntime runtime=new HostRuntime(app, NiceEntry.this);
                         runtime.start();
                     } catch (Exception failure) {
-                        log(Log.ERROR,"Nice","Runtime initialization disabled",failure);
+                        log(Log.ERROR,"Nice","Runtime initialization failed: " + failure.getClass().getSimpleName());
                     }
                     return result;
                 }));
         } catch (Exception failure) {
-            log(Log.ERROR,"Nice","Bootstrap installation disabled",failure);
+            log(Log.ERROR,"Nice","Bootstrap installation failed: " + failure.getClass().getSimpleName());
         }
     }
 }

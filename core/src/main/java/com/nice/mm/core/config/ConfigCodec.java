@@ -65,6 +65,15 @@ public final class ConfigCodec {
             return validated;
         } catch (IllegalArgumentException failure) { throw new IOException("Invalid configuration",failure); }
     }
+    /** Validate both formats completely; only the three explicitly retired settings are discarded. */
+    public static Map<String,Object> decodeCurrentOrLegacy(byte[] data, boolean backup) throws IOException {
+        try { return decode(ConfigSchema.standard(), data, backup); }
+        catch (IOException currentFailure) {
+            try { decode(ConfigSchema.legacy(), data, backup); }
+            catch (IOException legacyFailure) { currentFailure.addSuppressed(legacyFailure); throw currentFailure; }
+            return ConfigSchema.standard().defaults();
+        }
+    }
     public static byte[] readBounded(InputStream in) throws IOException {
         ByteArrayOutputStream out=new ByteArrayOutputStream(); byte[] block=new byte[8192]; int n;
         while ((n=in.read(block))!=-1) {

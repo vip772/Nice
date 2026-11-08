@@ -24,10 +24,18 @@ for p in (root/'app/src/main/res').glob('mipmap-anydpi-*/*.xml'):
 sources=list((root/'core/src').rglob('*.java'))
 with tempfile.TemporaryDirectory(prefix='nice-check-') as output:
     subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',output,*map(str,sources)],check=True)
-    for suite in ['CoreChecks','FrameworkChecks','KeepScreenOnChecks']:
+    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks']:
         subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
 print('PASS: XML, application identity and initial source boundary guardrails')
 
 assert 'io.github.libxposed:api:102.0.0' in (root/'runtime/build.gradle.kts').read_text()
 for p in (root/'runtime/src').rglob('*.java'):
     assert 'de.robv.android.xposed' not in p.read_text(),p
+
+manifest = ET.parse(root/'app/src/main/AndroidManifest.xml').getroot()
+android = '{http://schemas.android.com/apk/res/android}'
+categories = [node.get(android+'name') for node in manifest.iter('category')]
+assert 'android.intent.category.LAUNCHER' not in categories
+assert 'de.robv.android.xposed.category.MODULE_SETTINGS' in categories
+assert not (root/'runtime/src/main/java/com/nice/mm/runtime/features/KeepScreenOnFeature.java').exists()
+print('PASS: no launcher, module settings entry, retired sample feature')

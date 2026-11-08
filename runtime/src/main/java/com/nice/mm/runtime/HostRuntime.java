@@ -2,85 +2,138 @@ package com.nice.mm.runtime;
 
 import android.content.Context;
 import android.database.ContentObserver;
+import android.os.Build;
 import android.os.Bundle;
-import com.nice.mm.core.config.*;
+import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.feature.FeatureRegistry;
+import com.nice.mm.core.lifecycle.ResourceScope;
 import com.nice.mm.runtime.config.ConfigStore;
+import com.nice.mm.runtime.entry.SettingsEntry;
+import io.github.libxposed.api.XposedInterface;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** One bounded control worker, event-driven refresh, no periodic polling. */
+/** One bounded event-driven control worker. Injection starts runtime without a global toggle. */
 public final class HostRuntime implements AutoCloseable {
     private final Context context;
+    private final XposedInterface api;
     private final ThreadPoolExecutor control;
+    private final ResourceScope resources;
     private final FeatureRegistry features;
-    private final AtomicBoolean featureFault=new AtomicBoolean();
-    private final AtomicBoolean dirty=new AtomicBoolean();
-    private final AtomicBoolean scheduled=new AtomicBoolean();
-    private final AtomicBoolean closed=new AtomicBoolean();
+    private final AtomicBoolean dirty = new AtomicBoolean();
+    private final AtomicBoolean scheduled = new AtomicBoolean();
+    private final AtomicBoolean closed = new AtomicBoolean();
     private long version;
     private volatile boolean observing;
-    private final ContentObserver observer=new ContentObserver(null) {
+    private final ContentObserver observer = new ContentObserver(null) {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
     };
-    public HostRuntime(Context context, io.github.libxposed.api.XposedInterface api) throws Exception {
-        this.context=context.getApplicationContext();
-        control=new ThreadPoolExecutor(1,1,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(4),work -> {
-            Thread thread=new Thread(work,"Nice-control"); thread.setDaemon(true); return thread;
-        },new ThreadPoolExecutor.AbortPolicy());
+
+    public HostRuntime(Context context, XposedInterface api) {
+        this.context = context.getApplicationContext();
+        this.api = api;
+        control = new ThreadPoolExecutor(1, 1, 15, TimeUnit.SECONDS, new ArrayBlockingQueue<>(4), work -> {
+            Thread thread = new Thread(work, "Nice-control"); thread.setDaemon(true); return thread;
+        }, new ThreadPoolExecutor.AbortPolicy());
         control.allowCoreThreadTimeOut(true);
-        features=new FeatureRegistry(ConfigStore.SCHEMA, failure -> featureFault.set(true));
-        features.register(new FeatureRegistry.Definition("keep_screen_on", ConfigSchema.KEEP_SCREEN_ON,
-                java.util.Collections.singleton(3180L),
-                session -> com.nice.mm.runtime.features.KeepScreenOnFeature.install(api, session), 3));
+        resources = new ResourceScope(8, error -> reportError("entry.cleanup", error));
+        features = new FeatureRegistry(ConfigStore.SCHEMA, error -> reportError("feature.lifecycle", error));
     }
     public void start() {
         control.execute(() -> {
-            if (closed.get()) return;
             try {
-        android.content.pm.PackageInfo info=context.getPackageManager().getPackageInfo("com.tencent.mm",0);
-        version=android.os.Build.VERSION.SDK_INT>=28 ? info.getLongVersionCode() : info.versionCode;
-                context.getContentResolver().registerContentObserver(ConfigStore.URI,false,observer);
-                observing=true;
+                android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
+                version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+                context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
+                observing = true;
                 refresh();
-            } catch (Exception failure) { fault(); }
+                if (closed.get()) return;
+                if (version == 3180L) SettingsEntry.install(api, context.getClassLoader(), resources,
+                        error -> enqueueError("settings.entry", error));
+                reportLoaded(info);
+                if (version != 3180L) reportError("settings.unsupported_version", new IllegalStateException());
+            } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         });
     }
     private void requestRefresh() {
         dirty.set(true);
-        if (closed.get() || !scheduled.compareAndSet(false,true)) return;
-        try { control.execute(() -> {
-            try {
-                do { dirty.set(false); if (!closed.get()) refresh(); }
-                while (dirty.get() && !closed.get());
-            } finally {
-                scheduled.set(false);
-                if (dirty.get() && !closed.get()) requestRefresh();
-            }
-        }); } catch (RejectedExecutionException unavailable) { scheduled.set(false); }
+        if (closed.get() || !scheduled.compareAndSet(false, true)) return;
+        try {
+            control.execute(() -> {
+                try {
+                    do { dirty.set(false); if (!closed.get()) refresh(); }
+                    while (dirty.get() && !closed.get());
+                } finally {
+                    scheduled.set(false);
+                    if (dirty.get() && !closed.get()) requestRefresh();
+                }
+            });
+        } catch (RejectedExecutionException ignored) { scheduled.set(false); }
     }
     private void refresh() {
         try {
-            Bundle reply=context.getContentResolver().call(ConfigStore.URI,"snapshot",null,null);
-            if (reply==null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
-            byte[] bytes=reply.getByteArray("config");
-            if (bytes==null) throw new IllegalStateException("Configuration absent");
-            features.apply(ConfigCodec.decode(ConfigStore.SCHEMA,bytes,true),version);
-            if (featureFault.get()) { fault(); return; }
-            Bundle status=new Bundle(); status.putLong("version",version);
-            context.getContentResolver().call(ConfigStore.URI,"report",null,status);
-        } catch (Exception failure) { fault(); }
+            Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
+            if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
+            byte[] bytes = reply.getByteArray("config");
+            if (bytes == null) throw new IllegalStateException("Configuration absent");
+            features.apply(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true), version);
+        } catch (Exception failure) { reportError("config.read", failure); close(); }
     }
-    /** A framework fault latches off this process. Restart is required after fixing configuration. */
-    private void fault() { close(); }
+    private void reportLoaded(android.content.pm.PackageInfo info) {
+        Bundle status = new Bundle(); status.putString("event", "loaded");
+        status.putString("framework", api.getFrameworkName());
+        status.putString("frameworkVersion", api.getFrameworkVersion());
+        status.putString("frameworkCode", Long.toString(api.getFrameworkVersionCode()));
+        status.putString("api", Integer.toString(api.getApiVersion()));
+        status.putString("properties", Long.toString(api.getFrameworkProperties()));
+        status.putString("hostName", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
+        status.putString("hostPackage", context.getPackageName());
+        status.putString("hostVersion", info.versionName);
+        status.putString("hostCode", Long.toString(version));
+        status.putString("process", "com.tencent.mm");
+        status.putString("uid", Integer.toString(context.getApplicationInfo().uid));
+        status.putString("minSdk", Integer.toString(context.getApplicationInfo().minSdkVersion));
+        status.putString("targetSdk", Integer.toString(context.getApplicationInfo().targetSdkVersion));
+        status.putString("source", context.getApplicationInfo().sourceDir);
+        status.putString("abi", android.os.Process.is64Bit() ? "64 bit" : "32 bit");
+        status.putString("android", Build.VERSION.RELEASE);
+        status.putString("sdk", Integer.toString(Build.VERSION.SDK_INT));
+        send(status);
+    }
+    private void enqueueError(String stage, Throwable failure) {
+        if (closed.get()) return;
+        try { control.execute(() -> reportError(stage, failure)); }
+        catch (RejectedExecutionException ignored) { /* Bounded diagnostics never block a host callback. */ }
+    }
+    private void reportError(String stage, Throwable failure) {
+        // Messages can contain host content. Emit only reason classes and module code locations.
+        StringBuilder reason = new StringBuilder(stage).append(": ").append(failure.getClass().getSimpleName());
+        Throwable cause = failure.getCause();
+        if (cause != null) reason.append(" <- ").append(cause.getClass().getSimpleName());
+        for (StackTraceElement frame : failure.getStackTrace()) {
+            if (frame.getClassName().startsWith("com.nice.mm.")) {
+                reason.append(" @ ").append(frame.getClassName()).append('.').append(frame.getMethodName())
+                    .append(':').append(frame.getLineNumber()); break;
+            }
+        }
+        Bundle status = new Bundle(); status.putString("event", "error"); status.putString("reason", reason.toString());
+        send(status);
+    }
+    private void send(Bundle status) {
+        try {
+            Bundle reply = context.getContentResolver().call(ConfigStore.URI, "report", null, status);
+            if (reply == null || !reply.getBoolean("ok"))
+                throw new IllegalStateException("Status report rejected");
+        }
+        catch (RuntimeException unavailable) { api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable"); }
+    }
     @Override public void close() {
-        if (!closed.compareAndSet(false,true)) return;
+        if (!closed.compareAndSet(false, true)) return;
         if (observing) {
-            observing=false;
+            observing = false;
             try { context.getContentResolver().unregisterContentObserver(observer); }
             catch (RuntimeException ignored) { }
         }
-        features.close();
-        control.shutdownNow();
+        features.close(); resources.close(); control.shutdownNow();
     }
 }

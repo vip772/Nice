@@ -29,11 +29,9 @@ public final class FeatureRegistry implements AutoCloseable {
     }
     public synchronized void apply(Map<String,?> input, long hostVersion) {
         Map<String,Object> config=schema.validate(input);
-        boolean allowed=Boolean.TRUE.equals(config.get(ConfigSchema.MODULE.id())) &&
-                !Boolean.TRUE.equals(config.get(ConfigSchema.SAFE.id()));
         for (Definition definition:definitions.values()) {
             FeatureController controller=controllers.get(definition.id());
-            if (allowed && definition.versions().contains(hostVersion) &&
+            if (definition.versions().contains(hostVersion) &&
                 Boolean.TRUE.equals(config.get(definition.enabled().id()))) controller.enable(definition.installer());
             else controller.close();
         }
