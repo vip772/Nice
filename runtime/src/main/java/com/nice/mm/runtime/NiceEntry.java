@@ -30,7 +30,7 @@ public final class NiceEntry extends XposedModule {
                     }
                     Application app=(Application)chain.getThisObject();
                     try {
-                        HostRuntime runtime=new HostRuntime(app);
+                        HostRuntime runtime=new HostRuntime(app, NiceEntry.this);
                         runtime.start();
                     } catch (Exception failure) {
                         log(Log.ERROR,"Nice","Runtime initialization disabled",failure);

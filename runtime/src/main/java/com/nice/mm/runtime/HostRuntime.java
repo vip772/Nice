@@ -23,14 +23,16 @@ public final class HostRuntime implements AutoCloseable {
     private final ContentObserver observer=new ContentObserver(null) {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
     };
-    public HostRuntime(Context context) throws Exception {
+    public HostRuntime(Context context, io.github.libxposed.api.XposedInterface api) throws Exception {
         this.context=context.getApplicationContext();
         control=new ThreadPoolExecutor(1,1,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(4),work -> {
             Thread thread=new Thread(work,"Nice-control"); thread.setDaemon(true); return thread;
         },new ThreadPoolExecutor.AbortPolicy());
         control.allowCoreThreadTimeOut(true);
         features=new FeatureRegistry(ConfigStore.SCHEMA, failure -> featureFault.set(true));
-        // Real features register here only after their explicit version and backup contracts exist.
+        features.register(new FeatureRegistry.Definition("keep_screen_on", ConfigSchema.KEEP_SCREEN_ON,
+                java.util.Collections.singleton(3180L),
+                session -> com.nice.mm.runtime.features.KeepScreenOnFeature.install(api, session), 3));
     }
     public void start() {
         control.execute(() -> {

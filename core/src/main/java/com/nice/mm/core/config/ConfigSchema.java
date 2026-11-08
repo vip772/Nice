@@ -6,6 +6,7 @@ import java.util.*;
 public final class ConfigSchema {
     public static final SettingKey<Boolean> MODULE = new SettingKey<>("module.enabled","framework",Boolean.class,false,1,BackupPolicy.INCLUDE,v -> true);
     public static final SettingKey<Boolean> SAFE = new SettingKey<>("module.safe_mode","framework",Boolean.class,true,1,BackupPolicy.INCLUDE,v -> true);
+    public static final SettingKey<Boolean> KEEP_SCREEN_ON = new SettingKey<>("keep_screen_on.enabled","keep_screen_on",Boolean.class,false,1,BackupPolicy.INCLUDE,v -> true);
     private final Map<String,SettingKey<?>> keys;
     public ConfigSchema(Collection<SettingKey<?>> definitions) {
         Map<String,SettingKey<?>> registered=new TreeMap<>();
@@ -17,7 +18,7 @@ public final class ConfigSchema {
         if (registered.size()>256) throw new IllegalArgumentException("Too many settings");
         keys=Collections.unmodifiableMap(registered);
     }
-    public static ConfigSchema standard() { return new ConfigSchema(Arrays.asList(MODULE,SAFE)); }
+    public static ConfigSchema standard() { return new ConfigSchema(Arrays.asList(MODULE,SAFE,KEEP_SCREEN_ON)); }
     public Collection<SettingKey<?>> keys() { return keys.values(); }
     public Map<String,Object> defaults() {
         Map<String,Object> result=new TreeMap<>();

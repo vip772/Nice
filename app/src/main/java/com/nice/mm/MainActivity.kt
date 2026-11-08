@@ -42,7 +42,7 @@ private fun NiceHome(model: SettingsModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Nice", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
             Text("简洁有序，轻盈运行", style = MaterialTheme.typography.titleMedium)
-            InfoCard("框架 · API 102", "仅作用于微信主进程。需要在支持 API 102 的框架中启用并选择微信作用域。当前没有业务功能，激活与通信尚待实机验证。")
+            InfoCard("框架 · API 102", "仅作用于微信主进程。需要在支持 API 102 的框架中启用并选择微信作用域。基础框架已通过实机验收。具体功能的支持版本与生效时机见下方说明。")
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ToggleRow("模块总开关", model.values[ConfigSchema.MODULE.id()] == true, model.healthy && !model.busy) {
@@ -66,8 +66,16 @@ private fun NiceHome(model: SettingsModel) {
                     TextButton(onClick = { confirmReset = true }, enabled = !model.busy) { Text("重置配置") }
                 }
             }
-            InfoCard("功能", "尚无业务功能。新增功能必须接入生命周期、配置注册和备份。")
-            Text("Nice · com.nice.mm · 0.2.0", style = MaterialTheme.typography.bodySmall)
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ToggleRow("微信前台保持亮屏", model.values[ConfigSchema.KEEP_SCREEN_ON.id()] == true, model.healthy && !model.busy) {
+                        model.update(ConfigSchema.KEEP_SCREEN_ON.id(), it)
+                    }
+                    Text("支持微信 8.0.78（3180）主进程页面。需开启模块并关闭安全模式；开启后在微信切换页面或返回前台生效。离开页面或关闭功能后释放亮屏标记，保留微信原有亮屏设置。", style = MaterialTheme.typography.bodySmall)
+                    Text("此开关随备份保存；其他微信版本自动跳过。持续亮屏会增加耗电。", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text("Nice · com.nice.mm · 0.3.0", style = MaterialTheme.typography.bodySmall)
         }
     }
     if (confirmReset) AlertDialog(onDismissRequest = { confirmReset = false },
