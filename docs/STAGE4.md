@@ -2,9 +2,9 @@
 
 ## 范围
 
-版本 0.4.0。用户已确认前三项实机验收，清单 3/5。本项暂不新增业务功能。
+当前修正版 0.4.1（versionCode 5）。用户已确认前三项实机验收，清单 3/5。本项暂不新增业务功能。0.4.0 的构建及失败反馈保留在后文。
 
-- 安装包不声明 Launcher，保留 MAIN + MODULE_SETTINGS 供 LSP 打开独立 Nice 设置界面。
+- 安装包不声明 Launcher 或 MODULE_SETTINGS 分类；LSP 只用于启用和注入，设置仅由微信 nice vip 显式打开。
 - 微信 8.0.78（3180）主进程注入后，在新版设置列表上方增加 nice vip，显式打开 Nice MainActivity。
 - Material 3 四页导航：首页、功能、插件、设置。首页展示最近真实回报的框架和宿主信息，明确不是实时在线证明；功能页为胶囊搜索及统一目录，当前无业务功能；插件页留空；设置包含版本、导入导出、日志、作者浪浪。
 - 删除前台保持亮屏实现、总开关及安全模式。当前配置 schema 为空；旧文件和备份完整校验后丢弃退役字段，不恢复旧行为，损坏和未知字段拒绝。
@@ -14,8 +14,7 @@
 
 设置界面运行在 Nice 独立进程，runtime 不加载 Compose。宿主控制线程单 worker，队列 4，空闲 15 秒退出；设置任务队列 4，空闲 10 秒退出。无轮询、图片缓存及高频磁盘操作。
 
-微信入口基于当前安装包定向核查的 MainSettingsUI / BaseSettingPrefUI 和列表 ID 2131384495，在原列表外增加独立行，不更改微信 adapter 数据。仅接受版本码 3180，最多持有 4 个弱 wrapper 引用；页面销毁、作用域关闭恢复原列表，挂载失败尝试回滚。真实显示是否正位于账号上方、滚动效果、主题和返回栈仍需设备验收。
-
+微信入口基于当前安装包与 pl 原生设置项实现核查：使用 dexmaker 生成 ja4.f 跳转行子类，接入 PersonalInfo 前驱链、UIComponent 注册及设置工厂索引。仅支持版本码 3180。没有 RecyclerView 包裹和全局 Activity.onDestroy Hook，不保存页面列表。保留已有前驱以允许串联，但与 pl 的实际共存、账号上方位置、主题、返回栈及页面关闭行为仍待实机确认。
 宿主只能读取配置和上报受限诊断；Nice 自身才能读取诊断。UID 校验不等于额外的宿主签名校验。早于 Context 可用的启动失败仅能写框架日志；不声称所有失败都已保存到应用日志。
 
 ## 本地验证
@@ -23,24 +22,24 @@
 - CoreChecks：资源清理顺序、异常隔离、幂等、迟到资源、容量、100 轮登记与关闭竞态、配置校验。
 - FrameworkChecks：状态机回滚、重开、代际、版本准入、备份与任务容量。
 - UiFoundationChecks：退役字段、显式旧备份迁移、损坏及未知备份拒绝、空功能目录。
-- SDK36 + 官方 API102 classes 定向 javac 通过；源码 XML、模块边界、无 Launcher、模块设置分类及 diff 检查通过。
+- SDK36 + 官方 API102 classes 定向 javac 通过；源码 XML、模块边界、无 Launcher、无 MODULE_SETTINGS 分类及 diff 检查通过。
 - 未在本地运行 Gradle 或构建 APK；Compose、Lint、Android/R8 及最终包检查交给 CI。
 
 ## 统一实机验收
 
-1. 覆盖安装 0.4.0，桌面不显示 Nice，LSP 模块设置可打开。确认旧亮屏开关及行为消失。
+1. 覆盖安装 0.4.1，桌面不显示 Nice，LSP 不再提供打开模块设置入口。确认旧亮屏开关及行为消失。
 2. LSP 启用 Nice、微信作用域并重启微信。设置中账号上方出现且仅出现一条 nice vip；点击打开独立 Nice 页面，返回微信正常。
 3. 多次进入退出微信设置、重建页面、浅深色和大字体下，入口及原列表无重叠、裁剪或重复。
-4. 四个底部导航切换正常；首页框架与宿主字段来自真实回报；功能搜索显示空目录状态；插件页完全空白；设置显示 0.4.0 和作者浪浪。
+4. 四个底部导航切换正常；首页框架与宿主字段来自真实回报；功能搜索显示空目录状态；插件页完全空白；设置显示 0.4.1 和作者浪浪。
 5. 导出再导入配置；旧 0.3.0 备份可校验迁移且不恢复退役行为；损坏文件拒绝。日志仅有加载或错误记录。
 
 本项未经用户新版实机验收。第五项未启动，没有长期内存、兼容性或流畅度收益结论。
 
-## 云端交付证据
+## 历史 0.4.0 云端交付证据
 
 源码 e9b26749c470b95b96025346e0a0ac2d0dc5cd99，CI [42452549496](https://github.com/vip772/Nice/actions/runs/42452549496) 全部成功：Lint、Debug、R8 Release、runtime、最终 API102/作用域/无 Launcher/模块设置入口检查。
 测试包 /sdcard/Download/Nice/0.4.0/app-debug.apk，ZIP CRC 通过。SHA256：3c3899c08bc1af95da304da5fc71b7cd6a7d4e334e46f90e4ff9279507e43575。
-源码与云端交付完成，等待用户统一实机验收；完成数仍 3/5。
+0.4.0 源码与云端交付曾完成；随后用户反馈宿主信息和微信入口未通过，现由 0.4.1 修正。完成数仍 3/5。
 
 ## 0.4.1 验收反馈修正
 
@@ -50,10 +49,15 @@
 
 源码确定的启动缺陷：Application.attach 后的回调在 LoadedApk.mApplication 赋值前启动 HostRuntime，构造器却保存 context.getApplicationContext()。AOSP ContextImpl.getApplicationContext 返回 LoadedApk.getApplication，而 LoadedApk.makeApplication 在 Instrumentation.newApplication（内部执行 attach）返回后才给 mApplication 赋值。因此旧代码可能保存空值并在工作线程中解引用。改为构造器仅接受并直接持有 Application，不再提前查询全局 Application。加载信息回报提前至入口安装之前，入口失败不再阻止首页显示已取得的信息；框架上报失败保留受限错误阶段与异常类型。
 
-入口核对 pl SettingsInjector.injectModernMethod2：动态生成原生设置项，修改 PersonalInfo 的位置前驱，注册 UIComponent 及设置工厂。当前微信安装包定向反编译确认：r94.i 为原生条目，O7 返回标题、M7 返回唯一键、N7 返回 r94.u 位置，la4.g.d 按前驱类串联条目，la4.g.b 构建键值索引。Nice 改用这条原生链路，直接覆盖 O7 文本以避免全局 getString Hook；复制工厂结果后追加自己的项，不修改原表。保留当前前驱，因此可与 pl 入口串联。删除包裹 RecyclerView 的实现和全局 Activity.onDestroy Hook。仅支持 3180，不扩展猜测适配。
+入口核对 pl SettingsInjector.injectModernMethod2：动态生成原生设置项，修改 PersonalInfo 的位置前驱，注册 UIComponent 及设置工厂。当前微信安装包定向反编译确认：r94.i 为原生条目，O7 返回标题、M7 返回唯一键、N7 返回 r94.u 位置，la4.g.d 按前驱类串联条目，la4.g.b 构建键值索引。Nice 改用这条原生链路，直接覆盖 O7 文本以避免全局 getString Hook；复制工厂结果后追加自己的项，不修改原表。保留当前前驱，用于保留与 pl 入口串联的路径，实际共存仍待验证。删除包裹 RecyclerView 的实现和全局 Activity.onDestroy Hook。仅支持 3180，不扩展猜测适配。
 
 LSP MAIN/MODULE_SETTINGS 过滤器已移除，MainActivity 保持 exported 供微信显式 Intent 打开；桌面入口仍无。源码和 APK 守卫同步检查两种分类均不存在。
 
 本地三组纯 Java 检查、SDK36/API102/dexmaker 定向编译通过；未执行本地 Gradle。临时 app_process IPC 探针被系统终止，未产生有效结论，不作根因证据。以上源码缺陷修正尚待新版实机证实，不能表述为两处现象均已验收。
 
 补充渲染核查：ka4.r.n/h 仅为 ja4.f 子类提供跳转行布局及标题绑定，代理必须继承 ja4.f（r94.i 的跳转子类），已按真实渲染约束修正。
+
+## 0.4.1 云端交付证据
+源码 5a72b57b6cc55a1575fa6d16460f4327d1af23f3；CI https://github.com/vip772/Nice/actions/runs/42457000182 completed/success。架构与生命周期检查、Lint、Debug、R8 Release、runtime、最终 APK API102/作用域/无 Launcher/无 MODULE_SETTINGS 检查全部通过。
+测试包 /sdcard/Download/Nice/0.4.1/app-debug.apk；下载后 ZIP CRC 通过。SHA256：980c9a252be1904a495d5ade330a7988b20a9f01924360b5769ad1b4ac30a2ae。未在本地运行 Gradle 或构建 APK。
+本轮源码修正、云端验证及测试包交付完成，尚未安装或取得 0.4.1 实机成功记录。第四项等待统一实机验收，已验收仍 3/5，第五项未启动。
