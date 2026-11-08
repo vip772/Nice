@@ -61,3 +61,8 @@ LSP MAIN/MODULE_SETTINGS 过滤器已移除，MainActivity 保持 exported 供�
 源码 5a72b57b6cc55a1575fa6d16460f4327d1af23f3；CI https://github.com/vip772/Nice/actions/runs/42457000182 completed/success。架构与生命周期检查、Lint、Debug、R8 Release、runtime、最终 APK API102/作用域/无 Launcher/无 MODULE_SETTINGS 检查全部通过。
 测试包 /sdcard/Download/Nice/0.4.1/app-debug.apk；下载后 ZIP CRC 通过。SHA256：980c9a252be1904a495d5ade330a7988b20a9f01924360b5769ad1b4ac30a2ae。未在本地运行 Gradle 或构建 APK。
 本轮源码修正、云端验证及测试包交付完成，尚未安装或取得 0.4.1 实机成功记录。第四项等待统一实机验收，已验收仍 3/5，第五项未启动。
+
+## 0.4.2：入口安装被配置通道提前阻断
+用户确认 0.4.1 已移除 LSP 设置入口；微信入口仍缺失，无法进入 Nice 验证宿主信息。设备确认 versionCode 5。15:10:56.334 与 15:12:25.301 的 LSP 模块日志均为 runtime.start: SecurityException <- RemoteException @ HostRuntime.lambda$start$4:47，状态上报又因 IllegalArgumentException 失败。该行是 registerContentObserver，执行早于 SettingsEntry.install；外层捕获随后 close，因此本次现场没有执行入口安装。pl 的原生入口安装没有这个配置 Provider 前置条件。
+Provider 在系统已注册且 exported；包查询关系显示 Nice 声明的 com.tencent.mm 查询是单向的，微信查询列表没有 Nice。AOSP ContentService.registerContentObserver 在 checkContentProviderAccess 失败后抛 SecurityException；UriGrantsManagerService 对指定 URI 的 grantUriPermission 会 grantImplicitAccess。旧日志没有异常消息，不把所有 IPC 失败归因都描述为现场已捕获。
+修正：先安装原生设置入口，再尝试配置连接。配置读取或监听失败仅关闭业务功能，保留入口。点击显式打开 Nice 时携带一次 ResultReceiver；Nice 将 /settings URI 的只读访问权授予微信，再通知控制线程重新连接，成功回报后通知页面重读。接收回调不强持有页面，不轮询、不增加常驻线程。Provider 保留精确单包 UID 检查，status 仍仅 Nice 自身读取；Manifest 仅允许 /settings URI 授权，不开放其他路径。授权失败在页面提示，连接失败不卸载恢复入口。0.4.2 尚待 CI 与新版实机验收。

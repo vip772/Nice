@@ -25,6 +25,7 @@ public final class HostRuntime implements AutoCloseable {
     private final AtomicBoolean closed = new AtomicBoolean();
     private long version;
     private volatile boolean observing;
+    private boolean loadedReported;
     private final ContentObserver observer = new ContentObserver(null) {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
     };
@@ -44,14 +45,10 @@ public final class HostRuntime implements AutoCloseable {
             try {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
-                context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
-                observing = true;
-                refresh();
-                if (closed.get()) return;
-                reportLoaded(info);
                 if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
-                        error -> enqueueError("settings.entry", error));
-                if (version != 3180L) reportError("settings.unsupported_version", new IllegalStateException());
+                        error -> enqueueError("settings.entry", error), this::connectFromSettings);
+                else reportError("settings.unsupported_version", new IllegalStateException());
+                refresh();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         });
     }
@@ -70,16 +67,38 @@ public final class HostRuntime implements AutoCloseable {
             });
         } catch (RejectedExecutionException ignored) { scheduled.set(false); }
     }
-    private void refresh() {
+    private void connectFromSettings(android.os.ResultReceiver reply) {
+        if (closed.get()) return;
         try {
+            control.execute(() -> {
+                if (!closed.get()) refresh();
+                if (reply != null) reply.send(0, null);
+            });
+        } catch (RejectedExecutionException ignored) { }
+    }
+    private void refresh() {
+        if (closed.get()) return;
+        try {
+            if (!observing) {
+                context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
+                observing = true;
+            }
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
             features.apply(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true), version);
-        } catch (Exception failure) { reportError("config.read", failure); close(); }
+            if (!loadedReported) {
+                android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
+                loadedReported = reportLoaded(info);
+            }
+        } catch (Exception failure) {
+            // Configuration failure disables features, but the recovery settings entry remains installed.
+            features.close();
+            reportError("config.connect", failure);
+        }
     }
-    private void reportLoaded(android.content.pm.PackageInfo info) {
+    private boolean reportLoaded(android.content.pm.PackageInfo info) {
         Bundle status = new Bundle(); status.putString("event", "loaded");
         status.putString("framework", api.getFrameworkName());
         status.putString("frameworkVersion", api.getFrameworkVersion());
@@ -98,7 +117,7 @@ public final class HostRuntime implements AutoCloseable {
         status.putString("abi", android.os.Process.is64Bit() ? "64 bit" : "32 bit");
         status.putString("android", Build.VERSION.RELEASE);
         status.putString("sdk", Integer.toString(Build.VERSION.SDK_INT));
-        send(status);
+        return send(status);
     }
     private void enqueueError(String stage, Throwable failure) {
         if (closed.get()) return;
@@ -119,15 +138,16 @@ public final class HostRuntime implements AutoCloseable {
         Bundle status = new Bundle(); status.putString("event", "error"); status.putString("reason", reason.toString());
         send(status);
     }
-    private void send(Bundle status) {
+    private boolean send(Bundle status) {
         try {
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "report", null, status);
             if (reply == null || !reply.getBoolean("ok"))
                 throw new IllegalStateException("Status report rejected");
+            return true;
         }
         catch (RuntimeException unavailable) { api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable: "
                     + status.getString("event") + " / " + status.getString("reason", "")
-                    + " / " + unavailable.getClass().getSimpleName()); }
+                    + " / " + unavailable.getClass().getSimpleName()); return false; }
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;

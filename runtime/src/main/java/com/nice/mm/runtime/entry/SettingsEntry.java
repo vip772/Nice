@@ -26,7 +26,8 @@ public final class SettingsEntry implements AutoCloseable {
     private SettingsEntry() { }
 
     public static void install(Application application, XposedInterface api, ClassLoader loader,
-                               ResourceScope scope, Consumer<Throwable> errors) throws Exception {
+                               ResourceScope scope, Consumer<Throwable> errors,
+                               Consumer<android.os.ResultReceiver> reconnect) throws Exception {
         SettingsEntry owner = new SettingsEntry();
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
@@ -64,7 +65,16 @@ public final class SettingsEntry implements AutoCloseable {
                     if (!owner.closed) {
                         try {
                             Context context = (Context) args[0];
-                            context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity"));
+                            android.os.ResultReceiver ready = new android.os.ResultReceiver(null) {
+                                @Override protected void onReceiveResult(int code, android.os.Bundle data) {
+                                    if (owner.closed) return;
+                                    @SuppressWarnings("deprecation")
+                                    android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
+                                    reconnect.accept(reply);
+                                }
+                            };
+                            context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
+                                    .putExtra("com.nice.mm.CONNECT", ready));
                         } catch (RuntimeException failure) { errors.accept(failure); }
                     }
                     return null;

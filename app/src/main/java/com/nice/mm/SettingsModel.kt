@@ -55,6 +55,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         } catch (_: RejectedExecutionException) { busy = false; message = "任务已停止" }
     }
 
+    fun connectionFailed() { message = "宿主连接授权失败，请检查微信安装状态后重新从微信入口打开。" }
     fun reload() = operate("") { store.read() }
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)

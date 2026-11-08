@@ -3,6 +3,8 @@
     <application>
         <provider android:name="com.nice.mm.runtime.config.ConfigProvider"
             android:authorities="com.nice.mm.config" android:exported="true"
-            android:grantUriPermissions="false" />
+            android:grantUriPermissions="false">
+            <grant-uri-permission android:path="/settings" />
+        </provider>
     </application>
 </manifest>
