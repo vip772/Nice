@@ -22,24 +22,52 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-
       - uses: gradle/actions/setup-gradle@v4
       - name: Install SDK
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Architecture and lifecycle checks
         run: python3 scripts/check_project.py
-      - name: Lint and build
-        run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleRelease :runtime:assembleRelease --no-daemon
-      - name: Verify APK entry and scope
+      - name: Restore fixed signing key
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          umask 077
+          test -n "$KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nice-release.jks"
+          keytool -exportcert -keystore "$RUNNER_TEMP/nice-release.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" -file "$RUNNER_TEMP/nice-release.der"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/nice-release.jks" >> "$GITHUB_ENV"
+          echo "EXPECTED_SIGNER_SHA256=$(sha256sum "$RUNNER_TEMP/nice-release.der" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
+      - name: Lint and Release build
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :app:lintRelease :app:assembleRelease :runtime:assembleRelease --no-daemon
+      - name: Verify Release APK and signing
         run: python3 scripts/check_apk.py
-      - uses: actions/upload-artifact@v4
+      - name: Upload signed Release APK
+        if: success() && env.ANDROID_KEYSTORE_PATH != ''
+        uses: actions/upload-artifact@v4
         with:
-          name: Nice-debug
-          path: app/build/outputs/apk/debug/*.apk
-      - uses: actions/upload-artifact@v4
+          name: Nice-release
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - name: Upload R8 mapping
+        if: success() && env.ANDROID_KEYSTORE_PATH != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nice-release-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+      - name: Remove signing material
         if: always()
-        with:
-          name: verification-reports
-          path: |
-            app/build/reports/
-            app/build/outputs/mapping/release/
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/nice-release.jks" "$RUNNER_TEMP/nice-release.der"

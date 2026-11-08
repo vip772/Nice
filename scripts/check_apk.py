@@ -3,8 +3,9 @@ from pathlib import Path
 import zipfile
 import os
 import subprocess
+import re
 root=Path(__file__).resolve().parents[1]
-for variant in ['debug','release']:
+for variant in ['release']:
     apks=list((root/'app/build/outputs/apk'/variant).glob('*.apk'))
     assert apks,variant
     for apk in apks:
@@ -13,6 +14,18 @@ for variant in ['debug','release']:
         tree = subprocess.check_output([str(aapt), 'dump', 'xmltree', str(apk), '--file', 'AndroidManifest.xml'], text=True)
         assert 'android.intent.category.LAUNCHER' not in tree
         assert 'de.robv.android.xposed.category.MODULE_SETTINGS' not in tree
+        assert not re.search(r'android:debuggable[^\n]*=\s*(?:true|0xffffffff)', tree), 'Release must not be debuggable'
+        mapping = root/'app/build/outputs/mapping/release/mapping.txt'
+        assert mapping.is_file() and re.search(r'^\S+ -> \S+:$', mapping.read_text(), re.M), 'Missing R8 mapping'
+        expected = os.environ.get('EXPECTED_SIGNER_SHA256')
+        if os.environ.get('ANDROID_KEYSTORE_PATH'):
+            assert expected, 'Missing expected signing certificate'
+            assert apk.name == 'app-release.apk', 'Unsigned release cannot be delivered'
+            signer = subprocess.check_output([str(sdk/'build-tools/36.0.0/apksigner'),
+                'verify', '--verbose', '--print-certs', str(apk)], text=True)
+            fingerprints = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)', signer)
+            assert len(fingerprints) == 1 and fingerprints[0].lower() == expected.lower(), 'Signing certificate mismatch'
+            print('PASS: fixed Release signer SHA256:', expected)
         with zipfile.ZipFile(apk) as archive:
             assert archive.read('META-INF/xposed/java_init.list').decode().strip()=='com.nice.mm.runtime.NiceEntry'
             assert archive.read('META-INF/xposed/scope.list').decode().strip()=='com.tencent.mm'
@@ -23,3 +36,7 @@ for variant in ['debug','release']:
             assert b'Lde/robv/android/xposed/' not in dex
             assert b'Lio/github/libxposed/api/XposedModule;' in dex
         print('PASS: final API102 entry, scope and dex packaging:',apk.name)
+
+release_apks = list((root/'app/build/outputs/apk/release').glob('*.apk'))
+assert len(release_apks) == 1, 'Unexpected multiple Release APKs'
+print('Release APK bytes:', release_apks[0].stat().st_size)
