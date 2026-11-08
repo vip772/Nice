@@ -28,6 +28,9 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":runtime"))
+    // R8 needs framework API definitions too; compileOnly is intentionally not transitive.
+    compileOnly(files(project(":runtime").layout.buildDirectory.file("api102/classes.jar"))
+        .builtBy(":runtime:extractXposedApi"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation(platform("androidx.compose:compose-bom:2025.04.01"))
