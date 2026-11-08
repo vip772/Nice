@@ -59,6 +59,7 @@ public final class TaskOwner implements AutoCloseable {
     }
     /** Includes cancelled work until its run method has actually returned. */
     public synchronized int size() { return tasks.size(); }
+    public synchronized boolean isClosed() { return closed; }
     @Override public void close() {
         FutureTask<?>[] pending;
         synchronized (this) {

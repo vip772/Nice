@@ -21,6 +21,7 @@ public final class HostRuntime implements AutoCloseable {
     private final ControlScheduler control;
     private final ResourceScope resources;
     private final FeatureRegistry features;
+    private final RuntimeServices services;
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
@@ -39,6 +40,8 @@ public final class HostRuntime implements AutoCloseable {
         control = new ControlScheduler(8, this::cleanup,
                 error -> reportError("control.operation", error));
         resources = new ResourceScope(8, error -> reportError("entry.cleanup", error));
+        services = new RuntimeServices(api, error -> enqueueError("shared.callback", error));
+        resources.own(services);
         features = new FeatureRegistry(ConfigStore.SCHEMA, error -> reportError("feature.lifecycle", error));
     }
     public void start() {
