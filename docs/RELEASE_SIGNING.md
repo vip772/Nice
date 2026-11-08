@@ -1,6 +1,6 @@
 # 固定签名 Release 交付
 
-正式版本 0.4.4（versionCode 8）起，dev/main 的 push 与手动构建使用固定 JKS 签名，R8 混淆与资源压缩保持启用。CI 不生成 Debug APK，仅上传两个产物：
+正式版本 1.0.0（versionCode 9）起，dev/main 的 push 与手动构建使用固定 JKS 签名，R8 混淆与资源压缩保持启用。CI 不生成 Debug APK，仅上传两个产物：
 
 - Nice-release：app-release.apk，固定密钥签名的正式安装包。
 - Nice-release-mapping：本次构建对应的 mapping.txt，供错误还原使用，不安装。
