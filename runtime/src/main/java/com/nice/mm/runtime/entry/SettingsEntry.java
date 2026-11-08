@@ -34,6 +34,7 @@ public final class SettingsEntry implements AutoCloseable {
         Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
         Class<?> header = Class.forName(PREFIX + "settings.SettingAdditionHeaderSearch", false, loader);
         Class<?> item = Class.forName("r94.i", false, loader);
+        Class<?> jumpItem = Class.forName("ja4.f", false, loader);
         Class<?> placement = Class.forName("r94.u", false, loader);
         Class<?> activity = Class.forName("androidx.appcompat.app.AppCompatActivity", false, loader);
         Constructor<?> newLocation = placement.getConstructor(Class.class, Class.class);
@@ -47,7 +48,7 @@ public final class SettingsEntry implements AutoCloseable {
         item.getDeclaredMethod("O7");
         File cache = new File(application.getCodeCacheDir(), "nice-setting-item-3180");
         if (!cache.isDirectory() && !cache.mkdirs()) throw new IllegalStateException("Proxy cache unavailable");
-        Class<?> proxy = ProxyBuilder.forClass(item).parentClassLoader(loader).dexCache(cache)
+        Class<?> proxy = ProxyBuilder.forClass(jumpItem).parentClassLoader(loader).dexCache(cache)
                 .constructorArgTypes(activity).buildProxyClass();
         java.lang.reflect.InvocationHandler handler = (instance, method, args) -> {
             switch (method.getName()) {

@@ -55,3 +55,5 @@
 LSP MAIN/MODULE_SETTINGS 过滤器已移除，MainActivity 保持 exported 供微信显式 Intent 打开；桌面入口仍无。源码和 APK 守卫同步检查两种分类均不存在。
 
 本地三组纯 Java 检查、SDK36/API102/dexmaker 定向编译通过；未执行本地 Gradle。临时 app_process IPC 探针被系统终止，未产生有效结论，不作根因证据。以上源码缺陷修正尚待新版实机证实，不能表述为两处现象均已验收。
+
+补充渲染核查：ka4.r.n/h 仅为 ja4.f 子类提供跳转行布局及标题绑定，代理必须继承 ja4.f（r94.i 的跳转子类），已按真实渲染约束修正。
