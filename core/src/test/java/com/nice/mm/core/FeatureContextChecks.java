@@ -21,6 +21,7 @@ public final class FeatureContextChecks {
     }
     static final class Services implements FeatureResources, AutoCloseable {
         final SharedTasks tasks = new SharedTasks(1, 2, 4);
+        final Map<String, TaskOwner> owners = new HashMap<>();
         final ResourceBudget handles = new ResourceBudget(4, 2, 4);
         final ResourceBudget bytes = new ResourceBudget(32, 16, 4);
         final Map<Executable, Consumer<Executable>> dispatch = new HashMap<>();
@@ -28,7 +29,17 @@ public final class FeatureContextChecks {
             dispatch.put(key, callback);
             return () -> dispatch.remove(key);
         }, error -> { throw new AssertionError(error); });
-        @Override public TaskOwner tasks(String id, Consumer<Throwable> errors) { return tasks.open(id, 2, errors); }
+        @Override public TaskOwner tasks(String id, Consumer<Throwable> errors) {
+            TaskOwner owner = tasks.open(id, 2, errors);
+            owners.put(id, owner);
+            return owner;
+        }
+        void awaitTaskExit(String id) {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+            TaskOwner owner = owners.get(id);
+            while (owner.size() != 0 && System.nanoTime() < deadline) Thread.yield();
+            check(owner.size() == 0);
+        }
         @Override public <K,V> BudgetCache<K,V> cache(String id) { return new BudgetCache<>(bytes, id, 2); }
 @SuppressWarnings("try")
         @Override public AutoCloseable own(String id, AutoCloseable handle) throws Exception {
@@ -83,6 +94,8 @@ public final class FeatureContextChecks {
                 context.observe(method, event -> callbacks.incrementAndGet());
                 BudgetCache<String,String> cache = context.cache(); caches.add(cache); cache.put("key", "value", 8);
                 context.submit(callbacks::incrementAndGet).get(3, TimeUnit.SECONDS);
+                // Future completion precedes TaskOwner.run() finally; reopen requires actual exit.
+                services.awaitTaskExit(context.id());
             });
             registry.apply(on, 1); check(installs.get() == 0);
             registry.apply(on, 3180); registry.apply(on, 3180);
