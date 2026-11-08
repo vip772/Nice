@@ -25,7 +25,7 @@ public final class RuntimeDiagnostics {
         file = new AtomicFile(new File(context.getFilesDir(), "runtime-status.json"));
     }
 
-    public void report(Bundle report) throws IOException {
+    void report(Bundle report, boolean loggingEnabled) throws IOException {
         String event = report.getString("event", "");
         if (!event.equals("loaded") && !event.equals("error")) throw new IllegalArgumentException("Unsupported event");
         synchronized (LOCK) {
@@ -41,14 +41,16 @@ public final class RuntimeDiagnostics {
                 status.put("lastReport", now);
                 status.put("state", event.equals("loaded") ? "已加载" : "加载或功能异常");
                 root.put("status", status);
-                JSONArray events = root.optJSONArray("events");
-                if (events == null) events = new JSONArray();
-                JSONArray next = new JSONArray();
-                for (int i = Math.max(0, events.length() - MAX_EVENTS + 1); i < events.length(); i++)
-                    next.put(events.getString(i));
-                String detail = event.equals("loaded") ? "模块加载成功" : bounded(report.getString("reason", "未知错误"), 256);
-                next.put(now + " | " + detail);
-                root.put("events", next);
+                if (loggingEnabled) {
+                    JSONArray events = root.optJSONArray("events");
+                    if (events == null) events = new JSONArray();
+                    JSONArray next = new JSONArray();
+                    for (int i = Math.max(0, events.length() - MAX_EVENTS + 1); i < events.length(); i++)
+                        next.put(events.getString(i));
+                    String detail = event.equals("loaded") ? "模块加载成功" : bounded(report.getString("reason", "未知错误"), 256);
+                    next.put(now + " | " + detail);
+                    root.put("events", next);
+                }
                 byte[] bytes = root.toString().getBytes(StandardCharsets.UTF_8);
                 if (bytes.length > MAX_BYTES) throw new IOException("Diagnostics capacity exceeded");
                 FileOutputStream output = null;

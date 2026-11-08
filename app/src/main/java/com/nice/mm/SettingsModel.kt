@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.nice.mm.runtime.config.ConfigStore
+import com.nice.mm.core.config.ConfigSchema
+import com.nice.mm.core.feature.FeatureCatalog
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
@@ -18,6 +20,12 @@ import java.util.concurrent.TimeUnit
 
 /** Application-only background owner. No Activity, view or document stream is retained. */
 class SettingsModel(application: Application) : AndroidViewModel(application) {
+    var enabledFeatures by mutableStateOf<List<FeatureCatalog.Entry>>(emptyList())
+        private set
+    val enabledFeatureCount: Int
+        get() = enabledFeatures.size
+    var loggingEnabled by mutableStateOf(false)
+        private set
     var diagnostics by mutableStateOf(Bundle())
         private set
     var message by mutableStateOf("")
@@ -42,11 +50,21 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             worker.execute {
                 try {
                     action()
+                    val configuration = store.read()
+                    val activeFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+                    val enabled = configuration[ConfigSchema.LOGGING_ENABLED.id()] == true
                     val snapshot = getApplication<Application>().contentResolver
                         .call(ConfigStore.URI, "status", null, null) ?: error("诊断读取失败")
                     check(snapshot.getBoolean("ok")) { "诊断读取失败" }
                     if (!cleared) main.post {
-                        if (!cleared) { diagnostics = snapshot; message = success; busy = false; drainReload() }
+                        if (!cleared) {
+                            enabledFeatures = activeFeatures
+                            diagnostics = snapshot
+                            loggingEnabled = enabled
+                            message = success
+                            busy = false
+                            drainReload()
+                        }
                     }
                 } catch (_: Exception) {
                     if (!cleared) main.post {
@@ -68,6 +86,9 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)
             ?: error("无法打开文件")
+    }
+    fun updateLoggingEnabled(enabled: Boolean) = operate(if (enabled) "日志已开启" else "日志已关闭") {
+        store.update(ConfigSchema.LOGGING_ENABLED.id(), enabled)
     }
     fun clearLogs() = operate("日志已清空") {
         val result = getApplication<Application>().contentResolver

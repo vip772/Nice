@@ -41,6 +41,13 @@ public final class ConfigStore {
             }
         }
     }
+    /** Serialize the logging decision with setting updates; reports after disable cannot append events. */
+    public void report(android.os.Bundle report) throws IOException {
+        synchronized (LOCK) {
+            boolean enabled = Boolean.TRUE.equals(read().get(ConfigSchema.LOGGING_ENABLED.id()));
+            new RuntimeDiagnostics(context).report(report, enabled);
+        }
+    }
     public void update(String id, Object value) throws IOException {
         synchronized (LOCK) {
             Map<String,Object> values = new TreeMap<>(read());

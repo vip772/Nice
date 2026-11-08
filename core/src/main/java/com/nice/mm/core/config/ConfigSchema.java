@@ -4,6 +4,9 @@ import java.util.*;
 
 /** Single registry used by persistence, IPC and backup. New settings cannot omit a policy. */
 public final class ConfigSchema {
+    public static final SettingKey<Boolean> LOGGING_ENABLED = new SettingKey<>(
+            "diagnostics.logging_enabled", "diagnostics", Boolean.class, false, 1,
+            BackupPolicy.INCLUDE, value -> true);
     private final Map<String,SettingKey<?>> keys;
     public ConfigSchema(Collection<SettingKey<?>> definitions) {
         Map<String,SettingKey<?>> registered=new TreeMap<>();
@@ -15,7 +18,7 @@ public final class ConfigSchema {
         if (registered.size()>256) throw new IllegalArgumentException("Too many settings");
         keys=Collections.unmodifiableMap(registered);
     }
-    public static ConfigSchema standard() { return new ConfigSchema(Collections.emptyList()); }
+    public static ConfigSchema standard() { return new ConfigSchema(Collections.singletonList(LOGGING_ENABLED)); }
     /** Explicit compatibility schema, never used to activate removed settings. */
     public static ConfigSchema legacy() {
         return new ConfigSchema(Arrays.asList(

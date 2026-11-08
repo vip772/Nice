@@ -4,11 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.nice.mm.core.feature.FeatureCatalog
 
 @Composable
-internal fun EnabledFeaturesPage(modifier: Modifier) {
+internal fun EnabledFeaturesPage(features: List<FeatureCatalog.Entry>, modifier: Modifier) {
     Page(modifier) {
-        Text("已开启功能", style = MaterialTheme.typography.headlineLarge)
-        Text("暂无已开启功能", style = MaterialTheme.typography.bodyMedium)
+        Text("已开启功能（${features.size}）", style = MaterialTheme.typography.headlineLarge)
+        if (features.isEmpty()) {
+            Text("暂无已开启功能", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            features.forEach { feature ->
+                Text(feature.title(), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }

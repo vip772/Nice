@@ -26,7 +26,7 @@ internal enum class Categories(val title: String, val route: String) {
 }
 
 @Composable
-internal fun FeaturesPage(route: String?, navigate: (String) -> Unit, modifier: Modifier) {
+internal fun FeaturesPage(enabledCount: Int, route: String?, navigate: (String) -> Unit, modifier: Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     val normalizedQuery = query.trim()
     val visibleCategories = remember(normalizedQuery) {
@@ -46,7 +46,7 @@ internal fun FeaturesPage(route: String?, navigate: (String) -> Unit, modifier: 
             onClick = { navigate(ENABLED_FEATURES_ROUTE) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Text("已开启功能", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text("已开启功能（$enabledCount）", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),

@@ -23,7 +23,7 @@ public final class ConfigProvider extends ContentProvider {
             switch (method) {
                 case "report":
                     if (self || extras == null) throw new SecurityException("Host report required");
-                    new RuntimeDiagnostics(context).report(extras);
+                    new ConfigStore(context).report(extras);
                     Bundle accepted = new Bundle(); accepted.putBoolean("ok", true); return accepted;
                 case "clear-logs":
                     if (!self) throw new SecurityException("Private status");

@@ -1,22 +1,52 @@
 package com.nice.mm.core.feature;
 
+import com.nice.mm.core.config.BackupPolicy;
+import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.config.SettingKey;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Locale;
 import java.util.Objects;
 
 /** Shared source of navigation/search metadata; never stores callbacks, contexts or views. */
 public final class FeatureCatalog {
-    public record Entry(String id, String title, String keywords, String route) {
+    public record Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled) {
         public Entry {
             Objects.requireNonNull(id);
             Objects.requireNonNull(title);
             Objects.requireNonNull(keywords);
             Objects.requireNonNull(route);
+            Objects.requireNonNull(enabled);
+            if (id.isBlank() || title.isBlank() || route.isBlank() ||
+                    !id.equals(enabled.featureId()) || enabled.type() != Boolean.class ||
+                    enabled.defaultValue() || enabled.backupPolicy() != BackupPolicy.INCLUDE)
+                throw new IllegalArgumentException("Feature requires a restorable default-off switch");
         }
     }
     private static final List<Entry> ENTRIES = java.util.Collections.emptyList();
     private FeatureCatalog() { }
     public static List<Entry> all() { return ENTRIES; }
+    /** Count each catalogued feature once, never unrelated Boolean preferences. */
+    public static List<Entry> enabled(ConfigSchema schema, Map<String, ?> configuration) {
+        return enabled(ENTRIES, schema, configuration);
+    }
+    public static List<Entry> enabled(Collection<Entry> entries, ConfigSchema schema,
+                                      Map<String, ?> configuration) {
+        Map<String, Object> values = schema.validate(configuration);
+        java.util.ArrayList<Entry> result = new java.util.ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        Set<String> switches = new HashSet<>();
+        for (Entry entry : entries) {
+            if (!ids.add(entry.id()) || !switches.add(entry.enabled().id()) ||
+                    !schema.keys().contains(entry.enabled()))
+                throw new IllegalArgumentException("Invalid feature catalog registration");
+            if (Boolean.TRUE.equals(values.get(entry.enabled().id()))) result.add(entry);
+        }
+        return List.copyOf(result);
+    }
     public static List<Entry> search(String query) {
         String normalized = Objects.requireNonNull(query).trim().toLowerCase(Locale.ROOT);
         java.util.ArrayList<Entry> matches = new java.util.ArrayList<>();

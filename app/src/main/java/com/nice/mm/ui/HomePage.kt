@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nice.mm.BuildConfig
 import com.nice.mm.SettingsModel
@@ -24,12 +23,6 @@ internal fun HomePage(model: SettingsModel, modifier: Modifier) {
                     "花开花落，道尽无数世道沧桑。\n" +
                     "念随心动，无畏前方道路忐忑。\n" +
                     "繁华落尽，独享极乐无病安康。",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = "＿＿＿＿浪浪",
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.End,
                 style = MaterialTheme.typography.titleMedium
             )
         }

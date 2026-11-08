@@ -8,13 +8,23 @@ import java.util.Map;
 public final class UiFoundationChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
-        check(ConfigSchema.standard().keys().isEmpty());
+        check(ConfigSchema.standard().keys().size() == 1);
+        SettingKey<Boolean> logging = ConfigSchema.LOGGING_ENABLED;
+        check(!logging.defaultValue() && logging.backupPolicy() == BackupPolicy.INCLUDE);
+        for (boolean backup : new boolean[] {true, false}) {
+            for (boolean enabled : new boolean[] {true, false}) {
+                byte[] saved = ConfigCodec.encode(ConfigSchema.standard(), Map.of(logging.id(), enabled), backup);
+                check(ConfigCodec.decodeCurrentOrLegacy(saved, backup).get(logging.id()).equals(enabled));
+            }
+            byte[] previous = ConfigCodec.encode(new ConfigSchema(java.util.List.of()), Map.of(), backup);
+            check(Boolean.FALSE.equals(ConfigCodec.decodeCurrentOrLegacy(previous, backup).get(logging.id())));
+        }
         check(FeatureCatalog.all().isEmpty() && FeatureCatalog.search("亮屏").isEmpty());
         for (boolean backup : new boolean[] {true, false}) {
             byte[] old = ConfigCodec.encode(ConfigSchema.legacy(), Map.of("keep_screen_on.enabled", true), backup);
-            check(ConfigCodec.decodeCurrentOrLegacy(old, backup).isEmpty());
+            check(ConfigCodec.decodeCurrentOrLegacy(old, backup).equals(ConfigSchema.standard().defaults()));
             byte[] current = ConfigCodec.encode(ConfigSchema.standard(), Map.of(), backup);
-            check(ConfigCodec.decodeCurrentOrLegacy(current, backup).isEmpty());
+            check(ConfigCodec.decodeCurrentOrLegacy(current, backup).equals(ConfigSchema.standard().defaults()));
             old[10] ^= 1;
             boolean rejected = false;
             try { ConfigCodec.decodeCurrentOrLegacy(old, backup); } catch (IOException expected) { rejected = true; }
@@ -26,6 +36,6 @@ public final class UiFoundationChecks {
         try { ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(unknown, Map.of(), true), true); }
         catch (IOException expected) { rejected = true; }
         check(rejected);
-        System.out.println("PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, empty search catalog");
+        System.out.println("PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, empty search catalog, logging defaults/persistence/backup/migration");
     }
 }

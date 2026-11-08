@@ -1,5 +1,6 @@
 package com.nice.mm.ui
 
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -11,17 +12,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 
+
 @Composable
 internal fun LogPage(model: SettingsModel, modifier: Modifier) {
-    var enabled by rememberSaveable { mutableStateOf(false) }
     val export = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain")
     ) { uri -> uri?.let(model::exportLogs) }
@@ -32,26 +29,28 @@ internal fun LogPage(model: SettingsModel, modifier: Modifier) {
         ListItem(
             headlineContent = { Text("开启日志") },
             trailingContent = {
-                Switch(checked = enabled, onCheckedChange = { enabled = it })
+                Switch(
+                    checked = model.loggingEnabled,
+                    onCheckedChange = model::updateLoggingEnabled,
+                    enabled = !model.busy
+                )
             }
         )
-        if (enabled) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(onClick = model::reload, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
-                    Text("刷新日志")
-                }
-                OutlinedButton(onClick = model::clearLogs, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
-                    Text("清空日志")
-                }
-                OutlinedButton(
-                    onClick = { export.launch("Nice-logs.txt") },
-                    enabled = !model.busy,
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("导出日志") }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(onClick = model::reload, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
+                Text("刷新日志")
             }
+            OutlinedButton(onClick = model::clearLogs, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
+                Text("清空日志")
+            }
+            OutlinedButton(
+                onClick = { export.launch("Nice-logs.txt") },
+                enabled = !model.busy,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("导出日志") }
         }
         if (lines.isEmpty()) Text("暂无记录")
         lines.asReversed().forEach { line -> Text(line, style = MaterialTheme.typography.bodySmall) }

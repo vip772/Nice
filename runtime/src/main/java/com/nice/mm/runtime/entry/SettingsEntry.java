@@ -54,7 +54,7 @@ public final class SettingsEntry implements AutoCloseable {
         java.lang.reflect.InvocationHandler handler = (instance, method, args) -> {
             switch (method.getName()) {
                 case "M7": return KEY;
-                case "O7": return "Nice vip";
+                case "O7": return "Nice";
                 case "L7": case "X7": return 1;
                 case "P7": return 0; // O7 supplies the title directly, without a fake resource ID.
                 case "Q7": return group;
