@@ -12,7 +12,7 @@ for variant in ['debug','release']:
         aapt = sdk/'build-tools/36.0.0/aapt2'
         tree = subprocess.check_output([str(aapt), 'dump', 'xmltree', str(apk), '--file', 'AndroidManifest.xml'], text=True)
         assert 'android.intent.category.LAUNCHER' not in tree
-        assert 'de.robv.android.xposed.category.MODULE_SETTINGS' in tree
+        assert 'de.robv.android.xposed.category.MODULE_SETTINGS' not in tree
         with zipfile.ZipFile(apk) as archive:
             assert archive.read('META-INF/xposed/java_init.list').decode().strip()=='com.nice.mm.runtime.NiceEntry'
             assert archive.read('META-INF/xposed/scope.list').decode().strip()=='com.tencent.mm'

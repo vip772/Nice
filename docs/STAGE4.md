@@ -41,3 +41,17 @@
 源码 e9b26749c470b95b96025346e0a0ac2d0dc5cd99，CI [42452549496](https://github.com/vip772/Nice/actions/runs/42452549496) 全部成功：Lint、Debug、R8 Release、runtime、最终 API102/作用域/无 Launcher/模块设置入口检查。
 测试包 /sdcard/Download/Nice/0.4.0/app-debug.apk，ZIP CRC 通过。SHA256：3c3899c08bc1af95da304da5fc71b7cd6a7d4e334e46f90e4ff9279507e43575。
 源码与云端交付完成，等待用户统一实机验收；完成数仍 3/5。
+
+## 0.4.1 验收反馈修正
+
+用户确认无桌面图标；要求移除 LSP 设置入口，反馈框架/宿主信息为空及微信入口未出现。第四项仍未验收。
+
+设备框架日志在 14:05:16、14:09:47 均记录 Nice 在微信主进程执行 Module status reporting unavailable；Nice 私有文件目录没有 runtime-status.json。旧版日志没有异常类型，不能仅凭日志断定 IPC 权限问题。
+
+源码确定的启动缺陷：Application.attach 后的回调在 LoadedApk.mApplication 赋值前启动 HostRuntime，构造器却保存 context.getApplicationContext()。AOSP ContextImpl.getApplicationContext 返回 LoadedApk.getApplication，而 LoadedApk.makeApplication 在 Instrumentation.newApplication（内部执行 attach）返回后才给 mApplication 赋值。因此旧代码可能保存空值并在工作线程中解引用。改为构造器仅接受并直接持有 Application，不再提前查询全局 Application。加载信息回报提前至入口安装之前，入口失败不再阻止首页显示已取得的信息；框架上报失败保留受限错误阶段与异常类型。
+
+入口核对 pl SettingsInjector.injectModernMethod2：动态生成原生设置项，修改 PersonalInfo 的位置前驱，注册 UIComponent 及设置工厂。当前微信安装包定向反编译确认：r94.i 为原生条目，O7 返回标题、M7 返回唯一键、N7 返回 r94.u 位置，la4.g.d 按前驱类串联条目，la4.g.b 构建键值索引。Nice 改用这条原生链路，直接覆盖 O7 文本以避免全局 getString Hook；复制工厂结果后追加自己的项，不修改原表。保留当前前驱，因此可与 pl 入口串联。删除包裹 RecyclerView 的实现和全局 Activity.onDestroy Hook。仅支持 3180，不扩展猜测适配。
+
+LSP MAIN/MODULE_SETTINGS 过滤器已移除，MainActivity 保持 exported 供微信显式 Intent 打开；桌面入口仍无。源码和 APK 守卫同步检查两种分类均不存在。
+
+本地三组纯 Java 检查、SDK36/API102/dexmaker 定向编译通过；未执行本地 Gradle。临时 app_process IPC 探针被系统终止，未产生有效结论，不作根因证据。以上源码缺陷修正尚待新版实机证实，不能表述为两处现象均已验收。

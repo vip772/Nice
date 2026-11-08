@@ -1,6 +1,6 @@
 package com.nice.mm.runtime;
 
-import android.content.Context;
+import android.app.Application;
 import android.database.ContentObserver;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** One bounded event-driven control worker. Injection starts runtime without a global toggle. */
 public final class HostRuntime implements AutoCloseable {
-    private final Context context;
+    private final Application context;
     private final XposedInterface api;
     private final ThreadPoolExecutor control;
     private final ResourceScope resources;
@@ -29,8 +29,8 @@ public final class HostRuntime implements AutoCloseable {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
     };
 
-    public HostRuntime(Context context, XposedInterface api) {
-        this.context = context.getApplicationContext();
+    public HostRuntime(Application context, XposedInterface api) {
+        this.context = java.util.Objects.requireNonNull(context);
         this.api = api;
         control = new ThreadPoolExecutor(1, 1, 15, TimeUnit.SECONDS, new ArrayBlockingQueue<>(4), work -> {
             Thread thread = new Thread(work, "Nice-control"); thread.setDaemon(true); return thread;
@@ -48,9 +48,9 @@ public final class HostRuntime implements AutoCloseable {
                 observing = true;
                 refresh();
                 if (closed.get()) return;
-                if (version == 3180L) SettingsEntry.install(api, context.getClassLoader(), resources,
-                        error -> enqueueError("settings.entry", error));
                 reportLoaded(info);
+                if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
+                        error -> enqueueError("settings.entry", error));
                 if (version != 3180L) reportError("settings.unsupported_version", new IllegalStateException());
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         });
@@ -125,7 +125,9 @@ public final class HostRuntime implements AutoCloseable {
             if (reply == null || !reply.getBoolean("ok"))
                 throw new IllegalStateException("Status report rejected");
         }
-        catch (RuntimeException unavailable) { api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable"); }
+        catch (RuntimeException unavailable) { api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable: "
+                    + status.getString("event") + " / " + status.getString("reason", "")
+                    + " / " + unavailable.getClass().getSimpleName()); }
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;

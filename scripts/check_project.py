@@ -36,6 +36,6 @@ manifest = ET.parse(root/'app/src/main/AndroidManifest.xml').getroot()
 android = '{http://schemas.android.com/apk/res/android}'
 categories = [node.get(android+'name') for node in manifest.iter('category')]
 assert 'android.intent.category.LAUNCHER' not in categories
-assert 'de.robv.android.xposed.category.MODULE_SETTINGS' in categories
+assert 'de.robv.android.xposed.category.MODULE_SETTINGS' not in categories
 assert not (root/'runtime/src/main/java/com/nice/mm/runtime/features/KeepScreenOnFeature.java').exists()
-print('PASS: no launcher, module settings entry, retired sample feature')
+print('PASS: no launcher or LSP settings entry, retired sample feature')

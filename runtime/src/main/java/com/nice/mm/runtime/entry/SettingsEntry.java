@@ -1,131 +1,129 @@
 package com.nice.mm.runtime.entry;
 
-import android.app.Activity;
+import android.app.Application;
+import android.content.Context;
 import android.content.Intent;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import com.android.dx.stock.ProxyBuilder;
 import com.nice.mm.core.lifecycle.ResourceScope;
 import io.github.libxposed.api.XposedInterface;
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
+import java.io.File;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.function.Consumer;
 
-/** Version-3180 adapter: a separate entry above the native list, without altering its adapter. */
+/** Version 3180 native settings item; no list reparenting or global resource interception. */
 public final class SettingsEntry implements AutoCloseable {
-    private static final String PAGE = "com.tencent.mm.plugin.setting.ui.setting_new.MainSettingsUI";
-    private static final String BASE = "com.tencent.mm.plugin.setting.ui.setting_new.base.BaseSettingPrefUI";
-    private static final int LIST_ID = 2131384495;
-    private static final String TAG = "com.nice.mm.settings.entry";
-    private final ArrayList<WeakReference<LinearLayout>> wrappers = new ArrayList<>();
-    private final Consumer<Throwable> errors;
+    private static final String PREFIX = "com.tencent.mm.plugin.setting.ui.setting_new.";
+    private static final String KEY = "com.nice.mm.settings";
     private volatile boolean closed;
+    private volatile Location location;
+    private record Location(Class<?> parent, Class<?> front) { }
+    private SettingsEntry() { }
 
-    private SettingsEntry(Consumer<Throwable> errors) { this.errors = errors; }
-
-    public static void install(XposedInterface api, ClassLoader loader, ResourceScope scope,
-                               Consumer<Throwable> errors) throws Exception {
-        SettingsEntry owner = new SettingsEntry(errors);
+    public static void install(Application application, XposedInterface api, ClassLoader loader,
+                               ResourceScope scope, Consumer<Throwable> errors) throws Exception {
+        SettingsEntry owner = new SettingsEntry();
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
-        Class<?> base = Class.forName(BASE, false, loader);
-        XposedInterface.HookHandle create = api.hook(base.getDeclaredMethod("onCreate", Bundle.class))
-            .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
-                Object result = chain.proceed();
-                Activity activity = (Activity) chain.getThisObject();
-                if (!owner.closed && activity.getClass().getName().equals(PAGE)) owner.attach(activity);
-                return result;
-            });
-        if (!scope.own(create::unhook)) throw new IllegalStateException("Entry hook rejected");
-        XposedInterface.HookHandle destroy = api.hook(Activity.class.getDeclaredMethod("onDestroy"))
-            .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
-                Activity activity = (Activity) chain.getThisObject();
-                if (activity.getClass().getName().equals(PAGE)) {
-                    try { owner.detach(activity); } catch (RuntimeException failure) { errors.accept(failure); }
-                }
-                return chain.proceed();
-            });
-        if (!scope.own(destroy::unhook)) throw new IllegalStateException("Destroy hook rejected");
-    }
-
-    private void attach(Activity activity) {
-        try {
-            if (closed || activity.isFinishing()) return;
-            View list = activity.findViewById(LIST_ID);
-            if (list == null || !(list.getParent() instanceof ViewGroup))
-                throw new IllegalStateException("Expected settings list missing");
-            ViewGroup parent = (ViewGroup) list.getParent();
-            if (TAG.equals(parent.getTag())) return;
-            wrappers.removeIf(reference -> reference.get() == null);
-            if (wrappers.size() >= 4) throw new IllegalStateException("Settings entry capacity reached");
-            int index = parent.indexOfChild(list);
-            ViewGroup.LayoutParams original = list.getLayoutParams();
-            LinearLayout wrapper = new LinearLayout(activity);
-            wrapper.setTag(TAG);
-            wrapper.setOrientation(LinearLayout.VERTICAL);
-            TextView entry = new TextView(activity);
-            entry.setText("nice vip");
-            entry.setTextSize(17);
-            int inset = Math.round(20 * activity.getResources().getDisplayMetrics().density);
-            entry.setPadding(inset, inset, inset, inset);
-            android.util.TypedValue color = new android.util.TypedValue();
-            if (activity.getTheme().resolveAttribute(android.R.attr.textColorPrimary, color, true)) {
-                if (color.resourceId != 0) entry.setTextColor(activity.getColorStateList(color.resourceId));
-                else entry.setTextColor(color.data);
+        Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
+        Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
+        Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
+        Class<?> header = Class.forName(PREFIX + "settings.SettingAdditionHeaderSearch", false, loader);
+        Class<?> item = Class.forName("r94.i", false, loader);
+        Class<?> placement = Class.forName("r94.u", false, loader);
+        Class<?> activity = Class.forName("androidx.appcompat.app.AppCompatActivity", false, loader);
+        Constructor<?> newLocation = placement.getConstructor(Class.class, Class.class);
+        Method personalLocation = personal.getDeclaredMethod("N7");
+        Field parentField = placement.getDeclaredField("a");
+        Field frontField = placement.getDeclaredField("b");
+        parentField.setAccessible(true);
+        frontField.setAccessible(true);
+        owner.location = new Location(group, header);
+        item.getDeclaredMethod("c8", Context.class, View.class, int.class);
+        item.getDeclaredMethod("O7");
+        File cache = new File(application.getCodeCacheDir(), "nice-setting-item-3180");
+        if (!cache.isDirectory() && !cache.mkdirs()) throw new IllegalStateException("Proxy cache unavailable");
+        Class<?> proxy = ProxyBuilder.forClass(item).parentClassLoader(loader).dexCache(cache)
+                .constructorArgTypes(activity).buildProxyClass();
+        java.lang.reflect.InvocationHandler handler = (instance, method, args) -> {
+            switch (method.getName()) {
+                case "M7": return KEY;
+                case "O7": return "nice vip";
+                case "L7": case "X7": return 1;
+                case "P7": return 0; // O7 supplies the title directly, without a fake resource ID.
+                case "Q7": return group;
+                case "N7":
+                    Location current = owner.location;
+                    return newLocation.newInstance(current.parent(), current.front());
+                case "c8":
+                    if (!owner.closed) {
+                        try {
+                            Context context = (Context) args[0];
+                            context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity"));
+                        } catch (RuntimeException failure) { errors.accept(failure); }
+                    }
+                    return null;
+                default:
+                    if (Modifier.isAbstract(method.getModifiers()))
+                        throw new IllegalStateException("Unmapped native setting contract");
+                    return ProxyBuilder.callSuper(instance, method, args == null ? new Object[0] : args);
             }
-            entry.setOnClickListener(view -> {
-                try {
-                    view.getContext().startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity"));
-                } catch (RuntimeException failure) { errors.accept(failure); }
-            });
-            wrappers.add(new WeakReference<>(wrapper));
-            parent.removeViewAt(index);
-            try {
-                wrapper.addView(entry, new LinearLayout.LayoutParams(-1, -2));
-                wrapper.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
-                parent.addView(wrapper, index, original);
-            } catch (RuntimeException failure) {
-                wrapper.removeView(list);
-                if (wrapper.getParent() == parent) parent.removeView(wrapper);
-                parent.addView(list, Math.min(index, parent.getChildCount()), original);
-                throw failure;
-            }
-        } catch (RuntimeException failure) { errors.accept(failure); }
-    }
-
-    private void detach(Activity activity) {
-        for (java.util.Iterator<WeakReference<LinearLayout>> it = wrappers.iterator(); it.hasNext();) {
-            LinearLayout wrapper = it.next().get();
-            if (wrapper == null) { it.remove(); continue; }
-            if (wrapper.getContext() == activity) { restore(wrapper); it.remove(); }
-        }
-    }
-
-    private static void restore(LinearLayout wrapper) {
-        if (wrapper.getChildCount() < 2 || !(wrapper.getParent() instanceof ViewGroup)) return;
-        ViewGroup parent = (ViewGroup) wrapper.getParent();
-        int index = parent.indexOfChild(wrapper);
-        View list = wrapper.getChildAt(1);
-        ViewGroup.LayoutParams params = wrapper.getLayoutParams();
-        wrapper.getChildAt(0).setOnClickListener(null);
-        wrapper.removeView(list);
-        parent.removeView(wrapper);
-        parent.addView(list, index, params);
-    }
-
-    @Override public void close() {
-        closed = true;
-        Runnable cleanup = () -> {
-            for (WeakReference<LinearLayout> reference : wrappers) {
-                LinearLayout wrapper = reference.get();
-                if (wrapper != null) try { restore(wrapper); } catch (RuntimeException failure) { errors.accept(failure); }
-            }
-            wrappers.clear();
         };
-        if (Looper.myLooper() == Looper.getMainLooper()) cleanup.run();
-        else new Handler(Looper.getMainLooper()).post(cleanup);
+        Constructor<?> constructor = proxy.getConstructor(activity);
+        own(scope, api.hook(constructor).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                .intercept(chain -> {
+                    Object result = chain.proceed();
+                    ProxyBuilder.setInvocationHandler(chain.getThisObject(), handler);
+                    return result;
+                }));
+        own(scope, api.hook(personalLocation).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                .intercept(chain -> {
+                    Object original = chain.proceed();
+                    if (owner.closed || original == null) return original;
+                    try {
+                        Class<?> previous = (Class<?>) frontField.get(original);
+                        if (previous == proxy) return original;
+                        Class<?> parent = (Class<?>) parentField.get(original);
+                        Object patched = newLocation.newInstance(parent, proxy);
+                        owner.location = new Location(parent, previous);
+                        return patched;
+                    } catch (ReflectiveOperationException failure) { errors.accept(failure); return original; }
+                }));
+        own(scope, api.hook(page.getDeclaredMethod("superImportUIComponents", HashSet.class))
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
+                    Object result = chain.proceed();
+                    if (!owner.closed) {
+                        @SuppressWarnings("unchecked")
+                        HashSet<Class<?>> classes = (HashSet<Class<?>>) chain.getArg(0);
+                        classes.add(proxy);
+                    }
+                    return result;
+                }));
+        // The native factory also builds items for keyed navigation, independently of page imports.
+        Class<?> factory = Class.forName("la4.g", false, loader);
+        own(scope, api.hook(factory.getDeclaredMethod("b", activity))
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
+                    Object result = chain.proceed();
+                    if (owner.closed) return result;
+                    try {
+                        @SuppressWarnings("unchecked")
+                        HashMap<String, Object> original = (HashMap<String, Object>) result;
+                        HashMap<String, Object> patched = new HashMap<>(original);
+                        Object instance = constructor.newInstance(chain.getArg(0));
+                        ProxyBuilder.setInvocationHandler(instance, handler);
+                        patched.put(KEY, instance);
+                        return patched;
+                    } catch (ReflectiveOperationException | RuntimeException failure) {
+                        errors.accept(failure); return result;
+                    }
+                }));
     }
+    private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
+        if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");
+    }
+    @Override public void close() { closed = true; }
 }
