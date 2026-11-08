@@ -42,7 +42,8 @@ public final class HostRuntime implements AutoCloseable {
         resources = new ResourceScope(8, error -> reportError("entry.cleanup", error));
         services = new RuntimeServices(api, error -> enqueueError("shared.callback", error));
         resources.own(services);
-        features = new FeatureRegistry(ConfigStore.SCHEMA, error -> reportError("feature.lifecycle", error));
+        features = new FeatureRegistry(ConfigStore.SCHEMA, services, "com.tencent.mm",
+                error -> enqueueError("feature.lifecycle", error));
     }
     public void start() {
         if (closed.get() || !started.compareAndSet(false, true)) return;
@@ -54,6 +55,7 @@ public final class HostRuntime implements AutoCloseable {
                 if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
                         error -> enqueueError("settings.entry", error), this::connectFromSettings);
                 else reportError("settings.unsupported_version", new IllegalStateException());
+                RuntimeFeatures.register(features);
                 refresh();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         }); } catch (RejectedExecutionException ignored) { close(); }

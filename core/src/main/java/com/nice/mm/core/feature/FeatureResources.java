@@ -1,0 +1,14 @@
+package com.nice.mm.core.feature;
+
+import com.nice.mm.core.lifecycle.BudgetCache;
+import com.nice.mm.core.lifecycle.TaskOwner;
+import java.lang.reflect.Executable;
+import java.util.function.Consumer;
+
+/** Trusted runtime adapter. Business installers receive only FeatureContext. */
+public interface FeatureResources {
+    TaskOwner tasks(String feature, Consumer<Throwable> errors);
+    <K, V> BudgetCache<K, V> cache(String feature);
+    AutoCloseable own(String feature, AutoCloseable handle) throws Exception;
+    AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception;
+}

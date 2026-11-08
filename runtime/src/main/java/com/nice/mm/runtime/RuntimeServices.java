@@ -6,7 +6,7 @@ import java.lang.reflect.Executable;
 import java.util.function.Consumer;
 
 /** One budget domain per host runtime. Business resources must be owned by feature sessions. */
-public final class RuntimeServices implements AutoCloseable {
+public final class RuntimeServices implements com.nice.mm.core.feature.FeatureResources, AutoCloseable {
     private final SharedTasks tasks = new SharedTasks(2, 32, 128);
     private final ResourceBudget handles = new ResourceBudget(512, 16, 128);
     private final ResourceBudget cacheBytes = new ResourceBudget(8L * 1024 * 1024, 1024 * 1024, 128);

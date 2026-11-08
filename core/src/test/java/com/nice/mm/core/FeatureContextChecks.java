@@ -1,0 +1,136 @@
+package com.nice.mm.core;
+
+import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.lifecycle.*;
+import java.io.IOException;
+import java.lang.reflect.Executable;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
+/** Real shared primitives with an in-memory physical host hook. */
+public final class FeatureContextChecks {
+    private static void check(boolean value) { if (!value) throw new AssertionError(); }
+    @FunctionalInterface private interface Action { void run() throws Exception; }
+    private static void reject(Action action) throws Exception {
+        try { action.run(); }
+        catch (IllegalArgumentException | IllegalStateException | RejectedExecutionException expected) { return; }
+        throw new AssertionError("Expected rejection");
+    }
+    static final class Services implements FeatureResources, AutoCloseable {
+        final SharedTasks tasks = new SharedTasks(1, 2, 4);
+        final ResourceBudget handles = new ResourceBudget(4, 2, 4);
+        final ResourceBudget bytes = new ResourceBudget(32, 16, 4);
+        final Map<Executable, Consumer<Executable>> dispatch = new HashMap<>();
+        final SharedHooks<Executable, Executable> hooks = new SharedHooks<>(2, 4, 2, 4, (key, callback) -> {
+            dispatch.put(key, callback);
+            return () -> dispatch.remove(key);
+        }, error -> { throw new AssertionError(error); });
+        @Override public TaskOwner tasks(String id, Consumer<Throwable> errors) { return tasks.open(id, 2, errors); }
+        @Override public <K,V> BudgetCache<K,V> cache(String id) { return new BudgetCache<>(bytes, id, 2); }
+@SuppressWarnings("try")
+        @Override public AutoCloseable own(String id, AutoCloseable handle) throws Exception {
+            AutoCloseable permit;
+            try { permit = handles.reserve(id, 1); }
+            catch (RuntimeException failure) { handle.close(); throw failure; }
+            return new AutoCloseable() {
+                private boolean closed;
+                @Override public synchronized void close() throws Exception {
+                    if (closed) return;
+                    closed = true;
+                    handle.close();
+                    permit.close();
+                }
+            };
+        }
+        @Override public AutoCloseable observe(Executable method, String id, Consumer<Executable> callback) throws Exception {
+            return hooks.subscribe(method, id, callback);
+        }
+        @Override public void close() { tasks.close(); hooks.close(); }
+    }
+    static FeatureResources resources() { return new Services(); }
+    private static final SettingKey<Boolean> ENABLED = new SettingKey<>(
+            "sample.enabled", "sample", Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);
+    private static final SettingKey<String> TEXT = new SettingKey<>(
+            "sample.text", "sample", String.class, "", 1, BackupPolicy.INCLUDE, value -> true);
+    private static FeatureDefinition definition(int capacity) {
+        return new FeatureDefinition("sample", "Sample", "test", "sample", ENABLED, List.of(ENABLED, TEXT),
+                Set.of("com.tencent.mm"), Set.of(3180L), capacity);
+    }
+    public static void observed() { }
+    public static void main(String[] args) throws Exception {
+        FeatureDefinition definition = definition(8);
+        ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));
+        Map<String,Object> on = new HashMap<>(schema.defaults());
+        on.put(ENABLED.id(), true); on.put(TEXT.id(), "restored");
+        check(FeatureCatalog.enabled(List.of(definition.catalogEntry()), schema, on).size() == 1);
+        reject(() -> FeatureDefinitions.schema(List.of(definition, definition)));
+        reject(() -> new FeatureDefinition("other", "Other", "", "other", ENABLED, List.of(ENABLED),
+                Set.of("com.tencent.mm"), Set.of(3180L), 2));
+        try (Services services = new Services()) {
+            AtomicInteger installs = new AtomicInteger(), closed = new AtomicInteger(), callbacks = new AtomicInteger();
+            List<Throwable> errors = new ArrayList<>();
+            FeatureContext[] current = new FeatureContext[1];
+            List<BudgetCache<String,String>> caches = new ArrayList<>();
+            Executable method = FeatureContextChecks.class.getMethod("observed");
+            FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+            registry.register(definition, context -> {
+                installs.incrementAndGet(); current[0] = context;
+                check(context.setting(TEXT).equals(on.get(TEXT.id())));
+                context.own(closed::incrementAndGet);
+                context.observe(method, event -> callbacks.incrementAndGet());
+                BudgetCache<String,String> cache = context.cache(); caches.add(cache); cache.put("key", "value", 8);
+                context.submit(callbacks::incrementAndGet).get(3, TimeUnit.SECONDS);
+            });
+            registry.apply(on, 1); check(installs.get() == 0);
+            registry.apply(on, 3180); registry.apply(on, 3180);
+            check(installs.get() == 1 && services.bytes.used() == 8 && services.handles.used() == 1);
+            Consumer<Executable> physical = services.dispatch.get(method);
+            physical.accept(method); check(callbacks.get() == 2);
+            FeatureContext old = current[0];
+            Runnable late = old.guard(callbacks::incrementAndGet);
+            on.put(ConfigSchema.LOGGING_ENABLED.id(), true); registry.apply(on, 3180);
+            check(installs.get() == 1);
+            on.put(TEXT.id(), "changed"); registry.apply(on, 3180);
+            check(installs.get() == 2 && closed.get() == 1 && !old.isActive());
+            late.run(); physical.accept(method); check(callbacks.get() == 3);
+            reject(() -> old.submit(() -> {})); reject(() -> old.cache());
+            reject(() -> old.listen(() -> { throw new AssertionError("Late registration"); }));
+            reject(() -> old.own(closed::incrementAndGet)); check(closed.get() == 2);
+            reject(() -> registry.register(definition, context -> {}));
+            reject(() -> current[0].setting(ConfigSchema.LOGGING_ENABLED));
+            byte[] backup = ConfigCodec.encode(schema, on, true);
+            registry.close(); check(services.bytes.used() == 0 && services.handles.used() == 0);
+            check(services.hooks.pointCount() == 0 && services.hooks.subscriptionCount() == 0);
+            check(caches.stream().allMatch(cache -> cache.size() == 0));
+            int before = callbacks.get(); late.run(); physical.accept(method); check(callbacks.get() == before);
+            Map<String,Object> restored = ConfigCodec.decode(schema, backup, true);
+            registry.apply(restored, 3180); check(installs.get() == 3 && current[0].setting(TEXT).equals("changed"));
+            registry.close(); registry.close();
+            check(errors.isEmpty() && services.handles.used() == 0);
+            FeatureRegistry wrongProcess = new FeatureRegistry(schema, services, "com.tencent.mm:tools", errors::add);
+            wrongProcess.register(definition, context -> { throw new AssertionError("Wrong process"); });
+            wrongProcess.apply(on, 3180); wrongProcess.close();
+            FeatureRegistry failing = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+            failing.register(definition(1), context -> {
+                context.own(closed::incrementAndGet);
+                context.own(closed::incrementAndGet);
+            });
+            failing.apply(on, 3180); check(errors.size() == 1 && services.handles.used() == 0);
+            failing.close(); errors.clear();
+            FeatureRegistry rollback = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+            rollback.register(definition, context -> {
+                context.observe(method, event -> {});
+                context.<String,String>cache().put("payload", "data", 16);
+                context.listen(() -> closed::incrementAndGet);
+                throw new IOException("Install failed");
+            });
+            rollback.apply(on, 3180);
+            check(errors.size() == 1 && services.bytes.used() == 0 && services.handles.used() == 0);
+            check(services.hooks.pointCount() == 0); rollback.close();
+        }
+        System.out.println("PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore");
+    }
+}

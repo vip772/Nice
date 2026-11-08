@@ -44,11 +44,12 @@ public final class FrameworkChecks {
         check("".equals(ConfigCodec.decode(privateSchema,sanitized,true).get(secret.id())));
         SettingKey<Boolean> enabled=new SettingKey<>("test.enabled","test",Boolean.class,false,1,BackupPolicy.INCLUDE,v -> true);
         ConfigSchema featureSchema=new ConfigSchema(Arrays.asList(enabled));
-        FeatureRegistry registry=new FeatureRegistry(featureSchema,error -> {});
+        FeatureRegistry registry=new FeatureRegistry(featureSchema, FeatureContextChecks.resources(), "com.tencent.mm", error -> {});
         AtomicInteger installs=new AtomicInteger(), closes=new AtomicInteger();
-        registry.register(new FeatureRegistry.Definition("test",enabled,Collections.singleton(123L),s -> {
+        registry.register(new FeatureDefinition("test", "Test", "", "test", enabled, List.of(enabled),
+                Set.of("com.tencent.mm"), Set.of(123L), 8), s -> {
             installs.incrementAndGet(); s.own(closes::incrementAndGet);
-        },8));
+        });
         Map<String,Object> on=new TreeMap<>(featureSchema.defaults());
         on.put(enabled.id(),true);
         registry.apply(on,999L); check(installs.get()==0);

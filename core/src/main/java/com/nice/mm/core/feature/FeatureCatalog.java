@@ -26,7 +26,8 @@ public final class FeatureCatalog {
                 throw new IllegalArgumentException("Feature requires a restorable default-off switch");
         }
     }
-    private static final List<Entry> ENTRIES = java.util.Collections.emptyList();
+    private static final List<Entry> ENTRIES = java.util.Collections.unmodifiableList(FeatureDefinitions.all().stream()
+            .map(FeatureDefinition::catalogEntry).collect(java.util.stream.Collectors.toList()));
     private FeatureCatalog() { }
     public static List<Entry> all() { return ENTRIES; }
     /** Count each catalogued feature once, never unrelated Boolean preferences. */

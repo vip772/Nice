@@ -18,7 +18,7 @@ public final class ConfigSchema {
         if (registered.size()>256) throw new IllegalArgumentException("Too many settings");
         keys=Collections.unmodifiableMap(registered);
     }
-    public static ConfigSchema standard() { return new ConfigSchema(Collections.singletonList(LOGGING_ENABLED)); }
+    public static ConfigSchema standard() { return com.nice.mm.core.feature.FeatureDefinitions.schema(com.nice.mm.core.feature.FeatureDefinitions.all()); }
     /** Explicit compatibility schema, never used to activate removed settings. */
     public static ConfigSchema legacy() {
         return new ConfigSchema(Arrays.asList(

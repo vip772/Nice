@@ -6,6 +6,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
+from feature_guardrails import check as check_features
+check_features(root)
 for p in root.rglob('*.xml'):
     if 'build' not in p.parts:
         ET.parse(p)
@@ -24,7 +26,7 @@ for p in (root/'app/src/main/res').glob('mipmap-anydpi-*/*.xml'):
 sources=list((root/'core/src').rglob('*.java'))
 with tempfile.TemporaryDirectory(prefix='nice-check-') as output:
     subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',output,*map(str,sources)],check=True)
-    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks','ControlChecks','SharedChecks','FeatureSelectionChecks']:
+    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks','ControlChecks','SharedChecks','FeatureSelectionChecks','FeatureContextChecks']:
         subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
 print('PASS: XML, application identity and initial source boundary guardrails')
 

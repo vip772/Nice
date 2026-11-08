@@ -1,0 +1,80 @@
+package com.nice.mm.core.feature;
+
+import com.nice.mm.core.config.SettingKey;
+import com.nice.mm.core.lifecycle.BudgetCache;
+import com.nice.mm.core.lifecycle.TaskOwner;
+import java.lang.reflect.Executable;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Consumer;
+
+/** One enable generation. Acquisitions are owned before escaping to business code. */
+public final class FeatureContext {
+    private final FeatureDefinition definition;
+    private final Map<String, Object> configuration;
+    private final FeatureController.Session session;
+    private final FeatureResources resources;
+    private final Consumer<Throwable> errors;
+    private TaskOwner tasks;
+
+    FeatureContext(FeatureDefinition definition, Map<String, Object> configuration,
+                   FeatureController.Session session, FeatureResources resources, Consumer<Throwable> errors) {
+        this.definition = definition;
+        this.configuration = Map.copyOf(configuration);
+        this.session = session;
+        this.resources = resources;
+        this.errors = errors;
+    }
+    public String id() { return definition.id(); }
+    public boolean isActive() { return session.isActive(); }
+    public <T> T setting(SettingKey<T> key) {
+        if (!definition.settings().contains(key)) throw new IllegalArgumentException("Foreign setting");
+        return key.type().cast(configuration.get(key.id()));
+    }
+    private void requireActive() {
+        if (!isActive()) throw new RejectedExecutionException("Feature generation closed");
+    }
+    /** Guards late entry; already-running work must cooperate with cancellation. */
+    public Runnable guard(Runnable callback) {
+        Objects.requireNonNull(callback);
+        return () -> { if (isActive()) callback.run(); };
+    }
+    public <E> Consumer<E> guard(Consumer<E> callback) {
+        Objects.requireNonNull(callback);
+        return event -> { if (isActive()) callback.accept(event); };
+    }
+    public synchronized Future<?> submit(Runnable work) {
+        Objects.requireNonNull(work);
+        requireActive();
+        if (tasks == null) {
+            TaskOwner next = resources.tasks(id(), errors);
+            session.own(next);
+            tasks = next;
+        }
+        return tasks.submit(guard(work));
+    }
+    public <K, V> BudgetCache<K, V> cache() {
+        requireActive();
+        BudgetCache<K, V> cache = resources.cache(id());
+        session.own(cache);
+        return cache;
+    }
+    /** Observation after successful calls only; modifying hooks need a reviewed adapter. */
+    public void observe(Executable method, Consumer<Executable> callback) throws Exception {
+        requireActive();
+        session.own(resources.observe(method, id(), guard(callback)));
+    }
+    @FunctionalInterface public interface Registration { AutoCloseable register() throws Exception; }
+    /** Register platform listeners with guarded callbacks and a matching unregister handle. */
+    public void listen(Registration registration) throws Exception {
+        Objects.requireNonNull(registration);
+        requireActive();
+        own(Objects.requireNonNull(registration.register()));
+    }
+    /** Late ownership transfer still closes the supplied resource immediately on rejection. */
+    public void own(AutoCloseable handle) throws Exception {
+        session.own(resources.own(id(), Objects.requireNonNull(handle)));
+    }
+}
