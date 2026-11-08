@@ -23,6 +23,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var busy by mutableStateOf(false)
         private set
+    private var reloadPending = false
     private val store = ConfigStore(application)
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var cleared = false
@@ -44,11 +45,11 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                         .call(ConfigStore.URI, "status", null, null) ?: error("诊断读取失败")
                     check(snapshot.getBoolean("ok")) { "诊断读取失败" }
                     main.post {
-                        if (!cleared) { diagnostics = snapshot; message = success; busy = false }
+                        if (!cleared) { diagnostics = snapshot; message = success; busy = false; drainReload() }
                     }
                 } catch (_: Exception) {
                     main.post {
-                        if (!cleared) { message = "操作失败，文件可能损坏或无法访问，请检查后重试。"; busy = false }
+                        if (!cleared) { message = "操作失败，文件可能损坏或无法访问，请检查后重试。"; busy = false; drainReload() }
                     }
                 }
             }
@@ -56,7 +57,13 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun connectionFailed() { message = "宿主连接授权失败，请检查微信安装状态后重新从微信入口打开。" }
-    fun reload() = operate("") { store.read() }
+    private fun drainReload() {
+        if (reloadPending) { reloadPending = false; reload() }
+    }
+    fun reload() {
+        if (busy) { reloadPending = true; return }
+        operate("") { store.read() }
+    }
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)
             ?: error("无法打开文件")
