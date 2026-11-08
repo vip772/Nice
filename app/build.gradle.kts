@@ -9,8 +9,8 @@ android {
         applicationId = "com.nice.mm"
         minSdk = 27
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.2"
+        versionCode = 7
+        versionName = "0.4.3"
     }
     buildTypes {
         release {

@@ -74,7 +74,7 @@ public final class SettingsEntry implements AutoCloseable {
                                 }
                             };
                             context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
-                                    .putExtra("com.nice.mm.CONNECT", ready));
+                                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(ready)));
                         } catch (RuntimeException failure) { errors.accept(failure); }
                     }
                     return null;

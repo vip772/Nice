@@ -70,3 +70,8 @@ Provider 在系统已注册且 exported；包查询关系显示 Nice 声明的 c
 ### 0.4.2 交付证据
 最终源码 c0664c18e9e14f6431f267d5c8ab49f43babefa7（包含连接期间刷新合并，避免首页首次回报被忙状态丢弃）；CI https://github.com/vip772/Nice/actions/runs/42459056619 completed/success，三组 Java、架构检查、Lint、Debug、R8 Release、runtime 与最终 APK 检查通过。SDK36/API102/dexmaker 定向 javac 通过，未在本地运行 Gradle。
 测试包 /sdcard/Download/Nice/0.4.2/app-debug.apk，ZIP CRC 通过，SHA256 125171dcdf71f9b3a576f807d81304342b0106839765b7cbd3f4dee5ed9d442c。源码与交付完成，未安装且无新版入口、URI授权或宿主回报实机成功记录。第四项等待验收，3/5，第五项未启动。
+
+## 0.4.3：回调 Parcelable 类加载断点
+用户确认微信入口显示且可进入 Nice，首页仍全部尚未读取。设备安装 versionCode 6；Nice 私有目录无 runtime-status.json。logcat Parcel 在微信 PID31536 明确记录 ClassNotFoundException: com.nice.mm.MainActivity$connectHost$reply$1，发生于 SettingsEntry$1.onReceiveResult 的 Bundle.getParcelable；重新连接未执行。原因是 putParcelable 发送匿名 ResultReceiver 子类时编码了 UI 类名，微信的模块类加载器没有 app 页面类。
+修正双向回调：用 Parcel 写入 Binder 后由 ResultReceiver.CREATOR 重建系统 ResultReceiver，再放入 Intent/Bundle，保留本地回调而不跨进程发送实现类名。共核查两处回调传输，均使用 ReceiverTransport.remote。无新增轮询、线程或页面强引用。
+专项回归 tests/android/ReceiverCheck.java：SDK36 编译为临时 dex（非项目 APK），在设备 app_process 执行隔离类加载器测试，旧匿名子类失败可重现；修正对象精确为系统 ResultReceiver，Bundle 解码及 send(73) 回调通过。三组纯 Java、SDK36/API102/dexmaker 编译与 diff 检查通过。尚待 CI 和微信新版宿主回报实机确认，清单仍 3/5。

@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ResultReceiver
 import com.nice.mm.runtime.config.ConfigStore
+import com.nice.mm.runtime.config.ReceiverTransport
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -39,7 +40,7 @@ class MainActivity : ComponentActivity() {
                 if (!current.isFinishing && !current.isDestroyed) current.model.reload()
             }
         }
-        ready.send(0, Bundle().apply { putParcelable("reply", reply) })
+        ready.send(0, Bundle().apply { putParcelable("reply", ReceiverTransport.remote(reply)) })
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
