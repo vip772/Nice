@@ -1,0 +1,44 @@
+package com.nice.mm.runtime;
+
+import android.app.Application;
+import android.content.Context;
+import android.util.Log;
+import io.github.libxposed.api.XposedModule;
+import io.github.libxposed.api.XposedModuleInterface;
+import io.github.libxposed.api.XposedInterface;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** Native API 102 entry. No legacy API shims; bootstrap hook removes itself after attach. */
+public final class NiceEntry extends XposedModule {
+    private boolean mainProcess;
+    private boolean installed;
+    @Override public void onModuleLoaded(XposedModuleInterface.ModuleLoadedParam param) {
+        mainProcess=!param.isSystemServer() && "com.tencent.mm".equals(param.getProcessName());
+    }
+    @Override public synchronized void onPackageReady(XposedModuleInterface.PackageReadyParam param) {
+        if (!mainProcess || installed || !"com.tencent.mm".equals(param.getPackageName())) return;
+        installed=true;
+        AtomicReference<XposedInterface.HookHandle> bootstrap=new AtomicReference<>();
+        try {
+            bootstrap.set(hook(Application.class.getDeclaredMethod("attach",Context.class))
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                .intercept(chain -> {
+                    Object result=chain.proceed(); // Never swallow a host exception.
+                    XposedInterface.HookHandle handle=bootstrap.getAndSet(null);
+                    if (handle!=null) {
+                        try { handle.unhook(); } catch (RuntimeException ignored) { }
+                    }
+                    Application app=(Application)chain.getThisObject();
+                    try {
+                        HostRuntime runtime=new HostRuntime(app);
+                        runtime.start();
+                    } catch (Exception failure) {
+                        log(Log.ERROR,"Nice","Runtime initialization disabled",failure);
+                    }
+                    return result;
+                }));
+        } catch (Exception failure) {
+            log(Log.ERROR,"Nice","Bootstrap installation disabled",failure);
+        }
+    }
+}

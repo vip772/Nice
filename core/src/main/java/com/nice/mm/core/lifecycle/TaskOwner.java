@@ -1,0 +1,54 @@
+package com.nice.mm.core.lifecycle;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
+import java.util.Objects;
+
+/** Shared executor is borrowed, never shut down. Completed and cancelled tasks leave the owner. */
+public final class TaskOwner implements AutoCloseable {
+    private final ThreadPoolExecutor executor;
+    private final int capacity;
+    private final Consumer<Throwable> errors;
+    private final Set<FutureTask<Void>> tasks = new HashSet<>();
+    private boolean closed;
+
+    public TaskOwner(ThreadPoolExecutor executor, int capacity, Consumer<Throwable> errors) {
+        if (capacity < 1 || executor.getQueue().remainingCapacity() == Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Bounded executor and positive capacity required");
+        if (!(executor.getRejectedExecutionHandler() instanceof ThreadPoolExecutor.AbortPolicy))
+            throw new IllegalArgumentException("Executor must reject explicitly");
+        this.executor=executor; this.capacity=capacity; this.errors=Objects.requireNonNull(errors);
+    }
+    public synchronized Future<?> submit(Runnable work) {
+        Objects.requireNonNull(work);
+        if (closed || tasks.size() >= capacity) throw new RejectedExecutionException("Owner unavailable");
+        FutureTask<Void> task=new FutureTask<Void>(() -> { work.run(); return null; }) {
+            @Override protected void done() {
+                synchronized (TaskOwner.this) { tasks.remove(this); }
+                executor.remove(this);
+                if (!isCancelled()) {
+                    try { get(); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                    catch (ExecutionException failure) {
+                        try { errors.accept(failure.getCause()); } catch (RuntimeException ignored) { }
+                    }
+                }
+            }
+        };
+        tasks.add(task);
+        try { executor.execute(task); }
+        catch (RejectedExecutionException rejected) { task.cancel(false); throw rejected; }
+        return task;
+    }
+    public synchronized int size() { return tasks.size(); }
+    @Override public void close() {
+        FutureTask<?>[] pending;
+        synchronized (this) {
+            if (closed) return;
+            closed=true; pending=tasks.toArray(new FutureTask<?>[0]); tasks.clear();
+        }
+        for (FutureTask<?> task:pending) task.cancel(true);
+    }
+}

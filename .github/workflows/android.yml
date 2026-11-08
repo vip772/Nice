@@ -25,11 +25,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
       - name: Install SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0'
       - name: Architecture and lifecycle checks
         run: python3 scripts/check_project.py
       - name: Lint and build
         run: ./gradlew :app:lintDebug :app:assembleDebug :app:assembleRelease :runtime:assembleRelease --no-daemon
+      - name: Verify APK entry and scope
+        run: python3 scripts/check_apk.py
       - uses: actions/upload-artifact@v4
         with:
           name: Nice-debug

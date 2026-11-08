@@ -1,1 +1,2 @@
-# Add narrow keep rules when reflection or injection is introduced.
+-keep class com.nice.mm.runtime.NiceEntry { *; }
+-adaptresourcefilecontents META-INF/xposed/java_init.list

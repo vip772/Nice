@@ -1,0 +1,80 @@
+package com.nice.mm.core.config;
+
+import java.io.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
+
+/** Bounded, checksummed binary format. Never uses Java object deserialization. */
+public final class ConfigCodec {
+    public static final int MAX_BYTES=1024*1024;
+    private static final int MAGIC=0x4E494345;
+    private ConfigCodec() { }
+    public static byte[] encode(ConfigSchema schema, Map<String,?> input, boolean backup) throws IOException {
+        Map<String,Object> values=schema.validate(input);
+        Map<String,Object> selected=new TreeMap<>();
+        for (SettingKey<?> key:schema.keys()) {
+            if (!backup || key.backupPolicy()==BackupPolicy.INCLUDE) selected.put(key.id(),values.get(key.id()));
+        }
+        ByteArrayOutputStream buffer=new ByteArrayOutputStream();
+        try (DataOutputStream out=new DataOutputStream(buffer)) {
+            out.writeInt(MAGIC); out.writeInt(1); out.writeBoolean(backup); out.writeInt(selected.size());
+            for (Map.Entry<String,Object> item:selected.entrySet()) {
+                out.writeUTF(item.getKey()); Object value=item.getValue();
+                if (value instanceof Boolean) { out.writeByte(1); out.writeBoolean((Boolean)value); }
+                else if (value instanceof Integer) { out.writeByte(2); out.writeInt((Integer)value); }
+                else { out.writeByte(3); out.writeUTF((String)value); }
+            }
+        }
+        byte[] payload=buffer.toByteArray();
+        if (payload.length+32>MAX_BYTES) throw new IOException("Configuration too large");
+        buffer.write(digest(payload));
+        return buffer.toByteArray();
+    }
+    public static Map<String,Object> decode(ConfigSchema schema, byte[] data, boolean backup) throws IOException {
+        if (data.length<45 || data.length>MAX_BYTES) throw new IOException("Invalid configuration size");
+        byte[] payload=Arrays.copyOf(data,data.length-32);
+        if (!MessageDigest.isEqual(digest(payload),Arrays.copyOfRange(data,data.length-32,data.length)))
+            throw new IOException("Checksum mismatch");
+        Map<String,Object> values=new TreeMap<>();
+        try (DataInputStream in=new DataInputStream(new ByteArrayInputStream(payload))) {
+            if (in.readInt()!=MAGIC || in.readInt()!=1 || in.readBoolean()!=backup)
+                throw new IOException("Unsupported format/version");
+            int count=in.readInt();
+            if (count<0 || count>256) throw new IOException("Invalid entry count");
+            for (int i=0;i<count;i++) {
+                String id=in.readUTF(); int type=in.readUnsignedByte(); Object value;
+                switch(type) {
+                    case 1: value=in.readBoolean(); break;
+                    case 2: value=in.readInt(); break;
+                    case 3: value=in.readUTF(); break;
+                    default: throw new IOException("Unknown setting type");
+                }
+                if (values.put(id,value)!=null) throw new IOException("Duplicate setting");
+            }
+            if (in.read()!=-1) throw new IOException("Trailing data");
+        }
+        try {
+            Map<String,Object> validated=schema.validate(values);
+            if (backup) {
+                for (SettingKey<?> key:schema.keys()) {
+                    if (key.backupPolicy()!=BackupPolicy.INCLUDE && values.containsKey(key.id()))
+                        throw new IOException("Excluded setting in backup");
+                }
+            }
+            return validated;
+        } catch (IllegalArgumentException failure) { throw new IOException("Invalid configuration",failure); }
+    }
+    public static byte[] readBounded(InputStream in) throws IOException {
+        ByteArrayOutputStream out=new ByteArrayOutputStream(); byte[] block=new byte[8192]; int n;
+        while ((n=in.read(block))!=-1) {
+            if (out.size()+n>MAX_BYTES) throw new IOException("Input too large");
+            out.write(block,0,n);
+        }
+        return out.toByteArray();
+    }
+    private static byte[] digest(byte[] bytes) {
+        try { return MessageDigest.getInstance("SHA-256").digest(bytes); }
+        catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+    }
+}
