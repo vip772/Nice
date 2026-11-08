@@ -2,7 +2,7 @@
 
 ## 范围
 
-当前修正版 0.4.1（versionCode 5）。用户已确认前三项实机验收，清单 3/5。本项暂不新增业务功能。0.4.0 的构建及失败反馈保留在后文。
+当前修正版 0.4.2（versionCode 6）。用户已确认前三项实机验收，清单 3/5。本项暂不新增业务功能。0.4.0 的构建及失败反馈保留在后文。
 
 - 安装包不声明 Launcher 或 MODULE_SETTINGS 分类；LSP 只用于启用和注入，设置仅由微信 nice vip 显式打开。
 - 微信 8.0.78（3180）主进程注入后，在新版设置列表上方增加 nice vip，显式打开 Nice MainActivity。
@@ -27,10 +27,10 @@
 
 ## 统一实机验收
 
-1. 覆盖安装 0.4.1，桌面不显示 Nice，LSP 不再提供打开模块设置入口。确认旧亮屏开关及行为消失。
+1. 覆盖安装 0.4.2，桌面不显示 Nice，LSP 不再提供打开模块设置入口。确认旧亮屏开关及行为消失。
 2. LSP 启用 Nice、微信作用域并重启微信。设置中账号上方出现且仅出现一条 nice vip；点击打开独立 Nice 页面，返回微信正常。
 3. 多次进入退出微信设置、重建页面、浅深色和大字体下，入口及原列表无重叠、裁剪或重复。
-4. 四个底部导航切换正常；首页框架与宿主字段来自真实回报；功能搜索显示空目录状态；插件页完全空白；设置显示 0.4.1 和作者浪浪。
+4. 四个底部导航切换正常；首页框架与宿主字段来自真实回报；功能搜索显示空目录状态；插件页完全空白；设置显示 0.4.2 和作者浪浪。
 5. 导出再导入配置；旧 0.3.0 备份可校验迁移且不恢复退役行为；损坏文件拒绝。日志仅有加载或错误记录。
 
 本项未经用户新版实机验收。第五项未启动，没有长期内存、兼容性或流畅度收益结论。
@@ -66,3 +66,7 @@ LSP MAIN/MODULE_SETTINGS 过滤器已移除，MainActivity 保持 exported 供�
 用户确认 0.4.1 已移除 LSP 设置入口；微信入口仍缺失，无法进入 Nice 验证宿主信息。设备确认 versionCode 5。15:10:56.334 与 15:12:25.301 的 LSP 模块日志均为 runtime.start: SecurityException <- RemoteException @ HostRuntime.lambda$start$4:47，状态上报又因 IllegalArgumentException 失败。该行是 registerContentObserver，执行早于 SettingsEntry.install；外层捕获随后 close，因此本次现场没有执行入口安装。pl 的原生入口安装没有这个配置 Provider 前置条件。
 Provider 在系统已注册且 exported；包查询关系显示 Nice 声明的 com.tencent.mm 查询是单向的，微信查询列表没有 Nice。AOSP ContentService.registerContentObserver 在 checkContentProviderAccess 失败后抛 SecurityException；UriGrantsManagerService 对指定 URI 的 grantUriPermission 会 grantImplicitAccess。旧日志没有异常消息，不把所有 IPC 失败归因都描述为现场已捕获。
 修正：先安装原生设置入口，再尝试配置连接。配置读取或监听失败仅关闭业务功能，保留入口。点击显式打开 Nice 时携带一次 ResultReceiver；Nice 将 /settings URI 的只读访问权授予微信，再通知控制线程重新连接，成功回报后通知页面重读。接收回调不强持有页面，不轮询、不增加常驻线程。Provider 保留精确单包 UID 检查，status 仍仅 Nice 自身读取；Manifest 仅允许 /settings URI 授权，不开放其他路径。授权失败在页面提示，连接失败不卸载恢复入口。0.4.2 尚待 CI 与新版实机验收。
+
+### 0.4.2 交付证据
+最终源码 c0664c18e9e14f6431f267d5c8ab49f43babefa7（包含连接期间刷新合并，避免首页首次回报被忙状态丢弃）；CI https://github.com/vip772/Nice/actions/runs/42459056619 completed/success，三组 Java、架构检查、Lint、Debug、R8 Release、runtime 与最终 APK 检查通过。SDK36/API102/dexmaker 定向 javac 通过，未在本地运行 Gradle。
+测试包 /sdcard/Download/Nice/0.4.2/app-debug.apk，ZIP CRC 通过，SHA256 125171dcdf71f9b3a576f807d81304342b0106839765b7cbd3f4dee5ed9d442c。源码与交付完成，未安装且无新版入口、URI授权或宿主回报实机成功记录。第四项等待验收，3/5，第五项未启动。
