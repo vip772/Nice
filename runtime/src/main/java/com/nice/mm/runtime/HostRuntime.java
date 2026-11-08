@@ -7,6 +7,7 @@ import android.os.Bundle;
 import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.lifecycle.ResourceScope;
+import com.nice.mm.core.lifecycle.ControlScheduler;
 import com.nice.mm.runtime.config.ConfigStore;
 import com.nice.mm.runtime.entry.SettingsEntry;
 import io.github.libxposed.api.XposedInterface;
@@ -17,15 +18,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class HostRuntime implements AutoCloseable {
     private final Application context;
     private final XposedInterface api;
-    private final ThreadPoolExecutor control;
+    private final ControlScheduler control;
     private final ResourceScope resources;
     private final FeatureRegistry features;
-    private final AtomicBoolean dirty = new AtomicBoolean();
-    private final AtomicBoolean scheduled = new AtomicBoolean();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
-    private final AtomicBoolean cleanupScheduled = new AtomicBoolean();
     private final com.nice.mm.core.lifecycle.ErrorBudget errorBudget =
             new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private long version;
@@ -38,16 +36,14 @@ public final class HostRuntime implements AutoCloseable {
     public HostRuntime(Application context, XposedInterface api) {
         this.context = java.util.Objects.requireNonNull(context);
         this.api = api;
-        control = new ThreadPoolExecutor(1, 1, 15, TimeUnit.SECONDS, new ArrayBlockingQueue<>(4), work -> {
-            Thread thread = new Thread(work, "Nice-control"); thread.setDaemon(true); return thread;
-        }, new ThreadPoolExecutor.AbortPolicy());
-        control.allowCoreThreadTimeOut(true);
+        control = new ControlScheduler(8, this::cleanup,
+                error -> reportError("control.operation", error));
         resources = new ResourceScope(8, error -> reportError("entry.cleanup", error));
         features = new FeatureRegistry(ConfigStore.SCHEMA, error -> reportError("feature.lifecycle", error));
     }
     public void start() {
         if (closed.get() || !started.compareAndSet(false, true)) return;
-        try { control.execute(() -> {
+        try { control.submit(null, () -> {
             if (closed.get()) return;
             try {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
@@ -60,31 +56,24 @@ public final class HostRuntime implements AutoCloseable {
         }); } catch (RejectedExecutionException ignored) { close(); }
     }
     private void requestRefresh() {
-        dirty.set(true);
-        if (closed.get() || !scheduled.compareAndSet(false, true)) return;
-        try {
-            control.execute(() -> {
-                try {
-                    do { dirty.set(false); if (!closed.get()) refresh(); }
-                    while (dirty.get() && !closed.get());
-                } finally {
-                    scheduled.set(false);
-                    if (dirty.get() && !closed.get()) requestRefresh();
-                }
-            });
-        } catch (RejectedExecutionException ignored) { scheduled.set(false); }
+        if (closed.get()) return;
+        try { control.submit("refresh", this::refresh); }
+        catch (RejectedExecutionException rejected) {
+            if (!closed.get()) close();
+        }
     }
     private void connectFromSettings(android.os.ResultReceiver reply) {
-        if (closed.get()) return;
         try {
-            control.execute(() -> {
-                if (!closed.get()) refresh();
-                if (!closed.get() && reply != null) reply.send(0, null);
+            control.submit(null, () -> {
+                boolean connected = !closed.get() && refresh();
+                if (reply != null) reply.send(connected ? 0 : 1, null);
             });
-        } catch (RejectedExecutionException ignored) { }
+        } catch (RejectedExecutionException rejected) {
+            if (reply != null) reply.send(1, null);
+        }
     }
-    private void refresh() {
-        if (closed.get()) return;
+    private boolean refresh() {
+        if (closed.get()) return false;
         try {
             if (!observing) {
                 context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
@@ -94,16 +83,18 @@ public final class HostRuntime implements AutoCloseable {
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
-            if (closed.get()) return;
+            if (closed.get()) return false;
             features.apply(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true), version);
             if (!closed.get() && !loadedReported) {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 loadedReported = reportLoaded(info);
             }
+            return loadedReported;
         } catch (Exception failure) {
             // Configuration failure disables features, but the recovery settings entry remains installed.
             features.close();
             reportError("config.connect", failure);
+            return false;
         }
     }
     private boolean reportLoaded(android.content.pm.PackageInfo info) {
@@ -129,7 +120,7 @@ public final class HostRuntime implements AutoCloseable {
     }
     private void enqueueError(String stage, Throwable failure) {
         if (closed.get() || !errorBudget.acquire(System.nanoTime())) return;
-        try { control.execute(() -> reportErrorAccepted(stage, failure)); }
+        try { control.submit("diagnostic", () -> reportErrorAccepted(stage, failure)); }
         catch (RejectedExecutionException ignored) { /* Bounded diagnostics never block a host callback. */ }
     }
     private void reportError(String stage, Throwable failure) {
@@ -163,30 +154,7 @@ public final class HostRuntime implements AutoCloseable {
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;
-        // Cleanup belongs to the control worker. Never wait for Binder or hooks on the caller.
-        try {
-            control.execute(this::cleanup);
-            cleanupScheduled.set(true);
-            control.shutdown();
-        } catch (RejectedExecutionException ignored) {
-            Thread retry = new Thread(() -> {
-                while (!cleanupScheduled.get() && !control.isShutdown()) {
-                    try {
-                        control.execute(this::cleanup);
-                        cleanupScheduled.set(true);
-                        control.shutdown();
-                    } catch (RejectedExecutionException full) {
-                        try { Thread.sleep(10); }
-                        catch (InterruptedException interrupted) {
-                            Thread.currentThread().interrupt();
-                            return;
-                        }
-                    }
-                }
-            }, "Nice-cleanup");
-            retry.setDaemon(true);
-            retry.start();
-        }
+        control.close();
     }
     private void cleanup() {
         if (!cleanupClaimed.compareAndSet(false, true)) return;

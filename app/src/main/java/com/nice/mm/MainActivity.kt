@@ -37,7 +37,9 @@ class MainActivity : ComponentActivity() {
         val reply = object : ResultReceiver(Handler(Looper.getMainLooper())) {
             override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
                 val current = page.get() ?: return
-                if (!current.isFinishing && !current.isDestroyed) current.model.reload()
+                if (!current.isFinishing && !current.isDestroyed) {
+                    if (resultCode == 0) current.model.reload() else current.model.connectionFailed()
+                }
             }
         }
         ready.send(0, Bundle().apply { putParcelable("reply", ReceiverTransport.remote(reply)) })
