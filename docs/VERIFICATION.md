@@ -28,3 +28,8 @@ SDK37 不可获取和 R8 编译期依赖缺失的失败记录保留，分别修�
 源码 619f849：CoreChecks、FrameworkChecks、KeepScreenOnChecks 及 SDK36/API102 定向 javac 通过。
 [CI run 42440366903](https://github.com/vip772/Nice/actions/runs/42440366903)：Lint、Debug、R8 Release、runtime 与最终 APK 入口检查通过。
 测试 APK 0.3.0 已下载并通过 ZIP CRC 检查。未执行新版实机行为及长期性能验收；已验收清单 2/5。
+
+## 第三项用户验收确认
+用户在 0.3.0 交付后明确确认“验收通过，开始下一项”，第三项记为已验收，清单完成数 3/5。
+本轮未另外执行设备行为测试或性能测量；无新增长期内存或流畅度数据。
+第四项进入需求确认，具体功能清单及优先级待确定。
