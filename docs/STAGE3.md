@@ -33,7 +33,7 @@ CoreChecks、FrameworkChecks 与 KeepScreenOnChecks 已通过。
 专项覆盖旧版配置及备份、默认关闭、备份包含新开关、版本拒绝，以及 100 轮总开关/安全模式/功能开关的作用域释放。
 专项使用测试安装器验证注册契约，不代替真实 Android 视图和 Hook 验证。
 Android SDK36 + 官方 API102 定向 javac 已通过（排除依赖注解缺失与已有兼容代码的弃用警告）。
-Android Lint、Debug、R8 Release、runtime 构建与最终 APK 检查等待 CI。
+Android Lint、Debug、R8 Release、runtime 构建与最终 APK 检查通过：源码 619f849，CI run 42440366903。测试包已下载至 /sdcard/Download/Nice/0.3.0/app-debug.apk，ZIP CRC 检查通过。
 
 ## 统一实机验收
 1. 安装 0.3.0，保持原作用域，重启微信；默认功能关闭。

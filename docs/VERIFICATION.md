@@ -23,3 +23,8 @@ SDK37 不可获取和 R8 编译期依赖缺失的失败记录保留，分别修�
 尚无微信业务功能，不能据此验证具体业务Hook或长期性能。
 
 用户已确认第二项实机验收成功；以上待验收描述为当次交付历史。已验收清单 2/5，第三项单独验证。
+
+## 第三项示范功能
+源码 619f849：CoreChecks、FrameworkChecks、KeepScreenOnChecks 及 SDK36/API102 定向 javac 通过。
+[CI run 42440366903](https://github.com/vip772/Nice/actions/runs/42440366903)：Lint、Debug、R8 Release、runtime 与最终 APK 入口检查通过。
+测试 APK 0.3.0 已下载并通过 ZIP CRC 检查。未执行新版实机行为及长期性能验收；已验收清单 2/5。
