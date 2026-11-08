@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 internal const val ENABLED_FEATURES_ROUTE = "enabled-features"
@@ -41,8 +42,11 @@ internal fun FeaturesPage(route: String?, navigate: (String) -> Unit, modifier: 
             FeatureScreens.Content(route)
             return@Page
         }
-        Card(Modifier.fillMaxWidth().clickable { navigate(ENABLED_FEATURES_ROUTE) }) {
-            Text("已开启功能", Modifier.padding(20.dp))
+        OutlinedButton(
+            onClick = { navigate(ENABLED_FEATURES_ROUTE) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        ) {
+            Text("已开启功能", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),

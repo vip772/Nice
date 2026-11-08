@@ -20,9 +20,7 @@ internal fun HomePage(model: SettingsModel, modifier: Modifier) {
         }
         DetailCard("宿主信息") {
             for ((label, key) in listOf("应用" to "hostName", "包名" to "hostPackage",
-                "版本" to "hostVersion", "版本码" to "hostCode", "进程" to "process",
-                "UID" to "uid", "最低 SDK" to "minSdk", "目标 SDK" to "targetSdk",
-                "架构" to "abi", "Android" to "android", "系统 SDK" to "sdk")) {
+                "版本" to "hostVersion", "版本码" to "hostCode", "进程" to "process")) {
                 Text("$label：${value(key)}", style = MaterialTheme.typography.bodyMedium)
             }
         }
