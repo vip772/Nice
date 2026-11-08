@@ -7,14 +7,16 @@ import androidx.compose.ui.Modifier
 import com.nice.mm.core.feature.FeatureCatalog
 
 @Composable
-internal fun EnabledFeaturesPage(features: List<FeatureCatalog.Entry>, modifier: Modifier) {
+internal fun EnabledFeaturesPage(features: List<FeatureCatalog.Entry>, modifier: Modifier, navigate: (String) -> Unit) {
     Page(modifier) {
         Text("已开启功能（${features.size}）", style = MaterialTheme.typography.headlineLarge)
         if (features.isEmpty()) {
             Text("暂无已开启功能", style = MaterialTheme.typography.bodyMedium)
         } else {
             features.forEach { feature ->
-                Text(feature.title(), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.OutlinedButton(onClick = { navigate(feature.route()) }) {
+                    Text(feature.title(), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }

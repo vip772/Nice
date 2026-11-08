@@ -66,6 +66,13 @@ public final class FeatureContext {
         requireActive();
         session.own(resources.observe(method, id(), guard(callback)));
     }
+    /** Guard installation and synchronous invocation against closed generations. */
+    public void modify(Executable method, FeatureInterceptor callback) throws Exception {
+        requireActive();
+        session.own(resources.modify(method, id(), call ->
+                isActive() ? callback.invoke(call) : call.proceed()));
+    }
+    public void report(Throwable failure) { if (isActive()) errors.accept(failure); }
     @FunctionalInterface public interface Registration { AutoCloseable register() throws Exception; }
     /** Register platform listeners with guarded callbacks and a matching unregister handle. */
     public void listen(Registration registration) throws Exception {

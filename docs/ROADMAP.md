@@ -18,4 +18,6 @@
 
 控制调度与共享资源基础改造按用户授权先于真实功能扩展实施；记录见 [控制与预算](CONTROL_AND_BUDGETS.md)。本地检查与 CI、实机验收分开计，已验收仍 3/5。
 
-统一功能定义与 FeatureContext 已接入配置、目录和运行时安装入口；源码守卫与七组 Java 检查见 FEATURE_CONTEXT.md。真实功能目录仍为空，实机验收仍 3/5。
+统一功能定义与 FeatureContext 已接入配置、目录和运行时安装入口；源码守卫与七组 Java 检查见 FEATURE_CONTEXT.md。该阶段完成时真实功能目录为空，实机验收仍 3/5。
+
+用户授权追加艾特扩展移植：Nice 1.0.1（10）接入六项功能、Material 3 设置页、统一配置备份和 API 102 修改型 Hook。源码及本地项目／SDK 专项检查通过，Compose/CI、微信行为和性能待验收；记录见 [MENTION_EXTENSION.md](MENTION_EXTENSION.md)。此项不改变既有实机验收完成数 3/5。

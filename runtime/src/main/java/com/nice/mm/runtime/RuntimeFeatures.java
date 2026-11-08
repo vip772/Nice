@@ -10,8 +10,10 @@ import java.util.stream.Collectors;
 /** Installer bindings contain no duplicate metadata; missing or extra bindings fail closed. */
 final class RuntimeFeatures {
     private RuntimeFeatures() { }
-    static void register(FeatureRegistry registry) {
-        Map<String, FeatureRegistry.Installer> installers = Map.of();
+    static void register(FeatureRegistry registry, android.app.Application application) {
+        Map<String, FeatureRegistry.Installer> installers = Map.of(
+                com.nice.mm.core.feature.MentionExtensionSettings.ID,
+                context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application));
         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
         for (FeatureDefinition definition : FeatureDefinitions.all())

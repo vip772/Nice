@@ -37,5 +37,15 @@ public final class BudgetCache<K, V> implements AutoCloseable {
         }
         entries.clear();
     }
+    public synchronized void removeIf(java.util.function.BiPredicate<K, V> predicate) throws Exception {
+        java.util.Iterator<Map.Entry<K, Entry<V>>> iterator = entries.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<K, Entry<V>> item = iterator.next();
+            if (predicate.test(item.getKey(), item.getValue().value())) {
+                item.getValue().permit().close();
+                iterator.remove();
+            }
+        }
+    }
     public synchronized int size() { return entries.size(); }
 }

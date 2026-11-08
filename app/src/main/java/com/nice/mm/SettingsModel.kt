@@ -20,6 +20,14 @@ import java.util.concurrent.TimeUnit
 
 /** Application-only background owner. No Activity, view or document stream is retained. */
 class SettingsModel(application: Application) : AndroidViewModel(application) {
+    var configuration by mutableStateOf<Map<String, Any>>(ConfigStore.SCHEMA.defaults())
+        private set
+    fun <T : Any> value(key: com.nice.mm.core.config.SettingKey<T>): T =
+        key.type().cast(configuration[key.id()]) ?: key.defaultValue()
+    fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T) = operate("设置已保存") {
+        require(key.accepts(value))
+        store.update(key.id(), value)
+    }
     var enabledFeatures by mutableStateOf<List<FeatureCatalog.Entry>>(emptyList())
         private set
     val enabledFeatureCount: Int
@@ -58,6 +66,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     check(snapshot.getBoolean("ok")) { "诊断读取失败" }
                     if (!cleared) main.post {
                         if (!cleared) {
+                            this.configuration = configuration
                             enabledFeatures = activeFeatures
                             diagnostics = snapshot
                             loggingEnabled = enabled

@@ -1,0 +1,69 @@
+package com.nice.mm.core;
+
+import com.nice.mm.core.config.BackupPolicy;
+import com.nice.mm.core.config.ConfigCodec;
+import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.feature.FeatureCatalog;
+import com.nice.mm.core.feature.MentionExtensionSettings;
+import com.nice.mm.core.feature.MentionPolicy;
+import com.nice.mm.core.lifecycle.BudgetCache;
+import com.nice.mm.core.lifecycle.ResourceBudget;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Wire-level policy and full settings restoration; no host or user data. */
+public final class MentionChecks {
+    private MentionChecks() { }
+    private static void check(boolean value) { if (!value) throw new AssertionError(); }
+    public static void main(String[] args) throws Exception {
+        check(MentionPolicy.body("#aab hello", "#aa") == null);
+        check(MentionPolicy.body("prefix #aa hello", "#aa") == null);
+        check(MentionPolicy.body("#aa", "#aa").equals("\u200B"));
+        check(MentionPolicy.body("#aa  正文", "#aa").equals("正文"));
+        check(!MentionExtensionSettings.validCommand("#a a"));
+        check(!MentionExtensionSettings.validCommand("#aa\u200B"));
+        check(!MentionExtensionSettings.validCommand("x".repeat(65)));
+        List<String> members = new ArrayList<>(List.of("self", "weixin", "filehelper", "notify@all", "member", "member"));
+        for (int i = 0; i < 600; i++) members.add("wxid_" + i);
+        List<String> selected = MentionPolicy.recipients(members, "self");
+        check(selected.size() == 499 && selected.get(0).equals("member") && !selected.contains("self"));
+        check(MentionPolicy.recipients(members, "").isEmpty());
+        String source = MentionPolicy.merge("<msgsource><other>kept</other></msgsource>", List.of("a", "b", "a"));
+        check(source.contains("<other>kept</other>") && MentionPolicy.users(source).equals(List.of("a", "b", "a")));
+        check(MentionPolicy.users(MentionPolicy.merge(source, List.of("c"))).equals(List.of("c")));
+        check(MentionPolicy.hidden("@甲\u2005你好 @乙\u2005", 2, List.of()).equals("你好 "));
+        check(MentionPolicy.hidden("hello a@example.com", 1, List.of("example.com")) == null);
+        check(MentionPolicy.hidden("@甲\u2005", 1, List.of()).equals("\u200B"));
+        check(MentionPolicy.hidden("@甲\u2005", 2, List.of()) == null);
+        check(MentionPolicy.xml("<正文>&", source).contains("&lt;正文&gt;&amp;"));
+        check(MentionPolicy.label(List.of("self"), "self", true).equals("@我"));
+        check(MentionPolicy.label(List.of("self"), "self", false).equals("@1人"));
+        check(MentionPolicy.label(List.of("a", "a", "b"), "self", true).equals("@2人"));
+        check(MentionPolicy.label(List.of("notify@all"), "self", true).equals("@所有人"));
+        check(MentionPolicy.label(List.of("announcement@all"), "self", true).isEmpty());
+        ConfigSchema schema = ConfigSchema.standard();
+        Map<String, Object> configured = new HashMap<>(schema.defaults());
+        for (var key : MentionExtensionSettings.ALL_SETTINGS) {
+            check(key.backupPolicy() == BackupPolicy.INCLUDE);
+            if (key.type() == Boolean.class) { check(Boolean.FALSE.equals(key.defaultValue())); configured.put(key.id(), true); }
+        }
+        configured.put(MentionExtensionSettings.COMMAND.id(), "#all");
+        configured.put(MentionExtensionSettings.POSITION.id(), "below");
+        configured.put(MentionExtensionSettings.HIGHLIGHT_COLOR.id(), "#FF001122,#334455");
+        configured.put(MentionExtensionSettings.NOTICE_COLOR.id(), "#112233,#445566,#778899");
+        configured.put(MentionExtensionSettings.AVATAR_COLOR.id(), "#ABCDEF,#012345,#6789AB");
+        for (boolean backup : new boolean[]{true, false})
+            check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, configured, backup), backup).equals(configured));
+        check(FeatureCatalog.enabled(schema, configured).size() == 1);
+        ResourceBudget bytes = new ResourceBudget(32, 32, 1);
+        try (BudgetCache<String, Integer> cache = new BudgetCache<>(bytes, "mention", 2)) {
+            cache.put("expired", 1, 16); cache.put("live", 2, 16);
+            cache.removeIf((key, value) -> value == 1);
+            cache.put("new", 3, 16);
+            check(cache.size() == 2 && cache.get("live") == 2 && cache.get("expired") == null);
+        }
+        System.out.println("PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse");
+    }
+}

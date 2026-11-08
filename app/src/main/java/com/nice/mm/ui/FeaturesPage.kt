@@ -26,7 +26,7 @@ internal enum class Categories(val title: String, val route: String) {
 }
 
 @Composable
-internal fun FeaturesPage(enabledCount: Int, route: String?, navigate: (String) -> Unit, modifier: Modifier) {
+internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, route: String?, navigate: (String) -> Unit, modifier: Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     val normalizedQuery = query.trim()
     val visibleCategories = remember(normalizedQuery) {
@@ -38,8 +38,15 @@ internal fun FeaturesPage(enabledCount: Int, route: String?, navigate: (String) 
             modifier = Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
             placeholder = { Text("搜索功能") },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) })
+        if (normalizedQuery.isNotEmpty() && route == null) {
+            com.nice.mm.core.feature.FeatureCatalog.search(normalizedQuery).forEach { feature ->
+                OutlinedButton(onClick = { navigate(feature.route()) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(feature.title())
+                }
+            }
+        }
         if (route != null) {
-            FeatureScreens.Content(route)
+            FeatureScreens.Content(route, model, navigate)
             return@Page
         }
         OutlinedButton(

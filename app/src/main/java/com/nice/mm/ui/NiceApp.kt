@@ -45,8 +45,11 @@ fun NiceApp(model: SettingsModel) {
         when (selected) {
             Destination.HOME -> HomePage(model, Modifier.padding(padding))
             Destination.FEATURES -> when {
-                showEnabledFeatures -> EnabledFeaturesPage(model.enabledFeatures, Modifier.padding(padding))
-                else -> FeaturesPage(model.enabledFeatureCount, featureRoute, {
+                showEnabledFeatures -> EnabledFeaturesPage(model.enabledFeatures, Modifier.padding(padding)) {
+                    showEnabledFeatures = false
+                    featureRoute = it
+                }
+                else -> FeaturesPage(model, model.enabledFeatureCount, featureRoute, {
                     if (it == ENABLED_FEATURES_ROUTE) showEnabledFeatures = true
                     else featureRoute = it
                 }, Modifier.padding(padding))

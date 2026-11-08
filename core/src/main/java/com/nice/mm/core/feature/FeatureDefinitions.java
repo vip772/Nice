@@ -10,7 +10,10 @@ import java.util.Set;
 
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
-    private static final List<FeatureDefinition> ALL = List.of();
+    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            MentionExtensionSettings.ID, "艾特扩展", "黑科技 艾特全体 隐藏艾特 表情艾特 艾特高亮 艾特提醒 头像提醒 @我 @所有人",
+            MentionExtensionSettings.ROUTE, MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 32));
     private FeatureDefinitions() { }
     public static List<FeatureDefinition> all() { return ALL; }
     public static ConfigSchema schema(Collection<FeatureDefinition> definitions) {

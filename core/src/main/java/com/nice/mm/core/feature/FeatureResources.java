@@ -11,4 +11,7 @@ public interface FeatureResources {
     <K, V> BudgetCache<K, V> cache(String feature);
     AutoCloseable own(String feature, AutoCloseable handle) throws Exception;
     AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception;
+    default AutoCloseable modify(Executable method, String feature, FeatureInterceptor callback) throws Exception {
+        throw new UnsupportedOperationException("Modification adapter unavailable");
+    }
 }
