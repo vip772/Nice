@@ -27,5 +27,6 @@
 ## 验证及提交状态
 
 本地 CoreChecks、FrameworkChecks 和 SDK 定向 javac 已通过。
-尚待 CI Lint、Android/R8 构建、最终 APK 入口检查和实机验收。
+CI run 42438704941（源码 1a81591）Lint、Debug、R8 Release、runtime 和最终 APK 入口检查通过，产物上传成功。
+第二项代码及构建交付完成，待统一实机验收：API102 加载、跨 UID 通知、配置持久化、备份恢复、重置安全状态。
 第二项进行中，整体完成数 1/5。
