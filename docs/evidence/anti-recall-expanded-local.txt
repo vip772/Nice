@@ -1,0 +1,26 @@
+Nice 1.0.6 (15); local verification; no Gradle/APK build.
+check_project.py:
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, mention search catalog, logging defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse
+PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS: XML, application identity and initial source boundary guardrails
+PASS: no launcher or LSP settings entry, retired sample feature
+
+SDK36/API102 directional compilation and fixture verification:
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: self recall: successful native completion, local wording/type/storage/media/event protection, video retry completion, delayed overwrite/invalid passthrough, failure passthrough, scope exit, 20 cycles
+PASS: recall records local/server identity, talker/account isolation, dedup, 8192 limit/eviction, corrupt rejection, atomic persistence, reopen, close release
+PASS: shared binding observers: two owners, exception isolation, independent close, 20 cycles, install rollback
+PASS: native notice adapter fixture: provider, two feature owners, exact time/reserved/real msgId, exception cleanup, host passthrough, independent close
+PASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback
+PASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles
+PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback
+PASS: core/runtime Android SDK + official API102 directional compilation (no APK build)
