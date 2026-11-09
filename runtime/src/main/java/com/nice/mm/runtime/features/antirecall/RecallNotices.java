@@ -171,7 +171,7 @@ final class RecallNotices {
             case 3 -> "[图片]"; case 34 -> "[语音]"; case 43, 62 -> "[视频]";
             case 47 -> "[表情]"; case 49 -> "[分享消息]"; default -> "[消息]";
         };
-        String expanded = com.nice.mm.core.feature.NoticeTemplate.expand(text, sender, body, created, recalled,
+        String expanded = outgoing == 1 ? "你撤回了上一条消息" : com.nice.mm.core.feature.NoticeTemplate.expand(text, sender, body, created, recalled,
                 timeFormat, java.util.Locale.getDefault());
         long id = notices.insert(talker, expanded, created + 1, localIdentity);
         if (!context.isActive()) return;

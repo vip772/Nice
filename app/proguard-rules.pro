@@ -2,3 +2,7 @@
 -adaptresourcefilecontents META-INF/xposed/java_init.list
 
 -keep class com.nice.mm.runtime.config.ConfigConnectionReceiver { *; }
+
+# Error reporting identifies only module frames; retain names through release obfuscation.
+-keepnames class com.nice.mm.runtime.** { *; }
+-keepattributes SourceFile,LineNumberTable

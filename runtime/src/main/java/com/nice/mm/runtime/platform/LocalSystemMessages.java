@@ -14,7 +14,7 @@ public final class LocalSystemMessages {
     private final Field provider;
     private final ScopedHook clock, insertion;
     private final Field talkerField, typeField;
-    private final Method reserved;
+    private final Field reserved, reservedDirty;
 
     public LocalSystemMessages(FeatureContext context, ClassLoader loader) throws Exception {
         this.context = context;
@@ -27,7 +27,12 @@ public final class LocalSystemMessages {
         Class<?> message = Class.forName("com.tencent.mm.storage.e9", false, loader);
         talkerField = field(message, "field_talker");
         typeField = field(message, "field_type");
-        reserved = method(message, "r1", String.class);
+        // e9.r1 ignores reserved under migrated-message storage.
+        // Stamp only this newly created system message and its c8 dirty bit.
+        reserved = field(message, "field_reserved");
+        reservedDirty = field(message, "q");
+        if (reserved.getType() != String.class || reservedDirty.getType() != boolean.class)
+            throw new NoSuchFieldException("System reserved descriptor");
         Method createTime = Class.forName("b41.aa", false, loader)
                 .getDeclaredMethod("n", String.class, long.class);
         if (createTime.getReturnType() != long.class) throw new NoSuchMethodException("System time descriptor");
@@ -57,7 +62,8 @@ public final class LocalSystemMessages {
                     Object message = call.argument(0);
                     if (!context.isActive() || typeField.getInt(message) != 10000 ||
                             !talker.equals(talkerField.get(message))) return call.proceed();
-                    invoke(reserved, message, identity);
+                    reserved.set(message, identity);
+                    reservedDirty.setBoolean(message, true);
                     Object result = call.proceed();
                     if (result instanceof Number id) stored[0] = id.longValue();
                     return result;
@@ -65,13 +71,6 @@ public final class LocalSystemMessages {
                     if (context.isActive()) invoke(entry, receiver, talker, content, "");
                     return stored[0];
                 }));
-    }
-    private static Method method(Class<?> owner, String name, Class<?>... args) throws Exception {
-        for (Class<?> current = owner; current != null; current = current.getSuperclass()) {
-            try { Method value = current.getDeclaredMethod(name, args); value.setAccessible(true); return value; }
-            catch (NoSuchMethodException ignored) { }
-        }
-        throw new NoSuchMethodException(name);
     }
     private static Field field(Class<?> owner, String name) throws Exception {
         for (Class<?> current = owner; current != null; current = current.getSuperclass()) {

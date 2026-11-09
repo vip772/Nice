@@ -1,0 +1,69 @@
+nice-message-e9.java
+841:     public void r1(String str) {
+842:         j0 j0Var = k0.F0;
+843:         j0Var.getClass();
+844:         ((s1) ((k0) n0.c(k0.class))).getClass();
+845:         Log.i("MicroMsg.MsgFeatureService", "setReserved, businessType: " + ou5.v.a(this) + ", msgId: " + getMsgId() + ", talker: " + F0() + ", reserved:" + str);
+846:         if (j0Var.h()) {
+847:             if (ou5.v.a(this) != u.g && x2()) {
+848:                 if (!(str == null || str.length() == 0)) {
+849:                     r v = r.v(str);
+850:                     d dVar = v != null ? (d) v.y(d.class) : null;
+851:                     String str2 = dVar != null ? dVar.b : null;
+852:                     if (!(str2 == null || str2.length() == 0)) {
+853:                         b1(str);
+854:                     }
+855:                 }
+856:             }
+857:             r1 = true;
+858:         }
+859:         if (r1) {
+860:             return;
+861:         }
+862:         super.r1(str);
+863:     }
+864:
+nice-holder-h0.java
+60:     }
+61:
+62:     public e9 getCurrentMsgInfo(d dVar) {
+63:         return ps.b(this.chatHolder, dVar);
+64:     }
+65:
+66:     public View getMainContainerView() {
+67:         return this.clickArea;
+68:     }
+69:
+70:     public n getQuoteView() {
+71:         return this.quoteView;
+im.c8 DEX field/method references (excerpt, not decompiled Java)
+INSTANCE_FIELD 0x1 Lim/c8;->p0:I
+INSTANCE_FIELD 0x1 Lim/c8;->q:Z
+INSTANCE_FIELD 0x1 Lim/c8;->r:Z
+INSTANCE_FIELD 0x1 Lim/c8;->s:Z
+INSTANCE_FIELD 0x1 Lim/c8;->t:Z
+   FIELD Lim/c8;->p:Z
+   FIELD Lim/c8;->q:Z
+   FIELD Lim/c8;->r:Z
+   FIELD Lim/c8;->s:Z
+   FIELD Lim/c8;->t:Z
+   FIELD Lim/c8;->field_reserved:Ljava/lang/String;
+   FIELD Lim/c8;->q:Z
+   STRING lvbuffer
+   METHOD Landroid/content/ContentValues;->getAsByteArray(Ljava/lang/String;)[B
+   FIELD Lim/c8;->field_lvbuffer:[B
+   FIELD Lim/c8;->field_imgPath:Ljava/lang/String;
+   FIELD Lim/c8;->q:Z
+   STRING .perm.max_versioncode
+   FIELD Lim/c8;->field_reserved:Ljava/lang/String;
+   STRING lvbuffer
+   FIELD Lim/c8;->field_flag:I
+VIRTUAL_METHOD 0x1 Lim/c8;->r1(Ljava/lang/String;)V
+   FIELD Lim/c8;->field_reserved:Ljava/lang/String;
+   FIELD Lim/c8;->q:Z
+VIRTUAL_METHOD 0x1 Lim/c8;->s0()Ljava/lang/String;
+   FIELD Lim/c8;->field_reserved:Ljava/lang/String;
+   FIELD Lim/c8;->q:Z
+VIRTUAL_METHOD 0x1 Lim/c8;->s0()Ljava/lang/String;
+   FIELD Lim/c8;->field_fromUsername:Ljava/lang/String;
+VIRTUAL_METHOD 0x11 Lim/c8;->s1(Lpc5/ti4;)V

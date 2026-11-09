@@ -41,3 +41,5 @@ assert 'android.intent.category.LAUNCHER' not in categories
 assert 'de.robv.android.xposed.category.MODULE_SETTINGS' not in categories
 assert not (root/'runtime/src/main/java/com/nice/mm/runtime/features/KeepScreenOnFeature.java').exists()
 print('PASS: no launcher or LSP settings entry, retired sample feature')
+
+subprocess.run(["python3", str(root / "scripts/check_recall_views.py")], check=True)

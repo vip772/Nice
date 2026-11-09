@@ -20,19 +20,20 @@ public final class RecallBadge implements AutoCloseable {
     public RecallBadge(FeatureContext context, FeatureUi ui, RecallRecords records) throws Exception {
         this.context = context; this.ui = ui; this.records = records; context.own(this);
     }
-    public void bind(ViewGroup row, View content, String talker, long id, long serverId, boolean outgoing) {
+    @FunctionalInterface public interface ContentSelector { View select(Object holder, ViewGroup row) throws Exception; }
+    public void bind(ViewGroup row, Object holder, ContentSelector selector, String talker, long id, long serverId, boolean outgoing) {
         for (int i = rows.size() - 1; i >= 0; i--) {
             Binding existing = rows.get(i);
             if (existing.closed || existing.row.get() == null) { existing.close(); rows.remove(i); continue; }
             if (existing.row.get() != row) continue;
-            if (existing.content.get() == content && existing.id == id && existing.serverId == serverId &&
+            if (existing.holder.get() == holder && existing.id == id && existing.serverId == serverId &&
                     existing.outgoing == outgoing && existing.talker.equals(talker)) { existing.refresh(); return; }
             existing.close(); rows.remove(i);
         }
-        if (closed || !context.isActive() || content == null || content == row ||
+        if (closed || !context.isActive() || holder == null ||
                 talker == null || talker.isBlank() || talker.length() > 256) return;
         if (rows.size() >= 64) rows.remove(0).close();
-        Binding binding = new Binding(row, content, talker, id, serverId, outgoing);
+        Binding binding = new Binding(row, holder, selector, talker, id, serverId, outgoing);
         rows.add(binding); binding.refresh();
     }
     public void clear(ViewGroup row) {
@@ -56,47 +57,58 @@ public final class RecallBadge implements AutoCloseable {
     }
     private final class Binding extends Drawable implements View.OnLayoutChangeListener, View.OnAttachStateChangeListener {
         final WeakReference<ViewGroup> row;
-        final WeakReference<View> content;
+        WeakReference<View> content = new WeakReference<>(null);
+        final WeakReference<Object> holder;
+        final ContentSelector selector;
         final String talker;
         final long id, serverId;
         final boolean outgoing;
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         final int[] rowPosition = new int[2], contentPosition = new int[2];
         float originalAlpha;
-        boolean shown, closed;
-        Binding(ViewGroup row, View content, String talker, long id, long serverId, boolean outgoing) {
-            this.row = new WeakReference<>(row); this.content = new WeakReference<>(content);
+        boolean shown, closed, watching;
+        Binding(ViewGroup row, Object holder, ContentSelector selector, String talker, long id, long serverId, boolean outgoing) {
+            this.row = new WeakReference<>(row); this.holder = new WeakReference<>(holder); this.selector = selector;
             this.talker = talker; this.id = id; this.serverId = serverId; this.outgoing = outgoing;
             paint.setColor(Color.rgb(229, 57, 53)); paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND);
             row.addOnAttachStateChangeListener(this);
         }
         void refresh() {
-            ViewGroup root = row.get(); View target = content.get();
-            boolean next = !closed && !RecallBadge.this.closed && context.isActive() && root != null && target != null &&
+            ViewGroup root = row.get();
+            boolean recalled = !closed && !RecallBadge.this.closed && context.isActive() && root != null &&
                     root.isAttachedToWindow() && records.contains(talker, id, serverId);
-            if (next != shown && root != null && target != null) {
-                if (next) {
-                    originalAlpha = target.getAlpha(); target.setAlpha(originalAlpha * .5f);
-                    root.addOnLayoutChangeListener(this); target.addOnLayoutChangeListener(this); root.getOverlay().add(this);
-                } else {
-                    target.setAlpha(originalAlpha); root.removeOnLayoutChangeListener(this);
-                    target.removeOnLayoutChangeListener(this); root.getOverlay().remove(this);
-                }
-                shown = next;
+            if (root != null && recalled != watching) {
+                if (recalled) root.addOnLayoutChangeListener(this);
+                else root.removeOnLayoutChangeListener(this);
+                watching = recalled;
+            }
+            View selected = null;
+            if (recalled) {
+                try { selected = selector.select(holder.get(), root); }
+                catch (Exception failure) { context.report(failure); }
+            }
+            View previous = content.get();
+            if (shown && (selected != previous || !recalled)) hide(root, previous);
+            if (recalled && selected != null && !shown) {
+                content = new WeakReference<>(selected);
+                originalAlpha = selected.getAlpha(); selected.setAlpha(originalAlpha * .5f);
+                selected.addOnLayoutChangeListener(this); root.getOverlay().add(this); shown = true;
             }
             if (shown && root != null) { setBounds(0, 0, root.getWidth(), root.getHeight()); invalidateSelf(); }
         }
+        void hide(ViewGroup root, View target) {
+            if (target != null) { target.setAlpha(originalAlpha); target.removeOnLayoutChangeListener(this); }
+            if (root != null) root.getOverlay().remove(this);
+            shown = false;
+        }
         void close() {
             if (closed) return;
-            closed = true; refresh(); ViewGroup root = row.get();
-            if (root != null) { root.removeOnAttachStateChangeListener(this); root.removeOnLayoutChangeListener(this); root.getOverlay().remove(this); }
-            View target = content.get();
-            if (target != null) {
-                if (shown) target.setAlpha(originalAlpha);
-                target.removeOnLayoutChangeListener(this);
-            }
-            shown = false;
+            closed = true;
+            ViewGroup root = row.get();
+            if (shown) hide(root, content.get());
+            if (root != null) { root.removeOnAttachStateChangeListener(this); root.removeOnLayoutChangeListener(this); }
+            watching = false;
         }
         @Override public void draw(Canvas canvas) {
             ViewGroup root = row.get(); View target = content.get();
@@ -119,7 +131,7 @@ public final class RecallBadge implements AutoCloseable {
             canvas.drawLine(.43f, .43f, .43f, .74f, paint); canvas.drawLine(.57f, .43f, .57f, .74f, paint);
             canvas.restoreToCount(saved);
         }
-        @Override public void onLayoutChange(View view, int l, int t, int r, int b, int ol, int ot, int or, int ob) { ViewGroup root = row.get(); if (shown && root != null) { setBounds(0, 0, root.getWidth(), root.getHeight()); invalidateSelf(); } }
+        @Override public void onLayoutChange(View view, int l, int t, int r, int b, int ol, int ot, int or, int ob) { refresh(); }
         @Override public void onViewAttachedToWindow(View view) { refresh(); }
         @Override public void onViewDetachedFromWindow(View view) { refresh(); }
         @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }

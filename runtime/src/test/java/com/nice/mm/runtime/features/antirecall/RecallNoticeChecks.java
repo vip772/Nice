@@ -40,6 +40,10 @@ public final class RecallNoticeChecks {
     }
     public static void persistent(FeatureContext context) throws Exception {
         var db = gp0.j1.store.f; db.reset();
+        com.tencent.mm.storage.e9.migratedReserved = true;
+        var ignored = new com.tencent.mm.storage.e9(); ignored.r1("ignored");
+        if (ignored.field_reserved != null || ignored.q) throw new AssertionError("migration fixture");
+        com.tencent.mm.storage.e9.reservedSetterCalls = 0;
         var notices = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader());
         var insert = RecallNotices.class.getDeclaredMethod("insert",String.class,long.class,String.class,boolean.class,String.class,long.class);
         insert.setAccessible(true);
@@ -52,6 +56,7 @@ public final class RecallNoticeChecks {
         context.submit(() -> {
             try {
                 invoke.accept(notices,"room");
+                if (!"你撤回了上一条消息".equals(xw3.l.last.field_content)) throw new AssertionError("PL self notice");
                 if(db.inserts!=1 || !"Nice_anti_recall_local_42".equals(db.reserved.get("one:room"))) throw new AssertionError("local identity");
                 // Completed replay must not depend on another successful notice read.
                 db.hideNotices=true; db.server=92; invoke.accept(notices,"room");
@@ -69,6 +74,7 @@ public final class RecallNoticeChecks {
                 if(db.inserts!=72) throw new AssertionError("capacity reuse");
                 invoke.accept(notices,"room0");
                 if(db.inserts!=72) throw new AssertionError("eviction persistence");
+                if(com.tencent.mm.storage.e9.reservedSetterCalls!=0) throw new AssertionError("virtual reserved setter invoked");
             } catch(Throwable failure) { error.set(failure); } finally { done.countDown(); }
         });
         if(!done.await(10,TimeUnit.SECONDS)) throw new AssertionError("persist timeout");

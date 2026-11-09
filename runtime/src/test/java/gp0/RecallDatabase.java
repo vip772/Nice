@@ -11,7 +11,7 @@ public final class RecallDatabase {
  public final Map<String,String> reserved = new HashMap<>();
  public synchronized void reset() { account="one"; server=91; inserts=0; hideNotices=false; reserved.clear(); }
  public synchronized void insert(com.tencent.mm.storage.e9 message) {
-  inserts++; reserved.put(account+":"+message.field_talker, message.field_reserved);
+  inserts++; reserved.put(account+":"+message.field_talker, message.q ? message.field_reserved : null);
  }
  public synchronized Cursor B(String sql, String[] args) {
   Object[] row;
