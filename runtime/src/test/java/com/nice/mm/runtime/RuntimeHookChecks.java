@@ -40,6 +40,8 @@ public class RuntimeHookChecks {
                 case "getArgs" -> arguments;
                 case "getExecutable" -> method;
                 case "proceed", "proceedWith" -> {
+                    if (operation.getName().equals("proceedWith") && java.lang.reflect.Modifier.isStatic(method.getModifiers()))
+                        throw new IllegalArgumentException("API102 static call cannot replace receiver");
                     calls.incrementAndGet();
                     if (hostFailure != null) throw hostFailure;
                     Object[] actual = values == null || values.length == 0 ? new Object[]{2} :
@@ -207,8 +209,12 @@ public class RuntimeHookChecks {
                 case "getThisObject" -> receiver;
                 case "getArgs" -> Arrays.asList(args);
                 case "getExecutable" -> method;
-                case "proceed", "proceedWith" -> method.invoke(receiver,
-                        values == null || values.length == 0 ? args : (Object[]) values[values.length - 1]);
+                case "proceed", "proceedWith" -> {
+                    if (operation.getName().equals("proceedWith") && java.lang.reflect.Modifier.isStatic(method.getModifiers()))
+                        throw new IllegalArgumentException("API102 static call cannot replace receiver");
+                    yield method.invoke(receiver,
+                            values == null || values.length == 0 ? args : (Object[]) values[values.length - 1]);
+                }
                 default -> throw new UnsupportedOperationException();
             };
         });

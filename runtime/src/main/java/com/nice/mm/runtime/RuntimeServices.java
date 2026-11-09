@@ -82,7 +82,11 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                             public Object proceedWith(Object receiver, Object[] args) throws Throwable {
                                 if (proceeded) throw new IllegalStateException("Invocation already proceeded");
                                 proceeded = true;
-                                try { result = chain.proceedWith(receiver, args); return result; }
+                                try {
+                                    // API102 proceedWith requires an instance receiver; static calls retain their original receiver.
+                                    result = receiver == chain.getThisObject() ? chain.proceed(args) : chain.proceedWith(receiver, args);
+                                    return result;
+                                }
                                 catch (Throwable failure) { hostFailure = failure; throw failure; }
                             }
                         }

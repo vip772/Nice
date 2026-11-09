@@ -1,0 +1,19 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Exception in thread "main" java.lang.IllegalArgumentException: API102 static call cannot replace receiver
+	at com.nice.mm.runtime.RuntimeHookChecks.lambda$nativeFixture$26(RuntimeHookChecks.java:214)
+	at jdk.proxy1/jdk.proxy1.$Proxy3.proceedWith(Unknown Source)
+	at com.nice.mm.runtime.RuntimeServices$1Invocation.proceedWith(RuntimeServices.java:85)
+	at com.nice.mm.runtime.RuntimeServices$1Invocation.proceed(RuntimeServices.java:81)
+	at com.nice.mm.runtime.features.antirecall.SelfRecallProtection.lambda$new$2(SelfRecallProtection.java:30)
+	at com.nice.mm.core.feature.FeatureContext.lambda$modify$2(FeatureContext.java:73)
+	at com.nice.mm.runtime.RuntimeServices.lambda$modify$2(RuntimeServices.java:90)
+	at com.nice.mm.runtime.RuntimeHookChecks.nativeFixture(RuntimeHookChecks.java:221)
+	at com.nice.mm.runtime.RuntimeHookChecks.selfRecallChecks(RuntimeHookChecks.java:88)
+	at com.nice.mm.runtime.RuntimeHookChecks.main(RuntimeHookChecks.java:170)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_runtime.py", line 23, in <module>
+    subprocess.run(['java', '-cp', output + ':' + classpath,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-sdk-kx607sxd:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-api102.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar', 'com.nice.mm.runtime.RuntimeHookChecks']' returned non-zero exit status 1.
