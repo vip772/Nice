@@ -234,6 +234,7 @@ public class RuntimeHookChecks {
             check(errors == 2 && hooks.isEmpty());
         }
         nativeNoticeChecks();
+        mentionNoticeChecks();
         scopedChecks();
         recallChecks();
         System.out.println("PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback");
@@ -256,6 +257,20 @@ public class RuntimeHookChecks {
             };
         });
         return hook.intercept(chain);
+    }
+    static void mentionNoticeChecks() throws Exception {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var settings = new HashMap<String, Object>(schema.defaults());
+        settings.put(com.nice.mm.core.feature.MentionExtensionSettings.ENABLED.id(), true);
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
+            var owner = new AtomicReference<com.nice.mm.core.feature.FeatureContext>();
+            for (var definition : com.nice.mm.core.feature.FeatureDefinitions.all())
+                if (definition.id().equals("mention_extension")) registry.register(definition, owner::set);
+            registry.apply(settings, 3180);
+            com.nice.mm.runtime.features.mention.MentionNoticeChecks.run(owner.get());
+            registry.close();
+        }
     }
     static void nativeNoticeChecks() throws Exception {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();

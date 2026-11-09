@@ -24,12 +24,23 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     fun <T : Any> value(key: com.nice.mm.core.config.SettingKey<T>): T =
         key.type().cast(configuration[key.id()]) ?: key.defaultValue()
-    fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T) {
+    fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T, deferred: Boolean = false) {
         if (cleared || busy) return
         require(key.accepts(value))
         pendingUpdates[key.id()] = value
         configuration = configuration + (key.id() to value)
         enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+        if (deferred) {
+            deferredWrite = true
+            main.removeCallbacks(commitEdits)
+            main.postDelayed(commitEdits, 400)
+        } else flushEdits()
+    }
+    private var deferredWrite = false
+    private val commitEdits = Runnable { flushEdits() }
+    fun flushEdits() {
+        main.removeCallbacks(commitEdits)
+        deferredWrite = false
         drainUpdates()
     }
     // Main-thread state; repeated changes to one key coalesce while a write is running.
@@ -38,7 +49,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     private var operating = false
     private var loaded = false
     private fun drainUpdates() {
-        if (operating || cleared || pendingUpdates.isEmpty()) return
+        if (operating || cleared || deferredWrite || pendingUpdates.isEmpty()) return
         val batch = pendingUpdates.toMap()
         pendingUpdates.clear()
         operate("", blocking = false) {
@@ -159,9 +170,23 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             ?: error("无法打开文件")
     }
     override fun onCleared() {
-        cleared = true
+        // Preserve the final edit even if the Activity closes before the debounce or
+        // while an older write is running. The worker only retains Application data.
+        main.removeCallbacks(commitEdits)
+        val finalBatch = pendingUpdates.toMap()
         pendingUpdates.clear()
-        worker.shutdownNow()
+        cleared = true
+        if (finalBatch.isNotEmpty()) {
+            val finalStore = store
+            val finalHost = host
+            worker.execute {
+                try {
+                    finalStore.updateAll(finalBatch)
+                    try { finalHost?.send(0, Bundle()) } catch (_: RuntimeException) { }
+                } catch (_: Exception) { /* UI owner has closed; committed settings remain intact. */ }
+            }
+        }
+        worker.shutdown()
         main.removeCallbacksAndMessages(null)
     }
 }

@@ -53,21 +53,24 @@ public final class MentionExtensionFeature {
         if (emoji != null) emoji.installDownstream();
         if (all || hidden) installHidden();
         MentionNotices notices = context.setting(MentionExtensionSettings.NOTICE)
-                ? new MentionNotices(context, access, api, reader) : null;
+                ? new MentionNotices(context, api) : null;
         if (notices != null) notices.install();
         if (all || hidden || emoji != null || notices != null) context.modify(api.insertion(), call -> {
             Object nativeMessage = call.argument(0);
             MessageSnapshot message;
-            try { message = reader.read(nativeMessage); }
+            try { message = reader.header(nativeMessage); }
             catch (Exception failure) { context.report(failure); return call.proceed(); }
             if (notices != null && message.direction() == 0) {
                 Object result = call.proceed();
-                if (result instanceof Number id && id.longValue() > 0) {
+                if (message.group() && message.type() != 10000 && result instanceof Number id && id.longValue() > 0) {
                     try { notices.inserted(reader.read(nativeMessage)); }
                     catch (Exception failure) { context.report(failure); }
                 }
                 return result;
             }
+            if (message.direction() != 1 || !message.group()) return call.proceed();
+            try { message = reader.read(nativeMessage); }
+            catch (Exception failure) { context.report(failure); return call.proceed(); }
             Replacement scope = replacement.get();
             if (scope != null && message.direction() == 1 && (message.type() & 0xffff) == 49 &&
                     message.talker().equals(scope.talker())) {

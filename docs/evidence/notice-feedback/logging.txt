@@ -1,0 +1,1 @@
+PASS: actual report persistence, disabled concurrent reports, preserved status/history, clear/re-enable, 64-event bound, backup/reset/restore

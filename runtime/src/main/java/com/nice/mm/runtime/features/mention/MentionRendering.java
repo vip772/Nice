@@ -77,6 +77,13 @@ final class MentionRendering {
 
     }
     private void installText() throws Exception {
+        // Reminder coloring uses its marker directly. It does not need to parse every
+        // historical message while entering or scrolling a chat.
+        if (highlight || context.setting(MentionExtensionSettings.ALL) || context.setting(MentionExtensionSettings.HIDDEN))
+            installBinding();
+        installSetters();
+    }
+    private void installBinding() throws Exception {
         Class<?> adapter = access.type("com.tencent.mm.ui.chatting.adapter.k");
         Field items = access.field(adapter, "data");
         Field model = access.field(access.type("am5.d"), "d");
@@ -101,6 +108,8 @@ final class MentionRendering {
             try { return call.proceed(); }
             finally { if (previous == null) binding.remove(); else binding.set(previous); }
         });
+    }
+    private void installSetters() throws Exception {
         if (!highlight && !notice) return;
         Set<Method> setters = new HashSet<>();
         Set<Method> touches = new HashSet<>();
@@ -128,7 +137,7 @@ final class MentionRendering {
             BindFrame frame = binding.get();
             MessageSnapshot message = frame == null ? null : frame.message;
             if (call.argument(0) instanceof CharSequence text && (
-                    (message != null && message.group()) || (notice && text.toString().startsWith(MentionPolicy.MARKER)))) {
+                    (message != null && message.group()) || (notice && startsWithMarker(text)))) {
                 try {
                     CharSequence result = render(text, message);
                     if (frame != null) {
@@ -208,6 +217,12 @@ final class MentionRendering {
                     }
                 } catch (Exception failure) { context.report(failure); }
             });
+    }
+    private static boolean startsWithMarker(CharSequence text) {
+        if (text.length() < MentionPolicy.MARKER.length()) return false;
+        for (int i = 0; i < MentionPolicy.MARKER.length(); i++)
+            if (text.charAt(i) != MentionPolicy.MARKER.charAt(i)) return false;
+        return true;
     }
     private CharSequence render(CharSequence text, MessageSnapshot message) {
         if (text.length() == 0 || text.length() > 32768) return text;

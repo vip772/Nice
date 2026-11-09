@@ -34,6 +34,11 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
             reserved = access.field(message, "field_reserved");
             buffer = access.field(message, "field_lvbuffer");
         }
+        MessageSnapshot header(Object nativeMessage) throws IllegalAccessException {
+            return new MessageSnapshot(id.getLong(nativeMessage), server.getLong(nativeMessage),
+                    time.getLong(nativeMessage), type.getInt(nativeMessage), direction.getInt(nativeMessage),
+                    string(talker.get(nativeMessage), 256), "", "");
+        }
         MessageSnapshot read(Object nativeMessage) throws IllegalAccessException {
             String text = string(content.get(nativeMessage), 32768);
             String msgSource = string(source.get(nativeMessage), 131072);

@@ -11,7 +11,7 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 
 /** Only the verified 8.0.78 descriptors are accepted. Database access is worker-only. */
-final class WeChatMentionApi {
+final class WeChatMentionApi implements MentionNotices.Gateway {
     private final HostReflection access;
     private final com.nice.mm.core.host.CapabilityLease<com.nice.mm.runtime.host.HostDirectory> directory;
     private final FeatureContext context;
@@ -61,8 +61,8 @@ final class WeChatMentionApi {
     }
     Method insertion() { return insert; }
     Class<?> messageType() { return message; }
-    String self() { return self; }
-    void refreshAccount() throws Exception {
+    public String self() { return self; }
+    public void refreshAccount() throws Exception {
         String current = directory.get().account();
         if (!current.equals(self)) {
             rooms.removeIf((key, value) -> true);
@@ -99,7 +99,7 @@ final class WeChatMentionApi {
             } catch (Exception failure) { context.report(failure); }
         }); } catch (java.util.concurrent.RejectedExecutionException full) { context.report(full); }
     }
-    String displayName(String id) throws Exception { return directory.get().displayName(id); }
+    public String displayName(String id) throws Exception { return directory.get().displayName(id); }
     long sendHidden(String talker, String body, String source) throws Exception {
         if (!context.isActive()) return -1;
         Object appMessage = HostReflection.invoke(parse, null, MentionPolicy.xml(body, source));
@@ -109,7 +109,7 @@ final class WeChatMentionApi {
                 !(pair.second instanceof Number id)) return -1;
         return id.longValue();
     }
-    long insertNotice(String talker, String content, long time, String identity) throws Exception {
+    public long insertNotice(String talker, String content, long time, String identity) throws Exception {
         return notices == null ? -1 : notices.insert(talker, content, time, identity);
     }
     private Object storage() throws Exception {
@@ -121,10 +121,10 @@ final class WeChatMentionApi {
             throw new IllegalStateException("Message table descriptor");
         return "\"" + value + "\"";
     }
-    boolean hasNotice(String talker, String identity) throws Exception {
+    public boolean hasNotice(String talker, String identity) throws Exception {
         return noticeExists(talker, identity, 0);
     }
-    boolean noticeExists(String talker, String identity, long id) throws Exception {
+    public boolean noticeExists(String talker, String identity, long id) throws Exception {
         if (Looper.myLooper() == Looper.getMainLooper()) throw new IllegalStateException("Main-thread database access");
         if (!context.isActive()) return true;
         Object db = database.get(HostReflection.invoke(coreStorage, null));
