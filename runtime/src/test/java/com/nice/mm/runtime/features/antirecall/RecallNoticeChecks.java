@@ -38,6 +38,51 @@ public final class RecallNoticeChecks {
             throw new AssertionError("concurrent local/server recall insert");
         System.out.println("PASS: recall notice real worker local/server aliases: serialized persistence, one insert, two completions");
     }
+    /** Restart with persisted marks, account unavailable at install, then ready on resume. */
+    public static void recovery(FeatureContext context) throws Exception {
+        var directory = java.nio.file.Files.createTempDirectory("nice-recall-recovery-").toFile();
+        var records = new com.nice.mm.runtime.platform.RecallRecords(context, () -> directory);
+        var db = gp0.j1.store.f;
+        db.reset();
+        records.account("one");
+        records.mark("room", 42, 91);
+        records.close();
+        var restored = new com.nice.mm.runtime.platform.RecallRecords(context, () -> directory);
+        var recovery = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader(), restored, null);
+        var state = RecallNotices.class.getDeclaredField("loadingRecords");
+        state.setAccessible(true);
+        var loading = (java.util.concurrent.atomic.AtomicBoolean) state.get(recovery);
+        try {
+            db.account = "";
+            recovery.loadRecords();
+            awaitRecovery(loading);
+            if (restored.contains("room",42,91)) throw new AssertionError("not ready");
+            db.account = "one";
+            recovery.loadRecords();
+            awaitRecovery(loading);
+            if (!restored.contains("room",42,91) || db.inserts != 0)
+                throw new AssertionError("resume must restore without new recall");
+            db.account = "two";
+            recovery.loadRecords();
+            awaitRecovery(loading);
+            if (restored.contains("room",42,91)) throw new AssertionError("account isolation");
+            db.account = "one";
+            recovery.loadRecords();
+            awaitRecovery(loading);
+            if (!restored.contains("room",0,91)) throw new AssertionError("account return");
+        } finally {
+            restored.close();
+            for (var file : directory.listFiles()) java.nio.file.Files.delete(file.toPath());
+            java.nio.file.Files.delete(directory.toPath());
+            db.reset();
+        }
+        System.out.println("PASS: production recall recovery: unavailable startup, resume restores persisted marks without revoke/notice insertion, account switch and return");
+    }
+    private static void awaitRecovery(java.util.concurrent.atomic.AtomicBoolean loading) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (loading.get() && System.nanoTime() < deadline) Thread.sleep(1);
+        if (loading.get()) throw new AssertionError("recovery timeout");
+    }
     public static void persistent(FeatureContext context) throws Exception {
         var db = gp0.j1.store.f; db.reset();
         com.tencent.mm.storage.e9.migratedReserved = true;

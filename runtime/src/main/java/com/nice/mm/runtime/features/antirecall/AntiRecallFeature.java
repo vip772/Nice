@@ -34,6 +34,10 @@ public final class AntiRecallFeature {
         RecallNotices prepared = null;
         if (context.setting(AntiRecallSettings.NOTICE) || records != null) {
             prepared = new RecallNotices(context, loader, records, rendering);
+            if (records != null) {
+                RecallNotices recovery = prepared;
+                com.nice.mm.runtime.platform.FeatureUi.observeResumes(context, call -> recovery.loadRecords());
+            }
             prepared.loadRecords();
         }
         final RecallNotices notices = prepared;

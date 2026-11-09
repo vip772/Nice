@@ -23,6 +23,7 @@ final class RecallNotices {
     // Separate bounded caches: four in-flight and 64 completed canonical identities.
     private final java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
     private String account = "";
+    private final java.util.concurrent.atomic.AtomicBoolean loadingRecords = new java.util.concurrent.atomic.AtomicBoolean();
     private final Method coreStorage, tableName, query;
     private final Field database;
     private final com.nice.mm.runtime.platform.LocalSystemMessages notices;
@@ -60,17 +61,31 @@ final class RecallNotices {
         records = null; rendering = null; showNotice = true; text = timeFormat = "";
         coreStorage = tableName = query = null; database = null; notices = null; messages = null;
     }
-    void loadRecords() throws Exception {
-        if (records == null) return;
-        context.submit(() -> {
-            try {
-                Object db = database.get(invoke(coreStorage, null));
-                try (Cursor cursor = (Cursor) invoke(query, db, "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
-                    if (cursor != null && cursor.moveToFirst()) records.account(cursor.getString(0));
-                }
-                if (rendering != null) rendering.refresh();
-            } catch (Exception failure) { context.report(failure); }
-        });
+    /** Startup may precede the account database; resume retries without polling or row-bind I/O. */
+    void loadRecords() {
+        if (records == null || !context.isActive() || !loadingRecords.compareAndSet(false, true)) return;
+        try {
+            context.submit(() -> {
+                try {
+                    synchronized (insertionLock) {
+                        if (!context.isActive()) return;
+                        Object db = database.get(invoke(coreStorage, null));
+                        try (Cursor cursor = (Cursor) invoke(query, db,
+                                "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
+                            if (cursor == null || !cursor.moveToFirst()) return;
+                            String username = cursor.getString(0);
+                            if (username == null || username.isBlank()) return;
+                            records.account(username);
+                        }
+                    }
+                    if (rendering != null) rendering.refresh();
+                } catch (Exception failure) { context.report(failure); }
+                finally { loadingRecords.set(false); }
+            });
+        } catch (Exception failure) {
+            loadingRecords.set(false);
+            context.report(failure);
+        }
     }
     void enqueue(String talker, long serverId) throws Exception { enqueue(talker, serverId, false, ""); }
     void enqueue(String talker, long serverId, String replacement) throws Exception { enqueue(talker, serverId, false, replacement); }

@@ -65,6 +65,7 @@ public class RuntimeHookChecks {
                     context -> {
                         com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.run(context);
                         com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.persistent(context);
+                        com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.recovery(context);
                     });
             registry.apply(config,3180); registry.close();
         }
