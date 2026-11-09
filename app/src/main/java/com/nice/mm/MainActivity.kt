@@ -16,8 +16,10 @@ import com.nice.mm.ui.theme.NiceTheme
 
 class MainActivity : ComponentActivity() {
     private val model: SettingsModel by viewModels()
+    private val session = HostSession(this) { model.detachHost() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!session.attach(intent)) return
         connectHost(intent)
         enableEdgeToEdge()
         setContent { NiceTheme { NiceApp(model) } }
@@ -37,7 +39,7 @@ class MainActivity : ComponentActivity() {
         val reply = object : ResultReceiver(Handler(Looper.getMainLooper())) {
             override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
                 val current = page.get() ?: return
-                if (!current.isFinishing && !current.isDestroyed) {
+                if (!current.isFinishing && !current.isDestroyed && current.session.check()) {
                     if (resultCode == 0) current.model.reload() else current.model.connectionFailed()
                 }
             }
@@ -47,10 +49,25 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        connectHost(intent)
+        setIntent(intent)
+        model.detachHost()
+        if (session.attach(intent)) connectHost(intent)
     }
     override fun onResume() {
         super.onResume()
-        model.reload()
+        if (session.check()) model.reload()
+    }
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (!session.check()) return true
+        return super.dispatchTouchEvent(event)
+    }
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (!session.check()) return true
+        return super.dispatchKeyEvent(event)
+    }
+    override fun onDestroy() {
+        session.close()
+        if (isFinishing) model.detachHost()
+        super.onDestroy()
     }
 }

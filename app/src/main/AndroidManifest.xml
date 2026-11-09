@@ -2,7 +2,9 @@
     <application android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name"
         android:supportsRtl="true" android:theme="@style/Theme.Nice">
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:taskAffinity="com.nice.mm.settings" android:excludeFromRecents="true"
+            android:allowTaskReparenting="false">
         </activity>
         <activity android:name=".EmojiChoiceActivity" android:exported="true"
             android:excludeFromRecents="true" android:theme="@style/Theme.Nice.Choice" />

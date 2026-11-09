@@ -1,0 +1,5 @@
+project-check: 0
+sdk-check: 0
+HostSession SDK36 javac: 0
+Standalone host-session regression: 0
+No Gradle or APK build. Kotlin/Compose and Android task behavior remain unverified locally.

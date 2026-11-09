@@ -43,3 +43,4 @@ assert not (root/'runtime/src/main/java/com/nice/mm/runtime/features/KeepScreenO
 print('PASS: no launcher or LSP settings entry, retired sample feature')
 
 subprocess.run(["python3", str(root / "scripts/check_recall_views.py")], check=True)
+subprocess.run(["python3", str(root / "scripts/check_host_session.py")], check=True)

@@ -18,6 +18,7 @@ import java.util.function.IntConsumer;
 public final class FeatureUi implements AutoCloseable, Application.ActivityLifecycleCallbacks {
     private final FeatureContext context;
     private final Application application;
+    private final android.os.IBinder hostSession = new android.os.Binder();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ArrayDeque<Runnable> queue = new ArrayDeque<>();
     private WeakReference<Activity> resumed = new WeakReference<>(null);
@@ -114,7 +115,9 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
             }
         };
         try {
-            activity.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.EmojiChoiceActivity")
+            Bundle session = new Bundle();
+            session.putBinder("com.nice.mm.HOST_SESSION", hostSession);
+            activity.startActivity(new Intent().putExtras(session).setClassName("com.nice.mm", "com.nice.mm.EmojiChoiceActivity")
                     .putExtra("choice", ReceiverTransport.remote(reply))
                     .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException failure) {

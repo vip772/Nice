@@ -20,9 +20,10 @@ import com.nice.mm.ui.theme.NiceTheme
 /** Translucent Compose surface; no host theme or framework AlertDialog is involved. */
 class EmojiChoiceActivity : ComponentActivity() {
     private var delivered = false
+    private val session = HostSession(this) { delivered = true }
     @Suppress("DEPRECATION")
     private fun finishChoice(index: Int) {
-        if (!delivered) {
+        if (!delivered && session.check()) {
             delivered = true
             intent.getParcelableExtra<ResultReceiver>("choice")?.send(index, null)
         }
@@ -30,6 +31,7 @@ class EmojiChoiceActivity : ComponentActivity() {
     }
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        if (!session.attach(intent)) return
         window.setBackgroundDrawableResource(android.R.color.transparent)
         @Suppress("DEPRECATION")
         val target = intent.getParcelableExtra<ResultReceiver>("choice")
@@ -65,8 +67,21 @@ class EmojiChoiceActivity : ComponentActivity() {
             }
         }
     }
+    override fun onResume() {
+        super.onResume()
+        session.check()
+    }
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (!session.check()) return true
+        return super.dispatchTouchEvent(event)
+    }
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (!session.check()) return true
+        return super.dispatchKeyEvent(event)
+    }
     override fun onDestroy() {
         if (isFinishing && !delivered) finishChoice(-1)
+        session.close()
         super.onDestroy()
     }
 }

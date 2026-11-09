@@ -72,6 +72,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     private var host: android.os.ResultReceiver? = null
     fun attachHost(receiver: android.os.ResultReceiver) { host = receiver }
+    fun detachHost() { host = null }
     private var reloadPending = false
     private val store = ConfigStore(application)
     private val main = Handler(Looper.getMainLooper())

@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 public final class SettingsEntry implements AutoCloseable {
     private static final String PREFIX = "com.tencent.mm.plugin.setting.ui.setting_new.";
     private static final String KEY = "com.nice.mm.settings";
+    private final android.os.IBinder hostSession = new android.os.Binder();
     private volatile boolean closed;
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
@@ -73,7 +74,11 @@ public final class SettingsEntry implements AutoCloseable {
                                     reconnect.accept(reply);
                                 }
                             };
+                            android.os.Bundle session = new android.os.Bundle();
+                            session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
                             context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                    .putExtras(session)
                                     .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(ready)));
                         } catch (RuntimeException failure) { errors.accept(failure); }
                     }
