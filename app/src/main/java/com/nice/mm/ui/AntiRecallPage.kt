@@ -1,5 +1,7 @@
 package com.nice.mm.ui
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,10 +31,17 @@ private fun RecallInput(model: SettingsModel, key: SettingKey<String>, title: St
     OutlinedTextField(value = text, onValueChange = { text = it.take(limit) },
         modifier = Modifier.fillMaxWidth(), label = { Text(title) }, singleLine = true, isError = !valid)
     if (key == Settings.NOTICE_TEXT) {
-        listOf(listOf("{name}", "{content}"), listOf("{sendTime}", "{recallTime}")).forEach { tokens ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                tokens.forEach { token ->
-                    TextButton(onClick = { text = (text + token).take(limit) }, enabled = !model.busy) { Text(token) }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(
+                "姓名" to "{name}",
+                "消息内容" to "{content}",
+                "发送时间" to "{sendTime}",
+                "撤回时间" to "{recallTime}"
+            ).forEach { (label, token) ->
+                TextButton(onClick = { text = (text + token).take(limit) }, enabled = !model.busy,
+                    contentPadding = PaddingValues(horizontal = 4.dp)) {
+                    Text(label, maxLines = 1, softWrap = false)
                 }
             }
         }

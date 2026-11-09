@@ -15,10 +15,10 @@ import java.util.concurrent.RejectedExecutionException;
 final class RecallNotices {
     private final FeatureContext context;
     private final BudgetCache<String, Boolean> pending;
-    private final Method coreStorage, services, storageMethod, tableName, query;
+    private final Method coreStorage, tableName, query;
     private final Field database;
     private final com.nice.mm.runtime.platform.LocalSystemMessages notices;
-    private final Class<?> foundation;
+    private final com.nice.mm.runtime.platform.MessageStorage messages;
     private final String text, timeFormat;
     private final com.nice.mm.runtime.platform.RecallRecords records;
     private final RecallRendering rendering;
@@ -38,9 +38,7 @@ final class RecallNotices {
         coreStorage = method(kernel, "x");
         database = field(coreStorage.getReturnType(), "f");
         query = method(database.getType(), "B", String.class, String[].class);
-        services = method(kernel, "v", Class.class);
-        foundation = Class.forName("com.tencent.mm.plugin.messenger.foundation.h2", false, loader);
-        storageMethod = method(foundation, "lj");
+        messages = new com.nice.mm.runtime.platform.MessageStorage(loader);
         Class<?> storage = Class.forName("com.tencent.mm.storage.f9", false, loader);
         tableName = method(storage, "Za", String.class);
         if (query.getReturnType() != Cursor.class) throw new NoSuchMethodException("Recall query descriptor");
@@ -92,7 +90,7 @@ final class RecallNotices {
         if (!context.isActive()) return;
         if (Looper.myLooper() == Looper.getMainLooper())
             throw new IllegalStateException("Main-thread database access");
-        Object storage = invoke(storageMethod, invoke(services, null, foundation));
+        Object storage = messages.get();
         Object table = invoke(tableName, storage, talker);
         if (!(table instanceof String name) || !name.matches("[A-Za-z0-9_]{1,128}"))
             throw new IllegalStateException("Message table descriptor");

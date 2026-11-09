@@ -1,0 +1,11 @@
+WeChat 8.0.78 / 3180, APK DEX read-only inspection
+classes3.dex xw3.l.a(String,String,String):void
+  gp0.j1.v(tn3.c4.class), cast foundation.h2, h2.lj():f9
+classes.dex tn3.c4: interface extends lp0.a
+classes8.dex foundation.h2: implements tn3.c4
+classes11.dex gp0.j1.v(Class): delegates lp0.e.b(Class)
+classes7.dex lp0.e.b(Class): ConcurrentHashMap.get(Class), interface check
+  Native literal: Did you call service by using the service implementation class ?? Use interface class instead!! Carl is warning u!
+  Native literal: This error must cause by using implementation class to call service! Use interface instead! Understand?
+Old Nice RecallNotices and WeChatMentionApi used h2.class as key, before system insertion.
+Device status contains RejectedExecutionException / NullPointerException / IllegalStateException, but no module location; cannot attribute every historical exception.

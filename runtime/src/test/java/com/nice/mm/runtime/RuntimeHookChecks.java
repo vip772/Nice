@@ -202,6 +202,7 @@ public class RuntimeHookChecks {
         System.out.println("PASS: production FeatureUi resume registration, two owners, native once, both close orders, 20 cycles");
     }
     public static void main(String[] args) throws Throwable {
+        com.nice.mm.runtime.platform.MessageStorageChecks.run();
         sharedResumeChecks();
         selfRecallChecks();
         recordsChecks();

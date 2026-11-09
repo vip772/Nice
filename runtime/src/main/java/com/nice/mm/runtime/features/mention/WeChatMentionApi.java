@@ -18,9 +18,7 @@ final class WeChatMentionApi {
     private final Method coreStorage;
     private final java.lang.reflect.Field database;
     private final Method query;
-    private final Method services;
-    private final Class<?> foundation;
-    private final Method messageStorage;
+    private final com.nice.mm.runtime.platform.MessageStorage messages;
     private final Method insert;
     private final com.nice.mm.runtime.platform.LocalSystemMessages notices;
     private final Method tableName;
@@ -41,9 +39,7 @@ final class WeChatMentionApi {
         database = access.field(coreStorage.getReturnType(), "f");
         query = access.method(database.getType(), "B", String.class, String[].class);
         if (query.getReturnType() != Cursor.class) throw new NoSuchMethodException("Query descriptor");
-        services = access.method(kernel, "v", Class.class);
-        foundation = access.type("com.tencent.mm.plugin.messenger.foundation.h2");
-        messageStorage = access.method(foundation, "lj");
+        messages = new com.nice.mm.runtime.platform.MessageStorage(kernel.getClassLoader());
         message = access.type("com.tencent.mm.storage.e9");
         insert = access.method(access.type("com.tencent.mm.storage.f9"), "Bb", message, boolean.class);
         tableName = access.method(access.type("com.tencent.mm.storage.f9"), "Za", String.class);
@@ -117,7 +113,7 @@ final class WeChatMentionApi {
         return notices == null ? -1 : notices.insert(talker, content, time, identity);
     }
     private Object storage() throws Exception {
-        return HostReflection.invoke(messageStorage, HostReflection.invoke(services, null, foundation));
+        return messages.get();
     }
     private String table(String talker) throws Exception {
         Object name = HostReflection.invoke(tableName, storage(), talker);
