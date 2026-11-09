@@ -21,7 +21,14 @@ public final class RecallBadge implements AutoCloseable {
         this.context = context; this.ui = ui; this.records = records; context.own(this);
     }
     public void bind(ViewGroup row, View content, String talker, long id, long serverId, boolean outgoing) {
-        clear(row);
+        for (int i = rows.size() - 1; i >= 0; i--) {
+            Binding existing = rows.get(i);
+            if (existing.closed || existing.row.get() == null) { existing.close(); rows.remove(i); continue; }
+            if (existing.row.get() != row) continue;
+            if (existing.content.get() == content && existing.id == id && existing.serverId == serverId &&
+                    existing.outgoing == outgoing && existing.talker.equals(talker)) { existing.refresh(); return; }
+            existing.close(); rows.remove(i);
+        }
         if (closed || !context.isActive() || content == null || content == row ||
                 talker == null || talker.isBlank() || talker.length() > 256) return;
         if (rows.size() >= 64) rows.remove(0).close();
@@ -29,8 +36,12 @@ public final class RecallBadge implements AutoCloseable {
         rows.add(binding); binding.refresh();
     }
     public void clear(ViewGroup row) {
-        for (Binding binding : rows) if (binding.row.get() == row) binding.close();
-        rows.removeIf(binding -> binding.closed || binding.row.get() == null);
+        for (int i = rows.size() - 1; i >= 0; i--) {
+            Binding binding = rows.get(i);
+            if (binding.row.get() == row || binding.closed || binding.row.get() == null) {
+                binding.close(); rows.remove(i);
+            }
+        }
     }
     public void refresh() {
         if (closed || !context.isActive()) return;
@@ -58,15 +69,20 @@ public final class RecallBadge implements AutoCloseable {
             this.talker = talker; this.id = id; this.serverId = serverId; this.outgoing = outgoing;
             paint.setColor(Color.rgb(229, 57, 53)); paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND);
-            row.addOnAttachStateChangeListener(this); row.addOnLayoutChangeListener(this);
+            row.addOnAttachStateChangeListener(this);
         }
         void refresh() {
             ViewGroup root = row.get(); View target = content.get();
             boolean next = !closed && !RecallBadge.this.closed && context.isActive() && root != null && target != null &&
                     root.isAttachedToWindow() && records.contains(talker, id, serverId);
             if (next != shown && root != null && target != null) {
-                if (next) { originalAlpha = target.getAlpha(); target.setAlpha(originalAlpha * .5f); root.getOverlay().add(this); }
-                else { target.setAlpha(originalAlpha); root.getOverlay().remove(this); }
+                if (next) {
+                    originalAlpha = target.getAlpha(); target.setAlpha(originalAlpha * .5f);
+                    root.addOnLayoutChangeListener(this); target.addOnLayoutChangeListener(this); root.getOverlay().add(this);
+                } else {
+                    target.setAlpha(originalAlpha); root.removeOnLayoutChangeListener(this);
+                    target.removeOnLayoutChangeListener(this); root.getOverlay().remove(this);
+                }
                 shown = next;
             }
             if (shown && root != null) { setBounds(0, 0, root.getWidth(), root.getHeight()); invalidateSelf(); }
@@ -75,6 +91,12 @@ public final class RecallBadge implements AutoCloseable {
             if (closed) return;
             closed = true; refresh(); ViewGroup root = row.get();
             if (root != null) { root.removeOnAttachStateChangeListener(this); root.removeOnLayoutChangeListener(this); root.getOverlay().remove(this); }
+            View target = content.get();
+            if (target != null) {
+                if (shown) target.setAlpha(originalAlpha);
+                target.removeOnLayoutChangeListener(this);
+            }
+            shown = false;
         }
         @Override public void draw(Canvas canvas) {
             ViewGroup root = row.get(); View target = content.get();

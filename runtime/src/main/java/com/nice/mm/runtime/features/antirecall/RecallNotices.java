@@ -19,7 +19,10 @@ final class RecallNotices {
         void insert(String talker, long id, String identity, boolean local, String replacement, long recalled) throws Exception;
     }
     private final InsertOperation insertion;
-    private final BudgetCache<String, Boolean> pending;
+    private final BudgetCache<String, Boolean> pending, handled;
+    // Separate bounded caches: four in-flight and 64 completed canonical identities.
+    private final java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
+    private String account = "";
     private final Method coreStorage, tableName, query;
     private final Field database;
     private final com.nice.mm.runtime.platform.LocalSystemMessages notices;
@@ -39,7 +42,7 @@ final class RecallNotices {
         showNotice = context.setting(AntiRecallSettings.NOTICE);
         timeFormat = context.setting(AntiRecallSettings.NOTICE_TIME_FORMAT);
         text = context.setting(AntiRecallSettings.NOTICE_TEXT);
-        pending = context.cache();
+        pending = context.cache(); handled = context.cache();
         Class<?> kernel = Class.forName("gp0.j1", false, loader);
         coreStorage = method(kernel, "x");
         database = field(coreStorage.getReturnType(), "f");
@@ -53,7 +56,7 @@ final class RecallNotices {
 
 
     RecallNotices(FeatureContext context, InsertOperation insertion) {
-        this.context = context; this.insertion = insertion; pending = context.cache();
+        this.context = context; this.insertion = insertion; pending = context.cache(); handled = context.cache();
         records = null; rendering = null; showNotice = true; text = timeFormat = "";
         coreStorage = tableName = query = null; database = null; notices = null; messages = null;
     }
@@ -107,11 +110,17 @@ final class RecallNotices {
             throw new IllegalStateException("Message table descriptor");
         Object db = database.get(invoke(coreStorage, null));
         String quoted = "\"" + name + "\"";
-        if (records != null) {
-            try (Cursor cursor = (Cursor) invoke(query, db, "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
-                if (cursor == null || !cursor.moveToFirst()) throw new IllegalStateException("Recall account unavailable");
-                records.account(cursor.getString(0));
+        try (Cursor cursor = (Cursor) invoke(query, db, "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
+            if (cursor == null || !cursor.moveToFirst()) throw new IllegalStateException("Recall account unavailable");
+            String username = cursor.getString(0);
+            if (username == null || username.isBlank() || username.length() > 256) throw new IllegalStateException("Recall account unavailable");
+            if (!account.equals(username)) {
+                synchronized (pending) {
+                    for (String completed : recent) handled.remove(completed);
+                    recent.clear(); account = username;
+                }
             }
+            if (records != null) records.account(username);
         }
         // Persisted identity also deduplicates after configuration reload or process restart.
         long created = 0, localId = 0, nativeServer = 0;
@@ -133,10 +142,13 @@ final class RecallNotices {
         if (!showNotice) return;
         String serverIdentity = nativeServer > 0 ? AntiRecallPolicy.noticeIdentity(nativeServer) : identity;
         String localIdentity = localId > 0 ? "Nice_anti_recall_local_" + localId : identity;
+        // Local identity is stable even if native msgSvrId changes after the callback.
+        String completedKey = "done:" + talker + ":" + localIdentity;
+        synchronized (pending) { if (handled.get(completedKey) != null) return; }
         try (Cursor cursor = (Cursor) invoke(query, db,
                 "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND (reserved=? OR reserved=?) LIMIT 1",
                 new String[]{talker, serverIdentity, localIdentity})) {
-            if (cursor != null && cursor.moveToFirst()) return;
+            if (cursor != null && cursor.moveToFirst()) { completed(completedKey); return; }
         }
         String sender = outgoing == 1 ? "你" : recallName(replacement);
         String body = content == null ? "" : content;
@@ -161,18 +173,26 @@ final class RecallNotices {
         };
         String expanded = com.nice.mm.core.feature.NoticeTemplate.expand(text, sender, body, created, recalled,
                 timeFormat, java.util.Locale.getDefault());
-        long id = notices.insert(talker, expanded, created + 1, serverIdentity);
+        long id = notices.insert(talker, expanded, created + 1, localIdentity);
         if (!context.isActive()) return;
         if (id <= 0) throw new IllegalStateException("Recall notice insertion rejected");
         try (Cursor cursor = (Cursor) invoke(query, db,
                 "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND reserved=? AND msgId=? LIMIT 1",
-                new String[]{talker, serverIdentity, Long.toString(id)})) {
+                new String[]{talker, localIdentity, Long.toString(id)})) {
             if (cursor == null || !cursor.moveToFirst())
                 throw new IllegalStateException("Recall notice persistence rejected");
         }
+        completed(completedKey);
     }
 
 
+    private void completed(String key) throws Exception {
+        synchronized (pending) {
+            if (handled.get(key) != null || !context.isActive()) return;
+            if (recent.size() >= 64) handled.remove(recent.removeFirst());
+            handled.put(key, Boolean.TRUE, 128L + key.length() * 2L); recent.addLast(key);
+        }
+    }
     private static String recallName(String replacement) {
         if (replacement == null) return "";
         int end = replacement.indexOf("撤回");

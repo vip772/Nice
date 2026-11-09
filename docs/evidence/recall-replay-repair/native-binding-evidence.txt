@@ -1,0 +1,102 @@
+# 微信8.0.78（3180）只读原生核查摘录
+来源：jadx / DEX；仅记录静态调用与字段证据，不代表运行或绘制验收。
+
+## nice-item-anchors.txt
+1: classes11.dex Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V ['[onBindView] finish position:', 'MicroMsg.MvvmChattingItem']
+
+## nice-base-adapter.java
+110:     @Override // vv5.n0
+111:     /* renamed from: E0, reason: merged with bridge method [inline-methods] */
+112:     public void O(s0 holder, int i) {
+113:         o.h(holder, "holder");
+114:         int itemViewType = getItemViewType(m0() + i);
+115:         D d = this.data.get(i);
+116:         o.g(d, "get(...)");
+117:         D d2 = d;
+118:         holder.i = d2;
+119:         holder.m = o0();
+120:         L0(itemViewType).h(holder, d2, i, itemViewType, false, null);
+121:         View itemView = ((k3) holder).itemView;
+122:         o.g(itemView, "itemView");
+123:         I0(itemView, d2, i);
+124:         if (this.A) {
+125:             this.A = false;
+126:             o0().post(new c1(this));
+127:         }
+128:     }
+129:
+130:     @Override // vv5.n0
+131:     public int F() {
+132:         return this.data.size();
+133:     }
+134:
+135:     @Override // vv5.n0
+136:     /* renamed from: F0, reason: merged with bridge method [inline-methods] */
+137:     public void P(s0 holder, int i, List payloads) {
+138:         o.h(holder, "holder");
+139:         o.h(payloads, "payloads");
+140:         int itemViewType = getItemViewType(m0() + i);
+141:         D d = this.data.get(i);
+142:         o.g(d, "get(...)");
+143:         D d2 = d;
+144:         holder.m = o0();
+145:         holder.i = d2;
+146:         L0(itemViewType).h(holder, d2, i, itemViewType, true, payloads);
+147:         View itemView = ((k3) holder).itemView;
+148:         o.g(itemView, "itemView");
+149:         I0(itemView, d2, i);
+
+## nice-item-g-debug.java
+125:     public void h(vv5.s0 r55, vv5.c r56, int r57, int r58, boolean r59, java.util.List r60) {
+140:             if (r4 == 0) goto L2b
+141:             java.lang.Object r4 = r4.get(r3)
+142:             am5.d r4 = (am5.d) r4
+143:             if (r4 == 0) goto L2b
+144:             hn5.a r4 = r4.f77d
+145:             com.tencent.mm.storage.e9 r4 = r4.b
+146:             goto L2c
+147:         L2b:
+148:             r4 = 0
+149:         L2c:
+150:             if (r4 != 0) goto L30
+151:             goto Lac1
+152:         L30:
+153:             hn5.a r6 = r0.f77d
+154:             com.tencent.mm.storage.e9 r6 = r6.b
+155:             r6.getClass()
+156:             com.tencent.mm.ui.chatting.viewitems.b0 r6 = r0.i
+157:             java.lang.String r7 = "null cannot be cast to non-null type com.tencent.mm.ui.chatting.viewitems.ChattingItem.BaseViewHolder"
+158:             if (r6 == 0) goto L58
+159:             android.view.View r6 = r2.itemView
+160:             java.lang.Object r6 = r6.getTag()
+161:             kotlin.jvm.internal.o.f(r6, r7)
+162:             com.tencent.mm.ui.chatting.viewitems.h0 r6 = (com.tencent.mm.ui.chatting.viewitems.h0) r6
+163:             com.tencent.mm.ui.chatting.viewitems.b0 r8 = r0.i
+164:             r6.setChattingItem(r8)
+165:             android.view.View r6 = r2.itemView
+166:             com.tencent.mm.ui.chatting.viewitems.b0 r8 = r0.i
+167:             r9 = 2131365948(0x7f0a103c, float:1.8351776E38)
+168:             r6.setTag(r9, r8)
+
+## nice-scene-d1.java
+205:                 }
+206:                 e9 E1 = e9.E1(yi2);
+207:                 k06 k06Var2 = this.h.b.a;
+208:                 if (k06Var2 == null) {
+209:                     return;
+210:                 }
+211:                 Log.i("MicroMsg.NetSceneRevokeMsg", "[oneliang][doSceneEnd.revokeMsg] msgId:%s,msgSvrId:%s,responseSysWording:%s， type:%s", Long.valueOf(yi2.getMsgId()), Long.valueOf(yi2.F0()), k06Var2.e, Integer.valueOf(yi2.getType()));
+212:                 int type = yi2.getType();
+213:                 J(this.g, "  " + a3.a.getString(2131769862), yi2, yi2.j());
+214:                 yi2.k1(0);
+215:                 yi2.v3();
+216:                 RevokeNativeMsgEvent revokeNativeMsgEvent = new RevokeNativeMsgEvent();
+217:                 ls lsVar = revokeNativeMsgEvent.g;
+218:                 lsVar.a = this.e;
+219:                 lsVar.c = this.f;
+220:                 revokeNativeMsgEvent.e();
+221:                 ((f9) h9.b().v()).Qc(yi2.getMsgId(), yi2, true);
+222:                 ((vp3.e) ph5.n0.c(oc0.e.class)).jj(yi2.N0(), yi2.getMsgId(), yi2.F0());
+223:                 Object m = h9.b().q().m(290818, 0);
+224:                 h9.b().q().x(290818, Integer.valueOf((m != null ? y8.O(m.toString(), 0) : 0) + 1));
+225:                 yi2.setType(type);

@@ -57,10 +57,15 @@ public class RuntimeHookChecks {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();
         var config = new HashMap<String,Object>(schema.defaults());
         config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), true);
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.NOTICE.id(), true);
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.KEEP_SELF.id(), true);
         try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
             var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
             registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1),
-                    com.nice.mm.runtime.features.antirecall.RecallNoticeChecks::run);
+                    context -> {
+                        com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.run(context);
+                        com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.persistent(context);
+                    });
             registry.apply(config,3180); registry.close();
         }
     }
@@ -74,9 +79,9 @@ public class RuntimeHookChecks {
         try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
             var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
             registry.register(definition, context -> {
-                // Full marker/notice path owns 10 handles before self-protection and the core hook:
-                // records(3), UI(2), badge(1), bind(1), notice cache(1), scopes(2).
-                for (int resource = 0; resource < 10; resource++) context.own(() -> { });
+                // Full marker/notice path owns 11 handles before self-protection and the core hook:
+                // records(3), UI(2), badge(1), bind(1), notice caches(2), scopes(2).
+                for (int resource = 0; resource < 11; resource++) context.own(() -> { });
                 com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, RuntimeHookChecks.class.getClassLoader());
             });
             Method callback = com.tencent.mm.modelsimple.d1.class.getMethod("onGYNetEnd", int.class,int.class,int.class,String.class,com.tencent.mm.network.y0.class,byte[].class);

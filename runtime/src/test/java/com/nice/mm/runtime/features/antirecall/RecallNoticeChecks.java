@@ -38,4 +38,41 @@ public final class RecallNoticeChecks {
             throw new AssertionError("concurrent local/server recall insert");
         System.out.println("PASS: recall notice real worker local/server aliases: serialized persistence, one insert, two completions");
     }
+    public static void persistent(FeatureContext context) throws Exception {
+        var db = gp0.j1.store.f; db.reset();
+        var notices = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader());
+        var insert = RecallNotices.class.getDeclaredMethod("insert",String.class,long.class,String.class,boolean.class,String.class,long.class);
+        insert.setAccessible(true);
+        java.util.function.BiConsumer<RecallNotices,String> invoke = (owner,room) -> {
+            try { insert.invoke(owner,room,42L,"Nice_anti_recall_local_42",true,"你撤回了一条消息",2000L); }
+            catch (Exception failure) { throw new AssertionError(failure); }
+        };
+        CountDownLatch done = new CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicReference<Throwable> error = new java.util.concurrent.atomic.AtomicReference<>();
+        context.submit(() -> {
+            try {
+                invoke.accept(notices,"room");
+                if(db.inserts!=1 || !"Nice_anti_recall_local_42".equals(db.reserved.get("one:room"))) throw new AssertionError("local identity");
+                // Completed replay must not depend on another successful notice read.
+                db.hideNotices=true; db.server=92; invoke.accept(notices,"room");
+                if(db.inserts!=1) throw new AssertionError("completed replay");
+                try { insert.invoke(notices,"room",92L,"Nice_anti_recall_92",false,"你撤回了一条消息",2000L); }
+                catch(Exception failure) { throw new AssertionError(failure); }
+                if(db.inserts!=1) throw new AssertionError("server alias");
+                db.hideNotices=false;
+                var reopened = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader());
+                invoke.accept(reopened,"room");
+                if(db.inserts!=1) throw new AssertionError("persisted replay");
+                db.account="two"; invoke.accept(notices,"room");
+                if(db.inserts!=2) throw new AssertionError("account reset");
+                for(int i=0;i<70;i++) invoke.accept(notices,"room"+i);
+                if(db.inserts!=72) throw new AssertionError("capacity reuse");
+                invoke.accept(notices,"room0");
+                if(db.inserts!=72) throw new AssertionError("eviction persistence");
+            } catch(Throwable failure) { error.set(failure); } finally { done.countDown(); }
+        });
+        if(!done.await(10,TimeUnit.SECONDS)) throw new AssertionError("persist timeout");
+        if(error.get()!=null) throw new AssertionError(error.get());
+        System.out.println("PASS: real RecallNotices persistence path: local identity, server change, completed replay, reload, account reset, 64 completed eviction");
+    }
 }

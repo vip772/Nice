@@ -8,7 +8,7 @@ import com.nice.mm.runtime.platform.RecallBadge;
 import com.nice.mm.runtime.platform.RecallRecords;
 import java.lang.reflect.Field;
 import static com.nice.mm.runtime.features.antirecall.RecallAccess.*;
-/** Observe completed adapter binds; no database work, dispatch or view-tree scan while scrolling. */
+/** Observe completed concrete item binds; no database work, dispatch or view-tree scan while scrolling. */
 final class RecallRendering {
     private final FeatureContext context;
     private final FeatureUi ui;
@@ -20,19 +20,17 @@ final class RecallRendering {
         Class<?> holder = Class.forName("com.tencent.mm.ui.chatting.viewitems.h0", false, loader);
         Class<?> message = Class.forName("com.tencent.mm.storage.e9", false, loader);
         Field content = field(holder, "clickArea");
-        Class<?> adapter = Class.forName("com.tencent.mm.ui.chatting.adapter.k", false, loader);
         Class<?> recyclerHolder = Class.forName("vv5.s0", false, loader);
-        Field items = field(adapter, "data"), itemView = field(recyclerHolder, "itemView");
+        Field itemView = field(recyclerHolder, "itemView");
         Field model = field(Class.forName("am5.d", false, loader), "d");
         Field wrappedMessage = field(Class.forName("hn5.a", false, loader), "b");
         Field id = field(message, "field_msgId"), server = field(message, "field_msgSvrId");
         Field talker = field(message, "field_talker"), direction = field(message, "field_isSend");
-        context.after(method(Class.forName("com.tencent.mm.view.recyclerview.WxRecyclerAdapter", false, loader), "E0", recyclerHolder, int.class), call -> {
-            if (!adapter.isInstance(call.receiver())) return;
+        // Concrete item exit shared by full and payload binds; no adapter indexing.
+        context.after(method(Class.forName("xl5.g", false, loader), "h", recyclerHolder,
+                Class.forName("vv5.c", false, loader), int.class, int.class, boolean.class, java.util.List.class), call -> {
             try {
-                Object data = items.get(call.receiver());
-                int position = ((Number) call.argument(1)).intValue();
-                Object value = data instanceof java.util.List<?> list && position >= 0 && position < list.size() ? list.get(position) : null;
+                Object value = call.argument(1);
                 Object row = itemView.get(call.argument(0));
                 if (!(row instanceof ViewGroup group)) return;
                 Object nativeHolder = group.getTag();
