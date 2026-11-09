@@ -30,7 +30,7 @@ VIRTUAL_METHOD 0x11 Lxw3/l;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/St
    METHOD Lim/c8;->f1(I)V
    METHOD Lcom/tencent/mm/storage/f9;->yb(Lcom/tencent/mm/storage/e9;)J
    STRING failed to insert sysmsg
-   STRING sysmsg inserted: 
+   STRING sysmsg inserted:
    METHOD Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
 VIRTUAL_METHOD 0x11 Lxw3/l;->b(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
    METHOD Ljava/lang/CharSequence;->length()I
@@ -121,7 +121,7 @@ VIRTUAL_METHOD 0x1 Lxw3/n;->hasNoKeys()Z
 VIRTUAL_METHOD 0x1 Lxw3/n;->toString()Ljava/lang/String;
    TYPE Lxw3/l;
    METHOD Ljava/lang/Class;->getName()Ljava/lang/String;
-   STRING provider 
+   STRING provider
    METHOD Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
 CLASS Ltn3/w4; DEX classes11.dex SUPER Ljava/lang/Object;
