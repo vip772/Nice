@@ -24,3 +24,5 @@ Nice按既有架构由独立应用进程的MainActivity承载Compose。旧入口
 - 未运行Gradle或构建APK。修改的Kotlin/Compose页面未执行完整Android编译，替身测试不验证Android真实任务管理，Android/R8和新版实机均待验收。提交后不追踪CI。
 
 本轮源码交付清单：pl关联对照、会话及任务修复、本地验证、文档证据4/4。实机待统一验证：设置各子页停留/回桌面→强停微信→启动微信；Nice独立进程被系统回收后恢复；正常返回微信；旋转/文件选择返回；表情选择时强停；连续20次启停。目标为旧Nice页关闭、不能继续操作、重开微信进入微信、返回无崩溃。尚无本版实机确认，不宣布故障验收完成，历史大项仍3/5。
+
+1.0.18（27）：修复1.0.17新增按键分发覆写触发的AndroidX RestrictedApi Lint阻断。仅对MainActivity、EmojiChoiceActivity的dispatchKeyEvent添加局部SuppressLint及委托说明，保留宿主存活检查与父类分发，不禁用全局Lint或添加baseline。附件日志报告6 errors/29 warnings，仅展开首条RestrictedApi，不能断言其余错误均同源。实际Core 1.16.0字节码确认底层ComponentActivity的LIBRARY_GROUP_PREFIX限制。本地项目、SDK/API102、HostSession编译均退出0；完整Lint/Android构建和实机待验收，未运行Gradle。证据：docs/evidence/key-dispatch-lint。

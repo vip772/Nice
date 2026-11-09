@@ -75,6 +75,9 @@ class EmojiChoiceActivity : ComponentActivity() {
         if (!session.check()) return true
         return super.dispatchTouchEvent(event)
     }
+    // Framework Window.Callback override; retain AndroidX dispatch after the session guard.
+    // AndroidX core restricts its implementation; this override must delegate to it.
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (!session.check()) return true
         return super.dispatchKeyEvent(event)

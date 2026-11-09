@@ -41,3 +41,5 @@ Nice 1.0.5（14）：用户确认1.0.4页面问题验收通过；艾特提醒仍
 后续用户确认：1.0.15两项撤回修复实机通过2/2，目前现有功能均正常。1.0.16（25）完成生命周期所有权链源码审查及三处低风险开销优化，源码交付清单4/4；新版行为与性能实测待验收，历史大项仍3/5。见 [审查记录](LIFECYCLE_REVIEW.md)。
 
 1.0.17（26）：对照pl微信内嵌设置页面，修复Nice跨应用页面缺少宿主死亡关联和任务隔离。源码交付4/4，真实强停/重启/返回场景待实机验收，未取得原返回崩溃堆栈；历史3/5不变。见HOST_SESSION_REPAIR.md。
+
+1.0.18（27）：修复1.0.17新增按键分发覆写触发的AndroidX RestrictedApi Lint阻断。仅对MainActivity、EmojiChoiceActivity的dispatchKeyEvent添加局部SuppressLint及委托说明，保留宿主存活检查与父类分发，不禁用全局Lint或添加baseline。附件日志报告6 errors/29 warnings，仅展开首条RestrictedApi，不能断言其余错误均同源。实际Core 1.16.0字节码确认底层ComponentActivity的LIBRARY_GROUP_PREFIX限制。本地项目、SDK/API102、HostSession编译均退出0；完整Lint/Android构建和实机待验收，未运行Gradle。证据：docs/evidence/key-dispatch-lint。

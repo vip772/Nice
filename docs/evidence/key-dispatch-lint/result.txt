@@ -1,0 +1,1 @@
+project/sdk/HostSession javac exit codes: 0/0/0. No Gradle, APK, or local lint execution.

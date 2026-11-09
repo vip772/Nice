@@ -32,3 +32,5 @@ Debug APK 使用 CI 调试签名，仅供测试；Release 未签名，正式发�
 当前资源审查版本 **1.0.16（25）**：完成两个注册功能及子功能资源所有权链核查，精简头像跨配置恢复元数据、减少重复来源解析、隐藏艾特补写改用消息头。规定本地检查通过；新版行为与长期性能待实机验收，详见 [生命周期审查及边界](docs/LIFECYCLE_REVIEW.md)。
 
 当前修订 **1.0.17（26）**：核实pl设置页嵌入微信进程；Nice独立设置页新增宿主Binder死亡关联、失效恢复拒绝及独立任务清理，表情选择页同步覆盖。本地专项/SDK检查通过，Android任务栈与返回崩溃实机待验收，见 [修订记录](docs/HOST_SESSION_REPAIR.md)。
+
+1.0.18（27）：修复1.0.17新增按键分发覆写触发的AndroidX RestrictedApi Lint阻断。仅对MainActivity、EmojiChoiceActivity的dispatchKeyEvent添加局部SuppressLint及委托说明，保留宿主存活检查与父类分发，不禁用全局Lint或添加baseline。附件日志报告6 errors/29 warnings，仅展开首条RestrictedApi，不能断言其余错误均同源。实际Core 1.16.0字节码确认底层ComponentActivity的LIBRARY_GROUP_PREFIX限制。本地项目、SDK/API102、HostSession编译均退出0；完整Lint/Android构建和实机待验收，未运行Gradle。证据：docs/evidence/key-dispatch-lint。
