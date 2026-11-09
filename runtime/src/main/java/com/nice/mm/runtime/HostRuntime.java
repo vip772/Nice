@@ -27,6 +27,8 @@ public final class HostRuntime implements AutoCloseable {
     private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
     private final com.nice.mm.core.lifecycle.ErrorBudget errorBudget =
             new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
+    private final long startupNanos = System.nanoTime();
+    private long configMillis, featureMillis;
     private long version;
     private volatile boolean observing;
     private boolean loadedReported;
@@ -52,12 +54,16 @@ public final class HostRuntime implements AutoCloseable {
             try {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
-                if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
-                        error -> enqueueError("settings.entry", error), this::connectFromSettings);
-                else reportError("settings.unsupported_version", new IllegalStateException());
                 services.initializeHost(context);
                 RuntimeFeatures.register(features, context);
+                // Business hooks must not wait for the optional settings proxy to be
+                // generated/verified (especially after an APK update clears code cache).
                 refresh();
+                try {
+                    if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
+                            error -> enqueueError("settings.entry", error), this::connectFromSettings);
+                    else reportError("settings.unsupported_version", new IllegalStateException());
+                } catch (Exception failure) { reportError("settings.entry", failure); }
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         }); } catch (RejectedExecutionException ignored) { close(); }
     }
@@ -85,12 +91,17 @@ public final class HostRuntime implements AutoCloseable {
                 context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                 observing = true;
             }
+            long configStart = System.nanoTime();
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
             if (closed.get()) return false;
-            features.apply(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true), version);
+            var configuration = ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true);
+            configMillis = elapsedMillis(configStart);
+            long featureStart = System.nanoTime();
+            features.apply(configuration, version);
+            featureMillis = elapsedMillis(featureStart);
             if (!closed.get() && !loadedReported) {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 loadedReported = reportLoaded(info);
@@ -103,8 +114,14 @@ public final class HostRuntime implements AutoCloseable {
             return false;
         }
     }
+    private static long elapsedMillis(long start) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+    }
     private boolean reportLoaded(android.content.pm.PackageInfo info) {
         Bundle status = new Bundle(); status.putString("event", "loaded");
+        status.putString("startupMillis", Long.toString(elapsedMillis(startupNanos)));
+        status.putString("configMillis", Long.toString(configMillis));
+        status.putString("featureMillis", Long.toString(featureMillis));
         status.putString("framework", api.getFrameworkName());
         status.putString("frameworkVersion", api.getFrameworkVersion());
         status.putString("frameworkCode", Long.toString(api.getFrameworkVersionCode()));

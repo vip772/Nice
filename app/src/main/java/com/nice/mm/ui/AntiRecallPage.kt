@@ -34,34 +34,36 @@ private fun RecallInput(model: SettingsModel, key: SettingKey<String>, title: St
     }
     DisposableEffect(model) { onDispose { model.flushEdits() } }
     val valid = key.accepts(text)
-    OutlinedTextField(value = input, onValueChange = { next ->
-        if (next.text.length <= limit) {
-            input = next
-            if (key.accepts(next.text) && next.text != model.value(key)) model.update(key, next.text, deferred = true)
-        }
-    },
-        modifier = Modifier.fillMaxWidth(), label = { Text(title) }, singleLine = true, isError = !valid, enabled = !model.busy,
-        supportingText = { if (!valid) Text("请输入 1 至 200 字的有效提示文字，空白内容不会保存") })
-    if (key == Settings.NOTICE_TEXT) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(
-                "姓名" to "{name}",
-                "消息内容" to "{content}",
-                "发送时间" to "{sendTime}",
-                "撤回时间" to "{recallTime}"
-            ).forEach { (label, token) ->
-                TextButton(onClick = {
-                    val start = input.selection.min
-                    val end = input.selection.max
-                    val next = text.replaceRange(start, end, token)
-                    if (next.length <= limit) {
-                        input = TextFieldValue(next, TextRange(start + token.length))
-                        if (key.accepts(next)) model.update(key, next, deferred = true)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        OutlinedTextField(value = input, onValueChange = { next ->
+            if (next.text.length <= limit) {
+                input = next
+                if (key.accepts(next.text) && next.text != model.value(key)) model.update(key, next.text, deferred = true)
+            }
+        },
+            modifier = Modifier.fillMaxWidth(), label = { Text(title) }, singleLine = true, isError = !valid, enabled = !model.busy,
+            supportingText = if (!valid) { { Text("请输入 1 至 200 字的有效提示文字，空白内容不会保存") } } else null)
+        if (key == Settings.NOTICE_TEXT) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(
+                    "姓名" to "{name}",
+                    "消息内容" to "{content}",
+                    "发送时间" to "{sendTime}",
+                    "撤回时间" to "{recallTime}"
+                ).forEach { (label, token) ->
+                    TextButton(onClick = {
+                        val start = input.selection.min
+                        val end = input.selection.max
+                        val next = text.replaceRange(start, end, token)
+                        if (next.length <= limit) {
+                            input = TextFieldValue(next, TextRange(start + token.length))
+                            if (key.accepts(next)) model.update(key, next, deferred = true)
+                        }
+                    }, enabled = !model.busy,
+                        contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text(label, maxLines = 1, softWrap = false)
                     }
-                }, enabled = !model.busy,
-                    contentPadding = PaddingValues(horizontal = 4.dp)) {
-                    Text(label, maxLines = 1, softWrap = false)
                 }
             }
         }

@@ -18,7 +18,7 @@ public final class RuntimeDiagnostics {
     private static final int MAX_BYTES = 64 * 1024;
     private static final String[] FIELDS = {"framework", "frameworkVersion", "frameworkCode", "api",
             "properties", "hostName", "hostPackage", "hostVersion", "hostCode", "process",
-            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk"};
+            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis"};
     private final AtomicFile file;
 
     public RuntimeDiagnostics(Context context) {
@@ -47,7 +47,11 @@ public final class RuntimeDiagnostics {
                     JSONArray next = new JSONArray();
                     for (int i = Math.max(0, events.length() - MAX_EVENTS + 1); i < events.length(); i++)
                         next.put(events.getString(i));
-                    String detail = event.equals("loaded") ? "模块加载成功" : bounded(report.getString("reason", "未知错误"), 256);
+                    String detail = event.equals("loaded") ? "模块加载成功" +
+                            (report.getString("startupMillis") == null ? "" : " | 启动=" + bounded(report.getString("startupMillis"), 20) +
+                            "ms 配置=" + bounded(report.getString("configMillis", ""), 20) +
+                            "ms 功能=" + bounded(report.getString("featureMillis", ""), 20) + "ms") :
+                            bounded(report.getString("reason", "未知错误"), 256);
                     next.put(now + " | " + detail);
                     root.put("events", next);
                 }
