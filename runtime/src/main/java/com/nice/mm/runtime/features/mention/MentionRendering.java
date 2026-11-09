@@ -29,16 +29,21 @@ final class MentionRendering {
     private static final class Visible {
         private final java.lang.ref.WeakReference<ViewGroup> row;
         private java.lang.ref.WeakReference<View> image;
-        private MessageSnapshot message;
+        private MentionPolicy.AvatarSummary summary;
+        private boolean incoming;
         Visible(ViewGroup row, View image, MessageSnapshot message) {
             this.row = new java.lang.ref.WeakReference<>(row);
             this.image = new java.lang.ref.WeakReference<>(image);
-            this.message = message;
+            update(message);
+        }
+        void update(MessageSnapshot message) {
+            summary = MentionPolicy.avatarSummary(message.group() ? message.users() : List.of());
+            incoming = message.direction() == 0;
         }
         ViewGroup row() { return row.get(); }
         View image() { return image.get(); }
     }
-    // Bounded metadata only; no adapter, Activity or native message is retained.
+    // Cross-generation restore metadata, at most 64 entries; weak views and compact labels only.
     private static final java.util.ArrayList<Visible> visible = new java.util.ArrayList<>();
     private final FeatureContext context;
     private final HostReflection access;
@@ -188,8 +193,7 @@ final class MentionRendering {
                 for (Visible entry : visible) {
                     ViewGroup group = entry.row(); View imageView = entry.image();
                     if (group != null && imageView != null)
-                        badges.bind(group, imageView, entry.message.group() ? MentionPolicy.label(
-                                entry.message.users(), api.self(), entry.message.direction() == 0) : "", above, avatarColors);
+                        badges.bind(group, imageView, entry.summary.label(api.self(), entry.incoming), above, avatarColors);
                 }
             });
             context.after(access.method(access.type("com.tencent.mm.ui.chatting.viewitems.b0"), "o", holder,
@@ -206,14 +210,14 @@ final class MentionRendering {
                             else if (known == group) found = entry;
                         }
                         if (found != null) {
-                            found.message = message;
+                            found.update(message);
                             if (found.image() != avatarView) found.image = new java.lang.ref.WeakReference<>(avatarView);
                         } else {
                             if (visible.size() == 64) visible.remove(0);
                             visible.add(new Visible(group, avatarView, message));
                         }
-                        badges.bind(group, avatarView, message.group() ? MentionPolicy.label(message.users(), api.self(),
-                                message.direction() == 0) : "", above, avatarColors);
+                        Visible entry = found != null ? found : visible.get(visible.size() - 1);
+                        badges.bind(group, avatarView, entry.summary.label(api.self(), entry.incoming), above, avatarColors);
                     }
                 } catch (Exception failure) { context.report(failure); }
             });

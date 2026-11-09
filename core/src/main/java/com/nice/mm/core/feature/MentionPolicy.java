@@ -136,12 +136,23 @@ public final class MentionPolicy {
         return "<msg><appmsg><title>" + title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") +
                 "</title><type>57</type></appmsg>" + source + "</msg>";
     }
+    /** Cross-generation avatar metadata: no message text, source XML or recipient list. */
+    public record AvatarSummary(boolean announcement, boolean all, int count, String single) {
+        public String label(String self, boolean incoming) {
+            if (announcement) return "";
+            if (all) return "@所有人";
+            if (count == 0) return "";
+            return incoming && !self.isBlank() && count == 1 && single.equalsIgnoreCase(self)
+                    ? "@我" : "@" + count + "人";
+        }
+    }
+    public static AvatarSummary avatarSummary(List<String> users) {
+        if (users.contains("announcement@all")) return new AvatarSummary(true, false, 0, "");
+        if (users.contains("notify@all")) return new AvatarSummary(false, true, 0, "");
+        LinkedHashSet<String> unique = new LinkedHashSet<>(users);
+        return new AvatarSummary(false, false, unique.size(), unique.size() == 1 ? unique.iterator().next() : "");
+    }
     public static String label(List<String> users, String self, boolean incoming) {
-        if (users.contains("announcement@all")) return "";
-        if (users.contains("notify@all")) return "@所有人";
-        List<String> unique = users.stream().distinct().collect(java.util.stream.Collectors.toList());
-        if (unique.isEmpty()) return "";
-        return incoming && !self.isBlank() && unique.size() == 1 && unique.get(0).equalsIgnoreCase(self)
-                ? "@我" : "@" + unique.size() + "人";
+        return avatarSummary(users).label(self, incoming);
     }
 }

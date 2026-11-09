@@ -1,0 +1,14 @@
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, mention search catalog, logging defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse
+PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations
+PASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race
+PASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS: XML, application identity and initial source boundary guardrails
+PASS: no launcher or LSP settings entry, retired sample feature

@@ -18,6 +18,21 @@ public final class MentionChecks {
     private MentionChecks() { }
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
+        for (List<String> users : List.of(List.<String>of(), List.of("self"), List.of("SELF", "SELF"),
+                List.of("self", "other", "other"), List.of("notify@all"),
+                List.of("announcement@all", "notify@all"))) {
+            for (String self : List.of("", "self", "other")) for (boolean incoming : new boolean[]{true, false}) {
+                List<String> unique = users.stream().distinct().toList();
+                String expected = users.contains("announcement@all") ? "" : users.contains("notify@all") ? "@所有人" :
+                        unique.isEmpty() ? "" : incoming && !self.isBlank() && unique.size() == 1 && unique.get(0).equalsIgnoreCase(self)
+                        ? "@我" : "@" + unique.size() + "人";
+                check(MentionPolicy.avatarSummary(users).label(self, incoming).equals(expected));
+            }
+        }
+        // Reusing restore metadata across account changes still recalculates @我.
+        var summary = MentionPolicy.avatarSummary(List.of("self"));
+        check(summary.label("self", true).equals("@我") && summary.label("other", true).equals("@1人"));
+        check(MentionPolicy.avatarSummary(List.of("self", "other")).single().isEmpty());
         long now = 1_800_000_000_000L;
         check(MentionPolicy.messageMillis(now / 1000) == now);
         check(MentionPolicy.messageMillis(now) == now);

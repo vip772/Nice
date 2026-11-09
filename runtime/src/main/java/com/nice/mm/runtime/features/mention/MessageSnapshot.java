@@ -42,15 +42,19 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
         MessageSnapshot read(Object nativeMessage) throws IllegalAccessException {
             String text = string(content.get(nativeMessage), 32768);
             String msgSource = string(source.get(nativeMessage), 131072);
-            if (MentionPolicy.users(msgSource).isEmpty()) {
+            boolean hasUsers = !MentionPolicy.users(msgSource).isEmpty();
+            if (!hasUsers) {
                 String embedded = MentionPolicy.messageSource(text);
-                if (!embedded.isEmpty()) msgSource = embedded;
+                if (!embedded.isEmpty()) {
+                    msgSource = embedded;
+                    hasUsers = !MentionPolicy.users(msgSource).isEmpty();
+                }
             }
-            if (MentionPolicy.users(msgSource).isEmpty()) {
+            if (!hasUsers) {
                 String fallback = string(reserved.get(nativeMessage), 131072);
-                if (!MentionPolicy.users(fallback).isEmpty()) msgSource = fallback;
+                if (!MentionPolicy.users(fallback).isEmpty()) { msgSource = fallback; hasUsers = true; }
             }
-            if (MentionPolicy.users(msgSource).isEmpty() && buffer.get(nativeMessage) instanceof byte[] bytes && bytes.length <= 131072) {
+            if (!hasUsers && buffer.get(nativeMessage) instanceof byte[] bytes && bytes.length <= 131072) {
                 int begin = indexOf(bytes, SOURCE_START, 0);
                 int end = begin < 0 ? -1 : indexOf(bytes, SOURCE_END, begin + SOURCE_START.length);
                 if (end > begin) msgSource = new String(bytes, begin, end + SOURCE_END.length - begin,

@@ -110,7 +110,7 @@ public final class MentionExtensionFeature {
         context.modify(source, call -> {
             Object result = call.proceed();
             try {
-                MessageSnapshot message = reader.read(call.argument(0));
+                MessageSnapshot message = reader.header(call.argument(0));
                 String key = message.talker() + ":" + message.id();
                 Pending entry = pending.get(key);
                 if (entry == null) return result;

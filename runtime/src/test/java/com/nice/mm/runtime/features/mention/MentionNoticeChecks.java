@@ -17,7 +17,38 @@ public final class MentionNoticeChecks {
         }
         throw new AssertionError("Notice drain did not complete");
     }
+    public static final class SnapshotRow {
+        public long field_msgId = 1, field_msgSvrId = 2, field_createTime = 3;
+        public int field_type = 1, field_isSend;
+        public String field_talker = "room@chatroom", field_content = "sender:\ntext", G = "", field_reserved = "";
+        public byte[] field_lvbuffer;
+    }
+    private static void snapshotChecks(FeatureContext context) throws Exception {
+        var reader = new MessageSnapshot.Reader(context,
+                new com.nice.mm.core.host.HostReflection(context, SnapshotRow.class.getClassLoader()), SnapshotRow.class);
+        var row = new SnapshotRow();
+        String primary = "<msgsource><atuserlist>primary</atuserlist></msgsource>";
+        String embedded = "<msgsource><atuserlist>embedded</atuserlist></msgsource>";
+        String reserved = "<msgsource><atuserlist>reserved</atuserlist></msgsource>";
+        String buffer = "<msgsource><atuserlist>buffer</atuserlist></msgsource>";
+        row.G = primary; row.field_content = embedded; row.field_reserved = reserved;
+        row.field_lvbuffer = buffer.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        check(reader.read(row).users().equals(java.util.List.of("primary")));
+        row.G = "";
+        check(reader.read(row).users().equals(java.util.List.of("embedded")));
+        row.field_content = "<msgsource></msgsource>";
+        check(reader.read(row).users().equals(java.util.List.of("reserved")));
+        row.field_reserved = "";
+        check(reader.read(row).users().equals(java.util.List.of("buffer")));
+        row.field_lvbuffer = null;
+        check(reader.read(row).users().isEmpty());
+        row.G = primary;
+        MessageSnapshot header = reader.header(row);
+        check(header.id() == 1 && header.talker().equals("room@chatroom") && header.source().isEmpty() && header.content().isEmpty());
+        System.out.println("PASS: production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity");
+    }
     public static void run(FeatureContext context) throws Exception {
+        snapshotChecks(context);
         AtomicInteger inserts = new AtomicInteger();
         CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
         class Api implements MentionNotices.Gateway {
