@@ -22,6 +22,7 @@ final class WeChatMentionApi {
     private final Method messageStorage;
     private final Method insert;
     private final Method insertSystem;
+    private final Method tableName;
     private final Method parse;
     private final Method send;
     private final java.lang.reflect.Constructor<?> identity;
@@ -43,6 +44,7 @@ final class WeChatMentionApi {
         messageStorage = access.method(foundation, "lj");
         message = access.type("com.tencent.mm.storage.e9");
         insert = access.method(access.type("com.tencent.mm.storage.f9"), "Bb", message, boolean.class);
+        tableName = access.method(access.type("com.tencent.mm.storage.f9"), "Za", String.class);
         insertSystem = access.method(access.type("com.tencent.mm.storage.f9"), "yb", message);
         if (insertSystem.getReturnType() != long.class) throw new NoSuchMethodException("System insert descriptor");
         Class<?> appMessage = access.type("dx0.r");
@@ -126,20 +128,33 @@ final class WeChatMentionApi {
         // native message flags and use yb, which performs the host insert policy.
         int flags = ((Number) access.call(nativeMessage, "r0")).intValue();
         access.call(nativeMessage, "f1", int.class, flags | 8);
-        access.field(message, "field_reserved").set(nativeMessage, identity);
+        access.call(nativeMessage, "r1", String.class, identity);
         access.field(message, "field_msgSvrId").setLong(nativeMessage, 0L);
         Object service = HostAccess.invoke(services, null, foundation);
         Object storage = HostAccess.invoke(messageStorage, service);
         if (!context.isActive()) return -1;
         return ((Number) HostAccess.invoke(insertSystem, storage, nativeMessage)).longValue();
     }
+    private Object storage() throws Exception {
+        return HostAccess.invoke(messageStorage, HostAccess.invoke(services, null, foundation));
+    }
+    private String table(String talker) throws Exception {
+        Object name = HostAccess.invoke(tableName, storage(), talker);
+        if (!(name instanceof String value) || !value.matches("[A-Za-z0-9_]+"))
+            throw new IllegalStateException("Message table descriptor");
+        return "\"" + value + "\"";
+    }
     boolean hasNotice(String talker, String identity) throws Exception {
+        return noticeExists(talker, identity, 0);
+    }
+    boolean noticeExists(String talker, String identity, long id) throws Exception {
         if (Looper.myLooper() == Looper.getMainLooper()) throw new IllegalStateException("Main-thread database access");
         if (!context.isActive()) return true;
         Object db = database.get(HostAccess.invoke(coreStorage, null));
         try (Cursor cursor = (Cursor) HostAccess.invoke(query, db,
-                "SELECT 1 FROM message WHERE talker=? AND type=10000 AND reserved=? LIMIT 1",
-                new String[]{talker, identity})) {
+                "SELECT 1 FROM " + table(talker) + " WHERE talker=? AND type=10000 AND reserved=?" +
+                        (id > 0 ? " AND msgId=?" : "") + " LIMIT 1",
+                id > 0 ? new String[]{talker, identity, Long.toString(id)} : new String[]{talker, identity})) {
             return cursor != null && cursor.moveToFirst();
         }
     }

@@ -49,9 +49,13 @@ public final class ConfigStore {
         }
     }
     public void update(String id, Object value) throws IOException {
+        updateAll(Map.of(id, value));
+    }
+    /** One atomic commit and one notification for coalesced setting changes. */
+    public void updateAll(Map<String, ?> updates) throws IOException {
         synchronized (LOCK) {
             Map<String,Object> values = new TreeMap<>(read());
-            values.put(id, value);
+            values.putAll(updates);
             write(values);
         }
     }

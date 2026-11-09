@@ -78,24 +78,22 @@ final class MentionNotices {
         synchronized (queue) { queue.clear(); draining = false; }
     }
     private void handle(MessageSnapshot message) {
-        // Persistent native-message lookup deduplicates across disable/re-enable and process restart.
-            if (!context.isActive()) return;
-            try {
-                api.refreshAccount();
-                String self = api.self();
-                String sender = message.sender();
-                int kind = MentionPolicy.noticeKind(message.source(), message.body(), self);
-                boolean all = kind == 2;
-                if (self.isBlank() || sender.isBlank() || sender.equals(self) || sender.equals(message.talker()) ||
-                        kind == 0) return;
-                if (message.time() == Long.MAX_VALUE) return;
-                long time = MentionPolicy.messageMillis(message.time()) + 1;
-                String content = MentionPolicy.MARKER + api.displayName(sender).replace('\n', ' ').replace('\r', ' ') +
-                        (all ? " 艾特了所有人" : " 艾特了你");
-                String identity = "nice:mention:" + self + ":" + message.serverId();
-                if (api.hasNotice(message.talker(), identity)) return;
-                if (context.isActive() && api.insertNotice(message.talker(), content, time, identity) <= 0)
-                    context.report(new IllegalStateException("Notice insertion rejected"));
-            } catch (Exception failure) { context.report(failure); }
+        if (!context.isActive()) return;
+        try {
+            api.refreshAccount();
+            String self = api.self();
+            String sender = message.sender();
+            int kind = MentionPolicy.noticeKind(message.source(), message.body(), self);
+            if (self.isBlank() || sender.isBlank() || sender.equals(self) || sender.equals(message.talker()) || kind == 0) return;
+            long millis = MentionPolicy.messageMillis(message.time());
+            if (millis == Long.MAX_VALUE) return;
+            String content = MentionPolicy.MARKER + api.displayName(sender).replace('\n', ' ').replace('\r', ' ') +
+                    (kind == 2 ? " 艾特了所有人" : " 艾特了你");
+            String identity = "nice:mention:" + self + ":" + message.serverId();
+            if (api.hasNotice(message.talker(), identity) || !context.isActive()) return;
+            long id = api.insertNotice(message.talker(), content, millis + 1, identity);
+            if (id <= 0 || !api.noticeExists(message.talker(), identity, id))
+                context.report(new IllegalStateException("Notice persistence rejected"));
+        } catch (Exception failure) { context.report(failure); }
     }
 }

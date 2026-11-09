@@ -24,10 +24,28 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     fun <T : Any> value(key: com.nice.mm.core.config.SettingKey<T>): T =
         key.type().cast(configuration[key.id()]) ?: key.defaultValue()
-    fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T) = operate("设置已保存") {
+    fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T) {
+        if (cleared || busy) return
         require(key.accepts(value))
-        store.update(key.id(), value)
-        host?.send(0, Bundle())
+        pendingUpdates[key.id()] = value
+        configuration = configuration + (key.id() to value)
+        enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+        drainUpdates()
+    }
+    // Main-thread state; repeated changes to one key coalesce while a write is running.
+    private val pendingUpdates = linkedMapOf<String, Any>()
+    private var confirmedConfiguration = ConfigStore.SCHEMA.defaults()
+    private var operating = false
+    private var loaded = false
+    private fun drainUpdates() {
+        if (operating || cleared || pendingUpdates.isEmpty()) return
+        val batch = pendingUpdates.toMap()
+        pendingUpdates.clear()
+        operate("", blocking = false) {
+            store.updateAll(batch)
+            // A committed setting remains valid if the host connection has closed.
+            try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+        }
     }
     var enabledFeatures by mutableStateOf<List<FeatureCatalog.Entry>>(emptyList())
         private set
@@ -54,9 +72,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
 
     init { reload() }
 
-    private fun operate(success: String, action: () -> Unit) {
-        if (busy || cleared) return
-        busy = true
+    private fun operate(success: String, blocking: Boolean = true, status: Boolean = blocking, action: () -> Unit) {
+        if (operating || cleared) return
+        operating = true
+        busy = blocking
         try {
             worker.execute {
                 try {
@@ -64,36 +83,55 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     val configuration = store.read()
                     val activeFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
                     val enabled = configuration[ConfigSchema.LOGGING_ENABLED.id()] == true
-                    val snapshot = getApplication<Application>().contentResolver
-                        .call(ConfigStore.URI, "status", null, null) ?: error("诊断读取失败")
-                    check(snapshot.getBoolean("ok")) { "诊断读取失败" }
+                    val snapshot = if (status) getApplication<Application>().contentResolver
+                        .call(ConfigStore.URI, "status", null, null) ?: error("诊断读取失败") else null
+                    check(snapshot == null || snapshot.getBoolean("ok")) { "诊断读取失败" }
                     if (!cleared) main.post {
                         if (!cleared) {
-                            this.configuration = configuration
-                            enabledFeatures = activeFeatures
-                            diagnostics = snapshot
+                            confirmedConfiguration = configuration
+                            loaded = true
+                            this.configuration = configuration + pendingUpdates
+                            enabledFeatures = if (pendingUpdates.isEmpty()) activeFeatures else
+                                FeatureCatalog.enabled(ConfigStore.SCHEMA, this.configuration)
+                            if (snapshot != null) diagnostics = snapshot
                             loggingEnabled = enabled
                             message = success
                             busy = false
+                            operating = false
+                            drainUpdates()
                             drainReload()
                         }
                     }
                 } catch (_: Exception) {
                     if (!cleared) main.post {
-                        if (!cleared) { message = "操作失败，文件可能损坏或无法访问，请检查后重试。"; busy = false; drainReload() }
+                        if (!cleared) {
+                            configuration = confirmedConfiguration + pendingUpdates
+                            enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+                            message = "操作失败，文件可能损坏或无法访问，请检查后重试。"
+                            busy = false
+                            operating = false
+                            drainUpdates()
+                            drainReload()
+                        }
                     }
                 }
             }
-        } catch (_: RejectedExecutionException) { busy = false; message = "任务已停止" }
+        } catch (_: RejectedExecutionException) {
+            operating = false
+            busy = false
+            configuration = confirmedConfiguration + pendingUpdates
+            enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+            message = "任务已停止"
+        }
     }
 
     fun connectionFailed() { message = "宿主连接授权失败，请检查微信安装状态后重新从微信入口打开。" }
     private fun drainReload() {
-        if (reloadPending) { reloadPending = false; reload() }
+        if (reloadPending && !operating) { reloadPending = false; reload() }
     }
     fun reload() {
-        if (busy) { reloadPending = true; return }
-        operate("") { store.read() }
+        if (operating) { reloadPending = true; return }
+        operate("", blocking = !loaded, status = true) { }
     }
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)
@@ -122,6 +160,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
     override fun onCleared() {
         cleared = true
+        pendingUpdates.clear()
         worker.shutdownNow()
         main.removeCallbacksAndMessages(null)
     }
