@@ -62,7 +62,12 @@ public class RuntimeHookChecks {
         var definition = com.nice.mm.core.feature.FeatureDefinitions.all().get(1);
         try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
             var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
-            registry.register(definition, context -> com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, RuntimeHookChecks.class.getClassLoader()));
+            registry.register(definition, context -> {
+                // Full marker/notice path owns 10 handles before self-protection and the core hook:
+                // records(3), UI(2), badge(1), bind(1), notice cache(1), scopes(2).
+                for (int resource = 0; resource < 10; resource++) context.own(() -> { });
+                com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, RuntimeHookChecks.class.getClassLoader());
+            });
             Method callback = com.tencent.mm.modelsimple.d1.class.getMethod("onGYNetEnd", int.class,int.class,int.class,String.class,com.tencent.mm.network.y0.class,byte[].class);
             var message = new com.tencent.mm.storage.e9();
             message.field_msgId = 42; message.field_talker = "test@chatroom"; message.field_type = 3;
@@ -166,7 +171,38 @@ public class RuntimeHookChecks {
         }
         System.out.println("PASS: shared binding observers: two owners, exception isolation, independent close, 20 cycles, install rollback");
     }
+    static void sharedResumeChecks() throws Throwable {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var config = new HashMap<String,Object>(schema.defaults());
+        var mention = com.nice.mm.core.feature.MentionExtensionSettings.ENABLED;
+        var recall = com.nice.mm.core.feature.AntiRecallSettings.ENABLED;
+        var method = android.app.Activity.class.getDeclaredMethod("onResume");
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            for (int cycle = 0; cycle < 20; cycle++) {
+                var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
+                var observed = new AtomicInteger[]{new AtomicInteger(), new AtomicInteger()};
+                for (int i = 0; i < 2; i++) {
+                    final int owner = i;
+                    registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(i), context ->
+                        com.nice.mm.runtime.platform.FeatureUi.observeResumes(context, call -> observed[owner].incrementAndGet()));
+                }
+                config.put(mention.id(), true); config.put(recall.id(), true);
+                registry.apply(config, 3180);
+                check(hooks.size() == 1 && hooks.containsKey(method));
+                var nativeCalls = new AtomicInteger();
+                invokeArguments(method, nativeCalls, null, List.of());
+                check(nativeCalls.get() == 1 && observed[0].get() == 1 && observed[1].get() == 1);
+                config.put((cycle % 2 == 0 ? mention : recall).id(), false);
+                registry.apply(config, 3180);
+                invokeArguments(method, nativeCalls, null, List.of());
+                check(nativeCalls.get() == 2 && observed[cycle % 2].get() == 1 && observed[1 - cycle % 2].get() == 2);
+                registry.close(); check(hooks.isEmpty());
+            }
+        }
+        System.out.println("PASS: production FeatureUi resume registration, two owners, native once, both close orders, 20 cycles");
+    }
     public static void main(String[] args) throws Throwable {
+        sharedResumeChecks();
         selfRecallChecks();
         recordsChecks();
         sharedBindingChecks();

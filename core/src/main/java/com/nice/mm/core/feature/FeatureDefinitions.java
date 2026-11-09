@@ -16,7 +16,7 @@ public final class FeatureDefinitions {
             Set.of("com.tencent.mm"), Set.of(3180L), 32), new FeatureDefinition(
             AntiRecallSettings.ID, "无视撤回", "黑科技 防撤回 撤回消息 保留消息 图片 视频 语音",
             AntiRecallSettings.ROUTE, AntiRecallSettings.ENABLED, AntiRecallSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 24));
+            Set.of("com.tencent.mm"), Set.of(3180L), 32));
     private FeatureDefinitions() { }
     public static List<FeatureDefinition> all() { return ALL; }
     public static ConfigSchema schema(Collection<FeatureDefinition> definitions) {

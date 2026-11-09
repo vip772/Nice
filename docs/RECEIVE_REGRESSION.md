@@ -21,3 +21,5 @@ RuntimeServices.modify 的 Invocation.proceed 无条件调用 chain.proceedWith(
 只读检查了 Nice 版本、配置布尔开关、加载状态、微信 logcat 和线程转储。采样时保存配置 anti_recall.enabled=false，mention_extension.enabled=true，提醒开启，日志开关关闭；这不证明故障发生时配置相同。采样未取得收信失败的直接异常栈，不能据此认定 API 错误是全部故障的唯一根因。设备包含不同 Android 用户的两个微信进程，取样按用户0区分；不把其他用户模块日志归因到 Nice。
 
 未修改设备配置、未清空聊天数据、未发送消息。修复版仍需验证普通私聊/群聊文字和媒体接收、单开/双开、提示与撤回、关闭重开和冷启动；至少60分钟性能验收未完成。当前收信故障状态：代码缺陷已修复，故障根因关联与收信恢复待实机确认。不得宣布整体完成。
+
+用户后续实机确认1.0.7已恢复收信；随后报告防撤回失效，独立跟踪于 ANTI_RECALL_COEXISTENCE.md。1.0.7 CI 42565487176 已确认 success。

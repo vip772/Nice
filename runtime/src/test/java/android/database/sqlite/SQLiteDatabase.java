@@ -1,1 +1,1 @@
-package android.database.sqlite; public class SQLiteDatabase { public int update(String table, android.content.ContentValues values, String where, String[] args) { return 1; } }
+package android.database.sqlite; public class SQLiteDatabase { public int update(String table, android.content.ContentValues values, String where, String[] args) { return 1; } public int updateWithOnConflict(String table, android.content.ContentValues values, String where, String[] args, int conflict) { return 1; } }

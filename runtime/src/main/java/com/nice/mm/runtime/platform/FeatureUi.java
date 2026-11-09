@@ -36,13 +36,16 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         FeatureUi ui = new FeatureUi(context, application);
         context.own(ui);
         application.registerActivityLifecycleCallbacks(ui);
-        context.modify(Activity.class.getDeclaredMethod("onResume"), call -> {
-            Object result = call.proceed();
+        observeResumes(context, call -> {
             if (call.receiver() instanceof Activity activity && activity.getApplication() == application)
                 ui.onActivityResumed(activity);
-            return result;
         });
         return ui;
+    }
+    /** Shared successful-call observation with independently owned subscriptions. */
+    public static void observeResumes(FeatureContext context,
+            java.util.function.Consumer<com.nice.mm.core.feature.FeatureInvocation> callback) throws Exception {
+        context.after(Activity.class.getDeclaredMethod("onResume"), callback);
     }
     public boolean post(Runnable work) {
         synchronized (queue) {
