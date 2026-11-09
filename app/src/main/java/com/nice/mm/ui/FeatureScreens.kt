@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
 
 internal object FeatureScreens {
@@ -13,6 +14,10 @@ internal object FeatureScreens {
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
         if (route == MentionExtensionSettings.ROUTE) {
             MentionExtensionPage(model)
+            return
+        }
+        if (route == AntiRecallSettings.ROUTE) {
+            AntiRecallPage(model)
             return
         }
         val category = Categories.entries.firstOrNull { it.route == route }
@@ -25,6 +30,13 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("艾特扩展", style = MaterialTheme.typography.titleMedium)
                         Text("艾特全体、隐藏艾特、表情艾特、高亮及提醒", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                OutlinedCard(onClick = { navigate(AntiRecallSettings.ROUTE) },
+                    modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("无视撤回", style = MaterialTheme.typography.titleMedium)
+                        Text("保留他人撤回的消息，可选本地撤回提示", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             } else Text("暂无可用功能", style = MaterialTheme.typography.bodyMedium)

@@ -1,0 +1,73 @@
+package com.nice.mm.core;
+
+import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.*;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/** Backup upgrade and independent runtime generations, without host/user data. */
+public final class AntiRecallChecks {
+    private AntiRecallChecks() { }
+    private static void check(boolean value) { if (!value) throw new AssertionError(); }
+
+    public static void main(String[] args) throws Exception {
+        check(AntiRecallPolicy.shouldBlock("wxid_test", 123, "甲撤回了一条消息"));
+        check(AntiRecallPolicy.shouldBlock("test@chatroom", 123, ""));
+        check(!AntiRecallPolicy.shouldBlock("", 123, ""));
+        check(!AntiRecallPolicy.shouldBlock("wxid_test", 0, ""));
+        check(!AntiRecallPolicy.shouldBlock("x".repeat(257), 123, ""));
+        for (String self : List.of("你撤回了一条消息", "\"你\"撤回了一条消息", "“你”撤回了消息", "You recalled a message"))
+            check(!AntiRecallPolicy.shouldBlock("wxid_test", 123, self));
+        check(!AntiRecallSettings.ENABLED.defaultValue());
+        check(!AntiRecallSettings.NOTICE_TEXT.accepts("\n"));
+        check(!AntiRecallSettings.NOTICE_TEXT.accepts("x".repeat(201)));
+        check(FeatureCatalog.search("无视撤回").size() == 1);
+        ConfigSchema schema = ConfigSchema.standard();
+        Map<String, Object> config = new HashMap<>(schema.defaults());
+        config.put(AntiRecallSettings.ENABLED.id(), true);
+        config.put(AntiRecallSettings.NOTICE.id(), false);
+        config.put(AntiRecallSettings.NOTICE_TEXT.id(), "消息已保留");
+        check(FeatureCatalog.enabled(schema, config).size() == 1);
+        check(FeatureCatalog.enabled(schema, config).get(0).id().equals(AntiRecallSettings.ID));
+        for (boolean backup : new boolean[]{true, false}) {
+            check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, config, backup), backup).equals(config));
+            List<SettingKey<?>> previousKeys = new ArrayList<>(MentionExtensionSettings.ALL_SETTINGS);
+            previousKeys.add(ConfigSchema.LOGGING_ENABLED);
+            ConfigSchema previous = new ConfigSchema(previousKeys);
+            var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(previous,
+                    Map.of(MentionExtensionSettings.ENABLED.id(), true), backup), backup);
+            check(Boolean.TRUE.equals(restored.get(MentionExtensionSettings.ENABLED.id())));
+            check(Boolean.FALSE.equals(restored.get(AntiRecallSettings.ENABLED.id())));
+        }
+        AtomicInteger recallInstalls = new AtomicInteger(), recallCloses = new AtomicInteger();
+        AtomicInteger mentionInstalls = new AtomicInteger();
+        FeatureContext[] old = new FeatureContext[1];
+        try (FeatureContextChecks.Services resources = new FeatureContextChecks.Services()) {
+            FeatureRegistry registry = new FeatureRegistry(schema, resources, "com.tencent.mm",
+                    error -> { throw new AssertionError(error); });
+            for (FeatureDefinition definition : FeatureDefinitions.all()) {
+                registry.register(definition, context -> {
+                    if (context.id().equals(AntiRecallSettings.ID)) {
+                        recallInstalls.incrementAndGet(); old[0] = context;
+                        context.own(recallCloses::incrementAndGet);
+                    } else mentionInstalls.incrementAndGet();
+                });
+            }
+            registry.apply(config, 3180);
+            check(recallInstalls.get() == 1 && mentionInstalls.get() == 0);
+            FeatureContext previous = old[0];
+            config.put(MentionExtensionSettings.ENABLED.id(), true);
+            registry.apply(config, 3180);
+            check(recallInstalls.get() == 1 && mentionInstalls.get() == 1);
+            config.put(AntiRecallSettings.NOTICE.id(), true);
+            registry.apply(config, 3180);
+            check(!previous.isActive() && recallInstalls.get() == 2 && recallCloses.get() == 1);
+            check(mentionInstalls.get() == 1);
+            config.put(AntiRecallSettings.ENABLED.id(), false);
+            registry.apply(config, 3180);
+            check(!old[0].isActive() && recallCloses.get() == 2 && mentionInstalls.get() == 1);
+            registry.close();
+        }
+        System.out.println("PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations");
+    }
+}

@@ -8,7 +8,7 @@ import java.util.Map;
 public final class UiFoundationChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
-        check(ConfigSchema.standard().keys().size() == 1 + com.nice.mm.core.feature.MentionExtensionSettings.ALL_SETTINGS.size());
+        check(ConfigSchema.standard().keys().size() == 1 + com.nice.mm.core.feature.FeatureDefinitions.all().stream().mapToInt(d -> d.settings().size()).sum());
         SettingKey<Boolean> logging = ConfigSchema.LOGGING_ENABLED;
         check(!logging.defaultValue() && logging.backupPolicy() == BackupPolicy.INCLUDE);
         for (boolean backup : new boolean[] {true, false}) {
@@ -19,7 +19,7 @@ public final class UiFoundationChecks {
             byte[] previous = ConfigCodec.encode(new ConfigSchema(java.util.List.of()), Map.of(), backup);
             check(Boolean.FALSE.equals(ConfigCodec.decodeCurrentOrLegacy(previous, backup).get(logging.id())));
         }
-        check(FeatureCatalog.all().size() == 1 && FeatureCatalog.search("亮屏").isEmpty() && FeatureCatalog.search("艾特").size() == 1);
+        check(FeatureCatalog.all().size() == 2 && FeatureCatalog.search("亮屏").isEmpty() && FeatureCatalog.search("艾特").size() == 1);
         for (boolean backup : new boolean[] {true, false}) {
             byte[] old = ConfigCodec.encode(ConfigSchema.legacy(), Map.of("keep_screen_on.enabled", true), backup);
             check(ConfigCodec.decodeCurrentOrLegacy(old, backup).equals(ConfigSchema.standard().defaults()));

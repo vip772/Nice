@@ -79,3 +79,7 @@ Provider 在系统已注册且 exported；包查询关系显示 Nice 声明的 c
 源码 619b9c34e70522fded6ff12f30e7bc43586fcd9d；CI [42460768841](https://github.com/vip772/Nice/actions/runs/42460768841) completed/success。架构与生命周期检查、Lint and build、最终 APK 入口与作用域检查均通过。未在本地运行 Gradle 或构建 APK。
 测试包 /sdcard/Download/Nice/0.4.3/app-debug.apk；ZIP CRC 通过，SHA256：945b1e1bd70628e5ce5583e1cf17d9986d7341290eaf24e14ef992675b2d1d84。APK 元数据确认包名 com.nice.mm、versionName 0.4.3、versionCode 7、targetSdk 35。
 源码、云端构建与测试包交付完成；尚未安装并确认微信宿主回报成功。第四项等待新版统一实机验收，已验收仍 3/5；第五项未启动，无长期内存、兼容性或流畅度收益结论。
+
+
+## 1.0.4 页面反馈
+用户于本轮新功能接入前确认上版本页面问题验收成功；艾特提醒仍无效并明确暂停修复。本反馈仅记录已报告的页面范围，不据此认定第五项性能或全部功能验收完成。

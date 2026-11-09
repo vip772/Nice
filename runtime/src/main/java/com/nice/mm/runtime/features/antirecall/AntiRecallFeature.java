@@ -1,0 +1,41 @@
+package com.nice.mm.runtime.features.antirecall;
+
+import android.app.Application;
+import com.nice.mm.core.feature.AntiRecallPolicy;
+import com.nice.mm.core.feature.AntiRecallSettings;
+import com.nice.mm.core.feature.FeatureContext;
+import java.lang.reflect.Method;
+
+/** Blocks the verified incoming revoke entry before native mutation or media cleanup. */
+public final class AntiRecallFeature {
+    private AntiRecallFeature() { }
+
+    public static void install(FeatureContext context, Application application) throws Exception {
+        install(context, application.getClassLoader());
+    }
+
+    public static void install(FeatureContext context, ClassLoader loader) throws Exception {
+        Class<?> payload = Class.forName("com.tencent.mm.modelbase.p0", false, loader);
+        Class<?> consumer = Class.forName("b41.t", false, loader);
+        Method revoke = consumer.getDeclaredMethod("c", String.class, long.class, payload,
+                String.class, String.class, String.class);
+        if (revoke.getReturnType() != void.class) throw new NoSuchMethodException("Revoke descriptor");
+        revoke.setAccessible(true);
+        RecallNotices notices = context.setting(AntiRecallSettings.NOTICE)
+                ? new RecallNotices(context, loader) : null;
+        context.modify(revoke, call -> {
+            String talker = (String) call.argument(0);
+            long serverId = ((Number) call.argument(1)).longValue();
+            String replacement = (String) call.argument(3);
+            if (!AntiRecallPolicy.shouldBlock(talker, serverId, replacement)) return call.proceed();
+            // Optional work must not escape and trigger native revocation in the adapter.
+            if (notices != null) {
+                try { notices.enqueue(talker, serverId); }
+                catch (Throwable failure) {
+                    try { context.report(failure); } catch (Throwable ignored) { /* Preserve interception. */ }
+                }
+            }
+            return null;
+        });
+    }
+}
