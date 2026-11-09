@@ -1,0 +1,1 @@
+package android.database.sqlite; public class SQLiteDatabase { public int update(String table, android.content.ContentValues values, String where, String[] args) { return 1; } }

@@ -112,6 +112,103 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             throw new IllegalStateException(error);
         }
     }
+    private final java.util.Map<Executable, CallTarget> callObservers = new java.util.HashMap<>();
+    private static final class CallTarget {
+        final java.util.concurrent.CopyOnWriteArrayList<Consumer<com.nice.mm.core.feature.FeatureInvocation>> callbacks =
+                new java.util.concurrent.CopyOnWriteArrayList<>();
+        AutoCloseable hook;
+    }
+    @Override public AutoCloseable after(Executable method, String feature,
+            Consumer<com.nice.mm.core.feature.FeatureInvocation> callback) throws Exception {
+        AutoCloseable permit = handles.reserve(feature, 1);
+        final CallTarget target;
+        try {
+            synchronized (callObservers) {
+                CallTarget found = callObservers.get(method);
+                if (found == null) {
+                    found = new CallTarget();
+                    CallTarget installed = found;
+                    found.hook = modify(method, "chat_binding_observers", call -> {
+                        Object result = call.proceed();
+                        for (var observer : installed.callbacks) {
+                            try { observer.accept(call); } catch (Throwable failure) { try { errors.accept(failure); } catch (Throwable ignored) { /* Isolate observer errors. */ } }
+                        }
+                        return result;
+                    });
+                    callObservers.put(method, found);
+                }
+                found.callbacks.add(callback);
+                target = found;
+            }
+        } catch (Exception failure) { permit.close(); throw failure; }
+        return new AutoCloseable() {
+            private boolean closed;
+            @Override public synchronized void close() throws Exception {
+                if (closed) return;
+                synchronized (callObservers) {
+                    target.callbacks.remove(callback);
+                    if (target.callbacks.isEmpty()) {
+                        target.hook.close();
+                        callObservers.remove(method);
+                    }
+                }
+                permit.close(); closed = true;
+            }
+        };
+    }
+    private final java.util.Map<Executable, ScopedTarget> scoped = new java.util.HashMap<>();
+    private static final class ScopedTarget {
+        final ThreadLocal<com.nice.mm.core.feature.FeatureInterceptor> current = new ThreadLocal<>();
+        AutoCloseable hook;
+        int users;
+    }
+    /** Only adapters explicitly requesting this capability share the modification target. */
+    @Override public com.nice.mm.core.feature.ScopedHook scoped(Executable method, String feature) throws Exception {
+        final ScopedTarget target;
+        final AutoCloseable permit = handles.reserve(feature, 1);
+        try {
+            synchronized (scoped) {
+                ScopedTarget found = scoped.get(method);
+                if (found == null) {
+                    found = new ScopedTarget();
+                    ScopedTarget installed = found;
+                    found.hook = modify(method, "native_system_notice", call -> {
+                        var callback = installed.current.get();
+                        return callback == null ? call.proceed() : callback.invoke(call);
+                    });
+                    scoped.put(method, found);
+                }
+                found.users++;
+                target = found;
+            }
+        } catch (Exception failure) { permit.close(); throw failure; }
+        return new com.nice.mm.core.feature.ScopedHook() {
+            private volatile boolean closed;
+            public <T> T call(com.nice.mm.core.feature.FeatureInterceptor interceptor,
+                              java.util.concurrent.Callable<T> work) throws Exception {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Scope closed");
+                var previous = target.current.get();
+                target.current.set(java.util.Objects.requireNonNull(interceptor));
+                try { return work.call(); }
+                finally {
+                    if (previous == null) target.current.remove();
+                    else target.current.set(previous);
+                }
+            }
+            @Override public void close() throws Exception {
+                synchronized (scoped) {
+                    if (closed) return;
+                    if (target.users == 1) {
+                        target.hook.close();
+                        scoped.remove(method);
+                    }
+                    target.users--;
+                    closed = true;
+                }
+                permit.close();
+            }
+        };
+    }
     @Override public void close() {
         try { tasks.close(); } finally { hooks.close(); }
     }

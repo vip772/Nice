@@ -15,18 +15,16 @@ import com.nice.mm.core.feature.MentionExtensionSettings as Settings
 internal fun MentionExtensionPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("艾特扩展", style = MaterialTheme.typography.headlineSmall)
-        Text("适配微信 8.0.78（3180）。关闭后停止处理新消息，已发送消息和已生成提醒保留。",
-            style = MaterialTheme.typography.bodyMedium)
-        MentionSwitch(model, Settings.ENABLED, "启用艾特扩展", "各子功能独立控制，默认关闭")
-        MentionSwitch(model, Settings.ALL, "艾特全体", "输入指令后加空格和正文，最多499人，不含自己")
-        MentionInput(model, Settings.COMMAND, "触发指令", "默认 #aa；1至64字，不含空白字符")
-        MentionSwitch(model, Settings.HIDDEN, "隐藏艾特", "隐藏正文中的原生艾特文字，保留提醒名单")
-        MentionSwitch(model, Settings.EMOJI, "表情艾特", "群聊发送表情时选择普通发送或艾特其他群成员（最多499人）")
-        MentionSwitch(model, Settings.HIGHLIGHT, "艾特高亮", "为真实艾特文字着色，点击打开成员资料")
+        MentionSwitch(model, Settings.ENABLED, "启用艾特扩展")
+        MentionSwitch(model, Settings.ALL, "艾特全体")
+        MentionInput(model, Settings.COMMAND, "触发指令")
+        MentionSwitch(model, Settings.HIDDEN, "隐藏艾特")
+        MentionSwitch(model, Settings.EMOJI, "表情艾特")
+        MentionSwitch(model, Settings.HIGHLIGHT, "艾特高亮")
         GradientEditor(model, Settings.HIGHLIGHT_COLOR, "高亮渐变颜色")
-        MentionSwitch(model, Settings.NOTICE, "艾特提醒", "收到艾特后，在对应消息下方生成本地提醒")
+        MentionSwitch(model, Settings.NOTICE, "艾特提醒")
         GradientEditor(model, Settings.NOTICE_COLOR, "提醒渐变颜色")
-        MentionSwitch(model, Settings.AVATAR, "头像提醒", "显示 @我、@所有人 或艾特人数")
+        MentionSwitch(model, Settings.AVATAR, "头像提醒")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("above" to "头像上方", "below" to "头像下方").forEach { (value, title) ->
                 FilterChip(selected = model.value(Settings.POSITION) == value,
@@ -40,12 +38,11 @@ internal fun MentionExtensionPage(model: SettingsModel) {
 }
 
 @Composable
-private fun MentionSwitch(model: SettingsModel, key: SettingKey<Boolean>, title: String, description: String) {
+private fun MentionSwitch(model: SettingsModel, key: SettingKey<Boolean>, title: String) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(description, style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = model.value(key), onCheckedChange = { model.update(key, it) }, enabled = !model.busy)
         }
@@ -53,12 +50,12 @@ private fun MentionSwitch(model: SettingsModel, key: SettingKey<Boolean>, title:
 }
 
 @Composable
-private fun MentionInput(model: SettingsModel, key: SettingKey<String>, title: String, hint: String) {
+private fun MentionInput(model: SettingsModel, key: SettingKey<String>, title: String) {
     val saved = model.value(key)
     var text by remember(saved) { mutableStateOf(saved) }
     val valid = key.accepts(text)
     OutlinedTextField(value = text, onValueChange = { text = it.take(128) }, modifier = Modifier.fillMaxWidth(),
-        label = { Text(title) }, supportingText = { Text(hint) }, singleLine = true, isError = !valid)
+        label = { Text(title) }, singleLine = true, isError = !valid)
     TextButton(onClick = { model.update(key, text) }, enabled = valid && text != saved && !model.busy) {
         Text("保存$title")
     }

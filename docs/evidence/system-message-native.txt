@@ -1,0 +1,148 @@
+
+CLASS Lxw3/l; DEX classes3.dex SUPER Ljava/lang/Object;
+VIRTUAL_METHOD 0x11 Lxw3/l;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+   TYPE Ljava/lang/StringBuilder;
+   STRING will insert sysmsg from:
+   METHOD Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   METHOD Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   METHOD Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   STRING MicroMsg.PocketMoneyNewXMLListener
+   METHOD Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+   METHOD Ljava/lang/CharSequence;->length()I
+   STRING content null, cannot to insert sysmsg!
+   METHOD Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+   METHOD Lxw3/l;->b(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   TYPE Ltn3/c4;
+   METHOD Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;
+   TYPE Lcom/tencent/mm/plugin/messenger/foundation/h2;
+   METHOD Lcom/tencent/mm/plugin/messenger/foundation/h2;->lj()Lcom/tencent/mm/storage/f9;
+   TYPE Lcom/tencent/mm/storage/e9;
+   METHOD Lcom/tencent/mm/storage/e9;-><init>()V
+   METHOD Lim/c8;->k1(I)V
+   METHOD Lim/c8;->u1(Ljava/lang/String;)V
+   METHOD Lcom/tencent/mm/storage/e9;->t1(I)V
+   METHOD Lcom/tencent/mm/storage/e9;->b1(Ljava/lang/String;)V
+   METHOD Ljava/lang/System;->currentTimeMillis()J
+   METHOD Lb41/aa;->n(Ljava/lang/String;J)J
+   METHOD Lim/c8;->e1(J)V
+   METHOD Lim/c8;->setType(I)V
+   METHOD Lim/c8;->r0()I
+   METHOD Lim/c8;->f1(I)V
+   METHOD Lcom/tencent/mm/storage/f9;->yb(Lcom/tencent/mm/storage/e9;)J
+   STRING failed to insert sysmsg
+   STRING sysmsg inserted: 
+   METHOD Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+VIRTUAL_METHOD 0x11 Lxw3/l;->b(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   METHOD Ljava/lang/CharSequence;->length()I
+   TYPE Ljava/lang/StringBuilder;
+   STRING $
+   METHOD Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+   METHOD Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   METHOD Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+   METHOD Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+   METHOD Lcom/tencent/mm/wallet_core/ui/r1;->z(Ljava/lang/String;)Ljava/lang/String;
+   STRING getDisplayName(...)
+   METHOD Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+   METHOD Lkc6/j0;->u(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;
+VIRTUAL_METHOD 0x1 Lxw3/l;->j0(Ljava/lang/String;Ljava/util/Map;Lcom/tencent/mm/modelbase/p0;)V
+   STRING .sysmsg.paymsg.PayMsgType
+   METHOD Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   TYPE Ljava/lang/String;
+   METHOD Lkc6/i0;->h(Ljava/lang/String;)Ljava/lang/Integer;
+   METHOD Ljava/lang/Number;->intValue()I
+   METHOD Ljava/lang/Integer;->intValue()I
+   STRING .sysmsg.paymsg.systip
+   STRING MicroMsg.PocketMoneyNewXMLListener
+   METHOD Ljava/lang/String;->length()I
+   METHOD Ljava/net/URLDecoder;->decode(Ljava/lang/String;)Ljava/lang/String;
+   STRING MSG_TYPE_POCKET_MONEY requires sysmsg.paymsg.systip!
+   METHOD Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+   STRING .sysmsg.paymsg.paymsgid
+   TYPE Lyw3/a;
+   METHOD Lyw3/a;-><init>()V
+   FIELD Lim/j9;->field_payMsgId:Ljava/lang/String;
+   TYPE Lww3/l;
+   METHOD Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+   STRING getService(...)
+   METHOD Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+   FIELD Lww3/l;->d:Lyw3/b;
+   METHOD Lqf5/n0;->get(Lqf5/f0;[Ljava/lang/String;)Z
+   FIELD Lim/j9;->field_msgId:J
+   STRING failed to find pocket money record, discard sysmsg inserting
+   STRING MSG_TYPE_POCKET_MONEY requires sysmsg.paymsg.paymsgid!
+   STRING .sysmsg.paymsg.fromusername
+   STRING .sysmsg.paymsg.tousername
+   METHOD Lb41/y1;->L(Ljava/lang/String;)Z
+   FIELD Lex0/k0;->F0:Lex0/j0;
+   METHOD Lex0/j0;->n(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;
+   METHOD Lim/c8;->getMsgId()J
+   STRING failed to find pocket money bubble msg, discard sysmsg inserting
+   METHOD Lxw3/l;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+
+CLASS Lxw3/n; DEX classes3.dex SUPER Ljava/lang/Enum;
+STATIC_FIELD 0x4019 Lxw3/n;->e:Lxw3/n;
+STATIC_FIELD 0x1019 Lxw3/n;->f:[Lxw3/n;
+INSTANCE_FIELD 0x41 Lxw3/n;->d:Ljava/lang/Object;
+DIRECT_METHOD 0x10009 Lxw3/n;-><clinit>()V
+   TYPE Lxw3/n;
+   STRING INSTANCE
+   METHOD Lxw3/n;-><init>(Ljava/lang/String;I)V
+   FIELD Lxw3/n;->e:Lxw3/n;
+   FIELD Lxw3/n;->f:[Lxw3/n;
+DIRECT_METHOD 0x10001 Lxw3/n;-><init>(Ljava/lang/String;I)V
+   METHOD Ljava/lang/Enum;-><init>(Ljava/lang/String;I)V
+   FIELD Lxw3/n;->d:Ljava/lang/Object;
+DIRECT_METHOD 0x9 Lxw3/n;->valueOf(Ljava/lang/String;)Lxw3/n;
+   TYPE Lxw3/n;
+   METHOD Ljava/lang/Enum;->valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+DIRECT_METHOD 0x9 Lxw3/n;->values()[Lxw3/n;
+   FIELD Lxw3/n;->f:[Lxw3/n;
+   METHOD [Lxw3/n;->clone()Ljava/lang/Object;
+   TYPE [Lxw3/n;
+VIRTUAL_METHOD 0x1 Lxw3/n;->get()Ljava/lang/Object;
+   FIELD Lxw3/n;->d:Ljava/lang/Object;
+   TYPE Lxw3/l;
+   METHOD Lxw3/l;-><init>()V
+VIRTUAL_METHOD 0x1 Lxw3/n;->getQualifierAttribute(Ljava/lang/String;)Ljava/lang/Object;
+   METHOD Ljava/lang/Object;->getClass()Ljava/lang/Class;
+   METHOD Ljava/lang/String;->hashCode()I
+   STRING accountAware
+   METHOD Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+   STRING creator
+   STRING onProcess
+   FIELD Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+   TYPE Ljava/lang/Void;
+   FIELD Lxw3/m;->a:Ljava/util/List;
+VIRTUAL_METHOD 0x1 Lxw3/n;->hasKey(Ljava/lang/Object;)Z
+   STRING paymsg
+   METHOD Ljava/util/Objects;->equals(Ljava/lang/Object;Ljava/lang/Object;)Z
+VIRTUAL_METHOD 0x1 Lxw3/n;->hasNoKeys()Z
+VIRTUAL_METHOD 0x1 Lxw3/n;->toString()Ljava/lang/String;
+   TYPE Lxw3/l;
+   METHOD Ljava/lang/Class;->getName()Ljava/lang/String;
+   STRING provider 
+   METHOD Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+CLASS Ltn3/w4; DEX classes11.dex SUPER Ljava/lang/Object;
+VIRTUAL_METHOD 0x401 Ltn3/w4;->j0(Ljava/lang/String;Ljava/util/Map;Lcom/tencent/mm/modelbase/p0;)V
+
+DIRECT_METHOD 0x9 Lb41/aa;->n(Ljava/lang/String;J)J
+   STRING MicroMsg.MsgInfoStorageLogic
+   TYPE Ltn3/c4;
+   METHOD Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;
+   TYPE Lcom/tencent/mm/plugin/messenger/foundation/h2;
+   METHOD Lcom/tencent/mm/plugin/messenger/foundation/h2;->lj()Lcom/tencent/mm/storage/f9;
+   METHOD Lcom/tencent/mm/storage/f9;->G7(Ljava/lang/String;)Lcom/tencent/mm/storage/e9;
+   METHOD Lcom/tencent/mm/storage/e9;->L1()J
+   METHOD Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+   STRING [oneliang] fix recv msg db create time, last:%s
+   METHOD Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+   FIELD Lb41/aa;->b:Ljava/util/Map;
+   TYPE Ljava/util/HashMap;
+   METHOD Ljava/util/HashMap;->containsKey(Ljava/lang/Object;)Z
+   METHOD Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   TYPE Ljava/lang/Long;
+   METHOD Lcom/tencent/mm/sdk/platformtools/y8;->r1(Ljava/lang/Long;)J
+   STRING [oneliang] fix recv msg create time, check lastRecvMsgCreateTime %s, fixedTime is :%s
+   METHOD Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;

@@ -51,7 +51,123 @@ public class RuntimeHookChecks {
         });
         return hooks.get(method).intercept(chain);
     }
+    static void selfRecallChecks() throws Throwable {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var config = new HashMap<String,Object>(schema.defaults());
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), true);
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.NOTICE.id(), false);
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.KEEP_SELF.id(), true);
+        var definition = com.nice.mm.core.feature.FeatureDefinitions.all().get(1);
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
+            registry.register(definition, context -> com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, RuntimeHookChecks.class.getClassLoader()));
+            Method callback = com.tencent.mm.modelsimple.d1.class.getMethod("onGYNetEnd", int.class,int.class,int.class,String.class,com.tencent.mm.network.y0.class,byte[].class);
+            var message = new com.tencent.mm.storage.e9();
+            message.field_msgId = 42; message.field_talker = "test@chatroom"; message.field_type = 3;
+            var scene = new com.tencent.mm.modelsimple.d1(); scene.message = message;
+            Object[] args = {0,0,0,"",new com.tencent.mm.network.y0(),new byte[0]};
+            for (int i = 0; i < 20; i++) {
+                registry.apply(config,3180);
+                b41.aa.cleared = 0; com.tencent.mm.storage.f9.updated = 0;
+                com.tencent.mm.autogen.events.RevokeNativeMsgEvent.published = 0;
+                nativeFixture(callback,scene,args);
+                check(scene.completed == i + 1 && scene.wording == 0 && message.field_type == 3);
+                check(b41.aa.cleared == 0 && com.tencent.mm.storage.f9.updated == 0 && com.tencent.mm.autogen.events.RevokeNativeMsgEvent.published == 0);
+                var delayed = new com.tencent.mm.modelsimple.b1(); delayed.d = message;
+                nativeFixture(delayed.getClass().getMethod("run"),delayed,new Object[]{});
+                check(delayed.calls == 0);
+                delayed.d = null;
+                nativeFixture(delayed.getClass().getMethod("run"),delayed,new Object[]{});
+                check(delayed.calls == 1);
+                var video = new com.tencent.mm.modelsimple.c1(); video.d = message;
+                nativeFixture(video.getClass().getMethod("run"),video,new Object[]{});
+                check(video.calls == 1 && message.field_type == 3 && com.tencent.mm.storage.f9.updated == 0);
+                // Scope must be gone after callback: unrelated updates and cleanup pass through.
+                nativeFixture(b41.aa.class.getMethod("f",com.tencent.mm.storage.e9.class,boolean.class),null,new Object[]{message,false});
+                check(b41.aa.cleared == 1);
+                config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(),false); registry.apply(config,3180);
+                check(hooks.isEmpty()); config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(),true);
+            }
+            registry.apply(config,3180); args[1] = 1;
+            nativeFixture(callback,scene,args);
+            check(scene.wording == 1 && message.field_type == 10000 && b41.aa.cleared == 2);
+            registry.close(); check(hooks.isEmpty());
+        }
+        System.out.println("PASS: self recall: successful native completion, local wording/type/storage/media/event protection, video retry completion, delayed overwrite/invalid passthrough, failure passthrough, scope exit, 20 cycles");
+    }
+    static void recordsChecks() throws Throwable {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var config = new HashMap<String,Object>(schema.defaults());
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(),true);
+        var directory = java.nio.file.Files.createTempDirectory("nice-records-fixture-").toFile();
+        var current = new com.nice.mm.runtime.platform.RecallRecords[1];
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema,services,"com.tencent.mm",failure -> { throw new AssertionError(failure); });
+            registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1), context ->
+                    current[0] = new com.nice.mm.runtime.platform.RecallRecords(context,() -> directory));
+            registry.apply(config,3180); current[0].account("fixture_account");
+            current[0].mark("room",1,10); current[0].mark("room",1,10);
+            check(current[0].contains("room",1,0) && current[0].contains("room",0,10) && !current[0].contains("other",1,10));
+            config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(),false); registry.apply(config,3180);
+            check(!current[0].contains("room",1,10));
+            config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(),true); registry.apply(config,3180);
+            current[0].account("fixture_account"); check(current[0].contains("room",1,10));
+            current[0].account("other_account"); check(!current[0].contains("room",1,10));
+            registry.close();
+            // Create a full valid fixture without 8192 filesystem syncs; production load and eviction remain under test.
+            var hash = java.security.MessageDigest.getInstance("SHA-256").digest("full_account".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            var buffer = java.nio.ByteBuffer.wrap(hash);
+            var fullFile = new java.io.File(directory, Long.toHexString(buffer.getLong()) + "_" + Long.toHexString(buffer.getLong()) + ".bin");
+            var roomHash = java.nio.ByteBuffer.wrap(java.security.MessageDigest.getInstance("SHA-256").digest("room".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            long roomFirst = roomHash.getLong(), roomSecond = roomHash.getLong();
+            try (var out = new java.io.DataOutputStream(new java.io.FileOutputStream(fullFile))) {
+                out.writeInt(0x4e524331); out.writeInt(8192);
+                for (int i = 1; i <= 8192; i++) { out.writeLong(roomFirst); out.writeLong(roomSecond); out.writeLong(i); out.writeLong(i + 10000); }
+            }
+            var reopened = new com.nice.mm.core.feature.FeatureRegistry(schema,services,"com.tencent.mm",failure -> { throw new AssertionError(failure); });
+            reopened.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1), context -> current[0] = new com.nice.mm.runtime.platform.RecallRecords(context,() -> directory));
+            reopened.apply(config,3180); current[0].account("full_account");
+            check(current[0].contains("room",1,0) && current[0].contains("room",8192,0));
+            current[0].mark("room",8193,18193);
+            check(!current[0].contains("room",1,0) && current[0].contains("room",8193,0) && fullFile.length() == 8 + 8192L * 32);
+            current[0].account("other_account");
+            try (var out = new java.io.DataOutputStream(new java.io.FileOutputStream(fullFile))) { out.writeInt(0x4e524331); out.writeInt(8193); }
+            try { current[0].account("full_account"); throw new AssertionError(); } catch (java.io.IOException expected) { }
+            check(!current[0].contains("room",8193,0));
+            reopened.close();
+        } finally {
+            try (var files = java.nio.file.Files.walk(directory.toPath())) {
+                for (var file : files.sorted(java.util.Comparator.reverseOrder()).toList()) java.nio.file.Files.delete(file);
+            }
+        }
+        System.out.println("PASS: recall records local/server identity, talker/account isolation, dedup, 8192 limit/eviction, corrupt rejection, atomic persistence, reopen, close release");
+    }
+    static void sharedBindingChecks() throws Throwable {
+        Executable method = RuntimeHookChecks.class.getMethod("target", int.class);
+        try (RuntimeServices services = new RuntimeServices(api(), ignored -> { })) {
+            for (int i = 0; i < 20; i++) {
+                AtomicInteger first = new AtomicInteger(), second = new AtomicInteger(), nativeCalls = new AtomicInteger();
+                AutoCloseable one = services.after(method, "mention", call -> { first.incrementAndGet(); throw new IllegalStateException(); });
+                AutoCloseable two = services.after(method, "anti_recall", call -> second.incrementAndGet());
+                check(hooks.size() == 1);
+                check(invoke(method, nativeCalls, null).equals(3));
+                check(first.get() == 1 && second.get() == 1 && nativeCalls.get() == 1);
+                one.close(); one.close();
+                invoke(method, nativeCalls, null);
+                check(first.get() == 1 && second.get() == 2);
+                two.close(); check(hooks.isEmpty());
+            }
+            failInstall = true;
+            try { services.after(method, "anti_recall", call -> { }); throw new AssertionError(); }
+            catch (IllegalStateException expected) { check(hooks.isEmpty()); }
+            finally { failInstall = false; }
+        }
+        System.out.println("PASS: shared binding observers: two owners, exception isolation, independent close, 20 cycles, install rollback");
+    }
     public static void main(String[] args) throws Throwable {
+        selfRecallChecks();
+        recordsChecks();
+        sharedBindingChecks();
         Executable method = RuntimeHookChecks.class.getMethod("target", int.class);
         try (RuntimeServices services = new RuntimeServices(api(), failure -> errors++)) {
             AtomicInteger calls = new AtomicInteger();
@@ -78,8 +194,96 @@ public class RuntimeHookChecks {
             check(invoke(method, calls, null).equals(99) && calls.get() == 0); hook.close();
             check(errors == 2 && hooks.isEmpty());
         }
+        nativeNoticeChecks();
+        scopedChecks();
         recallChecks();
         System.out.println("PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback");
+    }
+    public static Object nativeFixture(Method method, Object receiver, Object[] args) throws Throwable {
+        XposedInterface.Hooker hook = hooks.get(method);
+        if (hook == null) return method.invoke(receiver, args);
+        var chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, operation, values) -> {
+            return switch (operation.getName()) {
+                case "getThisObject" -> receiver;
+                case "getArgs" -> Arrays.asList(args);
+                case "getExecutable" -> method;
+                case "proceed", "proceedWith" -> method.invoke(receiver,
+                        values == null || values.length == 0 ? args : (Object[]) values[values.length - 1]);
+                default -> throw new UnsupportedOperationException();
+            };
+        });
+        return hook.intercept(chain);
+    }
+    static void nativeNoticeChecks() throws Exception {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var settings = new HashMap<String, Object>(schema.defaults());
+        settings.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), true);
+        settings.put(com.nice.mm.core.feature.MentionExtensionSettings.ENABLED.id(), true);
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
+            var adapters = new ArrayList<com.nice.mm.runtime.platform.LocalSystemMessages>();
+            for (var definition : com.nice.mm.core.feature.FeatureDefinitions.all())
+                registry.register(definition, context -> adapters.add(new com.nice.mm.runtime.platform.LocalSystemMessages(context, RuntimeHookChecks.class.getClassLoader())));
+            registry.apply(settings, 3180);
+            check(adapters.size() == 2 && hooks.size() == 2);
+            check(adapters.get(0).insert("test@chatroom", "notice", 789L, "identity") == 73L);
+            check(xw3.l.last.field_createTime == 789L && xw3.l.last.field_reserved.equals("identity"));
+            xw3.l.fail = true;
+            try { adapters.get(1).insert("test@chatroom", "notice", 999L, "other"); throw new AssertionError(); }
+            catch (IllegalStateException expected) { }
+            finally { xw3.l.fail = false; }
+            xw3.n.e.get();
+            ((xw3.l) xw3.n.e.get()).a("test@chatroom", "host", "");
+            check(xw3.l.last.field_createTime == 123L && xw3.l.last.field_reserved == null);
+            settings.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), false);
+            registry.apply(settings, 3180); check(hooks.size() == 2);
+            settings.put(com.nice.mm.core.feature.MentionExtensionSettings.ENABLED.id(), false);
+            registry.apply(settings, 3180); check(hooks.isEmpty());
+        }
+        System.out.println("PASS: native notice adapter fixture: provider, two feature owners, exact time/reserved/real msgId, exception cleanup, host passthrough, independent close");
+    }
+    static void scopedChecks() throws Throwable {
+        Executable method = RuntimeHookChecks.class.getMethod("target", int.class);
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            for (int cycle = 0; cycle < 20; cycle++) {
+                var first = services.scoped(method, "anti_recall");
+                var second = services.scoped(method, "mention_extension");
+                check(hooks.size() == 1);
+                AtomicInteger calls = new AtomicInteger();
+                check(invoke(method, calls, null).equals(3));
+                java.util.concurrent.Callable<Object> nativeCall = () -> {
+                    try { return invoke(method, calls, null); }
+                    catch (Throwable failure) { throw new IllegalStateException(failure); }
+                };
+                check(first.call(call -> 91, () -> {
+                    check(nativeCall.call().equals(91));
+                    check(second.call(call -> 92, nativeCall).equals(92));
+                    check(nativeCall.call().equals(91));
+                    AtomicReference<Object> result = new AtomicReference<>();
+                    Thread other = new Thread(() -> {
+                        try { result.set(nativeCall.call()); }
+                        catch (Exception failure) { throw new AssertionError(failure); }
+                    });
+                    other.start(); other.join(); check(result.get().equals(3));
+                    return 91;
+                }).equals(91));
+                try { first.call(call -> 93, () -> { throw new IllegalStateException("scope"); }); throw new AssertionError(); }
+                catch (IllegalStateException expected) { }
+                check(nativeCall.call().equals(3));
+                first.close(); first.close(); check(hooks.size() == 1);
+                try { first.call(call -> 99, nativeCall); throw new AssertionError(); }
+                catch (java.util.concurrent.RejectedExecutionException expected) { }
+                check(second.call(call -> 94, nativeCall).equals(94));
+                second.close(); check(hooks.isEmpty());
+            }
+            failInstall = true;
+            try { services.scoped(method, "anti_recall"); throw new AssertionError(); }
+            catch (IllegalStateException expected) { }
+            finally { failInstall = false; }
+            try (var recovered = services.scoped(method, "mention_extension")) { check(hooks.size() == 1); }
+            check(hooks.isEmpty());
+        }
+        System.out.println("PASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback");
     }
     static void recallChecks() throws Throwable {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();

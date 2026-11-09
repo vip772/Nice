@@ -72,6 +72,18 @@ public final class FeatureContext {
         session.own(resources.modify(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
+    /** Synchronous successful-call observation; receivers and arguments must not escape. */
+    public void after(Executable method, Consumer<FeatureInvocation> callback) throws Exception {
+        requireActive();
+        session.own(resources.after(method, id(), guard(callback)));
+    }
+    /** Shared native hook, with an override confined to one synchronous worker call. */
+    public ScopedHook scoped(Executable method) throws Exception {
+        requireActive();
+        ScopedHook lease = resources.scoped(method, id());
+        session.own(lease);
+        return lease;
+    }
     public void report(Throwable failure) { if (isActive()) errors.accept(failure); }
     @FunctionalInterface public interface Registration { AutoCloseable register() throws Exception; }
     /** Register platform listeners with guarded callbacks and a matching unregister handle. */

@@ -1,0 +1,1 @@
+package com.tencent.mm.autogen.events; public class RevokeNativeMsgEvent { public static int published; public boolean e() { published++; return true; } }

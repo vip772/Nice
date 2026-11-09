@@ -19,6 +19,17 @@ public final class AntiRecallChecks {
         for (String self : List.of("你撤回了一条消息", "\"你\"撤回了一条消息", "“你”撤回了消息", "You recalled a message"))
             check(!AntiRecallPolicy.shouldBlock("wxid_test", 123, self));
         check(!AntiRecallSettings.ENABLED.defaultValue());
+        check(!AntiRecallSettings.KEEP_SELF.defaultValue());
+        check(AntiRecallPolicy.shouldBlock("wxid_test", 123, "你撤回了一条消息", true));
+        check(!AntiRecallPolicy.shouldBlock("", 123, "你撤回了一条消息", true));
+        check(NoticeTemplate.expand("{name}|{content}|{sendTime}|{recallTime}|{name}", "甲", "正文", 1, 2,
+                "yyyy", Locale.ROOT).equals("甲|正文|1970|1970|甲"));
+        check(NoticeTemplate.expand("{name}:{content}", "{content}", "$1\\正文\n下一行", 0, 0,
+                "invalid", Locale.ROOT).equals("{content}:$1\\正文 下一行"));
+        check(NoticeTemplate.expand("{sendTime}/{recallTime}/{other}", null, null, 0, 0,
+                null, Locale.ROOT).equals("//{other}"));
+        check(!AntiRecallSettings.NOTICE_TIME_FORMAT.accepts("bad-format"));
+        check(AntiRecallSettings.NOTICE_TIME_FORMAT.accepts("yyyy-MM-dd HH:mm:ss"));
         check(!AntiRecallSettings.NOTICE_TEXT.accepts("\n"));
         check(!AntiRecallSettings.NOTICE_TEXT.accepts("x".repeat(201)));
         check(FeatureCatalog.search("无视撤回").size() == 1);
@@ -26,11 +37,21 @@ public final class AntiRecallChecks {
         Map<String, Object> config = new HashMap<>(schema.defaults());
         config.put(AntiRecallSettings.ENABLED.id(), true);
         config.put(AntiRecallSettings.NOTICE.id(), false);
+        config.put(AntiRecallSettings.KEEP_SELF.id(), true);
+        config.put(AntiRecallSettings.NOTICE_MARKER.id(), true);
+        config.put(AntiRecallSettings.NOTICE_TIME_FORMAT.id(), "HH:mm:ss");
         config.put(AntiRecallSettings.NOTICE_TEXT.id(), "消息已保留");
         check(FeatureCatalog.enabled(schema, config).size() == 1);
         check(FeatureCatalog.enabled(schema, config).get(0).id().equals(AntiRecallSettings.ID));
         for (boolean backup : new boolean[]{true, false}) {
             check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, config, backup), backup).equals(config));
+            List<SettingKey<?>> oldRecallKeys = new ArrayList<>(MentionExtensionSettings.ALL_SETTINGS);
+            oldRecallKeys.addAll(List.of(ConfigSchema.LOGGING_ENABLED, AntiRecallSettings.ENABLED, AntiRecallSettings.NOTICE, AntiRecallSettings.NOTICE_TEXT));
+            var oldRecall = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(new ConfigSchema(oldRecallKeys),
+                    Map.of(AntiRecallSettings.ENABLED.id(), true, AntiRecallSettings.NOTICE_TEXT.id(), "旧自定义提示"), backup), backup);
+            check(oldRecall.get(AntiRecallSettings.NOTICE_TEXT.id()).equals("旧自定义提示"));
+            check(oldRecall.get(AntiRecallSettings.KEEP_SELF.id()).equals(false));
+            check(oldRecall.get(AntiRecallSettings.NOTICE_TIME_FORMAT.id()).equals("yyyy-MM-dd HH:mm:ss"));
             List<SettingKey<?>> previousKeys = new ArrayList<>(MentionExtensionSettings.ALL_SETTINGS);
             previousKeys.add(ConfigSchema.LOGGING_ENABLED);
             ConfigSchema previous = new ConfigSchema(previousKeys);

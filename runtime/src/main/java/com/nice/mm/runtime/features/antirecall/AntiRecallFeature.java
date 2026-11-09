@@ -11,26 +11,42 @@ public final class AntiRecallFeature {
     private AntiRecallFeature() { }
 
     public static void install(FeatureContext context, Application application) throws Exception {
-        install(context, application.getClassLoader());
+        com.nice.mm.runtime.platform.RecallRecords records = null;
+        RecallRendering rendering = null;
+        if (context.setting(AntiRecallSettings.NOTICE_MARKER)) {
+            records = new com.nice.mm.runtime.platform.RecallRecords(context, application);
+            rendering = new RecallRendering(context, application, records);
+        }
+        install(context, application.getClassLoader(), records, rendering);
     }
 
     public static void install(FeatureContext context, ClassLoader loader) throws Exception {
+        install(context, loader, null, null);
+    }
+    private static void install(FeatureContext context, ClassLoader loader,
+                                com.nice.mm.runtime.platform.RecallRecords records, RecallRendering rendering) throws Exception {
         Class<?> payload = Class.forName("com.tencent.mm.modelbase.p0", false, loader);
         Class<?> consumer = Class.forName("b41.t", false, loader);
         Method revoke = consumer.getDeclaredMethod("c", String.class, long.class, payload,
                 String.class, String.class, String.class);
         if (revoke.getReturnType() != void.class) throw new NoSuchMethodException("Revoke descriptor");
         revoke.setAccessible(true);
-        RecallNotices notices = context.setting(AntiRecallSettings.NOTICE)
-                ? new RecallNotices(context, loader) : null;
+        RecallNotices prepared = null;
+        if (context.setting(AntiRecallSettings.NOTICE) || records != null) {
+            prepared = new RecallNotices(context, loader, records, rendering);
+            prepared.loadRecords();
+        }
+        final RecallNotices notices = prepared;
+        if (context.setting(AntiRecallSettings.KEEP_SELF)) new SelfRecallProtection(context, loader, notices);
         context.modify(revoke, call -> {
             String talker = (String) call.argument(0);
             long serverId = ((Number) call.argument(1)).longValue();
             String replacement = (String) call.argument(3);
-            if (!AntiRecallPolicy.shouldBlock(talker, serverId, replacement)) return call.proceed();
+            if (!AntiRecallPolicy.shouldBlock(talker, serverId, replacement, context.setting(AntiRecallSettings.KEEP_SELF)))
+                return call.proceed();
             // Optional work must not escape and trigger native revocation in the adapter.
             if (notices != null) {
-                try { notices.enqueue(talker, serverId); }
+                try { notices.enqueue(talker, serverId, replacement); }
                 catch (Throwable failure) {
                     try { context.report(failure); } catch (Throwable ignored) { /* Preserve interception. */ }
                 }

@@ -182,9 +182,8 @@ final class MentionRendering {
                                 entry.message.users(), api.self(), entry.message.direction() == 0) : "", above, avatarColors);
                 }
             });
-            context.modify(access.method(access.type("com.tencent.mm.ui.chatting.viewitems.b0"), "o", holder,
+            context.after(access.method(access.type("com.tencent.mm.ui.chatting.viewitems.b0"), "o", holder,
                     access.type("gk5.d"), String.class, api.messageType()), call -> {
-                Object result = call.proceed();
                 try {
                     MessageSnapshot message = reader.read(call.argument(3));
                     Object row = root.get(call.argument(0)), view = image.get(call.argument(0));
@@ -207,7 +206,6 @@ final class MentionRendering {
                                 message.direction() == 0) : "", above, avatarColors);
                     }
                 } catch (Exception failure) { context.report(failure); }
-                return result;
             });
     }
     private CharSequence render(CharSequence text, MessageSnapshot message) {

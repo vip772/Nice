@@ -13,8 +13,11 @@ public final class AntiRecallPolicy {
     }
 
     public static boolean shouldBlock(String talker, long serverId, String replacement) {
+        return shouldBlock(talker, serverId, replacement, false);
+    }
+    public static boolean shouldBlock(String talker, long serverId, String replacement, boolean keepSelf) {
         return talker != null && !talker.isBlank() && talker.length() <= 256 &&
-                serverId > 0 && !selfRecall(replacement);
+                serverId > 0 && (keepSelf || !selfRecall(replacement));
     }
 
     public static String noticeIdentity(long serverId) {

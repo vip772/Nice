@@ -21,7 +21,7 @@ final class WeChatMentionApi {
     private final Class<?> foundation;
     private final Method messageStorage;
     private final Method insert;
-    private final Method insertSystem;
+    private final com.nice.mm.runtime.platform.LocalSystemMessages notices;
     private final Method tableName;
     private final Method parse;
     private final Method send;
@@ -45,8 +45,12 @@ final class WeChatMentionApi {
         message = access.type("com.tencent.mm.storage.e9");
         insert = access.method(access.type("com.tencent.mm.storage.f9"), "Bb", message, boolean.class);
         tableName = access.method(access.type("com.tencent.mm.storage.f9"), "Za", String.class);
-        insertSystem = access.method(access.type("com.tencent.mm.storage.f9"), "yb", message);
-        if (insertSystem.getReturnType() != long.class) throw new NoSuchMethodException("System insert descriptor");
+        com.nice.mm.runtime.platform.LocalSystemMessages prepared = null;
+        if (context.setting(com.nice.mm.core.feature.MentionExtensionSettings.NOTICE)) {
+            try { prepared = new com.nice.mm.runtime.platform.LocalSystemMessages(context, message.getClassLoader()); }
+            catch (Exception failure) { context.report(failure); }
+        }
+        notices = prepared;
         Class<?> appMessage = access.type("dx0.r");
         parse = access.method(appMessage, "v", String.class);
         Class<?> msgIdentity = access.type("com.tencent.mm.plugin.msg.MsgIdTalker");
@@ -116,24 +120,7 @@ final class WeChatMentionApi {
         return id.longValue();
     }
     long insertNotice(String talker, String content, long time, String identity) throws Exception {
-        if (!context.isActive()) return -1;
-        Object nativeMessage = message.getConstructor().newInstance();
-        access.call(nativeMessage, "k1", int.class, 0);
-        access.call(nativeMessage, "u1", String.class, talker);
-        access.call(nativeMessage, "t1", int.class, 6);
-        access.call(nativeMessage, "b1", String.class, content);
-        access.call(nativeMessage, "e1", long.class, time);
-        access.call(nativeMessage, "setType", int.class, 10000);
-        // Match xw3.l.a / pl anti-recall local-system insertion: mark the
-        // native message flags and use yb, which performs the host insert policy.
-        int flags = ((Number) access.call(nativeMessage, "r0")).intValue();
-        access.call(nativeMessage, "f1", int.class, flags | 8);
-        access.call(nativeMessage, "r1", String.class, identity);
-        access.field(message, "field_msgSvrId").setLong(nativeMessage, 0L);
-        Object service = HostAccess.invoke(services, null, foundation);
-        Object storage = HostAccess.invoke(messageStorage, service);
-        if (!context.isActive()) return -1;
-        return ((Number) HostAccess.invoke(insertSystem, storage, nativeMessage)).longValue();
+        return notices == null ? -1 : notices.insert(talker, content, time, identity);
     }
     private Object storage() throws Exception {
         return HostAccess.invoke(messageStorage, HostAccess.invoke(services, null, foundation));

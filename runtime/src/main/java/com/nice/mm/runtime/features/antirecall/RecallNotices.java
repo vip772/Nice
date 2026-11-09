@@ -6,7 +6,6 @@ import com.nice.mm.core.feature.AntiRecallPolicy;
 import com.nice.mm.core.feature.AntiRecallSettings;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.lifecycle.BudgetCache;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -16,15 +15,23 @@ import java.util.concurrent.RejectedExecutionException;
 final class RecallNotices {
     private final FeatureContext context;
     private final BudgetCache<String, Boolean> pending;
-    private final Method coreStorage, services, storageMethod, tableName, query, insert;
-    private final Method direction, talkerSetter, status, content, time, type, flags, flagsSetter, reserved;
-    private final Field database, serverIdField;
+    private final Method coreStorage, services, storageMethod, tableName, query;
+    private final Field database;
+    private final com.nice.mm.runtime.platform.LocalSystemMessages notices;
     private final Class<?> foundation;
-    private final Constructor<?> message;
-    private final String text;
+    private final String text, timeFormat;
+    private final com.nice.mm.runtime.platform.RecallRecords records;
+    private final RecallRendering rendering;
+    private final boolean showNotice;
 
     RecallNotices(FeatureContext context, ClassLoader loader) throws Exception {
-        this.context = context;
+        this(context, loader, null, null);
+    }
+    RecallNotices(FeatureContext context, ClassLoader loader,
+                  com.nice.mm.runtime.platform.RecallRecords records, RecallRendering rendering) throws Exception {
+        this.context = context; this.records = records; this.rendering = rendering;
+        showNotice = context.setting(AntiRecallSettings.NOTICE);
+        timeFormat = context.setting(AntiRecallSettings.NOTICE_TIME_FORMAT);
         text = context.setting(AntiRecallSettings.NOTICE_TEXT);
         pending = context.cache();
         Class<?> kernel = Class.forName("gp0.j1", false, loader);
@@ -35,36 +42,40 @@ final class RecallNotices {
         foundation = Class.forName("com.tencent.mm.plugin.messenger.foundation.h2", false, loader);
         storageMethod = method(foundation, "lj");
         Class<?> storage = Class.forName("com.tencent.mm.storage.f9", false, loader);
-        Class<?> nativeMessage = Class.forName("com.tencent.mm.storage.e9", false, loader);
         tableName = method(storage, "Za", String.class);
-        insert = method(storage, "yb", nativeMessage);
-        if (query.getReturnType() != Cursor.class || insert.getReturnType() != long.class)
-            throw new NoSuchMethodException("Recall notice descriptor");
-        message = nativeMessage.getConstructor();
-        direction = method(nativeMessage, "k1", int.class);
-        talkerSetter = method(nativeMessage, "u1", String.class);
-        status = method(nativeMessage, "t1", int.class);
-        content = method(nativeMessage, "b1", String.class);
-        time = method(nativeMessage, "e1", long.class);
-        type = method(nativeMessage, "setType", int.class);
-        flags = method(nativeMessage, "r0");
-        flagsSetter = method(nativeMessage, "f1", int.class);
-        reserved = method(nativeMessage, "r1", String.class);
-        serverIdField = field(nativeMessage, "field_msgSvrId");
+        if (query.getReturnType() != Cursor.class) throw new NoSuchMethodException("Recall query descriptor");
+        notices = showNotice ? new com.nice.mm.runtime.platform.LocalSystemMessages(context, loader) : null;
     }
 
-    void enqueue(String talker, long serverId) throws Exception {
+
+    void loadRecords() throws Exception {
+        if (records == null) return;
+        context.submit(() -> {
+            try {
+                Object db = database.get(invoke(coreStorage, null));
+                try (Cursor cursor = (Cursor) invoke(query, db, "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
+                    if (cursor != null && cursor.moveToFirst()) records.account(cursor.getString(0));
+                }
+                if (rendering != null) rendering.refresh();
+            } catch (Exception failure) { context.report(failure); }
+        });
+    }
+    void enqueue(String talker, long serverId) throws Exception { enqueue(talker, serverId, false, ""); }
+    void enqueue(String talker, long serverId, String replacement) throws Exception { enqueue(talker, serverId, false, replacement); }
+    void enqueueLocal(String talker, long id, String replacement) throws Exception { enqueue(talker, id, true, replacement); }
+    private void enqueue(String talker, long serverId, boolean local, String replacement) throws Exception {
         if (!context.isActive()) return;
-        String identity = AntiRecallPolicy.noticeIdentity(serverId);
+        String identity = local ? "Nice_anti_recall_local_" + serverId : AntiRecallPolicy.noticeIdentity(serverId);
         String key = talker + ":" + identity;
         synchronized (pending) {
             if (pending.get(key) != null) return;
             if (pending.size() >= 4) throw new RejectedExecutionException("Recall notice capacity");
             pending.put(key, Boolean.TRUE, 128L + key.length() * 2L);
         }
+        final long recalled = System.currentTimeMillis();
         try {
             context.submit(() -> {
-                try { insert(talker, serverId, identity); }
+                try { insert(talker, serverId, identity, local, replacement, recalled); }
                 catch (Exception failure) { context.report(failure); }
                 finally {
                     try { pending.remove(key); }
@@ -77,7 +88,7 @@ final class RecallNotices {
         }
     }
 
-    private void insert(String talker, long serverId, String identity) throws Exception {
+    private void insert(String talker, long serverId, String identity, boolean local, String replacement, long recalled) throws Exception {
         if (!context.isActive()) return;
         if (Looper.myLooper() == Looper.getMainLooper())
             throw new IllegalStateException("Main-thread database access");
@@ -87,37 +98,82 @@ final class RecallNotices {
             throw new IllegalStateException("Message table descriptor");
         Object db = database.get(invoke(coreStorage, null));
         String quoted = "\"" + name + "\"";
-        // Persisted identity also deduplicates after configuration reload or process restart.
-        try (Cursor cursor = (Cursor) invoke(query, db,
-                "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND reserved=? LIMIT 1",
-                new String[]{talker, identity})) {
-            if (cursor != null && cursor.moveToFirst()) return;
-        }
-        long created = 0;
-        int outgoing = 0;
-        try (Cursor cursor = (Cursor) invoke(query, db,
-                "SELECT createTime,isSend FROM " + quoted + " WHERE talker=? AND msgSvrId=? LIMIT 1",
-                new String[]{talker, Long.toString(serverId)})) {
-            if (cursor != null && cursor.moveToFirst()) {
-                created = cursor.getLong(0);
-                outgoing = cursor.getInt(1);
+        if (records != null) {
+            try (Cursor cursor = (Cursor) invoke(query, db, "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
+                if (cursor == null || !cursor.moveToFirst()) throw new IllegalStateException("Recall account unavailable");
+                records.account(cursor.getString(0));
             }
         }
-        if (created <= 0 || created == Long.MAX_VALUE || outgoing == 1 || !context.isActive()) return;
-        Object notice = message.newInstance();
-        invoke(direction, notice, 0);
-        invoke(talkerSetter, notice, talker);
-        invoke(status, notice, 6);
-        invoke(content, notice, text);
-        invoke(time, notice, created + 1);
-        invoke(type, notice, 10000);
-        invoke(flagsSetter, notice, ((Number) invoke(flags, notice)).intValue() | 8);
-        invoke(reserved, notice, identity);
-        serverIdField.setLong(notice, 0L);
-        if (context.isActive() && ((Number) invoke(insert, storage, notice)).longValue() <= 0)
-            throw new IllegalStateException("Recall notice insertion rejected");
+        // Persisted identity also deduplicates after configuration reload or process restart.
+        long created = 0, localId = 0, nativeServer = 0;
+        int outgoing = 0, type = 0;
+        String content = "";
+        try (Cursor cursor = (Cursor) invoke(query, db,
+                "SELECT createTime,isSend,msgId,msgSvrId,type,content FROM " + quoted +
+                        " WHERE talker=? AND " + (local ? "msgId" : "msgSvrId") + "=? LIMIT 1",
+                new String[]{talker, Long.toString(serverId)})) {
+            if (cursor != null && cursor.moveToFirst()) {
+                created = cursor.getLong(0); outgoing = cursor.getInt(1); localId = cursor.getLong(2);
+                nativeServer = cursor.getLong(3); type = cursor.getInt(4); content = cursor.getString(5);
+            }
+        }
+        if (created <= 0 || created == Long.MAX_VALUE || (outgoing == 1 && !context.setting(AntiRecallSettings.KEEP_SELF)) ||
+                !context.isActive()) return;
+        if (records != null) records.mark(talker, localId, nativeServer);
+        if (rendering != null) rendering.refresh();
+        if (!showNotice) return;
+        String serverIdentity = nativeServer > 0 ? AntiRecallPolicy.noticeIdentity(nativeServer) : identity;
+        String localIdentity = localId > 0 ? "Nice_anti_recall_local_" + localId : identity;
+        try (Cursor cursor = (Cursor) invoke(query, db,
+                "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND (reserved=? OR reserved=?) LIMIT 1",
+                new String[]{talker, serverIdentity, localIdentity})) {
+            if (cursor != null && cursor.moveToFirst()) return;
+        }
+        String sender = outgoing == 1 ? "你" : recallName(replacement);
+        String body = content == null ? "" : content;
+        int prefix = body.indexOf(":\n");
+        String username = talker;
+        if (outgoing == 0 && talker.endsWith("@chatroom") && prefix > 0 && prefix < 256) {
+            username = body.substring(0, prefix); body = body.substring(prefix + 2);
+        }
+        if (sender.isBlank()) {
+            try (Cursor cursor = (Cursor) invoke(query, db,
+                    "SELECT conRemark,nickname FROM rcontact WHERE username=? LIMIT 1", new String[]{username})) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    sender = cursor.getString(0);
+                    if (sender == null || sender.isBlank()) sender = cursor.getString(1);
+                }
+            }
+            if (sender == null || sender.isBlank()) sender = "对方";
+        }
+        if (type != 1) body = switch (type & 0xffff) {
+            case 3 -> "[图片]"; case 34 -> "[语音]"; case 43, 62 -> "[视频]";
+            case 47 -> "[表情]"; case 49 -> "[分享消息]"; default -> "[消息]";
+        };
+        String expanded = com.nice.mm.core.feature.NoticeTemplate.expand(text, sender, body, created, recalled,
+                timeFormat, java.util.Locale.getDefault());
+        long id = notices.insert(talker, expanded, created + 1, identity);
+        if (!context.isActive()) return;
+        if (id <= 0) throw new IllegalStateException("Recall notice insertion rejected");
+        try (Cursor cursor = (Cursor) invoke(query, db,
+                "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND reserved=? AND msgId=? LIMIT 1",
+                new String[]{talker, identity, Long.toString(id)})) {
+            if (cursor == null || !cursor.moveToFirst())
+                throw new IllegalStateException("Recall notice persistence rejected");
+        }
     }
 
+
+    private static String recallName(String replacement) {
+        if (replacement == null) return "";
+        int end = replacement.indexOf("撤回");
+        if (end < 0) end = replacement.indexOf(" recalled");
+        if (end <= 0 || end > 256) return "";
+        String value = replacement.substring(0, end).strip();
+        if (value.length() >= 2 && ((value.startsWith("“") && value.endsWith("”")) ||
+                (value.startsWith("\"") && value.endsWith("\"")))) value = value.substring(1, value.length() - 1);
+        return value;
+    }
     private static Method method(Class<?> owner, String name, Class<?>... parameters) throws Exception {
         for (Class<?> current = owner; current != null; current = current.getSuperclass()) {
             try {

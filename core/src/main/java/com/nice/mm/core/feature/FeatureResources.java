@@ -11,6 +11,13 @@ public interface FeatureResources {
     <K, V> BudgetCache<K, V> cache(String feature);
     AutoCloseable own(String feature, AutoCloseable handle) throws Exception;
     AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception;
+    default AutoCloseable after(java.lang.reflect.Executable method, String feature,
+                                Consumer<FeatureInvocation> callback) throws Exception {
+        throw new UnsupportedOperationException("Call observation unavailable");
+    }
+    default ScopedHook scoped(java.lang.reflect.Executable method, String feature) throws Exception {
+        throw new UnsupportedOperationException("Scoped adapter unavailable");
+    }
     default AutoCloseable modify(Executable method, String feature, FeatureInterceptor callback) throws Exception {
         throw new UnsupportedOperationException("Modification adapter unavailable");
     }

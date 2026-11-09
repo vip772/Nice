@@ -1,0 +1,1 @@
+package com.tencent.wcdb.database; public class SQLiteDatabase { public int updateWithOnConflict(String table, android.content.ContentValues values, String where, String[] args, int conflict) { return 1; } }
