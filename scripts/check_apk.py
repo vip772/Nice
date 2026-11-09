@@ -31,6 +31,8 @@ for variant in ['release']:
             assert archive.read('META-INF/xposed/scope.list').decode().strip()=='com.tencent.mm'
             properties=archive.read('META-INF/xposed/module.prop').decode()
             assert 'minApiVersion=102' in properties and 'targetApiVersion=102' in properties
+            for abi in ('arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'):
+                assert f'lib/{abi}/libdexkit.so' in archive.namelist(), f'Missing DexKit native library: {abi}'
             dex=b''.join(archive.read(n) for n in archive.namelist() if n.endswith('.dex'))
             assert b'Lcom/nice/mm/runtime/NiceEntry;' in dex
             assert b'Lde/robv/android/xposed/' not in dex

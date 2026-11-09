@@ -12,6 +12,7 @@ import android.graphics.RectF;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.MentionExtensionSettings;
 import com.nice.mm.core.feature.MentionPolicy;
 import com.nice.mm.runtime.platform.AvatarBadge;
@@ -40,7 +41,7 @@ final class MentionRendering {
     // Bounded metadata only; no adapter, Activity or native message is retained.
     private static final java.util.ArrayList<Visible> visible = new java.util.ArrayList<>();
     private final FeatureContext context;
-    private final HostAccess access;
+    private final HostReflection access;
     private final WeChatMentionApi api;
     private final MessageSnapshot.Reader reader;
     private final FeatureUi ui;
@@ -56,7 +57,7 @@ final class MentionRendering {
     private float downX, downY;
 
     private final int[] highlightColors, noticeColors, avatarColors;
-    MentionRendering(FeatureContext context, HostAccess access, WeChatMentionApi api,
+    MentionRendering(FeatureContext context, HostReflection access, WeChatMentionApi api,
                      MessageSnapshot.Reader reader, FeatureUi ui) {
         this.context = context; this.access = access; this.api = api; this.reader = reader; this.ui = ui;
         highlight = context.setting(MentionExtensionSettings.HIGHLIGHT);
@@ -287,7 +288,7 @@ final class MentionRendering {
                     }
                 }
             }
-            Object offset = HostAccess.invoke(access.method(layout.getClass(), "k", int.class, int.class), layout, (int) x, (int) y);
+            Object offset = HostReflection.invoke(access.method(layout.getClass(), "k", int.class, int.class), layout, (int) x, (int) y);
             if (offset instanceof Number number) return at(text, number.intValue());
             return null;
         }

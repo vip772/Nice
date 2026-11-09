@@ -7,6 +7,10 @@ import java.util.function.Consumer;
 
 /** Trusted runtime adapter. Business installers receive only FeatureContext. */
 public interface FeatureResources {
+    default <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+            com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
+        throw new UnsupportedOperationException("Host capability unavailable");
+    }
     TaskOwner tasks(String feature, Consumer<Throwable> errors);
     <K, V> BudgetCache<K, V> cache(String feature);
     AutoCloseable own(String feature, AutoCloseable handle) throws Exception;

@@ -21,6 +21,7 @@ android {
 }
 dependencies {
     implementation(project(":core"))
+    implementation("org.luckypray:dexkit:2.0.1")
     implementation("com.linkedin.dexmaker:dexmaker:2.28.3")
     xposedApi("io.github.libxposed:api:102.0.0@aar")
     compileOnly(files(extractXposedApi.map { it.destinationDir.resolve("classes.jar") }))

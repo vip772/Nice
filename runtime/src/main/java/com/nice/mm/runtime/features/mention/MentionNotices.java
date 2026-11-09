@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.features.mention;
 
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.MentionPolicy;
 import java.lang.reflect.Field;
 import java.util.List;
@@ -9,14 +10,14 @@ import java.util.ArrayDeque;
 /** Receives native insert notifications, never reacts to history binding or updates. */
 final class MentionNotices {
     private final FeatureContext context;
-    private final HostAccess access;
+    private final HostReflection access;
     private final WeChatMentionApi api;
     private final MessageSnapshot.Reader reader;
     private final long since = System.currentTimeMillis();
     private final ArrayDeque<MessageSnapshot> queue = new ArrayDeque<>();
     private boolean draining;
     private boolean closed;
-    MentionNotices(FeatureContext context, HostAccess access, WeChatMentionApi api, MessageSnapshot.Reader reader) {
+    MentionNotices(FeatureContext context, HostReflection access, WeChatMentionApi api, MessageSnapshot.Reader reader) {
         this.context = context;
         this.access = access;
         this.api = api;

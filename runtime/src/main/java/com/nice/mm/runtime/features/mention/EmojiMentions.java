@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.features.mention;
 
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.MentionPolicy;
 import com.nice.mm.core.lifecycle.BudgetCache;
@@ -13,7 +14,7 @@ final class EmojiMentions {
     private record Send(String talker, List<String> users) { }
     private record Pending(String source, long expires) { }
     private final FeatureContext context;
-    private final HostAccess access;
+    private final HostReflection access;
     private final WeChatMentionApi api;
     private final FeatureUi ui;
     private final BudgetCache<String, Pending> pending;
@@ -23,7 +24,7 @@ final class EmojiMentions {
     private final Method sender;
     private final java.lang.reflect.Constructor<?> scene;
     private final Method serializer;
-    EmojiMentions(FeatureContext context, HostAccess access, WeChatMentionApi api, FeatureUi ui) throws Exception {
+    EmojiMentions(FeatureContext context, HostReflection access, WeChatMentionApi api, FeatureUi ui) throws Exception {
         this.context = context;
         this.access = access;
         this.api = api;
@@ -142,7 +143,7 @@ final class EmojiMentions {
     private void resume(Object receiver, Object[] args, String talker, List<String> users) {
         if (!context.isActive()) return;
         scope.set(new Send(talker, users));
-        try { HostAccess.invoke(sender, receiver, args); }
+        try { HostReflection.invoke(sender, receiver, args); }
         catch (Exception failure) { context.report(failure); ui.notice("表情发送失败，请重试"); }
         finally { scope.remove(); }
     }

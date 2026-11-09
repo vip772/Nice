@@ -55,6 +55,7 @@ public final class HostRuntime implements AutoCloseable {
                 if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
                         error -> enqueueError("settings.entry", error), this::connectFromSettings);
                 else reportError("settings.unsupported_version", new IllegalStateException());
+                services.initializeHost(context);
                 RuntimeFeatures.register(features, context);
                 refresh();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }

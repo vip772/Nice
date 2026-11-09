@@ -20,6 +20,9 @@ public final class FeatureContextChecks {
         throw new AssertionError("Expected rejection");
     }
     static final class Services implements FeatureResources, AutoCloseable {
+        final com.nice.mm.core.host.HostCapabilities capabilities = new com.nice.mm.core.host.HostCapabilities(4, 4);
+        @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+                com.nice.mm.core.host.CapabilityKey<T> key) throws Exception { return capabilities.acquire(key); }
         final SharedTasks tasks = new SharedTasks(1, 2, 4);
         final Map<String, TaskOwner> owners = new HashMap<>();
         final ResourceBudget handles = new ResourceBudget(4, 2, 4);
@@ -59,7 +62,7 @@ public final class FeatureContextChecks {
         @Override public AutoCloseable observe(Executable method, String id, Consumer<Executable> callback) throws Exception {
             return hooks.subscribe(method, id, callback);
         }
-        @Override public void close() { tasks.close(); hooks.close(); }
+        @Override public void close() { capabilities.close(); tasks.close(); hooks.close(); }
     }
     static FeatureResources resources() { return new Services(); }
     private static final SettingKey<Boolean> ENABLED = new SettingKey<>(
@@ -80,6 +83,16 @@ public final class FeatureContextChecks {
         reject(() -> FeatureDefinitions.schema(List.of(definition, definition)));
         reject(() -> new FeatureDefinition("other", "Other", "", "other", ENABLED, List.of(ENABLED),
                 Set.of("com.tencent.mm"), Set.of(3180L), 2));
+        try (Services service = new Services()) {
+            var capabilityKey = new com.nice.mm.core.host.CapabilityKey<>("test.context", HostFoundationChecks.Service.class);
+            service.capabilities.register(capabilityKey, HostFoundationChecks.Service::new);
+            var registry = new FeatureRegistry(schema, service, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
+            var lease = new java.util.concurrent.atomic.AtomicReference<com.nice.mm.core.host.CapabilityLease<HostFoundationChecks.Service>>();
+            registry.register(definition, context -> lease.set(context.capability(capabilityKey)));
+            registry.apply(on, 3180L);
+            HostFoundationChecks.Service value = lease.get().get();
+            registry.close(); check(value.closed == 1); reject(() -> lease.get().get());
+        }
         try (Services services = new Services()) {
             AtomicInteger installs = new AtomicInteger(), closed = new AtomicInteger(), callbacks = new AtomicInteger();
             List<Throwable> errors = new ArrayList<>();

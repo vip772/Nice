@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.features.mention;
 
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.MentionPolicy;
 import java.lang.reflect.Field;
 import java.util.List;
@@ -20,7 +21,7 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
     }
     static final class Reader {
         private final Field id, server, time, type, direction, talker, content, source, reserved, buffer;
-        Reader(FeatureContext context, HostAccess access, Class<?> message) throws Exception {
+        Reader(FeatureContext context, HostReflection access, Class<?> message) throws Exception {
             if (!context.isActive()) throw new IllegalStateException("Closed generation");
             id = access.field(message, "field_msgId");
             server = access.field(message, "field_msgSvrId");

@@ -7,6 +7,20 @@ import java.util.function.Consumer;
 
 /** One budget domain per host runtime. Business resources must be owned by feature sessions. */
 public final class RuntimeServices implements com.nice.mm.core.feature.FeatureResources, AutoCloseable {
+    private final com.nice.mm.core.host.HostCapabilities capabilities =
+            new com.nice.mm.core.host.HostCapabilities(32, 128);
+    public void initializeHost(android.app.Application application) throws Exception {
+        var identity = com.nice.mm.runtime.host.HostEnvironment.capture(application);
+        capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY,
+                () -> com.nice.mm.runtime.host.HostLocators.directory(identity));
+        capabilities.register(com.nice.mm.runtime.host.HostDomains.DEX,
+                () -> com.nice.mm.runtime.host.HostLocators.open(identity));
+    }
+    @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+            com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
+        com.nice.mm.runtime.host.HostEnvironment.requireWorker();
+        return capabilities.acquire(key);
+    }
     private final SharedTasks tasks = new SharedTasks(2, 32, 128);
     private final ResourceBudget handles = new ResourceBudget(512, 32, 128);
     private final ResourceBudget cacheBytes = new ResourceBudget(8L * 1024 * 1024, 1024 * 1024, 128);
@@ -214,6 +228,6 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         };
     }
     @Override public void close() {
-        try { tasks.close(); } finally { hooks.close(); }
+        try { capabilities.close(); } finally { try { capabilities.close(); } finally { try { tasks.close(); } finally { hooks.close(); } } }
     }
 }

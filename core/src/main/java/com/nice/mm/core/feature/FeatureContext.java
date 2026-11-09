@@ -27,6 +27,13 @@ public final class FeatureContext {
         this.resources = resources;
         this.errors = errors;
     }
+    public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+            com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
+        requireActive();
+        var lease = resources.capability(key);
+        own(lease);
+        return lease;
+    }
     public String id() { return definition.id(); }
     public boolean isActive() { return session.isActive(); }
     public <T> T setting(SettingKey<T> key) {

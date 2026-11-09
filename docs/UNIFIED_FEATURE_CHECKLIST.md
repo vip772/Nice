@@ -57,3 +57,5 @@
 ## 当前能力边界
 
 通过 FeatureContext 申请的资源可统一归属、限额与清理；框架不能自动接管绕过接口或第三方私有资源。修改型 Hook、线程专属释放和附件备份需要专用适配。真实功能目录已接入艾特扩展，逐项实现证据、预算、关闭语义与未验证边界见 [艾特扩展记录](MENTION_EXTENSION.md) 与 [无视撤回记录](ANTI_RECALL.md)。尚无多功能实机压力和长期内存收益结论；Nice 实机交付验收仍为 3/5。
+
+公共宿主域新增约定：按 [公共基础](HOST_FOUNDATION.md) 使用 FeatureContext.capability 租约；新增域需版本、线程、容量、关闭和行为验证。DEX只在工作线程定位，禁止业务持有bridge/Data，不把base/split扫描视作已覆盖Tinker补丁。

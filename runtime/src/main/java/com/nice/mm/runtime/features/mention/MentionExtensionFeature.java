@@ -3,6 +3,7 @@ package com.nice.mm.runtime.features.mention;
 import android.app.Application;
 import android.os.Looper;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.MentionExtensionSettings;
 import com.nice.mm.core.feature.MentionPolicy;
@@ -17,7 +18,7 @@ public final class MentionExtensionFeature {
     private record Replacement(String talker, List<String> users) { }
     private record Pending(List<String> users, long expires) { }
     private final FeatureContext context;
-    private final HostAccess access;
+    private final HostReflection access;
     private final WeChatMentionApi api;
     private final MessageSnapshot.Reader reader;
     private final ThreadLocal<Replacement> replacement = new ThreadLocal<>();
@@ -28,7 +29,7 @@ public final class MentionExtensionFeature {
     private final String command;
     private MentionExtensionFeature(FeatureContext context, Application application) throws Exception {
         this.context = context;
-        access = new HostAccess(context, application.getClassLoader());
+        access = new HostReflection(context, application.getClassLoader());
         api = new WeChatMentionApi(context, access);
         reader = new MessageSnapshot.Reader(context, access, api.messageType());
         pending = context.cache();
