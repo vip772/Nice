@@ -34,7 +34,12 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
             buffer = access.field(message, "field_lvbuffer");
         }
         MessageSnapshot read(Object nativeMessage) throws IllegalAccessException {
+            String text = string(content.get(nativeMessage), 32768);
             String msgSource = string(source.get(nativeMessage), 131072);
+            if (MentionPolicy.users(msgSource).isEmpty()) {
+                String embedded = MentionPolicy.messageSource(text);
+                if (!embedded.isEmpty()) msgSource = embedded;
+            }
             if (MentionPolicy.users(msgSource).isEmpty()) {
                 String fallback = string(reserved.get(nativeMessage), 131072);
                 if (!MentionPolicy.users(fallback).isEmpty()) msgSource = fallback;
@@ -47,7 +52,7 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
             }
             return new MessageSnapshot(id.getLong(nativeMessage), server.getLong(nativeMessage),
                     time.getLong(nativeMessage), type.getInt(nativeMessage), direction.getInt(nativeMessage),
-                    string(talker.get(nativeMessage), 256), string(content.get(nativeMessage), 32768),
+                    string(talker.get(nativeMessage), 256), text,
                     msgSource);
         }
         private static final byte[] SOURCE_START = "<msgsource".getBytes(java.nio.charset.StandardCharsets.US_ASCII);

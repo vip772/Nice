@@ -44,7 +44,12 @@ final class MentionRendering {
     private final WeChatMentionApi api;
     private final MessageSnapshot.Reader reader;
     private final FeatureUi ui;
-    private final ThreadLocal<MessageSnapshot> binding = new ThreadLocal<>();
+    private static final class BindFrame {
+        final MessageSnapshot message;
+        CharSequence rendered;
+        BindFrame(MessageSnapshot message) { this.message = message; }
+    }
+    private final ThreadLocal<BindFrame> binding = new ThreadLocal<>();
     private final boolean highlight, notice, avatar;
     private java.lang.ref.WeakReference<View> pressedView = new java.lang.ref.WeakReference<>(null);
     private Profile pressed;
@@ -72,19 +77,22 @@ final class MentionRendering {
     }
     private void installText() throws Exception {
         Class<?> adapter = access.type("com.tencent.mm.ui.chatting.adapter.k");
-        Method item = access.method(adapter, "J0", int.class);
+        Field items = access.field(adapter, "data");
         Field model = access.field(access.type("am5.d"), "d");
         Field nativeMessage = access.field(access.type("hn5.a"), "b");
         context.modify(access.method(adapter, "E0", access.type("vv5.s0"), int.class), call -> {
-            MessageSnapshot previous = binding.get();
+            BindFrame previous = binding.get();
             binding.remove();
             try {
-                Object value = HostAccess.invoke(item, call.receiver(), call.argument(1));
+                Object data = items.get(call.receiver());
+                int position = (Integer) call.argument(1);
+                Object value = data instanceof List<?> list && position >= 0 && position < list.size()
+                        ? list.get(position) : null;
                 if (model.getDeclaringClass().isInstance(value)) {
                     Object wrapped = model.get(value);
                     if (wrapped != null) {
                         MessageSnapshot message = reader.read(nativeMessage.get(wrapped));
-                        binding.set(message);
+                        binding.set(new BindFrame(message));
                         if (context.setting(MentionExtensionSettings.ALL)) api.prepareRoom(message.talker());
                     }
                 }
@@ -107,8 +115,7 @@ final class MentionRendering {
                  current = current.getSuperclass()) {
                 for (Method method : current.getDeclaredMethods()) {
                     Class<?>[] args = method.getParameterTypes();
-                    if (!Set.of("setText", "b", "c").contains(method.getName()) ||
-                            Modifier.isStatic(method.getModifiers()) || Modifier.isAbstract(method.getModifiers()) || args.length == 0 ||
+                    if (Modifier.isStatic(method.getModifiers()) || Modifier.isAbstract(method.getModifiers()) || args.length == 0 ||
                             args[0] != CharSequence.class) continue;
                     if (args.length == 1 || (args.length == 2 && args[1] == boolean.class) ||
                             (args.length == 3 && args[1] == TextView.BufferType.class && args[2] == Boolean.class)) setters.add(method);
@@ -117,10 +124,20 @@ final class MentionRendering {
         }
         if (setters.isEmpty()) throw new NoSuchMethodException("Message text renderers");
         for (Method setter : setters) context.modify(setter, call -> {
-            MessageSnapshot message = binding.get();
+            BindFrame frame = binding.get();
+            MessageSnapshot message = frame == null ? null : frame.message;
             if (call.argument(0) instanceof CharSequence text && (
                     (message != null && message.group()) || (notice && text.toString().startsWith(MentionPolicy.MARKER)))) {
-                try { call.argument(0, render(text, message)); }
+                try {
+                    CharSequence result = render(text, message);
+                    if (frame != null) {
+                        if (result instanceof Spanned spans && spans.getSpans(0, result.length(), Gradient.class).length > 0)
+                            frame.rendered = result;
+                        else if (frame.rendered != null && frame.rendered.toString().contentEquals(text))
+                            result = frame.rendered;
+                    }
+                    call.argument(0, result);
+                }
                 catch (Exception failure) { context.report(failure); }
             }
             return call.proceed();

@@ -52,6 +52,13 @@ public final class MentionChecks {
         check(MentionPolicy.label(List.of("a", "a", "b"), "self", true).equals("@2人"));
         check(MentionPolicy.label(List.of("notify@all"), "self", true).equals("@所有人"));
         check(MentionPolicy.label(List.of("announcement@all"), "self", true).isEmpty());
+        check(MentionPolicy.noticeKind("<msgsource><atuserlist>self</atuserlist></msgsource>", "正文", "self") == 1);
+        check(MentionPolicy.noticeKind("<msgsource><atall>1</atall></msgsource>", "正文", "self") == 2);
+        check(MentionPolicy.noticeKind("<msgsource><atuserlist>announcement@all,self</atuserlist></msgsource>", "正文", "self") == 0);
+        check(MentionPolicy.noticeKind("<msgsource><atuserlist>other</atuserlist></msgsource>", "@self\u2005", "self") == 0);
+        check(MentionPolicy.noticeKind("<msgsource><atuserlist>self</atuserlist></msgsource>", "@所有人\u2005", "self") == 2);
+        check(MentionPolicy.users("&lt;msgsource&gt;&lt;atuserlist&gt;self;other&lt;/atuserlist&gt;&lt;/msgsource&gt;").equals(List.of("self", "other")));
+        check(MentionPolicy.messageSource("<refermsg><msgsource><atuserlist>self</atuserlist></msgsource></refermsg>").isEmpty());
         ConfigSchema schema = ConfigSchema.standard();
         Map<String, Object> configured = new HashMap<>(schema.defaults());
         for (var key : MentionExtensionSettings.ALL_SETTINGS) {

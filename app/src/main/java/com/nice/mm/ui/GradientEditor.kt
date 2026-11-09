@@ -2,8 +2,8 @@ package com.nice.mm.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
@@ -52,23 +53,9 @@ internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title
                             label = { Text("颜色${index + 1}") })
                     }
                 }
-                val hue = hsv[0]
-                Canvas(Modifier.fillMaxWidth().height(150.dp)
-                    .pointerInput(hue, selected) {
-                        detectTapGestures { p -> update(hue, (p.x / size.width).coerceIn(0f, 1f), 1f - (p.y / size.height).coerceIn(0f, 1f)) }
-                    }.pointerInput(hue, selected) {
-                        detectDragGestures { change, _ ->
-                            change.consume()
-                            update(hue, (change.position.x / size.width).coerceIn(0f, 1f), 1f - (change.position.y / size.height).coerceIn(0f, 1f))
-                        }
-                    }) {
-                    drawRect(Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f))))
-                    drawRect(Brush.horizontalGradient(listOf(Color.White, Color.Transparent)))
-                    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-                    drawCircle(Color.White, 6.dp.toPx(), Offset(hsv[1] * size.width, (1f - hsv[2]) * size.height), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                SpectrumPalette(hsv[0], hsv[1], hsv[2]) { h, saturation, brightness ->
+                    update(h, saturation, brightness)
                 }
-                Text("色相")
-                Slider(value = hsv[0], onValueChange = { update(it, hsv[1], hsv[2]) }, valueRange = 0f..359.9f)
                 Text("不透明度")
                 Slider(value = android.graphics.Color.alpha(parsed) / 255f,
                     onValueChange = { update(hsv[0], hsv[1], hsv[2], (it * 255).toInt()) })
@@ -84,4 +71,64 @@ internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title
 @Composable
 private fun GradientPreview(colors: List<Color>) {
     Box(Modifier.fillMaxWidth().height(32.dp).background(Brush.horizontalGradient(colors), MaterialTheme.shapes.small))
+}
+
+/** All hues remain visible; gestures consume the palette drag, not the page scroll. */
+@Composable
+private fun SpectrumPalette(hue: Float, saturation: Float, brightness: Float,
+                            onColor: (Float, Float, Float) -> Unit) {
+    val latest by rememberUpdatedState(onColor)
+    val currentSaturation by rememberUpdatedState(saturation)
+    val currentBrightness by rememberUpdatedState(brightness)
+    val rainbow = remember {
+        (0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }
+    }
+    Row(Modifier.fillMaxWidth().height(180.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Canvas(Modifier.weight(1f).fillMaxHeight().pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                fun select(p: Offset) {
+                    val x = (p.x / size.width).coerceIn(0f, 1f)
+                    val y = (p.y / size.height).coerceIn(0f, 1f)
+                    latest(x * 359.9f, (y * 2f).coerceAtMost(1f), (2f - y * 2f).coerceAtMost(1f))
+                }
+                down.consume()
+                select(down.position)
+                do {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    change.consume()
+                    if (change.pressed) select(change.position)
+                } while (event.changes.any { it.id == down.id && it.pressed })
+            }
+        }) {
+            drawRect(Brush.horizontalGradient(rainbow))
+            drawRect(Brush.verticalGradient(0f to Color.White, 0.5f to Color.Transparent, 1f to Color.Black))
+            val y = if (brightness >= 0.999f) saturation / 2f else 1f - brightness / 2f
+            val point = Offset(hue / 360f * size.width, y * size.height)
+            drawCircle(Color.Black, 7.dp.toPx(), point, style = Stroke(3.dp.toPx()))
+            drawCircle(Color.White, 7.dp.toPx(), point, style = Stroke(1.5.dp.toPx()))
+        }
+        Canvas(Modifier.width(24.dp).fillMaxHeight().pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                fun select(p: Offset) {
+                    latest((p.y / size.height).coerceIn(0f, 1f) * 359.9f, currentSaturation, currentBrightness)
+                }
+                down.consume()
+                select(down.position)
+                do {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    change.consume()
+                    if (change.pressed) select(change.position)
+                } while (event.changes.any { it.id == down.id && it.pressed })
+            }
+        }) {
+            drawRect(Brush.verticalGradient(rainbow))
+            val y = hue / 360f * size.height
+            drawLine(Color.Black, Offset(0f, y), Offset(size.width, y), 4.dp.toPx())
+            drawLine(Color.White, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+        }
+    }
 }

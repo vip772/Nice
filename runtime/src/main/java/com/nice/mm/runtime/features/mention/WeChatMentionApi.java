@@ -21,6 +21,7 @@ final class WeChatMentionApi {
     private final Class<?> foundation;
     private final Method messageStorage;
     private final Method insert;
+    private final Method insertSystem;
     private final Method parse;
     private final Method send;
     private final java.lang.reflect.Constructor<?> identity;
@@ -42,6 +43,8 @@ final class WeChatMentionApi {
         messageStorage = access.method(foundation, "lj");
         message = access.type("com.tencent.mm.storage.e9");
         insert = access.method(access.type("com.tencent.mm.storage.f9"), "Bb", message, boolean.class);
+        insertSystem = access.method(access.type("com.tencent.mm.storage.f9"), "yb", message);
+        if (insertSystem.getReturnType() != long.class) throw new NoSuchMethodException("System insert descriptor");
         Class<?> appMessage = access.type("dx0.r");
         parse = access.method(appMessage, "v", String.class);
         Class<?> msgIdentity = access.type("com.tencent.mm.plugin.msg.MsgIdTalker");
@@ -115,15 +118,20 @@ final class WeChatMentionApi {
         Object nativeMessage = message.getConstructor().newInstance();
         access.call(nativeMessage, "k1", int.class, 0);
         access.call(nativeMessage, "u1", String.class, talker);
-        access.call(nativeMessage, "t1", int.class, 3);
+        access.call(nativeMessage, "t1", int.class, 6);
         access.call(nativeMessage, "b1", String.class, content);
         access.call(nativeMessage, "e1", long.class, time);
         access.call(nativeMessage, "setType", int.class, 10000);
+        // Match xw3.l.a / pl anti-recall local-system insertion: mark the
+        // native message flags and use yb, which performs the host insert policy.
+        int flags = ((Number) access.call(nativeMessage, "r0")).intValue();
+        access.call(nativeMessage, "f1", int.class, flags | 8);
         access.field(message, "field_reserved").set(nativeMessage, identity);
+        access.field(message, "field_msgSvrId").setLong(nativeMessage, 0L);
         Object service = HostAccess.invoke(services, null, foundation);
         Object storage = HostAccess.invoke(messageStorage, service);
         if (!context.isActive()) return -1;
-        return ((Number) HostAccess.invoke(insert, storage, nativeMessage, false)).longValue();
+        return ((Number) HostAccess.invoke(insertSystem, storage, nativeMessage)).longValue();
     }
     boolean hasNotice(String talker, String identity) throws Exception {
         if (Looper.myLooper() == Looper.getMainLooper()) throw new IllegalStateException("Main-thread database access");

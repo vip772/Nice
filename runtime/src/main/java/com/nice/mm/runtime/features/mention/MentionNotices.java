@@ -34,14 +34,16 @@ final class MentionNotices {
                 if (!"insert".equals(operation.get(change)) || !(messages.get(change) instanceof List<?> batch)) return result;
                 for (int index = 0; index < batch.size(); index++) {
                     MessageSnapshot message = reader.read(batch.get(index));
-                    if (!message.group() || message.direction() != 0 || message.serverId() <= 0 ||
-                            message.type() == 10000 || !MentionPolicy.fresh(message.time(), since, System.currentTimeMillis()) ||
-                            message.users().isEmpty()) continue;
-                    offer(message);
+                    inserted(message);
                 }
             } catch (Exception failure) { context.report(failure); }
             return result;
         });
+    }
+    void inserted(MessageSnapshot message) {
+        if (!message.group() || message.direction() != 0 || message.serverId() <= 0 ||
+                message.type() == 10000 || message.source().isBlank() || !MentionPolicy.fresh(message.time(), since, System.currentTimeMillis())) return;
+        offer(message);
     }
     private void offer(MessageSnapshot message) {
         boolean schedule = false;
@@ -82,10 +84,10 @@ final class MentionNotices {
                 api.refreshAccount();
                 String self = api.self();
                 String sender = message.sender();
-                List<String> users = message.users();
-                boolean all = users.contains("notify@all");
-                if (self.isBlank() || sender.isBlank() || sender.equals(self) ||
-                        users.contains("announcement@all") || (!all && !users.contains(self))) return;
+                int kind = MentionPolicy.noticeKind(message.source(), message.body(), self);
+                boolean all = kind == 2;
+                if (self.isBlank() || sender.isBlank() || sender.equals(self) || sender.equals(message.talker()) ||
+                        kind == 0) return;
                 if (message.time() == Long.MAX_VALUE) return;
                 long time = MentionPolicy.messageMillis(message.time()) + 1;
                 String content = MentionPolicy.MARKER + api.displayName(sender).replace('\n', ' ').replace('\r', ' ') +

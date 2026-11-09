@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 public final class MentionPolicy {
     public static final String MARKER = "\u2063\u2060\u2063";
     private static final Pattern AT = Pattern.compile("<atuserlist(?:\\s[^>]*)?>([\\s\\S]*?)</atuserlist>");
+    private static final Pattern AT_ALL = Pattern.compile(
+            "<atall>(?:<!\\[CDATA\\[)?(true|[1-9][0-9]*)(?:\\]\\]>)?</atall>", Pattern.CASE_INSENSITIVE);
     private MentionPolicy() { }
     /** Host rows may carry seconds; tolerate delivery skew without accepting history. */
     public static long messageMillis(long time) {
@@ -44,13 +46,44 @@ public final class MentionPolicy {
                 ",<>&]\\\"'".indexOf(c) >= 0 || Character.isWhitespace(c) || Character.isISOControl(c));
     }
     /** Preserve wire order and repetitions for matching visible mention ranges. */
+    /** 0: unrelated/announcement; 1: self; 2: all. Mirrors pl's reminder classifier. */
+    public static int noticeKind(String source, String content, String self) {
+        if (source == null || source.length() > 131072 || self == null || self.isBlank()) return 0;
+        source = source.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+        int quote = source.indexOf("<refermsg>");
+        if (quote >= 0) source = source.substring(0, quote);
+        String lower = source.toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("announcement@all")) return 0;
+        List<String> ids = users(source);
+        if (lower.contains("notify@all") || ids.stream().anyMatch(id -> id.equalsIgnoreCase("all") || id.equalsIgnoreCase("@all"))) return 2;
+        Matcher flag = AT_ALL.matcher(source);
+        if (flag.find()) return 2;
+        if (ids.stream().noneMatch(id -> id.equalsIgnoreCase(self))) return 0;
+        String own = content == null ? "" : content;
+        int quoted = own.indexOf("<refermsg>");
+        if (quoted >= 0) own = own.substring(0, quoted);
+        for (String name : List.of("所有人", "all", "everyone", "全員", "모두"))
+            if (own.toLowerCase(java.util.Locale.ROOT).contains("@" + name + "\u2005")) return 2;
+        return 1;
+    }
+    public static String messageSource(String text) {
+        if (text == null || text.length() > 131072) return "";
+        String own = text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+        int quote = own.indexOf("<refermsg>");
+        if (quote >= 0) own = own.substring(0, quote);
+        int begin = own.indexOf("<msgsource"), end = own.indexOf("</msgsource>");
+        return begin >= 0 && end > begin ? own.substring(begin, end + 12) : "";
+    }
     public static List<String> users(String source) {
         if (source == null || source.length() > 131072) return List.of();
+        source = source.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+        int quote = source.indexOf("<refermsg>");
+        if (quote >= 0) source = source.substring(0, quote);
         Matcher match = AT.matcher(source);
         if (!match.find()) return List.of();
         String body = match.group(1).replace("<![CDATA[", "").replace("]]>", "");
         List<String> result = new ArrayList<>();
-        for (String id : body.split(",", 501)) {
+        for (String id : body.split("[,;| ]+", 501)) {
             id = id.trim();
             if (validId(id) && result.size() < 499) result.add(id);
         }

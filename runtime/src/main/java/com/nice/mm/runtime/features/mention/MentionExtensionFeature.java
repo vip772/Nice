@@ -54,11 +54,19 @@ public final class MentionExtensionFeature {
         MentionNotices notices = context.setting(MentionExtensionSettings.NOTICE)
                 ? new MentionNotices(context, access, api, reader) : null;
         if (notices != null) notices.install();
-        if (all || hidden || emoji != null) context.modify(api.insertion(), call -> {
+        if (all || hidden || emoji != null || notices != null) context.modify(api.insertion(), call -> {
             Object nativeMessage = call.argument(0);
             MessageSnapshot message;
             try { message = reader.read(nativeMessage); }
             catch (Exception failure) { context.report(failure); return call.proceed(); }
+            if (notices != null && message.direction() == 0) {
+                Object result = call.proceed();
+                if (result instanceof Number id && id.longValue() > 0) {
+                    try { notices.inserted(reader.read(nativeMessage)); }
+                    catch (Exception failure) { context.report(failure); }
+                }
+                return result;
+            }
             Replacement scope = replacement.get();
             if (scope != null && message.direction() == 1 && (message.type() & 0xffff) == 49 &&
                     message.talker().equals(scope.talker())) {
