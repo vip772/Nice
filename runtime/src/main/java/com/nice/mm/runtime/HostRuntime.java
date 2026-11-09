@@ -58,14 +58,45 @@ public final class HostRuntime implements AutoCloseable {
                 RuntimeFeatures.register(features, context);
                 // Business hooks must not wait for the optional settings proxy to be
                 // generated/verified (especially after an APK update clears code cache).
-                refresh();
-                try {
-                    if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
-                            error -> enqueueError("settings.entry", error), this::connectFromSettings);
-                    else reportError("settings.unsupported_version", new IllegalStateException());
-                } catch (Exception failure) { reportError("settings.entry", failure); }
+                connectConfiguration();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         }); } catch (RejectedExecutionException ignored) { close(); }
+    }
+    private void connectConfiguration() {
+        AtomicBoolean delivered = new AtomicBoolean();
+        java.util.function.IntConsumer complete = result -> {
+            if (closed.get() || !delivered.compareAndSet(false, true)) return;
+            try { control.submit(null, () -> {
+                if (closed.get()) return;
+                if (result == 0) refresh();
+                else reportError("config.grant", new IllegalStateException());
+                installSettingsEntry();
+            }); } catch (RejectedExecutionException ignored) { }
+        };
+        android.os.ResultReceiver callback = new android.os.ResultReceiver(null) {
+            @Override protected void onReceiveResult(int result, Bundle data) { complete.accept(result); }
+        };
+        android.content.Intent intent = new android.content.Intent();
+        intent.setComponent(new android.content.ComponentName("com.nice.mm",
+                "com.nice.mm.runtime.config.ConfigConnectionReceiver"));
+        intent.addFlags(android.content.Intent.FLAG_INCLUDE_STOPPED_PACKAGES | android.content.Intent.FLAG_RECEIVER_FOREGROUND);
+        intent.putExtra(com.nice.mm.runtime.config.ConfigConnectionReceiver.REPLY,
+                com.nice.mm.runtime.config.ReceiverTransport.remote(callback));
+        try {
+            // Ordered completion restores the entry even if no receiver replies.
+            context.sendOrderedBroadcast(intent, null, new android.content.BroadcastReceiver() {
+                @Override public void onReceive(android.content.Context ignored, android.content.Intent request) {
+                    complete.accept(getResultCode());
+                }
+            }, null, 1, null, null);
+        } catch (RuntimeException failure) { complete.accept(1); }
+    }
+    private void installSettingsEntry() {
+        try {
+            if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
+                    error -> enqueueError("settings.entry", error), this::connectFromSettings);
+            else reportError("settings.unsupported_version", new IllegalStateException());
+        } catch (Exception failure) { reportError("settings.entry", failure); }
     }
     private void requestRefresh() {
         if (closed.get()) return;
@@ -87,11 +118,11 @@ public final class HostRuntime implements AutoCloseable {
     private boolean refresh() {
         if (closed.get()) return false;
         try {
+            long configStart = System.nanoTime();
             if (!observing) {
                 context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                 observing = true;
             }
-            long configStart = System.nanoTime();
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");

@@ -14,6 +14,11 @@ import java.util.concurrent.RejectedExecutionException;
 /** Worker-only local notices. Retains neither host receivers nor message contents. */
 final class RecallNotices {
     private final FeatureContext context;
+    private final Object insertionLock = new Object();
+    @FunctionalInterface interface InsertOperation {
+        void insert(String talker, long id, String identity, boolean local, String replacement, long recalled) throws Exception;
+    }
+    private final InsertOperation insertion;
     private final BudgetCache<String, Boolean> pending;
     private final Method coreStorage, tableName, query;
     private final Field database;
@@ -30,6 +35,7 @@ final class RecallNotices {
     RecallNotices(FeatureContext context, ClassLoader loader,
                   com.nice.mm.runtime.platform.RecallRecords records, RecallRendering rendering) throws Exception {
         this.context = context; this.records = records; this.rendering = rendering;
+        insertion = this::insert;
         showNotice = context.setting(AntiRecallSettings.NOTICE);
         timeFormat = context.setting(AntiRecallSettings.NOTICE_TIME_FORMAT);
         text = context.setting(AntiRecallSettings.NOTICE_TEXT);
@@ -46,6 +52,11 @@ final class RecallNotices {
     }
 
 
+    RecallNotices(FeatureContext context, InsertOperation insertion) {
+        this.context = context; this.insertion = insertion; pending = context.cache();
+        records = null; rendering = null; showNotice = true; text = timeFormat = "";
+        coreStorage = tableName = query = null; database = null; notices = null; messages = null;
+    }
     void loadRecords() throws Exception {
         if (records == null) return;
         context.submit(() -> {
@@ -73,7 +84,7 @@ final class RecallNotices {
         final long recalled = System.currentTimeMillis();
         try {
             context.submit(() -> {
-                try { insert(talker, serverId, identity, local, replacement, recalled); }
+                try { synchronized (insertionLock) { insertion.insert(talker, serverId, identity, local, replacement, recalled); } }
                 catch (Exception failure) { context.report(failure); }
                 finally {
                     try { pending.remove(key); }
@@ -150,12 +161,12 @@ final class RecallNotices {
         };
         String expanded = com.nice.mm.core.feature.NoticeTemplate.expand(text, sender, body, created, recalled,
                 timeFormat, java.util.Locale.getDefault());
-        long id = notices.insert(talker, expanded, created + 1, identity);
+        long id = notices.insert(talker, expanded, created + 1, serverIdentity);
         if (!context.isActive()) return;
         if (id <= 0) throw new IllegalStateException("Recall notice insertion rejected");
         try (Cursor cursor = (Cursor) invoke(query, db,
                 "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND reserved=? AND msgId=? LIMIT 1",
-                new String[]{talker, identity, Long.toString(id)})) {
+                new String[]{talker, serverIdentity, Long.toString(id)})) {
             if (cursor == null || !cursor.moveToFirst())
                 throw new IllegalStateException("Recall notice persistence rejected");
         }

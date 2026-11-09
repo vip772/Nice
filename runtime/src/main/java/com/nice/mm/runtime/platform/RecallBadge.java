@@ -10,36 +10,36 @@ import android.view.ViewGroup;
 import com.nice.mm.core.feature.FeatureContext;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-/** Up to 64 weak bindings; no animation, polling, root alpha changes or message mutation. */
+/** Up to 64 owned bindings with weak views; no animation, polling, root alpha changes or message mutation. */
 public final class RecallBadge implements AutoCloseable {
     private final FeatureContext context;
     private final FeatureUi ui;
     private final RecallRecords records;
-    private final ArrayList<WeakReference<Binding>> rows = new ArrayList<>();
+    private final ArrayList<Binding> rows = new ArrayList<>();
     private volatile boolean closed;
     public RecallBadge(FeatureContext context, FeatureUi ui, RecallRecords records) throws Exception {
         this.context = context; this.ui = ui; this.records = records; context.own(this);
     }
     public void bind(ViewGroup row, View content, String talker, long id, long serverId, boolean outgoing) {
-        rows.removeIf(reference -> reference.get() == null || reference.get().closed);
-        for (WeakReference<Binding> reference : rows) {
-            Binding previous = reference.get();
-            if (previous != null && previous.row.get() == row) previous.close();
-        }
-        rows.removeIf(reference -> reference.get() == null || reference.get().closed);
-        if (closed || !context.isActive() || rows.size() >= 64 || content == null || content == row ||
+        clear(row);
+        if (closed || !context.isActive() || content == null || content == row ||
                 talker == null || talker.isBlank() || talker.length() > 256) return;
+        if (rows.size() >= 64) rows.remove(0).close();
         Binding binding = new Binding(row, content, talker, id, serverId, outgoing);
-        rows.add(new WeakReference<>(binding)); binding.refresh();
+        rows.add(binding); binding.refresh();
+    }
+    public void clear(ViewGroup row) {
+        for (Binding binding : rows) if (binding.row.get() == row) binding.close();
+        rows.removeIf(binding -> binding.closed || binding.row.get() == null);
     }
     public void refresh() {
         if (closed || !context.isActive()) return;
-        for (WeakReference<Binding> reference : rows) { Binding binding = reference.get(); if (binding != null) binding.refresh(); }
+        for (Binding binding : rows) binding.refresh();
     }
     @Override public void close() {
         closed = true;
         ui.cleanup(() -> {
-            for (WeakReference<Binding> reference : rows) { Binding binding = reference.get(); if (binding != null) binding.close(); }
+            for (Binding binding : rows) binding.close();
             rows.clear();
         });
     }

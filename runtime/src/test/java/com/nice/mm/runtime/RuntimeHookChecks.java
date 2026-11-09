@@ -53,6 +53,17 @@ public class RuntimeHookChecks {
         });
         return hooks.get(method).intercept(chain);
     }
+    static void recallQueueChecks() throws Exception {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var config = new HashMap<String,Object>(schema.defaults());
+        config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), true);
+        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
+            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
+            registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1),
+                    com.nice.mm.runtime.features.antirecall.RecallNoticeChecks::run);
+            registry.apply(config,3180); registry.close();
+        }
+    }
     static void selfRecallChecks() throws Throwable {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();
         var config = new HashMap<String,Object>(schema.defaults());
@@ -205,6 +216,7 @@ public class RuntimeHookChecks {
         com.nice.mm.runtime.platform.MessageStorageChecks.run();
         sharedResumeChecks();
         selfRecallChecks();
+        recallQueueChecks();
         recordsChecks();
         sharedBindingChecks();
         Executable method = RuntimeHookChecks.class.getMethod("target", int.class);

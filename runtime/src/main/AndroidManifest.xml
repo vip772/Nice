@@ -6,5 +6,7 @@
             android:grantUriPermissions="false">
             <grant-uri-permission android:path="/settings" />
         </provider>
+        <receiver android:name="com.nice.mm.runtime.config.ConfigConnectionReceiver"
+            android:exported="true" />
     </application>
 </manifest>

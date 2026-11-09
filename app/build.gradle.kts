@@ -9,8 +9,8 @@ android {
         applicationId = "com.nice.mm"
         minSdk = 27
         targetSdk = 35
-        versionCode = 21
-        versionName = "1.0.12"
+        versionCode = 22
+        versionName = "1.0.13"
     }
     signingConfigs {
         create("fixedRelease") {

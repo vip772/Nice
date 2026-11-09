@@ -1,0 +1,3 @@
+Note: /tmp/nice-connection-kfa80fp8/android/content/Intent.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS: production configuration handshake: fixed host/URI/read-only grant, success/failure reply, null intent and missing callback
