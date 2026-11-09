@@ -12,6 +12,15 @@ public final class MentionPolicy {
     public static final String MARKER = "\u2063\u2060\u2063";
     private static final Pattern AT = Pattern.compile("<atuserlist(?:\\s[^>]*)?>([\\s\\S]*?)</atuserlist>");
     private MentionPolicy() { }
+    /** Host rows may carry seconds; tolerate delivery skew without accepting history. */
+    public static long messageMillis(long time) {
+        if (time <= 0) return 0;
+        return time < 100_000_000_000L ? time * 1000 : time;
+    }
+    public static boolean fresh(long time, long started, long now) {
+        long millis = messageMillis(time);
+        return millis >= started - 10_000 && millis >= now - 300_000 && millis <= now + 300_000;
+    }
     public static String body(String content, String command) {
         if (!content.startsWith(command) || (content.length() > command.length() &&
                 !Character.isWhitespace(content.charAt(command.length())))) return null;

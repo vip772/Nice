@@ -1,7 +1,9 @@
 package com.nice.mm.runtime.platform;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.os.ResultReceiver;
+import android.content.Intent;
+import com.nice.mm.runtime.config.ReceiverTransport;
 import android.app.Application;
 import android.os.Bundle;
 import android.os.Handler;
@@ -19,7 +21,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ArrayDeque<Runnable> queue = new ArrayDeque<>();
     private WeakReference<Activity> resumed = new WeakReference<>(null);
-    private WeakReference<AlertDialog> dialog = new WeakReference<>(null);
+    private ResultReceiver dismissChoice;
     private record Choice(String title, String[] items, IntConsumer selected) { }
     private final ArrayDeque<Choice> choices = new ArrayDeque<>();
     private Choice current;
@@ -89,39 +91,44 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         Choice choice = choices.pollFirst();
         if (choice == null) return;
         current = choice;
-        AlertDialog shown = new AlertDialog.Builder(activity).setTitle(choice.title()).setItems(choice.items(), (d, index) -> {
-            if (current != choice) return;
-            current = null;
-            if (context.isActive()) {
-                try { choice.selected().accept(index); }
-                catch (RuntimeException failure) { context.report(failure); notice("发送处理失败，请重试"); }
+        ResultReceiver reply = new ResultReceiver(main) {
+            @Override protected void onReceiveResult(int index, Bundle data) {
+                if (index == 2 && data != null) {
+                    ResultReceiver dismiss = data.getParcelable("dismiss");
+                    if (current != choice || closed || !context.isActive()) {
+                        if (dismiss != null) dismiss.send(0, null);
+                    } else dismissChoice = dismiss;
+                    return;
+                }
+                if (current != choice || closed) return;
+                current = null;
+                dismissChoice = null;
+                if (context.isActive() && index >= 0 && index <= 1) {
+                    try { choice.selected().accept(index); }
+                    catch (RuntimeException failure) { context.report(failure); notice("发送处理失败，请重试"); }
+                }
+                showNext();
             }
-        }).setNegativeButton("取消", (d, index) -> { if (current == choice) current = null; }).create();
-        dialog = new WeakReference<>(shown);
-        shown.setOnCancelListener(d -> { if (current == choice) current = null; });
-        shown.setOnDismissListener(d -> {
-            if (dialog.get() == shown) dialog.clear();
-            if (current == choice) { current = null; if (!closed) choices.addFirst(choice); }
-            if (!closed) main.post(this::showNext);
-        });
-        try { shown.show(); }
-        catch (RuntimeException failure) {
+        };
+        try {
+            activity.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.EmojiChoiceActivity")
+                    .putExtra("choice", ReceiverTransport.remote(reply))
+                    .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        } catch (RuntimeException failure) {
             current = null;
-            dialog.clear();
-            shown.setOnDismissListener(null);
-            shown.setOnCancelListener(null);
             context.report(failure);
-            notice("无法显示发送选择框，表情未发送，请重试");
+            notice("无法显示发送选择，表情未发送，请重试");
             if (!choices.isEmpty()) main.post(this::showNext);
         }
     }
+
     @Override public void close() {
         synchronized (queue) { closed = true; queue.clear(); scheduled = false; main.removeCallbacksAndMessages(null); }
         application.unregisterActivityLifecycleCallbacks(this);
         cleanup(() -> {
             choices.clear(); current = null;
-            AlertDialog shown = dialog.get(); dialog.clear(); resumed.clear();
-            if (shown != null) shown.dismiss();
+            ResultReceiver dismiss = dismissChoice; dismissChoice = null; resumed.clear();
+            if (dismiss != null) dismiss.send(0, null);
         });
     }
     @Override public void onActivityResumed(Activity activity) {
@@ -130,8 +137,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
     @Override public void onActivityPaused(Activity activity) {
         if (resumed.get() != activity) return;
         resumed.clear();
-        AlertDialog shown = dialog.get();
-        if (shown != null) shown.dismiss();
+        // The Nice choice Activity deliberately pauses WeChat. Do not recreate the dialog.
     }
     @Override public void onActivityDestroyed(Activity activity) { onActivityPaused(activity); }
     @Override public void onActivityCreated(Activity activity, Bundle state) { }

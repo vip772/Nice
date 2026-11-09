@@ -23,9 +23,9 @@ internal fun MentionExtensionPage(model: SettingsModel) {
         MentionSwitch(model, Settings.HIDDEN, "隐藏艾特", "隐藏正文中的原生艾特文字，保留提醒名单")
         MentionSwitch(model, Settings.EMOJI, "表情艾特", "群聊发送表情时选择普通发送或艾特其他群成员（最多499人）")
         MentionSwitch(model, Settings.HIGHLIGHT, "艾特高亮", "为真实艾特文字着色，点击打开成员资料")
-        MentionInput(model, Settings.HIGHLIGHT_COLOR, "高亮渐变颜色", "两个 #RRGGBB 或 #AARRGGBB，以英文逗号分隔")
+        GradientEditor(model, Settings.HIGHLIGHT_COLOR, "高亮渐变颜色")
         MentionSwitch(model, Settings.NOTICE, "艾特提醒", "收到艾特后，在对应消息下方生成本地提醒")
-        MentionInput(model, Settings.NOTICE_COLOR, "提醒渐变颜色", "三个颜色，以英文逗号分隔")
+        GradientEditor(model, Settings.NOTICE_COLOR, "提醒渐变颜色")
         MentionSwitch(model, Settings.AVATAR, "头像提醒", "显示 @我、@所有人 或艾特人数")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("above" to "头像上方", "below" to "头像下方").forEach { (value, title) ->
@@ -34,7 +34,7 @@ internal fun MentionExtensionPage(model: SettingsModel) {
                     label = { Text(title) })
             }
         }
-        MentionInput(model, Settings.AVATAR_COLOR, "头像提醒渐变颜色", "三个颜色，以英文逗号分隔")
+        GradientEditor(model, Settings.AVATAR_COLOR, "头像提醒渐变颜色")
         if (model.message.isNotEmpty()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
     }
 }

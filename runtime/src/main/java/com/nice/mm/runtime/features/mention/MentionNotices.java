@@ -35,7 +35,7 @@ final class MentionNotices {
                 for (int index = 0; index < batch.size(); index++) {
                     MessageSnapshot message = reader.read(batch.get(index));
                     if (!message.group() || message.direction() != 0 || message.serverId() <= 0 ||
-                            message.type() == 10000 || message.time() < since || message.time() > System.currentTimeMillis() + 60000 ||
+                            message.type() == 10000 || !MentionPolicy.fresh(message.time(), since, System.currentTimeMillis()) ||
                             message.users().isEmpty()) continue;
                     offer(message);
                 }
@@ -87,7 +87,7 @@ final class MentionNotices {
                 if (self.isBlank() || sender.isBlank() || sender.equals(self) ||
                         users.contains("announcement@all") || (!all && !users.contains(self))) return;
                 if (message.time() == Long.MAX_VALUE) return;
-                long time = message.time() + 1;
+                long time = MentionPolicy.messageMillis(message.time()) + 1;
                 String content = MentionPolicy.MARKER + api.displayName(sender).replace('\n', ' ').replace('\r', ' ') +
                         (all ? " 艾特了所有人" : " 艾特了你");
                 String identity = "nice:mention:" + self + ":" + message.serverId();

@@ -27,6 +27,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T) = operate("设置已保存") {
         require(key.accepts(value))
         store.update(key.id(), value)
+        host?.send(0, Bundle())
     }
     var enabledFeatures by mutableStateOf<List<FeatureCatalog.Entry>>(emptyList())
         private set
@@ -40,6 +41,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var busy by mutableStateOf(false)
         private set
+    private var host: android.os.ResultReceiver? = null
+    fun attachHost(receiver: android.os.ResultReceiver) { host = receiver }
     private var reloadPending = false
     private val store = ConfigStore(application)
     private val main = Handler(Looper.getMainLooper())

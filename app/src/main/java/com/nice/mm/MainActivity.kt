@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        model.attachHost(ready)
         ready.send(0, Bundle().apply { putParcelable("reply", ReceiverTransport.remote(reply)) })
     }
     override fun onNewIntent(intent: Intent) {

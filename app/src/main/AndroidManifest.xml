@@ -4,5 +4,7 @@
         android:supportsRtl="true" android:theme="@style/Theme.Nice">
         <activity android:name=".MainActivity" android:exported="true">
         </activity>
+        <activity android:name=".EmojiChoiceActivity" android:exported="true"
+            android:excludeFromRecents="true" android:theme="@style/Theme.Nice.Choice" />
     </application>
 </manifest>

@@ -25,6 +25,20 @@ import java.util.Set;
 
 /** Rendering is confined to the native message bind; never scans a view tree or queries contacts. */
 final class MentionRendering {
+    private static final class Visible {
+        private final java.lang.ref.WeakReference<ViewGroup> row;
+        private java.lang.ref.WeakReference<View> image;
+        private MessageSnapshot message;
+        Visible(ViewGroup row, View image, MessageSnapshot message) {
+            this.row = new java.lang.ref.WeakReference<>(row);
+            this.image = new java.lang.ref.WeakReference<>(image);
+            this.message = message;
+        }
+        ViewGroup row() { return row.get(); }
+        View image() { return image.get(); }
+    }
+    // Bounded metadata only; no adapter, Activity or native message is retained.
+    private static final java.util.ArrayList<Visible> visible = new java.util.ArrayList<>();
     private final FeatureContext context;
     private final HostAccess access;
     private final WeChatMentionApi api;
@@ -54,6 +68,7 @@ final class MentionRendering {
         if (highlight || notice || context.setting(MentionExtensionSettings.ALL) ||
                 context.setting(MentionExtensionSettings.HIDDEN)) installText();
         if (avatar) installAvatar();
+
     }
     private void installText() throws Exception {
         Class<?> adapter = access.type("com.tencent.mm.ui.chatting.adapter.k");
@@ -140,15 +155,40 @@ final class MentionRendering {
             Field image = access.field(holder, "avatarIV");
             Field root = access.field(holder, "convertView");
             boolean above = context.setting(MentionExtensionSettings.POSITION).equals("above");
+            ui.cleanup(() -> {
+                if (!context.isActive()) return;
+                visible.removeIf(entry -> entry.row() == null || entry.image() == null);
+                for (Visible entry : visible) {
+                    ViewGroup group = entry.row(); View imageView = entry.image();
+                    if (group != null && imageView != null)
+                        badges.bind(group, imageView, entry.message.group() ? MentionPolicy.label(
+                                entry.message.users(), api.self(), entry.message.direction() == 0) : "", above, avatarColors);
+                }
+            });
             context.modify(access.method(access.type("com.tencent.mm.ui.chatting.viewitems.b0"), "o", holder,
                     access.type("gk5.d"), String.class, api.messageType()), call -> {
                 Object result = call.proceed();
                 try {
                     MessageSnapshot message = reader.read(call.argument(3));
                     Object row = root.get(call.argument(0)), view = image.get(call.argument(0));
-                    if (row instanceof ViewGroup group && view instanceof View avatarView)
+                    if (row instanceof ViewGroup group && view instanceof View avatarView) {
+                        Visible found = null;
+                        for (int i = visible.size() - 1; i >= 0; i--) {
+                            Visible entry = visible.get(i);
+                            ViewGroup known = entry.row();
+                            if (known == null) visible.remove(i);
+                            else if (known == group) found = entry;
+                        }
+                        if (found != null) {
+                            found.message = message;
+                            if (found.image() != avatarView) found.image = new java.lang.ref.WeakReference<>(avatarView);
+                        } else {
+                            if (visible.size() == 64) visible.remove(0);
+                            visible.add(new Visible(group, avatarView, message));
+                        }
                         badges.bind(group, avatarView, message.group() ? MentionPolicy.label(message.users(), api.self(),
                                 message.direction() == 0) : "", above, avatarColors);
+                    }
                 } catch (Exception failure) { context.report(failure); }
                 return result;
             });

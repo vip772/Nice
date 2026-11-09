@@ -18,6 +18,15 @@ public final class MentionChecks {
     private MentionChecks() { }
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
+        long now = 1_800_000_000_000L;
+        check(MentionPolicy.messageMillis(now / 1000) == now);
+        check(MentionPolicy.messageMillis(now) == now);
+        check(MentionPolicy.messageMillis(-1) == 0);
+        check(MentionPolicy.fresh(now / 1000, now, now));
+        check(MentionPolicy.fresh(now - 9_000, now, now));
+        check(!MentionPolicy.fresh(now - 11_000, now, now));
+        check(!MentionPolicy.fresh(now - 301_000, now - 400_000, now));
+        check(!MentionPolicy.fresh(now + 301_000, now, now));
         check(MentionPolicy.body("#aab hello", "#aa") == null);
         check(MentionPolicy.body("prefix #aa hello", "#aa") == null);
         check(MentionPolicy.body("#aa", "#aa").equals("\u200B"));

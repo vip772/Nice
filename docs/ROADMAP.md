@@ -21,3 +21,5 @@
 统一功能定义与 FeatureContext 已接入配置、目录和运行时安装入口；源码守卫与七组 Java 检查见 FEATURE_CONTEXT.md。该阶段完成时真实功能目录为空，实机验收仍 3/5。
 
 用户授权追加艾特扩展移植：Nice 1.0.1（10）接入六项功能、Material 3 设置页、统一配置备份和 API 102 修改型 Hook。源码及本地项目／SDK 专项检查通过，Compose/CI、微信行为和性能待验收；记录见 [MENTION_EXTENSION.md](MENTION_EXTENSION.md)。此项不改变既有实机验收完成数 3/5。
+
+Nice 1.0.2（11）完成本轮提醒、头像生命周期和 Material 3 色盘／表情选择源码修订，项目与 SDK 定向检查通过；用户已确认新功能接入，尚待新版行为及滚动性能验收。原五项清单3/5仅为历史大项验收记录，不作为本轮开发完成率。详见 MENTION_EXTENSION.md。

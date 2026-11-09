@@ -8,7 +8,7 @@ import com.nice.mm.core.feature.FeatureContext;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 
-/** At most 64 weak row overlays per generation; detach removes listeners and restores padding. */
+/** At most 64 weak row overlays per generation; detach hides overlays; close removes listeners and restores padding. */
 public final class AvatarBadge implements AutoCloseable {
     private final FeatureContext context;
     private final FeatureUi ui;
@@ -29,7 +29,17 @@ public final class AvatarBadge implements AutoCloseable {
                 item.close();
             }
         }
-        if (label.isEmpty() || rows.size() >= 64) return;
+        if (label.isEmpty()) return;
+        if (rows.size() >= 64) {
+            for (WeakReference<Decoration> reference : rows) {
+                Decoration old = reference.get();
+                if (old != null && old.row.get() != null && !old.row.get().isAttachedToWindow()) {
+                    old.close(); break;
+                }
+            }
+            rows.removeIf(reference -> reference.get() == null || reference.get().closed);
+            if (rows.size() >= 64) return;
+        }
         Decoration decoration = new Decoration(row, avatar);
         rows.add(new WeakReference<>(decoration));
         decoration.update(label, above, colors);
@@ -105,8 +115,14 @@ public final class AvatarBadge implements AutoCloseable {
         @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
         @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) { place(); }
-        @Override public void onViewAttachedToWindow(View view) { place(); }
-        @Override public void onViewDetachedFromWindow(View view) { close(); }
+        @Override public void onViewAttachedToWindow(View view) {
+            ViewGroup root = row.get();
+            if (!closed && root != null) { root.getOverlay().add(this); place(); }
+        }
+        @Override public void onViewDetachedFromWindow(View view) {
+            ViewGroup root = row.get();
+            if (root != null) root.getOverlay().remove(this);
+        }
         void close() {
             if (closed) return;
             closed = true;
