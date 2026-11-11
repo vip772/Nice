@@ -33,6 +33,15 @@ public final class HostRuntime implements AutoCloseable {
     private volatile boolean observing;
     private volatile boolean configurationUnavailable = true;
     private boolean loadedReported;
+    private volatile boolean reportPending = true;
+    private android.content.pm.PackageInfo hostInfo;
+    private String paymentEpoch;
+    private final String reportSession = java.util.UUID.randomUUID().toString();
+    private final long reportStartedAt = System.currentTimeMillis();
+    private final long reportStartedElapsed = android.os.SystemClock.elapsedRealtimeNanos();
+    private long reportSequence;
+    private java.util.Map<String, String> reportedStates = java.util.Map.of();
+    private String reportedHealth = "";
     private final ContentObserver observer = new ContentObserver(null) {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
     };
@@ -52,7 +61,7 @@ public final class HostRuntime implements AutoCloseable {
     /** Runtime-owned recovery survives a failed feature generation and has no idle wakeups. */
     private void installRecoverySignals() throws Exception {
         resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
-                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery()), this::requestRefresh));
+                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery() || reportPending), this::requestRefresh));
     }
 
     public void start() {
@@ -61,6 +70,7 @@ public final class HostRuntime implements AutoCloseable {
             if (closed.get()) return;
             try {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
+                hostInfo = info;
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
                 services.initializeHost(context);
                 RuntimeFeatures.register(features, context);
@@ -140,14 +150,15 @@ public final class HostRuntime implements AutoCloseable {
             var configuration = ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true);
             configMillis = elapsedMillis(configStart);
             long featureStart = System.nanoTime();
+            String nextPaymentEpoch = reply.getString("paymentEpoch", "");
+            if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
+                features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             features.apply(configuration, version);
+            paymentEpoch = nextPaymentEpoch;
             configurationUnavailable = false;
             featureMillis = elapsedMillis(featureStart);
-            if (!closed.get() && !loadedReported) {
-                android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
-                loadedReported = reportLoaded(info);
-            }
-            return loadedReported;
+            if (!closed.get()) publishStatus();
+            return !configurationUnavailable;
         } catch (Exception failure) {
             configurationUnavailable = true;
             // Configuration failure disables features; host resume can retry without polling.
@@ -159,7 +170,36 @@ public final class HostRuntime implements AutoCloseable {
     private static long elapsedMillis(long start) {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
     }
-    private boolean reportLoaded(android.content.pm.PackageInfo info) {
+    private String currentHealth(java.util.Map<String, String> states) {
+        if (closed.get() || configurationUnavailable) return "加载或功能异常";
+        return states.containsValue("FAILED") ? "部分功能异常" : "已加载";
+    }
+    /** State is current registry/config health. Error history cannot overwrite a recovered generation. */
+    private void publishStatus() {
+        var states = features.states();
+        String health = currentHealth(states);
+        if (loadedReported && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)) return;
+        try {
+            Bundle status = !loadedReported && hostInfo != null ? loadStatus(hostInfo) : new Bundle();
+            status.putString("event", loadedReported ? "state" : "loaded");
+            putHealth(status, states, health);
+            if (send(status)) {
+                loadedReported = true;
+                reportedStates = states;
+                reportedHealth = health;
+                reportPending = false;
+            }
+        } catch (RuntimeException failure) {
+            // Optional diagnostic metadata must never disable functioning business installations.
+            reportPending = true;
+            api.log(android.util.Log.ERROR, "Nice", "Module status metadata unavailable: " + failure.getClass().getSimpleName());
+        }
+    }
+    private void putHealth(Bundle status, java.util.Map<String, String> states, String health) {
+        status.putString("state", health);
+        for (var entry : states.entrySet()) status.putString("feature." + entry.getKey(), entry.getValue());
+    }
+    private Bundle loadStatus(android.content.pm.PackageInfo info) {
         Bundle status = new Bundle(); status.putString("event", "loaded");
         status.putString("startupMillis", Long.toString(elapsedMillis(startupNanos)));
         status.putString("configMillis", Long.toString(configMillis));
@@ -181,7 +221,7 @@ public final class HostRuntime implements AutoCloseable {
         status.putString("abi", android.os.Process.is64Bit() ? "64 bit" : "32 bit");
         status.putString("android", Build.VERSION.RELEASE);
         status.putString("sdk", Integer.toString(Build.VERSION.SDK_INT));
-        return send(status);
+        return status;
     }
     private void enqueueError(String stage, Throwable failure) {
         if (closed.get() || !errorBudget.acquire(System.nanoTime())) return;
@@ -203,17 +243,30 @@ public final class HostRuntime implements AutoCloseable {
                     .append(':').append(frame.getLineNumber()); break;
             }
         }
-        Bundle status = new Bundle(); status.putString("event", "error"); status.putString("reason", reason.toString());
-        send(status);
+        Bundle status;
+        try { status = !loadedReported && hostInfo != null ? loadStatus(hostInfo) : new Bundle(); }
+        catch (RuntimeException ignored) { status = new Bundle(); }
+        status.putString("event", "error"); status.putString("reason", reason.toString());
+        var states = features.states();
+        String health = currentHealth(states);
+        putHealth(status, states, health);
+        if (send(status)) {
+            reportedStates = states;
+            reportedHealth = health;
+        }
     }
     private boolean send(Bundle status) {
+        status.putString("session", reportSession);
+        status.putLong("startedAt", reportStartedAt);
+        status.putLong("startedElapsed", reportStartedElapsed);
+        status.putLong("sequence", ++reportSequence);
         try {
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "report", null, status);
             if (reply == null || !reply.getBoolean("ok"))
                 throw new IllegalStateException("Status report rejected");
             return true;
         }
-        catch (RuntimeException unavailable) { api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable: "
+        catch (RuntimeException unavailable) { reportPending = true; api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable: "
                     + status.getString("event") + " / " + status.getString("reason", "")
                     + " / " + unavailable.getClass().getSimpleName()); return false; }
     }

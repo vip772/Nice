@@ -1,0 +1,7 @@
+{
+  "unchanged": true,
+  "files_checked": 368,
+  "differences": [],
+  "comparison": "Current inputs compared to source-manifest.json captured before joint/UI/base-restore delta validation; includes the full-budget fallback and nested immutability test changes. Documentation-only edits do not change this non-document scope.",
+  "manifest_sha256": "8cd3a0555bef01fbfe34126f764df5da724c196a9e119d00a3d580b388b5700e"
+}

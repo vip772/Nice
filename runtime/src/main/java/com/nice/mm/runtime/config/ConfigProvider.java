@@ -33,7 +33,18 @@ public final class ConfigProvider extends ContentProvider {
                 case "status":
                     if (!self) throw new SecurityException("Private status");
                     Bundle status = new RuntimeDiagnostics(context).snapshot();
+                    status.putBundle("transferRecords", new ConfigStore(context).transferRecords());
                     status.putBoolean("ok", true); return status;
+                case "transfer-record-snapshot":
+                    return new ConfigStore(context).transferRecords();
+                case "transfer-record":
+                    if (extras == null || extras.size() != 3 || !(extras.get("epoch") instanceof String) ||
+                            !(extras.get("identity") instanceof String) || !(extras.get("fen") instanceof Integer))
+                        throw new IllegalArgumentException("Invalid transfer record request");
+                    Bundle recorded = new Bundle();
+                    recorded.putBoolean("ok", new ConfigStore(context).recordTransfer(
+                            extras.getString("identity"), extras.getInt("fen"), extras.getString("epoch")));
+                    return recorded;
                 case "payment-counter":
                     if (extras == null || extras.size() != 3 || !(extras.get("epoch") instanceof String) || !(extras.get("identity") instanceof String) ||
                             !(extras.get("success") instanceof Boolean))
@@ -70,10 +81,7 @@ public final class ConfigProvider extends ContentProvider {
                     }
                     return transaction;
                 case "snapshot":
-                    Bundle result = new Bundle();
-                    result.putByteArray("config", ConfigCodec.encode(ConfigStore.SCHEMA, new ConfigStore(context).read(), true));
-                    result.putBoolean("ok", true);
-                    return result;
+                    return new ConfigStore(context).hostSnapshot();
                 default: throw new IllegalArgumentException("Unsupported method");
             }
         } catch (IOException | android.database.sqlite.SQLiteException | java.util.concurrent.RejectedExecutionException failure) {

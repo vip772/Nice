@@ -1,0 +1,213 @@
+{
+  "host": "WeChat 8.0.78 / versionCode 3180 / com.tencent.mm main process",
+  "target": "com.tencent.mm.plugin.remittance.model.n0.onGYNetEnd(int,java.lang.String,org.json.JSONObject):void",
+  "semantics": "FeatureContext.after; successful native invocation only, no argument/result changes, no host skip.",
+  "conclusions": [
+    "RemittanceDetailUI checks native error/jump-remind/intercept-window/half-page/business-guide gates before calling s7(n0).",
+    "v0.d(x) is false for null window or x.d==0; x.d is win_type.",
+    "s7(n0) selects received/refused result by confirm/refuse operation.",
+    "n0 reads guide_flag but does not itself use it as a rejection gate.",
+    "Only requests registered by this feature generation are observed as successful receipts; native queue acceptance alone is insufficient."
+  ],
+  "boundary": "Static decompilation evidence and explicit host fixtures; no real payment/Android/native Hook acceptance. Temporary full smali paths may expire; hashes and focused snippets retained here.",
+  "files": [
+    {
+      "temporary_source": "/tmp/nice-transfer-operation-smali/com/tencent/mm/plugin/remittance/model/n0.smali",
+      "sha256": "1c67bca51b82f56ab936a9ff9eefe54409b86d76e3f341b66bd498d3454d4f8a",
+      "lines": 988,
+      "snippets": [
+        {
+          "pattern": ".method public onGYNetEnd(",
+          "first_line": 532,
+          "text": "\n.method public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V\n    .registers 11\n\n    if-eqz p1, :cond_3"
+        },
+        {
+          "pattern": "\"guide_flag\"",
+          "first_line": 548,
+          "text": "\n    const-string p2, \"guide_flag\"\n\n    const-string v0, \"0\"\n"
+        },
+        {
+          "pattern": "->e:Lcom/tencent/mm/plugin/wallet_core/utils/x;",
+          "first_line": 571,
+          "text": "\n    iput-object p1, p0, Lcom/tencent/mm/plugin/remittance/model/n0;->e:Lcom/tencent/mm/plugin/wallet_core/utils/x;\n\n    :cond_24\n    const-string p1, \"intercept_win_after\""
+        },
+        {
+          "pattern": "->h:Ljava/lang/String;",
+          "first_line": 94,
+          "text": "    .line 5\n    iput-object v7, v0, Lcom/tencent/mm/plugin/remittance/model/n0;->h:Ljava/lang/String;\n\n    .line 6\n    iput-object v7, v0, Lcom/tencent/mm/plugin/remittance/model/n0;->m:Ljava/lang/String;"
+        },
+        {
+          "pattern": "->h:Ljava/lang/String;",
+          "first_line": 620,
+          "text": "\n    iput-object p1, p0, Lcom/tencent/mm/plugin/remittance/model/n0;->h:Ljava/lang/String;\n\n    :cond_52\n    const-string p1, \"open_minimch_guide\""
+        },
+        {
+          "pattern": "->i:Lcom/tencent/mm/plugin/remittance/model/m0;",
+          "first_line": 706,
+          "text": "\n    iput-object p2, p0, Lcom/tencent/mm/plugin/remittance/model/n0;->i:Lcom/tencent/mm/plugin/remittance/model/m0;\n\n    :cond_a9\n    const-string p1, \"not_in_group_msg\""
+        }
+      ],
+      "reviewed_ranges": [
+        {
+          "first_line": 533,
+          "last_line": 576,
+          "text": ".method public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V\n    .registers 11\n\n    if-eqz p1, :cond_3\n\n    return-void\n\n    :cond_3\n    const-string p1, \"real_name_info\"\n\n    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;\n\n    move-result-object p1\n\n    if-eqz p1, :cond_12\n\n    const-string p2, \"guide_flag\"\n\n    const-string v0, \"0\"\n\n    invoke-virtual {p1, p2, v0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;\n\n    :cond_12\n    const-string p1, \"intercept_win\"\n\n    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z\n\n    move-result p2\n\n    if-eqz p2, :cond_24\n\n    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;\n\n    move-result-object p1\n\n    invoke-static {p1}, Lcom/tencent/mm/plugin/wallet_core/utils/x;->a(Lorg/json/JSONObject;)Lcom/tencent/mm/plugin/wallet_core/utils/x;\n\n    move-result-object p1\n\n    iput-object p1, p0, Lcom/tencent/mm/plugin/remittance/model/n0;->e:Lcom/tencent/mm/plugin/wallet_core/utils/x;\n\n    :cond_24\n    const-string p1, \"intercept_win_after\"\n"
+        },
+        {
+          "first_line": 613,
+          "last_line": 623,
+          "text": "    move-result p2\n\n    if-eqz p2, :cond_52\n\n    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;\n\n    move-result-object p1\n\n    iput-object p1, p0, Lcom/tencent/mm/plugin/remittance/model/n0;->h:Ljava/lang/String;\n\n    :cond_52"
+        },
+        {
+          "first_line": 701,
+          "last_line": 714,
+          "text": "    invoke-virtual {p1, v0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;\n\n    move-result-object p1\n\n    iput-object p1, p2, Lcom/tencent/mm/plugin/remittance/model/m0;->f:Ljava/lang/String;\n\n    iput-object p2, p0, Lcom/tencent/mm/plugin/remittance/model/n0;->i:Lcom/tencent/mm/plugin/remittance/model/m0;\n\n    :cond_a9\n    const-string p1, \"not_in_group_msg\"\n\n    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z\n\n    move-result p2"
+        }
+      ]
+    },
+    {
+      "temporary_source": "/tmp/nice-remittance-detail/com/tencent/mm/plugin/remittance/ui/RemittanceDetailUI.smali",
+      "sha256": "2ba759520d800459307bd0c79a56e305a596fbf529a56acf5104b55e93998d21",
+      "lines": 16352,
+      "snippets": [
+        {
+          "pattern": "->isJumpRemind()Z",
+          "first_line": 14822,
+          "text": "\n    invoke-virtual {v0}, Lcom/tencent/mm/wallet_core/model/z0;->isJumpRemind()Z\n\n    move-result v0\n"
+        },
+        {
+          "pattern": "->d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z",
+          "first_line": 14307,
+          "text": "    :cond_55\n    invoke-static {v0}, Lcom/tencent/mm/plugin/wallet_core/utils/v0;->d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z\n\n    move-result v0\n"
+        },
+        {
+          "pattern": "->d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z",
+          "first_line": 14847,
+          "text": "\n    invoke-static {v0}, Lcom/tencent/mm/plugin/wallet_core/utils/v0;->d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z\n\n    move-result v0\n"
+        },
+        {
+          "pattern": "->s7(Lcom/tencent/mm/plugin/remittance/model/n0;)V",
+          "first_line": 15090,
+          "text": "    :cond_283\n    invoke-virtual {v10, v0}, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->s7(Lcom/tencent/mm/plugin/remittance/model/n0;)V\n\n    return v5\n"
+        },
+        {
+          "pattern": ".method public final s7(",
+          "first_line": 15395,
+          "text": "\n.method public final s7(Lcom/tencent/mm/plugin/remittance/model/n0;)V\n    .registers 4\n\n    iget-object v0, p1, Lcom/tencent/mm/plugin/remittance/model/n0;->d:Ljava/lang/String;"
+        },
+        {
+          "pattern": "\"confirm\"",
+          "first_line": 13601,
+          "text": "\n    const-string v6, \"confirm\"\n\n    iget-object v7, v0, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->y0:Ljava/lang/String;\n"
+        },
+        {
+          "pattern": "\"confirm\"",
+          "first_line": 15400,
+          "text": "\n    const-string v1, \"confirm\"\n\n    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n"
+        },
+        {
+          "pattern": "\"refuse\"",
+          "first_line": 13734,
+          "text": "\n    const-string v6, \"refuse\"\n\n    iget-object v7, v0, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->y0:Ljava/lang/String;\n"
+        },
+        {
+          "pattern": "\"refuse\"",
+          "first_line": 15415,
+          "text": "    :cond_f\n    const-string v0, \"refuse\"\n\n    iget-object p1, p1, Lcom/tencent/mm/plugin/remittance/model/n0;->d:Ljava/lang/String;\n"
+        }
+      ],
+      "reviewed_ranges": [
+        {
+          "first_line": 14811,
+          "last_line": 14852,
+          "text": "    if-eqz v1, :cond_2b2\n\n    if-nez p1, :cond_287\n\n    if-nez v0, :cond_287\n\n    move-object v0, v4\n\n    check-cast v0, Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    iput-object v0, v10, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K1:Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    invoke-virtual {v0}, Lcom/tencent/mm/wallet_core/model/z0;->isJumpRemind()Z\n\n    move-result v0\n\n    if-eqz v0, :cond_198\n\n    iget-object v0, v10, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K1:Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    invoke-virtual {v0}, Lcom/tencent/mm/wallet_core/model/z0;->getJumpRemind()Lcom/tencent/mm/wallet_core/model/p0;\n\n    move-result-object v0\n\n    new-instance v1, Lcom/tencent/mm/plugin/remittance/ui/d5;\n\n    invoke-direct {v1, v10}, Lcom/tencent/mm/plugin/remittance/ui/d5;-><init>(Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;)V\n\n    invoke-virtual {v0, v10, v1}, Lcom/tencent/mm/wallet_core/model/p0;->g(Landroid/app/Activity;Lcom/tencent/mm/wallet_core/model/p;)Z\n\n    return v5\n\n    :cond_198\n    iget-object v0, v10, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K1:Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    iget-object v0, v0, Lcom/tencent/mm/plugin/remittance/model/n0;->e:Lcom/tencent/mm/plugin/wallet_core/utils/x;\n\n    invoke-static {v0}, Lcom/tencent/mm/plugin/wallet_core/utils/v0;->d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z\n\n    move-result v0\n\n    if-eqz v0, :cond_1b4"
+        },
+        {
+          "first_line": 14870,
+          "last_line": 14882,
+          "text": "    :cond_1b4\n    iget-object v0, v10, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K1:Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    iget-object v0, v0, Lcom/tencent/mm/plugin/remittance/model/n0;->h:Ljava/lang/String;\n\n    invoke-virtual {v0}, Ljava/lang/String;->length()I\n\n    move-result v0\n\n    const-class v1, Lfc5/q;\n\n    if-lez v0, :cond_223\n"
+        },
+        {
+          "first_line": 14986,
+          "last_line": 15003,
+          "text": "    return v5\n\n    :cond_223\n    iget-object v0, v10, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K1:Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    iget-object v3, v0, Lcom/tencent/mm/plugin/remittance/model/n0;->i:Lcom/tencent/mm/plugin/remittance/model/m0;\n\n    if-eqz v3, :cond_283\n\n    iget-object v0, v3, Lcom/tencent/mm/plugin/remittance/model/m0;->f:Ljava/lang/String;\n\n    invoke-static {v0}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z\n\n    move-result v0\n\n    if-nez v0, :cond_27b\n\n    new-instance v0, Lpc5/l16;"
+        },
+        {
+          "first_line": 15080,
+          "last_line": 15093,
+          "text": "    :cond_27b\n    iget-object v0, v10, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K1:Lcom/tencent/mm/plugin/remittance/model/n0;\n\n    iget-object v0, v0, Lcom/tencent/mm/plugin/remittance/model/n0;->i:Lcom/tencent/mm/plugin/remittance/model/m0;\n\n    invoke-virtual {v10, v0}, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->K7(Lcom/tencent/mm/plugin/remittance/model/m0;)V\n\n    :goto_282\n    return v5\n\n    :cond_283\n    invoke-virtual {v10, v0}, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->s7(Lcom/tencent/mm/plugin/remittance/model/n0;)V\n\n    return v5"
+        },
+        {
+          "first_line": 15396,
+          "last_line": 15434,
+          "text": ".method public final s7(Lcom/tencent/mm/plugin/remittance/model/n0;)V\n    .registers 4\n\n    iget-object v0, p1, Lcom/tencent/mm/plugin/remittance/model/n0;->d:Ljava/lang/String;\n\n    const-string v1, \"confirm\"\n\n    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n\n    move-result v0\n\n    if-eqz v0, :cond_f\n\n    const/4 p1, 0x1\n\n    invoke-virtual {p0, p1}, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->r7(I)V\n\n    goto :goto_3a\n\n    :cond_f\n    const-string v0, \"refuse\"\n\n    iget-object p1, p1, Lcom/tencent/mm/plugin/remittance/model/n0;->d:Ljava/lang/String;\n\n    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n\n    move-result p1\n\n    if-eqz p1, :cond_1e\n\n    const/4 p1, 0x2\n\n    invoke-virtual {p0, p1}, Lcom/tencent/mm/plugin/remittance/ui/RemittanceDetailUI;->r7(I)V\n\n    goto :goto_3a\n\n    :cond_1e\n    invoke-virtual {p0}, Lcom/tencent/mm/ui/vas/VASActivity;->getResources()Landroid/content/res/Resources;\n"
+        }
+      ]
+    },
+    {
+      "temporary_source": "/tmp/nice-transfer-status-native/com/tencent/mm/plugin/wallet_core/utils/x.smali",
+      "sha256": "39510f0f0d1fe2f52dff2d3988ac8320d424b84605ba1d844b28f5d05c41deb1",
+      "lines": 173,
+      "snippets": [
+        {
+          "pattern": "\"win_type\"",
+          "first_line": 77,
+          "text": "\n    const-string/jumbo v0, \"win_type\"\n\n    invoke-virtual {p0, v0}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;)I\n"
+        }
+      ],
+      "reviewed_ranges": []
+    },
+    {
+      "temporary_source": "/tmp/nice-transfer-status-native/com/tencent/mm/plugin/wallet_core/utils/v0.smali",
+      "sha256": "3bc44294fd532644340e8e5b1edec2976e5a13fafa2cb3bad503574ea910867f",
+      "lines": 510,
+      "snippets": [
+        {
+          "pattern": ".method public static d(",
+          "first_line": 100,
+          "text": "\n.method public static d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z\n    .registers 2\n\n    const/4 v0, 0x0"
+        },
+        {
+          "pattern": "->d:I",
+          "first_line": 79,
+          "text": "\n    iput p1, v3, Lfm/yx;->d:I\n\n    const/4 p1, 0x0\n"
+        },
+        {
+          "pattern": "->d:I",
+          "first_line": 110,
+          "text": "    :cond_4\n    iget p0, p0, Lcom/tencent/mm/plugin/wallet_core/utils/x;->d:I\n\n    if-nez p0, :cond_9\n"
+        },
+        {
+          "pattern": "->d:I",
+          "first_line": 223,
+          "text": "    :goto_35\n    iget v8, v1, Lcom/tencent/mm/plugin/wallet_core/utils/x;->d:I\n\n    if-ne v8, v5, :cond_51\n"
+        },
+        {
+          "pattern": "->d:I",
+          "first_line": 414,
+          "text": "    :cond_102\n    iget v3, v1, Lcom/tencent/mm/plugin/wallet_core/utils/x;->d:I\n\n    if-ne v3, v5, :cond_131\n"
+        }
+      ],
+      "reviewed_ranges": [
+        {
+          "first_line": 101,
+          "last_line": 121,
+          "text": ".method public static d(Lcom/tencent/mm/plugin/wallet_core/utils/x;)Z\n    .registers 2\n\n    const/4 v0, 0x0\n\n    if-nez p0, :cond_4\n\n    return v0\n\n    :cond_4\n    iget p0, p0, Lcom/tencent/mm/plugin/wallet_core/utils/x;->d:I\n\n    if-nez p0, :cond_9\n\n    return v0\n\n    :cond_9\n    const/4 p0, 0x1\n\n    return p0\n.end method"
+        }
+      ]
+    },
+    {
+      "temporary_source": "/tmp/nice-transfer-status-native/com/tencent/mm/wallet_core/model/z0.smali",
+      "sha256": "eb3c8b5879c372e8a3747af0dd942b914f47c7ef4a03c10fe27153346c738153",
+      "lines": 2474,
+      "snippets": [
+        {
+          "pattern": ".method public isJumpRemind(",
+          "first_line": 562,
+          "text": "\n.method public isJumpRemind()Z\n    .registers 2\n\n    iget-object v0, p0, Lcom/tencent/mm/wallet_core/model/z0;->jumpRemind:Lcom/tencent/mm/wallet_core/model/p0;"
+        }
+      ],
+      "reviewed_ranges": []
+    }
+  ]
+}

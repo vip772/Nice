@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_transfer_records.py",
+    "--sqlite-jar",
+    "/tmp/nice-sqlite-jdbc.jar",
+    "--slf4j-jar",
+    "/tmp/nice-slf4j-api.jar"
+  ],
+  "environment": {}
+}

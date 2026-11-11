@@ -1,0 +1,3 @@
+usage: check_transfer_records.py [-h] --sqlite-jar SQLITE_JAR
+                                 [--slf4j-jar SLF4J_JAR]
+check_transfer_records.py: error: the following arguments are required: --sqlite-jar

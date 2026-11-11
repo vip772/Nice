@@ -101,6 +101,11 @@ for entry in manifest['files']:
         after_lists = '        listMode = listMode,\n        whitelist = whitelist,\n        blacklist = blacklist,'
         assert expected.count(before_lists) == 1
         expected = expected.replace(before_lists, after_lists, 1)
+        expected = expected.replace('                RedPacketRuleConfig.parseReplySteps(storedSteps)',
+                                    '                settings.replySteps(RedPacketSettings.KEY_REPLY_ITEMS)')
+        expected = expected.replace('                RedPacketRuleConfig.parseReplySteps(\n'
+                                    '                    settings.getString(RedPacketSettings.KEY_REPLY_GROUP_ITEMS, "")\n'
+                                    '                )', '                settings.replySteps(RedPacketSettings.KEY_REPLY_GROUP_ITEMS)')
         actual = target.read_text()
         # Reviewed resource estimator only; all other rule decisions must still match provenance.
         start = actual.index('    /** Retained text/list estimate, including all notification and reply fields. */')

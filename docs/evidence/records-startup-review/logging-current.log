@@ -1,0 +1,3 @@
+PASS: worker-only configuration, out-of-lock observer reentry, single commit notification/no failed-write notification, actual report persistence, disabled concurrent reports, preserved status/history, clear/re-enable, 64-event bound, backup/reset/restore
+
+EXIT 0

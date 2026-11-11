@@ -1,0 +1,185 @@
+"""Production HostRuntime/control/registry + RuntimeDiagnostics; explicit Android, API, service and installer doubles.
+Exercises startup ordering, actual failed-generation recovery, status persistence and report reordering.
+No Android/WeChat execution or APK build. --json-jar can override local org.json.
+"""
+from pathlib import Path
+import argparse
+import ast
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--json-jar', type=Path, default=Path('/tmp/join-json-20240303.jar'))
+args = parser.parse_args()
+def literal(name):
+    tree = ast.parse((root / 'scripts' / name).read_text())
+    return next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
+                and any(isinstance(target, ast.Name) and target.id == 'fixtures' for target in node.targets))
+base = literal('check_logging.py')
+fixtures = {name: text for name, text in base.items() if name in ('android/os/Bundle.java', 'android/util/AtomicFile.java')}
+fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('    public void putBoolean', '''    public boolean getBoolean(String key) {return Boolean.TRUE.equals(values.get(key));}
+    public byte[] getByteArray(String key) {return (byte[])values.get(key);}
+    public void putBoolean''')
+fixtures.update({
+ 'android/os/SystemClock.java': 'package android.os;public class SystemClock {public static long elapsedRealtimeNanos(){return System.nanoTime();}}',
+ 'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static int SDK_INT=36;public static String RELEASE="test";}}',
+ 'android/os/Process.java': 'package android.os;public class Process {public static boolean is64Bit(){return true;}}',
+ 'android/util/Log.java': 'package android.util;public class Log {public static final int ERROR=6;}',
+ 'android/database/ContentObserver.java': 'package android.database;public class ContentObserver {public ContentObserver(Object handler){}public void onChange(boolean selfChange){}}',
+ 'android/content/pm/PackageInfo.java': 'package android.content.pm;public class PackageInfo {public int versionCode=3180;public String versionName="8.0.78";public long getLongVersionCode(){return versionCode;}}',
+ 'android/content/pm/ApplicationInfo.java': 'package android.content.pm;public class ApplicationInfo {public int uid=1,minSdkVersion=26,targetSdkVersion=36;public String sourceDir="fixture";public CharSequence loadLabel(PackageManager manager){return "WeChat";}}',
+ 'android/content/pm/PackageManager.java': 'package android.content.pm;public class PackageManager {public static class NameNotFoundException extends Exception {private static final long serialVersionUID=1L;}public PackageInfo getPackageInfo(String name,int flags)throws NameNotFoundException{return new PackageInfo();}}',
+ 'android/os/ResultReceiver.java': 'package android.os;public class ResultReceiver {public ResultReceiver(Object handler){}protected void onReceiveResult(int code,Bundle data){}public void send(int code,Bundle data){onReceiveResult(code,data);}}',
+ 'android/content/ComponentName.java': 'package android.content;public class ComponentName {public ComponentName(String pkg,String name){}}',
+ 'android/content/Intent.java': 'package android.content;public class Intent {public static final int FLAG_INCLUDE_STOPPED_PACKAGES=1,FLAG_RECEIVER_FOREGROUND=2;public android.os.ResultReceiver callback;public void setComponent(ComponentName name){}public void addFlags(int flags){}public void putExtra(String key,android.os.ResultReceiver receiver){callback=receiver;}}',
+ 'android/content/BroadcastReceiver.java': 'package android.content;public abstract class BroadcastReceiver {public abstract void onReceive(Context context,Intent intent);public int getResultCode(){return 0;}}',
+ 'android/content/Context.java': '''package android.content;
+public class Context {
+ public static java.io.File directory;
+ public java.io.File getFilesDir(){return directory;}
+ public android.content.pm.PackageManager getPackageManager(){return new android.content.pm.PackageManager();}
+ public android.content.pm.ApplicationInfo getApplicationInfo(){return new android.content.pm.ApplicationInfo();}
+ public String getPackageName(){return "com.tencent.mm";}
+ public ClassLoader getClassLoader(){return getClass().getClassLoader();}
+ public ContentResolver resolver;
+ public ContentResolver getContentResolver(){return resolver;}
+ public void sendOrderedBroadcast(Intent intent,String permission,BroadcastReceiver callback,Object handler,int code,String data,android.os.Bundle extra){intent.callback.send(0,null);callback.onReceive(this,intent);}
+}''',
+ 'android/app/Application.java': 'package android.app;public class Application extends android.content.Context {}',
+ 'android/content/ContentResolver.java': '''package android.content;
+import android.os.Bundle;import com.nice.mm.core.config.*;import com.nice.mm.runtime.config.RuntimeDiagnostics;
+public final class ContentResolver {
+ public volatile java.util.Map<String,Object> configuration=ConfigSchema.standard().defaults();
+ public volatile String epoch="first";public volatile boolean configFail,reportFail;
+ public final java.util.List<Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
+ public android.database.ContentObserver observer;
+ public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver observer){this.observer=observer;}
+ public void unregisterContentObserver(android.database.ContentObserver observer){if(this.observer==observer)this.observer=null;}
+ public Bundle call(Object uri,String method,String arg,Bundle data){
+  Bundle reply=new Bundle();
+  if(method.equals("snapshot")){
+   if(configFail)throw new IllegalStateException("fixture config unavailable");
+   try{reply.putByteArray("config",ConfigCodec.encode(ConfigSchema.standard(),configuration,true));}catch(java.io.IOException e){throw new IllegalStateException(e);}
+   reply.putString("paymentEpoch",epoch);reply.putBoolean("ok",true);return reply;
+  }
+  if(method.equals("report")){
+   reports.add(data);if(reportFail)return reply;
+   try{var diagnostics=new RuntimeDiagnostics(new Context());var report=RuntimeDiagnostics.class.getDeclaredMethod("report",Bundle.class,boolean.class);report.setAccessible(true);report.invoke(diagnostics,data,true);}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+   reply.putBoolean("ok",true);return reply;
+  }
+  throw new AssertionError(method);
+ }
+}''',
+ 'io/github/libxposed/api/XposedInterface.java': '''package io.github.libxposed.api;public class XposedInterface {
+ public String getFrameworkName(){return "fixture";}public String getFrameworkVersion(){return "test";}public long getFrameworkVersionCode(){return 1;}
+ public int getApiVersion(){return 102;}public long getFrameworkProperties(){return 0;}public void log(int level,String tag,String text){}
+}''',
+ 'com/nice/mm/runtime/config/ConfigStore.java': 'package com.nice.mm.runtime.config;public class ConfigStore {public static final Object URI=new Object();public static final com.nice.mm.core.config.ConfigSchema SCHEMA=com.nice.mm.core.config.ConfigSchema.standard();}',
+ 'com/nice/mm/runtime/config/ConfigConnectionReceiver.java': 'package com.nice.mm.runtime.config;public class ConfigConnectionReceiver {public static final String REPLY="reply";}',
+ 'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}',
+ 'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
+ public static void install(android.app.Application app,io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){}
+}''',
+ 'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals {
+ public static java.util.function.BooleanSupplier needed;public static Runnable refresh;
+ public static AutoCloseable open(android.app.Application app,java.util.function.BooleanSupplier needed,Runnable refresh){HostRecoverySignals.needed=needed;HostRecoverySignals.refresh=refresh;return ()->{};}
+}''',
+ 'com/nice/mm/runtime/RuntimeServices.java': '''package com.nice.mm.runtime;
+public class RuntimeServices implements com.nice.mm.core.feature.FeatureResources,AutoCloseable {
+ public RuntimeServices(io.github.libxposed.api.XposedInterface api,java.util.function.Consumer<Throwable> errors){}
+ public void initializeHost(android.app.Application app){}public void setRecovery(Runnable action){}
+ public com.nice.mm.core.lifecycle.TaskOwner tasks(String id,java.util.function.Consumer<Throwable> errors){throw new AssertionError("No business tasks in status fixture");}
+ public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(String id){throw new AssertionError();}
+ public AutoCloseable own(String id,AutoCloseable resource){return resource;}
+ public AutoCloseable observe(java.lang.reflect.Executable target,String id,java.util.function.Consumer<java.lang.reflect.Executable> action){throw new AssertionError();}
+ public void close(){}
+}''',
+ 'com/nice/mm/runtime/RuntimeFeatures.java': '''package com.nice.mm.runtime;
+import com.nice.mm.core.feature.*;
+public class RuntimeFeatures {
+ public static volatile boolean unavailable=true;public static volatile int attempts;
+ public static void register(FeatureRegistry registry,android.app.Application app){
+  for(var definition:FeatureDefinitions.all())registry.register(definition,context->{
+   if(definition.id().equals("auto_transfer")){attempts++;if(unavailable)throw new IllegalStateException("fixture database not initialized");}
+  });
+ }
+}''',
+ 'com/nice/mm/runtime/HostStatusChecks.java': '''package com.nice.mm.runtime;
+import android.os.Bundle;import com.nice.mm.core.config.*;import com.nice.mm.core.feature.*;
+import com.nice.mm.runtime.config.RuntimeDiagnostics;import com.nice.mm.runtime.platform.HostRecoverySignals;
+import java.lang.reflect.*;import java.util.*;import java.util.concurrent.*;
+public class HostStatusChecks {
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ static Object field(Object object,String name)throws Exception{var f=HostRuntime.class.getDeclaredField(name);f.setAccessible(true);return f.get(object);}
+ static void flush(HostRuntime runtime)throws Exception {
+  var control=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control");
+  var latch=new CountDownLatch(1);control.submit(null,latch::countDown);check(latch.await(4,TimeUnit.SECONDS));
+ }
+ static void refresh(HostRuntime runtime)throws Exception {HostRecoverySignals.refresh.run();flush(runtime);flush(runtime);}
+ static Bundle status()throws Exception{return new RuntimeDiagnostics(new android.content.Context()).snapshot();}
+ static Bundle report(String session,long started,long sequence,String event,String health){var b=new Bundle();b.putString("session",session);b.putLong("startedAt",started);b.putLong("sequence",sequence);b.putString("event",event);b.putString("state",health);return b;}
+ public static void main(String[] args)throws Exception {
+  android.content.Context.directory=new java.io.File(args[0]);
+  var app=new android.app.Application();var resolver=new android.content.ContentResolver();app.resolver=resolver;
+  var config=new HashMap<String,Object>(ConfigSchema.standard().defaults());config.putAll(AutoTransferSettings.patch(config,Map.of("transfer_auto_enable",true)));resolver.configuration=config;
+  var runtime=new HostRuntime(app,new io.github.libxposed.api.XposedInterface());runtime.start();flush(runtime);flush(runtime);flush(runtime);
+  check(RuntimeFeatures.attempts==1&&HostRecoverySignals.needed.getAsBoolean());
+  check(status().getString("state").equals("部分功能异常"));
+  check(status().getString("feature.auto_transfer").equals("FAILED"));
+  check(status().getString("framework").equals("fixture") && status().getString("hostCode").equals("3180"));
+  RuntimeFeatures.unavailable=false;refresh(runtime);
+  check(RuntimeFeatures.attempts==2&&status().getString("state").equals("已加载"));
+  check(status().getString("feature.auto_transfer").equals("ENABLED"));
+  check(status().getString("framework").equals("fixture") && status().getString("hostVersion").equals("8.0.78"));
+  check(status().getStringArrayList("logs").size()==2); // original load + error retained, state update isn't a routine log
+  check(!HostRecoverySignals.needed.getAsBoolean());
+  var error=HostRuntime.class.getDeclaredMethod("enqueueError",String.class,Throwable.class);error.setAccessible(true);
+  // A queued startup error arrives after successful retry: current registry health must win.
+  error.invoke(runtime,"feature.lifecycle",new IllegalStateException());flush(runtime);
+  check(status().getString("state").equals("已加载"));
+  int before=resolver.reports.size();for(int i=0;i<20;i++)refresh(runtime);
+  check(resolver.reports.size()==before&&RuntimeFeatures.attempts==2);
+  resolver.configFail=true;refresh(runtime);check(HostRecoverySignals.needed.getAsBoolean());
+  resolver.configFail=false;refresh(runtime);check(status().getString("state").equals("已加载"));
+  // Reset generation reopens redpacket owner but keeps transfer installation unchanged.
+  resolver.epoch="second";refresh(runtime);check(RuntimeFeatures.attempts==3);
+  runtime.close();var control=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control");check(control.awaitTermination(4,TimeUnit.SECONDS));
+  check(resolver.observer==null);
+  // Storage ordering: old reports never overwrite a newer report/session; current errors still persist.
+  var diagnostics=new RuntimeDiagnostics(new android.content.Context());var accept=RuntimeDiagnostics.class.getDeclaredMethod("report",Bundle.class,boolean.class);accept.setAccessible(true);
+  long now=System.currentTimeMillis()+1000;String session="11111111-1111-1111-1111-111111111111";
+  accept.invoke(diagnostics,report(session,now,1,"loaded","已加载"),true);
+  accept.invoke(diagnostics,report(session,now,3,"state","已加载"),true);
+  accept.invoke(diagnostics,report(session,now,2,"error","加载或功能异常"),true);
+  check(status().getString("state").equals("已加载"));
+  accept.invoke(diagnostics,report("22222222-2222-2222-2222-222222222222",now-1,99,"error","加载或功能异常"),true);
+  check(status().getString("state").equals("已加载"));
+  accept.invoke(diagnostics,report(session,now,4,"error","部分功能异常"),true);
+  check(status().getString("state").equals("部分功能异常"));
+  var tied=report("33333333-3333-3333-3333-333333333333",now,1,"loaded","已加载");tied.putLong("startedElapsed",2);
+  accept.invoke(diagnostics,tied,true);check(status().getString("state").equals("已加载"));
+  var older=report(session,now,5,"error","加载或功能异常");older.putLong("startedElapsed",1);
+  accept.invoke(diagnostics,older,true);check(status().getString("state").equals("已加载"));
+  // Report failure must not close already functional business installations.
+  RuntimeFeatures.unavailable=false;var app2=new android.app.Application();var r2=new android.content.ContentResolver();r2.reportFail=true;app2.resolver=r2;
+  r2.configuration=config;var runtime2=new HostRuntime(app2,new io.github.libxposed.api.XposedInterface());runtime2.start();flush(runtime2);flush(runtime2);
+  check(HostRecoverySignals.needed.getAsBoolean());r2.reportFail=false;refresh(runtime2);check(!HostRecoverySignals.needed.getAsBoolean());
+  runtime2.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime2,"control")).awaitTermination(4,TimeUnit.SECONDS));
+  System.out.println("PASS production HostRuntime + real control/registry + RuntimeDiagnostics: startup failure, failed-feature truth, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance");
+ }
+}'''
+})
+with tempfile.TemporaryDirectory(prefix='nice-host-status-') as temporary:
+    work = Path(temporary)
+    sources = list((root / 'core/src/main/java').rglob('*.java'))
+    sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
+                root / 'runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java']
+    for name, text in fixtures.items():
+        path = work / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        sources.append(path)
+    cp = str(work) + ':' + str(args.json_jar)
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', temporary, *map(str, sources)], check=True)
+    subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.HostStatusChecks', temporary], check=True, timeout=35)

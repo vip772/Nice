@@ -1,0 +1,637 @@
+{
+  "base": "f62b4f2505c088d13f2877f9cf0e1bcd5b7492cf",
+  "version_name": "1.0.29",
+  "version_code": 38,
+  "checks": 18,
+  "all_passed": true,
+  "input_manifest": {
+    "path": "source-manifest.json",
+    "sha256": "8cd3a0555bef01fbfe34126f764df5da724c196a9e119d00a3d580b388b5700e",
+    "files": 368
+  },
+  "input_stability": {
+    "path": "source-stability.json",
+    "sha256": "08d1985f4734439c242919eed100c5d9e340cc5273c47c22ab5c97385dfbc82b"
+  },
+  "evidence_policy": "Selected final successful logs; previous batch summaries retained unchanged as history. No fabricated rerun times; final source manifest remains unchanged.",
+  "not_run": [
+    "Gradle",
+    "Android APK/R8 builds",
+    "real WeChat/native Hook/payments",
+    "device cold-start acceptance",
+    "long-term memory/frame measurements"
+  ],
+  "results": [
+    {
+      "name": "joint-behavior-final",
+      "rc": 0,
+      "scope": "SDK36/API102 联合编译及共享/规则/代际行为",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_payment_joint_sdk.py"
+        ],
+        "environment": {
+          "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+        }
+      },
+      "artifacts": [
+        {
+          "path": "joint-behavior-final.command.json",
+          "sha256": "64f88ad5ac2c0bc96b19b4a10cf697932947fb63cd9e122c084ca9f01062a0d4",
+          "bytes": 139
+        },
+        {
+          "path": "joint-behavior-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "joint-behavior-final.log",
+          "sha256": "930ac4ed62da382da75bd81a1ac8115a59ebfcd286e6724ffa4713a9294d0205",
+          "bytes": 3460
+        }
+      ]
+    },
+    {
+      "name": "install-final",
+      "rc": 0,
+      "scope": "真实安装器、组合、20次启停、逐位置回滚与预算",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_payment_installation_budget.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "install-final.command.json",
+          "sha256": "e89b55d63a0f777775e83c2c75ce6ee2e21d1bbfb8546ef5900231cabbb7869a",
+          "bytes": 107
+        },
+        {
+          "path": "install-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "install-final.log",
+          "sha256": "d89e8e1eb8f61c130a0b8a423c59602160d92eed33fbb30b2e9fb9a250d42d88",
+          "bytes": 1456
+        }
+      ]
+    },
+    {
+      "name": "project-final",
+      "rc": 0,
+      "scope": "XML/架构、core严格编译与行为、入口和语法守卫",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_project.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "project-final.command.json",
+          "sha256": "c59316dc5a9a89c2f183ed5f9989fc7eb96013fb72f30422c0f884aab259268f",
+          "bytes": 87
+        },
+        {
+          "path": "project-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "project-final.log",
+          "sha256": "69a5d97d61a04fe48ac9fa94627967f0f9e3c451d1b4d391a9c7da6c0ace64a1",
+          "bytes": 3081
+        }
+      ]
+    },
+    {
+      "name": "status-final",
+      "rc": 0,
+      "scope": "生产HostRuntime/Registry/Diagnostics当前状态恢复",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_host_runtime_status.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "status-final.command.json",
+          "sha256": "1421e0473a4b0e9174dc714ec00e4c59cbad187bb1c1d013eeebb5187731ce26",
+          "bytes": 99
+        },
+        {
+          "path": "status-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "status-final.log",
+          "sha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17",
+          "bytes": 387
+        }
+      ]
+    },
+    {
+      "name": "api-final",
+      "rc": 0,
+      "scope": "精确接口、回执成功门槛、身份/超时/容量/迟到",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_transfer_api.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "api-final.command.json",
+          "sha256": "f7ae3411bdfd2b889e0f1649de2dfd133892a20037169b4fe39ac914b6541450",
+          "bytes": 92
+        },
+        {
+          "path": "api-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "api-final.log",
+          "sha256": "303d52f74cbdbd7f16ab77a587d97e8be87dff5c8479f626cabe9c7a324de8e3",
+          "bytes": 364
+        }
+      ]
+    },
+    {
+      "name": "recovery-final",
+      "rc": 0,
+      "scope": "故障代际恢复、空闲门控、卸载重试与信号合并",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_host_recovery_signals.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "recovery-final.command.json",
+          "sha256": "e4b845d94fcae4d2c90433a7a45a64edd0ecb076c09d02632857e9c08e28ad1f",
+          "bytes": 101
+        },
+        {
+          "path": "recovery-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "recovery-final.log",
+          "sha256": "3b5249a79375f04adf49c44c8e397e3ab4e934cd7d133fd7639da3061a3331c9",
+          "bytes": 175
+        }
+      ]
+    },
+    {
+      "name": "redpacket-stats-final",
+      "rc": 0,
+      "scope": "红包Stats/State、丢回执与关闭隔离",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_payment_stats_runtime.py",
+          "--kotlin-libs",
+          "/tmp/pl-kotlin-libs"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "redpacket-stats-final.command.json",
+          "sha256": "d9b17a58a38f1353edf21339b7f36448bcdfe497277c840720163f0ca7aaa532",
+          "bytes": 149
+        },
+        {
+          "path": "redpacket-stats-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "redpacket-stats-final.log",
+          "sha256": "1a0043f617ed7c2dc981d90d5a5a2d7f3f99c78b915580444c3a1bfdda9cc01e",
+          "bytes": 201
+        }
+      ]
+    },
+    {
+      "name": "transfer-accounts-final",
+      "rc": 0,
+      "scope": "账号解析、有界缓存、文件失败与切号",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_transfer_accounts.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "transfer-accounts-final.command.json",
+          "sha256": "78d9529b5785280d4126a235af721c4245fa7f6f5d06cc08a1b42ba90fbcb8d5",
+          "bytes": 97
+        },
+        {
+          "path": "transfer-accounts-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "transfer-accounts-final.log",
+          "sha256": "9f05e4406d874229c3a2dfae5d134dfe01118e2a19acdbe03262ed08a635d0f9",
+          "bytes": 383
+        }
+      ]
+    },
+    {
+      "name": "transfer-feedback-final",
+      "rc": 0,
+      "scope": "回复/通知顺序、容量、拒绝与关闭",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_transfer_feedback.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "transfer-feedback-final.command.json",
+          "sha256": "12df2eb05342340e789d0bbe863a60f25f980e2773a79fdf3b3fa5d809092bf9",
+          "bytes": 97
+        },
+        {
+          "path": "transfer-feedback-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "transfer-feedback-final.log",
+          "sha256": "b685f90714c0a43da7d4369270a95f0c9b7eba2e2d5301d751076633b02bad11",
+          "bytes": 390
+        }
+      ]
+    },
+    {
+      "name": "transfer-restore-final",
+      "rc": 0,
+      "scope": "红包/收款配置与附件联合恢复和失败原子性",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_transfer_restore.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "transfer-restore-final.command.json",
+          "sha256": "049dba92482b7f6d5f7518a24b7dd54dd409293213e3113d3a7c4119e7b8595f",
+          "bytes": 96
+        },
+        {
+          "path": "transfer-restore-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "transfer-restore-final.log",
+          "sha256": "86adb26236d23da988aed44b741a5d9e64ecc60ec56f98a125374ecfed76b742",
+          "bytes": 512
+        }
+      ]
+    },
+    {
+      "name": "contacts-final",
+      "rc": 0,
+      "scope": "联系人缓存、刷新和账号代际相关回归",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_contact_directory.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "contacts-final.command.json",
+          "sha256": "c44bb8221de0e20eafefc49f8b53d9e5a90ec501111483720f09fde6c1144b59",
+          "bytes": 97
+        },
+        {
+          "path": "contacts-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "contacts-final.log",
+          "sha256": "5daa9314ce3d5c57f1334e95f7034bdf4ea2733b215f32ed2773a65c578c6663",
+          "bytes": 715
+        }
+      ]
+    },
+    {
+      "name": "contact-transport-final",
+      "rc": 0,
+      "scope": "宿主分页、传输、并发拒绝与载荷校验",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_contact_transport.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "contact-transport-final.command.json",
+          "sha256": "d6e4442a3d376e105ffa4a7a03761cfbb32883e59edce784d83d8c2fa32804f6",
+          "bytes": 97
+        },
+        {
+          "path": "contact-transport-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "contact-transport-final.log",
+          "sha256": "e442d960bf368a83db1149a4b928a69e9b8360b4dc747942b9df8b393bb57dde",
+          "bytes": 643
+        }
+      ]
+    },
+    {
+      "name": "root-final",
+      "rc": 0,
+      "scope": "收款规则/根入口、回执反馈及去重限扫边界",
+      "command": [
+        "python3",
+        "scripts/check_transfer_behavior.py"
+      ],
+      "artifacts": [
+        {
+          "path": "root-final.command.json",
+          "sha256": "8b37b64140afcfc85a814da77039701489ce37db66d923309711d19e520a3029",
+          "bytes": 49
+        },
+        {
+          "path": "root-final.rc",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "root-final.log",
+          "sha256": "21d55c3a4704f050d6640d32f0efb505a847e678aa30d2f873e9f32959de4cdd",
+          "bytes": 1432
+        }
+      ]
+    },
+    {
+      "name": "logging-final",
+      "rc": 0,
+      "scope": "脱敏日志开关、64条上限、持久化/通知与恢复",
+      "command": [
+        "python3",
+        "scripts/check_logging.py",
+        "--json-jar",
+        "/tmp/join-json-20240303.jar"
+      ],
+      "artifacts": [
+        {
+          "path": "logging-final.command.json",
+          "sha256": "985719ae74c2327469a21059c247a93993f0690c684198f662a4297933b95368",
+          "bytes": 84
+        },
+        {
+          "path": "logging-final.rc",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "bytes": 1
+        },
+        {
+          "path": "logging-final.log",
+          "sha256": "a44a9f1957230b6de3adefd65702c86e07a4e4d99eb5328ebe901def22345384",
+          "bytes": 256
+        }
+      ]
+    },
+    {
+      "name": "ui-final",
+      "rc": 0,
+      "scope": "真实SettingsModel及全部设置UI/路由的SDK/Compose编译",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_payment_page_sdk.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "ui-final.command.json",
+          "sha256": "f80fab73e574177828d76163a2f575ed94f4241f89defa35fb03ec7a99616c11",
+          "bytes": 96
+        },
+        {
+          "path": "ui-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "ui-final.log",
+          "sha256": "419d742c4601292c29373edc132750b634097ecacf881694e1071fb68e9fdf6b",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "name": "restore-base-final",
+      "rc": 0,
+      "scope": "基础配置/附件恢复，禁止访问运营记录库",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_payment_restore_runtime.py"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "restore-base-final.command.json",
+          "sha256": "8611951a87ee2ab3c3a225149aff2224861fa371dd1ed2835ff5e120c03437bb",
+          "bytes": 103
+        },
+        {
+          "path": "restore-base-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "restore-base-final.log",
+          "sha256": "0b5686fade01eb414e7af9899bbc287803c5661bba5a061b0af5129d336cc107",
+          "bytes": 290
+        }
+      ]
+    },
+    {
+      "name": "records-final",
+      "rc": 0,
+      "scope": "生产SQL/JDBC SQLite事务、并发、幂等和清空",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_transfer_records.py",
+          "--sqlite-jar",
+          "/tmp/nice-sqlite-jdbc.jar",
+          "--slf4j-jar",
+          "/tmp/nice-slf4j-api.jar"
+        ],
+        "environment": {}
+      },
+      "artifacts": [
+        {
+          "path": "records-final.command.json",
+          "sha256": "9daf87b243fcef5e8a1efeb8b4cfe3759da77ac02c342b9a014abf7ec93ad801",
+          "bytes": 199
+        },
+        {
+          "path": "records-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "records-final.log",
+          "sha256": "92ac9876408b11f82516626d02d97962178b0e70ff7d76553e3d26ba2c98ef21",
+          "bytes": 513
+        }
+      ]
+    },
+    {
+      "name": "source-guard-final",
+      "rc": 0,
+      "scope": "原pl提交18个源码哈希与已明确保持的规则来源",
+      "command": {
+        "argv": [
+          "python3",
+          "scripts/check_payment_source.py",
+          "--source-root",
+          "/tmp/nice-provenance-678d1bf-a8to83c5"
+        ],
+        "environment": {},
+        "source_repository": "https://github.com/vip772/pl",
+        "source_commit": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+        "extraction": "git show committed blobs to temporary directory; original checkout unchanged",
+        "source_files": [
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/PaymentTemplateTimeFormatter.kt",
+            "sha256": "fe7d93d07701bb87fb05a2900e5f4b926aba525efe908351ac85759827d96b40"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketHooker.java",
+            "sha256": "1a3f2ddcc1327be11dfac4d646e48231dcd7c11262959026a0cfeee6208558e5"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketNewGroupBlocker.java",
+            "sha256": "337192eff7b971f513a1646e5c405117abdb83451b0a888f5c6dbd8eacef7870"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketRuleConfig.kt",
+            "sha256": "619d626d269709208c46ed18b633ae0063d8240676a91f71d9520d8a7a8d6566"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketSettings.kt",
+            "sha256": "a83366227f3778c79194d6096e59e55412e627fc3dcdb1c4f3f55ff0e88e6302"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketState.kt",
+            "sha256": "701a6f1426027b9e348d67c8b9bb71cf0e3edc1db22583bf6dacaf41177d7698"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketStats.kt",
+            "sha256": "7a2716189f3947348f53e4e6dbb89f4c0589677bbb4ce0d6d9397b93eece6ec6"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketDatabaseHook.java",
+            "sha256": "2b171b6c3c78f162e1a084e14d742cb94bac63095733504a3a443036e0be3f89"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketFilter.kt",
+            "sha256": "224d4d50c109b1198893f4adeaa9e7ee94ba6579abc7e3bad8e7dcea728aa821"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketMessageHook.java",
+            "sha256": "2389f7cdde619d464018c8276d9c00770b739c6c1140b4693c1d7b30bc0e1c12"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketParser.java",
+            "sha256": "20fe49c4ba05df0048932f7130118e8ee00b6dd959c5939c79c698756abb2174"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketReflector.java",
+            "sha256": "f2b0758b51673fa8864f6c9af1a2b7ff99d8aa7313aabb8c9826b2a98d3d9805"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/grab/RedPacketSilentHandler.java",
+            "sha256": "45eb4ae67084966cde3876014da080cc16e9e54115c74b4c6b249ecfb4e4c45e"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/grab/RedPacketUiAutomator.java",
+            "sha256": "26f4db314f01e7d71e7856aa410730c2e0a9224e3c887a42e44cd8beb28caf04"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketNotificationCenter.java",
+            "sha256": "2deb32f6ec026042cf8faa57fb5e71325128f171e0768756e7267909ff736afc"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketNotifier.java",
+            "sha256": "86c34d2a05e7b624d2f07992832ef5b793c1307606dc7e3a8e6796a35a8b8c08"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketTemplateFormatter.kt",
+            "sha256": "e4149336f21aa4b9ebafe1b288c4f64215882454563dcd42e8237b8346708e4a"
+          },
+          {
+            "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketAutoReply.java",
+            "sha256": "abf71d8ce3bad49169e8356f4deda5f715bf3b58d437a83722e99d37c1e3f207"
+          }
+        ]
+      },
+      "artifacts": [
+        {
+          "path": "source-guard-final.command.json",
+          "sha256": "42cdd0bda00e1062efc441b8d449115e53164330c971408bd6e3000921ba3b98",
+          "bytes": 3811
+        },
+        {
+          "path": "source-guard-final.rc",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "path": "source-guard-final.log",
+          "sha256": "514c47649725fbbfbde53e8cfc926136dc6da7882f84d2d2d88f8fc8f10de36c",
+          "bytes": 200
+        }
+      ]
+    }
+  ],
+  "corrected_attempts": [
+    "joint-behavior-final.initial",
+    "transfer-restore-final.initial",
+    "redpacket-stats-final.initial",
+    "records-final.missing-argument"
+  ]
+}

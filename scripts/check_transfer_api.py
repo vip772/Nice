@@ -22,7 +22,9 @@ public class FeatureContext {
  public void report(Throwable failure){errors.add(failure);}
  public Future<?> submit(Runnable action){if(reject)throw new RejectedExecutionException();if(active)action.run();return CompletableFuture.completedFuture(null);}
  public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(){return new com.nice.mm.core.lifecycle.BudgetCache<>();}
- public void fire(Executable target,Object receiver,Object...args){var callback=callbacks.get(target);if(callback!=null&&active)callback.accept(new FeatureInvocation(){
+ public void fire(Executable target,Object receiver,Object...args){
+  if(target.getDeclaringClass().isInstance(receiver))try{((Method)target).invoke(receiver,args);}catch(ReflectiveOperationException e){throw new AssertionError(e);}
+  var callback=callbacks.get(target);if(callback!=null&&active)callback.accept(new FeatureInvocation(){
   public Object receiver(){return receiver;}public Object argument(int i){return args[i];}public int argumentCount(){return args.length;}
   public void argument(int i,Object v){args[i]=v;}public Object result(){return null;}public Object proceed(){throw new AssertionError();}public Object proceedWith(Object receiver,Object[] arguments){throw new AssertionError();}
  });}
@@ -46,12 +48,27 @@ public class h1 extends com.tencent.mm.modelbase.m1 {public static h1 last;publi
 }'''
 fixtures['com/tencent/mm/plugin/remittance/model/n0.java'] = '''package com.tencent.mm.plugin.remittance.model;
 public class n0 extends com.tencent.mm.modelbase.m1 {public static Object[] arguments;public static int longCalls,shortCalls;public static boolean fail;
- public String process;
+ public static n0 last; public String process;
+ public com.tencent.mm.plugin.wallet_core.utils.x e;
+ public String h="";
+ public com.tencent.mm.plugin.remittance.model.m0 i;
+ public boolean jump;
+ public boolean isJumpRemind(){return jump;}
+ public void onGYNetEnd(int error,String message,org.json.JSONObject response){
+  if(error!=0||response==null)return;
+  var window=response.optJSONObject("intercept_win");
+  e=window==null?null:new com.tencent.mm.plugin.wallet_core.utils.x(window.optInt("win_type"));
+  h=response.optString("half_page_info");
+  i=response.has("open_minimch_guide")?new com.tencent.mm.plugin.remittance.model.m0():null;
+ }
+
  public n0(String tx,String id,int fee,String op,String user,int time,String continuation,String room,int account,String bind,java.util.Map<String,String> subtitles,long subId,String display,String attach){
-  longCalls++;if(fail)throw new IllegalStateException("constructor failure fixture");arguments=new Object[]{tx,id,fee,op,user,time,continuation,room,account,bind,subtitles,subId,display,attach};}
+  last=this;longCalls++;if(fail)throw new IllegalStateException("constructor failure fixture");arguments=new Object[]{tx,id,fee,op,user,time,continuation,room,account,bind,subtitles,subId,display,attach};}
  public n0(String tx,String id,int fee,String op,String user,int time,String room,int account,String bind,java.util.Map<String,String> subtitles,long subId,String display,String attach){shortCalls++;}
  public void setProcessName(String name){process=name;}
 }'''
+fixtures['com/tencent/mm/plugin/wallet_core/utils/x.java'] = 'package com.tencent.mm.plugin.wallet_core.utils;public class x {public int d;public x(int kind){d=kind;}}'
+fixtures['com/tencent/mm/plugin/remittance/model/m0.java'] = 'package com.tencent.mm.plugin.remittance.model;public class m0 {}'
 fixtures['TransferApiChecks.kt'] = '''import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.runtime.host.payment.*
 import com.tencent.mm.plugin.remittance.model.h1
@@ -107,12 +124,48 @@ fun main() {
  host.accepted=false
  check(!api.query(query){error("rejected network callback")})
  host.accepted=true
+ val operationResponse=n0::class.java.getDeclaredMethod("onGYNetEnd",Int::class.javaPrimitiveType,String::class.java,JSONObject::class.java)
+ var receipts=0
+ var confirmed=false
+ check(api.receive(params){receipts++;confirmed=it})
+ check(receipts==0) // queue acceptance cannot be counted as a receipt
+ val operation=n0.last
+ val operationTimeout=PaymentMainQueue.last.callbacks.values.single()
+ context.fire(operationResponse,Any(),0,"ignored",JSONObject())
+ check(receipts==0)
+ context.fire(operationResponse,operation,0,"ignored",JSONObject())
+ operationTimeout()
+ context.fire(operationResponse,operation,0,"duplicate",JSONObject())
+ check(receipts==1&&confirmed&&PaymentMainQueue.last.callbacks.isEmpty())
+ for(body in listOf(JSONObject().put("intercept_win",JSONObject().put("win_type",1)),JSONObject().put("half_page_info","continue"),JSONObject().put("open_minimch_guide",JSONObject()))) {
+  check(api.receive(params){receipts++;confirmed=it})
+  context.fire(operationResponse,n0.last,0,"",body)
+  check(!confirmed)
+ }
+ check(api.receive(params){receipts++;confirmed=it})
+ context.fire(operationResponse,n0.last,7,"",JSONObject())
+ check(!confirmed)
+ check(api.receive(params){receipts++;confirmed=it})
+ val expiredOperation=n0.last
+ PaymentMainQueue.last.callbacks.values.single()()
+ context.fire(operationResponse,expiredOperation,0,"",JSONObject())
+ check(!confirmed&&receipts==6)
+ check(api.receive(params){receipts++;confirmed=it});n0.last.jump=true
+ context.fire(operationResponse,n0.last,0,"",JSONObject());check(!confirmed)
+ check(api.receive(params){receipts++;confirmed=it})
+ context.fire(operationResponse,n0.last,0,"",JSONObject().put("intercept_win",JSONObject().put("win_type",0)).put("real_name_info",JSONObject().put("guide_flag","1")))
+ check(confirmed&&receipts==8) // native ignores guide_flag and a disabled window
+ PaymentMainQueue.last.callbacks.clear()
+ repeat(32){check(api.receive(params){receipts++})}
+ check(!api.receive(params){error("operation capacity")})
+ val lateOperation=n0.last
  repeat(32){check(api.query(query){calls++})}
  check(!api.query(query){error("over capacity callback")})
  val late=PaymentMainQueue.last.callbacks.values.first()
  val last=h1.last
  api.close()
- late();context.fire(response,last,0,"",JSONObject())
+ late();context.fire(response,last,0,"",JSONObject());context.fire(operationResponse,lateOperation,0,"",JSONObject())
+ check(receipts==8)
  check(calls==3&&PaymentMainQueue.last.callbacks.isEmpty()&&!api.canQuery()&&!api.receive(params))
  context.active=false
  println("PASS production transfer API/network: exact 3180 operation/query argument mapping, confirm/refuse, constructor failure once without overload retry, native send once, response identity/dedup, timeout, oversized-response fallback, timer/network rejection, 32-query bound and late-close isolation; explicit platform/host/context/queue doubles, not payment acceptance")

@@ -21,6 +21,7 @@ def fixtures(root: Path):
         'android/content/pm/PackageManager.java': 'package android.content.pm;public class PackageManager {public PackageInfo getPackageInfo(String name,int flags){return new PackageInfo();}}',
         'android/content/Context.java': '''package android.content;public class Context {
  public Context getApplicationContext(){return this;}
+ public ContentResolver getContentResolver(){return new ContentResolver();}
  public java.io.File getFilesDir(){return new java.io.File(System.getProperty("nice.install.files"));}
  public java.io.File getCacheDir(){return getFilesDir();}
  public String getPackageName(){return "com.tencent.mm";}
@@ -28,6 +29,16 @@ def fixtures(root: Path):
  public android.content.pm.PackageManager getPackageManager(){return new android.content.pm.PackageManager();}
  public android.content.pm.ApplicationInfo getApplicationInfo(){return new android.content.pm.ApplicationInfo();}
 }''',
+        'android/content/ContentResolver.java': """package android.content;public class ContentResolver {
+ public static final java.util.Set<String> records=java.util.concurrent.ConcurrentHashMap.newKeySet();
+ public android.os.Bundle call(android.net.Uri uri,String method,String arg,android.os.Bundle data){
+  if(method.equals("transfer-record")){
+   if(data.getInt("fen")!=250)throw new AssertionError("Real received amount");
+   records.add(data.getString("identity"));
+  } else if(!method.equals("transfer-record-snapshot"))throw new AssertionError("Unexpected record request: "+method);
+  android.os.Bundle reply=new android.os.Bundle();reply.putBoolean("ok",true);reply.putString("epoch","00000000-0000-0000-0000-000000000000");return reply;
+ }
+}""",
         'android/app/Application.java': 'package android.app;public class Application extends android.content.Context {public static String getProcessName(){return "com.tencent.mm";}}',
         'android/os/Handler.java': '''package android.os;public final class Handler {
  public static int pendingTimers;private final java.util.Set<Runnable> pending=new java.util.HashSet<>();public Handler(){}public Handler(Looper looper){}
@@ -43,6 +54,8 @@ public class h1 extends com.tencent.mm.modelbase.m1 {
  public static a1 I(org.json.JSONObject response){throw new AssertionError("No host account parse during installation");}
  public void onGYNetEnd(int error,String message,org.json.JSONObject response){}
 }''',
+        'com/tencent/mm/plugin/wallet_core/utils/x.java': 'package com.tencent.mm.plugin.wallet_core.utils;public class x {public int d;public x(int kind){d=kind;}}',
+        'com/tencent/mm/plugin/remittance/model/m0.java': 'package com.tencent.mm.plugin.remittance.model;public class m0 {}',
         'com/tencent/mm/plugin/remittance/model/n0.java': '''package com.tencent.mm.plugin.remittance.model;
 public class n0 extends com.tencent.mm.modelbase.m1 {
  public final Object[] arguments;
@@ -51,6 +64,19 @@ public class n0 extends com.tencent.mm.modelbase.m1 {
   arguments=new Object[]{tx,id,fee,op,user,time,continuation,room,account,bind,subtitles,subId,display,attach};
  }
  public void setProcessName(String name){}
+ public com.tencent.mm.plugin.wallet_core.utils.x e;
+ public String h="";
+ public com.tencent.mm.plugin.remittance.model.m0 i;
+ public boolean jump;
+ public boolean isJumpRemind(){return jump;}
+ public void onGYNetEnd(int error,String message,org.json.JSONObject response){
+  if(error!=0||response==null)return;
+  var window=response.optJSONObject("intercept_win");
+  e=window==null?null:new com.tencent.mm.plugin.wallet_core.utils.x(window.optInt("win_type"));
+  h=response.optString("half_page_info");
+  i=response.has("open_minimch_guide")?new com.tencent.mm.plugin.remittance.model.m0():null;
+ }
+
 }''',
         'v51/r0.java': '''package v51;public class r0 extends com.tencent.mm.modelbase.m1 {
  public r0(String talker,String text,int type,int flags,long id,String source){throw new AssertionError("No text request during installation");}
@@ -87,5 +113,9 @@ public class n0 extends com.tencent.mm.modelbase.m1 {
         'com/tencent/mm/opensdk/modelmsg/WXMiniProgramObject.java': 'package com.tencent.mm.opensdk.modelmsg;public class WXMiniProgramObject {public String userName,path,webpageUrl;public int miniprogramType;}',
     })
     result['android/util/AtomicFile.java'] = literal('check_transfer_accounts.py')['android/util/AtomicFile.java']
+    bundle = literal('check_logging.py')['android/os/Bundle.java']
+    bundle = bundle.replace('    public void putInt', '    public boolean getBoolean(String key) {return Boolean.TRUE.equals(values.get(key));}\n    public boolean getBoolean(String key,boolean fallback) {return values.containsKey(key)?getBoolean(key):fallback;}\n    public int getInt(String key) {return values.get(key) instanceof Number number?number.intValue():0;}\n    public byte[] getByteArray(String key) {return (byte[])values.get(key);}\n    public void putInt')
+    result['android/os/Bundle.java'] = bundle
+    result['android/net/Uri.java'] = literal('check_logging.py')['android/net/Uri.java']
     assert not any(name.startswith('com/nice/') for name in result), 'Production substitutes forbidden'
     return result

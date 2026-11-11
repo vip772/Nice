@@ -18,7 +18,8 @@ public final class RuntimeDiagnostics {
     private static final int MAX_BYTES = 64 * 1024;
     private static final String[] FIELDS = {"framework", "frameworkVersion", "frameworkCode", "api",
             "properties", "hostName", "hostPackage", "hostVersion", "hostCode", "process",
-            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis"};
+            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis", "feature.auto_transfer", "feature.auto_redpacket",
+            "feature.mention_extension", "feature.anti_recall"};
     private final AtomicFile file;
 
     public RuntimeDiagnostics(Context context) {
@@ -27,21 +28,42 @@ public final class RuntimeDiagnostics {
 
     void report(Bundle report, boolean loggingEnabled) throws IOException {
         String event = report.getString("event", "");
-        if (!event.equals("loaded") && !event.equals("error")) throw new IllegalArgumentException("Unsupported event");
+        if (!event.equals("loaded") && !event.equals("error") && !event.equals("state"))
+            throw new IllegalArgumentException("Unsupported event");
         synchronized (LOCK) {
             try {
                 JSONObject root = read();
                 JSONObject status = root.optJSONObject("status");
                 if (status == null) status = new JSONObject();
+                String session = report.getString("session", "");
+                if (!session.isEmpty()) {
+                    if (session.length() != 36 || report.getLong("sequence") <= 0 || report.getLong("startedAt") <= 0)
+                        throw new IllegalArgumentException("Invalid status sequence");
+                    long started = report.getLong("startedAt");
+                    boolean sameSession = session.equals(status.optString("session"));
+                    if (started < status.optLong("startedAt")) return;
+                    if (sameSession && report.getLong("sequence") <= status.optLong("sequence")) return;
+                    if (!sameSession && started == status.optLong("startedAt") &&
+                            report.getLong("startedElapsed") <= status.optLong("startedElapsed")) return;
+                    // Start a fresh snapshot rather than mix metadata from different host processes.
+                    if (!sameSession) status = new JSONObject();
+                    status.put("session", session);
+                    status.put("startedAt", started);
+                    status.put("startedElapsed", report.getLong("startedElapsed"));
+                    status.put("sequence", report.getLong("sequence"));
+                } else if (!status.optString("session").isEmpty()) return;
                 for (String field : FIELDS) {
                     String value = report.getString(field);
                     if (value != null) status.put(field, bounded(value, 512));
                 }
                 long now = System.currentTimeMillis();
                 status.put("lastReport", now);
-                status.put("state", event.equals("loaded") ? "已加载" : "加载或功能异常");
+                String health = report.getString("state");
+                if (health != null && !java.util.Set.of("已加载", "部分功能异常", "加载或功能异常").contains(health))
+                    throw new IllegalArgumentException("Invalid runtime health");
+                status.put("state", health != null ? health : event.equals("loaded") ? "已加载" : "加载或功能异常");
                 root.put("status", status);
-                if (loggingEnabled) {
+                if (loggingEnabled && !event.equals("state")) {
                     JSONArray events = root.optJSONArray("events");
                     if (events == null) events = new JSONArray();
                     JSONArray next = new JSONArray();

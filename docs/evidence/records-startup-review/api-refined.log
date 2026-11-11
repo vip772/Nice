@@ -1,0 +1,1 @@
+PASS production transfer API/network: exact 3180 operation/query argument mapping, confirm/refuse, constructor failure once without overload retry, native send once, response identity/dedup, timeout, oversized-response fallback, timer/network rejection, 32-query bound and late-close isolation; explicit platform/host/context/queue doubles, not payment acceptance

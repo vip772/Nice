@@ -34,6 +34,9 @@ public final class PaymentStatRecoveryChecks {
         PaymentStatRecovery done=new PaymentStatRecovery(null);
         for(int i=0;i<512;i++)check(done.offer(id("done"+i),false,c->{c.accept(PaymentTransactions.Result.COMMITTED);return true;}));
         check(!done.offer(id("full"),false,c->true));done.close();safe.close();
+        var durableRecovery = new PaymentStatRecovery(null, false);
+        for (int i=0;i<2048;i++) check(durableRecovery.offer(id("durable"+i),true,c->{c.accept(PaymentTransactions.Result.COMMITTED);return true;}));
+        durableRecovery.close();
         // Real recovery plus real transaction executor: the durable operation commits,
         // throws while returning its acknowledgement, then confirms the same identity on retry.
         List<Runnable> transactions=new ArrayList<>();List<Runnable> scheduled=new ArrayList<>();

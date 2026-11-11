@@ -13,16 +13,23 @@ public final class PaymentStatRecovery implements AutoCloseable {
     public interface Wakeup { boolean schedule(long delay, Runnable action); }
     private static final class Entry {
         Operation operation;
+        final String identity;
         final boolean idempotent;
         boolean busy, uncertain;
         int attempts;
-        Entry(Operation operation, boolean idempotent) { this.operation=operation; this.idempotent=idempotent; }
+        Entry(String identity, Operation operation, boolean idempotent) {
+            this.identity=identity; this.operation=operation; this.idempotent=idempotent;
+        }
     }
     private final Map<String,Entry> entries=new LinkedHashMap<>();
     private final Wakeup wakeup;
+    private final boolean retainCompleted;
     private int pending, round;
     private boolean closed, queued;
-    public PaymentStatRecovery(Wakeup wakeup) { this.wakeup=wakeup; }
+    public PaymentStatRecovery(Wakeup wakeup) { this(wakeup, true); }
+    public PaymentStatRecovery(Wakeup wakeup, boolean retainCompleted) {
+        this.wakeup=wakeup; this.retainCompleted=retainCompleted;
+    }
     /** Only fixed SHA-256 identities are retained as keys. False is explicit capacity rejection. */
     public boolean offer(String identity, boolean idempotent, Operation operation) {
         if (!enqueue(identity, idempotent, operation)) return false;
@@ -36,7 +43,7 @@ public final class PaymentStatRecovery implements AutoCloseable {
             if(closed) return false;
             if(!entries.containsKey(identity)) {
                 if(entries.size()>=512 || pending>=64) return false;
-                entries.put(identity,new Entry(operation,idempotent)); pending++; round=0;
+                entries.put(identity,new Entry(identity,operation,idempotent)); pending++; round=0;
             }
         }
         return true;
@@ -68,6 +75,7 @@ public final class PaymentStatRecovery implements AutoCloseable {
                         returned=true;entry.busy=false;
                         if(result==PaymentTransactions.Result.COMMITTED || result==PaymentTransactions.Result.UNCHANGED) {
                             entry.operation=null;pending--;
+                            if (!retainCompleted) entries.remove(entry.identity, entry);
                         } else if(result==PaymentTransactions.Result.FAILED && !entry.idempotent) {
                             // Keep the identity but release captured business objects. Requires persistent reconciliation.
                             entry.uncertain=true;entry.operation=null;pending--;

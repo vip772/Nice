@@ -201,7 +201,14 @@ public final class FeatureContextChecks {
             paymentValues.putAll(AutoRedPacketSettings.patch(paymentValues, Map.of("hb_skip_self", true)));
             paymentRegistry.apply(paymentValues, 3180);
             check(installations.get() == 2);
+            paymentRegistry.invalidate(AutoRedPacketSettings.ID);
+            paymentRegistry.apply(paymentValues, 3180);
+            check(installations.get() == 3);
+            check(paymentRegistry.states().get(AutoRedPacketSettings.ID).equals("ENABLED"));
+            paymentRegistry.apply(paymentValues, 3180);
+            check(installations.get() == 3);
             paymentRegistry.close();
+            check(paymentRegistry.states().get(AutoRedPacketSettings.ID).equals("DISABLED"));
 
         }
         System.out.println("PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore");

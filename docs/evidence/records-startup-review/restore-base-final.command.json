@@ -1,0 +1,7 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_payment_restore_runtime.py"
+  ],
+  "environment": {}
+}

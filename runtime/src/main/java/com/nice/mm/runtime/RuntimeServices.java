@@ -281,6 +281,6 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public void close() {
         recovery = null;
-        try { capabilities.close(); } finally { try { capabilities.close(); } finally { try { tasks.close(); } finally { hooks.close(); } } }
+        try { capabilities.close(); } finally { try { tasks.close(); } finally { hooks.close(); } }
     }
 }

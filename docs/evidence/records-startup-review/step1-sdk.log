@@ -1,0 +1,10 @@
+app/src/main/java/com/nice/mm/EmojiChoiceActivity.kt:32:27: warning: the corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+    override fun onCreate(state: Bundle?) {
+                          ^^^^^
+app/src/main/java/com/nice/mm/ui/PaymentRecords.kt:36:51: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+        PaymentRecordRow("今日已收", if (isToday) data?.getLong("todayCount") ?: 0L else 0L,
+                                                  ^^
+app/src/main/java/com/nice/mm/ui/PaymentRecords.kt:37:30: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+            if (isToday) data?.getLong("todayFen") ?: 0L else 0L, "笔")
+                             ^^
+PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8

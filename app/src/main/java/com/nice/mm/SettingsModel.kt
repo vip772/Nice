@@ -85,9 +85,36 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
     fun preparePaymentContacts() { contactDirectory.prepare() }
     fun detachHost() { host = null; clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
+    private val main = Handler(Looper.getMainLooper())
+    private var observing = false
+    private val storageChanged = Runnable { reload() }
+    private val storageObserver = object : android.database.ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) {
+            main.removeCallbacks(storageChanged)
+            if (observing && !cleared) main.postDelayed(storageChanged, 120)
+        }
+    }
+    fun startObserving() {
+        if (observing || cleared) return
+        val resolver = getApplication<Application>().contentResolver
+        try {
+            resolver.registerContentObserver(ConfigStore.URI, false, storageObserver)
+            resolver.registerContentObserver(ConfigStore.STATUS_URI, false, storageObserver)
+            observing = true
+        } catch (_: RuntimeException) {
+            try { resolver.unregisterContentObserver(storageObserver) } catch (_: RuntimeException) { }
+            message = "状态监听暂不可用，重新进入页面可刷新。"
+        }
+    }
+    fun stopObserving() {
+        if (!observing) return
+        observing = false
+        main.removeCallbacks(storageChanged)
+        try { getApplication<Application>().contentResolver.unregisterContentObserver(storageObserver) }
+        catch (_: RuntimeException) { /* Lifecycle exit must still release local work. */ }
+    }
     private var reloadPending = false
     private val store = ConfigStore(application)
-    private val main = Handler(Looper.getMainLooper())
     @Volatile private var cleared = false
     private val worker = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, ArrayBlockingQueue(4),
         { task -> Thread(task, "Nice-settings") }, ThreadPoolExecutor.AbortPolicy()).apply {
@@ -297,8 +324,11 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         } catch (_: RejectedExecutionException) { /* Visible row keeps its placeholder under load. */ }
         return { active.set(false) }
     }
-    fun resetPaymentStatistics() = operate("红包统计已清零", status = false) {
+    fun resetPaymentStatistics() = operate("红包记录已清空", status = true) {
         store.resetPaymentStatistics()
+    }
+    fun resetTransferStatistics() = operate("收款记录已清空", status = true) {
+        store.clearTransferRecords()
     }
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)
@@ -326,6 +356,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             ?: error("无法打开文件")
     }
     override fun onCleared() {
+        stopObserving()
         contactDirectory.close()
         cancelTransferAccounts()
         avatarWorker.shutdownNow()

@@ -1,0 +1,7 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_host_recovery_signals.py"
+  ],
+  "environment": {}
+}

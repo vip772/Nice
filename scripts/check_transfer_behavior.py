@@ -36,10 +36,10 @@ class WeChatTransferApi(context: com.nice.mm.core.feature.FeatureContext, versio
  fun canOperate() = true
  fun canQuery() = true
  fun lastFailureReason() = ""
- fun receive(params: TransferOperationParams): Boolean { operations += "confirm" to params; return accept }
+ fun receive(params: TransferOperationParams, callback: ((Boolean)->Unit)? = null): Boolean { operations += "confirm" to params; if(accept) receipt=callback; return accept }
  fun refund(params: TransferOperationParams): Boolean { operations += "refuse" to params; return accept }
  fun query(params: TransferQueryParams, callback: (QueryResult?) -> Unit): Boolean { queries++; queryCallback = callback; return true }
- companion object { val operations = mutableListOf<Pair<String,TransferOperationParams>>(); var accept = true; var queries = 0; var queryCallback: ((QueryResult?) -> Unit)? = null }
+ companion object { val operations = mutableListOf<Pair<String,TransferOperationParams>>(); var accept = true; var receipt: ((Boolean)->Unit)? = null; var queries = 0; var queryCallback: ((QueryResult?) -> Unit)? = null }
 }''',
     'com/nice/mm/runtime/host/payment/TransferReceiveAccountStore.kt': '''package com.nice.mm.runtime.host.payment
 import org.json.JSONObject
@@ -65,6 +65,12 @@ class TransferSuccessFeedback(context: com.nice.mm.core.feature.FeatureContext, 
  fun onReceived(key: String, message: TransferObservedMessage, info: TransferMessageInfo, rule: TransferEffectiveRule) { notices++ }
  companion object { var notices = 0 }
 }''',
+    'com/nice/mm/runtime/host/payment/TransferRecords.kt': """package com.nice.mm.runtime.host.payment
+class TransferRecords(feature: com.nice.mm.core.feature.FeatureContext, app: android.app.Application) {
+ fun prepare(): String = "epoch"
+ fun received(key: String, fen: Int, epoch: String?) { check(fen==250&&epoch=="epoch"); recorded++ }
+ companion object { var recorded=0 }
+}""",
     'TransferBehaviorChecks.kt': '''package com.nice.mm.core
 import com.nice.mm.core.config.*
 import com.nice.mm.core.feature.*
@@ -106,11 +112,20 @@ fun main() {
  emit("pending1"); emit("done","3"); emit("old",time=System.currentTimeMillis()-180000); emit("out",outgoing=true)
  emit("self",payer="self"); emit("other",receiver="other")
  check(WeChatTransferApi.operations.size == start + 5)
+ check(TransferSuccessFeedback.notices==0&&com.nice.mm.runtime.host.payment.TransferRecords.recorded==0)
+ WeChatTransferApi.receipt!!(false)
+ check(TransferSuccessFeedback.notices==0)
+ emit("receipt-success")
+ WeChatTransferApi.receipt!!(true)
+ check(TransferSuccessFeedback.notices==1&&com.nice.mm.runtime.host.payment.TransferRecords.recorded==1)
+ val oldReceipt=WeChatTransferApi.receipt!!
  emit("seconds",time=System.currentTimeMillis()/1000)
  check(WeChatTransferApi.operations.last().second.totalFee == 250)
  check(WeChatTransferApi.operations.last().second.transferAttach == "attach")
  patch("transfer_mode" to 1,"transfer_whitelist" to "friend", "transfer_refund_rejected" to true)
  emit("blocked")
+ oldReceipt(true)
+ check(TransferSuccessFeedback.notices==1)
  check(WeChatTransferApi.operations.last().first == "refuse")
  patch("transfer_whitelist" to "room@chatroom")
  emit("group",talker="room@chatroom")
@@ -165,10 +180,53 @@ fun main() {
  val restored = ConfigCodec.decode(schema,ConfigCodec.encode(schema,values,true),true)
  check(AutoTransferSettings.snapshot(restored) == AutoTransferSettings.snapshot(values))
  check(!AutoRedPacketSettings.snapshot(restored).getBoolean("hb_auto_enable",true))
+ // Controlled monotonic timestamps against the real root cleanup, no sleeps or clock mutation.
+ val callback = TransferMessageObserver.callback!!
+ val rootField = callback.javaClass.declaredFields.first { it.type == AutoTransferFeature::class.java }.apply { isAccessible = true }
+ val root = rootField.get(callback)
+ val mapField = AutoTransferFeature::class.java.getDeclaredField("handledTransfers").apply { isAccessible = true }
+ @Suppress("UNCHECKED_CAST") val handled = mapField.get(root) as com.nice.mm.core.lifecycle.BoundedStateMap<String,Long>
+ val cleanup = AutoTransferFeature::class.java.getDeclaredMethod("cleanupHandledTransfers", java.lang.Long.TYPE).apply { isAccessible = true }
+ val begun = AutoTransferFeature::class.java.getDeclaredField("handledCleanupStarted").apply { isAccessible = true }
+ val last = AutoTransferFeature::class.java.getDeclaredField("lastHandledCleanupNanos").apply { isAccessible = true }
+ val ttl = 3600_000_000_000L
+ val interval = 60_000_000_000L
+ handled.clear(); begun.setBoolean(root, false)
+ repeat(64) { handled["expired-$it"] = -ttl - 1 }
+ handled["boundary"] = -ttl
+ cleanup.invoke(root, 0L)
+ check(handled.size == 1 && handled["boundary"] != null)
+ repeat(64) { handled["rate-$it"] = -ttl - 1 }
+ cleanup.invoke(root, interval - 1)
+ check(handled.size == 65)
+ cleanup.invoke(root, interval)
+ check(handled.isEmpty())
+ handled.clear(); begun.setBoolean(root, false)
+ val beforeWrap = Long.MAX_VALUE - interval / 2
+ repeat(64) { handled["wrap-$it"] = beforeWrap - ttl - 1 }
+ cleanup.invoke(root, beforeWrap)
+ check(handled.isEmpty())
+ repeat(64) { handled["wrap-rate-$it"] = beforeWrap - ttl - 1 }
+ cleanup.invoke(root, beforeWrap + interval - 1)
+ check(handled.size == 64)
+ cleanup.invoke(root, beforeWrap + interval)
+ check(handled.isEmpty())
+ // Full tables keep live markers, reject overflow and release expired markers on the next scan.
+ handled.clear(); begun.setBoolean(root, false)
+ repeat(4096) { handled["capacity-$it"] = 0L }
+ try { handled["overflow"] = 0L; error("Unbounded transfer table") }
+ catch (_: java.util.concurrent.RejectedExecutionException) { }
+ cleanup.invoke(root, ttl)
+ check(handled.size == 4096)
+ cleanup.invoke(root, ttl + interval)
+ check(handled.isEmpty())
  registry.close(); services.close()
+ check(handled.isEmpty())
+ try { handled["late"] = 0L; error("Late table mutation") }
+ catch (_: java.util.concurrent.RejectedExecutionException) { }
  check(services.handles.used() == 0L && errors.isEmpty())
  check(TransferMessageParser.parse(xml("alias").replace("transferid","trans_id"),"fallback")!!.transId == "alias")
- println("PASS production transfer root/parser/rules/settings + real registry: pending subtypes, duplicate/history/self/receiver/outgoing filters, seconds timestamp, white/group/amount/keyword/quiet refusal, account query/cache/fallback, delayed-close guards, 20 independent toggles, redpacket disable isolation, group inheritance vs empty, template/default/chat precedence and backup round trip; explicit host/API/feedback/queue doubles, not real payment acceptance")
+ println("PASS production transfer root/parser/rules/settings + real registry: pending subtypes, duplicate/history/self/receiver/outgoing filters, seconds timestamp, white/group/amount/keyword/quiet refusal, account query/cache/fallback, delayed-close guards, 20 independent toggles, redpacket disable isolation, group inheritance vs empty, template/default/chat precedence and backup round trip; monotonic TTL boundary/one-minute scan limit/negative and wrapped clock/4096 capacity/late close; explicit host/API/feedback/queue doubles, not real payment acceptance")
 }
 '''
 }

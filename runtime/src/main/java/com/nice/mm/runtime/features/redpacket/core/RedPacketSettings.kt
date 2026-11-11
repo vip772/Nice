@@ -38,12 +38,45 @@ class RedPacketSettings(
         return if (unit == 1) value * 1000L else value.toLong()
     }
 
-    fun ruleTemplates(): List<RedPacketRuleTemplate> {
-        return RedPacketRuleConfig.parseTemplates(getString(RedPacketRuleConfig.KEY_TEMPLATES, ""))
+    private data class Parsed<T>(val source: String, val values: List<T>)
+    private val parsed = featureContext.cache<String, Parsed<*>>()
+
+    /** Four slots in the feature byte budget. Parse outside the cache lock; close drops all slots. */
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> parsed(key: String, decode: (String) -> List<T>): List<T> {
+        if (!featureContext.isActive) return emptyList()
+        val source = getString(key, "")
+        synchronized(parsed) {
+            val saved = parsed.get(key)
+            if (saved?.source == source) return saved.values as List<T>
+        }
+        val values = java.util.List.copyOf(decode(source))
+        synchronized(parsed) {
+            if (!featureContext.isActive) return emptyList()
+            val saved = parsed.get(key)
+            if (saved?.source == source) return saved.values as List<T>
+            // A concurrent config transaction may have replaced this source while decoding.
+            if (getString(key, "") == source) {
+                parsed.remove(key)
+                try {
+                    parsed.put(key, Parsed(source, values), 512L + source.length * 8L + values.size * 1024L)
+                } catch (_: java.util.concurrent.RejectedExecutionException) {
+                    // Caching is optional: preserve valid rules when the shared byte budget is full.
+                }
+            }
+        }
+        return values
     }
 
-    fun ruleBindings(): List<RedPacketRuleBinding> {
-        return RedPacketRuleConfig.parseBindings(getString(RedPacketRuleConfig.KEY_BINDINGS, ""))
+    fun ruleTemplates(): List<RedPacketRuleTemplate> =
+        parsed(RedPacketRuleConfig.KEY_TEMPLATES, RedPacketRuleConfig::parseTemplates)
+
+    fun ruleBindings(): List<RedPacketRuleBinding> =
+        parsed(RedPacketRuleConfig.KEY_BINDINGS, RedPacketRuleConfig::parseBindings)
+
+    fun replySteps(key: String): List<RedPacketReplyStep> {
+        require(key == KEY_REPLY_ITEMS || key == KEY_REPLY_GROUP_ITEMS)
+        return parsed(key, RedPacketRuleConfig::parseReplySteps)
     }
 
     fun isUserInList(id: String?, listKey: String): Boolean {
@@ -54,8 +87,6 @@ class RedPacketSettings(
     }
 
     companion object {
-        const val PREFS_NAME = "Hchat_redpacket_config"
-
         const val KEY_ENABLE = "hb_auto_enable"
         const val KEY_SKIP_PRIVATE = "hb_skip_private"
         const val KEY_SKIP_SELF = "hb_skip_self"

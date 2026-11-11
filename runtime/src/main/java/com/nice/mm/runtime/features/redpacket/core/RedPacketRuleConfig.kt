@@ -224,16 +224,14 @@ class RedPacketRuleResolver(private val settings: RedPacketSettings) {
             }
             val storedSteps = settings.getString(RedPacketSettings.KEY_REPLY_ITEMS, "")
             val replySteps = if (replyEnabled && storedSteps.isNotBlank()) {
-                RedPacketRuleConfig.parseReplySteps(storedSteps)
+                settings.replySteps(RedPacketSettings.KEY_REPLY_ITEMS)
             } else if (replyEnabled) {
                 RedPacketRuleConfig.legacyReplySteps(replyMode, replyText, replyDelay, settings.getBoolean(RedPacketSettings.KEY_REPLY_RANDOM, false))
             } else {
                 emptyList()
             }
             val groupReplySteps = if (settings.contains(RedPacketSettings.KEY_REPLY_GROUP_ITEMS)) {
-                RedPacketRuleConfig.parseReplySteps(
-                    settings.getString(RedPacketSettings.KEY_REPLY_GROUP_ITEMS, "")
-                )
+                settings.replySteps(RedPacketSettings.KEY_REPLY_GROUP_ITEMS)
             } else {
                 replySteps
             }

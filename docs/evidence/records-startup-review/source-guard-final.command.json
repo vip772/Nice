@@ -1,0 +1,86 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_payment_source.py",
+    "--source-root",
+    "/tmp/nice-provenance-678d1bf-a8to83c5"
+  ],
+  "environment": {},
+  "source_repository": "https://github.com/vip772/pl",
+  "source_commit": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "extraction": "git show committed blobs to temporary directory; original checkout unchanged",
+  "source_files": [
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/PaymentTemplateTimeFormatter.kt",
+      "sha256": "fe7d93d07701bb87fb05a2900e5f4b926aba525efe908351ac85759827d96b40"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketHooker.java",
+      "sha256": "1a3f2ddcc1327be11dfac4d646e48231dcd7c11262959026a0cfeee6208558e5"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketNewGroupBlocker.java",
+      "sha256": "337192eff7b971f513a1646e5c405117abdb83451b0a888f5c6dbd8eacef7870"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketRuleConfig.kt",
+      "sha256": "619d626d269709208c46ed18b633ae0063d8240676a91f71d9520d8a7a8d6566"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketSettings.kt",
+      "sha256": "a83366227f3778c79194d6096e59e55412e627fc3dcdb1c4f3f55ff0e88e6302"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketState.kt",
+      "sha256": "701a6f1426027b9e348d67c8b9bb71cf0e3edc1db22583bf6dacaf41177d7698"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketStats.kt",
+      "sha256": "7a2716189f3947348f53e4e6dbb89f4c0589677bbb4ce0d6d9397b93eece6ec6"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketDatabaseHook.java",
+      "sha256": "2b171b6c3c78f162e1a084e14d742cb94bac63095733504a3a443036e0be3f89"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketFilter.kt",
+      "sha256": "224d4d50c109b1198893f4adeaa9e7ee94ba6579abc7e3bad8e7dcea728aa821"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketMessageHook.java",
+      "sha256": "2389f7cdde619d464018c8276d9c00770b739c6c1140b4693c1d7b30bc0e1c12"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketParser.java",
+      "sha256": "20fe49c4ba05df0048932f7130118e8ee00b6dd959c5939c79c698756abb2174"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketReflector.java",
+      "sha256": "f2b0758b51673fa8864f6c9af1a2b7ff99d8aa7313aabb8c9826b2a98d3d9805"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/grab/RedPacketSilentHandler.java",
+      "sha256": "45eb4ae67084966cde3876014da080cc16e9e54115c74b4c6b249ecfb4e4c45e"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/grab/RedPacketUiAutomator.java",
+      "sha256": "26f4db314f01e7d71e7856aa410730c2e0a9224e3c887a42e44cd8beb28caf04"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketNotificationCenter.java",
+      "sha256": "2deb32f6ec026042cf8faa57fb5e71325128f171e0768756e7267909ff736afc"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketNotifier.java",
+      "sha256": "86c34d2a05e7b624d2f07992832ef5b793c1307606dc7e3a8e6796a35a8b8c08"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketTemplateFormatter.kt",
+      "sha256": "e4149336f21aa4b9ebafe1b288c4f64215882454563dcd42e8237b8346708e4a"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketAutoReply.java",
+      "sha256": "abf71d8ce3bad49169e8356f4deda5f715bf3b58d437a83722e99d37c1e3f207"
+    }
+  ]
+}

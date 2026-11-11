@@ -1,0 +1,7 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_transfer_feedback.py"
+  ],
+  "environment": {}
+}

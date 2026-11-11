@@ -53,6 +53,14 @@ class MainActivity : ComponentActivity() {
         model.detachHost()
         if (session.attach(intent)) connectHost(intent)
     }
+    override fun onStart() {
+        super.onStart()
+        if (session.check()) model.startObserving()
+    }
+    override fun onStop() {
+        model.stopObserving()
+        super.onStop()
+    }
     override fun onResume() {
         super.onResume()
         if (session.check()) {

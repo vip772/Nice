@@ -54,7 +54,6 @@ public final class RedPacketAutoReply {
     private final RedPacketSettings settings;
     private final RedPacketState state;
     private final LoginProvider loginProvider;
-    private final Logger logger;
     private final RedPacketTemplateFormatter formatter;
     private final Random random = new Random();
     private static final String AT_SENDER_TOKEN = "{@发红包的人}";
@@ -67,7 +66,7 @@ public final class RedPacketAutoReply {
     public RedPacketAutoReply(com.nice.mm.core.feature.FeatureContext featureContext, RedPacketSettings settings,
                               RedPacketState state,
                               LoginProvider loginProvider,
-                              Logger logger, RedPacketTemplateFormatter formatter,
+                              Logger ignoredLogger, RedPacketTemplateFormatter formatter,
                               PaymentTextSender textSender, PaymentXmlSender xmlSender,
                               com.nice.mm.runtime.host.payment.PaymentImageSender imageSender,
                               com.nice.mm.runtime.host.payment.PaymentFileSender fileSender,
@@ -90,7 +89,6 @@ public final class RedPacketAutoReply {
         this.settings = settings;
         this.state = state;
         this.loginProvider = loginProvider;
-        this.logger = logger;
         this.formatter = java.util.Objects.requireNonNull(formatter);
     }
 
@@ -404,5 +402,4 @@ public final class RedPacketAutoReply {
         return !TextUtils.isEmpty(sender) && !TextUtils.isEmpty(my) && sender.equals(my);
     }
 
-    private void log(String message) { /* Legacy formatter diagnostics are deliberately not forwarded. */ }
 }

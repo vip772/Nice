@@ -12,6 +12,7 @@ import java.util.concurrent.RejectedExecutionException;
 /** Sole configuration disk owner. Call from a worker, never a UI or hook callback. */
 public final class ConfigStore {
     public static final Uri URI = Uri.parse("content://com.nice.mm.config/settings");
+    public static final Uri STATUS_URI = Uri.parse("content://com.nice.mm.config/status");
     public static final ConfigSchema SCHEMA = ConfigSchema.standard();
     private static final Object LOCK = new Object();
     private final Context context;
@@ -63,6 +64,8 @@ public final class ConfigStore {
             boolean enabled = Boolean.TRUE.equals(readLocked().get(ConfigSchema.LOGGING_ENABLED.id()));
             new RuntimeDiagnostics(context).report(report, enabled);
         }
+        try { context.getContentResolver().notifyChange(STATUS_URI, null); }
+        catch (RuntimeException ignored) { /* The next foreground snapshot remains authoritative. */ }
     }
     public void update(String id, Object value) throws IOException {
         updateAll(Map.of(id, value));
@@ -178,6 +181,22 @@ public final class ConfigStore {
         }
         notifyCommitted();
     }
+    public android.os.Bundle transferRecords() {
+        requireWorker();
+        try (TransferRecordStore records = new TransferRecordStore(context)) { return records.snapshot(); }
+    }
+    public void clearTransferRecords() {
+        requireWorker();
+        try (TransferRecordStore records = new TransferRecordStore(context)) { records.clear(); }
+        notifyCommitted();
+    }
+    public boolean recordTransfer(String identity, int fen, String epoch) {
+        requireWorker();
+        TransferRecordStore.Result result;
+        try (TransferRecordStore records = new TransferRecordStore(context)) { result = records.record(identity, fen, epoch); }
+        if (result == TransferRecordStore.Result.ADDED) notifyCommitted();
+        return true; // A duplicate or deliberately cleared request is fully handled.
+    }
     private boolean paymentRegistered() {
         return SCHEMA.keys().stream().anyMatch(key -> key.id().equals(
                 com.nice.mm.core.feature.AutoRedPacketSettings.PRESENT.id()));
@@ -197,6 +216,21 @@ public final class ConfigStore {
         }
         if (inserted) notifyCommitted();
         return true; // Duplicate means already committed, not refused.
+    }
+    /** Public settings snapshot plus reset generation, captured under the storage lock. */
+    public android.os.Bundle hostSnapshot() throws IOException {
+        requireWorker();
+        synchronized (LOCK) {
+            android.os.Bundle result = new android.os.Bundle();
+            result.putByteArray("config", ConfigCodec.encode(SCHEMA, readLocked(), true));
+            String epoch = "";
+            if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
+                try (PaymentAmountStore amounts = new PaymentAmountStore(context)) { epoch = amounts.epoch(); }
+            }
+            result.putString("paymentEpoch", epoch);
+            result.putBoolean("ok", true);
+            return result;
+        }
     }
     /** Snapshot and reset token must be observed under the same storage lock. */
     public android.os.Bundle paymentSnapshot() throws IOException {

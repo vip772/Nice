@@ -62,6 +62,16 @@ public final class FeatureRegistry implements AutoCloseable {
         }
         recoveryNeeded = failed;
     }
+    public synchronized Map<String, String> states() {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (var entry : controllers.entrySet()) result.put(entry.getKey(), entry.getValue().state().name());
+        return Map.copyOf(result);
+    }
+    /** A changed external storage generation must reopen only its owner on the next apply. */
+    public synchronized void invalidate(String id) {
+        if (!definitions.containsKey(id)) throw new IllegalArgumentException("Unknown feature");
+        applied.remove(id);
+    }
     private static boolean sameInstallation(FeatureDefinition definition, Map<String,Object> next,
                                             Map<String,Object> previous) {
         if (previous == null) return false;

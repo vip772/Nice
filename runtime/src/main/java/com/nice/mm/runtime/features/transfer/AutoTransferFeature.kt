@@ -23,8 +23,11 @@ class AutoTransferFeature private constructor(
     private val accounts = TransferReceiveAccountStore(context, application, directory, transferApi)
     private val feedback = TransferSuccessFeedback(context, application, version, loader, settings, directory)
     private val ruleResolver = TransferRuleResolver(settings)
+    private val records = TransferRecords(context, application)
     private val token = Any()
     @Volatile private var closed = false
+    private var handledCleanupStarted = false
+    private var lastHandledCleanupNanos = 0L
     private data class TransferAttempt(val success: Boolean, val failure: String = "")
     init {
         context.own(this)
@@ -164,16 +167,22 @@ class AutoTransferFeature private constructor(
     ) {
         if (!isCurrent(token)) return
         directory.verifyAccount()
-        val attempt = operateTransfer(message, info, "confirm", account)
+        val epoch = records.prepare()
+        val accountId = directory.account()
+        val attempt = operateTransfer(message, info, "confirm", account) { confirmed ->
+            if (isCurrent(token) && confirmed) {
+                directory.verifyAccount()
+                records.received("$accountId:${transferKey(info)}", info.totalFee, epoch)
+                feedback.onReceived(transferKey(info), message, info, rule)
+            }
+        }
         if (!attempt.success) {
             logError(
                 if (attempt.failure.isBlank()) "自动收款失败" else "自动收款失败: ${attempt.failure}",
                 null
             )
         }
-        if (!attempt.success) return
-        if (!isCurrent(token)) return
-        feedback.onReceived(transferKey(info), message, info, rule)
+        // Queue acceptance is distinct from the operation receipt above.
     }
 
     private fun refundTransfer(
@@ -201,7 +210,8 @@ class AutoTransferFeature private constructor(
         message: TransferObservedMessage,
         info: TransferMessageInfo,
         op: String,
-        account: TransferReceiveAccount?
+        account: TransferReceiveAccount?,
+        received: ((Boolean) -> Unit)? = null
     ): TransferAttempt {
         if (TextUtils.isEmpty(info.transactionId) || TextUtils.isEmpty(info.transId)) {
             return TransferAttempt(false, "转账单号缺失")
@@ -227,22 +237,26 @@ class AutoTransferFeature private constructor(
             subRecvChannelId = account?.subChannelId ?: 0L,
             transferAttach = info.transferAttach
         )
-        val success = if (op == "refuse") api.refund(params) else api.receive(params)
+        val success = if (op == "refuse") api.refund(params) else api.receive(params, received)
         return TransferAttempt(success, if (success) "" else api.lastFailureReason())
     }
 
-    private fun markTransferOnce(info: TransferMessageInfo): Boolean {
+    @Synchronized private fun markTransferOnce(info: TransferMessageInfo): Boolean {
         val key = transferKey(info)
         if (key == "::") return true
-        cleanupHandledTransfers()
         if (key.length > 8192) { logError("identity", null); return false }
-        return handledTransfers.putIfAbsent(key, System.currentTimeMillis()) == null
+        val now = System.nanoTime()
+        cleanupHandledTransfers(now)
+        return handledTransfers.putIfAbsent(key, now) == null
     }
 
-    private fun cleanupHandledTransfers() {
-        if (handledTransfers.size < 64) return
-        val deadline = System.currentTimeMillis() - HANDLED_TRANSFER_TTL_MS
-        handledTransfers.entries.filter { it.value < deadline }.forEach { handledTransfers.remove(it.key) }
+    private fun cleanupHandledTransfers(now: Long) {
+        if (handledTransfers.size < 64 || (handledCleanupStarted &&
+                now - lastHandledCleanupNanos < HANDLED_CLEANUP_INTERVAL_NANOS)) return
+        handledCleanupStarted = true
+        lastHandledCleanupNanos = now
+        for (entry in handledTransfers.entries)
+            if (now - entry.value > HANDLED_TRANSFER_TTL_NANOS) handledTransfers.remove(entry.key)
     }
 
     private fun transferKey(info: TransferMessageInfo): String = buildString {
@@ -268,7 +282,8 @@ class AutoTransferFeature private constructor(
     }
     companion object {
         const val ID = "auto_transfer"
-        private const val HANDLED_TRANSFER_TTL_MS = 60 * 60 * 1000L
+        private const val HANDLED_TRANSFER_TTL_NANOS = 60 * 60 * 1_000_000_000L
+        private const val HANDLED_CLEANUP_INTERVAL_NANOS = 60 * 1_000_000_000L
         private const val TRANSFER_FRESHNESS_MS = 2 * 60 * 1000L
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             val host = HostEnvironment.capture(application)

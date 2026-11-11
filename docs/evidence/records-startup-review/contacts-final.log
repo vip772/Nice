@@ -1,0 +1,4 @@
+PASS cache: restart/account isolation, path hashing, cancelled/invalid write retains complete snapshot, checksum/truncation/trailing data, 3-account eviction, 20000 records
+PASS directory: early disk warmup, immediate old rows, background all-or-nothing refresh, real restart cache, identity failure/switch, stale/timeout callbacks, first-page visibility, duplicate/error rejection, complete empty list
+PASS lifecycle: 20 attach/load/cancel/close cycles, coalesced requests, late isolation, bounded worker rejection, disk false/exception keeps live rows, picker exit during warmup
+JVM production controller/cache checks; Android/Binder/host query boundaries are explicit doubles, no device timing or APK acceptance

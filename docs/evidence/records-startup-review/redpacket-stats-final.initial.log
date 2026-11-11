@@ -1,0 +1,2 @@
+usage: check_payment_stats_runtime.py [-h] --kotlin-libs KOTLIN_LIBS
+check_payment_stats_runtime.py: error: the following arguments are required: --kotlin-libs

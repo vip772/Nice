@@ -1,0 +1,1007 @@
+{
+  "base": "f62b4f2505c088d13f2877f9cf0e1bcd5b7492cf",
+  "scope": "198 production Java/Kotlin files reviewed in this task; inventory hashes establish source coverage, not execution coverage. Third-party implementations and precompiled native .so internals excluded.",
+  "counts": {
+    "app 页面、设置、联系人与头像": 34,
+    "core 配置、功能、生命周期与共享域": 56,
+    "runtime 入口、管理器、宿主与平台基础": 22,
+    "runtime 配置与诊断存储": 12,
+    "runtime 撤回与艾特": 12,
+    "runtime 红包与回复": 16,
+    "runtime 收款": 5,
+    "runtime 公共支付域": 39,
+    "runtime AAC/Silk Java 桥": 2
+  },
+  "files": [
+    {
+      "path": "app/src/main/java/com/nice/mm/ContactAvatarDecoder.kt",
+      "sha256": "81aff04d61dc8d426a7cc4f8534d35bdf918baa12472de6252cd49b932287a8c",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/EmojiChoiceActivity.kt",
+      "sha256": "0561f25fe4fdc522a600b9d1765008941e6329fea606f8fad938899de3d11b3c",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/HostSession.java",
+      "sha256": "ab366709d5f4a17e418b1647548bbb44dc5f1328c1117d6fa3c4af4679305e58",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/MainActivity.kt",
+      "sha256": "e50cc9f7d315c40c8dde79820e519adf52150f3342ac753fcfbfc10c059bce29",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/SettingsModel.kt",
+      "sha256": "d59f652606a91b2e5ddb6e86a6e0c36b9856056dde7fe6a4ebee338bc1e7491c",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/contacts/ContactDirectory.kt",
+      "sha256": "f359e4c7ae7fdd65c366256c6e97c3df526845045a3a8bb90aa3765c154549af",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/contacts/ContactSnapshotStore.kt",
+      "sha256": "dbdba927d8aaaa2c4a918f431e9e7ef59b74a614d4649df986628f9cb0ac1210",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/contacts/PaymentContact.kt",
+      "sha256": "87d1487a9cb020ebf1ef4782b78b7276db734939e6544bca8bd28401ed879840",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/contacts/ReceiverContactDirectoryTransport.kt",
+      "sha256": "e52cb17607272bd7073e286bae48b48a42b6dc75e89b77deacfcf90ca77ac853",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/AntiRecallPage.kt",
+      "sha256": "f513583430fef33aedee663d212de6626dfe27de6c5eda974f6667fa67db626d",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/AutoRedPacketPage.kt",
+      "sha256": "e52b59f63950bd36f2b0d99ff0464afb3849c8723884c7609f2fb83a8f1ed037",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/AutoTransferPage.kt",
+      "sha256": "a18136b99309fc80533a494ab5acfc387ec29047e963cb56f99c2927af2e00cf",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/Components.kt",
+      "sha256": "dc98777eddc6a945dc55ac5834521d796d36c3f73f1001d606d2890a7b626708",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/EnabledFeaturesPage.kt",
+      "sha256": "b1b13618f9f45cdbda72c65488c62a62e111455b301adf43156df4ed397f975a",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt",
+      "sha256": "086a2e8bea38f10841f0bdd57d6e8c825b8f2fc1b06f00294fb9e440c29f638f",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/FeaturesPage.kt",
+      "sha256": "ca7c21053dc739b086f13e23db7c0e62237f5d8222de78576315a7381e2848f1",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/GradientEditor.kt",
+      "sha256": "fe0fae53a431cb5c2ed3c48842167861767cbaf2a2b6c2d66e74578497ba8c14",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/HomePage.kt",
+      "sha256": "bc7bc057f2407a0b0935eade12facbca444af6159a5cbae1e2593dc6b506f50c",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/LogPage.kt",
+      "sha256": "aafe0e9eb93d2b02f20691176db7a0a043f8843f26c42d7b1992f39925618d7e",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/MentionExtensionPage.kt",
+      "sha256": "e50bb3ea76df5c549b17a4ac081da4bdac9bf60af14d254dabdf26ade738b577",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/NiceApp.kt",
+      "sha256": "16eada27f5889793702375ad7ddb7028671e7c116c29064432bacaf13386752d",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentAlertSettings.kt",
+      "sha256": "8d287173187f9eebbcb2037986c448667dc1942afbd7fa0cb88aa658cba43ec5",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentBindingsEditor.kt",
+      "sha256": "6357e6c72405962877f99427c101bab8d22fd38ba4200380b5d83b8943e4cfe9",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentContactAvatar.kt",
+      "sha256": "29597197b8251c9fad08cdcdff93d1301a752cb7a2d1b88829f617b89d8f58b9",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentContactPicker.kt",
+      "sha256": "4ef55f3c57af5697da6a874e40f10691a330776f875149ddd9097bbbe3a907a0",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentControls.kt",
+      "sha256": "5b7105add40c462b653f9517c6103eb38a7b35c39b836a7c44199f25bcab0eab",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentDefaultRule.kt",
+      "sha256": "a55e75f89a7cb9c823b0858680b7d6c9e888d561704816271ecf78dfe15f6544",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentRecords.kt",
+      "sha256": "2029b2a8ac39c59430da8388b3d3c67a56997ff4be59d099cace6a2d2dd736dc",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentReplyContent.kt",
+      "sha256": "47dac897d6900d690330602a1a7ab0825e84479126f9a736a54c8c7a59caf4bd",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentStepsEditor.kt",
+      "sha256": "2575760859e01eab9635c1b5d8b47b5c085950f7b14387156fac95495df34c9f",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentTemplatesEditor.kt",
+      "sha256": "6655a79e9ceae548935ef963ac0eb7277c46180f454a6eb598219b05e8e9e280",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/SettingsPage.kt",
+      "sha256": "862392f60ea43281a9612a167a4e036e8c0d3d8e4a76cdf8bff890ad29540c59",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/TransferRulesEditor.kt",
+      "sha256": "400636e61ec2b2cccb27bf29f8b1087ad247fbcb2db2f76120a7d6b630c55a64",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/theme/NiceTheme.kt",
+      "sha256": "f229a3048d50facd262e6b65c3515c03061ab42a018136a2ad7247d55ee603df",
+      "group": "app 页面、设置、联系人与头像"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/config/BackupPolicy.java",
+      "sha256": "350eed6f11730650f8d7eba93d330907f4800a64b10132d4ee047c8f970c4be9",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/config/ConfigCodec.java",
+      "sha256": "b3171fb80dc9fa01c3f861d5b9ad43e905f5f815cfe87aca9becc7ca2e48d162",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/config/ConfigSchema.java",
+      "sha256": "ce148320b7ebae54fe33fc6b9ee5625160da5d24c8466274779c8e445acc8919",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/config/RetiredPaymentSettings.java",
+      "sha256": "9430dfe52c2e09293fca60fdda186426c4b63a4f7cdb4596ac9e5fc3b0d9e712",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/config/SettingKey.java",
+      "sha256": "af297b85af2d5945afc738059721ff1b8003d55a855bcdb29e4890031e0509f0",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/AntiRecallPolicy.java",
+      "sha256": "e3c3c7d41e6e6abab62f03f71f9e1dda4eec19681e9b0113320a233e4ed489d4",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/AntiRecallSettings.java",
+      "sha256": "2cae84b7f89f1bcbeee5b614fbab6a134a05866000475f08cb510fb00cc6ea11",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/AutoRedPacketSettings.java",
+      "sha256": "09f77a53090df31da576a1115f007cb449664b22c5d9d6c2f0d82e358d38d235",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/AutoTransferSettings.java",
+      "sha256": "5508314a8e63ef1297715fd38979a6cfb3fa78eb58013c6ea5294844052ec80d",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureCatalog.java",
+      "sha256": "363b8e27d1f1c587081415c41ab77f63b4977b947a644d02a79912103671ff22",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureContext.java",
+      "sha256": "40e7f6e31ad32cf87458b8a1cc39d52d3b5a9b542cccc5f51dc9410c52f100f3",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureController.java",
+      "sha256": "8d41f877d18a70f039602571c1c2cec1fcecdad090041a1d27c809c558a1dffd",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureDefinition.java",
+      "sha256": "fba9e47b876e74adf659b0faa5ecd7b4a42f6cbb834a1c9fe07d8fbdd78767ca",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+      "sha256": "13ae33252a4a230e35b85f08c2aeb719c23e296c2e4bb3d14e37c217a6934f21",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureInterceptor.java",
+      "sha256": "0272ed24b5a8be4ce7b3a00f64ca94024154ac0f987a54baad7c7513a8b36310",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java",
+      "sha256": "a8239b6596017ccd35050e88ed200755ca073d95ef3a7f0ee10a00d9301d8413",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java",
+      "sha256": "3048275f0c9dd65e60a610a6ffa1d6a55ecba9dd4b37accee5efd0d8a606c75f",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureResources.java",
+      "sha256": "d33c28b4ce18f8f6dd520c8c17967541371882b325bf8f5d780b1f08903524ee",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/MentionExtensionSettings.java",
+      "sha256": "519dd53e791c9ddeaa09c4f03120236ad3ef4d28da3eefd51972414ce4e66ef1",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java",
+      "sha256": "712cc456d1e375a5f09e5eb2ec8e515c26e8edf30b515aacb457de6b7af1f0b9",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java",
+      "sha256": "7359bab5df019944ce66ce0232162f2dcf5d2e06c64400d9725ea99e0db2ee08",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentConfigMutation.java",
+      "sha256": "dce9e0626facaf9dfe244d40280a5d91ef6da3d37b30c26cddc8bbce47fc72dd",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentConfiguration.java",
+      "sha256": "3ac4f1dd4a02b1378dc0c6018574198f3a22121b537cb41d28e65f5241ebd76d",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentDailyStatistics.java",
+      "sha256": "2e2891cf7af4ea7235644a74a13a46290b6d81fd79e39ac917d5abf88e866a9b",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java",
+      "sha256": "4e81e117e5ee47d34e1b2055944f3ecac96a93e6901bf86210867770e5348b67",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentNoticeDelivery.java",
+      "sha256": "78875b33693b4f3a5a3514426ef6fc30d8fdebb5c14d63d68adeb611695c14dd",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java",
+      "sha256": "32c1aed228e9eb20ad655c7d639a5a8c5de7a0afda973a1710f86d7302eff50a",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java",
+      "sha256": "88db26a864942f140392cb3b47565d611a246359b52133ccd5f2d6db5e4b6a29",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentSettingSnapshot.java",
+      "sha256": "64c6c832182b336d3db4d8db9b5fba257922eb78de320e32e3f7b906a67fda16",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java",
+      "sha256": "85070e6bca105f4ac8f731e6706af1fb09b12f62efcac308da7136397b5c7ddc",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentStatistics.java",
+      "sha256": "113d1e838f82678650d4fa818f5e325ef8004b5ce909e5454bba7db9181c689c",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentTransactions.java",
+      "sha256": "dd8f61e67c03a4f4b660132d2b071663a32ae503c9e66c253925477d4dbdcd96",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentVibrationPattern.java",
+      "sha256": "2e6712f633cea520b33031c49126c0a6d15add979d4049dfec25a905c07b9741",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/ScopedHook.java",
+      "sha256": "20cae4ec44131737c197a05dd79a0534ed14be7319080604061921935737686e",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/CapabilityKey.java",
+      "sha256": "87285d2dae8a2df3bfb48a8cbe209517905f337b8fc1275151a928f598d52294",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/CapabilityLease.java",
+      "sha256": "374c35e117bb813893e27cb57724b3169c0924ae473e539c39a523f377932ce5",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/DexLocator.java",
+      "sha256": "9c77ca8593ec968ad8625388b8b4f8eaeae1e4d7024118ac6a895cb0faab824d",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/DexQuery.java",
+      "sha256": "d7844bcdc68466960e5035ee1ea4ee3865f282470bcd909b54cfdd7f06c6bc8a",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/HostCapabilities.java",
+      "sha256": "c6fc021fcd47ef0c6674ba074d093ecfc63e156298ab7b5383d96e6f174527e1",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/HostEvents.java",
+      "sha256": "fe069f1dd9aaac0674f331ed43e1c97d145bc95f88c25c15747c37f8dfcffefd",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/HostIdentity.java",
+      "sha256": "a3460765aeb8be0d3c0367da0d1de99c1c57d3c3813413ceaee2f41c295389b4",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/HostReflection.java",
+      "sha256": "eef1cf84426da0bf494001f1b91826a99596abcc5f781f223727a8c1bb4ebf94",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/host/MethodDescriptor.java",
+      "sha256": "51ff1f3d9270d07df856b7c2d65f639257b3a3241a4a7f9482f3f5d72d8649a4",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java",
+      "sha256": "1c29b20b2cf17c85fa4a0fd1dfe74bd1be161651e224fb14c95b2211aff176ca",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/BudgetCache.java",
+      "sha256": "c4cdecf967482bac14d9a1a70c7ec3b0f4a75387907970f726b08a8f40c989f3",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java",
+      "sha256": "2b573ad37e3eda6b28a8dcce909a95702f43ed4eaa73dd4673bb4625ac570e90",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java",
+      "sha256": "f9b5c045b4ced346a624a79ad45ba112482fae4a966f998358ac3c5835bd2b16",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/ErrorBudget.java",
+      "sha256": "37d104b38600380780e2f8642a41c63809c413c67571e92b2974973cc9995687",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/KeyedCallbacks.java",
+      "sha256": "53932c89a5d6469da1317da9898c2a26a7b46f7e3b41350c16f2620dc4744483",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/RecentEventWindow.java",
+      "sha256": "a1d1186f30c3593007c914b95f61b37bd33ce7a8fc7f74a0971ff8465b9b9d06",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java",
+      "sha256": "7a9cb2c6c0b4df60716e9d9cdeb63b156adb92fb98e8811ade6c63bf10f2d196",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java",
+      "sha256": "48b10635f681a57916d52d11a92251f4e4163fea0a33087387d3d30e9b942cfa",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/SharedHooks.java",
+      "sha256": "d7aae03fcefd1b328a6b36e5e2227f69d90f71467a3c9ed2ecd32633be02d1a3",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+      "sha256": "0d11657b314d00c30cc7ba624f20a35994bbb268796d0b8dc27b5db6381dfa2a",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java",
+      "sha256": "2e0383553abb5d5c0afadaacb84014c0c07f4681c95926066c0c8498ba5a4658",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java",
+      "sha256": "3bfd74a1e426942d885eeacfac6d368805c63352102dbabe6e2554146238437b",
+      "group": "core 配置、功能、生命周期与共享域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java",
+      "sha256": "90e7101967e39e724b9f199b4a488dcc05385fecb1f317ad893793c024c82f62",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/NiceEntry.java",
+      "sha256": "f186e18ab8db756b4ca38a7568df5d66daef0bfcfb29b50f892a231eeb71d487",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+      "sha256": "0d4bd329302e4ef6009af161f39160588939b4ba1322faed6c8546e8c847c6fe",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java",
+      "sha256": "a801fc802b7f1c19e6047ed9d310b7feb86493532305ed69c48c3b7ea3ba1eaa",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/SharedDatabaseWrites.java",
+      "sha256": "332fccec8fe47da88c97e69b43b2c0e67286eb6c9db7d8ff014821140c9615df",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/SharedPaymentMessages.java",
+      "sha256": "03fcdb72da4b54ba1eca7a6f286035fd7e2e4ebfbe59d0d910398c841b5ba64a",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/ConfigConnectionReceiver.java",
+      "sha256": "1089be1b47807325f7819bc0134482703f00c4243b8318ad34f13dc06e8f783d",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/ConfigProvider.java",
+      "sha256": "a640c6d5ba9231ea9a4eae8d779bb6bad6213698703efcece7e4fad6893b9f30",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java",
+      "sha256": "c56d22b1cd65cdc173d579b0045cb11a8e1879378a151c1ee9b4aafb65dc4098",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java",
+      "sha256": "f9cc7e98c2c876f5253067cb7839fa8fbf3c1dd1b819d1077443b548b4956905",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java",
+      "sha256": "2a7e4188759e0099a3f06535a8af30fe61f74cb8305d158fec4741d4627ca93a",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java",
+      "sha256": "47c0bba4c5c6e3520c53ab408db55b482618cf85d336200459f0eb5e8a005686",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/PaymentConfigProtocol.java",
+      "sha256": "ca4db4a5c42180ef272e753b0cc5b8a04f98b3f0e6663b3bd9e6d81c8c972354",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java",
+      "sha256": "6dad88c2a90937e6b9279d591f0e42816bfdd55f5270e5e5d703be10a2775775",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/ReceiverTransport.java",
+      "sha256": "e7019637f5a58ea6dd426fc3767849d710c3268f0beac74276f6a0220279864d",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java",
+      "sha256": "7a7d7f4713c43dce655ba0d398d37ebb94f7f72ecc610587efd559595776b224",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/TransferAccountMetadataStore.java",
+      "sha256": "d32aa2271f7cc2160920724178a6bfb1e1956459fedbb6105107fc6ba32c003b",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/TransferRecordStore.java",
+      "sha256": "92db13a31469f0838873fe4dfc1a8842a9b5e88c7f25893ce0200c985fc0741a",
+      "group": "runtime 配置与诊断存储"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/entry/SettingsEntry.java",
+      "sha256": "abbdbdba56ecc8d114249cd4c055fe72e6687c77b7ccb16d29f9bab2676f6c38",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/antirecall/AntiRecallFeature.java",
+      "sha256": "148540b4f8b142b4c076e4de8eb6bff5c9e51408a7273aa3e2198f8c8c447f37",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallAccess.java",
+      "sha256": "a6085b7f705169e3e598d8c4512edaef318b2620377c662b245441b3da6cd49e",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallContent.java",
+      "sha256": "6943672fcba4085c4d752f254755a9c857fe0a0a42590ef76860dd670032b322",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallNotices.java",
+      "sha256": "0cc652eb6342a656bc3863dc768b9bee7689bc351c27891f1680daf6ab8c1e5f",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallRendering.java",
+      "sha256": "649eedfb0ed2a53f4f23618ab8b78ac72cba4354c3f001f60ea90edc737bb444",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/antirecall/SelfRecallProtection.java",
+      "sha256": "37f6b5d55849ea2247a68aed63d77cf02def5a6630305c64872103389b633d17",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/mention/EmojiMentions.java",
+      "sha256": "9ce237654d1905f9bc68e5563ad46c0dd03374941bb62e301d7f80fa45584dac",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionExtensionFeature.java",
+      "sha256": "4d09721130ddfe694dfee250b7a6ba793c5f9e6e7d2122c5ca5ca4d86ee8f7e3",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionNotices.java",
+      "sha256": "658a9315ece355bab1d7736c5acfa2dc7f2c46c27184d646a80d275066cd24af",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionRendering.java",
+      "sha256": "a392d8b6edb9514c7b3e0db7e2d0a466ddae843a3b21f8552af978fcca7731e6",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/mention/MessageSnapshot.java",
+      "sha256": "c2ddc3936739870d430ed9796998eabbcc3a8081a122c1e53bf994419234831a",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/mention/WeChatMentionApi.java",
+      "sha256": "4830aaf5af47b05d9a9db4ffe03c6e7cf6e651f120175043e160c12574e9c53d",
+      "group": "runtime 撤回与艾特"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/AutoRedPacketFeature.java",
+      "sha256": "90f75f6b6d56c95599b18c30fbecb0f85ebc2e4006979bce1fdfe6b9fec2ed51",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java",
+      "sha256": "07c1425ab09f5b220fd1da15af418a11a5a2760ce8922f3dd16366884b7d5f9f",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java",
+      "sha256": "474aa8967ba910b792ce7e55a798d608186e9323eae9b503ac0411d8e063c355",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt",
+      "sha256": "eb29faf7bfef5aa386d4da177006bb1e93453b52c884a05f6f6bc156332affcb",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketSettings.kt",
+      "sha256": "500e9d768fb74e804441e3b5eeef535da8cf7e7ab439115afb47c4e1d563d138",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketState.kt",
+      "sha256": "6b60104ab2ca83b1fa5206a9cda04a6cb1bae57a1e1d0660bed262c1a15a8207",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketStats.kt",
+      "sha256": "2aa70804c365e5e5a36b35b71e6f918521865421c74e0fa5fb2629baa6f3bd41",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java",
+      "sha256": "3703b885c88414f403316c0d0bcfde0a726d240f567da36389b53063496f6144",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketFilter.kt",
+      "sha256": "0a59a1a3b28cffdb6fe2b62a7e79ccb3612c24020c5b7c1a0ccb1612d93c581d",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java",
+      "sha256": "79670a5e7bdc00a1762d1d3ff0464b4c48a69e0f9354315f9f8e67cd318593c0",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketSilentHandler.java",
+      "sha256": "74a2d1c5d810db5c89c3cae0c86922d55a90ce42897efb4384612696e1d0a36f",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java",
+      "sha256": "e01ac45e467bea691d85e56e0d8296f75f3cc886f905bec4b6f8acf1387bb70c",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotificationCenter.java",
+      "sha256": "e2fbc7479bdbd953e5e50c3285745ae87d3b1f85e7e05ca7e9434f9736df9640",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java",
+      "sha256": "e37d676723fbbb00d974b5bb0f9f5b5b21d3dc3a148e09c4db2621294b84e278",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketTemplateFormatter.kt",
+      "sha256": "2079d6914b26ed54312c2955003b4731b1f88a978d48206ccd896943745b37fb",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java",
+      "sha256": "1a213425cf5deb7023ac127685280223674c65d021b70f1089d6f46e195f912f",
+      "group": "runtime 红包与回复"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/AutoTransferFeature.kt",
+      "sha256": "162dacd3ab2b2c36050541e94d43fec99ff4b4bffa86d1988a6780355975f7a0",
+      "group": "runtime 收款"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/AutoTransferSettings.kt",
+      "sha256": "719e0903c5349365446ca3de2f483dd15580ac3f502768936513426120c47483",
+      "group": "runtime 收款"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt",
+      "sha256": "36eec5007d8a0aa1b8afef39917bd2c3112629cb8ebec9c5f541c7c822ec18da",
+      "group": "runtime 收款"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferRuleConfig.kt",
+      "sha256": "ecfb6da8a74f454f8197ebfdf17e694458c06e3e9ccd55326b1cdbc03d717a02",
+      "group": "runtime 收款"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferSuccessFeedback.kt",
+      "sha256": "d00a40299bc5fcbe97167a4f8ccf6565524054b8dcc15a130adfb60125f160a8",
+      "group": "runtime 收款"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/DexKitBackend.java",
+      "sha256": "095a6f7b91fd0d2359d758f3aff77c96c9c8c3b48b8c4a4325a50b13ff9820af",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostContactPage.java",
+      "sha256": "c7a5a741a8c0c9ca6510a52cd5bd6452b480a44ab7d753d50b49595bf9046bda",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java",
+      "sha256": "7d23da9d58ea2c7bb50de27b063a28a1fc9f9c8a8a6f760a00c7b516ee414ba6",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostDomains.java",
+      "sha256": "4bf41714f41feb162ba5d37af092544651189c85ddcfc4cfb911b73a732a2207",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostEnvironment.java",
+      "sha256": "77ea5f5638aefcf56f20419c379fe565dacfd114468cd090c61009c3761f53ff",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostLocators.java",
+      "sha256": "558971d1dcccff17c179be5b6d0777b804cd453be5c541e642951a6322bc7acf",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostTransferAccounts.java",
+      "sha256": "555f48d43261c824dd9f362860ae628fa9de34a63f1df3b4d66c8cc88ef390ee",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/RoomMemberNames.java",
+      "sha256": "2be1423635a89a626d1e7dc8a02a225774cb6191b276fa56aa3df1cb59fec89a",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/ManagedPaymentConfiguration.java",
+      "sha256": "41fb65671898548ec7e7992bac48b9e46a180fa0b4742e0adb86043cca3bbfa7",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentAvatarLoader.java",
+      "sha256": "a292976aca8eaf2789aee0a61fee1729c3733ecb66bea3806a87b329de061816",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentCommitBuffer.java",
+      "sha256": "95e0732817d73fd97f37df3483bd55a6d61b5342eaf9434362de5b15445e1f03",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentComponentQueue.java",
+      "sha256": "b82b43da838ff892abe27c8f85b11a030ad71739012bd1259f84e6570c9fddfb",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentConfigClient.java",
+      "sha256": "32adddf8734a29134365eb3a15fb5b8f5150b7a8c5f41bebe993cf94fc7759df",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentDirectory.java",
+      "sha256": "cd8ba1756e48d8ca46287d7273582fe04f3b69e04280ceb4080e9f3b80f11ce9",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentEmojiSender.java",
+      "sha256": "ecac345b9dd71cd6971d28fa7227d98d21cb228a9e899451556727436cfc2d85",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentFavoriteSender.java",
+      "sha256": "8930510bc14e57a823054bc548806967fc0cb19f9e0bb893cac872f4b270fa7f",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentFileSender.java",
+      "sha256": "5954472efce90bac11a07b60ef608d5c3662e3e5b91b52b4b74915af11cf5535",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentGroups.java",
+      "sha256": "e164c7faa0ee1e855a555457bbb8366bc13d7f0fac049888a3c5f538602768b9",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentImageSender.java",
+      "sha256": "0c0683133038b3380432c9eb1783ad2e1c19a9062245b3d4823ade6269f76c3e",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMainQueue.java",
+      "sha256": "5c15e9aea673b40d056330c67ea461d564278bbb3eaae545b940418cc7614499",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMediaFiles.java",
+      "sha256": "85ba7dca1bb2edfa68268a539e6633868331c61fa04662d817bc795635351c94",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMessagePayload.java",
+      "sha256": "b2ec1985aa405bac8be146465b367de055acd3c369ee26b5f3afbba5c5674340",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java",
+      "sha256": "cbdaa1623a0c19498bdbf6d430265edee52e1d381ecaca1c6492877ce2922d87",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNotificationResources.java",
+      "sha256": "fa6c7233f3f7f3574e98d55927cdf8f5fdf0b18da29dac4782eb1cffe4c12340",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentReflection.java",
+      "sha256": "be533752a4e021c5bfa3a0c12ee2971b248cf1899084b8d0f0bcf1a248200be2",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java",
+      "sha256": "5d0e0a0e169b52319c73bcf2dedb3b2ae5fbd8f25a4e17a6730de8355757b230",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSceneTypes.java",
+      "sha256": "70232e14e874b1d361fa04b243bf3ac08a5d27dc827fbc3527daf1f8244dedef",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSoundResources.java",
+      "sha256": "d293decdc0ed907fde21ba36d4a04c73d81e3a8048126765fcaa3db4b15b50b2",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSqlTransactions.java",
+      "sha256": "a9f67f3163455c21951d153920f1590bb39c66c98e61e851a80e83e46f9c6178",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTemplateTimeFormatter.kt",
+      "sha256": "7ce0d3330a22e889c8c29dedbbb0b90a6a181266313f1795a5723e2bfc5af533",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTextSender.java",
+      "sha256": "23cd3475a3dd242d47798d402f9a854a37c0e41021cc507548615bb4576cfb42",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentToastResources.java",
+      "sha256": "350392598e4faf9266926c1896b5a722c73c224431dec4a6e7c45ecfd02e9eb4",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentUiResources.java",
+      "sha256": "30f7baa68420ab6ff1bd4729091c437274a30eab7d067589b009dba35d77d073",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVideoSender.java",
+      "sha256": "e8a4b7c3c443494ffa7af0ec87b5439cc2e095057719abe0a6d2d3110c9203b8",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java",
+      "sha256": "57798f2472ddd311d8bbd0670bbf9a20a5d3b3090f89dddee7777ffbe96979d3",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceSender.java",
+      "sha256": "275c1cc45028b24da09f114952bc3f9c444b1200a488502ecd326808c317caa7",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentWhereIdentity.java",
+      "sha256": "b71a197ed6abd83193e257d4a2fc487b6a7c4509b71e277cd471533237de205b",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentXmlSender.java",
+      "sha256": "1e8b89bf92ca085ec852641c0905a1d4597e525d80e9a01c53791db00a1bda76",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java",
+      "sha256": "e88bb484f2be24bad746a6d5c22a0c884e360498cbf8a420511be78b0ee6c8ff",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketReflector.java",
+      "sha256": "5ca023847a646d30d880345a6f5c71176aa7a6525e46ee506ea412fefce12bc0",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferMessageObserver.kt",
+      "sha256": "4da99791d848056f271f0efb8d59e072414de3c66dbf4a7b872ea00d3bdda93d",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferNotifier.java",
+      "sha256": "bbb158567467149412f240bd55393f8ac146c72b682a1e617f0febd6583acbcb",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferOperationParams.kt",
+      "sha256": "e39dfb43f2e8bef57579871f8ea0185c44318736f6d24b2ac1cda628ba6d206b",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferQueryParams.kt",
+      "sha256": "08e09be4a2ffa972b36d15fcb17f18fd8902346cae34e0eb364ab52b21a69f51",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferReceiveAccountStore.kt",
+      "sha256": "4bd22acf268d04fed4a61e46eb0273cef68c68333889b54fb71df792bd66c9e1",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferRecords.kt",
+      "sha256": "65bb2d7491f1b83384376424a94d7b9769416d6217a3179cdc6d7f8090c7946c",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/WeChatTransferApi.kt",
+      "sha256": "f2a2c6d7757f08e9498ec5a4e593a71007bd302b91506a88d3a7e2a946efa01a",
+      "group": "runtime 公共支付域"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/AvatarBadge.java",
+      "sha256": "ecf472723b609e3c6e28b8554a9b08daf6adc8ca3aa797fe7a7590fd0024a9e4",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/FeatureUi.java",
+      "sha256": "259ecd3140bdac98b915c5a1deadf98165429fc3464efc898c58ac9326ccf902",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/HostRecoverySignals.java",
+      "sha256": "2eebbcba7fb0e7126f29c851581e17b91721d9fa8d3bca1b78b8b617f3d7ff82",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/LocalSystemMessages.java",
+      "sha256": "a1b7e84de932fe671006c432d8b897ccca91f89bd1f63d263d48b1eacbdc1405",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/MessageStorage.java",
+      "sha256": "fa99be715854a13839c104fc1f3259a71a3633d686dc0a8eff31cb1fc6a8c0ae",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/RecallBadge.java",
+      "sha256": "1b91a175e0966c3d64deba279ee991ce7d92cf2bbcc633078b7a3df4e72e1722",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/platform/RecallRecords.java",
+      "sha256": "90651ccc23a46f9f0c65b3a8233f35d12f8a4a5f07088f98a34dbb56dbb64675",
+      "group": "runtime 入口、管理器、宿主与平台基础"
+    },
+    {
+      "path": "runtime/src/main/java/me/yun/silk/AacCodec.java",
+      "sha256": "ae30109c24e5272e77fe4901a540f7c9cba5b6260e700273dd269eec6a0e777c",
+      "group": "runtime AAC/Silk Java 桥"
+    },
+    {
+      "path": "runtime/src/main/java/me/yun/silk/SilkCodec.java",
+      "sha256": "29dd283aa4c11281efc69fb0565b43e036f6dc4493287060bce628d6d1b71a27",
+      "group": "runtime AAC/Silk Java 桥"
+    }
+  ]
+}

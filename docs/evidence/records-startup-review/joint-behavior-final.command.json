@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_payment_joint_sdk.py"
+  ],
+  "environment": {
+    "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+  }
+}

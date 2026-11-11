@@ -1,0 +1,7 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_contact_directory.py"
+  ],
+  "environment": {}
+}

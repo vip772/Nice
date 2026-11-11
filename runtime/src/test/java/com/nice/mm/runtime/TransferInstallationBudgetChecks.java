@@ -117,6 +117,23 @@ public final class TransferInstallationBudgetChecks {
         check(request.getClass().getName().equals("com.tencent.mm.plugin.remittance.model.n0"), "Transfer request class");
         return (Object[]) request.getClass().getField("arguments").get(request);
     }
+    private static void receipt(Object request, int error) throws Exception {
+        Method method = request.getClass().getDeclaredMethod("onGYNetEnd", int.class, String.class, org.json.JSONObject.class);
+        var hook = nativeHooks.get(method);
+        check(hook != null, "Operation receipt installed");
+        int[] calls = {0};
+        var chain = (io.github.libxposed.api.XposedInterface.Chain) java.lang.reflect.Proxy.newProxyInstance(
+                LOADER, new Class<?>[]{io.github.libxposed.api.XposedInterface.Chain.class}, (self, target, args) -> {
+                    return switch (target.getName()) {
+                        case "getArgs" -> java.util.List.of(error, "", new org.json.JSONObject());
+                        case "getThisObject" -> request;
+                        case "proceed", "proceedWith" -> { calls[0]++; yield null; }
+                        default -> throw new AssertionError(target);
+                    };
+                });
+        try { hook.intercept(chain); } catch (Throwable failure) { throw new AssertionError(failure); }
+        check(calls[0] == 1, "Receipt host method executes once");
+    }
     private static void messageFlow(RuntimeServices services, FeatureRegistry registry, Map<String, Object> values,
                                     FeatureContext context, List<Throwable> errors, Method wrapped) throws Exception {
         var direct = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2").getDeclaredMethod("c",
@@ -134,12 +151,18 @@ public final class TransferInstallationBudgetChecks {
                     try { callback(useWrapper ? wrapped : direct, useWrapper ? wrap(payload) : payload); }
                     catch (Throwable failure) { throw new AssertionError("Native AddMsg chain", failure); }
                     awaitMessages(context);
-                    check(sent.size() == ++expected, "Fresh transfer reaches native queue independently of image status via both AddMsg entries");
+                    check(sent.size() == ++expected, "Errors=" + errors + " Fresh transfer reaches native queue independently of image status via both AddMsg entries");
                     var arguments = requestArguments(sent.get(expected - 1));
                     check(arguments[0].equals("tx" + id) && arguments[1].equals(id)
                             && arguments[2].equals(250) && arguments[3].equals("confirm")
                             && arguments[4].equals("payer") && arguments[7].equals("")
                             && arguments[8].equals(0) && arguments[13].equals("attach"), "Production parser to API parameter mapping");
+                    check(android.content.ContentResolver.records.size() == expected - 1, "Queue acceptance not counted");
+                    receipt(sent.get(expected - 1), 0);
+                    awaitMessages(context);
+                    receipt(sent.get(expected - 1), 0);
+                    awaitMessages(context);
+                    check(android.content.ContentResolver.records.size() == expected, "Successful receipt persists once through real writer");
                     // The same event entering the other target must never submit twice.
                     try { callback(useWrapper ? direct : wrapped, useWrapper ? payload : wrap(payload)); }
                     catch (Throwable failure) { throw new AssertionError(failure); }
@@ -170,6 +193,9 @@ public final class TransferInstallationBudgetChecks {
             awaitMessages(context);
             check(sent.size() == ++expected, "Group transfer reaches native queue");
             check(requestArguments(sent.get(expected - 1))[7].equals("room@chatroom"), "Group username preserved");
+            receipt(sent.get(expected - 1), 7);
+            awaitMessages(context);
+            check(android.content.ContentResolver.records.size() == expected - 1, "Failed receipt does not record");
             check(errors.isEmpty(), "No message-flow runtime errors");
             var late = nativeHooks.get(direct);
             set(registry, values, TRANSFER, false);
@@ -190,7 +216,7 @@ public final class TransferInstallationBudgetChecks {
                 Class.forName("com.tencent.mm.storage.e9"), boolean.class);
         Method message = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2").getDeclaredMethod("b",
                 Class.forName("com.tencent.mm.modelbase.p0"), Class.forName("pc5.p35"), Class.forName("tn3.e5"));
-        // Real full transfer root alone: 4 physical Hooks and complete feedback ownership.
+        // Real full transfer root alone: 5 physical Hooks and complete feedback ownership.
         var errors = new java.util.concurrent.CopyOnWriteArrayList<Throwable>();
         try (var services = new RuntimeServices(api(), errors::add)) {
             directory(services);
@@ -202,11 +228,11 @@ public final class TransferInstallationBudgetChecks {
                 check(nativeHooks.isEmpty(), "Default disabled installs no business Hooks");
                 set(registry, values, TRANSFER, true);
                 check(installed[0] && errors.isEmpty(), "Full production root installed");
-                check(nativeHooks.size() == 4, "Transfer has four physical targets");
+                check(nativeHooks.size() == 5, "Transfer has five physical targets");
                 check(android.os.Handler.class.getField("pendingTimers").getInt(null) == 0, "No business timers during installation");
                 long owned = budget(null, RuntimeServices.class, "TRANSFER_HANDLES");
                 check(owned > 0 && owned <= 64, "Complete transfer owned-resource budget");
-                check(budget(services, RuntimeServices.class, "handles") == 8, "Four subscriptions and four physical targets with shared after ownership");
+                check(budget(services, RuntimeServices.class, "handles") == 10, "Four subscriptions and five physical targets with shared after ownership");
                 check(PaymentMainQueue.open(context[0]).post("fixture-delay", 1000, () -> {}), "Reserve real generation timer");
                 check(budget(null, PaymentMainQueue.class, "BUDGET") == 1, "Real timer admitted");
                 set(registry, values, TRANSFER, false);
@@ -214,11 +240,11 @@ public final class TransferInstallationBudgetChecks {
                 for (int cycle = 0; cycle < 20; cycle++) {
                     installed[0] = false;
                     set(registry, values, TRANSFER, true);
-                    check(installed[0] && nativeHooks.size() == 4 && errors.isEmpty(), "Full transfer reopen");
+                    check(installed[0] && nativeHooks.size() == 5 && errors.isEmpty(), "Full transfer reopen");
                     set(registry, values, TRANSFER, false);
                     allReleased(services);
                 }
-                System.out.println("PASS full production transfer root: physical=4, general-handles=8, owned-handles=" + owned + ", defaults off, real pending timer cleanup and 20 full reopen cycles");
+                System.out.println("PASS full production transfer root: physical=5, general-handles=10, owned-handles=" + owned + ", defaults off, real pending timer cleanup and 20 full reopen cycles");
                 values.putAll(AutoTransferSettings.patch(values, Map.of(
                         "transfer_notify_system_enable", false, "transfer_notify_toast_enable", false,
                         "transfer_notify_sound_enable", false, "transfer_reply_enable", false)));
@@ -242,11 +268,11 @@ public final class TransferInstallationBudgetChecks {
                         set(registry, values, transferFirst ? TRANSFER : REDPACKET, true);
                         set(registry, values, transferFirst ? REDPACKET : TRANSFER, true);
                         check(installed[0] && errors.isEmpty(), "Full production transfer/redpacket co-install");
-                        check(nativeHooks.size() == 31, "28 redpacket + two transfer-only + one mention; recall and messages shared");
+                        check(nativeHooks.size() == 32, "28 redpacket + three transfer-only + one mention; recall and messages shared");
                         check(budget(null, RuntimeServices.class, "paymentTargets") == 28, "Redpacket target quota unchanged");
                         long transferOwned = budget(null, RuntimeServices.class, "TRANSFER_HANDLES");
                         set(registry, values, closeTransferFirst ? TRANSFER : REDPACKET, false);
-                        check(nativeHooks.size() == (closeTransferFirst ? 29 : 6), "Independent full feature disable");
+                        check(nativeHooks.size() == (closeTransferFirst ? 29 : 7), "Independent full feature disable");
                         try { callback(message); } catch (Throwable failure) { throw new AssertionError("Surviving message owner", failure); }
                         if (!closeTransferFirst) check(budget(null, RuntimeServices.class, "TRANSFER_HANDLES") == transferOwned,
                                 "Redpacket close retains transfer resources");
@@ -260,7 +286,7 @@ public final class TransferInstallationBudgetChecks {
         }
         // Every new physical installation position fails once; the other feature stays installed.
         for (boolean redpacket : new boolean[]{false, true}) {
-            for (int position = 1; position <= (redpacket ? 2 : 4); position++) {
+            for (int position = 1; position <= (redpacket ? 3 : 5); position++) {
                 errors.clear();
                 try (var services = new RuntimeServices(api(), errors::add)) {
                     directory(services);
@@ -281,7 +307,7 @@ public final class TransferInstallationBudgetChecks {
                 }
             }
         }
-        System.out.println("PASS transfer/redpacket production installers with real registry/API102/budgets: both enable/disable orders, recall/mention target-owner coexistence, physical=31, independent message survival; every transfer native-install position rolls back with and without redpacket. Recall/mention callbacks and Android/host declarations are explicit fixtures; no device/payment acceptance");
+        System.out.println("PASS transfer/redpacket production installers with real registry/API102/budgets: both enable/disable orders, recall/mention target-owner coexistence, physical=32, independent message survival; every transfer native-install position rolls back with and without redpacket. Recall/mention callbacks and Android/host declarations are explicit fixtures; no device/payment acceptance");
     }
     private static void check(boolean value, String message) {
         if (!value) throw new AssertionError(message);

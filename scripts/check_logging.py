@@ -32,6 +32,7 @@ public class Bundle {
     public boolean isEmpty() { return values.isEmpty(); }
     public boolean containsKey(String key) { return values.containsKey(key); }
     public Set<String> keySet() { return values.keySet(); }
+    public long getLong(String key) {Object value=values.get(key);return value instanceof Number number?number.longValue():0L;}
     public void putLong(String key, long value) { values.put(key,value); }
     public void putStringArrayList(String key, ArrayList<String> value) { values.put(key,value); }
     public ArrayList<String> getStringArrayList(String key) {
@@ -68,6 +69,13 @@ final class PaymentAmountStore implements AutoCloseable {
     boolean contains(String id) { throw new AssertionError(); }
     public void close() { }
 }''',
+    'com/nice/mm/runtime/config/TransferRecordStore.java': """package com.nice.mm.runtime.config;
+final class TransferRecordStore implements AutoCloseable {
+ enum Result {ADDED,DUPLICATE,STALE}
+ TransferRecordStore(android.content.Context context){throw new AssertionError("Records outside AtomicFile suite");}
+ android.os.Bundle snapshot(){throw new AssertionError();}void clear(){throw new AssertionError();}
+ Result record(String identity,int fen,String epoch){throw new AssertionError();}public void close(){}
+}""",
     'android/net/Uri.java': '''package android.net;
 public class Uri { public static Uri parse(String value) { return new Uri(); } public Uri buildUpon(){return this;} public Uri path(String value){return this;} public Uri appendPath(String value){return this;} public Uri build(){return this;} }''',
     'android/content/ContentResolver.java': '''package android.content;

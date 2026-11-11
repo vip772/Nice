@@ -1,5 +1,7 @@
 # 源码与资源生命周期审查
 
+> 本文为旧HEAD、无业务功能阶段的历史审计。当前1.0.29已完成198个生产文件的本轮审查与有依据的优化，具体已改/保留边界及18组本地证据见[当前审查](evidence/records-startup-review/REVIEW.md)；本文不作为当前缺陷全部仍存在或已解决的证明。
+
 ## 基准与边界
 
 - 审查基准：dev，HEAD b8b21facf9a8283f7226cf8e1bbee4c1ffb2f309，包含本地未提交的 HomePage.kt、SettingsPage.kt 页面改动。
