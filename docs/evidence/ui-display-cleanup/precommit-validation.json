@@ -1,0 +1,36 @@
+{
+  "base": "44b348456eeeccc0b85debaed7a2fabeda0cdc4e",
+  "branch": "dev",
+  "checked_at_utc": "2026-11-11T22:36:37.009638+00:00",
+  "input_count": 368,
+  "input_paths_and_hashes_match_sdk_snapshot": true,
+  "sdk_compose_rc": 0,
+  "sdk_log_and_input_manifest_hashes_valid": true,
+  "worktree_diff_check_rc": 0,
+  "staged_diff_check_rc": 0,
+  "staged_payload_matches_worktree": true,
+  "staged_payload_sha256": {
+    "AGENTS.md": "a13a7ab76dd9304597b9a74f59bb98962da299ba210d29cd8b2b27afe03e6596",
+    "app/src/main/java/com/nice/mm/ui/AutoTransferPage.kt": "467ff6b5791100f97da7edaf69dbcc1c472605785307bb5c68193cf77dad0c39",
+    "app/src/main/java/com/nice/mm/ui/HomePage.kt": "5d6500dc093c3aeb474da83e7bb5987223251821583c259015e16c767c78cc68",
+    "docs/evidence/ui-display-cleanup/REVIEW.md": "23351e3029f2e46654d77d5e7a72fb5882b9a9fdde84ef578b7b162afb4fd818",
+    "docs/evidence/ui-display-cleanup/sdk-compose.log": "419d742c4601292c29373edc132750b634097ecacf881694e1071fb68e9fdf6b",
+    "docs/evidence/ui-display-cleanup/sdk-compose.result.json": "0984643104c596ce2af26b8a6614599e18b4a037f1871c18f55318dfc5476952",
+    "docs/evidence/ui-display-cleanup/source-manifest.json": "c324c1a373d63789f85a07c54e89ef5391ca84ce061db04c024dbdce9e7f1c79"
+  },
+  "staged_paths": [
+    "AGENTS.md",
+    "app/src/main/java/com/nice/mm/ui/AutoTransferPage.kt",
+    "app/src/main/java/com/nice/mm/ui/HomePage.kt",
+    "docs/evidence/ui-display-cleanup/REVIEW.md",
+    "docs/evidence/ui-display-cleanup/precommit-validation.json",
+    "docs/evidence/ui-display-cleanup/sdk-compose.log",
+    "docs/evidence/ui-display-cleanup/sdk-compose.result.json",
+    "docs/evidence/ui-display-cleanup/source-manifest.json"
+  ],
+  "report_excludes_own_hash": true,
+  "version_name": "1.0.29",
+  "version_code": 38,
+  "local_markdown_links_checked": 15,
+  "limits": "Local SDK/Compose compilation and static review only. No Gradle/APK/R8, CI tracking, or device validation of the two new UI changes."
+}

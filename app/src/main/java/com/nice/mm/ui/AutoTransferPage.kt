@@ -65,18 +65,6 @@ internal fun AutoTransferPage(model: SettingsModel, section: String, navigate: (
         sections.forEach { (id, label) ->
             OutlinedButton(onClick = { navigate("auto-transfer/$id") }, modifier = Modifier.fillMaxWidth()) { Text(label) }
         }
-        Text("状态", style = MaterialTheme.typography.titleMedium)
-        Text("当前配置：" + if (model.value(AutoTransferSettings.ENABLED)) "已开启" else "已关闭")
-        val runtimeState = when (model.diagnostics.getString("feature.auto_transfer")) {
-            "ENABLED" -> "运行中"
-            "DISABLED" -> "未启用"
-            "FAILED" -> "安装异常"
-            "STARTING" -> "正在启动"
-            "STOPPING" -> "正在停止"
-            else -> "等待微信上报"
-        }
-        Text("运行状态：$runtimeState")
-        Text("成功记录以微信收款成功回执为准。", style = MaterialTheme.typography.bodySmall)
         PaymentRecords(model, transfer = true)
         return
     }

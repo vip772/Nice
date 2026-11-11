@@ -27,7 +27,7 @@ internal fun HomePage(model: SettingsModel, modifier: Modifier) {
             )
         }
         DetailCard("版本信息") {
-            Text("版本：${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            Text("版本：${BuildConfig.VERSION_NAME}")
             Text("状态：${value("state")}")
             Text("包名：${BuildConfig.APPLICATION_ID}")
         }
