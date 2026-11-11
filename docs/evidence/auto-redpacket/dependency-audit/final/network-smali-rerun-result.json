@@ -1,0 +1,11 @@
+{
+  "name": "network-smali",
+  "command": [
+    "python3",
+    "scripts/check_payment_network_smali.py",
+    "--decoded",
+    "/sdcard/Download/wechat8078_decoded"
+  ],
+  "exit": 0,
+  "seconds": 0.23
+}

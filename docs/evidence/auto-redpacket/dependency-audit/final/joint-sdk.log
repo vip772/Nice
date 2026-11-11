@@ -1,0 +1,21 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: payment reflection inherited/private access, primitive dispatch, null ambiguity rejection, host and constructor failure execute once
+PASS real RuntimeServices payment/anti-recall shared database write: both install/close orders, guard before observation, native once, argument rollback, host/module failures, late callbacks, failed-unhook retry, budgets, 20 reopen cycles, all three backends
+PASS real payment rule dependencies: default/template/custom/disabled bindings, white/black lists consumed by filter, group identity, per-rule mode overrides global, no storage writes
+PASS: payment handles cross-runtime 64-owner budget, rejection cleanup, release/reopen, cleanup Error retry, failed physical unhook retains target until successful retry
+PASS: message service interface key, fresh lookup, unavailable/wrong service and null storage
+PASS: production FeatureUi resume registration, two owners, native once, both close orders, 20 cycles
+PASS: self recall: successful native completion, local wording/type/storage/media/event protection, video retry completion, delayed overwrite/invalid passthrough, failure passthrough, scope exit, 20 cycles
+PASS: recall notice real worker local/server aliases: serialized persistence, one insert, two completions
+PASS: real RecallNotices persistence path: local identity, server change, completed replay, reload, account reset, 64 completed eviction
+PASS: production recall recovery: unavailable startup, resume restores persisted marks without revoke/notice insertion, account switch and return
+PASS: recall records local/server identity, talker/account isolation, dedup, 8192 limit/eviction, corrupt rejection, atomic persistence, reopen, close release
+PASS: shared binding observers: two owners, exception isolation, independent close, 20 cycles, install rollback
+PASS: native notice adapter fixture: provider, two feature owners, exact time/reserved/real msgId, exception cleanup, host passthrough, independent close
+PASS: production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity
+PASS: mention notices: processing/queued/completed replay, account switch, persisted replay
+PASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback
+PASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles
+PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback
+PASS: all 139 real core/runtime Java and 7 Kotlin sources SDK/API102 joint compilation; zero host/production substitutes; no Gradle/APK/R8 or device acceptance

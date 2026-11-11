@@ -61,3 +61,11 @@ Git status和log因该loose object读取Operation not permitted返回128，故�
 ## 当前续接位置
 第1项、第2项已完成，可以进入第3项。当前核准2/3；第2项本地验收范围、测试替身及平台边界见STEP2_ACCEPTED.md，具体日志见step2目录。历史断点保留在STEP2_WORKING.md，不再作为当前待办。
 第3项已执行全量本地复核，22组检查及补充UI/规则/SQL检查通过。可靠Git元数据与远程已核对，统一提交推送交付记录见STEP3_DELIVERY.md；一次性实机清单见step3/DEVICE_ACCEPTANCE.md。未运行Gradle、未构建APK、未提交或推送；所有历史修改保留，/root/pl只读。实机及Android/R8结果尚无结论，整体未完成。
+
+## 最新续接：依赖链修复本地交付
+
+当前第3项，三项核准仍2/3。dev分支HEAD为ce5bafa01cc54d7397e844f71a7be8787462686c；本轮依赖链修复和41项本地验证见 [dependency-audit/REVIEW.md](dependency-audit/REVIEW.md)。续接核对全部成功记录、日志和源码快照，当前生产源码与该批次一致；重跑日志、功能守卫及差异检查均返回0。补齐最终源码快照、续接证据和 [本轮一次性实机清单](dependency-audit/DEVICE_ACCEPTANCE.md)。本轮按后续明确约定保留本地修改，不提交、不推送、不运行Gradle、不构建APK、不轮询CI；该约定优先于上文历史统一提交安排。新版宿主领取、冷启动目录错误及长期性能/内存仍待实机闭环，Android/R8待验收；不能将本地交付记作第3项或整体完成。
+
+## 最新授权：协作规范和全部修改统一提交推送
+
+用户已要求将新增功能/Hook兼容核查写入协作文档，完成后全部提交推送；该授权覆盖前节暂不提交约定。规范接入AGENTS.md、统一规范清单和HOOK_COMPATIBILITY.md，版本递增至Nice 1.0.25（34）。本次将历史本地修复、新增测试和证据一并交付；补充检查及提交范围见dependency-audit/REVIEW.md。实际提交哈希、推送及远程一致性在最终交付回复提供；不运行Gradle、不构建APK、不轮询CI，三项核准仍2/3，Android/R8及实机性能验收保持待验收。

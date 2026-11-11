@@ -1,0 +1,35 @@
+[
+  {
+    "name": "logging-current",
+    "command": [
+      "python3",
+      "scripts/check_logging.py",
+      "--json-jar",
+      "/tmp/join-json-20240303.jar"
+    ],
+    "exit": 0,
+    "seconds": 6.7,
+    "log": "logging-current.log"
+  },
+  {
+    "name": "guardrails-current",
+    "command": [
+      "python3",
+      "scripts/feature_guardrails.py"
+    ],
+    "exit": 0,
+    "seconds": 0.84,
+    "log": "guardrails-current.log"
+  },
+  {
+    "name": "diff-current",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "seconds": 0.84,
+    "log": "diff-current.log"
+  }
+]

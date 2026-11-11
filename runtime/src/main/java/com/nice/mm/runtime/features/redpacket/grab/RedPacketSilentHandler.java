@@ -8,6 +8,7 @@ import com.nice.mm.runtime.host.payment.PaymentResources;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.runtime.features.redpacket.core.RedPacketSettings;
+import com.nice.mm.runtime.features.redpacket.core.RedPacketEffectiveRule;
 import com.nice.mm.runtime.features.redpacket.core.RedPacketState;
 import com.nice.mm.runtime.host.payment.RedPacketParser;
 import com.nice.mm.runtime.host.payment.RedPacketReflector;
@@ -76,6 +77,13 @@ public class RedPacketSilentHandler {
         this.failureCallback = failureCallback;
     }
 
+    /** Keep the resolved per-packet mode through receive, retry and open callbacks. */
+    private boolean usesSilentMode(String nativeUrl) {
+        if (!settings.isEnabled()) return false;
+        RedPacketEffectiveRule rule = state.ruleMap.get(nativeUrl);
+        return rule == null ? settings.isSilentGrabEnabled() : rule.getEnabled() && rule.getGrabMode() == 1;
+    }
+
     public void tryReceive(String content, String talker, String nativeUrl) {
         // Admission has not happened yet. A rejected duplicate must not clear an existing request.
         submitWork(RedPacketParser.getNativeUrlParam(nativeUrl, "sendid"),
@@ -88,7 +96,7 @@ public class RedPacketSilentHandler {
         }
 
 
-        if (resources.isClosed() || !settings.isSilentGrabEnabled()) {
+        if (resources.isClosed() || !usesSilentMode(nativeUrl)) {
 
             return;
         }
@@ -127,7 +135,7 @@ public class RedPacketSilentHandler {
                     requestNativeUrl, talker, msgType, channelId, headImg, nickName, useUnion);
             if (!state.beginSilentReceive(sendId, info, attempt)) return;
             admitted = true;
-            if (resources.isClosed() || !settings.isSilentGrabEnabled()) {
+            if (resources.isClosed() || !usesSilentMode(nativeUrl)) {
                 cleanup(sendId);
                 return;
             }
@@ -195,7 +203,7 @@ public class RedPacketSilentHandler {
             java.lang.reflect.Method onGYNetEnd = scene.completion();
             resources.before(onGYNetEnd, param -> {
                         if (resources.isClosed()) return;
-                    if (resources.isClosed() || !settings.isSilentGrabEnabled()) return;
+                    if (resources.isClosed() || !settings.isEnabled()) return;
                     String activeSendId = null;
                     try {
                         Object jsonObj = param.argument(2);
@@ -230,7 +238,7 @@ public class RedPacketSilentHandler {
     }
 
     private void openReceived(Map<String, Object> info, String sendId, String timingIdentifier) throws Exception {
-        if (resources.isClosed() || !settings.isSilentGrabEnabled() || !state.silentOpeningSet.contains(sendId)) {
+        if (resources.isClosed() || !usesSilentMode((String) info.get("nativeurl")) || !state.silentOpeningSet.contains(sendId)) {
             cleanup(sendId);
             return;
         }
@@ -310,7 +318,7 @@ public class RedPacketSilentHandler {
             java.lang.reflect.Method onGYNetEnd = scene.completion();
             resources.before(onGYNetEnd, param -> {
                         if (resources.isClosed()) return;
-                    if (resources.isClosed() || !settings.isSilentGrabEnabled()) return;
+                    if (resources.isClosed() || !settings.isEnabled()) return;
                     String activeSendId = null;
                     try {
                         Object jsonObj = (param.argumentCount() > 2) ? param.argument(2) : null;
@@ -473,14 +481,15 @@ public class RedPacketSilentHandler {
     }
 
     private boolean sendRetry(Object request) {
-        if (resources.isClosed() || !settings.isSilentGrabEnabled()) return false;
+        if (resources.isClosed() || !settings.isEnabled()) return false;
         try { return networkDispatcher.send(request); }
         catch (Throwable failure) { resources.reportStage(); return false; }
     }
     private boolean runDelayed(String key, String sendId, long delayMs, Runnable runnable) {
         if (runnable == null) return false;
         boolean accepted = resources.post(key, delayMs, () -> {
-            if (!resources.isClosed() && settings.isEnabled() && settings.isSilentGrabEnabled()) {
+            Map<String, Object> info = state.silentRedPacketMap.get(sendId);
+            if (!resources.isClosed() && info != null && usesSilentMode((String) info.get("nativeurl"))) {
                 submitWork(sendId, runnable::run);
             } else cleanup(sendId);
         });

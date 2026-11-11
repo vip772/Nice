@@ -58,6 +58,9 @@ public class SilentChecks {
  void close(){h.destroy();state.close();}
  }
  public static void main(String[] args)throws Exception {
+ for(boolean union:new boolean[]{false,true}){Run x=new Run();x.settings.silent=false;String url="wx?sendid=override&msgtype=1&channelid=1"+(union?"&sceneid=1005":"");x.state.ruleMap.put(url,new RedPacketEffectiveRule(true,1));x.start("override",union);ok(x.queue.sent.size()==1);x.received(x.last(),"override");ok(x.queue.sent.size()==2);x.opened(x.last(),"override",0,99);ok(x.stats==1&&x.notices==1);x.close();}
+ {Run x=new Run();x.state.ruleMap.put("wx?sendid=ui&msgtype=1&channelid=1",new RedPacketEffectiveRule(true,0));x.start("ui",false);ok(x.queue.sent.isEmpty());x.close();}
+ {Run x=new Run();x.state.ruleMap.put("wx?sendid=off&msgtype=1&channelid=1",new RedPacketEffectiveRule(false,1));x.start("off",false);ok(x.queue.sent.isEmpty());x.close();}
  for(boolean union:new boolean[]{false,true}){Run x=new Run();x.start("a",union);Object receive=x.last();ok(receive.getClass().getSimpleName().equals(union?"o6":"n6"));
  Object[] receiveArgs=(Object[])receive.getClass().getField("args").get(receive);ok(receiveArgs[2].equals("a")&&receiveArgs[4].equals(1));
  x.start("a",union);ok(x.queue.sent.size()==1);x.c.reject=true;x.h.tryReceive("","g@chatroom","wx?sendid=a");ok(x.state.silentReceivingSet.contains("a"));x.c.reject=false;
@@ -91,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix='nice-silent-') as tmp:
     sources += [root/s for s in production]
     sources += [adapters/s for s in ['PaymentSceneTypes.java','PaymentNetwork.java','PaymentReflection.java','RedPacketReflector.java','RedPacketParser.java']]
     subprocess.run(['javac','--release','17','-d',tmp,*map(str,sources)],check=True)
-    rule=out/'RedPacketEffectiveRule.kt';rule.write_text('package com.nice.mm.runtime.features.redpacket.core\nclass RedPacketEffectiveRule { fun retainedBytes(): Long = 512L }')
+    rule=out/'RedPacketEffectiveRule.kt';rule.write_text('package com.nice.mm.runtime.features.redpacket.core\nclass RedPacketEffectiveRule(val enabled: Boolean = true, val grabMode: Int = 1) { fun retainedBytes(): Long = 512L }')
     stdlib=a.kotlin_libs/'kotlin-stdlib-2.4.0.jar'
     subprocess.run(['java','-Xmx384m','-cp',':'.join(map(str,a.kotlin_libs.glob('*.jar'))),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17','-classpath',tmp+':'+str(stdlib),'-d',tmp,str(rule),str(root/'runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketState.kt')],check=True)
     subprocess.run(['javac','--release','17','-cp',tmp+':'+str(stdlib),'-d',tmp,str(root/'runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketSilentHandler.java'),str(check)],check=True)

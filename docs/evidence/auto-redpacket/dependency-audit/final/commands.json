@@ -1,0 +1,301 @@
+[
+  {
+    "name": "config-installer",
+    "command": [
+      "python3",
+      "scripts/check_payment_config_installer_joint.py"
+    ]
+  },
+  {
+    "name": "config-client",
+    "command": [
+      "python3",
+      "scripts/check_payment_client_runtime.py"
+    ]
+  },
+  {
+    "name": "directory",
+    "command": [
+      "python3",
+      "scripts/check_payment_directory_runtime.py"
+    ]
+  },
+  {
+    "name": "database",
+    "command": [
+      "python3",
+      "scripts/check_payment_database_runtime.py"
+    ]
+  },
+  {
+    "name": "silent",
+    "command": [
+      "python3",
+      "scripts/check_payment_silent_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ]
+  },
+  {
+    "name": "detection-joint",
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ]
+  },
+  {
+    "name": "ui-business",
+    "command": [
+      "python3",
+      "scripts/check_payment_ui_business.py"
+    ]
+  },
+  {
+    "name": "network",
+    "command": [
+      "python3",
+      "scripts/check_payment_network_runtime.py"
+    ]
+  },
+  {
+    "name": "scenes",
+    "command": [
+      "python3",
+      "scripts/check_payment_scene_types.py"
+    ]
+  },
+  {
+    "name": "message-payload",
+    "command": [
+      "python3",
+      "scripts/check_payment_message_payload.py"
+    ]
+  },
+  {
+    "name": "root-lifecycle",
+    "command": [
+      "python3",
+      "scripts/check_payment_root_lifecycle.py"
+    ]
+  },
+  {
+    "name": "sql-transactions",
+    "command": [
+      "python3",
+      "scripts/check_payment_sql_transactions.py"
+    ]
+  },
+  {
+    "name": "commit-buffer",
+    "command": [
+      "python3",
+      "scripts/check_payment_commit_buffer.py"
+    ]
+  },
+  {
+    "name": "groups",
+    "command": [
+      "python3",
+      "scripts/check_payment_groups_runtime.py"
+    ]
+  },
+  {
+    "name": "reply",
+    "command": [
+      "python3",
+      "scripts/check_payment_reply_runtime.py"
+    ]
+  },
+  {
+    "name": "notifications",
+    "command": [
+      "python3",
+      "scripts/check_payment_notifications.py"
+    ]
+  },
+  {
+    "name": "toast",
+    "command": [
+      "python3",
+      "scripts/check_payment_toast.py"
+    ]
+  },
+  {
+    "name": "sound",
+    "command": [
+      "python3",
+      "scripts/check_payment_sound.py"
+    ]
+  },
+  {
+    "name": "stats",
+    "command": [
+      "python3",
+      "scripts/check_payment_stats_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ]
+  },
+  {
+    "name": "media-files",
+    "command": [
+      "python3",
+      "scripts/check_payment_media_files.py"
+    ]
+  },
+  {
+    "name": "favorite",
+    "command": [
+      "python3",
+      "scripts/check_payment_favorite_runtime.py"
+    ]
+  },
+  {
+    "name": "video",
+    "command": [
+      "python3",
+      "scripts/check_payment_video_runtime.py"
+    ]
+  },
+  {
+    "name": "collections",
+    "command": [
+      "python3",
+      "scripts/check_payment_collections.py"
+    ]
+  },
+  {
+    "name": "backup",
+    "command": [
+      "python3",
+      "scripts/check_payment_backup_archive.py"
+    ]
+  },
+  {
+    "name": "config-codec",
+    "command": [
+      "python3",
+      "scripts/check_payment_config_codec.py"
+    ]
+  },
+  {
+    "name": "guardrails",
+    "command": [
+      "python3",
+      "scripts/feature_guardrails.py"
+    ]
+  },
+  {
+    "name": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ]
+  },
+  {
+    "name": "joint-sdk",
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ]
+  },
+  {
+    "name": "installation-budget",
+    "command": [
+      "python3",
+      "scripts/check_payment_installation_budget.py"
+    ]
+  },
+  {
+    "name": "source",
+    "command": [
+      "python3",
+      "scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ]
+  },
+  {
+    "name": "hook-inventory",
+    "command": [
+      "python3",
+      "scripts/check_payment_hook_inventory.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ]
+  },
+  {
+    "name": "resource-inventory",
+    "command": [
+      "python3",
+      "scripts/check_payment_resource_inventory.py"
+    ]
+  },
+  {
+    "name": "foundation",
+    "command": [
+      "python3",
+      "scripts/check_payment_foundation.py"
+    ]
+  },
+  {
+    "name": "logging",
+    "command": [
+      "python3",
+      "scripts/check_logging.py",
+      "--json-jar",
+      "/tmp/join-json-20240303.jar"
+    ]
+  },
+  {
+    "name": "restore",
+    "command": [
+      "python3",
+      "scripts/check_payment_restore_runtime.py"
+    ]
+  },
+  {
+    "name": "installer",
+    "command": [
+      "python3",
+      "scripts/check_payment_installer_runtime.py"
+    ]
+  },
+  {
+    "name": "ui-resources",
+    "command": [
+      "python3",
+      "scripts/check_payment_ui.py"
+    ]
+  },
+  {
+    "name": "state",
+    "command": [
+      "python3",
+      "scripts/check_payment_state.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ]
+  },
+  {
+    "name": "host-directory",
+    "command": [
+      "python3",
+      "scripts/check_payment_host_directory.py"
+    ]
+  },
+  {
+    "name": "network-smali",
+    "command": [
+      "python3",
+      "scripts/check_payment_network_smali.py"
+    ]
+  },
+  {
+    "name": "page-sdk",
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ]
+  }
+]

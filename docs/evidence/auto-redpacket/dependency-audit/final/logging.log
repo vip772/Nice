@@ -1,0 +1,82 @@
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:154: error: cannot find symbol
+    android.os.ParcelFileDescriptor openPaymentMedia(String id) throws IOException {
+              ^
+  symbol:   class ParcelFileDescriptor
+  location: package android.os
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:147: error: cannot find symbol
+        var media = new PaymentMediaStore(context);
+                        ^
+  symbol:   class PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:152: error: cannot find symbol
+        PaymentBackupArchive.write(SCHEMA, values, attachments, output);
+        ^
+  symbol:   variable PaymentBackupArchive
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:156: error: cannot find symbol
+        synchronized (PaymentMediaStore.LOCK) {
+                      ^
+  symbol:   variable PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:157: error: cannot find symbol
+            if (!PaymentMediaStore.referenceIds(read()).contains(id)) throw new IOException("Unreferenced media");
+                 ^
+  symbol:   variable PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:159: error: cannot find symbol
+                    android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+                              ^
+  symbol:   class ParcelFileDescriptor
+  location: package android.os
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:158: error: cannot find symbol
+            return android.os.ParcelFileDescriptor.open(new PaymentMediaStore(context).resolve(id),
+                             ^
+  symbol:   class ParcelFileDescriptor
+  location: package android.os
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:158: error: cannot find symbol
+            return android.os.ParcelFileDescriptor.open(new PaymentMediaStore(context).resolve(id),
+                                                            ^
+  symbol:   class PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:204: error: cannot find symbol
+                result.putByteArray("config", ConfigCodec.encode(SCHEMA, values, false));
+                      ^
+  symbol:   method putByteArray(String,byte[])
+  location: variable result of type Bundle
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:323: error: cannot find symbol
+        File staging = new File(context.getCacheDir(), "payment-restore-" + UUID.randomUUID());
+                                       ^
+  symbol:   method getCacheDir()
+  location: variable context of type Context
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:326: error: cannot find symbol
+            var restored = PaymentBackupArchive.read(SCHEMA, buffered, staging);
+                           ^
+  symbol:   variable PaymentBackupArchive
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:327: error: cannot find symbol
+            PaymentMediaStore media = new PaymentMediaStore(context);
+            ^
+  symbol:   class PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:327: error: cannot find symbol
+            PaymentMediaStore media = new PaymentMediaStore(context);
+                                          ^
+  symbol:   class PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:328: error: cannot find symbol
+            if (!PaymentMediaStore.referenceIds(restored.configuration()).equals(restored.attachments().keySet()))
+                 ^
+  symbol:   variable PaymentMediaStore
+  location: class ConfigStore
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:330: error: cannot find symbol
+            synchronized (PaymentMediaStore.LOCK) {
+                          ^
+  symbol:   variable PaymentMediaStore
+  location: class ConfigStore
+15 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_logging.py", line 200, in <module>
+    subprocess.run(['javac', '--release', '17', '-Xlint:all', '-Werror', '-cp', str(args.json_jar),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-Xlint:all', '-Werror', '-cp', '/tmp/join-json-20240303.jar', '-d', '/tmp/nice-logging-ilat_c4f/classes', '/tmp/nice-logging-ilat_c4f/android/os/Bundle.java', '/tmp/nice-logging-ilat_c4f/android/os/Looper.java', '/tmp/nice-logging-ilat_c4f/android/net/Uri.java', '/tmp/nice-logging-ilat_c4f/android/content/ContentResolver.java', '/tmp/nice-logging-ilat_c4f/android/content/Context.java', '/tmp/nice-logging-ilat_c4f/android/util/AtomicFile.java', '/tmp/nice-logging-ilat_c4f/com/nice/mm/runtime/config/PaymentAmountStore.java', '/tmp/nice-logging-ilat_c4f/com/nice/mm/runtime/config/LoggingChecks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ErrorBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedHooks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BudgetCache.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/KeyedCallbacks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/RecentEventWindow.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/BackupPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/SettingKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigSchema.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigCodec.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureController.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureCatalog.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinition.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResources.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureContext.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInterceptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ScopedHook.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentSettingSnapshot.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoRedPacketSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfiguration.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfigMutation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentTransactions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentNoticeDelivery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentVibrationPattern.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentDailyStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostReflection.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityLease.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostCapabilities.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostIdentity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexQuery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/MethodDescriptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexLocator.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostEvents.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentConfigProtocol.java']' returned non-zero exit status 1.

@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 /** Payment component ownership. Native hooks remain owned by the enclosing feature generation. */
 public final class PaymentResources implements com.nice.mm.core.lifecycle.DeferredCleanup {
     private final FeatureContext context;
+    private final boolean diagnosticsEnabled;
     private final PaymentMainQueue queue;
     private final ResourceScope releases;
     private record HookKey(Executable method, int phase) { }
@@ -22,12 +23,17 @@ public final class PaymentResources implements com.nice.mm.core.lifecycle.Deferr
     public PaymentResources(FeatureContext context, com.nice.mm.core.feature.PaymentHookRegistry hooks) throws Exception {
         this.hooks = hooks;
         this.context = context;
+        diagnosticsEnabled = Boolean.TRUE.equals(context.setting(
+                com.nice.mm.core.feature.AutoRedPacketSettings.BY_SOURCE_KEY.get("hb_log_enable")));
         releases = new ResourceScope(128, context::report, true);
         queue = PaymentMainQueue.open(context);
         context.own(this);
     }
     /** Only fixed stage errors leave the component. Business message text is deliberately discarded. */
-    public void reportStage() { context.report(new IllegalStateException("Payment component operation failed")); }
+    public void reportStage() {
+        if (diagnosticsEnabled)
+            context.report(new IllegalStateException("Payment component operation failed"));
+    }
     public void report(Throwable error) { context.report(error); }
     public boolean isClosed() { return closed || !context.isActive(); }
     public void before(Executable method, Consumer<FeatureInvocation> callback) throws Exception {

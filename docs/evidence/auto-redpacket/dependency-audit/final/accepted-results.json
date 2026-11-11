@@ -1,0 +1,430 @@
+[
+  {
+    "name": "hook-inventory",
+    "command": [
+      "python3",
+      "scripts/check_payment_hook_inventory.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "exit": 0,
+    "seconds": 40.0,
+    "log": "hook-inventory.log"
+  },
+  {
+    "name": "resource-inventory",
+    "command": [
+      "python3",
+      "scripts/check_payment_resource_inventory.py"
+    ],
+    "exit": 0,
+    "seconds": 0.33,
+    "log": "resource-inventory.log"
+  },
+  {
+    "name": "config-client",
+    "command": [
+      "python3",
+      "scripts/check_payment_client_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 5.76,
+    "log": "config-client.log"
+  },
+  {
+    "name": "config-installer",
+    "command": [
+      "python3",
+      "scripts/check_payment_config_installer_joint.py"
+    ],
+    "exit": 0,
+    "seconds": 5.81,
+    "log": "config-installer.log"
+  },
+  {
+    "name": "directory",
+    "command": [
+      "python3",
+      "scripts/check_payment_directory_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 5.29,
+    "log": "directory.log"
+  },
+  {
+    "name": "database",
+    "command": [
+      "python3",
+      "scripts/check_payment_database_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 6.51,
+    "log": "database.log"
+  },
+  {
+    "name": "silent",
+    "command": [
+      "python3",
+      "scripts/check_payment_silent_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "exit": 0,
+    "seconds": 17.4,
+    "log": "silent.log"
+  },
+  {
+    "name": "ui-business",
+    "command": [
+      "python3",
+      "scripts/check_payment_ui_business.py"
+    ],
+    "exit": 0,
+    "seconds": 2.93,
+    "log": "ui-business.log"
+  },
+  {
+    "name": "detection-joint",
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ],
+    "exit": 0,
+    "seconds": 19.38,
+    "log": "detection-joint.log"
+  },
+  {
+    "name": "scenes",
+    "command": [
+      "python3",
+      "scripts/check_payment_scene_types.py"
+    ],
+    "exit": 0,
+    "seconds": 2.1,
+    "log": "scenes.log"
+  },
+  {
+    "name": "network",
+    "command": [
+      "python3",
+      "scripts/check_payment_network_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 2.47,
+    "log": "network.log"
+  },
+  {
+    "name": "message-payload",
+    "command": [
+      "python3",
+      "scripts/check_payment_message_payload.py"
+    ],
+    "exit": 0,
+    "seconds": 8.5,
+    "log": "message-payload.log"
+  },
+  {
+    "name": "sql-transactions",
+    "command": [
+      "python3",
+      "scripts/check_payment_sql_transactions.py"
+    ],
+    "exit": 0,
+    "seconds": 3.44,
+    "log": "sql-transactions.log"
+  },
+  {
+    "name": "commit-buffer",
+    "command": [
+      "python3",
+      "scripts/check_payment_commit_buffer.py"
+    ],
+    "exit": 0,
+    "seconds": 5.94,
+    "log": "commit-buffer.log"
+  },
+  {
+    "name": "root-lifecycle",
+    "command": [
+      "python3",
+      "scripts/check_payment_root_lifecycle.py"
+    ],
+    "exit": 0,
+    "seconds": 21.98,
+    "log": "root-lifecycle.log"
+  },
+  {
+    "name": "reply",
+    "command": [
+      "python3",
+      "scripts/check_payment_reply_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 2.88,
+    "log": "reply.log"
+  },
+  {
+    "name": "groups",
+    "command": [
+      "python3",
+      "scripts/check_payment_groups_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 7.37,
+    "log": "groups.log"
+  },
+  {
+    "name": "toast",
+    "command": [
+      "python3",
+      "scripts/check_payment_toast.py"
+    ],
+    "exit": 0,
+    "seconds": 2.79,
+    "log": "toast.log"
+  },
+  {
+    "name": "notifications",
+    "command": [
+      "python3",
+      "scripts/check_payment_notifications.py"
+    ],
+    "exit": 0,
+    "seconds": 3.22,
+    "log": "notifications.log"
+  },
+  {
+    "name": "sound",
+    "command": [
+      "python3",
+      "scripts/check_payment_sound.py"
+    ],
+    "exit": 0,
+    "seconds": 2.78,
+    "log": "sound.log"
+  },
+  {
+    "name": "media-files",
+    "command": [
+      "python3",
+      "scripts/check_payment_media_files.py"
+    ],
+    "exit": 0,
+    "seconds": 2.68,
+    "log": "media-files.log"
+  },
+  {
+    "name": "favorite",
+    "command": [
+      "python3",
+      "scripts/check_payment_favorite_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 2.85,
+    "log": "favorite.log"
+  },
+  {
+    "name": "video",
+    "command": [
+      "python3",
+      "scripts/check_payment_video_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 2.98,
+    "log": "video.log"
+  },
+  {
+    "name": "collections",
+    "command": [
+      "python3",
+      "scripts/check_payment_collections.py"
+    ],
+    "exit": 0,
+    "seconds": 2.26,
+    "log": "collections.log"
+  },
+  {
+    "name": "backup",
+    "command": [
+      "python3",
+      "scripts/check_payment_backup_archive.py"
+    ],
+    "exit": 0,
+    "seconds": 6.36,
+    "log": "backup.log"
+  },
+  {
+    "name": "stats",
+    "command": [
+      "python3",
+      "scripts/check_payment_stats_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "exit": 0,
+    "seconds": 20.37,
+    "log": "stats.log"
+  },
+  {
+    "name": "guardrails",
+    "command": [
+      "python3",
+      "scripts/feature_guardrails.py"
+    ],
+    "exit": 0,
+    "seconds": 0.68,
+    "log": "guardrails.log"
+  },
+  {
+    "name": "config-codec",
+    "command": [
+      "python3",
+      "scripts/check_payment_config_codec.py"
+    ],
+    "exit": 0,
+    "seconds": 5.09,
+    "log": "config-codec.log"
+  },
+  {
+    "name": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "exit": 0,
+    "seconds": 23.62,
+    "log": "project.log"
+  },
+  {
+    "name": "joint-sdk",
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "exit": 0,
+    "seconds": 41.07,
+    "log": "joint-sdk.log"
+  },
+  {
+    "name": "source",
+    "command": [
+      "python3",
+      "scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ],
+    "exit": 0,
+    "seconds": 0.46,
+    "log": "source.log"
+  },
+  {
+    "name": "foundation",
+    "command": [
+      "python3",
+      "scripts/check_payment_foundation.py"
+    ],
+    "exit": 0,
+    "seconds": 18.02,
+    "log": "foundation.log"
+  },
+  {
+    "name": "logging",
+    "command": [
+      "python3",
+      "scripts/check_logging.py",
+      "--json-jar",
+      "/tmp/join-json-20240303.jar"
+    ],
+    "exit": 0,
+    "seconds": 7.82,
+    "log": "logging-rerun.log",
+    "initial_exit": 1,
+    "note": "Logging fixture updated for production media dependencies"
+  },
+  {
+    "name": "installation-budget",
+    "command": [
+      "python3",
+      "scripts/check_payment_installation_budget.py"
+    ],
+    "exit": 0,
+    "seconds": 46.17,
+    "log": "installation-budget.log"
+  },
+  {
+    "name": "restore",
+    "command": [
+      "python3",
+      "scripts/check_payment_restore_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 5.91,
+    "log": "restore.log"
+  },
+  {
+    "name": "ui-resources",
+    "command": [
+      "python3",
+      "scripts/check_payment_ui.py"
+    ],
+    "exit": 0,
+    "seconds": 2.65,
+    "log": "ui-resources.log"
+  },
+  {
+    "name": "installer",
+    "command": [
+      "python3",
+      "scripts/check_payment_installer_runtime.py"
+    ],
+    "exit": 0,
+    "seconds": 6.76,
+    "log": "installer.log"
+  },
+  {
+    "name": "host-directory",
+    "command": [
+      "python3",
+      "scripts/check_payment_host_directory.py"
+    ],
+    "exit": 0,
+    "seconds": 5.23,
+    "log": "host-directory.log"
+  },
+  {
+    "name": "network-smali",
+    "command": [
+      "python3",
+      "scripts/check_payment_network_smali.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "exit": 0,
+    "seconds": 0.23,
+    "log": "network-smali-rerun.log",
+    "initial_exit": 2,
+    "note": "Added required --decoded argument to test invocation"
+  },
+  {
+    "name": "state",
+    "command": [
+      "python3",
+      "scripts/check_payment_state.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "exit": 0,
+    "seconds": 21.56,
+    "log": "state.log"
+  },
+  {
+    "name": "page-sdk",
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "exit": 0,
+    "seconds": 66.56,
+    "log": "page-sdk.log"
+  }
+]

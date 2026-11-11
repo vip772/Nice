@@ -1,0 +1,1 @@
+PASS: real UI business ready button immediate click, deferred layout click once, success amount/receipt callback and exit, failure callback and exit, weak page polling and close; Android/settings/resource doubles

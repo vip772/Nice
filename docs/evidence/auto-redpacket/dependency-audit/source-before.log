@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_source.py", line 120, in <module>
+    raise AssertionError('Unreviewed rule decision change beyond lifecycle/TTS and retained-data estimator')
+AssertionError: Unreviewed rule decision change beyond lifecycle/TTS and retained-data estimator

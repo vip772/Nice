@@ -1,0 +1,23 @@
+[
+  {
+    "name": "submission-project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "exit": 0,
+    "seconds": 20.45,
+    "log": "submission-project.log"
+  },
+  {
+    "name": "submission-diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "seconds": 0.73,
+    "log": "submission-diff.log"
+  }
+]

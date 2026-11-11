@@ -1,0 +1,226 @@
+{
+  "hb_auto_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/AutoRedPacketFeature.java:20",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java:72"
+  ],
+  "hb_skip_private": [],
+  "hb_skip_self": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:237",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:251"
+  ],
+  "hb_auto_close": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:285",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:301"
+  ],
+  "hb_grab_mode": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:164",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:243"
+  ],
+  "hb_auto_mode": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:238",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:252"
+  ],
+  "hb_auto_whitelist": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:253",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketFilter.kt:42",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketFilter.kt:43"
+  ],
+  "hb_auto_blacklist": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:254",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketFilter.kt:46",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketFilter.kt:47"
+  ],
+  "hb_auto_delay_mode": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:245"
+  ],
+  "hb_auto_delay_value": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:366"
+  ],
+  "hb_auto_delay_unit": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:367"
+  ],
+  "hb_auto_delay_random_min": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:249"
+  ],
+  "hb_auto_delay_random_max": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:250"
+  ],
+  "hb_kw_mode": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:239",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:255"
+  ],
+  "hb_keywords": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:240",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:256"
+  ],
+  "hb_block_new_group_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:125",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:177"
+  ],
+  "hb_block_new_group_known": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:109",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:131",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:132",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:172",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:174",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:180",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java:183"
+  ],
+  "hb_log_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:169",
+    "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java:27"
+  ],
+  "hb_check_times": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:226",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:257"
+  ],
+  "hb_wish_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java:50"
+  ],
+  "hb_wish_text": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java:73"
+  ],
+  "hb_wish_random": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java:74"
+  ],
+  "hb_wish_templates": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java:75"
+  ],
+  "hb_stats_count": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:168"
+  ],
+  "hb_stats_amount": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:168"
+  ],
+  "hb_stats_failed": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:168"
+  ],
+  "hb_stats_day": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:168"
+  ],
+  "hb_stats_today_amount": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:168"
+  ],
+  "hb_stats_today": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:168"
+  ],
+  "hb_notify_system_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:266"
+  ],
+  "hb_notify_toast_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:267"
+  ],
+  "hb_notify_text": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:275",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:278"
+  ],
+  "hb_notify_title": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotificationCenter.java:64",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotificationCenter.java:99"
+  ],
+  "hb_notify_toast_text": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:277"
+  ],
+  "hb_notify_sound_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:268"
+  ],
+  "hb_notify_sound_mode": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:270"
+  ],
+  "hb_notify_vibrate_mode": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java:202"
+  ],
+  "hb_notify_vibrate_pattern": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java:198"
+  ],
+  "hb_notify_vibrate_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:273"
+  ],
+  "hb_notify_sound_uri": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:274"
+  ],
+  "hb_time_format": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketTemplateFormatter.kt:48"
+  ],
+  "hb_notify_failed_system_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:280"
+  ],
+  "hb_notify_failed_toast_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:281"
+  ],
+  "hb_notify_failed_text": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:282",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:285"
+  ],
+  "hb_notify_failed_title": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotificationCenter.java:140"
+  ],
+  "hb_notify_failed_toast_text": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:284"
+  ],
+  "hb_reply_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:187",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:232",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:204"
+  ],
+  "hb_reply_text": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:244",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:220"
+  ],
+  "hb_reply_random": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:249",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:394",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:229",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:263"
+  ],
+  "hb_reply_templates": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:243",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:219"
+  ],
+  "hb_reply_custom_enable": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:389",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:210"
+  ],
+  "hb_reply_delay_value": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:390",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:211"
+  ],
+  "hb_reply_delay_unit": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:391",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:212"
+  ],
+  "hb_reply_type": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:239",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:206"
+  ],
+  "hb_reply_media_paths": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:241",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:223"
+  ],
+  "hb_reply_media_delay": [],
+  "hb_reply_items_v1": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:239",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:237",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:225"
+  ],
+  "hb_reply_group_items_v1": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:239",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:233",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java:235",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:233",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:235"
+  ],
+  "hb_rule_templates_v1": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:238",
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:252",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:293"
+  ],
+  "hb_rule_bindings_v1": [
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:238",
+    "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:246",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:294"
+  ],
+  "hb_rule_default_template_id": [
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt:295"
+  ]
+}

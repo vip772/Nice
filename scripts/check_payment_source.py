@@ -111,8 +111,14 @@ for entry in manifest['files']:
             '        val legacy = legacyRule(settings)\n'
             '        if (!featureContext.isActive) return legacy.copy(enabled = false)\n', 1)
         expected = '\n'.join(line for line in expected.splitlines() if 'announceEnabled' not in line and 'announceText' not in line) + '\n'
+        # Reviewed dependency repair: template/binding lists must reach the effective filter rule.
+        # Preserve exact provenance comparison for every other rule decision.
+        before_lists = '        listMode = 0,\n        whitelist = "",\n        blacklist = "",'
+        after_lists = '        listMode = listMode,\n        whitelist = whitelist,\n        blacklist = blacklist,'
+        assert expected.count(before_lists) == 1
+        expected = expected.replace(before_lists, after_lists, 1)
         actual = target.read_text()
-        # Reviewed resource estimator only; all existing rule decisions must still match provenance.
+        # Reviewed resource estimator only; all other rule decisions must still match provenance.
         start = actual.index('    /** Retained text/list estimate, including all notification and reply fields. */')
         end = actual.index('    fun nextDelayMillis()', start)
         actual = actual[:start] + actual[end:]

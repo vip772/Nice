@@ -1,0 +1,33 @@
+{
+  "checks": 41,
+  "passed": 41,
+  "reruns": [
+    "logging",
+    "network-smali"
+  ],
+  "post_fixture_checks": [
+    {
+      "name": "guardrails-after-fixture",
+      "command": [
+        "python3",
+        "scripts/feature_guardrails.py"
+      ],
+      "exit": 0,
+      "seconds": 0.51
+    },
+    {
+      "name": "project-after-fixture",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit": 0,
+      "seconds": 21.37
+    }
+  ],
+  "production_changed_during_checks": false,
+  "only_source_change_after_batch_start": [
+    "scripts/check_logging.py"
+  ],
+  "validation": "SDK/API102 and explicit-fixture JVM regressions only; no Gradle/APK/R8 or device acceptance"
+}

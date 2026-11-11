@@ -41,7 +41,7 @@
     "no native installation, Android/R8 build or device performance acceptance"
   ],
   "adapter_source_sha256": {
-    "PaymentResources.java": "0d1cca849f74616eb131c5853ee52becabb6fd1ac292f4ad1a4d03531194ab8d",
+    "PaymentResources.java": "5d0e0a0e169b52319c73bcf2dedb3b2ae5fbd8f25a4e17a6730de8355757b230",
     "PaymentMainQueue.java": "5c15e9aea673b40d056330c67ea461d564278bbb3eaae545b940418cc7614499",
     "PaymentUiResources.java": "30f7baa68420ab6ff1bd4729091c437274a30eab7d067589b009dba35d77d073",
     "PaymentSoundResources.java": "d293decdc0ed907fde21ba36d4a04c73d81e3a8048126765fcaa3db4b15b50b2",

@@ -1,0 +1,11 @@
+{
+  "checks": 41,
+  "passed": 39,
+  "failed": [
+    "logging",
+    "network-smali"
+  ],
+  "source_changed_during_checks": [
+    "scripts/check_logging.py"
+  ]
+}

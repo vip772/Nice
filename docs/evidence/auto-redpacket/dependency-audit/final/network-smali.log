@@ -1,0 +1,2 @@
+usage: check_payment_network_smali.py [-h] --decoded DECODED
+check_payment_network_smali.py: error: the following arguments are required: --decoded

@@ -24,6 +24,7 @@ public class Bundle {
     }
     public void putBoolean(String key, boolean value) { values.put(key,value); }
     public void putInt(String key, int value) { values.put(key,value); }
+    public void putByteArray(String key, byte[] value) { values.put(key,value); }
     public void putBundle(String key, Bundle value) { values.put(key,value); }
     public Bundle getBundle(String key) { return (Bundle)values.get(key); }
     public Object get(String key) { return values.get(key); }
@@ -41,6 +42,7 @@ public class Bundle {
         return result;
     }
 }''',
+    'android/os/ParcelFileDescriptor.java': '''package android.os;public class ParcelFileDescriptor {public static final int MODE_READ_ONLY=1;public static ParcelFileDescriptor open(java.io.File file,int mode){throw new AssertionError("Media descriptor outside logging suite");}}''',
     'android/os/Looper.java': '''package android.os;
 public final class Looper {
     private static final Looper MAIN = new Looper();
@@ -67,9 +69,10 @@ final class PaymentAmountStore implements AutoCloseable {
     public void close() { }
 }''',
     'android/net/Uri.java': '''package android.net;
-public class Uri { public static Uri parse(String value) { return new Uri(); } }''',
+public class Uri { public static Uri parse(String value) { return new Uri(); } public Uri buildUpon(){return this;} public Uri path(String value){return this;} public Uri appendPath(String value){return this;} public Uri build(){return this;} }''',
     'android/content/ContentResolver.java': '''package android.content;
 public class ContentResolver {
+    public java.io.InputStream openInputStream(android.net.Uri uri) { throw new AssertionError("Media import outside logging suite"); }
     public static Runnable callback;
     public static int notifications;
     public void notifyChange(android.net.Uri uri, Object observer) {
@@ -83,6 +86,7 @@ public class Context {
     public Context(java.io.File directory) { this.directory=directory; }
     public Context getApplicationContext() { return this; }
     public java.io.File getFilesDir() { return directory; }
+    public java.io.File getCacheDir() { java.io.File cache=new java.io.File(directory,"cache");cache.mkdirs();return cache; }
     public java.io.File getDatabasePath(String name) { return new java.io.File(directory,name); }
     public ContentResolver getContentResolver() { return new ContentResolver(); }
 }''',
@@ -192,7 +196,8 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
     sources = list(work.rglob('*.java'))
     sources += list((root / 'core/src/main/java').rglob('*.java'))
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/config' / name
-                for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java']]
+                for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java',
+                             'PaymentMediaStore.java', 'PaymentBackupArchive.java']]
     classes = work / 'classes'
     classes.mkdir()
     data = work / 'data'

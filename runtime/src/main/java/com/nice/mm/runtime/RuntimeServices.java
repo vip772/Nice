@@ -43,9 +43,13 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final Consumer<Throwable> errors;
     private final java.util.Set<Executable> modifying = new java.util.HashSet<>();
     private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
+    private final SharedDatabaseWrites databaseWrites;
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this.api = api;
         this.errors = errors;
+        databaseWrites = new SharedDatabaseWrites(
+                (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
+                handles, paymentTargets, errors);
         hooks = new SharedHooks<>(64, 256, 8, 128, (method, dispatch) -> {
             XposedInterface.HookHandle handle = api.hook(method)
                     .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
@@ -87,8 +91,14 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception {
         return hooks.subscribe(method, feature, callback);
     }
-    /** Reserve before installing; modifying adapters cannot silently overwrite each other. */
+    /** Only the reviewed database write conflict is shared; other modifying targets remain exclusive. */
     public AutoCloseable modify(Executable method, String feature,
+            com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
+        return modifyExclusive(method, feature, callback);
+    }
+    /** Reserve before installing; unreviewed modifying adapters cannot overwrite each other. */
+    private AutoCloseable modifyExclusive(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         synchronized (modifying) {
             if (modifying.contains(method))

@@ -18,5 +18,8 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-joint-') as tmp:
  if os.environ.get("NICE_PAYMENT_RUNTIME_CHECKS") == "1":
   tests=list((root/"runtime/src/test/java").rglob("*.java"))
   subprocess.run(["javac","--release","17","-cp",cp,"-d",tmp,*map(str,tests)],check=True)
-  subprocess.run(["java","-cp",cp,"com.nice.mm.runtime.RuntimeHookChecks"],check=True,timeout=60)
+  # org.json substitutes only the SDK platform stubs during JVM behavior tests.
+  json_jar=Path(os.environ.get("NICE_TEST_JSON_JAR", "/tmp/join-json-20240303.jar"))
+  if not json_jar.is_file(): raise FileNotFoundError("Set NICE_TEST_JSON_JAR for rule behavior checks")
+  subprocess.run(["java","-cp",str(json_jar)+":"+cp,"com.nice.mm.runtime.RuntimeHookChecks"],check=True,timeout=60)
 print('PASS: all',len(java),'real core/runtime Java and',len(kotlin),'Kotlin sources SDK/API102 joint compilation; zero host/production substitutes; no Gradle/APK/R8 or device acceptance')

@@ -115,6 +115,7 @@ public class RedPacketHooker {
                 this::handleUiFailed,
                 this::logx
         );
+        this.uiAutomator.grabMode(nativeUrl -> resolveReceivedRule(nativeUrl).getGrabMode());
         this.autoReply = new RedPacketAutoReply(
                 featureContext,
                 settings,
@@ -205,7 +206,7 @@ public class RedPacketHooker {
     // ==================== 工具方法 ====================
 
     private void logx(Object msg) {
-        if (isImportantLog(msg)) resources.reportStage();
+        if (mLogEnabled && isImportantLog(msg)) resources.reportStage();
     }
 
     private boolean isImportantLog(Object msg) {

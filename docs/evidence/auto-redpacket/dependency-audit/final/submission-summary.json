@@ -1,0 +1,23 @@
+{
+  "verified_at": "2026-11-11T08:31:02+00:00",
+  "base_head": "ce5bafa01cc54d7397e844f71a7be8787462686c",
+  "branch": "dev",
+  "versionName": "1.0.25",
+  "versionCode": 34,
+  "user_authorization": "All pending Nice source fixes, tests, evidence and collaboration documents committed and pushed together; supersedes earlier local-only instruction.",
+  "prior_accepted_checks": 41,
+  "prior_passed_checks": 41,
+  "prior_logs_present": true,
+  "prior_snapshot_files": 295,
+  "changed_since_prior_snapshot": [
+    "app/build.gradle.kts"
+  ],
+  "unchanged_production_java_kotlin": true,
+  "reused_checks_reason": "Only app version metadata and documentation changed; all prior production source and test/script hashes match.",
+  "submission_snapshot_files": 298,
+  "current_project_check_exit": 0,
+  "gradle_or_local_apk_build": false,
+  "ci_monitoring": false,
+  "device_acceptance": "pending",
+  "overall_checklist": "2/3"
+}

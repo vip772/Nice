@@ -47,7 +47,11 @@ public class RuntimeHookChecks {
                     if (hostFailure != null) throw hostFailure;
                     Object[] actual = values == null || values.length == 0 ? new Object[]{2} :
                             (Object[]) values[values.length - 1];
-                    yield method.getParameterCount() == 1 ? (int) actual[0] + 1 : null;
+                    if (method instanceof Method targetMethod && targetMethod.getReturnType() == int.class) {
+                        if (method.getParameterCount() == 1) yield (int) actual[0] + 1;
+                        yield 1;
+                    }
+                    yield null;
                 }
                 default -> throw new UnsupportedOperationException();
             };
@@ -264,6 +268,8 @@ public class RuntimeHookChecks {
     }
     public static void main(String[] args) throws Throwable {
         com.nice.mm.runtime.host.payment.PaymentReflectionChecks.run();
+        com.nice.mm.runtime.PaymentDatabaseCoexistenceChecks.run();
+        PaymentRuleDependencyChecks.run();
         paymentBudgetChecks();
         com.nice.mm.runtime.platform.MessageStorageChecks.run();
         sharedResumeChecks();

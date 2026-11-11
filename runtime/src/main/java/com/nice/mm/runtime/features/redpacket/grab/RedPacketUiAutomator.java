@@ -80,6 +80,13 @@ public class RedPacketUiAutomator {
         this.logger = logger;
     }
 
+    private java.util.function.ToIntFunction<String> grabMode;
+
+    /** The root supplies the already resolved packet rule; manual pages use the global mode. */
+    public void grabMode(java.util.function.ToIntFunction<String> resolver) {
+        grabMode = java.util.Objects.requireNonNull(resolver);
+    }
+
     public void install() {
         if (hooked) return;
         hookReceiveActivities();
@@ -150,9 +157,13 @@ public class RedPacketUiAutomator {
 
     private void handleReceivePage(Object thisObject, String source, boolean click) {
         if (!(thisObject instanceof Activity)) return;
-        if (resources.isClosed() || !settings.isEnabled() || settings.getInt(RedPacketSettings.KEY_GRAB_MODE, RedPacketSettings.DEFAULT_GRAB_MODE) == 1) return;
+        if (resources.isClosed() || !settings.isEnabled()) return;
         Activity activity = (Activity) thisObject;
         String nativeUrl = getNativeUrl(activity);
+        int mode = grabMode == null
+                ? settings.getInt(RedPacketSettings.KEY_GRAB_MODE, RedPacketSettings.DEFAULT_GRAB_MODE)
+                : grabMode.applyAsInt(nativeUrl);
+        if (mode == 1) return;
         log("领取页" + source + ": nativeurl=" + nativeUrl);
         if (shouldSkip(nativeUrl)) return;
         if (click && !isActivityClicked(activity)) {
