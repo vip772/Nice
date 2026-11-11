@@ -1,0 +1,21 @@
+{
+  "source_apk": "wechat-8.0.78-3180.apk",
+  "version_code": 3180,
+  "files": [
+    {
+      "dex": "classes8.dex",
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+    },
+    {
+      "dex": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8"
+    }
+  ],
+  "limitations": "DEX input identity; semantics verified separately against local AddMsg smali, not native execution",
+  "independent_disassembly": {
+    "payload_sha256": "b1b0432de60550f6e43d765eb4866acb74e1bda9654f1b5a55aa8074524cb528",
+    "addmsg_sha256": "901dbaca44058fd0d222b30f2d3deabc7e9f3aa72d5e75f17ffe7ac2e0cc71ec",
+    "create_time_semantics_match": true,
+    "note": "Independent baksmali uses registers and address labels; existing decoded tree uses locals and numbered labels. Files differ; compared field declarations and exact time conversion instructions, not whole-file equality."
+  }
+}

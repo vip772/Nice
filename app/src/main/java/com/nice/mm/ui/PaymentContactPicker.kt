@@ -35,11 +35,19 @@ internal fun PaymentContactSelection(model: SettingsModel, source: String, origi
         model.loadPaymentContacts()
         onDispose { model.cancelPaymentContacts() }
     }
-    val visible = remember(model.paymentContacts, category, query) {
+    val initialSelected = remember(source) { original.split('|').map(String::trim).filter(String::isNotEmpty).toHashSet() }
+    val visible = remember(model.paymentContactsVersion, category, query, initialSelected) {
         val search = query.trim()
-        model.paymentContacts.filter { contact ->
+        val contacts = model.paymentContacts
+        val filtered = if (category == 0 && search.isEmpty()) contacts else contacts.filter { contact ->
             (category == 0 || (category == 1 && !contact.group) || (category == 2 && contact.group)) &&
                 (search.isEmpty() || contact.name.contains(search, true) || contact.id.contains(search, true))
+        }
+        filtered.let { rows ->
+            if (initialSelected.isEmpty()) rows else {
+                val (pinned, remaining) = rows.partition { it.id in initialSelected }
+                pinned + remaining
+            }
         }
     }
     val selectedIds = remember(selected) { selected.toHashSet() }
@@ -56,6 +64,9 @@ internal fun PaymentContactSelection(model: SettingsModel, source: String, origi
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), singleLine = true,
             placeholder = { Text("搜索昵称或群名称") })
         if (model.paymentContactsLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (model.paymentContactsStatus.isNotEmpty()) {
+            Text(model.paymentContactsStatus, style = MaterialTheme.typography.bodySmall)
+        }
         if (model.paymentContactsError.isNotEmpty()) {
             Text(model.paymentContactsError, color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { model.loadPaymentContacts(true) }) { Text("重试") }
@@ -83,7 +94,7 @@ internal fun PaymentContactSelection(model: SettingsModel, source: String, origi
         if (!valid) Text("所选名单超出容量，请减少选择", color = MaterialTheme.colorScheme.error)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = dismiss, modifier = Modifier.weight(1f)) { Text("取消") }
-            Button(enabled = valid && !model.busy, modifier = Modifier.weight(1f), onClick = {
+            Button(enabled = valid && !model.busy && model.paymentContactsVerified, modifier = Modifier.weight(1f), onClick = {
                 save(encoded)
             }) { Text("保存") }
         }

@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_ui_business.py",
+  "command": "python3 scripts/check_payment_ui_business.py",
+  "exit": 0,
+  "started": "2026-11-11T16:48:37.288290+00:00",
+  "ended": "2026-11-11T16:48:40.631218+00:00",
+  "log": "check_payment_ui_business.py.log",
+  "logSha256": "8b5cd106f3b53de7f33dea847025ebfc125153b7b093562d09c86b7cfa1885fe"
+}

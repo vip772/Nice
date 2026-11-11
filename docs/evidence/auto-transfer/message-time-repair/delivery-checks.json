@@ -1,0 +1,39 @@
+{
+  "status": {
+    "returncode": 0,
+    "output": "## dev...origin/dev\n M AGENTS.md\n M app/build.gradle.kts\n M docs/AUTO_TRANSFER.md\n M docs/ROADMAP.md\n M docs/evidence/auto-transfer/REVIEW.md\n M runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMessagePayload.java\n M runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java\n M scripts/check_payment_installation_budget.py\n M scripts/check_payment_message_payload.py\n M scripts/payment_transfer_installation_fixtures.py\n?? docs/evidence/auto-transfer/message-time-repair/\n"
+  },
+  "diff_check": {
+    "returncode": 0,
+    "output": ""
+  },
+  "head": {
+    "returncode": 0,
+    "output": "0c8f54795da68e576174a79c19a278f0a70ef43e\n"
+  },
+  "remote": {
+    "returncode": 0,
+    "output": "0c8f54795da68e576174a79c19a278f0a70ef43e\trefs/heads/dev\n"
+  },
+  "diff_stat": {
+    "returncode": 0,
+    "output": " AGENTS.md                                          |   1 +\n app/build.gradle.kts                               |   4 +-\n docs/AUTO_TRANSFER.md                              |   2 +\n docs/ROADMAP.md                                    |   1 +\n docs/evidence/auto-transfer/REVIEW.md              |   4 +-\n .../host/payment/PaymentMessagePayload.java        |   3 +-\n .../runtime/TransferInstallationBudgetChecks.java  | 121 ++++++++++++++++++++-\n scripts/check_payment_installation_budget.py       |  17 ++-\n scripts/check_payment_message_payload.py           |  37 ++++++-\n scripts/payment_transfer_installation_fixtures.py  |   6 +-\n 10 files changed, 178 insertions(+), 18 deletions(-)\n"
+  },
+  "validation": {
+    "passed": 8,
+    "source_files": 355,
+    "log_hashes_match": true,
+    "current_source_matches_manifest": true
+  },
+  "document_links": {
+    "missing": []
+  },
+  "evidence_sensitive_patterns": "no private keys or GitHub tokens found",
+  "timestamp": "2026-11-11T15:43:54.838926+00:00",
+  "delivery": {
+    "source_status": "local modifications; not committed or pushed",
+    "version": "1.0.28 (37)",
+    "gradle_apk_r8": "not executed",
+    "device_transfer_acceptance": "0/1, awaiting new build/install and user verification"
+  }
+}

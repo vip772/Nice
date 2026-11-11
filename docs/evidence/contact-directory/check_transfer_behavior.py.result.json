@@ -1,0 +1,9 @@
+{
+  "script": "check_transfer_behavior.py",
+  "command": "python3 scripts/check_transfer_behavior.py",
+  "exit": 0,
+  "started": "2026-11-11T16:47:23.567183+00:00",
+  "ended": "2026-11-11T16:47:50.577975+00:00",
+  "log": "check_transfer_behavior.py.log",
+  "logSha256": "7dc5e65616bffb45cbfacea926056962787f0d446229d795008f18f5a18c474d"
+}

@@ -1,0 +1,158 @@
+[
+  {
+    "script": "check_contact_directory.py",
+    "command": "python3 scripts/check_contact_directory.py",
+    "exit": 0,
+    "started": "2026-11-11T16:46:05.201089+00:00",
+    "ended": "2026-11-11T16:46:25.715383+00:00",
+    "log": "check_contact_directory.py.log",
+    "logSha256": "1bc7f87820be9e53453043a3cde441f48feac15795aecff29b27560ccc05d13a",
+    "logNote": "Superseded by the affected final rerun; the original log bytes were replaced. Historical exit/time/digest metadata only. Current auditable log and digest are in results.json."
+  },
+  {
+    "script": "check_contact_transport.py",
+    "command": "python3 scripts/check_contact_transport.py",
+    "exit": 0,
+    "started": "2026-11-11T16:46:05.203351+00:00",
+    "ended": "2026-11-11T16:46:25.373704+00:00",
+    "log": "check_contact_transport.py.log",
+    "logSha256": "e2e0de70168405c45941aef14a45ca3c343435f6eee6501eab76fc47b24a37d9",
+    "logNote": "Superseded by the affected final rerun; the original log bytes were replaced. Historical exit/time/digest metadata only. Current auditable log and digest are in results.json."
+  },
+  {
+    "script": "check_payment_contact_sql.py",
+    "command": "python3 scripts/check_payment_contact_sql.py",
+    "exit": 0,
+    "started": "2026-11-11T16:46:25.374815+00:00",
+    "ended": "2026-11-11T16:46:25.670734+00:00",
+    "log": "check_payment_contact_sql.py.log",
+    "logSha256": "08b677fa410e2027cf7af4b5bf23ac9239d31758d99102e903be5059623a17df"
+  },
+  {
+    "script": "check_payment_host_directory.py",
+    "command": "python3 scripts/check_payment_host_directory.py",
+    "exit": 0,
+    "started": "2026-11-11T16:46:25.672258+00:00",
+    "ended": "2026-11-11T16:46:30.491475+00:00",
+    "log": "check_payment_host_directory.py.log",
+    "logSha256": "ec0b0b1b6a53c37747c5081534febabafa6a0086c1c088751321d6e2c8bdac9a"
+  },
+  {
+    "script": "check_payment_page_sdk.py",
+    "command": "python3 scripts/check_payment_page_sdk.py",
+    "exit": 0,
+    "started": "2026-11-11T16:46:25.719869+00:00",
+    "ended": "2026-11-11T16:47:23.561274+00:00",
+    "log": "check_payment_page_sdk.py.log",
+    "logSha256": "58e3828850e117b2f5106d782a2ea36686cbd5c9d6b8faf43edb7507d6c2fa27",
+    "logNote": "Superseded by the affected final rerun; the original log bytes were replaced. Historical exit/time/digest metadata only. Current auditable log and digest are in results.json."
+  },
+  {
+    "script": "check_payment_joint_sdk.py",
+    "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py",
+    "exit": 0,
+    "started": "2026-11-11T16:46:30.494944+00:00",
+    "ended": "2026-11-11T16:47:11.533070+00:00",
+    "log": "check_payment_joint_sdk.py.log",
+    "logSha256": "a16d9ab2c2e7d1694d7bf3a198014d52df028ceb53237b081038fc05ca5efdc1"
+  },
+  {
+    "script": "check_payment_message_payload.py",
+    "command": "python3 scripts/check_payment_message_payload.py",
+    "exit": 0,
+    "started": "2026-11-11T16:47:11.533998+00:00",
+    "ended": "2026-11-11T16:47:19.840433+00:00",
+    "log": "check_payment_message_payload.py.log",
+    "logSha256": "fcf097c1d1d3a94f4c6c90cce9ace544ff6272a37e07c02f5e824966da31a440"
+  },
+  {
+    "script": "check_payment_installation_budget.py",
+    "command": "python3 scripts/check_payment_installation_budget.py",
+    "exit": 0,
+    "started": "2026-11-11T16:47:19.841523+00:00",
+    "ended": "2026-11-11T16:48:03.279438+00:00",
+    "log": "check_payment_installation_budget.py.log",
+    "logSha256": "f9cc4f6278ae8c3394c2d5137a851b0be016ac23d623a61ca8b7903558e1cce5"
+  },
+  {
+    "script": "check_transfer_behavior.py",
+    "command": "python3 scripts/check_transfer_behavior.py",
+    "exit": 0,
+    "started": "2026-11-11T16:47:23.567183+00:00",
+    "ended": "2026-11-11T16:47:50.577975+00:00",
+    "log": "check_transfer_behavior.py.log",
+    "logSha256": "7dc5e65616bffb45cbfacea926056962787f0d446229d795008f18f5a18c474d"
+  },
+  {
+    "script": "check_transfer_api.py",
+    "command": "python3 scripts/check_transfer_api.py",
+    "exit": 0,
+    "started": "2026-11-11T16:47:50.578925+00:00",
+    "ended": "2026-11-11T16:48:04.910231+00:00",
+    "log": "check_transfer_api.py.log",
+    "logSha256": "8b995e9524b9e97d6c07405c488e3e1b8a4ee5f468f182f55b6e9ac47f1766e3"
+  },
+  {
+    "script": "check_payment_message_runtime.py",
+    "command": "python3 scripts/check_payment_message_runtime.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:03.281713+00:00",
+    "ended": "2026-11-11T16:48:11.287137+00:00",
+    "log": "check_payment_message_runtime.py.log",
+    "logSha256": "a3c286fe2a8f84cd2a5f690396cdfe1223c824d4c2571dd4771da54ccf49ee1d"
+  },
+  {
+    "script": "check_payment_detection_joint.py",
+    "command": "python3 scripts/check_payment_detection_joint.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:04.914717+00:00",
+    "ended": "2026-11-11T16:48:30.078622+00:00",
+    "log": "check_payment_detection_joint.py.log",
+    "logSha256": "ce80a277136e1baaf9986c7aa54fb2f80f1066c0589885b51659ae36bbe1ed97"
+  },
+  {
+    "script": "check_project.py",
+    "command": "python3 scripts/check_project.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:11.289510+00:00",
+    "ended": "2026-11-11T16:48:37.286375+00:00",
+    "log": "check_project.py.log",
+    "logSha256": "069e1a1cb457b6e8af7b7b9fdb0d72e2514e58dcff10f46f51f3d66674102029"
+  },
+  {
+    "script": "check_payment_backup_archive.py",
+    "command": "python3 scripts/check_payment_backup_archive.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:30.080119+00:00",
+    "ended": "2026-11-11T16:48:35.927092+00:00",
+    "log": "check_payment_backup_archive.py.log",
+    "logSha256": "d34e5a20dc0fee773f276662cbe425a91b098c9935543be24fc5e493eada66e8"
+  },
+  {
+    "script": "check_payment_directory_runtime.py",
+    "command": "python3 scripts/check_payment_directory_runtime.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:35.929765+00:00",
+    "ended": "2026-11-11T16:48:42.853641+00:00",
+    "log": "check_payment_directory_runtime.py.log",
+    "logSha256": "c14c1509ef22b8df3947f8c0779132dbd5b432b2aee0dbb9fe448c9de2253617"
+  },
+  {
+    "script": "check_payment_ui_business.py",
+    "command": "python3 scripts/check_payment_ui_business.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:37.288290+00:00",
+    "ended": "2026-11-11T16:48:40.631218+00:00",
+    "log": "check_payment_ui_business.py.log",
+    "logSha256": "8b5cd106f3b53de7f33dea847025ebfc125153b7b093562d09c86b7cfa1885fe"
+  },
+  {
+    "script": "check_payment_config_installer_joint.py",
+    "command": "python3 scripts/check_payment_config_installer_joint.py",
+    "exit": 0,
+    "started": "2026-11-11T16:48:40.633323+00:00",
+    "ended": "2026-11-11T16:48:47.572178+00:00",
+    "log": "check_payment_config_installer_joint.py.log",
+    "logSha256": "c18f96b36661b9c6ec475ba70dc2341fba4eea129ac6351ea03ef934404125bd"
+  }
+]

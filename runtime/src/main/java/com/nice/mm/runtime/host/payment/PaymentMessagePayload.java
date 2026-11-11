@@ -24,7 +24,8 @@ public final class PaymentMessagePayload {
         to = field(payloadType, "f", stringType);
         content = field(payloadType, "h", stringType);
         value = field(stringType, "d", String.class);
-        createTime = field(payloadType, "m", int.class);
+        // 3180 AddMsg compares k4.o seconds * 1000 with stored getCreateTime(); k4.m is image status.
+        createTime = field(payloadType, "o", int.class);
         Class<?> owner = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2", false, loader);
         Class<?> sync = Class.forName("pc5.p35", false, loader);
         Class<?> callback = Class.forName("tn3.e5", false, loader);

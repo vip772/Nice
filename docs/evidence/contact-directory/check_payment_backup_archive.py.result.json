@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_backup_archive.py",
+  "command": "python3 scripts/check_payment_backup_archive.py",
+  "exit": 0,
+  "started": "2026-11-11T16:48:30.080119+00:00",
+  "ended": "2026-11-11T16:48:35.927092+00:00",
+  "log": "check_payment_backup_archive.py.log",
+  "logSha256": "d34e5a20dc0fee773f276662cbe425a91b098c9935543be24fc5e493eada66e8"
+}

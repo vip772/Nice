@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_page_sdk.py",
+  "command": "python3 scripts/check_payment_page_sdk.py",
+  "exit": 0,
+  "started": "2026-11-11T16:58:30.134780+00:00",
+  "ended": "2026-11-11T16:59:22.955574+00:00",
+  "log": "check_payment_page_sdk.py.log",
+  "logSha256": "58e3828850e117b2f5106d782a2ea36686cbd5c9d6b8faf43edb7507d6c2fa27"
+}

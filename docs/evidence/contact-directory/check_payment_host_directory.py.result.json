@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_host_directory.py",
+  "command": "python3 scripts/check_payment_host_directory.py",
+  "exit": 0,
+  "started": "2026-11-11T16:46:25.672258+00:00",
+  "ended": "2026-11-11T16:46:30.491475+00:00",
+  "log": "check_payment_host_directory.py.log",
+  "logSha256": "ec0b0b1b6a53c37747c5081534febabafa6a0086c1c088751321d6e2c8bdac9a"
+}

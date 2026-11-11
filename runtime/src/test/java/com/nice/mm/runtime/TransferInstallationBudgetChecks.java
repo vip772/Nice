@@ -64,21 +64,124 @@ public final class TransferInstallationBudgetChecks {
         check(budget(null, PaymentMainQueue.class, "BUDGET") == 0, "All generation timers released");
         check(android.os.Handler.class.getField("pendingTimers").getInt(null) == 0, "No retained platform timers");
     }
-    private static void callback(Method target) throws Throwable {
+    private static void callback(Method target) throws Throwable { callback(target, null); }
+    private static void callback(Method target, Object argument) throws Throwable {
         var hook = nativeHooks.get(target);
         check(hook != null, "Surviving target remains installed");
+        invoke(hook, target, argument);
+    }
+    private static void invoke(io.github.libxposed.api.XposedInterface.Hooker hook, Method target, Object argument) throws Throwable {
         int[] calls = {0};
+        Object[] parameters = new Object[target.getParameterCount()];
+        parameters[0] = argument;
+        if (target.getName().equals("c")) parameters[2] = 0;
+        Object receiver = java.lang.reflect.Modifier.isStatic(target.getModifiers()) ? null
+                : target.getDeclaringClass().getDeclaredConstructor().newInstance();
+        Object result = target.getReturnType() == void.class ? null : target.getReturnType().getDeclaredConstructor().newInstance();
         var chain = (io.github.libxposed.api.XposedInterface.Chain) java.lang.reflect.Proxy.newProxyInstance(
                 LOADER, new Class<?>[]{io.github.libxposed.api.XposedInterface.Chain.class}, (self, method, arguments) -> {
                     return switch (method.getName()) {
-                        case "getArgs" -> java.util.Collections.nCopies(target.getParameterCount(), null);
-                        case "getThisObject" -> null;
-                        case "proceed", "proceedWith" -> { calls[0]++; yield null; }
+                        case "getArgs" -> java.util.Arrays.asList(parameters);
+                        case "getThisObject" -> receiver;
+                        case "proceed", "proceedWith" -> { calls[0]++; yield result; }
                         default -> throw new AssertionError(method);
                     };
                 });
-        hook.intercept(chain);
+        check(hook.intercept(chain) == result, "Shared host return preserved");
         check(calls[0] == 1, "Shared host invocation once");
+    }
+    private static void awaitMessages(FeatureContext context) throws Exception {
+        var owner = (com.nice.mm.core.lifecycle.TaskOwner) field(context, FeatureContext.class, "tasks");
+        if (owner == null) return;
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+        while (owner.size() != 0 && System.nanoTime() < deadline) Thread.sleep(2);
+        check(owner.size() == 0, "Message drain exits within test deadline");
+    }
+    private static Object transfer(String id, int imageStatus, int seconds, String from, String to, String subtype) throws Exception {
+        Class<?> type = Class.forName("pc5.k4");
+        var payload = type.getDeclaredConstructor().newInstance();
+        var text = Class.forName("pc5.q16").getConstructor(String.class);
+        type.getField("m").setInt(payload, imageStatus); type.getField("o").setInt(payload, seconds);
+        type.getField("e").set(payload, text.newInstance(from)); type.getField("f").set(payload, text.newInstance(to));
+        type.getField("h").set(payload, text.newInstance("<msg><appmsg><wcpayinfo><transcationid>tx" + id +
+                "</transcationid><transferid>" + id + "</transferid><payer_username>payer</payer_username>" +
+                "<receiver_username>fixture-account</receiver_username><total_fee>250</total_fee>" +
+                "<paysubtype>" + subtype + "</paysubtype><transfer_attach>attach</transfer_attach>" +
+                "</wcpayinfo></appmsg></msg>"));
+        return payload;
+    }
+    private static Object wrap(Object payload) throws Exception {
+        return Class.forName("com.tencent.mm.modelbase.p0").getConstructor(Class.forName("pc5.k4")).newInstance(payload);
+    }
+    private static Object[] requestArguments(Object request) throws Exception {
+        check(request.getClass().getName().equals("com.tencent.mm.plugin.remittance.model.n0"), "Transfer request class");
+        return (Object[]) request.getClass().getField("arguments").get(request);
+    }
+    private static void messageFlow(RuntimeServices services, FeatureRegistry registry, Map<String, Object> values,
+                                    FeatureContext context, List<Throwable> errors, Method wrapped) throws Exception {
+        var direct = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2").getDeclaredMethod("c",
+                Class.forName("pc5.k4"), Object.class, int.class, Class.forName("pc5.p35"), Class.forName("tn3.e5"));
+        var sent = (List<?>) Class.forName("com.tencent.mm.modelbase.r1").getField("sent").get(null);
+        check(sent.isEmpty(), "Installation performed no native send");
+        int seconds = (int) (System.currentTimeMillis() / 1000L);
+        int expected = 0;
+        System.setProperty("nice.transfer.message.flow", "true");
+        try {
+            for (int imageStatus : new int[]{0, 1, 2, Integer.MAX_VALUE}) {
+                for (boolean useWrapper : new boolean[]{false, true}) {
+                    String id = "new-" + imageStatus + "-" + useWrapper;
+                    var payload = transfer(id, imageStatus, seconds, "payer", "fixture-account", "1");
+                    try { callback(useWrapper ? wrapped : direct, useWrapper ? wrap(payload) : payload); }
+                    catch (Throwable failure) { throw new AssertionError("Native AddMsg chain", failure); }
+                    awaitMessages(context);
+                    check(sent.size() == ++expected, "Fresh transfer reaches native queue independently of image status via both AddMsg entries");
+                    var arguments = requestArguments(sent.get(expected - 1));
+                    check(arguments[0].equals("tx" + id) && arguments[1].equals(id)
+                            && arguments[2].equals(250) && arguments[3].equals("confirm")
+                            && arguments[4].equals("payer") && arguments[7].equals("")
+                            && arguments[8].equals(0) && arguments[13].equals("attach"), "Production parser to API parameter mapping");
+                    // The same event entering the other target must never submit twice.
+                    try { callback(useWrapper ? direct : wrapped, useWrapper ? payload : wrap(payload)); }
+                    catch (Throwable failure) { throw new AssertionError(failure); }
+                    awaitMessages(context);
+                    check(sent.size() == expected, "Direct/wrapper duplicate sends once");
+                }
+            }
+            for (int imageStatus : new int[]{0, 1}) {
+                var old = transfer("old-" + imageStatus, imageStatus, seconds - 180, "payer", "fixture-account", "1");
+                try { callback(wrapped, wrap(old)); callback(direct, old); }
+                catch (Throwable failure) { throw new AssertionError(failure); }
+                awaitMessages(context);
+                check(sent.size() == expected, "Historical transfer stays filtered even when image status is zero");
+            }
+            for (var ignored : new Object[]{
+                    transfer("outgoing", 1, seconds, "fixture-account", "payer", "1"),
+                    transfer("complete", 1, seconds, "payer", "fixture-account", "3")}) {
+                try { callback(direct, ignored); } catch (Throwable failure) { throw new AssertionError(failure); }
+                awaitMessages(context);
+                check(sent.size() == expected, "Outgoing/completed transfers remain filtered");
+            }
+            var group = transfer("group", 1, seconds, "room@chatroom", "fixture-account", "1");
+            var content = group.getClass().getField("h").get(group);
+            var value = content.getClass().getField("d");
+            value.set(content, "payer:\n" + value.get(content));
+            try { callback(wrapped, wrap(group)); }
+            catch (Throwable failure) { throw new AssertionError(failure); }
+            awaitMessages(context);
+            check(sent.size() == ++expected, "Group transfer reaches native queue");
+            check(requestArguments(sent.get(expected - 1))[7].equals("room@chatroom"), "Group username preserved");
+            check(errors.isEmpty(), "No message-flow runtime errors");
+            var late = nativeHooks.get(direct);
+            set(registry, values, TRANSFER, false);
+            try { invoke(late, direct, transfer("late", 1, seconds, "payer", "fixture-account", "1")); }
+            catch (Throwable failure) { throw new AssertionError(failure); }
+            check(sent.size() == expected, "Closed-generation physical callback cannot submit payment");
+            allReleased(services);
+            System.out.println("PASS production AddMsg payload -> shared Hook -> transfer observer -> freshness/rules/dedup -> transfer API -> native queue: both entries, four image statuses, old messages, outgoing/completed/group, close/late callback, sends=" + expected + "; only host/Android/API102 native chain are fixtures, no device/payment acceptance");
+        } finally {
+            System.clearProperty("nice.transfer.message.flow");
+            sent.clear();
+        }
     }
     public static void run() throws Exception {
         Method write = Class.forName("com.tencent.wcdb.compat.SQLiteDatabase").getDeclaredMethod("updateWithOnConflict",
@@ -88,7 +191,7 @@ public final class TransferInstallationBudgetChecks {
         Method message = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2").getDeclaredMethod("b",
                 Class.forName("com.tencent.mm.modelbase.p0"), Class.forName("pc5.p35"), Class.forName("tn3.e5"));
         // Real full transfer root alone: 4 physical Hooks and complete feedback ownership.
-        var errors = new ArrayList<Throwable>();
+        var errors = new java.util.concurrent.CopyOnWriteArrayList<Throwable>();
         try (var services = new RuntimeServices(api(), errors::add)) {
             directory(services);
             var values = values(false, false);
@@ -116,6 +219,12 @@ public final class TransferInstallationBudgetChecks {
                     allReleased(services);
                 }
                 System.out.println("PASS full production transfer root: physical=4, general-handles=8, owned-handles=" + owned + ", defaults off, real pending timer cleanup and 20 full reopen cycles");
+                values.putAll(AutoTransferSettings.patch(values, Map.of(
+                        "transfer_notify_system_enable", false, "transfer_notify_toast_enable", false,
+                        "transfer_notify_sound_enable", false, "transfer_reply_enable", false)));
+                set(registry, values, TRANSFER, true);
+                check(errors.isEmpty(), "Message-flow root installed");
+                messageFlow(services, registry, values, context[0], errors, message);
             }
         }
         for (boolean transferFirst : new boolean[]{false, true}) {

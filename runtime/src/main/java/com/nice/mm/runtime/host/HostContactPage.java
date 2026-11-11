@@ -4,45 +4,76 @@ import android.os.Bundle;
 import android.os.ResultReceiver;
 import com.nice.mm.core.lifecycle.SharedTasks;
 import com.nice.mm.core.lifecycle.TaskOwner;
-import java.util.ArrayList;
+import com.nice.mm.runtime.config.ContactDirectoryProtocol;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Settings-session directory transport. One bounded worker, paged Binder payloads, no retained contacts. */
+/** Settings directory: one bounded worker, keyset pages, no retained contacts or database. */
 public final class HostContactPage implements AutoCloseable {
-    private final SharedTasks tasks = new SharedTasks(1, 2, 1);
-    private final TaskOwner owner = tasks.open("settings.directory", 1, ignored -> { });
+    // A reply can request the next page before its sending task returns: one running + one queued.
+    private final SharedTasks tasks = new SharedTasks(1, 1, 1);
+    private final TaskOwner owner = tasks.open("settings.directory", 2, ignored -> { });
     private final AtomicBoolean closed = new AtomicBoolean();
     private final ClassLoader loader;
+    // Worker-only reflection metadata; each query resolves the current database again.
+    private volatile HostDirectory directory;
+
     public HostContactPage(ClassLoader loader) { this.loader = loader; }
 
     @SuppressWarnings("deprecation")
     public void request(Bundle data) {
         ResultReceiver reply = data == null ? null : data.getParcelable("reply");
         if (reply == null || closed.get()) return;
-        int offset = data.getInt("offset", 0);
+        String after = data.getString("after", "");
         String expected = data.getString("account", "");
-        if (offset < 0 || offset > 20000) { reply.send(1, null); return; }
+        boolean identityOnly = data.getBoolean("identityOnly");
+        if (data.getInt("version") != ContactDirectoryProtocol.VERSION || after == null ||
+                after.length() > ContactDirectoryProtocol.MAX_ID_CHARS ||
+                (!identityOnly && !ContactDirectoryProtocol.validAccount(expected))) {
+            reply.send(ContactDirectoryProtocol.FAILED, null);
+            return;
+        }
         try {
             owner.submit(() -> {
-                try (HostDirectory directory = new HostDirectory(loader)) {
+                if (closed.get()) return;
+                try {
+                    if (directory == null) directory = new HostDirectory(loader);
+                    if (closed.get()) { directory.close(); return; }
                     String account = directory.account();
                     Object database = directory.databaseIdentity();
-                    if (account.isBlank() || (!expected.isEmpty() && !expected.equals(account))) throw new IllegalStateException();
-                    ArrayList<String> ids = new ArrayList<>();
-                    ArrayList<String> names = new ArrayList<>();
-                    ArrayList<String> avatars = new ArrayList<>();
-                    if (!data.getBoolean("identityOnly")) directory.contacts(offset, ids, names, avatars);
-                    if (closed.get() || !account.equals(directory.account()) || database != directory.databaseIdentity()) throw new IllegalStateException();
+                    if (!ContactDirectoryProtocol.validAccount(account))
+                        throw new IllegalStateException("Directory identity unavailable");
+                    if (!identityOnly && !expected.equals(account)) {
+                        reply.send(ContactDirectoryProtocol.ACCOUNT_CHANGED, null);
+                        return;
+                    }
+                    HostDirectory.ContactPage page = identityOnly ? null : directory.contactsAfter(after);
+                    if (closed.get()) return;
+                    if (!account.equals(directory.account()) || database != directory.databaseIdentity()) {
+                        reply.send(ContactDirectoryProtocol.ACCOUNT_CHANGED, null);
+                        return;
+                    }
                     Bundle result = new Bundle();
-                    result.putStringArrayList("ids", ids);
-                    result.putStringArrayList("names", names);
-                    result.putStringArrayList("avatars", avatars);
+                    result.putInt("version", ContactDirectoryProtocol.VERSION);
                     result.putString("account", account);
-                    result.putBoolean("more", ids.size() == 20);
-                    reply.send(0, result);
-                } catch (Exception failure) { if (!closed.get()) reply.send(1, null); }
+                    if (page != null) {
+                        result.putStringArrayList("ids", page.ids());
+                        result.putStringArrayList("names", page.names());
+                        result.putStringArrayList("avatars", page.avatars());
+                        result.putBoolean("more", page.more());
+                        result.putString("next", page.next());
+                    }
+                    reply.send(ContactDirectoryProtocol.OK, result);
+                } catch (Exception failure) {
+                    if (!closed.get()) reply.send(ContactDirectoryProtocol.FAILED, null);
+                }
             });
-        } catch (RuntimeException rejected) { reply.send(1, null); }
+        } catch (RuntimeException rejected) { reply.send(ContactDirectoryProtocol.FAILED, null); }
     }
-    @Override public void close() { closed.set(true); owner.close(); tasks.close(); }
+
+    @Override public void close() {
+        if (!closed.compareAndSet(false, true)) return;
+        HostDirectory current = directory;
+        if (current != null) current.close();
+        try { owner.close(); } finally { tasks.close(); }
+    }
 }

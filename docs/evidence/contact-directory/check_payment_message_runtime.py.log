@@ -1,0 +1,3 @@
+PASS: production pre-DB direct/wrapper parsing, group/sender, duplicate install, disabled/foreign/null/oversize and late close; no host transaction or root dedup acceptance
+
+exit=0

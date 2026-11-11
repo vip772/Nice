@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host;
 import android.database.Cursor;
+import com.nice.mm.runtime.config.ContactDirectoryProtocol;
 import com.nice.mm.core.host.HostReflection;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -59,31 +60,50 @@ public final class HostDirectory implements AutoCloseable {
         }
         throw new IllegalStateException("Unsupported payment database wrapper");
     }
-    /** Stable ID order and bounded strings keep each Binder page below 128 KiB. */
-    public void contacts(int offset, java.util.List<String> ids, java.util.List<String> names) throws Exception {
-        contacts(offset, ids, names, new java.util.ArrayList<>());
-    }
-    public void contacts(int offset, java.util.List<String> ids, java.util.List<String> names, java.util.List<String> avatars) throws Exception {
+    /** Keyset pagination avoids rescanning an increasing OFFSET; one extra row proves more. */
+    public record ContactPage(java.util.ArrayList<String> ids, java.util.ArrayList<String> names,
+                              java.util.ArrayList<String> avatars, boolean more, String next) { }
+
+    public ContactPage contactsAfter(String after) throws Exception {
         HostEnvironment.requireWorker();
-        if (offset < 0 || offset > 20000) throw new IllegalArgumentException("Contact page budget");
+        if (after == null || after.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Contact cursor budget");
         Object db = databaseIdentity();
         String sql = "SELECT substr(c.username,1,513),substr(CASE WHEN c.conRemark<>'' THEN c.conRemark ELSE c.nickname END,1,257),"
                 + "substr((SELECT CASE WHEN i.reserved1<>'' THEN i.reserved1 ELSE i.reserved2 END FROM img_flag i WHERE i.username=c.username LIMIT 1),1,4096) "
-                + "FROM rcontact c WHERE c.username<>'' AND ((c.type & 1)<>0 OR c.username IN (SELECT chatroomname FROM chatroom)) "
+                + "FROM rcontact c WHERE c.username>? AND ((c.type & 1)<>0 OR c.username IN (SELECT chatroomname FROM chatroom)) "
                 + "AND substr(c.username,1,3)<>'gh_' AND c.username NOT IN ('filehelper','weixin','newsapp','fmessage','medianote','floatbottle') "
-                + "ORDER BY c.username LIMIT 20 OFFSET ?";
-        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{Integer.toString(offset)})) {
+                + "ORDER BY c.username LIMIT 129";
+        var ids = new java.util.ArrayList<String>();
+        var names = new java.util.ArrayList<String>();
+        var avatars = new java.util.ArrayList<String>();
+        int bytes = 4096;
+        boolean more = false;
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{after})) {
             if (cursor == null) throw new IllegalStateException("Contact cursor unavailable");
             while (cursor.moveToNext()) {
                 if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
                 String id = cursor.getString(0);
-                if (id == null || id.isBlank() || id.length() > 512) throw new IllegalStateException("Contact identity budget");
+                if (id == null || id.isBlank() || id.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+                    throw new IllegalStateException("Contact identity budget");
                 String name = cursor.isNull(1) ? id : cursor.getString(1);
-                if (name.length() > 256) name = name.substring(0, 256);
-                ids.add(id); names.add(name.isBlank() ? id : name);
-                avatars.add(cursor.isNull(2) ? "" : cursor.getString(2));
+                if (name.isBlank()) name = id;
+                if (name.length() > ContactDirectoryProtocol.MAX_NAME_CHARS)
+                    name = name.substring(0, ContactDirectoryProtocol.MAX_NAME_CHARS);
+                String avatar = cursor.isNull(2) ? "" : cursor.getString(2);
+                int rowBytes = ContactDirectoryProtocol.parcelRowBytes(id, name, avatar);
+                if (ids.size() == ContactDirectoryProtocol.MAX_PAGE_ITEMS ||
+                        bytes + rowBytes > ContactDirectoryProtocol.MAX_PAGE_BYTES) {
+                    more = true;
+                    break;
+                }
+                ids.add(id);
+                names.add(name);
+                avatars.add(avatar);
+                bytes += rowBytes;
             }
         }
+        return new ContactPage(ids, names, avatars, more, ids.isEmpty() ? after : ids.get(ids.size() - 1));
     }
     public String groupForRow(String row) throws Exception {
         if (row == null || !row.matches("[0-9]{1,19}")) throw new IllegalArgumentException("Payment group row identity");

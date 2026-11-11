@@ -1,0 +1,14 @@
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS full production transfer root: physical=4, general-handles=8, owned-handles=22, defaults off, real pending timer cleanup and 20 full reopen cycles
+Exception in thread "main" java.lang.AssertionError: Fresh transfer reaches native queue independently of image status via both AddMsg entries
+	at com.nice.mm.runtime.TransferInstallationBudgetChecks.check(TransferInstallationBudgetChecks.java:287)
+	at com.nice.mm.runtime.TransferInstallationBudgetChecks.messageFlow(TransferInstallationBudgetChecks.java:137)
+	at com.nice.mm.runtime.TransferInstallationBudgetChecks.run(TransferInstallationBudgetChecks.java:227)
+	at com.nice.mm.runtime.PaymentInstallationBudgetChecks.main(PaymentInstallationBudgetChecks.java:173)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_installation_budget.py", line 127, in <module>
+    subprocess.run(['java', '-Dnice.install.source=' + str(Path(__file__).resolve()), '-Dnice.install.files=' + tmp,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_payment_installation_budget.py', '-Dnice.install.files=/tmp/nice-payment-install-budget-jivsz8pb', '-cp', '/tmp/join-json-20240303.jar:/tmp/nice-payment-install-budget-jivsz8pb:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.PaymentInstallationBudgetChecks']' returned non-zero exit status 1.

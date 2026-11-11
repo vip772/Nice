@@ -1,5 +1,7 @@
 # 自动收款最终复核
 
+> 后续故障修复：用户报告1.0.27转账不触发，1.0.28修正消息时间字段并补齐完整入口回归。本轮状态见[消息时间修复](message-time-repair/REVIEW.md)；本页其余结果保留为历史证据。
+
 > 历史验收更新（2026-11-11记录）：用户已明确确认第4、5项实机通过，历史五项清单5/5，见[历史验收确认](../../HISTORICAL_ACCEPTANCE.md)。本文3/5及相关待验收描述保留为当次交付或独立专项的证据边界，不代表历史五项的当前完成数；本次未回填逐项测试、量化性能或Android/R8结果。
 
 基准为 `/root/Nice`、分支 `dev`、HEAD `8a77cd99260ece035ad4de25a9b806d7388586f3`。续接时工作区存在此前自动收款的21个已跟踪文件修改及新增源码／检查／证据，全部保留。联网 `git ls-remote --heads origin dev` 核对远端同一基准；读取根 AGENTS、统一功能清单、Hook兼容规范、进度及当前源码后继续第4项。`/root/pl`仅只读对照，未修改。
@@ -59,7 +61,7 @@
 | `python3 scripts/check_transfer_accounts.py` | 生产账户解析／缓存／AtomicFile存储，账号隔离、失败保留原文件、深度／大小／容量、关闭清空及中断bak/new；Android／宿主／context替身；[日志](check_transfer_accounts.py.log) |
 | `python3 scripts/check_transfer_restore.py` | 真实ConfigStore与备份／媒体恢复，红包／收款共存、模板内附件、错误集合原子拒绝、独立关闭配置；平台／SQLite替身；[日志](check_transfer_restore.py.log) |
 | `python3 scripts/check_payment_page_sdk.py` | 真实SettingsModel、页面和路由Compose编译；[日志](check_payment_page_sdk.py.log) |
-| `python3 scripts/check_payment_message_payload.py` | 消息字段及两条入口精确声明，时间字段秒值读取；[日志](check_payment_message_payload.py.log) |
+| `python3 scripts/check_payment_message_payload.py` | 消息字符串字段、两条入口声明与空值/版本；旧测试未断言时间值，原“时间字段秒值读取”描述有误，本轮已[补测修复](message-time-repair/REVIEW.md)；[旧日志](check_payment_message_payload.py.log) |
 | `python3 scripts/check_payment_notifications.py` | 生产通知资源全局32／独立16额度、tag隔离、两种关闭顺序、40次关闭竞争、失败清理重试；平台替身；[日志](check_payment_notifications.py.log) |
 | `python3 scripts/check_payment_reply_runtime.py` | 现有红包生产回复生命周期及共享容量直接消费者回归；[日志](check_payment_reply_runtime.py.log) |
 | `python3 scripts/check_payment_media_files.py` | 两功能独立输入目录、摘要校验、损坏拒绝、关闭后保留异步输入及64文件容量；[日志](check_payment_media_files.py.log) |

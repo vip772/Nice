@@ -59,9 +59,22 @@ public final class HostDirectory implements AutoCloseable {
  public String avatarUrl(String id){return "";}public String displayName(String id){return id;}public String memberDisplayName(String room,String id){return id;}
  public void close(){}
 }'''
-fixtures['gp0/j1.java'] = '''package gp0;public final class j1 {public static com.tencent.mm.modelbase.r1 e(){throw new AssertionError("No network access during installation");}}'''
+fixtures['gp0/j1.java'] = '''package gp0;public final class j1 {
+ private static final com.tencent.mm.modelbase.r1 QUEUE=new com.tencent.mm.modelbase.r1();
+ public static com.tencent.mm.modelbase.r1 e(){
+  if(!Boolean.getBoolean("nice.transfer.message.flow"))throw new AssertionError("No network access during installation");
+  return QUEUE;
+ }
+}'''
 fixtures['com/tencent/mm/modelbase/m1.java'] = 'package com.tencent.mm.modelbase;public class m1 {}'
-fixtures['com/tencent/mm/modelbase/r1.java'] = '''package com.tencent.mm.modelbase;public class r1 {public boolean h(m1 request,int flags){throw new AssertionError("No send during installation");}}'''
+fixtures['com/tencent/mm/modelbase/r1.java'] = '''package com.tencent.mm.modelbase;public class r1 {
+ public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();
+ public boolean h(m1 request,int flags){
+  if(!Boolean.getBoolean("nice.transfer.message.flow"))throw new AssertionError("No send during installation");
+  if(flags!=0)throw new AssertionError("Native transfer queue flags");
+  sent.add(request);return true;
+ }
+}'''
 parameters = {
     'n6': 'int a,int b,String c,String d,int e,String f,String g',
     'o6': 'int a,int b,String c,String d,int e,String f',

@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_joint_sdk.py",
+  "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py",
+  "exit": 0,
+  "started": "2026-11-11T16:46:30.494944+00:00",
+  "ended": "2026-11-11T16:47:11.533070+00:00",
+  "log": "check_payment_joint_sdk.py.log",
+  "logSha256": "a16d9ab2c2e7d1694d7bf3a198014d52df028ceb53237b081038fc05ca5efdc1"
+}

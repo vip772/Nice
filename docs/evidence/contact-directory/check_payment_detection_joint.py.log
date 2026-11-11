@@ -1,0 +1,3 @@
+PASS: production registry/root/state/primary parser/DB buffer joint dedup, fallback commit only, DB rollback/failed end, primary immediate semantics and late close; network/settings/account/host are explicit doubles
+
+exit=0

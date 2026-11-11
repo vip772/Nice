@@ -1,0 +1,9 @@
+{
+  "script": "check_contact_directory.py",
+  "command": "python3 scripts/check_contact_directory.py",
+  "exit": 0,
+  "started": "2026-11-11T16:58:09.994573+00:00",
+  "ended": "2026-11-11T16:58:30.134278+00:00",
+  "log": "check_contact_directory.py.log",
+  "logSha256": "1bc7f87820be9e53453043a3cde441f48feac15795aecff29b27560ccc05d13a"
+}

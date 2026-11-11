@@ -1,0 +1,6 @@
+PASS transport: production UI codec + host page/directory, immediate reentrant next-page handoff, 300 rows/3 pages, byte/name budgets, empty/error distinction, account mismatch, null cursor, cursor closure
+PASS host boundaries: account/database identity change during query, one running + one queued, third request rejected without blocking, incompatible version rejected, idempotent close
+PASS decode: production ResultReceiver rejects incompatible version, unequal arrays and over-limit page
+JVM local Android receiver/database doubles; real Binder, Parcel serialization, host schema and device latency remain separate acceptance boundaries
+
+exit=0

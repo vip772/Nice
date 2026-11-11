@@ -16,12 +16,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
+import com.nice.mm.contacts.PaymentContact
 
 /** Only composed rows request images; leaving a row detaches its callback. */
 @Composable
-internal fun PaymentContactAvatar(model: SettingsModel, contact: SettingsModel.PaymentContact) {
-    var image by remember(contact.id, contact.avatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
-    DisposableEffect(model, contact.id, contact.avatar) {
+internal fun PaymentContactAvatar(model: SettingsModel, contact: PaymentContact) {
+    var image by remember(model.paymentContactsAccount, contact.id, contact.avatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    DisposableEffect(model, model.paymentContactsAccount, contact.id, contact.avatar) {
         val cancel = model.loadContactAvatar(contact) { image = it }
         onDispose { cancel() }
     }

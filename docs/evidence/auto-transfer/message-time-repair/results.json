@@ -1,0 +1,108 @@
+[
+  {
+    "name": "payload",
+    "command": [
+      "python3",
+      "scripts/check_payment_message_payload.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:37:18.852062+00:00",
+    "finished_at": "2026-11-11T15:37:33.357724+00:00",
+    "returncode": 0,
+    "log": "payload.log",
+    "log_sha256": "07dc693ea1ea344d40d654f1081ed2fe39d302dabc05f043be320de0476423af"
+  },
+  {
+    "name": "message-flow-installation",
+    "command": [
+      "python3",
+      "scripts/check_payment_installation_budget.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:37:18.854094+00:00",
+    "finished_at": "2026-11-11T15:38:04.617370+00:00",
+    "returncode": 0,
+    "log": "message-flow-installation.log",
+    "log_sha256": "116e371d2ed791438bf3040f1b0d256c470815982015ccb2ab4b6cf8e8689fa8"
+  },
+  {
+    "name": "sdk-runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "environment": {
+      "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+    },
+    "started_at": "2026-11-11T15:37:33.363817+00:00",
+    "finished_at": "2026-11-11T15:38:15.431246+00:00",
+    "returncode": 0,
+    "log": "sdk-runtime.log",
+    "log_sha256": "6b5cde2849643f9b91744f7850775d14cfc390de280ce115b6b7b497bc643017"
+  },
+  {
+    "name": "transfer-api",
+    "command": [
+      "python3",
+      "scripts/check_transfer_api.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:38:15.433967+00:00",
+    "finished_at": "2026-11-11T15:38:29.693205+00:00",
+    "returncode": 0,
+    "log": "transfer-api.log",
+    "log_sha256": "303d52f74cbdbd7f16ab77a587d97e8be87dff5c8479f626cabe9c7a324de8e3"
+  },
+  {
+    "name": "transfer-behavior",
+    "command": [
+      "python3",
+      "scripts/check_transfer_behavior.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:38:04.620119+00:00",
+    "finished_at": "2026-11-11T15:38:30.198131+00:00",
+    "returncode": 0,
+    "log": "transfer-behavior.log",
+    "log_sha256": "1aff909dfe05f656571e97281eb74c093f6902a1357a02f9cd08341577d8da8f"
+  },
+  {
+    "name": "redpacket-messages",
+    "command": [
+      "python3",
+      "scripts/check_payment_message_runtime.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:38:29.694728+00:00",
+    "finished_at": "2026-11-11T15:38:36.594808+00:00",
+    "returncode": 0,
+    "log": "redpacket-messages.log",
+    "log_sha256": "44485433286cead5e7cf3d1f74808dced9b9cac0e2e2a1ba6168a5249c2ff735"
+  },
+  {
+    "name": "redpacket-detection",
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:38:30.199251+00:00",
+    "finished_at": "2026-11-11T15:38:52.896810+00:00",
+    "returncode": 0,
+    "log": "redpacket-detection.log",
+    "log_sha256": "160cf8b34c857247f0f34df81974b96897b600df2213c0e114c199a1b89eb977"
+  },
+  {
+    "name": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "environment": {},
+    "started_at": "2026-11-11T15:38:36.597544+00:00",
+    "finished_at": "2026-11-11T15:38:58.870218+00:00",
+    "returncode": 0,
+    "log": "project.log",
+    "log_sha256": "e550cb7e38e1ec9ea5a79a2a57449a7cd90ed8d741df9cc7644319224443121b"
+  }
+]

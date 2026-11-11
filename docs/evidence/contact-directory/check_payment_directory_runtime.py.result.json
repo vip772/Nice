@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_directory_runtime.py",
+  "command": "python3 scripts/check_payment_directory_runtime.py",
+  "exit": 0,
+  "started": "2026-11-11T16:48:35.929765+00:00",
+  "ended": "2026-11-11T16:48:42.853641+00:00",
+  "log": "check_payment_directory_runtime.py.log",
+  "logSha256": "c14c1509ef22b8df3947f8c0779132dbd5b432b2aee0dbb9fe448c9de2253617"
+}

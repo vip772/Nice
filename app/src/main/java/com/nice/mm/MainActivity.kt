@@ -55,7 +55,10 @@ class MainActivity : ComponentActivity() {
     }
     override fun onResume() {
         super.onResume()
-        if (session.check()) model.reload()
+        if (session.check()) {
+            model.reload()
+            model.preparePaymentContacts()
+        }
     }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
         if (!session.check()) return true

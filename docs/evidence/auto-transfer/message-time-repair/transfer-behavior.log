@@ -1,0 +1,10 @@
+/tmp/nice-transfer-behavior-6svmzezs/TransferBehaviorChecks.kt:92:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'AutoTransferSettings'.
+ check(TransferRuleResolver.legacyRule(settings!!).groupReplySteps.isEmpty())
+                                               ^^
+/tmp/nice-transfer-behavior-6svmzezs/TransferBehaviorChecks.kt:95:37: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'AutoTransferSettings'.
+ check(TransferRuleResolver(settings!!).resolve("payer","payer").delayMs == 123L)
+                                    ^^
+/tmp/nice-transfer-behavior-6svmzezs/TransferBehaviorChecks.kt:97:38: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'AutoTransferSettings'.
+ check(!TransferRuleResolver(settings!!).resolve("payer","payer").enabled)
+                                     ^^
+PASS production transfer root/parser/rules/settings + real registry: pending subtypes, duplicate/history/self/receiver/outgoing filters, seconds timestamp, white/group/amount/keyword/quiet refusal, account query/cache/fallback, delayed-close guards, 20 independent toggles, redpacket disable isolation, group inheritance vs empty, template/default/chat precedence and backup round trip; explicit host/API/feedback/queue doubles, not real payment acceptance

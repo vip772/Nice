@@ -1,0 +1,9 @@
+{
+  "script": "check_payment_contact_sql.py",
+  "command": "python3 scripts/check_payment_contact_sql.py",
+  "exit": 0,
+  "started": "2026-11-11T16:46:25.374815+00:00",
+  "ended": "2026-11-11T16:46:25.670734+00:00",
+  "log": "check_payment_contact_sql.py.log",
+  "logSha256": "08b677fa410e2027cf7af4b5bf23ac9239d31758d99102e903be5059623a17df"
+}

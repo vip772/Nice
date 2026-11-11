@@ -1,0 +1,8 @@
+Exception in thread "main" java.lang.AssertionError: Creation time must come from o, independently of image status m
+	at PayloadChecks.main(PayloadChecks.java:12)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_message_payload.py", line 63, in <module>
+    subprocess.run(['java','-cp',tmp,'PayloadChecks'],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-payment-payload-5eeyrm1i', 'PayloadChecks']' returned non-zero exit status 1.

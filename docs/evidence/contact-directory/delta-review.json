@@ -1,0 +1,16 @@
+{
+  "changedSinceInitialBatch": [
+    "app/src/main/java/com/nice/mm/contacts/ContactDirectory.kt",
+    "app/src/test/java/com/nice/mm/contacts/ContactDirectoryChecks.kt",
+    "app/src/test/java/com/nice/mm/contacts/ContactDirectoryTransportChecks.kt",
+    "scripts/check_contact_transport.py",
+    "scripts/fixtures/contacts/ContactDirectoryTransportChecks.kt"
+  ],
+  "reason": "Keep host-only receiver fixture outside the Android test source set; show progress during account identity wait.",
+  "rerun": [
+    "check_contact_directory.py",
+    "check_contact_transport.py",
+    "check_payment_page_sdk.py"
+  ],
+  "reuse": "Other 14 checks have no changed production/test/script inputs; core/runtime and payment fix unchanged."
+}

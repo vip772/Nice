@@ -45,7 +45,11 @@ public class h1 extends com.tencent.mm.modelbase.m1 {
 }''',
         'com/tencent/mm/plugin/remittance/model/n0.java': '''package com.tencent.mm.plugin.remittance.model;
 public class n0 extends com.tencent.mm.modelbase.m1 {
- public n0(String tx,String id,int fee,String op,String user,int time,String continuation,String room,int account,String bind,java.util.Map subtitles,long subId,String display,String attach){throw new AssertionError("No operation during installation");}
+ public final Object[] arguments;
+ public n0(String tx,String id,int fee,String op,String user,int time,String continuation,String room,int account,String bind,java.util.Map subtitles,long subId,String display,String attach){
+  if(!Boolean.getBoolean("nice.transfer.message.flow"))throw new AssertionError("No operation during installation");
+  arguments=new Object[]{tx,id,fee,op,user,time,continuation,room,account,bind,subtitles,subId,display,attach};
+ }
  public void setProcessName(String name){}
 }''',
         'v51/r0.java': '''package v51;public class r0 extends com.tencent.mm.modelbase.m1 {
