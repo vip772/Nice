@@ -16,7 +16,7 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val sections = linkedMapOf(
             "general" to "领取与过滤", "reply" to "自动回复", "notify" to "领取通知",
-            "rules" to "规则与群绑定"
+            "rules" to "红包规则"
         )
         if (section.isEmpty()) Text("自动抢红包", style = MaterialTheme.typography.headlineSmall)
         if (section.isEmpty()) {
@@ -36,7 +36,7 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
             "hb_reply_enable" to "开启自动回复", "hb_reply_text" to "回复文字",
             "hb_reply_type" to "回复类型", "hb_reply_items_v1" to "普通回复步骤",
             "hb_reply_group_items_v1" to "群聊回复步骤", "hb_rule_templates_v1" to "规则模板",
-            "hb_rule_bindings_v1" to "聊天与群绑定", "hb_rule_default_template_id" to "默认模板编号",
+            "hb_rule_bindings_v1" to "指定聊天规则", "hb_rule_default_template_id" to "默认规则",
             "hb_auto_delay_random_min" to "随机延迟最小值", "hb_auto_delay_random_max" to "随机延迟最大值",
             "hb_kw_mode" to "关键词模式", "hb_keywords" to "关键词", "hb_block_new_group_enable" to "过滤新加入的群",
             "hb_log_enable" to "红包错误诊断", "hb_check_times" to "页面检查次数",
@@ -70,14 +70,22 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
             if (group != section) return@forEach
             val title = names[source] ?: source.removePrefix("hb_").replace('_', ' ')
             val current = model.configuration[key.id()] ?: key.defaultValue()
-            if (current is Boolean) {
+            if (source == "hb_auto_whitelist" || source == "hb_auto_blacklist") {
+                OutlinedButton(onClick = { navigate("auto-redpacket/general/" + source) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(title, modifier = Modifier.weight(1f))
+                    Text("${current.toString().split('|').count { it.isNotBlank() }}项")
+                }
+            } else if (current is Boolean) {
                 PaymentSwitchRow(title, current, !model.busy) { model.savePaymentSettings(mapOf(source to it)) }
             } else if (source in setOf("hb_notify_sound_mode", "hb_notify_sound_uri")) {
                 if (source == "hb_notify_sound_mode") PaymentSoundSettings(model)
 
             } else if (paymentChoices(source) != null && current is Int) {
                 PaymentChoiceRow(title, current, paymentChoices(source)!!, !model.busy) { model.savePaymentSettings(mapOf(source to it)) }
+            } else if (source == "hb_rule_default_template_id") {
+                PaymentDefaultRule(current.toString(), model)
             } else if (source == "hb_rule_templates_v1") {
+                Text("规则模板", style = MaterialTheme.typography.titleMedium)
                 PaymentTemplatesEditor(current.toString(), model)
             } else if (source == "hb_rule_bindings_v1") {
                 PaymentBindingsEditor(current.toString(), model)

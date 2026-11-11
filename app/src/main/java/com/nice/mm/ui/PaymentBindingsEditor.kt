@@ -25,15 +25,15 @@ internal fun PaymentBindingsEditor(current: String, model: SettingsModel) {
         }
         draft = next.toString()
     }
-    Text("聊天与群绑定", style = MaterialTheme.typography.titleMedium)
+    Text("指定聊天规则", style = MaterialTheme.typography.titleMedium)
     for (index in 0 until entries.length()) {
         val item = entries.getJSONObject(index)
-        for ((field, label) in linkedMapOf("targetId" to "聊天或群 ID", "label" to "名称", "templateId" to "模板 ID")) {
+        for ((field, label) in linkedMapOf("targetId" to "聊天或群 ID", "label" to "名称", "templateId" to "规则模板编号")) {
             OutlinedTextField(value = item.optString(field), onValueChange = {
                 if (it.length <= 512) replace(index, JSONObject(item.toString()).put(field, it))
             }, label = { Text(label) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth())
         }
-        PaymentSwitchRow("启用绑定", item.optBoolean("enabled"), !model.busy) {
+        PaymentSwitchRow("启用聊天规则", item.optBoolean("enabled"), !model.busy) {
             replace(index, JSONObject(item.toString()).put("enabled", it))
         }
         PaymentSwitchRow("使用独立规则", item.optBoolean("customRules"), !model.busy) {
@@ -50,16 +50,16 @@ internal fun PaymentBindingsEditor(current: String, model: SettingsModel) {
                 if (updated.length() == 1) replace(index, JSONObject(item.toString()).put("overrideRule", updated.getJSONObject(0)))
             }
         }
-        TextButton(enabled = !model.busy, onClick = { replace(index, null) }) { Text("删除绑定") }
+        TextButton(enabled = !model.busy, onClick = { replace(index, null) }) { Text("删除聊天规则") }
     }
     OutlinedButton(enabled = !model.busy && entries.length() < 512, onClick = {
         entries.put(JSONObject().put("id", java.util.UUID.randomUUID().toString()).put("targetId", "")
             .put("label", "").put("templateId", "").put("enabled", false).put("customRules", false))
         draft = entries.toString()
-    }) { Text("添加绑定") }
+    }) { Text("添加聊天规则") }
     val targets = (0 until entries.length()).map { entries.getJSONObject(it).optString("targetId").trim() }
     val valid = targets.all { it.isNotBlank() } && targets.distinct().size == targets.size
     if (!valid) Text("聊天 ID 不能为空或重复。", color = MaterialTheme.colorScheme.error)
     TextButton(enabled = valid && !model.busy && draft != current,
-        onClick = { model.savePaymentSettings(mapOf("hb_rule_bindings_v1" to draft)) }) { Text("保存绑定") }
+        onClick = { model.savePaymentSettings(mapOf("hb_rule_bindings_v1" to draft)) }) { Text("保存聊天规则") }
 }

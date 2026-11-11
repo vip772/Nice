@@ -30,6 +30,8 @@ public final class SettingsEntry implements AutoCloseable {
                                ResourceScope scope, Consumer<Throwable> errors,
                                Consumer<android.os.ResultReceiver> reconnect) throws Exception {
         SettingsEntry owner = new SettingsEntry();
+        var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
+        if (!scope.own(contacts)) { contacts.close(); throw new IllegalStateException("Directory transport rejected"); }
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
         Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
@@ -69,6 +71,7 @@ public final class SettingsEntry implements AutoCloseable {
                             android.os.ResultReceiver ready = new android.os.ResultReceiver(null) {
                                 @Override protected void onReceiveResult(int code, android.os.Bundle data) {
                                     if (owner.closed) return;
+                                    if (code == 20) { contacts.request(data); return; }
                                     @SuppressWarnings("deprecation")
                                     android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
                                     reconnect.accept(reply);

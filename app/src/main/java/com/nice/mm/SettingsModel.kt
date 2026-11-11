@@ -72,7 +72,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     private var host: android.os.ResultReceiver? = null
     fun attachHost(receiver: android.os.ResultReceiver) { host = receiver }
-    fun detachHost() { host = null }
+    fun detachHost() { host = null; clearPaymentContacts() }
     private var reloadPending = false
     private val store = ConfigStore(application)
     private val main = Handler(Looper.getMainLooper())
@@ -165,6 +165,77 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         val changes = mapOf("hb_notify_sound_mode" to if (custom) 1 else 0, "hb_notify_sound_uri" to reference)
         store.updatePaymentSettings(changes)
     }
+    data class PaymentContact(val id: String, val name: String) {
+        val group: Boolean get() = id.endsWith("@chatroom") || id.endsWith("@im.chatroom") || id.endsWith("@openim")
+    }
+    var paymentContacts by mutableStateOf<List<PaymentContact>>(emptyList())
+        private set
+    var paymentContactsLoading by mutableStateOf(false)
+        private set
+    var paymentContactsError by mutableStateOf("")
+        private set
+    private var contactGeneration = 0L
+    private val contactIds = HashSet<String>()
+    private val contactTimeout = Runnable {
+        contactGeneration++
+        paymentContactsLoading = false
+        paymentContactsError = "好友与群聊读取超时，请重试"
+    }
+    fun clearPaymentContacts() {
+        contactGeneration++
+        main.removeCallbacks(contactTimeout)
+        paymentContactsLoading = false
+        paymentContacts = emptyList()
+        contactIds.clear()
+        paymentContactsError = ""
+    }
+    fun loadPaymentContacts() {
+        clearPaymentContacts()
+        val generation = contactGeneration
+        val receiver = host
+        if (receiver == null) { paymentContactsError = "微信连接不可用，请从微信重新进入"; return }
+        paymentContactsLoading = true
+        fun page(offset: Int, account: String) {
+            main.removeCallbacks(contactTimeout)
+            main.postDelayed(contactTimeout, 10000)
+            val reply = object : android.os.ResultReceiver(main) {
+                override fun onReceiveResult(code: Int, data: Bundle?) {
+                    if (cleared || generation != contactGeneration) return
+                    main.removeCallbacks(contactTimeout)
+                    val ids = data?.getStringArrayList("ids")
+                    val names = data?.getStringArrayList("names")
+                    val identity = data?.getString("account").orEmpty()
+                    val malformed = ids == null || names == null || ids.size != names.size || ids.size > 100 ||
+                        ids.any { it.isBlank() || it.length > 512 } || names.any { it.length > 256 } ||
+                        ids.distinct().size != ids.size || ids.any { it in contactIds }
+                    if (code != 0 || malformed || ids == null || names == null || identity.isBlank() ||
+                        (account.isNotEmpty() && account != identity)) {
+                        paymentContactsLoading = false
+                        paymentContacts = emptyList()
+                        paymentContactsError = "好友与群聊读取失败，请重试"
+                        return
+                    }
+                    contactIds.addAll(ids)
+                    paymentContacts = paymentContacts + ids.indices.map { PaymentContact(ids[it], names[it]) }
+                    if (data.getBoolean("more") && paymentContacts.size < 20000) page(offset + ids.size, identity)
+                    else {
+                        paymentContactsLoading = false
+                        if (data.getBoolean("more")) paymentContactsError = "列表超过20000项，未全部加载"
+                    }
+                }
+            }
+            try { receiver.send(20, Bundle().apply {
+                putInt("offset", offset)
+                putString("account", account)
+                putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(reply))
+            }) } catch (_: RuntimeException) {
+                main.removeCallbacks(contactTimeout)
+                paymentContactsLoading = false
+                paymentContactsError = "微信连接不可用，请重新进入"
+            }
+        }
+        page(0, "")
+    }
     fun resetPaymentStatistics() = operate("红包统计已清零", status = false) {
         store.resetPaymentStatistics()
     }
@@ -194,6 +265,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             ?: error("无法打开文件")
     }
     override fun onCleared() {
+        clearPaymentContacts()
         // Preserve the final edit even if the Activity closes before the debounce or
         // while an older write is running. The worker only retains Application data.
         main.removeCallbacks(commitEdits)

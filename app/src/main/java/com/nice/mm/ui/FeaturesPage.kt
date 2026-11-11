@@ -33,6 +33,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    if (route == "auto-redpacket/general/hb_auto_whitelist" || route == "auto-redpacket/general/hb_auto_blacklist") {
+        PaymentContactPicker(model, route.substringAfterLast('/'), { navigate("auto-redpacket/general") }, modifier)
+        return
+    }
     Page(modifier) {
         OutlinedTextField(value = query, onValueChange = { query = it.take(128) },
             modifier = Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,

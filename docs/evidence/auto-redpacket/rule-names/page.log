@@ -1,0 +1,7 @@
+app/src/main/java/com/nice/mm/SettingsModel.kt:211:51: warning: condition is always 'false'.
+                    if (code != 0 || malformed || ids == null || names == null || identity.isBlank() ||
+                                                  ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/SettingsModel.kt:211:66: warning: condition is always 'false'.
+                    if (code != 0 || malformed || ids == null || names == null || identity.isBlank() ||
+                                                                 ^^^^^^^^^^^^^
+PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8

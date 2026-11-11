@@ -59,6 +59,27 @@ public final class HostDirectory implements AutoCloseable {
         }
         throw new IllegalStateException("Unsupported payment database wrapper");
     }
+    /** Stable ID order and bounded strings keep each Binder page below 128 KiB. */
+    public void contacts(int offset, java.util.List<String> ids, java.util.List<String> names) throws Exception {
+        HostEnvironment.requireWorker();
+        if (offset < 0 || offset > 20000) throw new IllegalArgumentException("Contact page budget");
+        Object db = databaseIdentity();
+        String sql = "SELECT substr(username,1,513),substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,257) "
+                + "FROM rcontact WHERE username<>'' AND ((type & 1)<>0 OR username IN (SELECT chatroomname FROM chatroom)) "
+                + "AND substr(username,1,3)<>'gh_' AND username NOT IN ('filehelper','weixin','newsapp','fmessage','medianote','floatbottle') "
+                + "ORDER BY username LIMIT 100 OFFSET ?";
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{Integer.toString(offset)})) {
+            if (cursor == null) throw new IllegalStateException("Contact cursor unavailable");
+            while (cursor.moveToNext()) {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+                String id = cursor.getString(0);
+                if (id == null || id.isBlank() || id.length() > 512) throw new IllegalStateException("Contact identity budget");
+                String name = cursor.isNull(1) ? id : cursor.getString(1);
+                if (name.length() > 256) name = name.substring(0, 256);
+                ids.add(id); names.add(name.isBlank() ? id : name);
+            }
+        }
+    }
     public String groupForRow(String row) throws Exception {
         if (row == null || !row.matches("[0-9]{1,19}")) throw new IllegalArgumentException("Payment group row identity");
         return scalar("SELECT substr(chatroomname,1,513) FROM chatroom WHERE rowid=? LIMIT 1", row, 512);

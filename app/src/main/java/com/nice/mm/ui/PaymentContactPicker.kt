@@ -1,0 +1,76 @@
+package com.nice.mm.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.AutoRedPacketSettings
+
+@Composable
+internal fun PaymentContactPicker(model: SettingsModel, source: String, dismiss: () -> Unit, modifier: Modifier) {
+    val key = AutoRedPacketSettings.BY_SOURCE_KEY.getValue(source)
+    val original = (model.configuration[key.id()] as? String).orEmpty()
+    var selected by rememberSaveable(source) { mutableStateOf(original.split('|').map(String::trim).filter(String::isNotEmpty).distinct()) }
+    var category by rememberSaveable(source) { mutableStateOf(0) }
+    var query by rememberSaveable(source) { mutableStateOf("") }
+    DisposableEffect(model, source) {
+        model.loadPaymentContacts()
+        onDispose { model.clearPaymentContacts() }
+    }
+    val visible = remember(model.paymentContacts, category, query) {
+        val search = query.trim()
+        model.paymentContacts.filter { contact ->
+            (category == 0 || (category == 1 && !contact.group) || (category == 2 && contact.group)) &&
+                (search.isEmpty() || contact.name.contains(search, true) || contact.id.contains(search, true))
+        }
+    }
+    val selectedIds = remember(selected) { selected.toHashSet() }
+    val encoded = remember(selected) { selected.joinToString("|") }
+    val valid = key.accepts(encoded)
+    Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Text(if (source == "hb_auto_whitelist") "白名单" else "黑名单", style = MaterialTheme.typography.titleLarge)
+        TabRow(selectedTabIndex = category) {
+            listOf("全部", "好友", "群聊").forEachIndexed { index, label ->
+                Tab(selected = category == index, onClick = { category = index }, text = { Text(label) })
+            }
+        }
+        OutlinedTextField(value = query, onValueChange = { query = it.take(128) },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), singleLine = true,
+            placeholder = { Text("搜索昵称或群名称") })
+        if (model.paymentContactsLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (model.paymentContactsError.isNotEmpty()) {
+            Text(model.paymentContactsError, color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = model::loadPaymentContacts) { Text("重试") }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+            items(visible, key = { it.id }) { contact ->
+                val checked = contact.id in selectedIds
+                fun toggle() { selected = if (checked) selected - contact.id else selected + contact.id }
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    .clickable(role = Role.Checkbox) { toggle() }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(contact.name, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    RadioButton(selected = checked, onClick = { toggle() })
+                }
+            }
+            if (visible.isEmpty() && !model.paymentContactsLoading && model.paymentContactsError.isEmpty()) {
+                item { Text("暂无匹配项", modifier = Modifier.padding(vertical = 16.dp)) }
+            }
+        }
+        if (!valid) Text("所选名单超出容量，请减少选择", color = MaterialTheme.colorScheme.error)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = dismiss, modifier = Modifier.weight(1f)) { Text("取消") }
+            Button(enabled = valid && !model.busy, modifier = Modifier.weight(1f), onClick = {
+                model.savePaymentSettings(mapOf(source to encoded))
+                dismiss()
+            }) { Text("保存") }
+        }
+    }
+}

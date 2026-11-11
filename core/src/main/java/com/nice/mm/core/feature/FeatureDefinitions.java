@@ -17,7 +17,7 @@ public final class FeatureDefinitions {
             AntiRecallSettings.ID, "无视撤回", "黑科技 防撤回 撤回消息 保留消息 图片 视频 语音",
             AntiRecallSettings.ROUTE, AntiRecallSettings.ENABLED, AntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32), new FeatureDefinition(
-            AutoRedPacketSettings.ID, "自动抢红包", "红包转账 自动领取 静默 规则 群绑定 自动回复 通知",
+            AutoRedPacketSettings.ID, "自动抢红包", "红包转账 自动领取 静默 红包规则 规则模板 默认规则 指定聊天规则 白名单 黑名单 自动回复 通知",
             AutoRedPacketSettings.ROUTE, AutoRedPacketSettings.ENABLED, AutoRedPacketSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 96));
     private FeatureDefinitions() { }
