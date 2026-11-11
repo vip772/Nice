@@ -1,0 +1,42 @@
+[
+  {
+    "check": "check_payment_sql_transactions.py",
+    "returncode": 0,
+    "tail": "PASS: SQL journal commit/rollback, nested savepoint/release/rollback-to, implicit outer savepoint commit, thread isolation, bounded parser, capacity release, callback failure isolation and close; no host observer acceptance\nPASS: nested rollback-to/release expected delivery cross-checked with real SQLite in-memory transaction\n"
+  },
+  {
+    "check": "check_payment_database_runtime.py",
+    "returncode": 0,
+    "tail": "PASS: production DB observer nine canonical writes plus all three end observers, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe, late-close, Android/legacy commit/rollback, legacy forced yield/failed end/childFailed/recycled root, immutable message snapshot and rollback, worker rowid resolution, compound where/foreign database, compat commit/rollback/nested child failure/listener failure/stale discard/account commit; explicit host doubles\n"
+  },
+  {
+    "check": "check_payment_detection_joint.py",
+    "returncode": 0,
+    "tail": "PASS: production registry/root/state/primary parser/DB buffer joint dedup, fallback commit only, DB rollback/failed end, primary immediate semantics and late close; network/settings/account/host are explicit doubles\n"
+  },
+  {
+    "check": "check_payment_directory_runtime.py",
+    "returncode": 0,
+    "tail": "PASS: production directory account/name/groups; 700 identity signals coalesce, same identity remains active, changed identity aborts old generation, close/late/rejection\n"
+  },
+  {
+    "check": "check_payment_groups_runtime.py",
+    "returncode": 0,
+    "tail": "PASS: admission saturation restores prior revision; 700 duplicate changes merge; failed enumeration retries; production new-group baseline/event refusal recovery, atomic known/binding changes, stale insert superseded by delete, lost reply dedup and close; host/config doubles\n"
+  },
+  {
+    "check": "check_payment_resource_inventory.py",
+    "returncode": 1,
+    "tail": "Traceback (most recent call last):\n  File \"/root/Nice/scripts/check_payment_resource_inventory.py\", line 16, in <module>\n    assert sum(counts.values())==32\n           ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "check": "check_payment_root_lifecycle.py",
+    "returncode": 0,
+    "tail": "PASS: production root duplicate install, constructor/install rollback, concurrent install rejection and nonblocking close during install; real state main/fallback root callback dedup and late-close; detection/network/settings components are doubles, no host transaction acceptance\n"
+  },
+  {
+    "check": "check_payment_runtime_sdk.py",
+    "returncode": 0,
+    "tail": "ity\nPASS: mention notices: processing/queued/completed replay, account switch, persisted replay\nPASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback\nPASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles\nPASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback\nPASS: RuntimeServices and payment platform/config adapters SDK/API102 compile plus production runtime hook regression; unfinished host-dependent payment business excluded\nNote: Some input files use or override a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+  }
+]

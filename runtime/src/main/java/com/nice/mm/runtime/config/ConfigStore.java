@@ -2,10 +2,12 @@ package com.nice.mm.runtime.config;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Looper;
 import android.util.AtomicFile;
 import com.nice.mm.core.config.*;
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.RejectedExecutionException;
 
 /** Sole configuration disk owner. Call from a worker, never a UI or hook callback. */
 public final class ConfigStore {
@@ -24,27 +26,41 @@ public final class ConfigStore {
     private static boolean exists(AtomicFile file) {
         return file.getBaseFile().exists() || new File(file.getBaseFile() + ".bak").exists();
     }
+    private static void requireWorker() {
+        if (Looper.myLooper() == Looper.getMainLooper())
+            throw new RejectedExecutionException("Configuration storage requires worker");
+    }
     public Map<String,Object> read() throws IOException {
-        synchronized (LOCK) {
-            if (!exists(file)) {
-                if (exists(legacy)) {
-                    try (InputStream input = legacy.openRead()) {
-                        ConfigCodec.decode(ConfigSchema.legacy(), ConfigCodec.readBounded(input), false);
-                    }
-                    write(SCHEMA.defaults());
-                    legacy.delete();
+        requireWorker();
+        synchronized (LOCK) { return readLocked(); }
+    }
+    /** Caller holds LOCK. Representation-only migration does not change effective settings. */
+    private Map<String,Object> readLocked() throws IOException {
+        if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                byte[] bytes = amounts.readConfiguration();
+                if (bytes != null) return ConfigCodec.decode(SCHEMA, bytes, false);
+            }
+        }
+        if (!exists(file)) {
+            if (exists(legacy)) {
+                try (InputStream input = legacy.openRead()) {
+                    ConfigCodec.decode(ConfigSchema.legacy(), ConfigCodec.readBounded(input), false);
                 }
-                return SCHEMA.defaults();
+                writeLocked(ConfigCodec.encode(SCHEMA, SCHEMA.defaults(), false));
+                legacy.delete();
             }
-            try (InputStream input = file.openRead()) {
-                return ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false);
-            }
+            return SCHEMA.defaults();
+        }
+        try (InputStream input = file.openRead()) {
+            return ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false);
         }
     }
     /** Serialize the logging decision with setting updates; reports after disable cannot append events. */
     public void report(android.os.Bundle report) throws IOException {
+        requireWorker();
         synchronized (LOCK) {
-            boolean enabled = Boolean.TRUE.equals(read().get(ConfigSchema.LOGGING_ENABLED.id()));
+            boolean enabled = Boolean.TRUE.equals(readLocked().get(ConfigSchema.LOGGING_ENABLED.id()));
             new RuntimeDiagnostics(context).report(report, enabled);
         }
     }
@@ -53,34 +69,290 @@ public final class ConfigStore {
     }
     /** One atomic commit and one notification for coalesced setting changes. */
     public void updateAll(Map<String, ?> updates) throws IOException {
+        requireWorker();
         synchronized (LOCK) {
-            Map<String,Object> values = new TreeMap<>(read());
-            values.putAll(updates);
-            write(values);
+            Map<String,Object> values = new TreeMap<>(readLocked());
+            Map<String,Object> payment = new LinkedHashMap<>();
+            for (var entry : updates.entrySet()) {
+                if (entry.getKey().startsWith("auto_redpacket.hb_"))
+                    payment.put(entry.getKey().substring("auto_redpacket.".length()), entry.getValue());
+                else if (!entry.getKey().equals("auto_redpacket.present") && !entry.getKey().equals("auto_redpacket.runtime_present"))
+                    values.put(entry.getKey(), entry.getValue());
+            }
+            if (!payment.isEmpty()) values.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(values, payment));
+            validatePaymentCollections(values);
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
         }
+        notifyCommitted();
     }
-    private void write(Map<String,?> values) throws IOException {
-        byte[] bytes = ConfigCodec.encode(SCHEMA, values, false);
+    /** Settings worker only. Merge presence under the same lock as host transactions. */
+    public void updatePaymentSettings(Map<String, ?> changes) throws IOException {
+        requireWorker();
         synchronized (LOCK) {
-            FileOutputStream output = null;
-            try {
-                output = file.startWrite(); output.write(bytes); file.finishWrite(output);
-            } catch (IOException | RuntimeException failure) {
-                if (output != null) file.failWrite(output);
-                throw failure;
+            if (!paymentRegistered()) throw new IOException("Payment settings unavailable");
+            var values = new TreeMap<>(readLocked());
+            for (String name : changes.keySet()) {
+                var key = com.nice.mm.core.feature.AutoRedPacketSettings.BY_SOURCE_KEY.get(name);
+                if (key == null || key.backupPolicy() != BackupPolicy.INCLUDE)
+                    throw new IllegalArgumentException("Unsupported user payment setting");
+            }
+            values.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(values, changes));
+            validatePaymentCollections(values);
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+        }
+        notifyCommitted();
+    }
+    /** IPC worker only. Compare and merge against the latest committed values under the disk lock. */
+    public boolean updatePayment(PaymentConfigProtocol.Request request) throws IOException {
+        requireWorker();
+        com.nice.mm.core.feature.PaymentConfigMutation.validateHost(request.expected(), request.changes());
+        synchronized (LOCK) {
+            // The unfinished feature must not persist unregistered settings or expose a usable stub.
+            if (SCHEMA.keys().stream().noneMatch(key ->
+                    key.id().equals(com.nice.mm.core.feature.AutoRedPacketSettings.PRESENT.id())))
+                return false;
+            Map<String, Object> values = com.nice.mm.core.feature.PaymentConfigMutation.apply(
+                    readLocked(), request.expected(), request.changes());
+            validatePaymentCollections(values);
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+        }
+        notifyCommitted();
+        return true;
+    }
+    /** Caller holds LOCK; never calls observers while the disk lock is held. */
+    private void writeLocked(byte[] bytes) throws IOException {
+        if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                if (amounts.readConfiguration() != null) {
+                    amounts.replace(bytes, false);
+                    return;
+                }
             }
         }
+        FileOutputStream output = null;
+        try {
+            output = file.startWrite(); output.write(bytes); file.finishWrite(output);
+        } catch (IOException | RuntimeException failure) {
+            if (output != null) file.failWrite(output);
+            throw failure;
+        }
+    }
+    private void notifyCommitted() {
         try { context.getContentResolver().notifyChange(URI, null); }
         catch (RuntimeException ignored) { /* Committed data remains valid. */ }
     }
     public void exportBackup(OutputStream output) throws IOException {
-        output.write(ConfigCodec.encode(SCHEMA, read(), true));
+        requireWorker();
+        Map<String,Object> values = read();
+        var media = new PaymentMediaStore(context);
+        Map<String,Object> backup = new TreeMap<>();
+        for (var key : SCHEMA.keys()) if (key.backupPolicy() == BackupPolicy.INCLUDE) backup.put(key.id(), values.get(key.id()));
+        var attachments = media.referenced(backup);
+        for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        PaymentBackupArchive.write(SCHEMA, values, attachments, output);
+    }
+    android.os.ParcelFileDescriptor openPaymentMedia(String id) throws IOException {
+        requireWorker();
+        synchronized (PaymentMediaStore.LOCK) {
+            if (!PaymentMediaStore.referenceIds(read()).contains(id)) throw new IOException("Unreferenced media");
+            return android.os.ParcelFileDescriptor.open(new PaymentMediaStore(context).resolve(id),
+                    android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+        }
+    }
+    public void resetPaymentStatistics() throws IOException {
+        requireWorker();
+        synchronized (LOCK) {
+            if (!paymentRegistered()) throw new IOException("Payment settings unavailable");
+            Map<String,Object> values = new TreeMap<>(readLocked());
+            values.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(values, Map.of(
+                    "hb_stats_count", 0, "hb_stats_amount", 0, "hb_stats_failed", 0, "hb_stats_today", 0)));
+            byte[] encoded = ConfigCodec.encode(SCHEMA, values, false);
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                amounts.replace(encoded, true);
+            }
+        }
+        notifyCommitted();
+    }
+    private boolean paymentRegistered() {
+        return SCHEMA.keys().stream().anyMatch(key -> key.id().equals(
+                com.nice.mm.core.feature.AutoRedPacketSettings.PRESENT.id()));
+    }
+    /** Host workers only; config and marker commit together, including initial AtomicFile migration. */
+    public boolean recordPaymentAmount(String identity, int fen, String epoch) throws IOException {
+        requireWorker();
+        com.nice.mm.core.feature.PaymentStatistics.validateIdentity(identity);
+        if (fen <= 0) throw new IllegalArgumentException("Invalid amount");
+        boolean inserted;
+        synchronized (LOCK) {
+            if (!paymentRegistered()) return false;
+            Map<String, Object> current = readLocked();
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                inserted = amounts.record(identity, fen, epoch, current, SCHEMA);
+            }
+        }
+        if (inserted) notifyCommitted();
+        return true; // Duplicate means already committed, not refused.
+    }
+    /** Snapshot and reset token must be observed under the same storage lock. */
+    public android.os.Bundle paymentSnapshot() throws IOException {
+        requireWorker();
+        synchronized (LOCK) {
+            if (!paymentRegistered()) throw new IllegalStateException("Payment settings not registered");
+            Map<String,Object> values = readLocked();
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                android.os.Bundle result = new android.os.Bundle();
+                result.putByteArray("config", ConfigCodec.encode(SCHEMA, values, false));
+                result.putString("epoch", amounts.epoch());
+                result.putBoolean("ok", true);
+                return result;
+            }
+        }
+    }
+    /** Counter and event marker share exactly the same SQLite commit. */
+    public boolean recordPaymentCounter(String identity, boolean success, String epoch) throws IOException {
+        requireWorker();
+        com.nice.mm.core.feature.PaymentStatistics.validateIdentity(identity);
+        boolean inserted;
+        synchronized (LOCK) {
+            if (!paymentRegistered()) return false;
+            Map<String, Object> current = readLocked();
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                inserted = amounts.recordCounter(identity, success, epoch, current, SCHEMA);
+            }
+        }
+        if (inserted) notifyCommitted();
+        return true;
+    }
+    public boolean hasPaymentAmount(String identity) {
+        requireWorker();
+        com.nice.mm.core.feature.PaymentStatistics.validateIdentity(identity);
+        synchronized (LOCK) {
+            if (!paymentRegistered() || !context.getDatabasePath(PaymentAmountStore.NAME).exists()) return false;
+            try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                return amounts.contains(identity);
+            }
+        }
+    }
+    /** Keep malformed or oversized rule collections out of the persisted settings. */
+    private static void validatePaymentCollections(Map<String, ?> values) throws IOException {
+        for (String name : List.of("hb_rule_templates_v1", "hb_rule_bindings_v1",
+                "hb_reply_items_v1", "hb_reply_group_items_v1")) {
+            Object value = values.get("auto_redpacket." + name);
+            if (!(value instanceof String text) || text.isBlank()) continue;
+            try {
+                org.json.JSONTokener parser = new org.json.JSONTokener(text);
+                if (!(parser.nextValue() instanceof org.json.JSONArray entries) || parser.nextClean() != 0)
+                    throw new IOException("Invalid payment rule collection");
+                int limit = name.equals("hb_rule_bindings_v1") ? 512 : name.startsWith("hb_reply_") ? 64 : 128;
+                if (entries.length() > limit) throw new IOException("Payment rule capacity");
+                java.util.Set<String> identities = new java.util.HashSet<>();
+                for (int i = 0; i < entries.length(); i++) {
+                    org.json.JSONObject item = entries.getJSONObject(i);
+                    if (name.startsWith("hb_reply_")) validatePaymentStep(item);
+                    else if (name.equals("hb_rule_templates_v1")) {
+                        String id = item.getString("id");
+                        if (id.isBlank() || id.length() > 512 || !identities.add(id)) throw new IOException("Invalid template identity");
+                        validatePaymentRule(item);
+                    } else {
+                        String target = item.getString("targetId").trim();
+                        if (target.isEmpty() || target.length() > 512 || !identities.add(target)) throw new IOException("Invalid binding target");
+                        if (item.has("overrideRule")) validatePaymentRule(item.getJSONObject("overrideRule"));
+                    }
+                }
+            } catch (org.json.JSONException invalid) {
+                throw new IOException("Invalid payment rule collection", invalid);
+            }
+        }
+    }
+    private static void validatePaymentStep(org.json.JSONObject item) throws org.json.JSONException, IOException {
+        int mode = item.getInt("mode");
+        if (mode < 0 || mode > 9) throw new IOException("Invalid reply mode");
+        if (item.optString("content").length() > 32768) throw new IOException("Reply content capacity");
+        long delay = item.optLong("delayMs", 0);
+        if (delay < 0 || delay > 86400000L) throw new IOException("Invalid reply delay");
+    }
+    private static void validatePaymentRule(org.json.JSONObject item) throws org.json.JSONException, IOException {
+        for (String field : List.of("grabMode", "delayMode", "listMode", "keywordMode", "replyMode", "notifySoundMode")) {
+            if (!item.has(field)) continue;
+            int max = field.equals("replyMode") ? 9 : field.equals("grabMode") || field.equals("notifySoundMode") ? 1 : 2;
+            int value = item.getInt(field);
+            if (value < 0 || value > max) throw new IOException("Invalid rule mode");
+        }
+        for (String field : List.of("delayMs", "randomMinMs", "randomMaxMs", "replyDelayMs", "quietStartSecond", "quietEndSecond")) {
+            if (!item.has(field)) continue;
+            long value = item.getLong(field);
+            long max = field.startsWith("quiet") ? 86399L : 86400000L;
+            if (value < 0 || value > max) throw new IOException("Invalid rule time");
+        }
+        if (item.optLong("randomMinMs") > item.optLong("randomMaxMs")) throw new IOException("Invalid random interval");
+        for (String field : List.of("replySteps", "groupReplySteps")) {
+            if (!item.has(field)) continue;
+            org.json.JSONArray steps = item.getJSONArray(field);
+            if (steps.length() > 64) throw new IOException("Rule step capacity");
+            for (int i = 0; i < steps.length(); i++) validatePaymentStep(steps.getJSONObject(i));
+        }
+        for (java.util.Iterator<String> keys = item.keys(); keys.hasNext();) {
+            Object value = item.get(keys.next());
+            if (value instanceof String text && text.length() > 32768) throw new IOException("Rule text capacity");
+        }
+    }
+
+    /** Config replacement and removal of excluded runtime markers share one transaction. */
+    private void replaceConfiguration(Map<String, ?> values) throws IOException {
+        requireWorker();
+        validatePaymentCollections(values);
+        byte[] bytes = ConfigCodec.encode(SCHEMA, values, false);
+        synchronized (LOCK) {
+            if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
+                try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                    amounts.replace(bytes, true);
+                }
+            } else writeLocked(bytes);
+            legacy.delete();
+        }
+        notifyCommitted();
     }
     public void restore(InputStream input) throws IOException {
-        write(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(input), true));
+        requireWorker();
+        BufferedInputStream buffered = new BufferedInputStream(input);
+        buffered.mark(4); int first = buffered.read(); int second = buffered.read(); buffered.reset();
+        if (first != 0x50 || second != 0x4b) {
+            replaceConfiguration(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(buffered), true));
+            return;
+        }
+        File staging = new File(context.getCacheDir(), "payment-restore-" + UUID.randomUUID());
+        if (!staging.mkdirs()) throw new IOException("Restore staging unavailable");
+        try {
+            var restored = PaymentBackupArchive.read(SCHEMA, buffered, staging);
+            PaymentMediaStore media = new PaymentMediaStore(context);
+            if (!PaymentMediaStore.referenceIds(restored.configuration()).equals(restored.attachments().keySet()))
+                throw new IOException("Archive attachments do not match configuration");
+            synchronized (PaymentMediaStore.LOCK) {
+                List<String> published = new ArrayList<>();
+                try {
+                    for (var attachment : restored.attachments().entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+                    for (var attachment : restored.attachments().entrySet()) {
+                        boolean existed = media.exists(attachment.getKey());
+                        media.publish(attachment.getKey(), attachment.getValue());
+                        if (!existed) published.add(attachment.getKey());
+                    }
+                    media.referenced(restored.configuration());
+                    replaceConfiguration(restored.configuration());
+                } catch (IOException | RuntimeException failure) {
+                    for (String id : published) {
+                        try { media.removePublished(id); }
+                        catch (IOException cleanup) { failure.addSuppressed(cleanup); }
+                    }
+                    throw failure;
+                }
+            }
+        } finally {
+            File[] files = staging.listFiles();
+            if (files != null) for (File child : files) if (!child.delete()) child.deleteOnExit();
+            if (!staging.delete()) staging.deleteOnExit();
+        }
     }
     public void reset() throws IOException {
-        write(SCHEMA.defaults());
-        synchronized (LOCK) { legacy.delete(); }
+        replaceConfiguration(SCHEMA.defaults());
     }
 }

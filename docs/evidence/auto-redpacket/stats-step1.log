@@ -1,0 +1,1 @@
+PASS: actual Kotlin Stats/State success dedup, refusal recovery, same-sendId URLs, lost counter/amount receipts, failure worker rejection, success suppression and close; configuration/platform doubles

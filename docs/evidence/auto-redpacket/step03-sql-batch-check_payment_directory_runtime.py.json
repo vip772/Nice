@@ -1,0 +1,30 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_directory_runtime.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_host_directory.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_host_recovery_signals.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_root_lifecycle.py"
+    ],
+    "returncode": 0
+  }
+]

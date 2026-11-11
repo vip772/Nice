@@ -1,0 +1,14 @@
+{
+  "status": "partial-not-approved",
+  "production_sql_journal_integrated": false,
+  "findings": [
+    "Private SQLiteStatement.execute(Handle,CancellationSignal) completes before caller closes Handle.",
+    "Compat inTransaction delegates to native Handle.isInTransaction.",
+    "Compat endTransaction pops Java transaction stack before native commit or rollback.",
+    "Raw SQL savepoints inside Java transactions require unified event buffering; the Java commit buffer does not implement rollback-to.",
+    "Database identity plus thread alone does not prove native connection identity."
+  ],
+  "next": "Verify native connection ownership and unify Java/raw SQL buffering before production integration; then verify hook budget.",
+  "approved_checklist": "1/10",
+  "approved_stages": "0/6"
+}

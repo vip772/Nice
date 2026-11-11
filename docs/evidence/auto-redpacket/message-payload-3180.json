@@ -1,0 +1,9 @@
+{
+  "version": 3180,
+  "files": {
+    "smali_classes8/pc5/k4.smali": "1209c48b74e199fafb5855e9372269d6b84dae4063b9318f12a8999b1bb04d83",
+    "smali_classes3/pc5/q16.smali": "a7c2d3d72a7fd984f028c2e7377e1ff348b01fc7d5a4cc83600ab3b7102b8625",
+    "smali_classes11/com/tencent/mm/modelbase/p0.smali": "857ed53db81e8b839279a5998dc7cf6e725124b24fa47779d387d9e56af87760"
+  },
+  "limitations": "Selected smali fields and JVM doubles; adapter wired into fallback message business; full business compilation pending; no device acceptance"
+}

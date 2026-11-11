@@ -1,0 +1,1 @@
+PASS: actual toast adapter main-thread display/cancel, oversized text, close queued/visible/reentrant, faults, queue rejection, retry cleanup and cross-generation capacity; platform and queue doubles, not Android

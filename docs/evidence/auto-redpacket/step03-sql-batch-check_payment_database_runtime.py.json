@@ -1,0 +1,37 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_database_runtime.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_root_lifecycle.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_host_recovery_signals.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0
+  }
+]

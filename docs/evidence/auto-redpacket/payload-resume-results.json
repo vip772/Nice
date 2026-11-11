@@ -1,0 +1,42 @@
+[
+  {
+    "name": "hook-inventory-3180",
+    "returncode": 0,
+    "log": "hook-inventory-3180.log"
+  },
+  {
+    "name": "message-payload-3180",
+    "returncode": 0,
+    "log": "message-payload-3180.log"
+  },
+  {
+    "name": "network-3180-smali",
+    "returncode": 0,
+    "log": "network-3180-smali.log"
+  },
+  {
+    "name": "foundation-payload",
+    "returncode": 0,
+    "log": "foundation-payload.log"
+  },
+  {
+    "name": "runtime-sdk-payload",
+    "returncode": 0,
+    "log": "runtime-sdk-payload.log"
+  },
+  {
+    "name": "project-payload",
+    "returncode": 0,
+    "log": "project-payload.log"
+  },
+  {
+    "name": "source-payload",
+    "returncode": 0,
+    "log": "source-payload.log"
+  },
+  {
+    "name": "diff-payload",
+    "returncode": 0,
+    "log": "diff-payload.log"
+  }
+]

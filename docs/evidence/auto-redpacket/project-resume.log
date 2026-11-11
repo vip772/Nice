@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 10, in <module>
+    check_features(root)
+  File "/root/Nice/scripts/feature_guardrails.py", line 30, in check
+    assert not failures, (path, failures)
+           ^^^^^^^^^^^^
+AssertionError: (PosixPath('/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java'), ['raw hooks/runtime'])

@@ -1,0 +1,11 @@
+{
+  "host": 3180,
+  "files": {
+    "smali_classes11/com/tencent/wcdb/compat/SQLiteDatabase.smali": "133ccad0fa4af62c5bff99c2bd88f743c51a2e4a3a857a8f444a5049ae1afcc0",
+    "smali_classes11/com/tencent/wcdb/compat/SQLiteDatabase$Transaction.smali": "0d30cfd76e147ad9a03c5bc2718cf55b60cdd645ca1957459bce18906b85a8bc",
+    "smali_classes11/com/tencent/wcdb/database/SQLiteDatabase.smali": "49709dad641654e51f93a63754f44fb30f7f1ed7a240fb073145b2d5b885fcb0",
+    "smali_classes11/com/tencent/wcdb/database/SQLiteSession.smali": "99048bb4461e510140da96c5a8637ed99eae1bced4e0e0384fb5d81fc0245349",
+    "smali_classes11/com/tencent/wcdb/database/SQLiteSession$Transaction.smali": "817d4c08a4910cb4d329e0a3d33222e740e534725639443ea2d4afec0d9cdd31"
+  },
+  "scope": "readonly signature/state evidence; no device transaction acceptance"
+}

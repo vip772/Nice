@@ -1,0 +1,42 @@
+[
+  {
+    "check": "check_payment_media_files",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_media_files-continuation.log"
+  },
+  {
+    "check": "check_payment_backup_archive",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_backup_archive-continuation.log"
+  },
+  {
+    "check": "check_payment_config_codec",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_config_codec-continuation.log"
+  },
+  {
+    "check": "check_payment_collections",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_collections-continuation.log"
+  },
+  {
+    "check": "check_payment_client_runtime",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_client_runtime-continuation.log"
+  },
+  {
+    "check": "check_payment_root_lifecycle",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_root_lifecycle-continuation.log"
+  },
+  {
+    "check": "check_project",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_project-continuation.log"
+  },
+  {
+    "check": "check_payment_joint_sdk",
+    "returncode": 0,
+    "log": "docs/evidence/auto-redpacket/step2/check_payment_joint_sdk-continuation.log"
+  }
+]

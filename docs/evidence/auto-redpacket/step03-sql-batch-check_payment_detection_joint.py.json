@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ],
+    "returncode": 1
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_root_lifecycle.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_commit_buffer.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_message_runtime.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_host_directory.py"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_room_names.py"
+    ],
+    "returncode": 0
+  }
+]

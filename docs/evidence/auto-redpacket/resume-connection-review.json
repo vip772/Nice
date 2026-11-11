@@ -1,0 +1,21 @@
+{
+  "status": "partial-not-approved",
+  "head": "fd6827986c928d6cf47bb1cdb78dab8aee0fa5d1",
+  "checks_returncode_zero": [
+    "check_payment_database_runtime.py (including native connection change)",
+    "check_payment_detection_joint.py",
+    "check_payment_root_lifecycle.py",
+    "check_host_recovery_signals.py",
+    "check_project.py",
+    "check_payment_source.py --source-root /root/pl",
+    "check_payment_hook_inventory.py --decoded /sdcard/Download/wechat8078_decoded",
+    "check_payment_resource_inventory.py"
+  ],
+  "remaining": [
+    "canonical prepared writes native connection ownership",
+    "installation predating native transaction",
+    "final step03 acceptance review"
+  ],
+  "approved": "1/10;0/6",
+  "commit_push": false
+}

@@ -1,0 +1,304 @@
+[
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_client_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_client_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_commit_buffer.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_commit_buffer.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_database_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_database_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_detection_joint.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_detection_joint.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_directory_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_directory_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_favorite_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_favorite_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_foundation.py",
+      "--android-jar",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar"
+    ],
+    "returncode": 1,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_foundation.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_groups_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_groups_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_hook_inventory.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_hook_inventory.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_host_directory.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_host_directory.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_java_syntax.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_java_syntax.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_joint_sdk.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_joint_sdk.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_media_signatures.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_media_signatures.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_message_payload.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_message_payload.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_message_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_message_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_network_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_network_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_network_smali.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_network_smali.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_notifications.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_notifications.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_reply_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_reply_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_resource_inventory.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_resource_inventory.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_room_names.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_room_names.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_root_lifecycle.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_root_lifecycle.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_rules_compile.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs",
+      "--android-jar",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_rules_compile.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_runtime_sdk.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_runtime_sdk.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_scene_types.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_scene_types.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_silent_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_silent_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_sound.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_sound.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ],
+    "returncode": 1,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_source.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_sql_transactions.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_sql_transactions.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_state.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_state.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_stats_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_stats_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_toast.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_toast.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_ui.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_ui.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_ui_business.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_ui_business.log"
+  },
+  {
+    "command": [
+      "python3",
+      "/root/Nice/scripts/check_payment_video_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/complete-gate-check_payment_video_runtime.log"
+  }
+]

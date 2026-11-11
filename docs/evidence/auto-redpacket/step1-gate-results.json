@@ -1,0 +1,93 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_ui_business.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_ui_business.py.log",
+    "last_lines": "PASS: real UI business ready button immediate click, deferred layout click once, success amount/receipt callback and exit, failure callback and exit, weak page polling and close; Android/settings/resource doubles\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_ui.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_ui.py.log",
+    "last_lines": "PASS: actual UI adapter registration/replacement, detach, observer replacement, capacities, worker rejection, late registration/close, rollback failures, isolated detach and cross-generation cleanup budgets\nJVM platform doubles only; actual Android behavior and feature UI integration remain pending.\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_state.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_state.py.log",
+    "last_lines": "PASS: state rollback, request identity, sibling/late callback rejection, completion release, byte rejection/reuse and close race\nAndroid/production FeatureContext, opaque host object graph sizes and full host integration remain unverified; byte charges are conservative text estimates, not a process memory bound.\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_stats_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_stats_runtime.py.log",
+    "last_lines": "PASS: actual Kotlin Stats/State success dedup, refusal recovery, same-sendId URLs, lost counter/amount receipts, failure worker rejection, success suppression and close; configuration/platform doubles\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_source.py.log",
+    "last_lines": "PASS: 19 source hashes and 4 untouched source files after package relocation\nNative-callback and configuration adaptations require separate integration verification; this is not full behavior parity.\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_network_smali.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_network_smali.py.log",
+    "last_lines": "PASS: queue getter, native boolean send and default-delay wrapper confirmed in 3180 smali; not host execution\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_hook_inventory.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_hook_inventory.py.log",
+    "last_lines": "PASS: current fallback inventory {\"compat_sql_controls\": 4, \"database_transactions\": 3, \"ui\": 14, \"wcdb\": 3, \"wcdb_compat\": 3, \"android_sdk_database\": 3, \"fallback_message\": 2, \"scene_callbacks\": 4} total=36; SDK framework declarations only; device wrapper/transaction and budget acceptance pending\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_resource_inventory.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_payment_resource_inventory.py.log",
+    "last_lines": "PASS: reviewed candidate union 36 targets / 57 subscriptions (not installed together); selected backends: {\"android_database\": {\"physical_targets\": 24, \"subscriptions\": 29}, \"wcdb\": {\"physical_targets\": 24, \"subscriptions\": 29}, \"wcdb_compat\": {\"physical_targets\": 28, \"subscriptions\": 39}} ; declarations checked, item02 approval and final installer pending\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-gate-check_project.py.log",
+    "last_lines": "tings backup/upgrade, independent enable/reload/close generations\nPASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race\nPASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget\nPASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge\nPASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation\nPASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion\nPASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close\nPASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)\nPASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation\nPASS: javac parsed 40 actual payment Java sources; no type or host integration verification\nPASS: business feature resource guardrails and prohibited-code fixtures\nPASS: XML, application identity and initial source boundary guardrails\nPASS: no launcher or LSP settings entry, retired sample feature\n"
+  }
+]

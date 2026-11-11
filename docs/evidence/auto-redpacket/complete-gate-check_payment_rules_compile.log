@@ -1,0 +1,9 @@
+Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /root/Nice/runtime/src/main/java/me/yun/silk/AacCodec.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; text/XML/image/file/avatar production adapters; voice/video production adapters; no old sending compilation doubles
+PASS: silent scene business SDK type check with real native network adapter; no device sending acceptance
+PASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking
+PASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; production avatar loader; SDK check, not device validation
+PASS: actual payment settings/rules/parser plus root/reply/detection/UI/notification and production adapters SDK compilation; device execution pending

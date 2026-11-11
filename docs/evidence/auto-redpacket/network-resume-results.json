@@ -1,0 +1,20 @@
+[
+  {
+    "name": "network-3180-smali",
+    "returncode": 0,
+    "seconds": 0.35,
+    "log": "network-3180-smali.log"
+  },
+  {
+    "name": "foundation-network",
+    "returncode": 0,
+    "seconds": 15.67,
+    "log": "foundation-network.log"
+  },
+  {
+    "name": "runtime-sdk-network",
+    "returncode": 0,
+    "seconds": 13.43,
+    "log": "runtime-sdk-network.log"
+  }
+]

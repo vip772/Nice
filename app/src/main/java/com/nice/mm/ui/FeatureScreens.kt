@@ -20,6 +20,10 @@ internal object FeatureScreens {
             AntiRecallPage(model)
             return
         }
+        if (route == "auto-redpacket" || route.startsWith("auto-redpacket/")) {
+            AutoRedPacketPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         val category = Categories.entries.firstOrNull { it.route == route }
         if (category == null) { Text("该功能入口不可用"); return }
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -37,6 +41,13 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("无视撤回", style = MaterialTheme.typography.titleMedium)
                         Text("保留他人撤回的消息，可选本地撤回提示", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            } else if (category == Categories.TRANSFER) {
+                OutlinedCard(onClick = { navigate("auto-redpacket") }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("自动抢红包", style = MaterialTheme.typography.titleMedium)
+                        Text("领取、过滤、规则、自动回复及通知")
                     }
                 }
             } else Text("暂无可用功能", style = MaterialTheme.typography.bodyMedium)

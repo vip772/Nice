@@ -37,7 +37,7 @@ public final class ConfigSchema {
         for (Map.Entry<String,?> item:input.entrySet()) {
             SettingKey<?> key=keys.get(item.getKey());
             Object value=item.getValue();
-            if (key==null || !key.accepts(value) || (value instanceof String && ((String)value).length()>4096))
+            if (key==null || !key.accepts(value))
                 throw new IllegalArgumentException("Invalid setting: "+item.getKey());
             result.put(item.getKey(),value);
         }

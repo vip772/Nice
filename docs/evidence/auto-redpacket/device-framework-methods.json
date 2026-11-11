@@ -1,0 +1,840 @@
+{
+  "apk_sha256": "e4d5a124228a6fbeccb33404c4b102bd9e37b6db1b50177589e07ef16cb5268d",
+  "dex": [
+    {
+      "name": "classes.dex",
+      "classes": [
+        {
+          "class": "Landroid/database/sqlite/SQLiteDatabase;",
+          "anchors": [],
+          "methods": [
+            {
+              "name": "<clinit>",
+              "signature": "()V",
+              "flags": 65544
+            },
+            {
+              "name": "<init>",
+              "signature": "(Ljava/lang/String;ILandroid/database/sqlite/SQLiteDatabase$CursorFactory;Landroid/database/DatabaseErrorHandler;IIJJLjava/lang/String;Ljava/lang/String;IZ)V",
+              "flags": 65538
+            },
+            {
+              "name": "beginTransaction",
+              "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;I)V",
+              "flags": 2
+            },
+            {
+              "name": "beginTransaction",
+              "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;Z)V",
+              "flags": 2
+            },
+            {
+              "name": "cleanCacheAndReOpen",
+              "signature": "()V",
+              "flags": 2
+            },
+            {
+              "name": "cleanDatabaseFile",
+              "signature": "(Ljava/lang/String;)I",
+              "flags": 9
+            },
+            {
+              "name": "collectDbStats",
+              "signature": "(Ljava/util/ArrayList;)V",
+              "flags": 2
+            },
+            {
+              "name": "convertByte2HexString",
+              "signature": "([B)Ljava/lang/String;",
+              "flags": 10
+            },
+            {
+              "name": "convertToPlainDatabase",
+              "signature": "(Ljava/io/File;Ljava/io/File;[B)V",
+              "flags": 9
+            },
+            {
+              "name": "convertToSecureDatabase",
+              "signature": "(Ljava/io/File;Ljava/io/File;[B)V",
+              "flags": 9
+            },
+            {
+              "name": "create",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$CursorFactory;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "createInMemory",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$OpenParams;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "createSecureDatabase",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$CursorFactory;[B)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "deleteDatabase",
+              "signature": "(Ljava/io/File;)Z",
+              "flags": 9
+            },
+            {
+              "name": "deleteDatabase",
+              "signature": "(Ljava/io/File;Z)Z",
+              "flags": 9
+            },
+            {
+              "name": "deleteDatabaseFile",
+              "signature": "(Ljava/lang/String;)Z",
+              "flags": 9
+            },
+            {
+              "name": "dispose",
+              "signature": "(Z)V",
+              "flags": 2
+            },
+            {
+              "name": "dumpAll",
+              "signature": "(Landroid/util/Printer;ZZ)V",
+              "flags": 8
+            },
+            {
+              "name": "dumpDatabaseDirectory",
+              "signature": "(Landroid/util/Printer;Ljava/io/File;Z)V",
+              "flags": 10
+            },
+            {
+              "name": "exportDB",
+              "signature": "(Ljava/lang/String;)V",
+              "flags": 2
+            },
+            {
+              "name": "findEditTable",
+              "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+              "flags": 9
+            },
+            {
+              "name": "getActiveDatabasePools",
+              "signature": "()Ljava/util/ArrayList;",
+              "flags": 10
+            },
+            {
+              "name": "getActiveDatabases",
+              "signature": "()Ljava/util/ArrayList;",
+              "flags": 10
+            },
+            {
+              "name": "getConnectionKey",
+              "signature": "()[B",
+              "flags": 2
+            },
+            {
+              "name": "getDbDirectories",
+              "signature": "()Ljava/util/ArrayList;",
+              "flags": 10
+            },
+            {
+              "name": "getDbStats",
+              "signature": "()Ljava/util/ArrayList;",
+              "flags": 8
+            },
+            {
+              "name": "getFileTimestamps",
+              "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+              "flags": 9
+            },
+            {
+              "name": "isMainThread",
+              "signature": "()Z",
+              "flags": 10
+            },
+            {
+              "name": "isReadOnlyLocked",
+              "signature": "()Z",
+              "flags": 2
+            },
+            {
+              "name": "lambda$dumpAll$0",
+              "signature": "(Landroid/database/sqlite/SQLiteConnectionPool;Landroid/database/sqlite/SQLiteConnectionPool;)I",
+              "flags": 4104
+            },
+            {
+              "name": "lambda$dumpAll$1",
+              "signature": "(Landroid/database/sqlite/SQLiteConnectionPool;Landroid/database/sqlite/SQLiteConnectionPool;)I",
+              "flags": 4104
+            },
+            {
+              "name": "lambda$dumpDatabaseDirectory$2",
+              "signature": "(Ljava/io/File;Ljava/io/File;)I",
+              "flags": 4104
+            },
+            {
+              "name": "open",
+              "signature": "()V",
+              "flags": 2
+            },
+            {
+              "name": "openDatabase",
+              "signature": "(Ljava/io/File;Landroid/database/sqlite/SQLiteDatabase$OpenParams;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;I)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;ILandroid/database/DatabaseErrorHandler;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$OpenParams;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 10
+            },
+            {
+              "name": "openDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$OpenParams;Landroid/content/Context;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openInner",
+              "signature": "()V",
+              "flags": 2
+            },
+            {
+              "name": "openInnerSecureDatabase",
+              "signature": "([B)V",
+              "flags": 2
+            },
+            {
+              "name": "openOrCreateDatabase",
+              "signature": "(Ljava/io/File;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openOrCreateDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openOrCreateDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;Landroid/database/DatabaseErrorHandler;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openSecureDatabase",
+              "signature": "(Ljava/io/File;Landroid/database/sqlite/SQLiteDatabase$OpenParams;[BLandroid/content/Context;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openSecureDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;ILandroid/database/DatabaseErrorHandler;[B)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openSecureDatabase",
+              "signature": "(Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$OpenParams;[BLandroid/content/Context;)Landroid/database/sqlite/SQLiteDatabase;",
+              "flags": 9
+            },
+            {
+              "name": "openSecureDatabase",
+              "signature": "([B)V",
+              "flags": 2
+            },
+            {
+              "name": "printCorruptionDumpFiles",
+              "signature": "(Landroid/util/Printer;Ljava/lang/String;)V",
+              "flags": 10
+            },
+            {
+              "name": "releaseConnectionMemory",
+              "signature": "()V",
+              "flags": 2
+            },
+            {
+              "name": "releaseMemory",
+              "signature": "()I",
+              "flags": 9
+            },
+            {
+              "name": "renameDatabaseFile",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;)V",
+              "flags": 9
+            },
+            {
+              "name": "semBackupDatabaseFile",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;)I",
+              "flags": 9
+            },
+            {
+              "name": "semRestoreDatabaseFile",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;)I",
+              "flags": 9
+            },
+            {
+              "name": "throwIfNotOpenLocked",
+              "signature": "()V",
+              "flags": 2
+            },
+            {
+              "name": "wipeDetected",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;)V",
+              "flags": 9
+            },
+            {
+              "name": "wtfAsSystemServer",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V",
+              "flags": 8
+            },
+            {
+              "name": "yieldIfContendedHelper",
+              "signature": "(ZJ)Z",
+              "flags": 2
+            },
+            {
+              "name": "beginTransaction",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "beginTransactionNonExclusive",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "beginTransactionReadOnly",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "beginTransactionWithListener",
+              "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+              "flags": 1
+            },
+            {
+              "name": "beginTransactionWithListenerNonExclusive",
+              "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+              "flags": 1
+            },
+            {
+              "name": "beginTransactionWithListenerReadOnly",
+              "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+              "flags": 1
+            },
+            {
+              "name": "changeDBPassword",
+              "signature": "([B)I",
+              "flags": 1
+            },
+            {
+              "name": "closeAndDiscardNonPrimaryConnections",
+              "signature": "(ZZ)V",
+              "flags": 1
+            },
+            {
+              "name": "compileStatement",
+              "signature": "(Ljava/lang/String;)Landroid/database/sqlite/SQLiteStatement;",
+              "flags": 1
+            },
+            {
+              "name": "createRawStatement",
+              "signature": "(Ljava/lang/String;)Landroid/database/sqlite/SQLiteRawStatement;",
+              "flags": 1
+            },
+            {
+              "name": "createSession",
+              "signature": "()Landroid/database/sqlite/SQLiteSession;",
+              "flags": 0
+            },
+            {
+              "name": "delete",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+              "flags": 1
+            },
+            {
+              "name": "diagnoseError",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "disableWriteAheadLogging",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "doRecovery",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "enableWriteAheadLogging",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "endTransaction",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "execPerConnectionSQL",
+              "signature": "(Ljava/lang/String;[Ljava/lang/Object;)V",
+              "flags": 1
+            },
+            {
+              "name": "execSQL",
+              "signature": "(Ljava/lang/String;)V",
+              "flags": 1
+            },
+            {
+              "name": "execSQL",
+              "signature": "(Ljava/lang/String;[Ljava/lang/Object;)V",
+              "flags": 1
+            },
+            {
+              "name": "executeSql",
+              "signature": "(Ljava/lang/String;[Ljava/lang/Object;)I",
+              "flags": 1
+            },
+            {
+              "name": "finalize",
+              "signature": "()V",
+              "flags": 4
+            },
+            {
+              "name": "getAttachedDbs",
+              "signature": "()Ljava/util/List;",
+              "flags": 1
+            },
+            {
+              "name": "getContext",
+              "signature": "()Landroid/content/Context;",
+              "flags": 1
+            },
+            {
+              "name": "getCorruptCode",
+              "signature": "()I",
+              "flags": 1
+            },
+            {
+              "name": "getIntegrityErrorInfo",
+              "signature": "()Ljava/lang/String;",
+              "flags": 1
+            },
+            {
+              "name": "getLabel",
+              "signature": "()Ljava/lang/String;",
+              "flags": 0
+            },
+            {
+              "name": "getLastChangedRowCount",
+              "signature": "()J",
+              "flags": 1
+            },
+            {
+              "name": "getLastInsertRowId",
+              "signature": "()J",
+              "flags": 1
+            },
+            {
+              "name": "getMaxConnectionPoolSize",
+              "signature": "()I",
+              "flags": 1
+            },
+            {
+              "name": "getMaximumSize",
+              "signature": "()J",
+              "flags": 1
+            },
+            {
+              "name": "getPageSize",
+              "signature": "()J",
+              "flags": 1
+            },
+            {
+              "name": "getPath",
+              "signature": "()Ljava/lang/String;",
+              "flags": 17
+            },
+            {
+              "name": "getStatementCacheMissRate",
+              "signature": "()D",
+              "flags": 1
+            },
+            {
+              "name": "getSyncedTables",
+              "signature": "()Ljava/util/Map;",
+              "flags": 1
+            },
+            {
+              "name": "getThreadDefaultConnectionFlags",
+              "signature": "(Z)I",
+              "flags": 0
+            },
+            {
+              "name": "getThreadSession",
+              "signature": "()Landroid/database/sqlite/SQLiteSession;",
+              "flags": 0
+            },
+            {
+              "name": "getTotalChangedRowCount",
+              "signature": "()J",
+              "flags": 1
+            },
+            {
+              "name": "getVersion",
+              "signature": "()I",
+              "flags": 1
+            },
+            {
+              "name": "hasAttachedDbsLocked",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "inTransaction",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "insert",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+              "flags": 1
+            },
+            {
+              "name": "insertOrThrow",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+              "flags": 1
+            },
+            {
+              "name": "insertWithOnConflict",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J",
+              "flags": 1
+            },
+            {
+              "name": "isDatabaseIntegrityOk",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isDatabaseIntegrityOk",
+              "signature": "(Z)Z",
+              "flags": 1
+            },
+            {
+              "name": "isDbLockedByCurrentThread",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isDbLockedByOtherThreads",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isForcedReadOnlyDatabase",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isInMemoryDatabase",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isMmapEnabled",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isOpen",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isReadOnly",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isUdrEnabled",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "isWriteAheadLoggingEnabled",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "markTableSyncable",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;)V",
+              "flags": 1
+            },
+            {
+              "name": "markTableSyncable",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+              "flags": 1
+            },
+            {
+              "name": "needUpgrade",
+              "signature": "(I)Z",
+              "flags": 1
+            },
+            {
+              "name": "onAllReferencesReleased",
+              "signature": "()V",
+              "flags": 4
+            },
+            {
+              "name": "onCorruption",
+              "signature": "()V",
+              "flags": 0
+            },
+            {
+              "name": "onCorruption",
+              "signature": "(I)V",
+              "flags": 0
+            },
+            {
+              "name": "query",
+              "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "query",
+              "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "query",
+              "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "query",
+              "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "queryWithFactory",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$CursorFactory;ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "queryWithFactory",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$CursorFactory;ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "rawQuery",
+              "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "rawQuery",
+              "signature": "(Ljava/lang/String;[Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "rawQueryWithFactory",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "rawQueryWithFactory",
+              "signature": "(Landroid/database/sqlite/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+              "flags": 1
+            },
+            {
+              "name": "reOpen",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "reopenReadWrite",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "replace",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+              "flags": 1
+            },
+            {
+              "name": "replaceOrThrow",
+              "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+              "flags": 1
+            },
+            {
+              "name": "semIsDatabaseCorrupted",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "setAutomaticIndexEnabled",
+              "signature": "(Z)V",
+              "flags": 1
+            },
+            {
+              "name": "setBusyTimeout",
+              "signature": "(J)V",
+              "flags": 1
+            },
+            {
+              "name": "setCacheSize",
+              "signature": "(I)V",
+              "flags": 1
+            },
+            {
+              "name": "setCaseSensitiveLikeEnabled",
+              "signature": "(Z)V",
+              "flags": 1
+            },
+            {
+              "name": "setCheckpointOnClose",
+              "signature": "(Z)V",
+              "flags": 1
+            },
+            {
+              "name": "setContext",
+              "signature": "(Landroid/content/Context;)V",
+              "flags": 1
+            },
+            {
+              "name": "setCustomAggregateFunction",
+              "signature": "(Ljava/lang/String;Ljava/util/function/BinaryOperator;)V",
+              "flags": 1
+            },
+            {
+              "name": "setCustomScalarFunction",
+              "signature": "(Ljava/lang/String;Ljava/util/function/UnaryOperator;)V",
+              "flags": 1
+            },
+            {
+              "name": "setDatabaseIsCorrupted",
+              "signature": "(Z)V",
+              "flags": 1
+            },
+            {
+              "name": "setForeignKeyConstraintsEnabled",
+              "signature": "(Z)V",
+              "flags": 1
+            },
+            {
+              "name": "setLocale",
+              "signature": "(Ljava/util/Locale;)V",
+              "flags": 1
+            },
+            {
+              "name": "setLockingEnabled",
+              "signature": "(Z)V",
+              "flags": 1
+            },
+            {
+              "name": "setMaxSqlCacheSize",
+              "signature": "(I)V",
+              "flags": 1
+            },
+            {
+              "name": "setMaximumSize",
+              "signature": "(J)J",
+              "flags": 1
+            },
+            {
+              "name": "setPageSize",
+              "signature": "(J)V",
+              "flags": 1
+            },
+            {
+              "name": "setReserveSpace",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "setSdpDatabase",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "setTransactionSuccessful",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "setVersion",
+              "signature": "(I)V",
+              "flags": 1
+            },
+            {
+              "name": "toString",
+              "signature": "()Ljava/lang/String;",
+              "flags": 1
+            },
+            {
+              "name": "tryWalBackgroundCheckpoint",
+              "signature": "()V",
+              "flags": 1
+            },
+            {
+              "name": "update",
+              "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+              "flags": 1
+            },
+            {
+              "name": "updateWithOnConflict",
+              "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I",
+              "flags": 1
+            },
+            {
+              "name": "validateSql",
+              "signature": "(Ljava/lang/String;Landroid/os/CancellationSignal;)V",
+              "flags": 1
+            },
+            {
+              "name": "yieldIfContended",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "yieldIfContendedSafely",
+              "signature": "()Z",
+              "flags": 1
+            },
+            {
+              "name": "yieldIfContendedSafely",
+              "signature": "(J)Z",
+              "flags": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "classes2.dex",
+      "classes": []
+    },
+    {
+      "name": "classes3.dex",
+      "classes": []
+    },
+    {
+      "name": "classes4.dex",
+      "classes": []
+    },
+    {
+      "name": "classes5.dex",
+      "classes": []
+    },
+    {
+      "name": "classes6.dex",
+      "classes": []
+    },
+    {
+      "name": "classes7.dex",
+      "classes": []
+    }
+  ]
+}

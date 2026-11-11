@@ -1,0 +1,1 @@
+PASS: actual sound adapter loading/play threads, debounce, close before/during load and play, 40 in-flight close races, queue rejection, load/play/stop faults, retry cleanup, capacity and cross-generation budget; platform/task doubles, not Android

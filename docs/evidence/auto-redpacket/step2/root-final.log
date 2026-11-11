@@ -1,0 +1,1 @@
+PASS: production root duplicate install, constructor/install rollback, concurrent install rejection and nonblocking close during install; real state main/fallback root callback dedup and late-close; detection/network/settings components are doubles, no host transaction acceptance

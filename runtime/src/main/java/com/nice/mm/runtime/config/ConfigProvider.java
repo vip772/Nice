@@ -8,9 +8,10 @@ import com.nice.mm.core.config.ConfigCodec;
 import java.io.IOException;
 import java.util.Objects;
 
-/** Host reads configuration and submits bounded diagnostics; only Nice reads diagnostics. */
+/** Restricted host configuration transactions and diagnostics; only Nice reads diagnostics. */
 public final class ConfigProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
+    @SuppressWarnings("deprecation") // Raw Bundle values must be type-checked on supported older Android versions.
     @Override public Bundle call(String method, String arg, Bundle extras) {
         Context context = Objects.requireNonNull(getContext());
         boolean self = Binder.getCallingUid() == android.os.Process.myUid();
@@ -33,6 +34,41 @@ public final class ConfigProvider extends ContentProvider {
                     if (!self) throw new SecurityException("Private status");
                     Bundle status = new RuntimeDiagnostics(context).snapshot();
                     status.putBoolean("ok", true); return status;
+                case "payment-counter":
+                    if (extras == null || extras.size() != 3 || !(extras.get("epoch") instanceof String) || !(extras.get("identity") instanceof String) ||
+                            !(extras.get("success") instanceof Boolean))
+                        throw new IllegalArgumentException("Invalid counter request");
+                    Bundle counter = new Bundle();
+                    counter.putBoolean("ok", new ConfigStore(context).recordPaymentCounter(
+                            extras.getString("identity"), extras.getBoolean("success"), extras.getString("epoch")));
+                    return counter;
+                case "payment-amount":
+                    if (extras == null || extras.size() != 3 || !(extras.get("epoch") instanceof String) || !extras.containsKey("identity") ||
+                            !extras.containsKey("fen") || !(extras.get("identity") instanceof String) ||
+                            !(extras.get("fen") instanceof Integer))
+                        throw new IllegalArgumentException("Invalid amount request");
+                    Bundle amount = new Bundle();
+                    amount.putBoolean("ok", new ConfigStore(context).recordPaymentAmount(
+                            extras.getString("identity"), extras.getInt("fen"), extras.getString("epoch")));
+                    return amount;
+                case "payment-has-amount":
+                    Bundle known = new Bundle();
+                    known.putBoolean("known", new ConfigStore(context).hasPaymentAmount(arg));
+                    known.putBoolean("ok", true);
+                    return known;
+                case "payment-snapshot":
+                    return new ConfigStore(context).paymentSnapshot();
+                case PaymentConfigProtocol.METHOD:
+                    Bundle transaction = new Bundle();
+                    try {
+                        boolean committed = new ConfigStore(context).updatePayment(PaymentConfigProtocol.decode(extras));
+                        transaction.putBoolean("ok", committed);
+                        transaction.putBoolean("conflict", false);
+                    } catch (com.nice.mm.core.feature.PaymentConfigMutation.ConflictException conflict) {
+                        transaction.putBoolean("ok", false);
+                        transaction.putBoolean("conflict", true);
+                    }
+                    return transaction;
                 case "snapshot":
                     Bundle result = new Bundle();
                     result.putByteArray("config", ConfigCodec.encode(ConfigStore.SCHEMA, new ConfigStore(context).read(), true));
@@ -40,8 +76,25 @@ public final class ConfigProvider extends ContentProvider {
                     return result;
                 default: throw new IllegalArgumentException("Unsupported method");
             }
-        } catch (IOException failure) {
+        } catch (IOException | android.database.sqlite.SQLiteException | java.util.concurrent.RejectedExecutionException failure) {
             Bundle result = new Bundle(); result.putBoolean("ok", false); return result;
+        }
+    }
+    @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws java.io.FileNotFoundException {
+        Context context = Objects.requireNonNull(getContext());
+        int uid = Binder.getCallingUid();
+        if (uid != android.os.Process.myUid()) {
+            String[] packages = context.getPackageManager().getPackagesForUid(uid);
+            if (packages == null || packages.length != 1 || !"com.tencent.mm".equals(packages[0]))
+                throw new SecurityException("Caller not allowed");
+        }
+        var parts = uri.getPathSegments();
+        if (!"r".equals(mode) || parts.size() != 2 || !"payment-media".equals(parts.get(0)))
+            throw new java.io.FileNotFoundException("Unsupported media request");
+        try {
+            return new ConfigStore(context).openPaymentMedia(parts.get(1));
+        } catch (IOException | java.util.concurrent.RejectedExecutionException failure) {
+            throw new java.io.FileNotFoundException("Media unavailable");
         }
     }
     @Override public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) { throw denied(); }

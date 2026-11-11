@@ -24,7 +24,11 @@ fun NiceApp(model: SettingsModel) {
     var showEnabledFeatures by rememberSaveable { mutableStateOf(false) }
     BackHandler(showLogs || featureRoute != null || showEnabledFeatures) {
         showLogs = false
-        featureRoute = null
+        featureRoute = when {
+            featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
+            featureRoute == "auto-redpacket" -> Categories.TRANSFER.route
+            else -> null
+        }
         showEnabledFeatures = false
     }
     Scaffold(bottomBar = {

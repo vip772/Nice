@@ -1,0 +1,10 @@
+{
+  "version": 3180,
+  "queue": "gp0.j1.e()com.tencent.mm.modelbase.r1",
+  "send": "com.tencent.mm.modelbase.r1.h(com.tencent.mm.modelbase.m1,int)boolean",
+  "files": {
+    "gp0/j1.smali": "3ad715cf25065b233d7c7eeaa3cf9c62fc39f6b76479d88ecbf4705349af8b88",
+    "com/tencent/mm/modelbase/r1.smali": "9543de175719892dc7ceb43f03316e44056a189109ee97cf5203dcf1ed64e79a"
+  },
+  "limitations": "Descriptor/control-flow evidence only; new adapter is not wired into business and has no native/device invocation acceptance."
+}

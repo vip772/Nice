@@ -34,6 +34,7 @@ public final class FeatureContext {
         own(lease);
         return lease;
     }
+    public String moduleApkPath() { requireActive(); return resources.moduleApkPath(); }
     public String id() { return definition.id(); }
     public boolean isActive() { return session.isActive(); }
     public <T> T setting(SettingKey<T> key) {
@@ -71,33 +72,39 @@ public final class FeatureContext {
     /** Observation after successful calls only; modifying hooks need a reviewed adapter. */
     public void observe(Executable method, Consumer<Executable> callback) throws Exception {
         requireActive();
-        session.own(resources.observe(method, id(), guard(callback)));
+        session.acquire(() -> resources.observe(method, id(), guard(callback)));
     }
     /** Guard installation and synchronous invocation against closed generations. */
     public void modify(Executable method, FeatureInterceptor callback) throws Exception {
         requireActive();
-        session.own(resources.modify(method, id(), call ->
+        session.acquire(() -> resources.modify(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
     /** Synchronous successful-call observation; receivers and arguments must not escape. */
     public void after(Executable method, Consumer<FeatureInvocation> callback) throws Exception {
         requireActive();
-        session.own(resources.after(method, id(), guard(callback)));
+        session.acquire(() -> resources.after(method, id(), guard(callback)));
     }
     /** Shared native hook, with an override confined to one synchronous worker call. */
     public ScopedHook scoped(Executable method) throws Exception {
         requireActive();
-        ScopedHook lease = resources.scoped(method, id());
-        session.own(lease);
-        return lease;
+        return session.acquire(() -> resources.scoped(method, id()));
     }
-    public void report(Throwable failure) { if (isActive()) errors.accept(failure); }
+    /** Abort a partially installed generation even if a component catches the original failure. */
+    public void abortInstallation() { session.abortInstallation(); }
+    /** Account replacement closes the old generation before asking the control worker to refresh. */
+    public void requestReinstallation() {
+        if (session.abortInstallation()) resources.requestReinstallation(id());
+    }
+    public void report(Throwable failure) {
+        if (isActive()) try { errors.accept(failure); } catch (Throwable ignored) { /* Reporting cannot interrupt resource release. */ }
+    }
     @FunctionalInterface public interface Registration { AutoCloseable register() throws Exception; }
     /** Register platform listeners with guarded callbacks and a matching unregister handle. */
     public void listen(Registration registration) throws Exception {
         Objects.requireNonNull(registration);
         requireActive();
-        own(Objects.requireNonNull(registration.register()));
+        session.acquire(() -> resources.own(id(), Objects.requireNonNull(registration.register())));
     }
     /** Late ownership transfer still closes the supplied resource immediately on rejection. */
     public void own(AutoCloseable handle) throws Exception {

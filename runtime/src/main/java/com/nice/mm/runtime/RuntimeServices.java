@@ -21,13 +21,28 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         com.nice.mm.runtime.host.HostEnvironment.requireWorker();
         return capabilities.acquire(key);
     }
+    @Override public String moduleApkPath() {
+        var info = api.getModuleApplicationInfo();
+        if (info == null || info.sourceDir == null || info.sourceDir.isEmpty())
+            throw new IllegalStateException("Module package path unavailable");
+        return info.sourceDir;
+    }
+    private volatile Runnable recovery;
+    public void setRecovery(Runnable callback) { recovery = java.util.Objects.requireNonNull(callback); }
+    @Override public void requestReinstallation(String feature) {
+        Runnable callback = recovery;
+        if (callback == null) throw new IllegalStateException("Feature recovery unavailable");
+        callback.run();
+    }
     private final SharedTasks tasks = new SharedTasks(2, 32, 128);
+    private static final ResourceBudget PAYMENT_HANDLES = new ResourceBudget(128, 64, 8);
     private final ResourceBudget handles = new ResourceBudget(512, 32, 128);
     private final ResourceBudget cacheBytes = new ResourceBudget(8L * 1024 * 1024, 1024 * 1024, 128);
     private final SharedHooks<Executable, Executable> hooks;
     private final XposedInterface api;
     private final Consumer<Throwable> errors;
     private final java.util.Set<Executable> modifying = new java.util.HashSet<>();
+    private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this.api = api;
         this.errors = errors;
@@ -50,19 +65,22 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     /** Retain this lease in the feature session; failed cleanup retains its global reservation. */
     public AutoCloseable own(String feature, AutoCloseable handle) throws Exception {
+        ResourceBudget budget = feature.equals("auto_redpacket") ? PAYMENT_HANDLES : handles;
         AutoCloseable permit;
-        try { permit = handles.reserve(feature, 1); }
+        try { permit = budget.reserve(feature, 1); }
         catch (RuntimeException rejected) {
             try { handle.close(); } catch (Exception cleanup) { rejected.addSuppressed(cleanup); }
             throw rejected;
         }
-        return new AutoCloseable() {
+        return new DeferredCleanup() {
             private boolean closed;
+            @Override public synchronized boolean cleanupComplete() { return closed; }
             @Override public synchronized void close() throws Exception {
                 if (closed) return;
-                closed = true;
                 handle.close();
+                if (handle instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
                 permit.close();
+                closed = true;
             }
         };
     }
@@ -73,12 +91,24 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         synchronized (modifying) {
-            if (modifying.size() >= 64 || !modifying.add(method))
+            if (modifying.contains(method))
                 throw new java.util.concurrent.RejectedExecutionException("Modification target busy");
+        }
+        ResourceBudget targetBudget = feature.equals("auto_redpacket") ? paymentTargets : null;
+        AutoCloseable targetPermit = targetBudget == null ? null : targetBudget.reserve(feature, 1);
+        synchronized (modifying) {
+            if (modifying.size() >= 64 || !modifying.add(method)) {
+                if (targetPermit != null) targetPermit.close();
+                throw new java.util.concurrent.RejectedExecutionException("Modification target busy");
+            }
         }
         AutoCloseable permit;
         try { permit = handles.reserve(feature, 1); }
-        catch (RuntimeException error) { synchronized (modifying) { modifying.remove(method); } throw error; }
+        catch (RuntimeException error) {
+            synchronized (modifying) { modifying.remove(method); }
+            if (targetPermit != null) targetPermit.close();
+            throw error;
+        }
         try {
             XposedInterface.HookHandle handle = api.hook(method)
                     .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH).intercept(chain -> {
@@ -88,6 +118,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                             private boolean proceeded;
                             private Object result;
                             private Throwable hostFailure;
+                            public Object result() {
+                                if (!proceeded || hostFailure != null) throw new IllegalStateException("Invocation result unavailable");
+                                return result;
+                            }
                             public Object receiver() { return chain.getThisObject(); }
                             public Object argument(int index) { return arguments[index]; }
                             public int argumentCount() { return arguments.length; }
@@ -119,12 +153,14 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                     if (closed) return;
                     handle.unhook();
                     permit.close();
+                    if (targetPermit != null) targetPermit.close();
                     synchronized (modifying) { modifying.remove(method); }
                     closed = true;
                 }
             };
         } catch (Throwable error) {
             permit.close();
+            if (targetPermit != null) targetPermit.close();
             synchronized (modifying) { modifying.remove(method); }
             if (error instanceof Exception exception) throw exception;
             throw new IllegalStateException(error);
@@ -228,6 +264,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         };
     }
     @Override public void close() {
+        recovery = null;
         try { capabilities.close(); } finally { try { capabilities.close(); } finally { try { tasks.close(); } finally { hooks.close(); } } }
     }
 }

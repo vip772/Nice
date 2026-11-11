@@ -1,0 +1,149 @@
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:43: error: cannot find symbol
+        try (Cursor cursor = helper.getReadableDatabase().rawQuery(READ_CONFIG, null)) {
+                                                         ^
+  symbol:   method rawQuery(String,<null>)
+  location: class SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:50: error: cannot find symbol
+        database.beginTransaction();
+                ^
+  symbol:   method beginTransaction()
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:52: error: cannot find symbol
+            database.execSQL(WRITE_CONFIG, new Object[] {bytes});
+                    ^
+  symbol:   method execSQL(String,Object[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:54: error: cannot find symbol
+                database.execSQL(CLEAR);
+                        ^
+  symbol:   method execSQL(String)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:55: error: cannot find symbol
+                database.execSQL(RESET_META, new Object[] {java.util.UUID.randomUUID().toString()});
+                        ^
+  symbol:   method execSQL(String,Object[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:57: error: cannot find symbol
+            database.setTransactionSuccessful();
+                    ^
+  symbol:   method setTransactionSuccessful()
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:58: error: cannot find symbol
+        } finally { database.endTransaction(); }
+                            ^
+  symbol:   method endTransaction()
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:72: error: cannot find symbol
+        database.beginTransaction();
+                ^
+  symbol:   method beginTransaction()
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:75: error: cannot find symbol
+            try (Cursor meta = database.rawQuery(READ_META, null)) {
+                                       ^
+  symbol:   method rawQuery(String,<null>)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:81: error: cannot find symbol
+            try (Cursor cursor = database.rawQuery(FIND, new String[] {identity})) {
+                                         ^
+  symbol:   method rawQuery(String,String[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:93: error: cannot find symbol
+                database.execSQL(INSERT, new Object[] {identity});
+                        ^
+  symbol:   method execSQL(String,Object[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:94: error: cannot find symbol
+                database.execSQL(COUNT_EVENT);
+                        ^
+  symbol:   method execSQL(String)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:95: error: cannot find symbol
+                database.execSQL(WRITE_CONFIG, new Object[] {bytes});
+                        ^
+  symbol:   method execSQL(String,Object[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:97: error: cannot find symbol
+            database.setTransactionSuccessful();
+                    ^
+  symbol:   method setTransactionSuccessful()
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:99: error: cannot find symbol
+        } finally { database.endTransaction(); }
+                            ^
+  symbol:   method endTransaction()
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:103: error: cannot find symbol
+        try (Cursor meta = helper.getReadableDatabase().rawQuery(READ_META, null)) {
+                                                       ^
+  symbol:   method rawQuery(String,<null>)
+  location: class SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:111: error: cannot find symbol
+        try (Cursor cursor = helper.getReadableDatabase().rawQuery(FIND, new String[] {identity})) {
+                                                         ^
+  symbol:   method rawQuery(String,String[])
+  location: class SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:123: error: cannot find symbol
+            database.execSQL("PRAGMA cache_size=-256");
+                    ^
+  symbol:   method execSQL(String)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:124: error: cannot find symbol
+            try (Cursor pages = database.rawQuery("PRAGMA max_page_count=16384", null)) {
+                                        ^
+  symbol:   method rawQuery(String,<null>)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:133: error: cannot find symbol
+            try (Cursor configuration = database.rawQuery(READ_CONFIG + " LIMIT 0", null);
+                                                ^
+  symbol:   method rawQuery(String,<null>)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:134: error: cannot find symbol
+                 Cursor markers = database.rawQuery(FIND + " LIMIT 0", new String[] {""});
+                                          ^
+  symbol:   method rawQuery(String,String[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:135: error: cannot find symbol
+                 Cursor meta = database.rawQuery(READ_META, null)) {
+                                       ^
+  symbol:   method rawQuery(String,<null>)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:142: error: cannot find symbol
+            database.execSQL(CREATE_CONFIG);
+                    ^
+  symbol:   method execSQL(String)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:143: error: cannot find symbol
+            database.execSQL(CREATE_MARKERS);
+                    ^
+  symbol:   method execSQL(String)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:147: error: cannot find symbol
+            database.execSQL(CREATE_META);
+                    ^
+  symbol:   method execSQL(String)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:148: error: cannot find symbol
+            database.execSQL(INIT_META, new Object[] {java.util.UUID.randomUUID().toString()});
+                    ^
+  symbol:   method execSQL(String,Object[])
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:153: error: cannot find symbol
+            try (Cursor configuration = database.rawQuery(READ_CONFIG + " LIMIT 0", null);
+                                                ^
+  symbol:   method rawQuery(String,<null>)
+  location: variable database of type SQLiteDatabase
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java:154: error: cannot find symbol
+                 Cursor markers = database.rawQuery(FIND + " LIMIT 0", new String[] {""})) {
+                                          ^
+  symbol:   method rawQuery(String,String[])
+  location: variable database of type SQLiteDatabase
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+28 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_runtime_sdk.py", line 17, in <module>
+    subprocess.run(['javac','--release','17','-cp',classpath,'-d',tmp,*map(str,sources)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-cp', '/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar', '-d', '/tmp/nice-payment-runtime-sdk-j1ptdce5', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ErrorBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedHooks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BudgetCache.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/KeyedCallbacks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/RecentEventWindow.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/BackupPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/SettingKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigSchema.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigCodec.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureController.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureCatalog.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinition.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResources.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureContext.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInterceptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ScopedHook.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentSettingSnapshot.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoRedPacketSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfiguration.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfigMutation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentTransactions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentNoticeDelivery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostReflection.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityLease.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostCapabilities.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostIdentity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexQuery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/MethodDescriptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexLocator.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostEvents.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/NiceEntry.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigProvider.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ReceiverTransport.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigConnectionReceiver.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentConfigProtocol.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/entry/SettingsEntry.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/FeatureUi.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/AvatarBadge.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/LocalSystemMessages.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/RecallRecords.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/RecallBadge.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/MessageStorage.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostEnvironment.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/DexKitBackend.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDomains.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostLocators.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/mention/WeChatMentionApi.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/mention/MessageSnapshot.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionExtensionFeature.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/mention/EmojiMentions.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionNotices.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionRendering.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/antirecall/AntiRecallFeature.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallNotices.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallAccess.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/antirecall/SelfRecallProtection.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallRendering.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallContent.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMainQueue.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentConfigClient.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/ManagedPaymentConfiguration.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentComponentQueue.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentUiResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSoundResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentToastResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNotificationResources.java', '/root/Nice/runtime/src/test/java/b41/t.java', '/root/Nice/runtime/src/test/java/b41/aa.java', '/root/Nice/runtime/src/test/java/xw3/n.java', '/root/Nice/runtime/src/test/java/xw3/l.java', '/root/Nice/runtime/src/test/java/rn3/p1.java', '/root/Nice/runtime/src/test/java/tn3/c4.java', '/root/Nice/runtime/src/test/java/gp0/j1.java', '/root/Nice/runtime/src/test/java/gp0/RecallDatabase.java', '/root/Nice/runtime/src/test/java/com/nice/mm/runtime/RuntimeHookChecks.java', '/root/Nice/runtime/src/test/java/com/nice/mm/runtime/platform/MessageStorageChecks.java', '/root/Nice/runtime/src/test/java/com/nice/mm/runtime/features/mention/MentionNoticeChecks.java', '/root/Nice/runtime/src/test/java/com/nice/mm/runtime/features/antirecall/RecallNoticeChecks.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/modelbase/p0.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/storage/e9.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/storage/f9.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/network/y0.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/modelsimple/d1.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/modelsimple/b1.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/modelsimple/c1.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/autogen/events/RevokeNativeMsgEvent.java', '/root/Nice/runtime/src/test/java/com/tencent/mm/plugin/messenger/foundation/h2.java', '/root/Nice/runtime/src/test/java/com/tencent/wcdb/database/SQLiteDatabase.java', '/root/Nice/runtime/src/test/java/android/os/Looper.java', '/root/Nice/runtime/src/test/java/android/content/ContentValues.java', '/root/Nice/runtime/src/test/java/android/database/sqlite/SQLiteDatabase.java']' returned non-zero exit status 1.

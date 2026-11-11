@@ -21,8 +21,12 @@ public final class HostEnvironment {
         if (splits != null && splits.length > 31) throw new IllegalArgumentException("DEX source budget");
         if (splits != null) for (String split : splits) add(sources, split);
         return new HostIdentity(app.getPackageName(), (Build.VERSION.SDK_INT >= 28 ? Application.getProcessName() : app.getPackageName()),
-                Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode,
+                versionCode(info),
                 info.lastUpdateTime, app.getClassLoader(), sources);
+    }
+    @SuppressWarnings("deprecation") // PackageInfo exposes only this field before API 28.
+    private static long versionCode(PackageInfo info) {
+        return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
     }
     private static void add(ArrayList<HostIdentity.Source> sources, String path) {
         if (path == null || sources.size() >= 32) throw new IllegalArgumentException("DEX source budget");

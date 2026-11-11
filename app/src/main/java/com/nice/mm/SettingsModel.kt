@@ -145,6 +145,27 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         if (operating) { reloadPending = true; return }
         operate("", blocking = !loaded, status = true) { }
     }
+    fun savePaymentSettings(changes: Map<String, Any>) {
+        if (cleared || busy) return
+        val patch = com.nice.mm.core.feature.AutoRedPacketSettings.patch(configuration, changes)
+        pendingUpdates.putAll(patch)
+        configuration = configuration + patch
+        enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+        flushEdits()
+    }
+    var importedPaymentMedia by mutableStateOf("")
+        private set
+    fun importPaymentMedia(uri: Uri) = operate("媒体已导入，请将引用应用到回复步骤后保存。", status = false) {
+        val application = getApplication<Application>()
+        val type = application.contentResolver.getType(uri).orEmpty()
+        val extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type)
+            ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "bin"
+        val reference = com.nice.mm.runtime.config.PaymentMediaStore(application).importDocument(application, uri, extension)
+        if (!cleared) main.post { if (!cleared) importedPaymentMedia = reference }
+    }
+    fun resetPaymentStatistics() = operate("红包统计已清零", status = false) {
+        store.resetPaymentStatistics()
+    }
     fun export(uri: Uri) = operate("配置导出成功") {
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use(store::exportBackup)
             ?: error("无法打开文件")

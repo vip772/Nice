@@ -1,0 +1,4 @@
+PASS: actual sound adapter loading/play threads, debounce, close before/during load and play, 40 in-flight close races, queue rejection, load/play/stop faults, retry cleanup, capacity and cross-generation budget; platform/task doubles, not Android
+Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: real notifier, sound adapter and main queues SDK compilation; avatar and FeatureContext compile substitutes, not full host integration

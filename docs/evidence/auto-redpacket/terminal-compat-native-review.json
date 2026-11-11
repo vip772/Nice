@@ -1,0 +1,22 @@
+{
+  "status": "unresolved",
+  "files": {
+    "compat/SQLiteStatement.smali": "350277f60334562f02619afd45066a40f7458a75c1a6c709b3570fc8de53da03",
+    "compat/SQLiteDatabase.smali": "133ccad0fa4af62c5bff99c2bd88f743c51a2e4a3a857a8f444a5049ae1afcc0",
+    "core/HandleOperation.smali": "acfb583f2ac7cfca52e0701dee0d294645b5c5f49c47ff1b38a0445c25cfdcfa",
+    "core/Database.smali": "30d3c5809cece5e933dd78b9a9946dba23ffd49700b85a0608277f848983108f",
+    "core/Handle.smali": "927a3dc8d2693941e36a7ef70d3529864d60841874e78db06391cfa1650e1043"
+  },
+  "findings": [
+    "compat SQLiteStatement.mDB is core.Database, not compat.SQLiteDatabase",
+    "Statement execute obtains a handle, prepares and steps SQL, then closes the handle",
+    "Database.getHandle allocates a new Java Handle wrapper; Java wrapper identity is not a durable connection identity",
+    "HandleOperation.isInTransaction acquires a handle and may invalidate it; do not add this lookup to every write callback without cost/ownership review",
+    "Java compat transaction stack alone does not establish raw SQL transaction state"
+  ],
+  "remaining": [
+    "verify native connection reuse and raw SQL begin lifetime",
+    "observe actual successful commit/rollback including savepoints and failure without premature delivery",
+    "update physical target/subscription budget and behavioral tests"
+  ]
+}

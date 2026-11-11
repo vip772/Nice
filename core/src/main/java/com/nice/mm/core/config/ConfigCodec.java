@@ -18,12 +18,12 @@ public final class ConfigCodec {
         }
         ByteArrayOutputStream buffer=new ByteArrayOutputStream();
         try (DataOutputStream out=new DataOutputStream(buffer)) {
-            out.writeInt(MAGIC); out.writeInt(1); out.writeBoolean(backup); out.writeInt(selected.size());
+            out.writeInt(MAGIC); out.writeInt(2); out.writeBoolean(backup); out.writeInt(selected.size());
             for (Map.Entry<String,Object> item:selected.entrySet()) {
                 out.writeUTF(item.getKey()); Object value=item.getValue();
                 if (value instanceof Boolean) { out.writeByte(1); out.writeBoolean((Boolean)value); }
                 else if (value instanceof Integer) { out.writeByte(2); out.writeInt((Integer)value); }
-                else { out.writeByte(3); out.writeUTF((String)value); }
+                else { out.writeByte(3); byte[] text=((String)value).getBytes(java.nio.charset.StandardCharsets.UTF_8); out.writeInt(text.length); out.write(text); }
             }
         }
         byte[] payload=buffer.toByteArray();
@@ -38,7 +38,8 @@ public final class ConfigCodec {
             throw new IOException("Checksum mismatch");
         Map<String,Object> values=new TreeMap<>();
         try (DataInputStream in=new DataInputStream(new ByteArrayInputStream(payload))) {
-            if (in.readInt()!=MAGIC || in.readInt()!=1 || in.readBoolean()!=backup)
+            int magic=in.readInt(); int version=in.readInt();
+            if (magic!=MAGIC || (version!=1 && version!=2) || in.readBoolean()!=backup)
                 throw new IOException("Unsupported format/version");
             int count=in.readInt();
             if (count<0 || count>256) throw new IOException("Invalid entry count");
@@ -47,7 +48,16 @@ public final class ConfigCodec {
                 switch(type) {
                     case 1: value=in.readBoolean(); break;
                     case 2: value=in.readInt(); break;
-                    case 3: value=in.readUTF(); break;
+                    case 3:
+                        if(version==1) value=in.readUTF();
+                        else {
+                            int length=in.readInt();
+                            if(length<0 || length>MAX_BYTES || length>in.available()) throw new IOException("Invalid string size");
+                            byte[] text=new byte[length]; in.readFully(text);
+                            try { value=java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(text)).toString(); }
+                            catch(java.nio.charset.CharacterCodingException invalid) { throw new IOException("Invalid UTF-8",invalid); }
+                        }
+                        break;
                     default: throw new IOException("Unknown setting type");
                 }
                 if (values.put(id,value)!=null) throw new IOException("Duplicate setting");

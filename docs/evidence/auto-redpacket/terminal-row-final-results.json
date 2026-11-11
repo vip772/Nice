@@ -1,0 +1,44 @@
+{
+  "status": "partial-not-approved",
+  "results": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_detection_joint.py"
+      ],
+      "returncode": 0,
+      "log": "terminal-row-final-check_payment_detection_joint.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_groups_runtime.py"
+      ],
+      "returncode": 0,
+      "log": "terminal-row-final-check_payment_groups_runtime.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_rules_compile.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "returncode": 0,
+      "log": "terminal-row-final-check_payment_rules_compile.log"
+    },
+    {
+      "command": [
+        "git",
+        "--git-dir=/root/workspaces/nice-redpacket-baseline/.git",
+        "--work-tree=/root/Nice",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "log": "terminal-row-final-diff.log"
+    }
+  ]
+}

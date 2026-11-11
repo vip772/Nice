@@ -1,0 +1,37 @@
+[
+  {
+    "name": "rules-native-network",
+    "returncode": 0,
+    "log": "rules-native-network.log"
+  },
+  {
+    "name": "state-native-network",
+    "returncode": 0,
+    "log": "state-native-network.log"
+  },
+  {
+    "name": "network-native-runtime",
+    "returncode": 0,
+    "log": "network-native-runtime.log"
+  },
+  {
+    "name": "scenes-native-network",
+    "returncode": 0,
+    "log": "scenes-native-network.log"
+  },
+  {
+    "name": "source-native-network",
+    "returncode": 0,
+    "log": "source-native-network.log"
+  },
+  {
+    "name": "syntax-native-network",
+    "returncode": 0,
+    "log": "syntax-native-network.log"
+  },
+  {
+    "name": "diff-native-network",
+    "returncode": 0,
+    "log": "diff-native-network.log"
+  }
+]

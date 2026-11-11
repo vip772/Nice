@@ -1,0 +1,3 @@
+usage: check_payment_rules_compile.py [-h] --android-jar ANDROID_JAR
+                                      --kotlin-libs KOTLIN_LIBS
+check_payment_rules_compile.py: error: the following arguments are required: --android-jar, --kotlin-libs

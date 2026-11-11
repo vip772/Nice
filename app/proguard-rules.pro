@@ -6,3 +6,4 @@
 # Error reporting identifies only module frames; retain names through release obfuscation.
 -keepnames class com.nice.mm.runtime.** { *; }
 -keepattributes SourceFile,LineNumberTable
+-keep class me.yun.silk.SilkCodec { *; }

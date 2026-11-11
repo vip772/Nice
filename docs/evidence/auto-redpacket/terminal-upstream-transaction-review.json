@@ -1,0 +1,20 @@
+{
+  "status": "reference-only-not-host-version-verification",
+  "source": "https://github.com/Tencent/wcdb/tree/master",
+  "files": [
+    {
+      "file": "DatabaseBridge.cpp",
+      "sha256": "0579837aee24090824c749ea8050dad340acbc606461ccefae70830eb7ba336f"
+    },
+    {
+      "file": "HandleBridge.cpp",
+      "sha256": "5448508d3fd4ebab42c679f167f7db68c7110dfec8f5ccbd86732b57c8fb2185"
+    },
+    {
+      "file": "HandlePool.cpp",
+      "sha256": "81635bf30964b30255cc863bda85336603bf0ec63a75bc9c774f234894705e00"
+    }
+  ],
+  "finding": "HandlePool.flowBack retains thread-local native handle while isInTransaction; Java getHandle wrappers and cpp bridge wrappers are unsuitable stable identity keys",
+  "unresolved": "bundled host native library version and actual commit/savepoint/error semantics"
+}

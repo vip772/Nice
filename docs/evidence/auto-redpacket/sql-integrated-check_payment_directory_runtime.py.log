@@ -1,0 +1,1 @@
+PASS: production directory account/name/groups; 700 identity signals coalesce, same identity remains active, changed identity aborts old generation, close/late/rejection

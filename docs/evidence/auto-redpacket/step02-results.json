@@ -1,0 +1,67 @@
+[
+  {
+    "name": "foundation",
+    "returncode": 0,
+    "log": "step02-foundation.log"
+  },
+  {
+    "name": "runtime-sdk",
+    "returncode": 0,
+    "log": "step02-runtime-sdk.log"
+  },
+  {
+    "name": "ui",
+    "returncode": 0,
+    "log": "step02-ui.log"
+  },
+  {
+    "name": "sound",
+    "returncode": 0,
+    "log": "step02-sound.log"
+  },
+  {
+    "name": "toast",
+    "returncode": 0,
+    "log": "step02-toast.log"
+  },
+  {
+    "name": "notifications",
+    "returncode": 0,
+    "log": "step02-notifications.log"
+  },
+  {
+    "name": "groups",
+    "returncode": 0,
+    "log": "step02-groups.log"
+  },
+  {
+    "name": "reply",
+    "returncode": 0,
+    "log": "step02-reply.log"
+  },
+  {
+    "name": "silent",
+    "returncode": 0,
+    "log": "step02-silent.log"
+  },
+  {
+    "name": "rules-sdk",
+    "returncode": 0,
+    "log": "step02-rules-sdk.log"
+  },
+  {
+    "name": "project",
+    "returncode": 0,
+    "log": "step02-project.log"
+  },
+  {
+    "name": "source",
+    "returncode": 0,
+    "log": "step02-source.log"
+  },
+  {
+    "name": "diff",
+    "returncode": 0,
+    "log": "step02-diff.log"
+  }
+]

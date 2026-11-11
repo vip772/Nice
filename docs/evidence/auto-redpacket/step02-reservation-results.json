@@ -1,0 +1,37 @@
+[
+  {
+    "name": "foundation",
+    "returncode": 0,
+    "log": "step02-reservation-foundation.log"
+  },
+  {
+    "name": "runtime-sdk",
+    "returncode": 0,
+    "log": "step02-reservation-runtime-sdk.log"
+  },
+  {
+    "name": "ui",
+    "returncode": 0,
+    "log": "step02-reservation-ui.log"
+  },
+  {
+    "name": "rules-sdk",
+    "returncode": 0,
+    "log": "step02-reservation-rules-sdk.log"
+  },
+  {
+    "name": "project",
+    "returncode": 0,
+    "log": "step02-reservation-project.log"
+  },
+  {
+    "name": "source",
+    "returncode": 0,
+    "log": "step02-reservation-source.log"
+  },
+  {
+    "name": "diff",
+    "returncode": 0,
+    "log": "step02-reservation-diff.log"
+  }
+]

@@ -31,6 +31,7 @@ public final class HostRuntime implements AutoCloseable {
     private long configMillis, featureMillis;
     private long version;
     private volatile boolean observing;
+    private volatile boolean configurationUnavailable = true;
     private boolean loadedReported;
     private final ContentObserver observer = new ContentObserver(null) {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
@@ -43,10 +44,17 @@ public final class HostRuntime implements AutoCloseable {
                 error -> reportError("control.operation", error));
         resources = new ResourceScope(8, error -> reportError("entry.cleanup", error));
         services = new RuntimeServices(api, error -> enqueueError("shared.callback", error));
+        services.setRecovery(this::requestRefresh);
         resources.own(services);
         features = new FeatureRegistry(ConfigStore.SCHEMA, services, "com.tencent.mm",
                 error -> enqueueError("feature.lifecycle", error));
     }
+    /** Runtime-owned recovery survives a failed feature generation and has no idle wakeups. */
+    private void installRecoverySignals() throws Exception {
+        resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
+                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery()), this::requestRefresh));
+    }
+
     public void start() {
         if (closed.get() || !started.compareAndSet(false, true)) return;
         try { control.submit(null, () -> {
@@ -56,6 +64,7 @@ public final class HostRuntime implements AutoCloseable {
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
                 services.initializeHost(context);
                 RuntimeFeatures.register(features, context);
+                installRecoverySignals();
                 // Business hooks must not wait for the optional settings proxy to be
                 // generated/verified (especially after an APK update clears code cache).
                 connectConfiguration();
@@ -132,6 +141,7 @@ public final class HostRuntime implements AutoCloseable {
             configMillis = elapsedMillis(configStart);
             long featureStart = System.nanoTime();
             features.apply(configuration, version);
+            configurationUnavailable = false;
             featureMillis = elapsedMillis(featureStart);
             if (!closed.get() && !loadedReported) {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
@@ -139,7 +149,8 @@ public final class HostRuntime implements AutoCloseable {
             }
             return loadedReported;
         } catch (Exception failure) {
-            // Configuration failure disables features, but the recovery settings entry remains installed.
+            configurationUnavailable = true;
+            // Configuration failure disables features; host resume can retry without polling.
             features.close();
             reportError("config.connect", failure);
             return false;

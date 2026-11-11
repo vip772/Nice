@@ -1,0 +1,1 @@
+PASS: actual Handle pointer/native connection access, both canonical preparation overloads, compat thread-local stack and raw SQL receiver contracts; smali evidence only, native runtime deferred to item3

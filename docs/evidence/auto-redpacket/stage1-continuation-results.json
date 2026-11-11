@@ -1,0 +1,49 @@
+{
+  "status": "in_progress_blocked",
+  "completed_items": "0/6",
+  "just_executed_chain_exit_code": 0,
+  "checks": {
+    "foundation": {
+      "command": [
+        "python3",
+        "scripts/check_payment_foundation.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar"
+      ],
+      "exit_code": 0,
+      "log": "foundation-stage1-final.log",
+      "log_sha256": "22f636084f90445452876f7cc15de6e5fc3a70898814a37db28d3048561b7860"
+    },
+    "runtime-sdk": {
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "exit_code": 0,
+      "log": "runtime-sdk-stage1-final.log",
+      "log_sha256": "c51b7ea12fa01f14f25066ff82a4d8c60836e828774d41c1c5be37c69b47fed8"
+    },
+    "groups": {
+      "command": [
+        "python3",
+        "scripts/check_payment_groups_runtime.py"
+      ],
+      "exit_code": 0,
+      "log": "groups-stage1-final.log",
+      "log_sha256": "e0b974836b9ff5ebbd1cb2f99080d87f0a1512d46e67ebb3f74d8d0b0ef664cf"
+    },
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "log": "project-stage1-final.log",
+      "log_sha256": "a34d2493e5a0f9edffe58898f5e8a5b2a64ef54f0efb00cca808dc5628907c5e"
+    }
+  },
+  "gradle_run": false,
+  "apk_built": false,
+  "committed": false,
+  "pushed": false
+}

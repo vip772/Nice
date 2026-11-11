@@ -1,0 +1,9 @@
+{
+  "core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java": "f88dc1dc45e459e0572569466f7a9755f44f73a87653c69ca81b3e7f1872b087",
+  "core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java": "1a97c1e4b65ec90d1940e358f3b83eca7c67e878e8d049a537f5f8cc93d6e0bf",
+  "core/src/test/java/com/nice/mm/core/PaymentHookChecks.java": "a31d1609f1a6a36478bbd5aa59fc20ef608b6ed04833ff78aaa89edfc1f31a00",
+  "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java": "36ccbbf499fcb6626ead29c0ddb06e1a52bed6c0abff844c20b5449af647f2ac",
+  "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java": "d8e2c2d1e9a3c3f941847f119ead0d372a0dd511b5d98c11306b538442b8d447",
+  "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java": "e6caf458af3e4899bac9b5dd671e88b5fefc4fa402b04fc93a91b480c0853168",
+  "scripts/check_payment_groups_runtime.py": "213b915ebbea57e13c9d75c4cbddedbd56559e44539a62e65ff3d0d2ff2bbc89"
+}

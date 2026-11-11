@@ -1,0 +1,54 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/auto-redpacket/gate-check_payment_source.py.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_sql_transactions.py"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/auto-redpacket/gate-check_payment_sql_transactions.py.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_database_runtime.py"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/auto-redpacket/gate-check_payment_database_runtime.py.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_ui.py"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/auto-redpacket/gate-check_payment_ui.py.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_notifications.py"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/auto-redpacket/gate-check_payment_notifications.py.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_silent_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/auto-redpacket/gate-check_payment_silent_runtime.py.log"
+  }
+]

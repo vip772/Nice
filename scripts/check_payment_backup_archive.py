@@ -1,0 +1,58 @@
+"""Exercise the real bounded archive implementation without Android substitutes."""
+from pathlib import Path
+import subprocess,tempfile
+root=Path(__file__).resolve().parents[1]
+source=r'''
+import com.nice.mm.core.config.*;
+import com.nice.mm.runtime.config.PaymentBackupArchive;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.zip.*;
+public class PaymentArchiveChecks {
+ public static void main(String[] args) throws Exception {
+  Path root=Files.createTempDirectory("payment-archive-test");
+  try {
+   String id="a".repeat(64)+".png";
+   File media=root.resolve("source").toFile();Files.write(media.toPath(),new byte[]{1,2,3,4});
+   var schema=ConfigSchema.standard();var bytes=new ByteArrayOutputStream();
+   PaymentBackupArchive.write(schema,schema.defaults(),Map.of(id,media),bytes);
+   File stage=Files.createDirectory(root.resolve("stage")).toFile();
+   var restored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(bytes.toByteArray()),stage);
+   if(!restored.configuration().equals(schema.defaults()) || !Arrays.equals(Files.readAllBytes(restored.attachments().get(id).toPath()),new byte[]{1,2,3,4}))throw new AssertionError("roundtrip");
+   for(String name:List.of("../escape","media/../../escape","unknown")){
+    var bad=new ByteArrayOutputStream();
+    try(var zip=new ZipOutputStream(bad)){zip.putNextEntry(new ZipEntry(name));zip.write(1);zip.closeEntry();}
+    File reject=Files.createTempDirectory(root,"reject").toFile();
+    try{PaymentBackupArchive.read(schema,new ByteArrayInputStream(bad.toByteArray()),reject);throw new AssertionError("entry accepted");}catch(IOException expected){}
+   }
+   try{PaymentBackupArchive.write(schema,schema.defaults(),Map.of("../x",media),new ByteArrayOutputStream());throw new AssertionError("write traversal");}catch(IOException expected){}
+   var configured = new TreeMap<String,Object>(schema.defaults());
+   configured.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(configured,Map.of("hb_auto_enable",true,"hb_skip_self",true)));
+   var configuredBytes=new ByteArrayOutputStream();
+   PaymentBackupArchive.write(schema,configured,Map.of(),configuredBytes);
+   var roundtrip=PaymentBackupArchive.read(schema,new ByteArrayInputStream(configuredBytes.toByteArray()),Files.createTempDirectory(root,"configured").toFile()).configuration();
+   var definition=com.nice.mm.core.feature.FeatureDefinitions.all().stream().filter(d->d.id().equals("auto_redpacket")).findFirst().orElseThrow();
+   if(!Boolean.TRUE.equals(roundtrip.get(definition.enabled().id())) || !Boolean.TRUE.equals(roundtrip.get("auto_redpacket.hb_skip_self")))throw new AssertionError("configured archive lost settings");
+   var errors=new ArrayList<Throwable>();var closed=new java.util.concurrent.atomic.AtomicInteger();
+   var controller=new com.nice.mm.core.feature.FeatureController(definition.id(),definition.resourceLimit(),errors::add);
+   for(int failAt=0;failAt<67;failAt++) {
+    final int failure=failAt;final int before=closed.get();
+    if(controller.enable(session->{for(int i=0;i<67;i++){session.own(closed::incrementAndGet);if(i==failure)throw new IOException("injected install failure");}}))throw new AssertionError("failure installed");
+    if(closed.get()-before!=failAt+1)throw new AssertionError("rollback leaked");
+   }
+   final com.nice.mm.core.feature.FeatureController.Session[] sessionRef={null};
+   int before=closed.get();
+   if(!controller.enable(session->{sessionRef[0]=session;for(int i=0;i<67;i++)session.own(closed::incrementAndGet);}))throw new AssertionError("budget refused");
+   controller.close();controller.close();
+   if(sessionRef[0].isActive() || closed.get()-before!=67)throw new AssertionError("close leaked");
+   System.out.println("PASS real configured archive/definition and real Session 67-resource rollback at every acquisition, reopen and idempotent close; synthetic handles, not native installer");
+   System.out.println("PASS real archive configuration/media roundtrip, unknown entry and path traversal rejection");
+  }finally{try(var paths=Files.walk(root)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}}
+ }
+}
+'''
+with tempfile.TemporaryDirectory(prefix='nice-payment-archive-') as tmp:
+ p=Path(tmp);(p/'PaymentArchiveChecks.java').write_text(source)
+ subprocess.run(['javac','--release','17','-d',tmp,*map(str,(root/'core/src/main/java').rglob('*.java')),str(root/'runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java'),str(p/'PaymentArchiveChecks.java')],check=True)
+ subprocess.run(['java','-cp',tmp,'PaymentArchiveChecks'],check=True)

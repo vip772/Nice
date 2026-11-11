@@ -1,0 +1,175 @@
+{
+  "version": 3180,
+  "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "counts": {
+    "ui": 14,
+    "wcdb": 6,
+    "android_sdk_database": 6,
+    "fallback_message": 2,
+    "scene_callbacks": 4
+  },
+  "current_fallback_total_with_sdk_framework": 32,
+  "ui": [
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewReceiveUI;",
+      "method": "initView",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewReceiveUI;",
+      "method": "onCreate",
+      "signature": "(Landroid/os/Bundle;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewReceiveUI;",
+      "method": "onDestroy",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewReceiveUI;",
+      "method": "onSceneEnd",
+      "signature": "(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)Z"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNotHookReceiveUI;",
+      "method": "initView",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNotHookReceiveUI;",
+      "method": "onCreate",
+      "signature": "(Landroid/os/Bundle;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNotHookReceiveUI;",
+      "method": "onDestroy",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNotHookReceiveUI;",
+      "method": "onResume",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNotHookReceiveUI;",
+      "method": "onSceneEnd",
+      "signature": "(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)Z"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewDetailUI;",
+      "method": "onCreate",
+      "signature": "(Landroid/os/Bundle;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewDetailUI;",
+      "method": "onResume",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyDetailUI;",
+      "method": "onCreate",
+      "signature": "(Landroid/os/Bundle;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyDetailUI;",
+      "method": "onResume",
+      "signature": "()V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/ui/LuckyMoneyBeforeDetailUI;",
+      "method": "onCreate",
+      "signature": "(Landroid/os/Bundle;)V"
+    }
+  ],
+  "wcdb": [
+    {
+      "name": "insert",
+      "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+      "flags": 1
+    },
+    {
+      "name": "insertWithOnConflict",
+      "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J",
+      "flags": 1
+    },
+    {
+      "name": "replace",
+      "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+      "flags": 1
+    },
+    {
+      "name": "replaceOrThrow",
+      "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+      "flags": 1
+    },
+    {
+      "name": "update",
+      "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+      "flags": 1
+    },
+    {
+      "name": "updateWithOnConflict",
+      "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I",
+      "flags": 1
+    }
+  ],
+  "android_sdk_database": [
+    "public long insert(java.lang.String, java.lang.String, android.content.ContentValues);",
+    "public long insertWithOnConflict(java.lang.String, java.lang.String, android.content.ContentValues, int);",
+    "public long replace(java.lang.String, java.lang.String, android.content.ContentValues);",
+    "public long replaceOrThrow(java.lang.String, java.lang.String, android.content.ContentValues) throws android.database.SQLException;",
+    "public int update(java.lang.String, android.content.ContentValues, java.lang.String, java.lang.String[]);",
+    "public int updateWithOnConflict(java.lang.String, android.content.ContentValues, java.lang.String, java.lang.String[], int);"
+  ],
+  "fallback_messages": [
+    {
+      "class": "Lcom/tencent/mm/plugin/messenger/foundation/a2;",
+      "method": "b",
+      "signature": "(Lcom/tencent/mm/modelbase/p0;Lpc5/p35;Ltn3/e5;)Lcom/tencent/mm/modelbase/q0;",
+      "payload_indexes": [
+        0
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/messenger/foundation/a2;",
+      "method": "c",
+      "signature": "(Lpc5/k4;Ljava/lang/Object;ILpc5/p35;Ltn3/e5;)V",
+      "payload_indexes": [
+        0
+      ]
+    }
+  ],
+  "scene_callbacks": [
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/model/n6;",
+      "method": "onGYNetEnd",
+      "signature": "(ILjava/lang/String;Lorg/json/JSONObject;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/model/o6;",
+      "method": "onGYNetEnd",
+      "signature": "(ILjava/lang/String;Lorg/json/JSONObject;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/model/h6;",
+      "method": "onGYNetEnd",
+      "signature": "(ILjava/lang/String;Lorg/json/JSONObject;)V"
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/luckymoney/model/i6;",
+      "method": "onGYNetEnd",
+      "signature": "(ILjava/lang/String;Lorg/json/JSONObject;)V"
+    }
+  ],
+  "files": {
+    "smali_classes11/com/tencent/mm/plugin/messenger/foundation/a2.smali": "ac55b0996b837f04f946697ff6656c2b6b568c19d61f6156ad1335edd7a8fa7e",
+    "smali_classes11/com/tencent/mm/modelbase/p0.smali": "857ed53db81e8b839279a5998dc7cf6e725124b24fa47779d387d9e56af87760",
+    "smali_classes7/pc5/p35.smali": "00ee4588e86a1be382d72c05bacb0b9dfcdf8ab72e92a625550f65f6b33138e4",
+    "smali_classes11/com/tencent/mm/protobuf/f.smali": "42cf7acc1a4d68b055559583a579539d5548a82bd2d259a771f424885f0488d2",
+    "smali_classes11/tn3/e5.smali": "c09fc3e67c7baedf3b22d101db47512c0f4be939e6c4b8cfbc1f6a56ac3b34bf",
+    "smali_classes3/pc5/j60.smali": "c158652e026c3fd68e7c8ecfea017e09db594de134dbe3a09e50c4a139b72e97",
+    "smali_classes8/pc5/k4.smali": "1209c48b74e199fafb5855e9372269d6b84dae4063b9318f12a8999b1bb04d83"
+  },
+  "wrapper_entry": "a2.b(p0,p35,e5), p0.a is pc5.k4; shape detector accepts wrapper but content parser does not unwrap it",
+  "limitations": "SDK framework count is not device declaration count. Current fallback inventory only; shared message observer and old network hooks are not included. No budget sufficiency or complete installation acceptance."
+}

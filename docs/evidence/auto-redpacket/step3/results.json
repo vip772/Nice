@@ -1,0 +1,208 @@
+[
+  {
+    "check": "joint_sdk",
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "returncode": 0,
+    "seconds": 30.2
+  },
+  {
+    "check": "source",
+    "command": [
+      "python3",
+      "scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ],
+    "returncode": 0,
+    "seconds": 0.3
+  },
+  {
+    "check": "silent_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_silent_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "seconds": 15.0
+  },
+  {
+    "check": "ui_business",
+    "command": [
+      "python3",
+      "scripts/check_payment_ui_business.py"
+    ],
+    "returncode": 0,
+    "seconds": 2.1
+  },
+  {
+    "check": "detection_joint",
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ],
+    "returncode": 0,
+    "seconds": 18.0
+  },
+  {
+    "check": "reply_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_reply_runtime.py"
+    ],
+    "returncode": 0,
+    "seconds": 2.4
+  },
+  {
+    "check": "notifications",
+    "command": [
+      "python3",
+      "scripts/check_payment_notifications.py"
+    ],
+    "returncode": 0,
+    "seconds": 2.2
+  },
+  {
+    "check": "config_installer_joint",
+    "command": [
+      "python3",
+      "scripts/check_payment_config_installer_joint.py"
+    ],
+    "returncode": 0,
+    "seconds": 5.4
+  },
+  {
+    "check": "restore_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_restore_runtime.py"
+    ],
+    "returncode": 0,
+    "seconds": 4.7
+  },
+  {
+    "check": "backup_archive",
+    "command": [
+      "python3",
+      "scripts/check_payment_backup_archive.py"
+    ],
+    "returncode": 0,
+    "seconds": 4.2
+  },
+  {
+    "check": "installer_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_installer_runtime.py"
+    ],
+    "returncode": 0,
+    "seconds": 5.4
+  },
+  {
+    "check": "root_lifecycle",
+    "command": [
+      "python3",
+      "scripts/check_payment_root_lifecycle.py"
+    ],
+    "returncode": 0,
+    "seconds": 17.9
+  },
+  {
+    "check": "directory_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_directory_runtime.py"
+    ],
+    "returncode": 0,
+    "seconds": 6.1
+  },
+  {
+    "check": "groups_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_groups_runtime.py"
+    ],
+    "returncode": 0,
+    "seconds": 6.4
+  },
+  {
+    "check": "database_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_database_runtime.py"
+    ],
+    "returncode": 0,
+    "seconds": 6.4
+  },
+  {
+    "check": "commit_buffer",
+    "command": [
+      "python3",
+      "scripts/check_payment_commit_buffer.py"
+    ],
+    "returncode": 0,
+    "seconds": 4.4
+  },
+  {
+    "check": "state",
+    "command": [
+      "python3",
+      "scripts/check_payment_state.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "seconds": 15.8
+  },
+  {
+    "check": "stats_runtime",
+    "command": [
+      "python3",
+      "scripts/check_payment_stats_runtime.py",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "seconds": 16.4
+  },
+  {
+    "check": "media_files",
+    "command": [
+      "python3",
+      "scripts/check_payment_media_files.py"
+    ],
+    "returncode": 0,
+    "seconds": 2.8
+  },
+  {
+    "check": "config_codec",
+    "command": [
+      "python3",
+      "scripts/check_payment_config_codec.py"
+    ],
+    "returncode": 0,
+    "seconds": 4.4
+  },
+  {
+    "check": "resource_inventory",
+    "command": [
+      "python3",
+      "scripts/check_payment_resource_inventory.py"
+    ],
+    "returncode": 0,
+    "seconds": 0.3
+  },
+  {
+    "check": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "seconds": 25.7
+  }
+]

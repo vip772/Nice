@@ -1,0 +1,1 @@
+PASS: queue getter, native boolean send and default-delay wrapper confirmed in 3180 smali; not host execution

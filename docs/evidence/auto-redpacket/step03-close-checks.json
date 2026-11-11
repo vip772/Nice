@@ -1,0 +1,92 @@
+{
+  "status": "partial-not-approved",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_groups_runtime.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_groups_runtime.log",
+      "tail": "PASS: admission saturation restores prior revision; 700 duplicate changes merge; failed enumeration retries; production new-group baseline/event refusal recovery, atomic known/binding changes, stale insert superseded by delete, lost reply dedup and close; host/config doubles\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_database_runtime.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_database_runtime.log",
+      "tail": "PASS: production DB observer nine canonical writes plus all three end observers, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe, late-close, Android/legacy commit/rollback, legacy forced yield/failed end/childFailed/recycled root, immutable message snapshot and rollback, worker rowid resolution, compound where/foreign database, compat commit/rollback/nested child failure/listener failure/stale discard/account commit; explicit host doubles\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_hook_inventory.py",
+        "--decoded",
+        "/sdcard/Download/wechat8078_decoded"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_hook_inventory.log",
+      "tail": "PASS: current fallback inventory {\"database_transactions\": 3, \"ui\": 14, \"wcdb\": 3, \"wcdb_compat\": 3, \"android_sdk_database\": 3, \"fallback_message\": 2, \"scene_callbacks\": 4} total=32; SDK framework declarations only; device wrapper/transaction and budget acceptance pending\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_root_lifecycle.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_root_lifecycle.log",
+      "tail": "PASS: production root duplicate install, constructor/install rollback, concurrent install rejection and nonblocking close during install; real state main/fallback root callback dedup and late-close; detection/network/settings components are doubles, no host transaction acceptance\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_rules_compile.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_rules_compile.log",
+      "tail": "PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; sending/avatar doubles only\nPASS: silent scene business SDK type check with real native network adapter; no device sending acceptance\nPASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking\nPASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; avatar compile substitute, not host validation\nPASS: actual payment settings/rules/parser Kotlin + Java SDK compilation; host-dependent business not included\nNote: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_directory_runtime.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_directory_runtime.log",
+      "tail": "PASS: production directory account/name/groups; 700 identity signals coalesce, same identity remains active, changed identity aborts old generation, close/late/rejection\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_detection_joint.py"
+      ],
+      "returncode": 1,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_detection_joint.log",
+      "tail": "Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMessagePayload.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentReflection.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentGroups.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentWhereIdentity.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentCommitBuffer.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java']' returned non-zero exit status 1.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_payment_runtime_sdk.log",
+      "tail": ": production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity\nPASS: mention notices: processing/queued/completed replay, account switch, persisted replay\nPASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback\nPASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles\nPASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback\nPASS: RuntimeServices and payment platform/config adapters SDK/API102 compile plus production runtime hook regression; unfinished host-dependent payment business excluded\nNote: Some input files use or override a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/close03-final-check_project.log",
+      "tail": " counters, integer arithmetic, local persistence and backup exclusion\nPASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close\nPASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)\nPASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation\nPASS: javac parsed 29 actual payment Java sources; no type or host integration verification\nPASS: business feature resource guardrails and prohibited-code fixtures\nPASS: XML, application identity and initial source boundary guardrails\nPASS: no launcher or LSP settings entry, retired sample feature\n"
+    }
+  ]
+}

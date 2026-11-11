@@ -1,0 +1,36 @@
+{
+  "status": "partial-not-approved",
+  "results": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_detection_joint.py"
+      ],
+      "returncode": 0,
+      "log": "terminal-resume-check_payment_detection_joint.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_database_runtime.py"
+      ],
+      "returncode": 0,
+      "log": "terminal-resume-check_payment_database_runtime.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_hook_inventory.py",
+        "--decoded",
+        "/sdcard/Download/wechat8078_decoded"
+      ],
+      "returncode": 0,
+      "log": "terminal-resume-check_payment_hook_inventory.log"
+    }
+  ],
+  "limitations": [
+    "compat native SQL transaction adaptation not implemented",
+    "original git object access denied; alternate baseline diff check passed",
+    "no APK build or device acceptance"
+  ]
+}

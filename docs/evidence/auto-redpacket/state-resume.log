@@ -1,0 +1,2 @@
+PASS: detection/processed and silent-admission rejection rollback, duplicate identity, close race and inactive generation
+Android/production FeatureContext, public table mutations, silent request atomicity and byte budgets remain unverified.

@@ -1,0 +1,148 @@
+{
+  "version_code": 3180,
+  "version_name": "8.0.78",
+  "source": "user-provided decoded APK; selected ordinary/union receive and ordinary open signatures agree with installed APK DEX metadata",
+  "classes": {
+    "receive": {
+      "class": "com.tencent.mm.plugin.luckymoney.model.n6",
+      "sha256": "936720bc22142064d2cabd8324303baff2dd9452bf0e56f9f1c6febb323a6d0f",
+      "methods": [
+        "public constructor <init>()V",
+        "public constructor <init>(IILjava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+        "public H()Ljava/lang/String;",
+        "public K()V",
+        "public getType()I",
+        "public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V"
+      ],
+      "cgi": [
+        "/cgi-bin/mmpay-bin/receivewxhb"
+      ]
+    },
+    "open": {
+      "class": "com.tencent.mm.plugin.luckymoney.model.h6",
+      "sha256": "bbbc97fe6bf5cae12615b404103d40636bf611bc0d3336aab2b12fad4f5ec210",
+      "methods": [
+        "public constructor <init>()V",
+        "public constructor <init>(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "public constructor <init>(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "public H()Ljava/lang/String;",
+        "public K()V",
+        "public getType()I",
+        "public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V"
+      ],
+      "cgi": [
+        "/cgi-bin/mmpay-bin/openwxhb"
+      ]
+    },
+    "union_receive": {
+      "class": "com.tencent.mm.plugin.luckymoney.model.o6",
+      "sha256": "dfb84b101ec206147bfa1aab9024f172574519c636de0e60c319c50321e6fa54",
+      "methods": [
+        "public constructor <init>(IILjava/lang/String;Ljava/lang/String;ILjava/lang/String;)V",
+        "public H()Ljava/lang/String;",
+        "public getType()I",
+        "public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V"
+      ],
+      "cgi": [
+        "/cgi-bin/mmpay-bin/unionhb/receiveunionhb"
+      ]
+    },
+    "union_open": {
+      "class": "com.tencent.mm.plugin.luckymoney.model.i6",
+      "sha256": "a749a6442f19c791b04050e06e3f7d9cd69281eb654e4b6da471e423f7be1ef4",
+      "methods": [
+        "public constructor <init>(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "public H()Ljava/lang/String;",
+        "public getType()I",
+        "public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V"
+      ],
+      "cgi": [
+        "/cgi-bin/mmpay-bin/unionhb/openunionhb"
+      ]
+    },
+    "wish": {
+      "class": "com.tencent.mm.plugin.luckymoney.model.g6",
+      "sha256": "47fe5628a1403bbafc0046436d6a06843b558fe321302a924c923a134504d8ac",
+      "methods": [
+        "public constructor <init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "public H()Ljava/lang/String;",
+        "public getType()I",
+        "public onGYNetEnd(ILjava/lang/String;Lorg/json/JSONObject;)V"
+      ],
+      "cgi": [
+        "/cgi-bin/mmpay-bin/wishwxhb"
+      ]
+    }
+  },
+  "ui": [
+    {
+      "class": "LuckyMoneyNewReceiveUI",
+      "present": true,
+      "sha256": "b5df75f4b197f7b093b4b92c602f15d87038662f9ef952cb9374a0622b97110c",
+      "targets": [
+        "public initView()V",
+        "public onCreate(Landroid/os/Bundle;)V",
+        "public onDestroy()V",
+        "public onSceneEnd(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)Z"
+      ]
+    },
+    {
+      "class": "LuckyMoneyNotHookReceiveUI",
+      "present": true,
+      "sha256": "ae39be1e823d17e1aab5b3d9d504a58ef2c33d31c157c4ffa87be1e06defc635",
+      "targets": [
+        "public initView()V",
+        "public onCreate(Landroid/os/Bundle;)V",
+        "public onDestroy()V",
+        "public onResume()V",
+        "public onSceneEnd(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)Z"
+      ]
+    },
+    {
+      "class": "LuckyMoneyReceiveUI",
+      "present": false,
+      "targets": []
+    },
+    {
+      "class": "LuckyMoneyNewDetailUI",
+      "present": true,
+      "sha256": "977c6f1c59fed43ba9d3389f9e0e5a3183f2a69df825a63f87d8f797057e177b",
+      "targets": [
+        "public onCreate(Landroid/os/Bundle;)V",
+        "public onResume()V"
+      ]
+    },
+    {
+      "class": "LuckyMoneyDetailUI",
+      "present": true,
+      "sha256": "4cb7d3728dcb81cc7736e0f5f677c07d881ec49f92b93380b89a54ae38cb2f8c",
+      "targets": [
+        "public onCreate(Landroid/os/Bundle;)V",
+        "public onResume()V"
+      ]
+    },
+    {
+      "class": "LuckyMoneyBeforeDetailUI",
+      "present": true,
+      "sha256": "cf8933024de943e9c90173b63c560383e473a927b73df9a78a76ff901e96d06a",
+      "targets": [
+        "public onCreate(Landroid/os/Bundle;)V"
+      ]
+    }
+  ],
+  "ui_declared_target_count": 14,
+  "wcdb_targets": [
+    "public insert(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+    "public insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J",
+    "public replace(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+    "public replaceOrThrow(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+    "public update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+    "public updateWithOnConflict(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I"
+  ],
+  "wcdb_sha256": "49709dad641654e51f93a63754f44fb30f7f1ed7a240fb073145b2d5b885fcb0",
+  "limitations": [
+    "No invocation or device acceptance",
+    "Android SQLite targets and message/network adapters still require combined budget review",
+    "Decoded APK original bytes/hash unavailable; compare installed APK metadata for selected methods rather than assuming whole APK identity"
+  ]
+}

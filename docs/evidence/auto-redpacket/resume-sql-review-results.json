@@ -1,0 +1,40 @@
+[
+  {
+    "check": "check_payment_sql_transactions.py",
+    "returncode": 0
+  },
+  {
+    "check": "check_payment_database_runtime.py",
+    "returncode": 0
+  },
+  {
+    "check": "check_payment_detection_joint.py",
+    "returncode": 0
+  },
+  {
+    "check": "check_payment_groups_runtime.py",
+    "returncode": 0
+  },
+  {
+    "check": "check_payment_hook_inventory.py",
+    "returncode": 2
+  },
+  {
+    "check": "check_payment_resource_inventory.py",
+    "returncode": 0
+  },
+  {
+    "check": "baseline-diff-check",
+    "returncode": 0,
+    "output": ""
+  },
+  {
+    "check": "hook-inventory-corrected-arguments",
+    "returncode": 0,
+    "decoded": "/sdcard/Download/wechat8078_decoded"
+  },
+  {
+    "check": "sql-journal-final",
+    "returncode": 0
+  }
+]

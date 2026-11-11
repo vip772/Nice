@@ -1,0 +1,2 @@
+usage: check_payment_hook_inventory.py [-h] --decoded DECODED
+check_payment_hook_inventory.py: error: the following arguments are required: --decoded

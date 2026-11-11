@@ -1,0 +1,157 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_favorite_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_favorite_runtime.py.log",
+    "last_lines": "PASS: production favorite duplicate coalescing, elapsed deadline, account change, worker rejection, queued close, VFS success/oversize/read failure and permit release; host/Android/voice doubles\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_video_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_video_runtime.py.log",
+    "last_lines": "PASS: production video close-after-queue rollback, rejection, completion-failure isolation, success, failed cleanup retention/retry and repeated close; Android/native task doubles\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_reply_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_reply_runtime.py.log",
+    "last_lines": "PASS: production reply multi-step ordering/dedup, 32-chain refusal, completion/close/queue rejection release, reentrant close retains executing plan lease; host/settings/queue doubles\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_sound.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_sound.py.log",
+    "last_lines": "PASS: actual sound adapter loading/play threads, debounce, close before/during load and play, 40 in-flight close races, queue rejection, load/play/stop faults, retry cleanup, capacity and cross-generation budget; platform/task doubles, not Android\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_toast.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_toast.py.log",
+    "last_lines": "PASS: actual toast adapter main-thread display/cancel, oversized text, close queued/visible/reentrant, faults, queue rejection, retry cleanup and cross-generation capacity; platform and queue doubles, not Android\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_commit_buffer.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_commit_buffer.py.log",
+    "last_lines": "PASS: nested deferral, commit exactly once, rollback, 256 event/16 transaction rejection, 2MiB local/4MiB cross-generation byte rejection and release, close releases and late work rejection\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_directory_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_directory_runtime.py.log",
+    "last_lines": "PASS: production directory account/name/groups; 700 identity signals coalesce, same identity remains active, changed identity aborts old generation, close/late/rejection\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_host_directory.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_host_directory.py.log",
+    "last_lines": "PASS: real directory native signature/order/trim, host failure fallback, absent roomdata, aligned names, contact fallback, all cursors closed, main/closed rejection\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_network_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_network_runtime.py.log",
+    "last_lines": "PASS: real PaymentNetwork account queue replacement, native rejection, single invocation on Exception/Error, closed/late-close/null queue, foreign request, worker/version guards; explicit JVM doubles, not host acceptance\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_scene_types.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_scene_types.py.log",
+    "last_lines": "PASS: scene metadata resolution and version rejection; signature-only doubles, no host invocation\nPASS: all five reviewed scene constructors/completions match installed APK DEX metadata; APK SHA256 41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_message_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_message_runtime.py.log",
+    "last_lines": "PASS: production pre-DB direct/wrapper parsing, group/sender, duplicate install, disabled/foreign/null/oversize and late close; no host transaction or root dedup acceptance\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_message_payload.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_message_payload.py.log",
+    "last_lines": "PASS: real payload adapter direct/wrapper identity, exact string fields, null/foreign and version rejection; explicit doubles, not host invocation\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_state.py"
+    ],
+    "returncode": 2,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_state.py.log",
+    "last_lines": "usage: check_payment_state.py [-h] --kotlin-libs KOTLIN_LIBS\ncheck_payment_state.py: error: the following arguments are required: --kotlin-libs\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_stats_runtime.py"
+    ],
+    "returncode": 2,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_stats_runtime.py.log",
+    "last_lines": "usage: check_payment_stats_runtime.py [-h] --kotlin-libs KOTLIN_LIBS\ncheck_payment_stats_runtime.py: error: the following arguments are required: --kotlin-libs\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_room_names.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_room_names.py.log",
+    "last_lines": "PASS: production roomdata precedence, four delimiters, mismatch, identity, corrupt/truncated tail, capacities\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_project.py.log",
+    "last_lines": "callbacks, cleanup and running-generation budget\nPASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge\nPASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation\nPASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion\nPASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close\nPASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)\nPASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation\nPASS: javac parsed 40 actual payment Java sources; no type or host integration verification\nPASS: business feature resource guardrails and prohibited-code fixtures\nPASS: XML, application identity and initial source boundary guardrails\nPASS: no launcher or LSP settings entry, retired sample feature\n"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_media_signatures.py",
+      "--decoded",
+      "/sdcard/Download/wechat8078_decoded"
+    ],
+    "returncode": 0,
+    "log": "/root/Nice/docs/evidence/auto-redpacket/step1-final-check_payment_media_signatures.py.log",
+    "last_lines": "PASS: 31 media method descriptors; 18 host classes; not device acceptance\n"
+  }
+]

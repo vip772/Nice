@@ -26,7 +26,7 @@ for p in (root/'app/src/main/res').glob('mipmap-anydpi-*/*.xml'):
 sources=list((root/'core/src').rglob('*.java'))
 with tempfile.TemporaryDirectory(prefix='nice-check-') as output:
     subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',output,*map(str,sources)],check=True)
-    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks','ControlChecks','SharedChecks','FeatureSelectionChecks','FeatureContextChecks','MentionChecks','AntiRecallChecks','HostFoundationChecks']:
+    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks','ControlChecks','SharedChecks','FeatureSelectionChecks','FeatureContextChecks','MentionChecks','AntiRecallChecks','HostFoundationChecks','KeyedCallbackChecks','PaymentSettingChecks', 'PaymentTransactionChecks', 'PaymentStatisticsChecks', 'BoundedStateChecks']:
         subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
 print('PASS: XML, application identity and initial source boundary guardrails')
 
@@ -44,3 +44,5 @@ print('PASS: no launcher or LSP settings entry, retired sample feature')
 
 subprocess.run(["python3", str(root / "scripts/check_recall_views.py")], check=True)
 subprocess.run(["python3", str(root / "scripts/check_host_session.py")], check=True)
+
+subprocess.run(["python3", str(root / "scripts/check_payment_java_syntax.py")], check=True)

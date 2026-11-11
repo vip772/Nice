@@ -1,0 +1,47 @@
+[
+  {
+    "name": "silent",
+    "returncode": 0,
+    "log": "step01-silent.log"
+  },
+  {
+    "name": "state",
+    "returncode": 0,
+    "log": "step01-state.log"
+  },
+  {
+    "name": "rules-sdk",
+    "returncode": 0,
+    "log": "step01-rules-sdk.log"
+  },
+  {
+    "name": "foundation",
+    "returncode": 0,
+    "log": "step01-foundation.log"
+  },
+  {
+    "name": "network",
+    "returncode": 0,
+    "log": "step01-network.log"
+  },
+  {
+    "name": "scenes",
+    "returncode": 0,
+    "log": "step01-scenes.log"
+  },
+  {
+    "name": "source",
+    "returncode": 0,
+    "log": "step01-source.log"
+  },
+  {
+    "name": "project",
+    "returncode": 0,
+    "log": "step01-project.log"
+  },
+  {
+    "name": "diff",
+    "returncode": 0,
+    "log": "step01-diff.log"
+  }
+]

@@ -1,0 +1,1 @@
+PASS: admission saturation restores prior revision; 700 duplicate changes merge; failed enumeration retries; production new-group baseline/event refusal recovery, atomic known/binding changes, stale insert superseded by delete, lost reply dedup and close; host/config doubles

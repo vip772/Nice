@@ -27,6 +27,17 @@ public final class FrameworkChecks {
         check(controller.enable(s -> { throw new AssertionError("duplicate installation"); }));
         controller.close(); controller.close(); check(released.get()==2 && !old.isActive());
         check(controller.enable(s -> session[0]=s)); check(!old.isActive() && session[0].isActive()); controller.close();
+        AtomicInteger errorReleased = new AtomicInteger();
+        FeatureController errorController = new FeatureController("error_test", 4, failure -> { throw new LinkageError(); });
+        check(!errorController.enable(s -> {
+            session[0] = s;
+            s.own(errorReleased::incrementAndGet);
+            s.own(() -> { throw new LinkageError(); });
+            throw new AssertionError("injected installer failure");
+        }));
+        check(errorController.state() == FeatureController.State.FAILED && !session[0].isActive() && errorReleased.get() == 1);
+        check(errorController.enable(s -> session[0] = s));
+        errorController.close();
         ConfigSchema schema=ConfigSchema.standard();
         Map<String,Object> values=new TreeMap<>(schema.defaults());
         byte[] backup=ConfigCodec.encode(schema,values,true);
@@ -55,6 +66,45 @@ public final class FrameworkChecks {
         registry.apply(on,999L); check(installs.get()==0);
         registry.apply(on,123L); registry.apply(on,123L); check(installs.get()==1);
         on.put(enabled.id(),false); registry.apply(on,123L); check(closes.get()==1); registry.close();
+        FeatureContextChecks.Services recoveryServices = new FeatureContextChecks.Services();
+        FeatureRegistry recoveryRegistry = new FeatureRegistry(featureSchema, recoveryServices, "com.tencent.mm", error -> {});
+        FeatureContext[] recoveryContext = new FeatureContext[1];
+        AtomicInteger recoveryInstalls = new AtomicInteger(), recoveryCloses = new AtomicInteger();
+        recoveryRegistry.register(new FeatureDefinition("test", "Test", "", "test", enabled, List.of(enabled),
+                Set.of("com.tencent.mm"), Set.of(123L), 8), context -> {
+            recoveryContext[0] = context; recoveryInstalls.incrementAndGet();
+            context.own(recoveryCloses::incrementAndGet);
+        });
+        on.put(enabled.id(), true);
+        recoveryRegistry.apply(on, 123L);
+        FeatureContext expired = recoveryContext[0];
+        expired.requestReinstallation();
+        check(recoveryServices.recoveries.get() == 1);
+        check(!expired.isActive() && recoveryCloses.get() == 1);
+        recoveryRegistry.apply(on, 123L);
+        check(recoveryInstalls.get() == 2 && recoveryContext[0].isActive());
+        expired.requestReinstallation();
+        check(recoveryServices.recoveries.get() == 1);
+        check(recoveryContext[0].isActive() && recoveryCloses.get() == 1);
+        recoveryRegistry.apply(on, 123L);
+        check(recoveryInstalls.get() == 2);
+        recoveryRegistry.close();
+        check(recoveryCloses.get() == 2);
+        recoveryServices.close();
+        var unavailable = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var retryRegistry = new FeatureRegistry(featureSchema, FeatureContextChecks.resources(), "com.tencent.mm", error -> {});
+        var retryInstalls = new AtomicInteger();
+        retryRegistry.register(new FeatureDefinition("test", "Test", "", "test", enabled, List.of(enabled),
+                Set.of("com.tencent.mm"), Set.of(123L), 8), context -> {
+            retryInstalls.incrementAndGet();
+            if (unavailable.get()) throw new IllegalStateException();
+        });
+        retryRegistry.apply(on, 123L);check(retryRegistry.needsRecovery() && retryInstalls.get()==1);
+        unavailable.set(false);retryRegistry.apply(on, 123L);
+        check(!retryRegistry.needsRecovery() && retryInstalls.get()==2);
+        retryRegistry.apply(on,123L);check(retryInstalls.get()==2);
+        retryRegistry.close();check(!retryRegistry.needsRecovery());
+
         ThreadPoolExecutor executor=new ThreadPoolExecutor(1,1,1,TimeUnit.SECONDS,new ArrayBlockingQueue<>(2));
         try {
             TaskOwner owner=new TaskOwner(executor,2,error -> {});

@@ -1,0 +1,2 @@
+usage: check_payment_source.py [-h] --source-root SOURCE_ROOT
+check_payment_source.py: error: the following arguments are required: --source-root

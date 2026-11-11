@@ -19,6 +19,9 @@ public final class FeatureRegistry implements AutoCloseable {
     private final String process;
     private final Consumer<Throwable> errors;
     private boolean started;
+    private volatile boolean recoveryNeeded;
+    /** Constant-time lifecycle signal gate; failed installs wait for host events, never poll. */
+    public boolean needsRecovery() { return recoveryNeeded; }
 
     public FeatureRegistry(ConfigSchema schema, FeatureResources resources, String process, Consumer<Throwable> errors) {
         this.schema = Objects.requireNonNull(schema);
@@ -39,6 +42,7 @@ public final class FeatureRegistry implements AutoCloseable {
     public synchronized void apply(Map<String, ?> input, long hostVersion) {
         Map<String, Object> config = schema.validate(input);
         started = true;
+        boolean failed = false;
         for (FeatureDefinition definition : definitions.values()) {
             FeatureController controller = controllers.get(definition.id());
             if (!definition.processes().contains(process) || !definition.versions().contains(hostVersion) ||
@@ -50,15 +54,27 @@ public final class FeatureRegistry implements AutoCloseable {
             Map<String, Object> settings = new LinkedHashMap<>();
             for (SettingKey<?> key : definition.settings()) settings.put(key.id(), config.get(key.id()));
             Map<String, Object> snapshot = Map.copyOf(settings);
-            if (!snapshot.equals(applied.get(definition.id()))) controller.close();
+            if (!sameInstallation(definition, snapshot, applied.get(definition.id()))) controller.close();
             if (controller.enable(session -> installers.get(definition.id()).install(
                     new FeatureContext(definition, snapshot, session, resources, errors))))
                 applied.put(definition.id(), snapshot);
-            else applied.remove(definition.id());
+            else { applied.remove(definition.id()); failed = true; }
         }
+        recoveryNeeded = failed;
+    }
+    private static boolean sameInstallation(FeatureDefinition definition, Map<String,Object> next,
+                                            Map<String,Object> previous) {
+        if (previous == null) return false;
+        if (!AutoRedPacketSettings.ID.equals(definition.id())) return next.equals(previous);
+        for (SettingKey<?> key : definition.settings()) {
+            if (key.backupPolicy() != com.nice.mm.core.config.BackupPolicy.INCLUDE) continue;
+            if (!Objects.equals(next.get(key.id()), previous.get(key.id()))) return false;
+        }
+        return true;
     }
     @Override public synchronized void close() {
         for (FeatureController controller : controllers.values()) controller.close();
         applied.clear();
+        recoveryNeeded = false;
     }
 }

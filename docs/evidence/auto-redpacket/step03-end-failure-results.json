@@ -1,0 +1,274 @@
+{
+  "status": "partial-not-approved",
+  "scope": "step03 transaction end failure immediate cleanup",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_foundation.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation\nPASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion\nPASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, mention search catalog, logging defaults/persistence/backup/migration\nPASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close\nPASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release\nPASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip\nPASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore\nPASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse\nPASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations\nPASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race\nPASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget\nPASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge\nPASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation\nPASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion\nPASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close\nPASS: payment shared before/after, multi-component ordering, failure isolation, close and budgets\nPASS: recent-event expiry, saturation admission, monotonic clock and concurrent duplicate exclusion\nPASS: notification partial delivery, replay, duplicate/stale receipts, close, count/byte budgets, fairness and 40x8 concurrent admission\nPASS: statistics refusal/conflict recovery, bounded timed retries, ambiguous counter no-repeat, idempotent amount retry, stale/duplicate receipts, close and capacities\nPayment foundation checks complete; feature integration, UI, full runtime and device acceptance remain pending.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_commit_buffer.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: nested deferral, commit exactly once, rollback, 256 event/16 transaction rejection, 2MiB local/4MiB cross-generation byte rejection and release, close releases and late work rejection\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_database_runtime.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production DB observer nine canonical writes plus all three end observers, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe, late-close, Android/legacy commit/rollback, immutable message snapshot and rollback, worker rowid resolution, compound where/foreign database, compat commit/rollback/nested child failure/listener failure/stale discard/account commit; explicit host doubles\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_hook_inventory.py",
+        "--decoded",
+        "/sdcard/Download/wechat8078_decoded"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: current fallback inventory {\"database_transactions\": 3, \"ui\": 14, \"wcdb\": 3, \"wcdb_compat\": 3, \"android_sdk_database\": 3, \"fallback_message\": 2, \"scene_callbacks\": 4} total=32; SDK framework declarations only; device wrapper/transaction and budget acceptance pending\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_rules_compile.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; sending/avatar doubles only\nPASS: silent scene business SDK type check with real native network adapter; no device sending acceptance\nPASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking\nPASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; avatar compile substitute, not host validation\nPASS: actual payment settings/rules/parser Kotlin + Java SDK compilation; host-dependent business not included\n",
+      "stderr": "Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: payment reflection inherited/private access, primitive dispatch, null ambiguity rejection, host and constructor failure execute once\nPASS: payment handles cross-runtime 64-owner budget, rejection cleanup, release/reopen, cleanup Error retry, failed physical unhook retains target until successful retry\nPASS: message service interface key, fresh lookup, unavailable/wrong service and null storage\nPASS: production FeatureUi resume registration, two owners, native once, both close orders, 20 cycles\nPASS: self recall: successful native completion, local wording/type/storage/media/event protection, video retry completion, delayed overwrite/invalid passthrough, failure passthrough, scope exit, 20 cycles\nPASS: recall notice real worker local/server aliases: serialized persistence, one insert, two completions\nPASS: real RecallNotices persistence path: local identity, server change, completed replay, reload, account reset, 64 completed eviction\nPASS: production recall recovery: unavailable startup, resume restores persisted marks without revoke/notice insertion, account switch and return\nPASS: recall records local/server identity, talker/account isolation, dedup, 8192 limit/eviction, corrupt rejection, atomic persistence, reopen, close release\nPASS: shared binding observers: two owners, exception isolation, independent close, 20 cycles, install rollback\nPASS: native notice adapter fixture: provider, two feature owners, exact time/reserved/real msgId, exception cleanup, host passthrough, independent close\nPASS: production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity\nPASS: mention notices: processing/queued/completed replay, account switch, persisted replay\nPASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback\nPASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles\nPASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback\nPASS: RuntimeServices and payment platform/config adapters SDK/API102 compile plus production runtime hook regression; unfinished host-dependent payment business excluded\n",
+      "stderr": "Note: Some input files use or override a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_resource_inventory.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: 3180 reviewed fallback 32 targets including 3 canonical device writes; current 35 subscriptions with 48-owner/96-global limits. Item02 approval and final installer remain unresolved.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_commit_buffer.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: nested deferral, commit exactly once, rollback, 256 event/16 transaction rejection, 2MiB local/4MiB cross-generation byte rejection and release, close releases and late work rejection\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_resource_inventory.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: 3180 reviewed fallback 32 targets including 3 canonical device writes; current 38 subscriptions with 48-owner/96-global limits. Item02 approval and final installer remain unresolved.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "stdout": "k/unhook poison/install rollback, weighted cache isolation/release\nPASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip\nPASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore\nPASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse\nPASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations\nPASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race\nPASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget\nPASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge\nPASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation\nPASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion\nPASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close\nPASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)\nPASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation\nPASS: javac parsed 29 actual payment Java sources; no type or host integration verification\nPASS: business feature resource guardrails and prohibited-code fixtures\nPASS: XML, application identity and initial source boundary guardrails\nPASS: no launcher or LSP settings entry, retired sample feature\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_directory_runtime.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production directory account/name/groups; 700 identity signals coalesce, same identity remains active, changed identity aborts old generation, close/late/rejection\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_rules_compile.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; sending/avatar doubles only\nPASS: silent scene business SDK type check with real native network adapter; no device sending acceptance\nPASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking\nPASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; avatar compile substitute, not host validation\nPASS: actual payment settings/rules/parser Kotlin + Java SDK compilation; host-dependent business not included\n",
+      "stderr": "Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_database_runtime.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production DB observer nine canonical writes plus all three end observers, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe, late-close, Android/legacy commit/rollback, immutable message snapshot and rollback, worker rowid resolution, compound where/foreign database, compat commit/rollback/nested child failure/listener failure/stale discard/account commit; explicit host doubles\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_rules_compile.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; sending/avatar doubles only\nPASS: silent scene business SDK type check with real native network adapter; no device sending acceptance\nPASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking\nPASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; avatar compile substitute, not host validation\nPASS: actual payment settings/rules/parser Kotlin + Java SDK compilation; host-dependent business not included\n",
+      "stderr": "Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_hook_inventory.py",
+        "--decoded",
+        "/sdcard/Download/wechat8078_decoded"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: current fallback inventory {\"database_transactions\": 3, \"ui\": 14, \"wcdb\": 3, \"wcdb_compat\": 3, \"android_sdk_database\": 3, \"fallback_message\": 2, \"scene_callbacks\": 4} total=32; SDK framework declarations only; device wrapper/transaction and budget acceptance pending\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_resource_inventory.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: 3180 reviewed fallback 32 targets including 3 canonical device writes; current 38 subscriptions with 48-owner/96-global limits. Item02 approval and final installer remain unresolved.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_database_runtime.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production DB observer nine canonical writes plus all three end observers, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe, late-close, Android/legacy commit/rollback, legacy forced yield/failed end/childFailed/recycled root, immutable message snapshot and rollback, worker rowid resolution, compound where/foreign database, compat commit/rollback/nested child failure/listener failure/stale discard/account commit; explicit host doubles\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_database_runtime.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production DB observer nine canonical writes plus all three end observers, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe, late-close, Android/legacy commit/rollback, legacy forced yield/failed end/childFailed/recycled root, immutable message snapshot and rollback, worker rowid resolution, compound where/foreign database, compat commit/rollback/nested child failure/listener failure/stale discard/account commit; explicit host doubles\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_rules_compile.py",
+        "--android-jar",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; sending/avatar doubles only\nPASS: silent scene business SDK type check with real native network adapter; no device sending acceptance\nPASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking\nPASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; avatar compile substitute, not host validation\nPASS: actual payment settings/rules/parser Kotlin + Java SDK compilation; host-dependent business not included\n",
+      "stderr": "Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_message_runtime.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production pre-DB direct/wrapper parsing, group/sender, duplicate install, disabled/foreign/null/oversize and late close; no host transaction or root dedup acceptance\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_root_lifecycle.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production root duplicate install, constructor/install rollback, concurrent install rejection and nonblocking close during install; all components are explicit doubles, no root business/dedup acceptance\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_root_lifecycle.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production root duplicate install, constructor/install rollback, concurrent install rejection and nonblocking close during install; real state main/fallback root callback dedup and late-close; detection/network/settings components are doubles, no host transaction acceptance\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_detection_joint.py"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: production root/state/primary parser/DB buffer joint dedup, fallback commit only, DB rollback/failed end, primary immediate semantics and late close; network/settings/account/host are explicit doubles\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_source.py",
+        "--source-root",
+        "/root/pl"
+      ],
+      "returncode": 0,
+      "stdout": "PASS: 19 source hashes and 4 untouched source files after package relocation\nNative-callback and configuration adaptations require separate integration verification; this is not full behavior parity.\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java": "4e81e117e5ee47d34e1b2055944f3ecac96a93e6901bf86210867770e5348b67",
+    "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java": "0d1cca849f74616eb131c5853ee52becabb6fd1ac292f4ad1a4d03531194ab8d",
+    "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentCommitBuffer.java": "95e0732817d73fd97f37df3483bd55a6d61b5342eaf9434362de5b15445e1f03",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java": "1416269f0a4d2b6baab31a6262200016859f8d5d2bec73ebae9870ef20439aba",
+    "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentDirectory.java": "52c3360e7ed5f97aa1bb4852a1fbed230581dc738f4de94bf46b36a731b92035"
+  },
+  "targets": 32,
+  "subscriptions": 38,
+  "remaining": [
+    "yield and raw SQL transaction boundaries",
+    "root installation/close and primary/fallback business joint regression",
+    "account unavailable window recovery and signal lifecycle",
+    "unsupported group delete shapes",
+    "final item02 resource approval"
+  ],
+  "build": "No Gradle or APK build",
+  "device": "not accepted",
+  "commit": "not committed or pushed",
+  "test_sha256": {
+    "scripts/check_payment_commit_buffer.py": "9c22552a6aaa2ccdcb4bbcf19a04226796c1c83a4e870257652bfa9e08df0a58",
+    "scripts/check_payment_database_runtime.py": "b44b21cdfe9af0d38dcaac3bcba32ed708af64131dfe3d1275206bf8de87a90c",
+    "core/src/test/java/com/nice/mm/core/PaymentHookChecks.java": "21484d80569a5d5d37e1204e30828ce7258da6f41da182e838b6c52cfe2da7fb",
+    "scripts/check_payment_root_lifecycle.py": "d1c2b3f93864dca8d5ae4cbd267ab2f2fbcd1a43e4a0d4bfb39462114332137c",
+    "scripts/check_payment_detection_joint.py": "6a1c8a3b5f8db93c93251db7b3a0bcb77da3ed9c0131ce6609b487f539d87a8a"
+  },
+  "additional_scope": "Identity lookup Exception clears account, invalidates generation and requests refresh; unavailable-window reactivation remains unresolved",
+  "legacy_session_boundary": "3180 SQLiteSession.endTransactionUnchecked(CancellationSignal,boolean): API end, SQL special commit/rollback, forced yield; smali proof plus production observer doubles, no device acceptance",
+  "root_lifecycle": "Production root and state: duplicate install, constructor/install rollback, cleanup Error isolation, concurrent install rejection/nonblocking close, primary/fallback callback dedup, late close.",
+  "joint_detection": "Production root/state/message hook/payload/DB observer/commit buffer: same URL primary+committed fallback dispatched once; pure fallback waits for commit; rollback/failed end no fallback; primary dispatch remains immediate even if later DB rollback. Network/settings/account/host doubles."
+}

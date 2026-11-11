@@ -1,0 +1,7 @@
+PASS: root plus real formatter/directory/message/groups/reply consumers SDK joint types; sending/avatar doubles only
+PASS: silent scene business SDK type check with real native network adapter; no device sending acceptance
+PASS: production payment UI automator with actual settings/state, reflection, component and UI ownership SDK type checking
+PASS: real notification coordinator/notifier with actual settings/state/stats and FeatureContext SDK type checking; real directory/template; avatar compile substitute, not host validation
+PASS: actual payment settings/rules/parser Kotlin + Java SDK compilation; host-dependent business not included
+Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.

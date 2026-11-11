@@ -1,0 +1,6 @@
+{
+  "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketSilentHandler.java": "5bf490a7f3e7f284aaf4a74309819eefb04e72bf16cb75ba3d4bb297f4052c5e",
+  "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketState.kt": "6b60104ab2ca83b1fa5206a9cda04a6cb1bae57a1e1d0660bed262c1a15a8207",
+  "scripts/check_payment_silent_runtime.py": "07656f058c5a5303b648336b23f26028871f68a33ad7aa34d9eacfa3a2cc046b",
+  "scripts/check_payment_rules_compile.py": "3fbee4406dac4caff6d78506f19d2a601e221d38a63a0b7b7c5825bda69fc052"
+}

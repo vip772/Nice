@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_resource_inventory.py", line 16, in <module>
+    assert sum(counts.values())==32
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

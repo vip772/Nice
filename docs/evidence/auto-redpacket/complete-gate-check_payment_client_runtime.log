@@ -1,0 +1,1 @@
+PASS: production PaymentConfigClient atomic snapshot binding, reset refuses old writes/read refresh without rebinding, reopen and closed generation; Android/Binder doubles

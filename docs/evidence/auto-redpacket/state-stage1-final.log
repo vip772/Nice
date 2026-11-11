@@ -1,0 +1,2 @@
+PASS: state rollback, request identity, sibling/late callback rejection, completion release, byte rejection/reuse and close race
+Android/production FeatureContext, opaque host object graph sizes and full host integration remain unverified; byte charges are conservative text estimates, not a process memory bound.

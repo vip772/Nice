@@ -1,0 +1,1 @@
+PASS: real payload adapter direct/wrapper identity, exact string fields, null/foreign and version rejection; explicit doubles, not host invocation

@@ -1,0 +1,65 @@
+{
+  "status": "declarations-checked-device-acceptance-pending",
+  "subscriptions": 57,
+  "version": 3180,
+  "host_apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "device_framework_sha256": "e4d5a124228a6fbeccb33404c4b102bd9e37b6db1b50177589e07ef16cb5268d",
+  "counts": {
+    "compat_sql_controls": 4,
+    "database_transactions": 3,
+    "ui": 14,
+    "wcdb": 3,
+    "wcdb_compat": 3,
+    "fallback_message": 2,
+    "scene_callbacks": 4,
+    "device_database": 3
+  },
+  "fallback_native_targets": 36,
+  "device_database_methods": [
+    {
+      "name": "delete",
+      "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+      "flags": 1
+    },
+    {
+      "name": "insertWithOnConflict",
+      "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J",
+      "flags": 1
+    },
+    {
+      "name": "updateWithOnConflict",
+      "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I",
+      "flags": 1
+    }
+  ],
+  "native_target_owner_limit": 32,
+  "component_callback_owner_limit": 32,
+  "limitations": [
+    "candidate union is 36 targets; selected backend counts are recorded in selected_backend_inventory",
+    "local layered regressions are recorded in step3/results.json; they do not execute native host installation",
+    "official installer is registered; actual native installed totals require device acceptance",
+    "no native installation, Android/R8 build or device performance acceptance"
+  ],
+  "adapter_source_sha256": {
+    "PaymentResources.java": "0d1cca849f74616eb131c5853ee52becabb6fd1ac292f4ad1a4d03531194ab8d",
+    "PaymentMainQueue.java": "5c15e9aea673b40d056330c67ea461d564278bbb3eaae545b940418cc7614499",
+    "PaymentUiResources.java": "30f7baa68420ab6ff1bd4729091c437274a30eab7d067589b009dba35d77d073",
+    "PaymentSoundResources.java": "d293decdc0ed907fde21ba36d4a04c73d81e3a8048126765fcaa3db4b15b50b2",
+    "PaymentToastResources.java": "350392598e4faf9266926c1896b5a722c73c224431dec4a6e7c45ecfd02e9eb4",
+    "PaymentNotificationResources.java": "5d47c62fdd66d173b041762e5d2c74f9126b985765a1804ebe05e3336d930453"
+  },
+  "selected_backend_inventory": {
+    "wcdb": {
+      "physical_targets": 24,
+      "subscriptions": 29
+    },
+    "wcdb_compat": {
+      "physical_targets": 28,
+      "subscriptions": 39
+    },
+    "android_database": {
+      "physical_targets": 24,
+      "subscriptions": 29
+    }
+  }
+}

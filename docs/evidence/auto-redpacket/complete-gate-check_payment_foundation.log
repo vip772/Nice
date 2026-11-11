@@ -1,0 +1,69 @@
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, mention search catalog, logging defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse
+PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations
+PASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race
+PASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget
+PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge
+PASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation
+PASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion
+PASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close
+PASS: payment shared before/after, multi-component ordering, failure isolation, close and budgets
+PASS: recent-event expiry, saturation admission, monotonic clock and concurrent duplicate exclusion
+PASS: notification partial delivery, replay, duplicate/stale receipts, close, count/byte budgets, fairness and 40x8 concurrent admission
+PASS: statistics refusal/conflict recovery, bounded timed retries, ambiguous counter no-repeat, idempotent amount retry, stale/duplicate receipts, close and capacities
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:7: error: package me.yun.silk does not exist
+import me.yun.silk.AacCodec;
+                  ^
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:8: error: package me.yun.silk does not exist
+import me.yun.silk.SilkCodec;
+                  ^
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:21: error: cannot find symbol
+    private static synchronized SilkCodec loadCodec(String moduleApk) throws Exception {
+                                ^
+  symbol:   class SilkCodec
+  location: class PaymentVoiceCodec
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:108: error: cannot find symbol
+            String result = RoomMemberNames.resolve(data, members, names, member);
+                            ^
+  symbol:   variable RoomMemberNames
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceSender.java:46: warning: [try] auto-closeable resource Prepared has a member method close() that could throw InterruptedException
+        try (PaymentVoiceCodec.Prepared prepared = codec.prepare(source)) {
+                                        ^
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:27: error: cannot find symbol
+        return new SilkCodec();
+                   ^
+  symbol:   class SilkCodec
+  location: class PaymentVoiceCodec
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:29: warning: [try] auto-closeable resource Prepared has a member method close() that could throw InterruptedException
+    record Prepared(File file, int duration, File temporary) implements AutoCloseable {
+    ^
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:39: error: cannot find symbol
+            SilkCodec codec = loadCodec(owner.moduleApkPath());
+            ^
+  symbol:   class SilkCodec
+  location: class PaymentVoiceCodec
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:50: error: cannot find symbol
+                int result = AacCodec.autoToSilkCompat(source.getAbsolutePath(), target.getAbsolutePath(), codec, 24000);
+                             ^
+  symbol:   variable AacCodec
+  location: class PaymentVoiceCodec
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java:52: error: cannot find symbol
+                    result = AacCodec.mp4ToSilk(source.getAbsolutePath(), target.getAbsolutePath(), codec, 24000);
+                             ^
+  symbol:   variable AacCodec
+  location: class PaymentVoiceCodec
+8 errors
+2 warnings
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_foundation.py", line 30, in <module>
+    subprocess.run(['javac', '--release', '17', '-Xlint:all', '-Werror', '-cp',
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-Xlint:all', '-Werror', '-cp', '/tmp/nice-payment-wcex8ub9:/usr/lib/android-sdk/platforms/android-36/android.jar', '-d', '/tmp/nice-payment-wcex8ub9', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMainQueue.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentConfigClient.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/ManagedPaymentConfiguration.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentComponentQueue.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentUiResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketReflector.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSoundResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentToastResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNotificationResources.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentReflection.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSceneTypes.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMessagePayload.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentDirectory.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentGroups.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentCommitBuffer.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentWhereIdentity.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSqlTransactions.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTextSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentXmlSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentImageSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentFileSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentAvatarLoader.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentFavoriteSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentEmojiSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVideoSender.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVoiceCodec.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostEnvironment.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDomains.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentConfigProtocol.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentAmountStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigProvider.java']' returned non-zero exit status 1.

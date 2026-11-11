@@ -1,0 +1,34 @@
+[
+  {
+    "class": "core/Handle",
+    "sha256": "927a3dc8d2693941e36a7ef70d3529864d60841874e78db06391cfa1650e1043",
+    "verified": [
+      ".method public acquireNativeConnectionHandle()J",
+      "->getNativeConnectionHandle(J)J",
+      ".method public static native isInTransaction(J)Z",
+      ".method public getDatabase()Lcom/tencent/wcdb/core/Database;",
+      ".method public preparedWithMainStatement(Ljava/lang/String;)Lcom/tencent/wcdb/core/PreparedStatement;",
+      ".method public preparedWithMainStatement(Lcom/tencent/wcdb/winq/Statement;)Lcom/tencent/wcdb/core/PreparedStatement;",
+      "->getMainStatement(J)J"
+    ]
+  },
+  {
+    "class": "compat/SQLiteDatabase",
+    "sha256": "133ccad0fa4af62c5bff99c2bd88f743c51a2e4a3a857a8f444a5049ae1afcc0",
+    "verified": [
+      "->mTransactionStack:Ljava/lang/ThreadLocal;",
+      "->getHandle(Z)Lcom/tencent/wcdb/core/Handle;",
+      "->preparedWithMainStatement(Lcom/tencent/wcdb/winq/Statement;)Lcom/tencent/wcdb/core/PreparedStatement;",
+      "->preparedWithMainStatement(Ljava/lang/String;)Lcom/tencent/wcdb/core/PreparedStatement;"
+    ]
+  },
+  {
+    "class": "compat/SQLiteStatement",
+    "sha256": "350277f60334562f02619afd45066a40f7458a75c1a6c709b3570fc8de53da03",
+    "verified": [
+      "->mDB:Lcom/tencent/wcdb/core/Database;",
+      "->mSql:Ljava/lang/String;",
+      "execute(Lcom/tencent/wcdb/core/Handle;Landroid/os/CancellationSignal;)V"
+    ]
+  }
+]

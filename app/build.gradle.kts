@@ -9,8 +9,8 @@ android {
         applicationId = "com.nice.mm"
         minSdk = 27
         targetSdk = 35
-        versionCode = 28
-        versionName = "1.0.19"
+        versionCode = 29
+        versionName = "1.0.20"
     }
     signingConfigs {
         create("fixedRelease") {
@@ -37,6 +37,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // JNI is loaded from the framework-supplied module APK path inside the host process.
+    packaging { jniLibs { useLegacyPackaging = false } }
     buildFeatures { compose = true; buildConfig = true }
 }
 dependencies {

@@ -1,3 +1,4 @@
+> 最新第三项状态：第1、2项已完成，清单2/3。第3项源码复核与22组本地检查通过，补充UI/规则/SQL检查通过，统一交付记录见docs/evidence/auto-redpacket/STEP3_DELIVERY.md；实机及Android/R8待验收。下文旧编号仅作历史。
 # Nice 开发约定
 
 - 应用名 Nice，应用 ID `com.nice.mm`，旧项目仅作功能参考，不修改旧仓库。

@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.*;
 public class RuntimeHookChecks {
     static final Map<Executable, XposedInterface.Hooker> hooks = new HashMap<>();
     static boolean failInstall;
+    static boolean failUnhook;
     static int errors;
     public static int target(int value) { return value + 1; }
     interface Action { Object run() throws Throwable; }
@@ -23,7 +24,7 @@ public class RuntimeHookChecks {
                 if (failInstall) throw new IllegalStateException("install");
                 hooks.put(executable, (XposedInterface.Hooker) values[0]);
                 return proxy(XposedInterface.HookHandle.class, (handle, event, ignored) -> {
-                    if (event.getName().equals("unhook")) { hooks.remove(executable); return null; }
+                    if (event.getName().equals("unhook")) { if (failUnhook) throw new IllegalStateException("unhook"); hooks.remove(executable); return null; }
                     if (event.getName().equals("getExecutable")) return executable;
                     return null;
                 });
@@ -172,7 +173,10 @@ public class RuntimeHookChecks {
             for (int i = 0; i < 20; i++) {
                 AtomicInteger first = new AtomicInteger(), second = new AtomicInteger(), nativeCalls = new AtomicInteger();
                 AutoCloseable one = services.after(method, "mention", call -> { first.incrementAndGet(); throw new IllegalStateException(); });
-                AutoCloseable two = services.after(method, "anti_recall", call -> second.incrementAndGet());
+                AutoCloseable two = services.after(method, "anti_recall", call -> {
+                    check(call.result().equals(3));
+                    second.incrementAndGet();
+                });
                 check(hooks.size() == 1);
                 check(invoke(method, nativeCalls, null).equals(3));
                 check(first.get() == 1 && second.get() == 1 && nativeCalls.get() == 1);
@@ -218,7 +222,49 @@ public class RuntimeHookChecks {
         }
         System.out.println("PASS: production FeatureUi resume registration, two owners, native once, both close orders, 20 cycles");
     }
+    static void paymentBudgetChecks() throws Exception {
+        var first = new RuntimeServices(api(), failure -> errors++);
+        var second = new RuntimeServices(api(), failure -> errors++);
+        var leases = new ArrayList<AutoCloseable>();
+        AtomicInteger released = new AtomicInteger();
+        for (int i = 0; i < 64; i++) leases.add((i % 2 == 0 ? first : second).own("auto_redpacket", released::incrementAndGet));
+        boolean rejected = false;
+        try { second.own("auto_redpacket", released::incrementAndGet); }
+        catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+        check(rejected && released.get() == 1);
+        leases.remove(0).close();
+        leases.add(second.own("auto_redpacket", released::incrementAndGet));
+        for (var lease : leases) { lease.close(); lease.close(); }
+        check(released.get() == 66);
+        AtomicInteger attempts = new AtomicInteger();
+        var retry = first.own("auto_redpacket", () -> { if (attempts.getAndIncrement() == 0) throw new LinkageError(); });
+        try { retry.close(); throw new AssertionError(); } catch (LinkageError expected) { }
+        retry.close(); retry.close(); check(attempts.get() == 2);
+        AtomicInteger deferredCloses = new AtomicInteger();
+        var deferred = first.own("auto_redpacket", new com.nice.mm.core.lifecycle.DeferredCleanup() {
+            public void close() { deferredCloses.incrementAndGet(); }
+            public boolean cleanupComplete() { return deferredCloses.get() >= 2; }
+        });
+        deferred.close(); check(!((com.nice.mm.core.lifecycle.DeferredCleanup)deferred).cleanupComplete());
+        deferred.close(); check(((com.nice.mm.core.lifecycle.DeferredCleanup)deferred).cleanupComplete());
+        Executable method = RuntimeHookChecks.class.getMethod("target", int.class);
+        var hook = first.modify(method, "auto_redpacket", call -> call.proceed());
+        failUnhook = true;
+        try { hook.close(); throw new AssertionError(); } catch (IllegalStateException expected) { }
+        finally { failUnhook = false; }
+        rejected = false;
+        try { first.modify(method, "auto_redpacket", call -> call.proceed()); }
+        catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+        check(rejected && hooks.containsKey(method));
+        hook.close(); hook.close(); check(!hooks.containsKey(method));
+        var reopened = first.modify(method, "auto_redpacket", call -> call.proceed());
+        reopened.close();
+        first.close(); second.close();
+        System.out.println("PASS: payment handles cross-runtime 64-owner budget, rejection cleanup, release/reopen, cleanup Error retry, failed physical unhook retains target until successful retry");
+    }
     public static void main(String[] args) throws Throwable {
+        com.nice.mm.runtime.host.payment.PaymentReflectionChecks.run();
+        paymentBudgetChecks();
         com.nice.mm.runtime.platform.MessageStorageChecks.run();
         sharedResumeChecks();
         selfRecallChecks();

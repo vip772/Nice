@@ -1,0 +1,121 @@
+{
+  "source_commit": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "target_baseline": "fd6827986c928d6cf47bb1cdb78dab8aee0fa5d1",
+  "files": [
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/PaymentTemplateTimeFormatter.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTemplateTimeFormatter.kt",
+      "source_sha256": "fe7d93d07701bb87fb05a2900e5f4b926aba525efe908351ac85759827d96b40"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketHooker.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java",
+      "source_sha256": "1a3f2ddcc1327be11dfac4d646e48231dcd7c11262959026a0cfeee6208558e5"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketNewGroupBlocker.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java",
+      "source_sha256": "337192eff7b971f513a1646e5c405117abdb83451b0a888f5c6dbd8eacef7870"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketRuleConfig.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.kt",
+      "source_sha256": "619d626d269709208c46ed18b633ae0063d8240676a91f71d9520d8a7a8d6566"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketSettings.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketSettings.kt",
+      "source_sha256": "a83366227f3778c79194d6096e59e55412e627fc3dcdb1c4f3f55ff0e88e6302"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketState.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketState.kt",
+      "source_sha256": "701a6f1426027b9e348d67c8b9bb71cf0e3edc1db22583bf6dacaf41177d7698"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/core/RedPacketStats.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketStats.kt",
+      "source_sha256": "7a2716189f3947348f53e4e6dbb89f4c0589677bbb4ce0d6d9397b93eece6ec6"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketDatabaseHook.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java",
+      "source_sha256": "2b171b6c3c78f162e1a084e14d742cb94bac63095733504a3a443036e0be3f89"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketFilter.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketFilter.kt",
+      "source_sha256": "224d4d50c109b1198893f4adeaa9e7ee94ba6579abc7e3bad8e7dcea728aa821"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketMessageHook.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java",
+      "source_sha256": "2389f7cdde619d464018c8276d9c00770b739c6c1140b4693c1d7b30bc0e1c12"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketParser.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java",
+      "source_sha256": "20fe49c4ba05df0048932f7130118e8ee00b6dd959c5939c79c698756abb2174"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/detect/RedPacketReflector.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketReflector.java",
+      "source_sha256": "f2b0758b51673fa8864f6c9af1a2b7ff99d8aa7313aabb8c9826b2a98d3d9805"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/grab/RedPacketSilentHandler.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketSilentHandler.java",
+      "source_sha256": "45eb4ae67084966cde3876014da080cc16e9e54115c74b4c6b249ecfb4e4c45e"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/grab/RedPacketUiAutomator.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java",
+      "source_sha256": "26f4db314f01e7d71e7856aa410730c2e0a9224e3c887a42e44cd8beb28caf04"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketNotificationCenter.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotificationCenter.java",
+      "source_sha256": "2deb32f6ec026042cf8faa57fb5e71325128f171e0768756e7267909ff736afc"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketNotifier.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketNotifier.java",
+      "source_sha256": "86c34d2a05e7b624d2f07992832ef5b793c1307606dc7e3a8e6796a35a8b8c08"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketTemplateFormatter.kt",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketTemplateFormatter.kt",
+      "source_sha256": "e4149336f21aa4b9ebafe1b288c4f64215882454563dcd42e8237b8346708e4a"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketAutoReply.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java",
+      "source_sha256": "abf71d8ce3bad49169e8356f4deda5f715bf3b58d437a83722e99d37c1e3f207"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketWishSender.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java",
+      "source_sha256": "45f6981d5b22e5c8d0b47aba160aa93f64f07112f3b502d63448ec0371aa866d"
+    }
+  ],
+  "excluded_by_user": [
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/notify/RedPacketAnnouncer.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketAnnouncer.java",
+      "source_sha256": "f01495dea21606ecfdf4ee90726969de0665d99624d838e9283424fae305392a",
+      "reason": "用户取消红包TTS语音播报，不迁移实现、配置或规则字段。"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/fake/RedPacketFakePacketCompat.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/fake/RedPacketFakePacketCompat.java",
+      "source_sha256": "08520c92aeea7f6e249eea54c3281e6e8f2f6f63a62217b180baa7d9a53c25be",
+      "reason": "用户取消开启假红包与领取假红包。"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/fake/RedPacketFakePacketHook.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/fake/RedPacketFakePacketHook.java",
+      "source_sha256": "8162065631a6be05405df642b6f9d6735451c53045849bdcd0d8fcad0f8bfcae",
+      "reason": "用户取消开启假红包与领取假红包。"
+    }
+  ]
+}

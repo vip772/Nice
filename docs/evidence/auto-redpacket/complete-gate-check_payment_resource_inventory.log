@@ -1,0 +1,1 @@
+PASS: reviewed candidate union 36 targets / 57 subscriptions (not installed together); selected backends: {"android_database": {"physical_targets": 24, "subscriptions": 29}, "wcdb": {"physical_targets": 24, "subscriptions": 29}, "wcdb_compat": {"physical_targets": 28, "subscriptions": 39}} ; declarations checked, item02 approval and final installer pending

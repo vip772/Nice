@@ -1,0 +1,145 @@
+{
+  "version": 3180,
+  "scope": "descriptor evidence only; not host behavior",
+  "classes": [
+    {
+      "class": "v51/r0",
+      "methods": [
+        "<init>(Ljava/lang/String;Ljava/lang/String;IIJLjava/lang/String;)V",
+        "<init>(Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;Ljava/lang/String;)V"
+      ],
+      "sha256": "6470b05f14aaa39b42d2e9bbf3eaf2467bde63d45024f0fc409e4626a7466c46"
+    },
+    {
+      "class": "dx0/r",
+      "methods": [
+        "v(Ljava/lang/String;)Ldx0/r;"
+      ],
+      "sha256": "d46a169d904b683c498c3fe1a21732a7ef2888fb27f452e15c2a18eac8b84126"
+    },
+    {
+      "class": "com/tencent/mm/plugin/msg/MsgIdTalker",
+      "methods": [
+        "<init>(JLjava/lang/String;)V"
+      ],
+      "sha256": "3686aed93318fe03450adcf491223607afb64b68d13bff3f25a95c52a043506f"
+    },
+    {
+      "class": "qs5/v5",
+      "methods": [
+        "ij(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Lb41/k7;)V"
+      ],
+      "sha256": "280c42051a124437562ad6818c9b56f13a8922e01e5ff7fa1531fc2847c993fc"
+    },
+    {
+      "class": "com/tencent/mm/pluginsdk/model/app/k0",
+      "methods": [
+        "k()Ljava/lang/String;",
+        "f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "D(Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)I",
+        "M(Ldx0/r;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;ZLjava/lang/String;Ljava/lang/String;)Landroid/util/Pair;"
+      ],
+      "sha256": "305ca9a0e6ce626b5ee57bdf0d9641cb884b5a9180fa105be30a457eb0737688"
+    },
+    {
+      "class": "v61/d1",
+      "methods": [
+        "h(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "u(Ljava/lang/String;IILcom/tencent/mm/storage/e9;Ljava/lang/String;)Z",
+        "b(Ljava/lang/String;)Z"
+      ],
+      "sha256": "f55ff7d7e321cb894b0b0c7e58f85a2a2c23021a9e6c1aa124dae46ffe1cecdb"
+    },
+    {
+      "class": "v61/o",
+      "methods": [
+        "<init>(Ljava/lang/String;I)V",
+        "<init>(Ljava/lang/String;Z)V"
+      ],
+      "sha256": "d186edad46b5761e2d343fe8dca952bddd7917ac2545bc27c7aca1719591791a"
+    },
+    {
+      "class": "pv/p0",
+      "methods": [
+        "ej(Lou5/x;Ljava/lang/String;Z)Ljava/lang/String;"
+      ],
+      "sha256": "31b3c31b80d403afa1d936b64d6c821a235f04f693c1b2faa7bf7a1a773566f5"
+    },
+    {
+      "class": "qs5/d2",
+      "methods": [
+        "<init>()V",
+        "doInBackground([Ljava/lang/Object;)Ljava/lang/Object;",
+        "onPostExecute(Ljava/lang/Object;)V"
+      ],
+      "sha256": "529d626c0170d9f2c5e7d6c2feb6914b39ce594cea2527221c81239c19d418b3"
+    },
+    {
+      "class": "s61/d3",
+      "methods": [
+        "e(Ljava/lang/String;)V"
+      ],
+      "sha256": "4767e8125cecccff6658bd54aa5fd971c084d92345e4c829fd974b79a5153cba"
+    },
+    {
+      "class": "b72/h",
+      "methods": [
+        "N(Ljava/lang/String;)Lcom/tencent/mm/storage/emotion/EmojiInfo;",
+        "v()Ljava/lang/String;",
+        "Y(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lp95/d;I)V"
+      ],
+      "sha256": "1a56d39cde90439d3c29f7dd1b52a5189f2b21d5e34eab1cf9c216203a811a04"
+    },
+    {
+      "class": "com/tencent/mm/plugin/emoji/model/EmojiLogic",
+      "methods": [
+        "p(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"
+      ],
+      "sha256": "1409a776167191ac1bdaa6a6a79faee44e439badf1060986f10fb60011c664b7"
+    },
+    {
+      "class": "com/tencent/mm/feature/emoji/b0",
+      "methods": [
+        "fj()Lb72/h;"
+      ],
+      "sha256": "36b149aefb65b847cdbd2633ad8d915a93a8f3f0b82671cf7fef4cbc54e5908a"
+    },
+    {
+      "class": "com/tencent/mm/plugin/fav/o",
+      "methods": [
+        "sj()Ltc2/h5;"
+      ],
+      "sha256": "22f63b84ebd8e45191fd71b7da6f6c324548a7afd594e38f7d176d3d503f4279"
+    },
+    {
+      "class": "com/tencent/mm/plugin/fav/ui/x5",
+      "methods": [
+        "j(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ZLtc2/m3;Ljava/lang/Runnable;)V"
+      ],
+      "sha256": "97e611d5e14287038aa5a00fc20c0551f91c4b7e0fa7bc2bf0597c256b216ef1"
+    },
+    {
+      "class": "tc2/h5",
+      "methods": [
+        "H(J)Ltc2/m3;"
+      ],
+      "sha256": "3336d3fd3ef7bb862333f27db240571793cbf331b15700b5b70b3da1eaa1b810"
+    },
+    {
+      "class": "com/tencent/mm/vfs/z6",
+      "methods": [
+        "E(Ljava/lang/String;)Ljava/io/InputStream;",
+        "j(Ljava/lang/String;)Z"
+      ],
+      "sha256": "cf4ecc1f6da3f7683e03ea3a7505462b9d3fb3da9da424e7ed1999c620652556"
+    },
+    {
+      "class": "tc2/s2",
+      "methods": [
+        "y(Lpc5/rq0;)Ljava/lang/String;",
+        "F0(Ltc2/m3;Z)V"
+      ],
+      "sha256": "69f96c740a0dd64b2807b02c5732694715e4b059900e4d727a54c8763bd665c6"
+    }
+  ]
+}

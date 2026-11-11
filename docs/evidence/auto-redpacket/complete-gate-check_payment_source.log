@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_source.py", line 65, in <module>
+    raise AssertionError('Unreviewed decision rule or source change: ' + entry['destination'])
+AssertionError: Unreviewed decision rule or source change: runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketTemplateFormatter.kt

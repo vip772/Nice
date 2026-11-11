@@ -1,0 +1,85 @@
+{
+  "database": {
+    "command": [
+      "python3",
+      "scripts/check_payment_database_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "step03-database.log"
+  },
+  "foundation": {
+    "command": [
+      "python3",
+      "scripts/check_payment_foundation.py",
+      "--android-jar",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar"
+    ],
+    "returncode": 0,
+    "log": "step03-foundation.log"
+  },
+  "source": {
+    "command": [
+      "python3",
+      "scripts/check_payment_source.py",
+      "--source-root",
+      "/root/pl"
+    ],
+    "returncode": 0,
+    "log": "step03-source.log"
+  },
+  "directory": {
+    "command": [
+      "python3",
+      "scripts/check_payment_directory_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "step03-directory.log"
+  },
+  "groups": {
+    "command": [
+      "python3",
+      "scripts/check_payment_groups_runtime.py"
+    ],
+    "returncode": 0,
+    "log": "step03-groups.log"
+  },
+  "sdk": {
+    "command": [
+      "python3",
+      "scripts/check_payment_rules_compile.py",
+      "--android-jar",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar",
+      "--kotlin-libs",
+      "/tmp/pl-kotlin-libs"
+    ],
+    "returncode": 0,
+    "log": "step03-sdk.log"
+  },
+  "runtime-sdk": {
+    "command": [
+      "python3",
+      "scripts/check_payment_runtime_sdk.py"
+    ],
+    "returncode": 0,
+    "log": "step03-runtime-sdk.log"
+  },
+  "project": {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "log": "step03-project.log"
+  },
+  "diff": {
+    "command": [
+      "git",
+      "--git-dir=/root/workspaces/nice-redpacket-baseline/.git",
+      "--work-tree=/root/Nice",
+      "diff",
+      "--check"
+    ],
+    "returncode": 0,
+    "log": "step03-diff.log"
+  }
+}

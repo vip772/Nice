@@ -1,0 +1,3 @@
+PASS: real PaymentNetwork account queue replacement, native rejection, single invocation on Exception/Error, closed/late-close/null queue, foreign request, worker/version guards; explicit JVM doubles, not host acceptance
+
+ACTUAL_PROCESS_RETURN_CODE=0

@@ -17,6 +17,15 @@ public final class FeatureController implements AutoCloseable {
             this.resources = resources; this.generation = generation; this.ticket = ticket;
         }
         public boolean isActive() { return generation.get() == ticket && !resources.isClosed(); }
+        /** Installation failure invalidates callbacks before best-effort resource rollback. */
+        boolean abortInstallation() {
+            boolean invalidated = generation.compareAndSet(ticket, ticket + 1);
+            resources.close();
+            return invalidated;
+        }
+        public <T extends AutoCloseable> T acquire(ResourceScope.Acquisition<T> acquisition) throws Exception {
+            return resources.acquire(acquisition);
+        }
         public void own(AutoCloseable handle) {
             if (!resources.own(handle)) throw new IllegalStateException("Resource ownership rejected");
         }
@@ -26,6 +35,7 @@ public final class FeatureController implements AutoCloseable {
     private final Consumer<Throwable> errors;
     private final AtomicLong generation = new AtomicLong();
     private volatile State state = State.DISABLED;
+    private volatile Session activeSession;
     private ResourceScope scope;
     private boolean transitioning;
 
@@ -35,21 +45,33 @@ public final class FeatureController implements AutoCloseable {
         this.id=id; this.capacity=capacity; this.errors=Objects.requireNonNull(errors);
     }
     public String id() { return id; }
-    public State state() { return state; }
+    public State state() {
+        State current = state;
+        Session session = activeSession;
+        return current == State.ENABLED && (session == null || !session.isActive()) ? State.FAILED : current;
+    }
     public synchronized boolean enable(Installer installer) {
         Objects.requireNonNull(installer);
         if (transitioning) throw new IllegalStateException("Reentrant lifecycle transition");
-        if (state == State.ENABLED) return true;
+        if (state() == State.ENABLED) return true;
+        if (scope != null) {
+            scope.close();
+            if (scope.size() != 0) { state = State.FAILED; return false; }
+            scope = null;
+        }
         transitioning=true; state=State.STARTING;
-        ResourceScope next=new ResourceScope(capacity, this::report);
+        ResourceScope next=new ResourceScope(capacity, this::report, id.equals("auto_redpacket"));
         scope=next;
         long ticket=generation.incrementAndGet();
         try {
-            installer.install(new Session(next,generation,ticket));
+            Session session = new Session(next,generation,ticket);
+            activeSession = session;
+            installer.install(session);
+            if (!session.isActive()) throw new IllegalStateException("Feature installation aborted");
             state=State.ENABLED;
             return true;
-        } catch (Exception failure) {
-            generation.incrementAndGet(); next.close(); scope=null; state=State.FAILED;
+        } catch (Throwable failure) {
+            generation.incrementAndGet(); next.close(); scope=next.size()==0?null:next; activeSession=null; state=State.FAILED;
             report(failure);
             return false;
         } finally { transitioning=false; }
@@ -59,12 +81,14 @@ public final class FeatureController implements AutoCloseable {
         transitioning=true;
         try {
             generation.incrementAndGet();
+            activeSession=null;
             state=State.STOPPING;
             if (scope!=null) scope.close();
-            scope=null; state=State.DISABLED;
+            if (scope != null && scope.size() != 0) state=State.FAILED;
+            else { scope=null; state=State.DISABLED; }
         } finally { transitioning=false; }
     }
     private void report(Throwable failure) {
-        try { errors.accept(failure); } catch (RuntimeException ignored) { /* isolate reporting */ }
+        try { errors.accept(failure); } catch (Throwable ignored) { /* isolate reporting */ }
     }
 }

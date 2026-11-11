@@ -10,9 +10,17 @@ public final class ResourceScope implements AutoCloseable {
     private final Deque<AutoCloseable> resources = new ArrayDeque<>();
     private final Consumer<Throwable> reportFailure;
     private final int capacity;
+    private final boolean retryFailures;
     private boolean closed;
+    private boolean releasing;
+    private int inFlight;
 
     public ResourceScope(int capacity, Consumer<Throwable> reportFailure) {
+        this(capacity, reportFailure, false);
+    }
+    /** Retry mode is reserved for bounded feature generations whose failed handles stay charged. */
+    public ResourceScope(int capacity, Consumer<Throwable> reportFailure, boolean retryFailures) {
+        this.retryFailures = retryFailures;
         if (capacity < 1) throw new IllegalArgumentException("capacity must be positive");
         this.capacity = capacity;
         this.reportFailure = Objects.requireNonNull(reportFailure);
@@ -22,35 +30,106 @@ public final class ResourceScope implements AutoCloseable {
     public boolean own(AutoCloseable resource) {
         Objects.requireNonNull(resource);
         synchronized (this) {
-            if (!closed && resources.size() < capacity) {
+            if (!closed && resources.size() + inFlight < capacity) {
                 resources.addFirst(resource);
                 return true;
             }
         }
-        release(resource);
+        synchronized (this) { inFlight++; }
+        boolean complete = release(resource);
+        synchronized (this) {
+            if (!complete && (retryFailures || resource instanceof Slot)) resources.addFirst(resource);
+            inFlight--;
+        }
         return false;
     }
 
+    @FunctionalInterface public interface Acquisition<T extends AutoCloseable> {
+        T acquire() throws Exception;
+    }
+    /** Reserve cleanup ownership before invoking external acquisition. */
+    public <T extends AutoCloseable> T acquire(Acquisition<T> acquisition) throws Exception {
+        Objects.requireNonNull(acquisition);
+        Slot slot = new Slot();
+        synchronized (this) {
+            if (closed || resources.size() + inFlight >= capacity)
+                throw new java.util.concurrent.RejectedExecutionException("Resource ownership capacity exceeded");
+            resources.addFirst(slot);
+        }
+        T handle;
+        try { handle = Objects.requireNonNull(acquisition.acquire()); }
+        catch (Exception | Error failure) {
+            synchronized (slot) { slot.ready = true; }
+            synchronized (this) { resources.remove(slot); }
+            throw failure;
+        }
+        synchronized (slot) { slot.handle = handle; slot.ready = true; }
+        if (isClosed()) {
+            // Keep the reserved slot if rollback fails or is asynchronous.
+            if (release(slot)) synchronized (this) { resources.remove(slot); }
+            throw new java.util.concurrent.RejectedExecutionException("Resource generation closed during acquisition");
+        }
+        return handle;
+    }
+    @SuppressWarnings("try")
+    private static final class Slot implements DeferredCleanup {
+        private AutoCloseable handle;
+        private boolean ready;
+        private boolean complete;
+        private boolean busy;
+        @Override public void close() throws Exception {
+            AutoCloseable current;
+            synchronized (this) {
+                if (!ready || complete || busy) return;
+                busy = true;
+                current = handle;
+            }
+            boolean done = false;
+            try {
+                if (current != null) current.close();
+                done = !(current instanceof DeferredCleanup deferred) || deferred.cleanupComplete();
+            } finally {
+                synchronized (this) {
+                    if (done) { complete = true; handle = null; }
+                    busy = false;
+                }
+            }
+        }
+        @Override public synchronized boolean cleanupComplete() { return complete; }
+    }
+
     public synchronized boolean isClosed() { return closed; }
-    public synchronized int size() { return resources.size(); }
+    public synchronized int size() { return resources.size() + inFlight; }
 
     @Override public void close() {
         Deque<AutoCloseable> pending;
         synchronized (this) {
-            if (closed) return;
+            if (releasing || (closed && !retryFailures && resources.isEmpty())) return;
             closed = true;
+            releasing = true;
             pending = new ArrayDeque<>(resources);
             resources.clear();
+            inFlight += pending.size();
         }
-        for (AutoCloseable resource : pending) release(resource);
+        try {
+            for (AutoCloseable resource : pending) {
+                boolean complete = release(resource);
+                synchronized (this) {
+                    if (!complete && (retryFailures || resource instanceof Slot)) resources.addLast(resource);
+                    inFlight--;
+                }
+            }
+        } finally { synchronized (this) { releasing = false; } }
     }
 
-    private void release(AutoCloseable resource) {
+    private boolean release(AutoCloseable resource) {
         try {
             resource.close();
-        } catch (Exception failure) {
+            return !(resource instanceof DeferredCleanup deferred) || deferred.cleanupComplete();
+        } catch (Throwable failure) {
             try { reportFailure.accept(failure); }
-            catch (RuntimeException ignored) { /* Reporting cannot interrupt cleanup. */ }
+            catch (Throwable ignored) { /* Reporting cannot interrupt cleanup. */ }
+            return false;
         }
     }
 }

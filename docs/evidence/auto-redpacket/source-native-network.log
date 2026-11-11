@@ -1,0 +1,4 @@
+PASS: 19 source hashes and 4 untouched source files after package relocation
+Native-callback and configuration adaptations require separate integration verification; this is not full behavior parity.
+
+ACTUAL_PROCESS_RETURN_CODE=0

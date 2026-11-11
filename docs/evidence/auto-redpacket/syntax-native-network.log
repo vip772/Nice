@@ -1,0 +1,3 @@
+PASS: javac parsed 25 actual payment Java sources; no type or host integration verification
+
+ACTUAL_PROCESS_RETURN_CODE=0

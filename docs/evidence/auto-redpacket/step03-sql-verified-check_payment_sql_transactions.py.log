@@ -1,0 +1,2 @@
+PASS: SQL journal commit/rollback, nested savepoint/release/rollback-to, implicit outer savepoint commit, thread isolation, bounded parser, capacity release, callback failure isolation and close; no host observer acceptance
+PASS: nested rollback-to/release expected delivery cross-checked with real SQLite in-memory transaction

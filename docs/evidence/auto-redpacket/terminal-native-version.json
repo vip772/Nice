@@ -1,0 +1,9 @@
+{
+  "source": "installed com.tencent.mm base.apk lib/arm64-v8a/libWCDB.so",
+  "sha256": "fa5af30e73a9a5ee9de5a27ed679d9539fb46a272a52c09265fa03d0c7c10f36",
+  "symbol": "_ZN4WCDB8Database10getVersionEv",
+  "symbol_address": "0x236bd0",
+  "string_address": "0xb09b7",
+  "result": "Custom build",
+  "limitation": "upstream master cannot establish bundled native implementation parity"
+}

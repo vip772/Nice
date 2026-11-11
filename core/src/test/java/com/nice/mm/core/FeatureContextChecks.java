@@ -23,6 +23,8 @@ public final class FeatureContextChecks {
         final com.nice.mm.core.host.HostCapabilities capabilities = new com.nice.mm.core.host.HostCapabilities(4, 4);
         @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
                 com.nice.mm.core.host.CapabilityKey<T> key) throws Exception { return capabilities.acquire(key); }
+        final AtomicInteger recoveries = new AtomicInteger();
+        @Override public void requestReinstallation(String feature) { recoveries.incrementAndGet(); }
         final SharedTasks tasks = new SharedTasks(1, 2, 4);
         final Map<String, TaskOwner> owners = new HashMap<>();
         final ResourceBudget handles = new ResourceBudget(4, 2, 4);
@@ -61,6 +63,12 @@ public final class FeatureContextChecks {
         }
         @Override public AutoCloseable observe(Executable method, String id, Consumer<Executable> callback) throws Exception {
             return hooks.subscribe(method, id, callback);
+        }
+        final Map<Executable,FeatureInterceptor> modifying = new HashMap<>();
+        @Override public AutoCloseable modify(Executable method, String id, FeatureInterceptor callback) {
+            if (modifying.size() >= 1) throw new RejectedExecutionException("Fixture physical budget");
+            modifying.put(method, callback);
+            return () -> modifying.remove(method);
         }
         @Override public void close() { capabilities.close(); tasks.close(); hooks.close(); }
     }
@@ -156,6 +164,45 @@ public final class FeatureContextChecks {
             rollback.apply(on, 3180);
             check(errors.size() == 1 && services.bytes.used() == 0 && services.handles.used() == 0);
             check(services.hooks.pointCount() == 0); rollback.close();
+            errors.clear();
+            FeatureRegistry paymentRollback = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+            FeatureContext[] failedContext = {null};
+            paymentRollback.register(definition, context -> {
+                failedContext[0] = context;
+                var paymentHooks = new PaymentHookRegistry(context);
+                paymentHooks.subscribe(method, false, ignored -> {});
+                context.own(() -> {
+                    var detached = new FutureTask<Void>(() -> { paymentHooks.close(); return null; });
+                    Thread closer = new Thread(detached, "payment-registry-close-check");
+                    closer.setDaemon(true);
+                    closer.start();
+                    detached.get(2, TimeUnit.SECONDS);
+                });
+                // Component catches installation failure. Session must still fail and unhook the first target.
+                try { paymentHooks.subscribe(PaymentHookChecks.class.getMethod("second"), false, ignored -> {}); }
+                catch (Exception expected) { }
+                check(!context.isActive());
+            });
+            paymentRollback.apply(on, 3180);
+            check(!failedContext[0].isActive() && services.modifying.isEmpty() && services.handles.used()==0);
+            check(errors.size()==1);
+            paymentRollback.close();
+            var payment = FeatureDefinitions.all().stream().filter(d -> d.id().equals(AutoRedPacketSettings.ID)).findFirst().orElseThrow();
+            var paymentSchema = FeatureDefinitions.schema(List.of(payment));
+            var paymentRegistry = new FeatureRegistry(paymentSchema, services, "com.tencent.mm", errors::add);
+            var installations = new AtomicInteger();
+            paymentRegistry.register(payment, context -> installations.incrementAndGet());
+            var paymentValues = new TreeMap<>(paymentSchema.defaults());
+            paymentValues.putAll(AutoRedPacketSettings.patch(paymentValues, Map.of("hb_auto_enable", true)));
+            paymentRegistry.apply(paymentValues, 3180);
+            paymentValues.putAll(AutoRedPacketSettings.patch(paymentValues, Map.of("hb_stats_count", 8)));
+            paymentRegistry.apply(paymentValues, 3180);
+            check(installations.get() == 1);
+            paymentValues.putAll(AutoRedPacketSettings.patch(paymentValues, Map.of("hb_skip_self", true)));
+            paymentRegistry.apply(paymentValues, 3180);
+            check(installations.get() == 2);
+            paymentRegistry.close();
+
         }
         System.out.println("PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore");
     }

@@ -1,0 +1,2 @@
+PASS: actual UI adapter registration/replacement, detach, observer replacement, capacities, worker rejection, late registration/close, rollback failures, isolated detach and cross-generation cleanup budgets
+JVM platform doubles only; actual Android behavior and feature UI integration remain pending.

@@ -1,0 +1,1 @@
+PASS: current fallback inventory {"ui": 14, "wcdb": 3, "wcdb_compat": 3, "android_sdk_database": 3, "fallback_message": 2, "scene_callbacks": 4} total=29; SDK framework declarations only; device wrapper/transaction and budget acceptance pending

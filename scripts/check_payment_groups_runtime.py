@@ -1,0 +1,59 @@
+"""Production new-group blocker refusal/replay execution; explicit host/config doubles."""
+from pathlib import Path
+import subprocess,tempfile
+root=Path(__file__).resolve().parents[1]
+fixtures={}
+fixtures['android/text/TextUtils.java']='package android.text;public class TextUtils {public static boolean isEmpty(CharSequence v){return v==null||v.length()==0;}public static boolean equals(CharSequence a,CharSequence b){return java.util.Objects.equals(a,b);}}'
+fixtures.update({
+'com/nice/mm/core/feature/FeatureContext.java':'package com.nice.mm.core.feature;public class FeatureContext {public boolean active=true;public boolean isActive(){return active;}public void own(AutoCloseable c){}public void report(Throwable t){}}',
+'com/nice/mm/runtime/host/payment/PaymentMainQueue.java':'package com.nice.mm.runtime.host.payment;import java.util.*;public class PaymentMainQueue {public static final Queue<Runnable> pending=new ArrayDeque<>();public static PaymentMainQueue open(Object c){return new PaymentMainQueue();}public boolean post(String k,long d,Runnable r){pending.add(r);return true;}public void close(){pending.clear();}}',
+'com/nice/mm/runtime/host/payment/RedPacketParser.java':'package com.nice.mm.runtime.host.payment;public class RedPacketParser {public static String normalizeUsername(String v){return v==null?"":v.trim();}public static boolean isGroupTalker(String v){return v.endsWith("@chatroom");}}',
+'com/nice/mm/runtime/features/redpacket/core/RedPacketSettings.java':'''package com.nice.mm.runtime.features.redpacket.core;import com.nice.mm.core.feature.*;import java.util.*;import java.util.function.*;public class RedPacketSettings {public static final String KEY_BLOCK_NEW_GROUP_KNOWN="hb_block_new_group_known",KEY_BLOCK_NEW_GROUP_ENABLE="hb_block_new_group_enable";public final FeatureContext context=new FeatureContext();public Map<String,Object> values=new HashMap<>();public boolean refuse,lose,hold;public PaymentTransactions serial;
+public final Queue<Runnable> worker=new ArrayDeque<>();public Runnable duringCommit=()->{};
+public void useRealTransactions(){serial=new PaymentTransactions(32,worker::add,new PaymentTransactions.Transport(){
+public PaymentSettingSnapshot read(){return new PaymentSettingSnapshot(values,values.keySet());}
+public PaymentTransactions.Result commit(Map<String,Object> expected,Map<String,Object> changes){duringCommit.run();values.putAll(changes);return PaymentTransactions.Result.COMMITTED;}
+},context::isActive,t->{},new PaymentSettingSnapshot(values,values.keySet()));}public final java.util.Queue<Runnable> held=new java.util.ArrayDeque<>();public FeatureContext getFeatureContext(){return context;}public boolean transact(Function<PaymentSettingSnapshot,Map<String,Object>> derive,Consumer<PaymentTransactions.Result> completion){if(serial!=null)return serial.submit(derive,completion);if(hold){held.add(()->{transact(derive,completion);});return true;}if(refuse)return false;Map<String,Object> changes=derive.apply(new PaymentSettingSnapshot(values,values.keySet()));values.putAll(changes);completion.accept(lose?PaymentTransactions.Result.FAILED:PaymentTransactions.Result.COMMITTED);return true;}}''',
+'com/nice/mm/runtime/features/redpacket/core/RedPacketRuleConfig.java':'''package com.nice.mm.runtime.features.redpacket.core;import java.util.*;public class RedPacketRuleConfig {public static final String KEY_BINDINGS="hb_rule_bindings_v1",KEY_TEMPLATES="hb_rule_templates_v1",KEY_DEFAULT_TEMPLATE_ID="hb_rule_default_template_id";public static String bindingKey(String id){return id;}public static List<RedPacketRuleBinding> parseBindings(String raw){List<RedPacketRuleBinding> r=new ArrayList<>();for(String id:raw.split(";"))if(!id.isEmpty())r.add(new RedPacketRuleBinding(id,id,id,false,"",false,null));return r;}public static String encodeBindings(List<RedPacketRuleBinding> list){StringBuilder s=new StringBuilder();for(var b:list)s.append(b.getTargetId()).append(';');return s.toString();}public static List<RedPacketRuleTemplate> parseTemplates(String s){return List.of();}}''',
+'com/nice/mm/runtime/features/redpacket/core/RedPacketRuleBinding.java':'package com.nice.mm.runtime.features.redpacket.core;public class RedPacketRuleBinding {final String id;public RedPacketRuleBinding(String a,String b,String c,boolean d,String e,boolean f,Object g){id=b;}public String getTargetId(){return id;}}',
+'com/nice/mm/runtime/features/redpacket/core/RedPacketRuleTemplate.java':'package com.nice.mm.runtime.features.redpacket.core;public class RedPacketRuleTemplate {public String getId(){return "";}}',
+ 'Groups.java': 'import com.nice.mm.runtime.host.payment.PaymentGroups;import java.util.*;import java.util.function.*;public class Groups implements PaymentGroups {public static final Groups INSTANCE=new Groups();public static boolean fail;public static int scans;public static List<String> rooms=List.of();public Consumer<Change> callback;public List<String> groups(){scans++;if(fail)throw new IllegalStateException();return rooms;}public AutoCloseable subscribe(Consumer<Change> c){callback=c;return ()->{if(callback==c)callback=null;};}}',
+'GroupChecks.java':'''import com.nice.mm.runtime.features.redpacket.core.*;import com.nice.mm.runtime.host.payment.PaymentMainQueue;import com.nice.mm.runtime.host.payment.PaymentGroups.Change;
+public class GroupChecks {static void check(boolean v){if(!v)throw new AssertionError();}static void drain(){int count=0;while(!PaymentMainQueue.pending.isEmpty()){check(++count<100);PaymentMainQueue.pending.remove().run();}}public static void main(String[] args)throws Exception {var settings=new RedPacketSettings();settings.values.put("hb_block_new_group_enable",true);var blocker=new RedPacketNewGroupBlocker(settings,Groups.INSTANCE,s->{});settings.refuse=true;blocker.install();Groups.INSTANCE.callback.accept(new Change("one@chatroom","insert",null));check(!settings.values.containsKey("hb_block_new_group_known"));settings.refuse=false;drain();check(settings.values.get("hb_block_new_group_known").equals("one@chatroom"));check(settings.values.get("hb_rule_bindings_v1").equals("one@chatroom;"));
+settings.refuse=true;Groups.INSTANCE.callback.accept(new Change("late@chatroom","insert",null));Groups.INSTANCE.callback.accept(new Change("late@chatroom","delete",null));settings.refuse=false;drain();check(!((String)settings.values.get("hb_block_new_group_known")).contains("late"));check(!((String)settings.values.get("hb_rule_bindings_v1")).contains("late"));
+settings.lose=true;Groups.INSTANCE.callback.accept(new Change("lost@chatroom","insert",null));settings.lose=false;drain();check(settings.values.get("hb_rule_bindings_v1").equals("one@chatroom;lost@chatroom;"));settings.refuse=true;Groups.INSTANCE.callback.accept(new Change("close@chatroom","insert",null));blocker.destroy();settings.refuse=false;drain();check(!((String)settings.values.get("hb_block_new_group_known")).contains("close"));
+var reconciled=new RedPacketSettings();reconciled.values.put("hb_block_new_group_enable",true);var reconcileBlocker=new RedPacketNewGroupBlocker(reconciled,Groups.INSTANCE,s->{});reconcileBlocker.install();Groups.rooms=java.util.List.of("first@chatroom","second@chatroom");Groups.INSTANCE.callback.accept(new Change(null,"reconcile",null));check(((String)reconciled.values.get("hb_block_new_group_known")).contains("first@chatroom"));check(((String)reconciled.values.get("hb_rule_bindings_v1")).contains("second@chatroom"));Groups.rooms=java.util.List.of("second@chatroom");Groups.INSTANCE.callback.accept(new Change(null,"reconcile",null));check(reconciled.values.get("hb_block_new_group_known").equals("second@chatroom"));Groups.rooms=java.util.List.of();
+reconciled.refuse=true;Groups.INSTANCE.callback.accept(new Change("stale@chatroom","insert",null));reconciled.refuse=false;Groups.INSTANCE.callback.accept(new Change(null,"reconcile",null));drain();check(!((String)reconciled.values.get("hb_block_new_group_known")).contains("stale@chatroom"));
+Groups.INSTANCE.callback.accept(new Change("second@chatroom","insert",null));check(((String)reconciled.values.get("hb_block_new_group_known")).contains("second@chatroom"));Groups.INSTANCE.callback.accept(new Change("stale@chatroom","insert",null));check(((String)reconciled.values.get("hb_block_new_group_known")).contains("stale@chatroom"));reconcileBlocker.destroy();
+var full=new RedPacketSettings();full.values.put("hb_block_new_group_enable",true);var saturated=new RedPacketNewGroupBlocker(full,Groups.INSTANCE,s->{});saturated.install();full.hold=true;
+Groups.INSTANCE.callback.accept(new Change("keep@chatroom","insert",null));
+for(int i=0;i<63;i++)Groups.INSTANCE.callback.accept(new Change("fill"+i+"@chatroom","insert",null));
+// A rejected delete must preserve the previously admitted insert's revision.
+Groups.INSTANCE.callback.accept(new Change("keep@chatroom","delete",null));
+full.hold=false;while(!full.held.isEmpty())full.held.remove().run();drain();check(((String)full.values.get("hb_block_new_group_known")).contains("keep@chatroom"));saturated.destroy();
+var duplicate=new RedPacketSettings();duplicate.values.put("hb_block_new_group_enable",true);var merged=new RedPacketNewGroupBlocker(duplicate,Groups.INSTANCE,s->{});merged.install();duplicate.refuse=true;
+for(int i=0;i<700;i++)Groups.INSTANCE.callback.accept(new Change("same@chatroom","insert",null));
+Groups.INSTANCE.callback.accept(new Change("other@chatroom","insert",null));duplicate.refuse=false;drain();check(((String)duplicate.values.get("hb_block_new_group_known")).contains("other@chatroom"));merged.destroy();
+Groups.fail=true;int scans=Groups.scans;
+var enumeration=new RedPacketNewGroupBlocker(new RedPacketSettings(),Groups.INSTANCE,s->{});enumeration.install();check(!PaymentMainQueue.pending.isEmpty());Groups.fail=false;drain();check(Groups.scans==scans+2);enumeration.destroy();
+var raced=new RedPacketSettings();raced.values.put("hb_block_new_group_enable",true);raced.useRealTransactions();
+var serialBlocker=new RedPacketNewGroupBlocker(raced,Groups.INSTANCE,s->{});serialBlocker.install();
+while(!raced.worker.isEmpty())raced.worker.remove().run();
+boolean[] changed={false};raced.duringCommit=()->{if(!changed[0]){changed[0]=true;Groups.INSTANCE.callback.accept(new Change("race@chatroom","delete",null));}};
+Groups.INSTANCE.callback.accept(new Change("race@chatroom","insert",null));
+while(!raced.worker.isEmpty())raced.worker.remove().run();drain();
+check(changed[0]);check(!((String)raced.values.get("hb_block_new_group_known")).contains("race@chatroom"));
+serialBlocker.destroy();raced.serial.close();
+System.out.println("PASS: admission saturation restores prior revision; 700 duplicate changes merge; failed enumeration retries; production new-group baseline/event refusal recovery, atomic known/binding changes, stale insert superseded by delete, lost reply dedup and close; host/config doubles");}}
+'''
+})
+with tempfile.TemporaryDirectory(prefix='nice-groups-') as tmp:
+ work=Path(tmp)
+ subprocess.run(['javac','--release','17','-d',tmp,*map(str,(root/'core/src/main/java').rglob('*.java'))],check=True)
+ sources=[]
+ for name,content in fixtures.items():
+  p=work/name.strip();p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);sources.append(str(p))
+ sources.append(str(root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentGroups.java'))
+ sources.append(str(root/'runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketNewGroupBlocker.java'))
+ subprocess.run(['javac','--release','17','-cp',tmp,'-d',tmp,*sources],check=True)
+ subprocess.run(['java','-cp',tmp,'GroupChecks'],check=True,timeout=30)

@@ -7,9 +7,15 @@ import java.util.function.Consumer;
 
 /** Trusted runtime adapter. Business installers receive only FeatureContext. */
 public interface FeatureResources {
+    /** Trusted module package path supplied by the injection framework, never host package discovery. */
+    default String moduleApkPath() { throw new UnsupportedOperationException("Module path unavailable"); }
     default <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
         throw new UnsupportedOperationException("Host capability unavailable");
+    }
+    /** Enqueue one control refresh; never reinstall synchronously from a business callback. */
+    default void requestReinstallation(String feature) {
+        throw new UnsupportedOperationException("Feature recovery unavailable");
     }
     TaskOwner tasks(String feature, Consumer<Throwable> errors);
     <K, V> BudgetCache<K, V> cache(String feature);

@@ -1,0 +1,7 @@
+{
+  "core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java": "48b10635f681a57916d52d11a92251f4e4163fea0a33087387d3d30e9b942cfa",
+  "core/src/main/java/com/nice/mm/core/feature/FeatureContext.java": "85d5794c75933d752fa6c4bac1a36d42eb8d26bc4e5ae259f3bfd51832433f58",
+  "core/src/main/java/com/nice/mm/core/feature/FeatureController.java": "d244b5cd27b8f83e0258cb0446d391baba64566aa1379bb998f2a067cd8dd3d4",
+  "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentResources.java": "bf1a10cce9f2c727e684f20f432a6ccdcadb242f968bc24ec045e462c22166de",
+  "core/src/test/java/com/nice/mm/core/CoreChecks.java": "292e82d832e52e1c9ca4ec5689e32dc5dd281616a25029f1afd1b43d7fbe9efe"
+}

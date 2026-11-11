@@ -1,0 +1,28 @@
+"""SDK/Compose compiler check of real payment page and SettingsModel, without Gradle/APK."""
+from pathlib import Path
+import subprocess, tempfile, zipfile, re
+root=Path(__file__).resolve().parents[1]
+cache=Path('/root/.gradle/caches')
+libs=Path('/tmp/pl-kotlin-libs')
+with tempfile.TemporaryDirectory(prefix='nice-payment-page-') as tmp:
+ out=Path(tmp); deps=list(cache.glob('9.7.0/transforms/*/transformed/*/jars/classes.jar'))
+ for group in ['androidx.lifecycle','androidx.annotation','androidx.savedstate','org.jetbrains.kotlinx','androidx.collection']:
+  deps.extend((cache/'modules-2/files-2.1'/group).glob('*/*/*/*.jar'))
+ for aar in Path('/tmp/nice-compose-deps').glob('*.aar'):
+  target=out/(aar.stem+'.jar')
+  with zipfile.ZipFile(aar) as archive: target.write_bytes(archive.read('classes.jar'))
+  deps.append(target)
+ deps.extend([Path('/usr/lib/android-sdk/platforms/android-36/android.jar'),Path('/tmp/nice-stage2/api102.jar'),libs/'kotlin-stdlib-2.4.0.jar'])
+ deps.extend(cache.glob('modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/*/*/*.jar'))
+ cp=':'.join(map(str,[out,*deps]))
+ metadata=(root/'app/build.gradle.kts').read_text()
+ version=re.search(r'versionName.*?([0-9]+[.][0-9]+[.][0-9]+)',metadata).group(1)
+ code=re.search(r'versionCode.*?([0-9]+)',metadata).group(1)
+ generated=out/'BuildConfig.java'
+ generated.write_text('package com.nice.mm;public final class BuildConfig {public static final String VERSION_NAME='+chr(34)+version+chr(34)+';public static final int VERSION_CODE='+code+';public static final String APPLICATION_ID='+chr(34)+'com.nice.mm'+chr(34)+';}')
+ java=[generated,*list((root/'core/src/main/java').rglob('*.java')),*list((root/'runtime/src/main/java').rglob('*.java'))]
+ kotlin=list((root/'runtime/src/main/java').rglob('*.kt'))
+ app=[root/'app/src/main/java/com/nice/mm/SettingsModel.kt',*list((root/'app/src/main/java/com/nice/mm/ui').glob('*.kt'))]
+ plugin=list(cache.glob('modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.0/*/*.jar'))[0]
+ subprocess.run(['java','-Xmx768m','-cp',':'.join(map(str,libs.glob('*.jar'))),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17','-Xplugin='+str(plugin),'-classpath',cp,'-d',tmp,*map(str,kotlin+app+java)],check=True)
+print('PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8')

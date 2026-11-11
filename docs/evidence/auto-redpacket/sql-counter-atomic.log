@@ -1,0 +1,3 @@
+PASS: adapter SQL atomic config/marker rollback, reopen/idempotence, 1002 markers, concurrent duplicate serialization, indexed lookup, reset/import rollback and incompatible-layout rejection preserving original bytes
+Local SQLite uses representative payload bytes; actual ConfigCodec is covered by Java checks; Android/Binder remains pending.
+PASS: counter event lost-reply/reopen deduplication, separate success/failure markers, atomic rollback and concurrent duplicate commit; SQL model, not actual Android adapter execution

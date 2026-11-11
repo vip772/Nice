@@ -1,0 +1,12 @@
+/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java:6: warning: [try] auto-closeable resource DeferredCleanup has a member method close() that could throw InterruptedException
+public interface DeferredCleanup extends AutoCloseable {
+       ^
+error: warnings found and -Werror specified
+1 error
+1 warning
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_ui.py", line 194, in <module>
+    subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',str(work/'classes'),*map(str,sources)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-Xlint:all', '-Werror', '-d', '/tmp/nice-payment-ui-ak2sbif9/classes', '/tmp/nice-payment-ui-ak2sbif9/PaymentUiChecks.java', '/tmp/nice-payment-ui-ak2sbif9/android/os/Looper.java', '/tmp/nice-payment-ui-ak2sbif9/android/os/Handler.java', '/tmp/nice-payment-ui-ak2sbif9/android/view/ViewTreeObserver.java', '/tmp/nice-payment-ui-ak2sbif9/android/view/View.java', '/tmp/nice-payment-ui-ak2sbif9/com/nice/mm/core/feature/FeatureContext.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentUiResources.java']' returned non-zero exit status 1.

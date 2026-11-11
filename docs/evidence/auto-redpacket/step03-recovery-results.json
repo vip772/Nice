@@ -1,0 +1,52 @@
+{
+  "status": "partial-not-approved",
+  "scope": "Runtime recovery adapter and real core registry with explicit Android lifecycle substitutes; formal redpacket installer not registered; no device acceptance",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_host_recovery_signals.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/recovery-final-check_host_recovery_signals.log",
+      "tail": "PASS: real registry failure/recovery generations, idle gate, late callbacks, unregister retry, register rollback and 700-event control merge; Android lifecycle is substituted\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/recovery-final-check_payment_runtime_sdk.log",
+      "tail": ": shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback\nPASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles\nPASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback\nPASS: RuntimeServices and payment platform/config adapters SDK/API102 compile plus production runtime hook regression; unfinished host-dependent payment business excluded\nNote: Some input files use or override a deprecated API.\nNote: Recompile with -Xlint:deprecation for details.\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/recovery-final-check_project.log",
+      "tail": "ntent selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)\nPASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation\nPASS: javac parsed 29 actual payment Java sources; no type or host integration verification\nPASS: business feature resource guardrails and prohibited-code fixtures\nPASS: XML, application identity and initial source boundary guardrails\nPASS: no launcher or LSP settings entry, retired sample feature\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_foundation.py"
+      ],
+      "returncode": 0,
+      "log": "docs/evidence/auto-redpacket/recovery-final-check_payment_foundation.log",
+      "tail": " eviction, atomic admission, immutable snapshot and late-write rejection after close\nPASS: payment shared before/after, multi-component ordering, failure isolation, close and budgets\nPASS: recent-event expiry, saturation admission, monotonic clock and concurrent duplicate exclusion\nPASS: notification partial delivery, replay, duplicate/stale receipts, close, count/byte budgets, fairness and 40x8 concurrent admission\nPASS: statistics refusal/conflict recovery, bounded timed retries, ambiguous counter no-repeat, idempotent amount retry, stale/duplicate receipts, close and capacities\nPayment foundation checks complete; feature integration, UI, full runtime and device acceptance remain pending.\n"
+    }
+  ],
+  "sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java": "aed340b24c059e70e765409c8a0b45fa00d4cbc0c8304ac3c64c8042a0d3229e",
+    "runtime/src/main/java/com/nice/mm/runtime/platform/HostRecoverySignals.java": "2eebbcba7fb0e7126f29c851581e17b91721d9fa8d3bca1b78b8b617f3d7ff82",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java": "3be02ef54be53a6c69c3f558822a8f53eb4a749d4952c6bf291719ed95e48d95",
+    "scripts/check_host_recovery_signals.py": "c01b097ade94d97659f34949a2ef6184631e0e3f7ee43f32caa9ffeb7739bd65"
+  },
+  "diff_check": {
+    "returncode": 0,
+    "output": ""
+  }
+}

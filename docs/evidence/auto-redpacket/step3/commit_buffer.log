@@ -1,0 +1,1 @@
+PASS: nested deferral, commit exactly once, rollback, 256 event/16 transaction rejection, 2MiB local/4MiB cross-generation byte rejection and release, close releases and late work rejection

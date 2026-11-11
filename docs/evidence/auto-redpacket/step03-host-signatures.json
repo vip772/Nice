@@ -1,0 +1,22 @@
+{
+  "version": 3180,
+  "member_name": "Lb41/u1;->l(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+  "argument_order": [
+    "member",
+    "group"
+  ],
+  "member_smali_sha256": "5e3316bb7ad048d2efe83bb9d10f6f7c7e4f8892d13f13e5ea2fa63d1aff8668",
+  "wcdb_smali_sha256": "49709dad641654e51f93a63754f44fb30f7f1ed7a240fb073145b2d5b885fcb0",
+  "wcdb_wrapper_delegation": {
+    "insert": "insertWithOnConflict",
+    "insertOrThrow": "insertWithOnConflict",
+    "replace": "insertWithOnConflict",
+    "replaceOrThrow": "insertWithOnConflict",
+    "update": "updateWithOnConflict"
+  },
+  "limitations": [
+    "smali metadata and reviewed body; no host execution",
+    "device SQLite canonical signatures must be rechecked in inventory",
+    "member roomdata fallback and notification worker integration not completed"
+  ]
+}

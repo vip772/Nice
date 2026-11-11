@@ -22,6 +22,15 @@ public class Bundle {
     public String getString(String key, String fallback) {
         String value=getString(key); return value==null ? fallback : value;
     }
+    public void putBoolean(String key, boolean value) { values.put(key,value); }
+    public void putInt(String key, int value) { values.put(key,value); }
+    public void putBundle(String key, Bundle value) { values.put(key,value); }
+    public Bundle getBundle(String key) { return (Bundle)values.get(key); }
+    public Object get(String key) { return values.get(key); }
+    public int size() { return values.size(); }
+    public boolean isEmpty() { return values.isEmpty(); }
+    public boolean containsKey(String key) { return values.containsKey(key); }
+    public Set<String> keySet() { return values.keySet(); }
     public void putLong(String key, long value) { values.put(key,value); }
     public void putStringArrayList(String key, ArrayList<String> value) { values.put(key,value); }
     public ArrayList<String> getStringArrayList(String key) {
@@ -32,11 +41,41 @@ public class Bundle {
         return result;
     }
 }''',
+    'android/os/Looper.java': '''package android.os;
+public final class Looper {
+    private static final Looper MAIN = new Looper();
+    private static final ThreadLocal<Boolean> UI = ThreadLocal.withInitial(() -> false);
+    public static Looper myLooper() { return UI.get() ? MAIN : null; }
+    public static Looper getMainLooper() { return MAIN; }
+    public static void setMain(boolean value) { UI.set(value); }
+}''',
+    # Deliberately rejects SQLite access: this suite exercises the actual AtomicFile owner only.
+    # SQLite transaction behavior has its own SQL checks; Android execution remains pending.
+    'com/nice/mm/runtime/config/PaymentAmountStore.java': '''package com.nice.mm.runtime.config;
+import android.content.Context;
+import com.nice.mm.core.config.ConfigSchema;
+import java.util.Map;
+final class PaymentAmountStore implements AutoCloseable {
+    static final String NAME = "nice-payment-amount-v1.db";
+    PaymentAmountStore(Context context) { throw new AssertionError("SQLite path outside this suite"); }
+    byte[] readConfiguration() { throw new AssertionError(); }
+    void replace(byte[] bytes, boolean clear) { throw new AssertionError(); }
+    boolean record(String id, int fen, String epoch, Map<String,Object> current, ConfigSchema schema) { throw new AssertionError(); }
+    boolean recordCounter(String identity, boolean success, String epoch, java.util.Map<String,Object> current, com.nice.mm.core.config.ConfigSchema schema) { throw new AssertionError("SQLite path outside this suite"); }
+    String epoch() { throw new AssertionError(); }
+    boolean contains(String id) { throw new AssertionError(); }
+    public void close() { }
+}''',
     'android/net/Uri.java': '''package android.net;
 public class Uri { public static Uri parse(String value) { return new Uri(); } }''',
     'android/content/ContentResolver.java': '''package android.content;
 public class ContentResolver {
-    public void notifyChange(android.net.Uri uri, Object observer) { }
+    public static Runnable callback;
+    public static int notifications;
+    public void notifyChange(android.net.Uri uri, Object observer) {
+        notifications++;
+        if (callback != null) callback.run();
+    }
 }''',
     'android/content/Context.java': '''package android.content;
 public class Context {
@@ -44,6 +83,7 @@ public class Context {
     public Context(java.io.File directory) { this.directory=directory; }
     public Context getApplicationContext() { return this; }
     public java.io.File getFilesDir() { return directory; }
+    public java.io.File getDatabasePath(String name) { return new java.io.File(directory,name); }
     public ContentResolver getContentResolver() { return new ContentResolver(); }
 }''',
     'android/util/AtomicFile.java': '''package android.util;
@@ -79,6 +119,35 @@ public final class LoggingChecks {
         ConfigStore store=new ConfigStore(context);
         RuntimeDiagnostics diagnostics=new RuntimeDiagnostics(context);
         String key=ConfigSchema.LOGGING_ENABLED.id();
+        android.os.Looper.setMain(true);
+        try { store.read(); throw new AssertionError("UI read accepted"); }
+        catch (RejectedExecutionException expected) { }
+        try { store.update(key,true); throw new AssertionError("UI write accepted"); }
+        catch (RejectedExecutionException expected) { }
+        try { store.reset(); throw new AssertionError("UI reset accepted"); }
+        catch (RejectedExecutionException expected) { }
+        android.os.Looper.setMain(false);
+        ExecutorService observer=Executors.newSingleThreadExecutor();
+        android.content.ContentResolver.callback = () -> {
+            Future<?> observed=observer.submit(() -> {
+                try { store.read(); } catch (IOException failure) { throw new UncheckedIOException(failure); }
+            });
+            try { observed.get(2,TimeUnit.SECONDS); }
+            catch (Exception failure) { throw new AssertionError("Observer blocked on configuration lock",failure); }
+        };
+        try {
+            int before=android.content.ContentResolver.notifications;
+            store.update(key,true);
+            check(android.content.ContentResolver.notifications==before+1);
+            store.reset();
+            check(android.content.ContentResolver.notifications==before+2);
+            try { store.update("invalid.key",true); throw new AssertionError("Unknown key accepted"); }
+            catch (IllegalArgumentException expected) { }
+            check(android.content.ContentResolver.notifications==before+2);
+        } finally {
+            android.content.ContentResolver.callback=null;
+            observer.shutdownNow();
+        }
         store.report(event("loaded"));
         check(diagnostics.snapshot().getStringArrayList("logs").isEmpty());
         check("已加载".equals(diagnostics.snapshot().getString("state")));
@@ -110,7 +179,7 @@ public final class LoggingChecks {
         store.reset(); check(Boolean.FALSE.equals(store.read().get(key)));
         store.restore(new ByteArrayInputStream(backup.toByteArray()));
         check(Boolean.TRUE.equals(store.read().get(key)));
-        System.out.println("PASS: actual report persistence, disabled concurrent reports, preserved status/history, clear/re-enable, 64-event bound, backup/reset/restore");
+        System.out.println("PASS: worker-only configuration, out-of-lock observer reentry, single commit notification/no failed-write notification, actual report persistence, disabled concurrent reports, preserved status/history, clear/re-enable, 64-event bound, backup/reset/restore");
     }
 }'''
 }
@@ -123,7 +192,7 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
     sources = list(work.rglob('*.java'))
     sources += list((root / 'core/src/main/java').rglob('*.java'))
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/config' / name
-                for name in ['ConfigStore.java', 'RuntimeDiagnostics.java']]
+                for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java']]
     classes = work / 'classes'
     classes.mkdir()
     data = work / 'data'

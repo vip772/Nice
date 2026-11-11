@@ -1,0 +1,1 @@
+PASS: production DB observer exact six canonical targets, failed/zero writes ignored, insert/delete delivery, identity id=2 filtering, unsubscribe and late-close rejection; explicit host doubles
