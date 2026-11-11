@@ -12,6 +12,7 @@ for variant in ['release']:
         sdk = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT', '/usr/lib/android-sdk')))
         aapt = sdk/'build-tools/36.0.0/aapt2'
         tree = subprocess.check_output([str(aapt), 'dump', 'xmltree', str(apk), '--file', 'AndroidManifest.xml'], text=True)
+        assert 'android.permission.POST_NOTIFICATIONS' in tree, 'Missing merged notification permission'
         assert 'android.intent.category.LAUNCHER' not in tree
         assert 'de.robv.android.xposed.category.MODULE_SETTINGS' not in tree
         assert not re.search(r'android:debuggable[^\n]*=\s*(?:true|0xffffffff)', tree), 'Release must not be debuggable'

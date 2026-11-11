@@ -1,0 +1,11 @@
+# CI构建失败复核与修正
+
+输入：用户提供logs_116294893571.zip，失败源码ed76377。已读取全部任务日志，未轮询Actions。
+
+唯一报告的致命错误为:app:lintRelease的NotificationPermission：targetSdk 35时，PaymentNotificationResources调用NotificationManager.notify，但合并应用Manifest缺少android.permission.POST_NOTIFICATIONS。Lint汇总1 error/29 warnings，日志未附完整Lint报告，不能逐项判断29条警告。Java/Kotlin编译任务已通过；日志出现R8任务且未报告R8错误，不等于最终APK已完成或已通过签名验收。so无法strip、API过时、Kotlin参数名和Node废弃提示均非本次失败原因。
+
+修正：runtime Manifest声明POST_NOTIFICATIONS，让能力提供模块自行贡献合并权限；保留Lint默认失败策略，不添加SuppressLint、不关闭检查。注入通知使用hostContext，原路径已有areNotificationsEnabled、渠道禁用检查、Throwable失败返回与finally资源回滚；模块权限声明不等于替微信授予运行时权限，也不新增自动弹窗。
+
+防回归：check_project.py校验runtime权限声明；check_apk.py校验真实最终APK合并Manifest中的权限。新增声明检查已随项目回归通过；APK检查仅语法校验，等待CI产物阶段真实执行。
+
+本地验证：check_project.py日志完成并PASS；check_payment_notifications.py PASS，覆盖发布/失败回滚、取消失败保留占额、跨代容量、40次关闭发布竞争及worker检查。py_compile和git diff --check通过。本地未运行Gradle或构建APK，新版Lint/Android/R8仍待CI验证；红包总清单保持2/3，实机验收未完成。

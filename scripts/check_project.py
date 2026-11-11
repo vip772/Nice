@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[1]
 from feature_guardrails import check as check_features
 check_features(root)
+runtime_manifest = ET.parse(root/'runtime/src/main/AndroidManifest.xml').getroot()
+assert any(node.get('{http://schemas.android.com/apk/res/android}name') == 'android.permission.POST_NOTIFICATIONS' for node in runtime_manifest.findall('uses-permission')), 'Runtime notification capability requires merged permission declaration'
 for p in root.rglob('*.xml'):
     if 'build' not in p.parts:
         ET.parse(p)
