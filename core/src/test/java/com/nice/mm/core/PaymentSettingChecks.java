@@ -12,6 +12,7 @@ import java.util.Set;
 public final class PaymentSettingChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
+        retiredWishSettings();
         check(com.nice.mm.core.feature.PaymentVibrationPattern.valid("0,180,80,180"));
         for (String invalid : new String[] {"", "0", "0,0", "0,-1", "0,5001", "0,5000,5000,1", "0,1,"}) {
             check(!com.nice.mm.core.feature.PaymentVibrationPattern.valid(invalid));
@@ -150,4 +151,97 @@ public final class PaymentSettingChecks {
         }
         System.out.println("PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge");
     }
+
+    /** Decode the real pre-removal schema without dropping independent replies, notices or other features. */
+    private static void retiredWishSettings() throws Exception {
+        var schema = com.nice.mm.core.config.ConfigSchema.standard();
+        var keys = new java.util.ArrayList<>(schema.keys());
+        for (String name : java.util.List.of("hb_wish_enable", "hb_wish_random")) {
+            keys.add(new com.nice.mm.core.config.SettingKey<>("auto_redpacket." + name, "auto_redpacket",
+                    Boolean.class, false, 1, com.nice.mm.core.config.BackupPolicy.INCLUDE, value -> true));
+        }
+        for (String name : java.util.List.of("hb_wish_text", "hb_wish_templates")) {
+            keys.add(new com.nice.mm.core.config.SettingKey<>("auto_redpacket." + name, "auto_redpacket",
+                    String.class, "", 1, com.nice.mm.core.config.BackupPolicy.INCLUDE,
+                    value -> value.length() <= 4096 && value.indexOf(0) < 0));
+        }
+        var previous = new com.nice.mm.core.config.ConfigSchema(keys);
+        var values = new java.util.TreeMap<String, Object>(previous.defaults());
+        values.putAll(AutoRedPacketSettings.patch(values, Map.of(
+                "hb_auto_enable", true, "hb_reply_enable", true, "hb_reply_text", "保留自动回复",
+                "hb_notify_toast_enable", true, "hb_notify_toast_text", "保留领取提示", "hb_stats_count", 7)));
+        values.put(com.nice.mm.core.config.ConfigSchema.LOGGING_ENABLED.id(), true);
+        values.put("auto_redpacket.hb_wish_enable", true);
+        values.put("auto_redpacket.hb_wish_random", true);
+        values.put("auto_redpacket.hb_wish_text", "旧祝福语");
+        values.put("auto_redpacket.hb_wish_templates", "旧候选一|旧候选二");
+        String retainedPresence = values.get(AutoRedPacketSettings.PRESENT.id()).toString();
+        values.put(AutoRedPacketSettings.PRESENT.id(), retainedPresence
+                + ",hb_wish_enable,hb_wish_random,hb_wish_text,hb_wish_templates");
+
+        for (boolean backup : new boolean[] { false, true }) {
+            byte[] bytes = com.nice.mm.core.config.ConfigCodec.encode(previous, values, backup);
+            check(Boolean.TRUE.equals(com.nice.mm.core.config.ConfigCodec.decode(previous, bytes, backup)
+                    .get("auto_redpacket.hb_wish_enable")));
+            Map<String, Object> restored = com.nice.mm.core.config.ConfigCodec.decode(schema, bytes, backup);
+            check(restored.equals(com.nice.mm.core.config.ConfigCodec.decodeCurrentOrLegacy(bytes, backup)));
+            check(restored.get(AutoRedPacketSettings.PRESENT.id()).equals(retainedPresence));
+            check(restored.keySet().stream().noneMatch(id -> id.startsWith("auto_redpacket.hb_wish_")));
+            var snapshot = AutoRedPacketSettings.snapshot(restored);
+            check(snapshot.getBoolean("hb_auto_enable", false));
+            check(snapshot.getBoolean("hb_reply_enable", false));
+            check(snapshot.getString("hb_reply_text", "").equals("保留自动回复"));
+            check(snapshot.getBoolean("hb_notify_toast_enable", false));
+            check(snapshot.getString("hb_notify_toast_text", "").equals("保留领取提示"));
+            check(Boolean.TRUE.equals(restored.get(com.nice.mm.core.config.ConfigSchema.LOGGING_ENABLED.id())));
+            check(backup ? !snapshot.contains("hb_stats_count") : snapshot.getInt("hb_stats_count", 0) == 7);
+            byte[] exported = com.nice.mm.core.config.ConfigCodec.encode(schema, restored, backup);
+            check(com.nice.mm.core.config.ConfigCodec.decode(schema, exported, backup).equals(restored));
+            String exportedText = new String(exported, java.nio.charset.StandardCharsets.ISO_8859_1);
+            check(!exportedText.contains("hb_wish_"));
+        }
+        for (String name : java.util.List.of("hb_wish_enable", "hb_wish_random", "hb_wish_text", "hb_wish_templates")) {
+            check(!AutoRedPacketSettings.BY_SOURCE_KEY.containsKey(name));
+            try {
+                AutoRedPacketSettings.patch(schema.defaults(), Map.of(name, true));
+                throw new AssertionError("Retired wish setting accepted for writing");
+            } catch (IllegalArgumentException expected) { /* Read compatibility never re-enables retired writes. */ }
+        }
+        for (String presence : java.util.List.of("hb_wish_enable", "hb_wish_enable,hb_wish_text")) {
+            var onlyRetired = new java.util.TreeMap<String, Object>(previous.defaults());
+            onlyRetired.put(AutoRedPacketSettings.PRESENT.id(), presence);
+            var restored = com.nice.mm.core.config.ConfigCodec.decode(schema,
+                    com.nice.mm.core.config.ConfigCodec.encode(previous, onlyRetired, false), false);
+            check(restored.get(AutoRedPacketSettings.PRESENT.id()).equals(""));
+            AutoRedPacketSettings.snapshot(restored);
+        }
+        // The exact allowlist must not swallow unknown settings, invalid old values or malformed presence.
+        for (Map.Entry<String, Object> invalid : java.util.List.of(
+                Map.entry("auto_redpacket.hb_wish_unknown", (Object) true),
+                Map.entry("auto_redpacket.hb_wish_enable", (Object) "wrong type"),
+                Map.entry("auto_redpacket.hb_wish_text", (Object) "x".repeat(4097)),
+                Map.entry(AutoRedPacketSettings.PRESENT.id(), (Object) "hb_wish_enable,hb_unknown"),
+                Map.entry(AutoRedPacketSettings.PRESENT.id(), (Object) "hb_wish_enable,"),
+                Map.entry(AutoRedPacketSettings.PRESENT.id(), (Object) "hb_wish_enable,hb_stats_count"))) {
+            var permissiveKeys = new java.util.ArrayList<>(previous.keys());
+            permissiveKeys.removeIf(key -> key.id().equals(invalid.getKey()));
+            var valueType = invalid.getValue() instanceof Boolean ? Boolean.class : String.class;
+            if (valueType == Boolean.class) {
+                permissiveKeys.add(new com.nice.mm.core.config.SettingKey<>(invalid.getKey(), "fixture",
+                        Boolean.class, false, 1, com.nice.mm.core.config.BackupPolicy.INCLUDE, value -> true));
+            } else {
+                permissiveKeys.add(new com.nice.mm.core.config.SettingKey<>(invalid.getKey(), "fixture",
+                        String.class, "", 1, com.nice.mm.core.config.BackupPolicy.INCLUDE, value -> true));
+            }
+            var fixture = new com.nice.mm.core.config.ConfigSchema(permissiveKeys);
+            byte[] bytes = com.nice.mm.core.config.ConfigCodec.encode(fixture,
+                    Map.of(invalid.getKey(), invalid.getValue()), true);
+            try {
+                com.nice.mm.core.config.ConfigCodec.decode(schema, bytes, true);
+                throw new AssertionError("Invalid retired configuration accepted: " + invalid.getKey());
+            } catch (java.io.IOException expected) { /* Removals do not weaken config validation. */ }
+        }
+        System.out.println("PASS: retired wish local/backup decode preserves other settings, rejects retired writes and invalid data");
+    }
+
 }

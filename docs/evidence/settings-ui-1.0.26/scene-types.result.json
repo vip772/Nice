@@ -1,0 +1,10 @@
+{
+  "name": "scene-types",
+  "command": [
+    "python3",
+    "scripts/check_payment_scene_types.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 1.84,
+  "log": "scene-types.log"
+}

@@ -1,0 +1,2 @@
+PASS: scene metadata resolution and version rejection; signature-only doubles, no host invocation
+PASS: all four active scene signatures match stored installed-APK DEX metadata, with no wish class double; APK SHA256 41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba

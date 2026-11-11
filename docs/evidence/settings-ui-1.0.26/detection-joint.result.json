@@ -1,0 +1,10 @@
+{
+  "name": "detection-joint",
+  "command": [
+    "python3",
+    "scripts/check_payment_detection_joint.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 25.11,
+  "log": "detection-joint.log"
+}

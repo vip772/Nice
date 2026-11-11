@@ -40,10 +40,6 @@ public final class AutoRedPacketSettings {
         define(keys, "hb_block_new_group_known", String.class, "", BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_log_enable", Boolean.class, false, BackupPolicy.INCLUDE);
         define(keys, "hb_check_times", Integer.class, 10, BackupPolicy.INCLUDE);
-        define(keys, "hb_wish_enable", Boolean.class, false, BackupPolicy.INCLUDE);
-        define(keys, "hb_wish_text", String.class, "", BackupPolicy.INCLUDE);
-        define(keys, "hb_wish_random", Boolean.class, false, BackupPolicy.INCLUDE);
-        define(keys, "hb_wish_templates", String.class, "", BackupPolicy.INCLUDE);
         define(keys, "hb_stats_count", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_stats_amount", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_stats_failed", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);

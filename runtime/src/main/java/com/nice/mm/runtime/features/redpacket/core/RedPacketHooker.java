@@ -18,7 +18,6 @@ import com.nice.mm.runtime.features.redpacket.notify.RedPacketNotificationCenter
 import com.nice.mm.runtime.features.redpacket.notify.RedPacketNotifier;
 import com.nice.mm.runtime.features.redpacket.notify.RedPacketTemplateFormatter;
 import com.nice.mm.runtime.features.redpacket.reply.RedPacketAutoReply;
-import com.nice.mm.runtime.features.redpacket.reply.RedPacketWishSender;
 import com.nice.mm.runtime.host.payment.PaymentReflection;
 
 /**
@@ -46,7 +45,6 @@ public class RedPacketHooker {
     private final RedPacketUiAutomator uiAutomator;
     private final RedPacketSilentHandler silentHandler;
     private final RedPacketAutoReply autoReply;
-    private final RedPacketWishSender wishSender;
     private final RedPacketNewGroupBlocker newGroupBlocker;
 
     // ---- 快速设置缓存 ----
@@ -133,12 +131,6 @@ public class RedPacketHooker {
                 new com.nice.mm.runtime.host.payment.PaymentVoiceSender(featureContext, context, hostVersion, classLoader)
         );
         this.autoReply.mediaFiles(new com.nice.mm.runtime.host.payment.PaymentMediaFiles(featureContext, context));
-        this.wishSender = new RedPacketWishSender(
-                new com.nice.mm.runtime.host.payment.PaymentSceneTypes(hostVersion, classLoader),
-                settings,
-                new com.nice.mm.runtime.host.payment.PaymentNetwork(featureContext, hostVersion, classLoader),
-                this::logx
-        );
         this.silentHandler = new RedPacketSilentHandler(
                 featureContext,
                 new com.nice.mm.runtime.host.payment.PaymentSceneTypes(hostVersion, classLoader),
@@ -334,10 +326,9 @@ public class RedPacketHooker {
         }
     }
 
-    // ==================== 自动祝福语 ====================
+    // ==================== 静默领取结果 ====================
 
-    private void handleSilentReceived(String amount, String talker,
-                                      String nativeUrl, String sendId, Object jsonObj) {
+    private void handleSilentReceived(String amount, String talker, String nativeUrl) {
         if (resources.isClosed() || !settings.isEnabled()) return;
         try { featureContext.submit(() -> {
             if (resources.isClosed() || !settings.isEnabled()) return;
@@ -346,7 +337,6 @@ public class RedPacketHooker {
             notificationCenter.notifyReceived(amount, talker, nativeUrl, rule);
             autoReply.replyAfterGrabbed(nativeUrl, talker, amount, false);
         }); } catch (RuntimeException rejected) { resources.report(rejected); }
-        wishSender.sendFromOpenResult(sendId, jsonObj);
     }
 
     private void handleSilentFailed(String talker, String nativeUrl, String sendId, String reason) {

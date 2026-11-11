@@ -1,0 +1,52 @@
+[
+  {
+    "name": "foundation",
+    "command": [
+      "python3",
+      "scripts/check_payment_foundation.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 15.88,
+    "log": "foundation.log"
+  },
+  {
+    "name": "backup-archive",
+    "command": [
+      "python3",
+      "scripts/check_payment_backup_archive.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 6.54,
+    "log": "backup-archive.log"
+  },
+  {
+    "name": "scene-types",
+    "command": [
+      "python3",
+      "scripts/check_payment_scene_types.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 1.84,
+    "log": "scene-types.log"
+  },
+  {
+    "name": "installation-budget",
+    "command": [
+      "python3",
+      "scripts/check_payment_installation_budget.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 37.93,
+    "log": "installation-budget.log"
+  },
+  {
+    "name": "core-runtime-sdk",
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 27.69,
+    "log": "core-runtime-sdk.log"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "silent-callback",
+  "command": [
+    "python3",
+    "scripts/check_payment_silent_runtime.py",
+    "--kotlin-libs",
+    "/tmp/pl-kotlin-libs"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 19.43,
+  "log": "silent-callback.log"
+}

@@ -1,0 +1,3 @@
+PASS pre-removal wish archive restores other configuration/media and drops retired fields/presence
+PASS real configured archive/definition and real Session 67-resource rollback at every acquisition, reopen and idempotent close; synthetic handles, not native installer
+PASS real archive configuration/media roundtrip, unknown entry and path traversal rejection

@@ -1,0 +1,167 @@
+{
+  "baseline": "8236520a530ea4f149a90d431a9cf41546dc3551",
+  "version_name": "1.0.26",
+  "version_code": 35,
+  "checks": [
+    {
+      "name": "backup-archive",
+      "command": [
+        "python3",
+        "scripts/check_payment_backup_archive.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 6.54,
+      "log": "backup-archive.log",
+      "log_sha256": "c297bc8908d19517d94f74a7eb5659b175988d3e81cee5438a8a100771f4a356"
+    },
+    {
+      "name": "config-codec",
+      "command": [
+        "python3",
+        "scripts/check_payment_config_codec.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 5.71,
+      "log": "config-codec.log",
+      "log_sha256": "2454db5b6670c0f70abce7479f3b5c7407b7397d2ae7fe392cb9dd014a8087ce"
+    },
+    {
+      "name": "core-runtime-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 27.69,
+      "log": "core-runtime-sdk.log",
+      "log_sha256": "2b8b103b032a997f44b37417da3dfcb116e4b367243d64ac0a197ee6473cc5b9"
+    },
+    {
+      "name": "detection-joint",
+      "command": [
+        "python3",
+        "scripts/check_payment_detection_joint.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 25.11,
+      "log": "detection-joint.log",
+      "log_sha256": "160cf8b34c857247f0f34df81974b96897b600df2213c0e114c199a1b89eb977"
+    },
+    {
+      "name": "foundation",
+      "command": [
+        "python3",
+        "scripts/check_payment_foundation.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 15.88,
+      "log": "foundation.log",
+      "log_sha256": "8ae22ce22a1dc9cc5b2ba336b52cc3141305101e72850a2a7830cd7b9a5f48b2"
+    },
+    {
+      "name": "installation-budget",
+      "command": [
+        "python3",
+        "scripts/check_payment_installation_budget.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 37.93,
+      "log": "installation-budget.log",
+      "log_sha256": "cd8e130fd7973e3e8c0913a26c0a6e109c6c6b820d1f25e683b1c7e0dcd489a2"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 19.58,
+      "log": "project.log",
+      "log_sha256": "37a29edda27e7ca7279a64e83eec2cc50617664e6f2abe70a302e788dce503bd"
+    },
+    {
+      "name": "reply-boundary",
+      "command": [
+        "python3",
+        "scripts/check_payment_reply_runtime.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 2.76,
+      "log": "reply-boundary.log",
+      "log_sha256": "035b710a7ea5e3a111621f60b0d93b998fae6e180626b816a63156570da0f7c6"
+    },
+    {
+      "name": "root-lifecycle",
+      "command": [
+        "python3",
+        "scripts/check_payment_root_lifecycle.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 20.56,
+      "log": "root-lifecycle.log",
+      "log_sha256": "4f530dcdf0910159e83d797ee2356425d5512783308eb2834a475de193fff3a6"
+    },
+    {
+      "name": "scene-types",
+      "command": [
+        "python3",
+        "scripts/check_payment_scene_types.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.84,
+      "log": "scene-types.log",
+      "log_sha256": "9dbc239e66fc16ee11ca415fa98e34a4cb731b808bd294c62c57eb22d5b1e236"
+    },
+    {
+      "name": "settings-compose-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 40.23,
+      "log": "settings-compose-sdk.log",
+      "log_sha256": "d9e727858f5bfd56bb0fe7d743883885bccc14748c534efe882aab9e98a19839"
+    },
+    {
+      "name": "silent-callback",
+      "command": [
+        "python3",
+        "scripts/check_payment_silent_runtime.py",
+        "--kotlin-libs",
+        "/tmp/pl-kotlin-libs"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 19.43,
+      "log": "silent-callback.log",
+      "log_sha256": "774c463ed70e4f52819cda4c4de72bc86c3cb661ca5070f69ab1b1b2433342c1"
+    },
+    {
+      "name": "source-provenance",
+      "command": [
+        "python3",
+        "scripts/check_payment_source.py",
+        "--source-root",
+        "/root/pl"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.55,
+      "log": "source-provenance.log",
+      "log_sha256": "514c47649725fbbfbde53e8cfc926136dc6da7882f84d2d2d88f8fc8f10de36c"
+    }
+  ],
+  "passed": 13,
+  "total": 13,
+  "source_snapshot": "source-sha256.json",
+  "source_snapshot_sha256": "422f7af9ca9aa2e2b597869c54a744f137ae722113acdbb6711da4e690f28d65",
+  "rerun_records": [
+    "final-rerun-results.json",
+    "snapshot-checks.json"
+  ],
+  "validation_scope": "Pure JVM regressions, source/static checks and SDK/API102/Compose targeted compiles; no Gradle/APK/R8/CI or device acceptance",
+  "device_acceptance": {
+    "passed": 0,
+    "total": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "root-lifecycle",
+  "command": [
+    "python3",
+    "scripts/check_payment_root_lifecycle.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 20.56,
+  "log": "root-lifecycle.log"
+}

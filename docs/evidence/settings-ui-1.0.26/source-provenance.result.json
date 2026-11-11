@@ -1,0 +1,12 @@
+{
+  "name": "source-provenance",
+  "command": [
+    "python3",
+    "scripts/check_payment_source.py",
+    "--source-root",
+    "/root/pl"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 0.55,
+  "log": "source-provenance.log"
+}

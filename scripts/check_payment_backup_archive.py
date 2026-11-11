@@ -34,6 +34,17 @@ public class PaymentArchiveChecks {
    var roundtrip=PaymentBackupArchive.read(schema,new ByteArrayInputStream(configuredBytes.toByteArray()),Files.createTempDirectory(root,"configured").toFile()).configuration();
    var definition=com.nice.mm.core.feature.FeatureDefinitions.all().stream().filter(d->d.id().equals("auto_redpacket")).findFirst().orElseThrow();
    if(!Boolean.TRUE.equals(roundtrip.get(definition.enabled().id())) || !Boolean.TRUE.equals(roundtrip.get("auto_redpacket.hb_skip_self")))throw new AssertionError("configured archive lost settings");
+   var previousKeys=new ArrayList<SettingKey<?>>(schema.keys());
+   previousKeys.add(new SettingKey<>("auto_redpacket.hb_wish_enable","auto_redpacket",Boolean.class,false,1,BackupPolicy.INCLUDE,v->true));
+   var previousSchema=new ConfigSchema(previousKeys);
+   var previousValues=new TreeMap<String,Object>(configured);
+   previousValues.put("auto_redpacket.hb_wish_enable",true);
+   previousValues.put("auto_redpacket.present",previousValues.get("auto_redpacket.present")+",hb_wish_enable");
+   var oldArchive=new ByteArrayOutputStream();
+   PaymentBackupArchive.write(previousSchema,previousValues,Map.of(id,media),oldArchive);
+   var migrated=PaymentBackupArchive.read(schema,new ByteArrayInputStream(oldArchive.toByteArray()),Files.createTempDirectory(root,"legacy-wish").toFile());
+   if(!migrated.configuration().equals(configured) || !migrated.attachments().keySet().equals(Set.of(id)))throw new AssertionError("retired wish archive migration lost unrelated configuration/media");
+   System.out.println("PASS pre-removal wish archive restores other configuration/media and drops retired fields/presence");
    var errors=new ArrayList<Throwable>();var closed=new java.util.concurrent.atomic.AtomicInteger();
    var controller=new com.nice.mm.core.feature.FeatureController(definition.id(),definition.resourceLimit(),errors::add);
    for(int failAt=0;failAt<67;failAt++) {

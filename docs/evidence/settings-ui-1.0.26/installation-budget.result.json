@@ -1,0 +1,10 @@
+{
+  "name": "installation-budget",
+  "command": [
+    "python3",
+    "scripts/check_payment_installation_budget.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 37.93,
+  "log": "installation-budget.log"
+}

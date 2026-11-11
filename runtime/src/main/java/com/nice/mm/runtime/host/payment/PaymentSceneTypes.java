@@ -13,14 +13,12 @@ public final class PaymentSceneTypes {
     private final Scene unionReceive;
     private final Scene open;
     private final Scene unionOpen;
-    private final Scene wish;
     public PaymentSceneTypes(long version, ClassLoader loader) throws ReflectiveOperationException {
         if (version != 3180L) throw new IllegalArgumentException("Payment scene version unsupported");
         receive = resolve(loader, "n6", int.class, int.class, String.class, String.class, int.class, String.class, String.class);
         unionReceive = resolve(loader, "o6", int.class, int.class, String.class, String.class, int.class, String.class);
         open = resolve(loader, "h6", int.class, int.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class);
         unionOpen = resolve(loader, "i6", int.class, int.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class);
-        wish = resolve(loader, "g6", String.class, String.class, String.class, String.class);
     }
     private static Scene resolve(ClassLoader loader, String suffix, Class<?>... parameters) throws ReflectiveOperationException {
         Class<?> type = Class.forName("com.tencent.mm.plugin.luckymoney.model." + suffix, false, loader);
@@ -35,5 +33,4 @@ public final class PaymentSceneTypes {
     public Scene unionReceive() { return unionReceive; }
     public Scene open() { return open; }
     public Scene unionOpen() { return unionOpen; }
-    public Scene wish() { return wish; }
 }

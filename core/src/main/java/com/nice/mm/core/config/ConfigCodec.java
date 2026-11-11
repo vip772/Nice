@@ -65,6 +65,7 @@ public final class ConfigCodec {
             if (in.read()!=-1) throw new IOException("Trailing data");
         }
         try {
+            RetiredPaymentSettings.discard(schema, values);
             Map<String,Object> validated=schema.validate(values);
             if (backup) {
                 for (SettingKey<?> key:schema.keys()) {

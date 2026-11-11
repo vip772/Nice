@@ -38,7 +38,7 @@ public class RedPacketSilentHandler {
     }
 
     public interface NotifyCallback {
-        void onReceived(String amount, String talker, String nativeUrl, String sendId, Object jsonObj);
+        void onReceived(String amount, String talker, String nativeUrl);
     }
 
     public interface FailureCallback {
@@ -377,9 +377,7 @@ public class RedPacketSilentHandler {
                             notifyCallback.onReceived(
                                     amount,
                                     talker != null ? talker : "",
-                                    nativeUrl,
-                                    sendId,
-                                    jsonObj);
+                                    nativeUrl);
                         }
                     } catch (Throwable e) {
                         if (activeSendId != null) cleanup(activeSendId);

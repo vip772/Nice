@@ -50,7 +50,7 @@ fixtures['SilentChecks.java'] = '''import com.nice.mm.core.feature.*;import com.
 public class SilentChecks {
  static void ok(boolean b){if(!b)throw new AssertionError();}
  static class Run {FeatureContext c=new FeatureContext();RedPacketSettings settings=new RedPacketSettings();RedPacketState state=new RedPacketState(c);com.tencent.mm.modelbase.r1 queue=new com.tencent.mm.modelbase.r1();RedPacketSilentHandler h;PaymentResources r;int stats,notices,failures;String amount;
- Run()throws Exception {gp0.j1.current=queue;h=new RedPacketSilentHandler(c,new PaymentSceneTypes(3180,getClass().getClassLoader()),settings,state,new PaymentNetwork(c,3180,getClass().getClassLoader()),u->stats++,(v,t,u,id,j)->{notices++;amount=v;},(t,u,id,s)->failures++);r=PaymentResources.last;h.hookReceiveCallback();h.hookOpenCallback();}
+ Run()throws Exception {gp0.j1.current=queue;h=new RedPacketSilentHandler(c,new PaymentSceneTypes(3180,getClass().getClassLoader()),settings,state,new PaymentNetwork(c,3180,getClass().getClassLoader()),u->stats++,(v,t,u)->{notices++;amount=v;},(t,u,id,s)->failures++);r=PaymentResources.last;h.hookReceiveCallback();h.hookOpenCallback();}
  void start(String id,boolean union){h.tryReceive(union?"<sceneid>1005</sceneid>":"", "g@chatroom","wx?sendid="+id+"&msgtype=1&channelid=1"+(union?"&sceneid=1005":""));c.drain();}
  Object last(){return queue.sent.get(queue.sent.size()-1);}
  void received(Object req,String id){r.callback(req,new JSONObject().put("sendId",id).put("timingIdentifier","token"),0);c.drain();}

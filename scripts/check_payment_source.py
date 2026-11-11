@@ -66,22 +66,6 @@ for entry in manifest['files']:
         if target.read_text() != expected:
             raise AssertionError('Unreviewed decision rule or source change: ' + entry['destination'])
         checked += 1
-    elif target.name == 'RedPacketWishSender.java':
-        # Preserve the source template selection and response field parsing verbatim.
-        # Sending now checks the real generation and emits only fixed-stage errors.
-        for start, end in (('    private String chooseWishText()', '    private String readJson('),
-                           ('    private String readJson(', '    private void log(')):
-            original = source.read_text()
-            old_body = original[original.index(start):original.index(end)]
-            actual = target.read_text()
-            actual_end = actual.index(end) if end in actual else actual.rfind('}')
-            if actual[actual.index(start):actual_end].strip() != old_body.strip():
-                raise AssertionError('Unreviewed wish decision or response parsing change')
-        actual = target.read_text()
-        assert 'this.featureContext = settings.getFeatureContext();' in actual
-        assert 'if (!featureContext.isActive()) return;' in actual
-        assert 'featureContext.isActive() && !networkDispatcher.send(request)' in actual
-        assert 'getMessage()' not in actual and 'logger.log(' not in actual
     elif target.name == 'RedPacketFilter.kt':
         expected = source.read_text().replace('t.mma.hooks.items.payment',
                                               'com.nice.mm.runtime.features.redpacket')

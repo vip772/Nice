@@ -93,7 +93,7 @@ public final class PaymentInstallationBudgetChecks {
             var silent = new RedPacketSilentHandler(context,
                     new PaymentSceneTypes(3180, PaymentInstallationBudgetChecks.class.getClassLoader()), settings,
                     state, new PaymentNetwork(context, 3180, PaymentInstallationBudgetChecks.class.getClassLoader()),
-                    url -> {}, (amount, talker, url, sendId, json) -> {}, (talker, url, sendId, reason) -> {});
+                    url -> {}, (amount, talker, url) -> {}, (talker, url, sendId, reason) -> {});
             database.install(); stage(settings, 8, 19);
             message.install(); stage(settings, 10, 21);
             ui.install(); stage(settings, 24, 35);

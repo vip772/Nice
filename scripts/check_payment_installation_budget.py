@@ -67,7 +67,6 @@ parameters = {
     'o6': 'int a,int b,String c,String d,int e,String f',
     'h6': 'int a,int b,String c,String d,String e,String f,String g,String h,String i,String j',
     'i6': 'int a,int b,String c,String d,String e,String f,String g,String h,String i,String j',
-    'g6': 'String a,String b,String c,String d',
 }
 for name, arguments in parameters.items():
     fixtures['com/tencent/mm/plugin/luckymoney/model/'+name+'.java'] = (

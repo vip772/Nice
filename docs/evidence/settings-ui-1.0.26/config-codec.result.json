@@ -1,0 +1,10 @@
+{
+  "name": "config-codec",
+  "command": [
+    "python3",
+    "scripts/check_payment_config_codec.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 5.71,
+  "log": "config-codec.log"
+}

@@ -91,11 +91,6 @@
       "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketAutoReply.java",
       "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java",
       "source_sha256": "abf71d8ce3bad49169e8356f4deda5f715bf3b58d437a83722e99d37c1e3f207"
-    },
-    {
-      "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketWishSender.java",
-      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java",
-      "source_sha256": "45f6981d5b22e5c8d0b47aba160aa93f64f07112f3b502d63448ec0371aa866d"
     }
   ],
   "excluded_by_user": [
@@ -116,6 +111,12 @@
       "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/fake/RedPacketFakePacketHook.java",
       "source_sha256": "8162065631a6be05405df642b6f9d6735451c53045849bdcd0d8fcad0f8bfcae",
       "reason": "用户取消开启假红包与领取假红包。"
+    },
+    {
+      "source": "app/src/main/java/t/mma/hooks/items/payment/reply/RedPacketWishSender.java",
+      "destination": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketWishSender.java",
+      "source_sha256": "45f6981d5b22e5c8d0b47aba160aa93f64f07112f3b502d63448ec0371aa866d",
+      "reason": "用户删除发送祝福语、随机祝福语及配套配置；移除发送器和专用请求场景，不影响独立自动回复。"
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "name": "foundation",
+  "command": [
+    "python3",
+    "scripts/check_payment_foundation.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 15.88,
+  "log": "foundation.log"
+}

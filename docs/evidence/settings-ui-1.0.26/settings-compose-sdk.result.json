@@ -1,0 +1,10 @@
+{
+  "name": "settings-compose-sdk",
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 40.23,
+  "log": "settings-compose-sdk.log"
+}
