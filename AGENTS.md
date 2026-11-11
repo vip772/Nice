@@ -1,3 +1,4 @@
+> 最新源码交付：Nice 1.0.27（36）完成14组最终本地检查，均退出0；源码清单绑定355个非文档输入并验证前后一致。第4项统一提交推送以Git记录为准，成功推送后本轮源码交付4/4。见 docs/evidence/auto-transfer/DELIVERY.md。Android/R8、实机行为与长期性能待验收；下文旧编号为历史。
 > 最新第三项状态：第1、2项已完成，清单2/3。依赖链修复与41项本地检查证据见 docs/evidence/auto-redpacket/dependency-audit/REVIEW.md；用户已授权本轮全部修改统一提交推送，实机及Android/R8仍待验收。下文旧编号仅作历史。
 # Nice 开发约定
 

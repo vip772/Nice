@@ -1,4 +1,4 @@
-"""Run all four production payment Hook installers through real budgets and API102 proxies.
+"""Run four production redpacket Hook installers and the full transfer root through real budgets/API102.
 Host declarations, directory data and Android scheduling are explicit JVM fixtures.
 No Gradle, APK, R8, native database/network execution or device acceptance.
 """
@@ -90,6 +90,9 @@ for owner, methods in ui.items():
     package, name = owner.rsplit('/', 1)
     fixtures[owner+'.java'] = 'package '+package.replace('/', '.')+';public class '+name+' extends android.app.Activity {'+''.join(methods)+'}'
 
+from payment_transfer_installation_fixtures import fixtures as transfer_fixtures
+fixtures.update(transfer_fixtures(root))
+
 java = list((root/'core/src/main/java').rglob('*.java')) + list((root/'runtime/src/main/java').rglob('*.java'))
 kotlin = list((root/'runtime/src/main/java').rglob('*.kt'))
 with tempfile.TemporaryDirectory(prefix='nice-payment-install-budget-') as tmp:
@@ -105,7 +108,9 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-install-budget-') as tmp:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         sources.append(path)
-    sources.append(root/'runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java')
+    sources.extend(root/'runtime/src/test/java/com/nice/mm/runtime'/name for name in ['PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'])
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', tmp, *map(str, sources)], check=True)
-    subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.PaymentInstallationBudgetChecks'], check=True, timeout=60)
-print('PASS: four real Hook installers, registry, FeatureContext, RuntimeServices and budgets; explicit platform/host fixtures; no Android or device acceptance')
+    runtime_cp = str(Path('/tmp/join-json-20240303.jar')) + ':' + cp
+    subprocess.run(['java', '-Dnice.install.source=' + str(Path(__file__).resolve()), '-Dnice.install.files=' + tmp,
+                    '-cp', runtime_cp, 'com.nice.mm.runtime.PaymentInstallationBudgetChecks'], check=True, timeout=60)
+print('PASS: four real redpacket Hook installers + full transfer root, registry, FeatureContext, RuntimeServices and budgets; explicit platform/host fixtures; no Android or device acceptance')

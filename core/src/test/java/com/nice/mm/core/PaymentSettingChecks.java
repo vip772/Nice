@@ -13,6 +13,7 @@ public final class PaymentSettingChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
         retiredWishSettings();
+        replyCapacityChecks();
         check(com.nice.mm.core.feature.PaymentVibrationPattern.valid("0,180,80,180"));
         for (String invalid : new String[] {"", "0", "0,0", "0,-1", "0,5001", "0,5000,5000,1", "0,1,"}) {
             check(!com.nice.mm.core.feature.PaymentVibrationPattern.valid(invalid));
@@ -152,6 +153,42 @@ public final class PaymentSettingChecks {
         System.out.println("PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge");
     }
 
+    /** Shared reply quotas remain independent, including a rejected byte reservation. */
+    private static void replyCapacityChecks() throws Exception {
+        for (boolean transferFirst : new boolean[] {false, true}) {
+            var redpacket = new java.util.ArrayList<AutoCloseable>();
+            var transfer = new java.util.ArrayList<AutoCloseable>();
+            try {
+                for (int i = 0; i < 32; i++) {
+                    redpacket.add(com.nice.mm.core.feature.PaymentReplyCapacity.reserve("auto_redpacket", 65536));
+                    transfer.add(com.nice.mm.core.feature.PaymentReplyCapacity.reserve("auto_transfer", 65536));
+                }
+                rejectReply("auto_redpacket", 1);
+                rejectReply("auto_transfer", 1);
+                var first = transferFirst ? transfer : redpacket;
+                String firstOwner = transferFirst ? "auto_transfer" : "auto_redpacket";
+                for (AutoCloseable permit : first) permit.close();
+                first.clear();
+                rejectReply(transferFirst ? "auto_redpacket" : "auto_transfer", 1);
+                for (int i = 0; i < 32; i++) first.add(com.nice.mm.core.feature.PaymentReplyCapacity.reserve(firstOwner, 65536));
+            } finally {
+                for (AutoCloseable permit : redpacket) permit.close();
+                for (AutoCloseable permit : transfer) permit.close();
+            }
+        }
+        rejectReply("auto_transfer", 2L * 1024 * 1024 + 1);
+        var permits = new java.util.ArrayList<AutoCloseable>();
+        try {
+            for (int i = 0; i < 32; i++) permits.add(com.nice.mm.core.feature.PaymentReplyCapacity.reserve("auto_transfer", 1));
+        } finally { for (AutoCloseable permit : permits) permit.close(); }
+        System.out.println("PASS: production reply capacity two-owner 64-chain/4MiB bounds, independent 32-chain/2MiB quotas, both release orders and byte-rejection count rollback");
+    }
+    private static void rejectReply(String owner, long bytes) throws Exception {
+        try {
+            com.nice.mm.core.feature.PaymentReplyCapacity.reserve(owner, bytes).close();
+            throw new AssertionError("Reply capacity accepted");
+        } catch (java.util.concurrent.RejectedExecutionException expected) { /* Keep live owners charged. */ }
+    }
     /** Decode the real pre-removal schema without dropping independent replies, notices or other features. */
     private static void retiredWishSettings() throws Exception {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();

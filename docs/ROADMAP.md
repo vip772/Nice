@@ -45,3 +45,5 @@ Nice 1.0.5（14）：用户确认1.0.4页面问题验收通过；艾特提醒仍
 1.0.18（27）：修复1.0.17新增按键分发覆写触发的AndroidX RestrictedApi Lint阻断。仅对MainActivity、EmojiChoiceActivity的dispatchKeyEvent添加局部SuppressLint及委托说明，保留宿主存活检查与父类分发，不禁用全局Lint或添加baseline。附件日志报告6 errors/29 warnings，仅展开首条RestrictedApi，不能断言其余错误均同源。实际Core 1.16.0字节码确认底层ComponentActivity的LIBRARY_GROUP_PREFIX限制。本地项目、SDK/API102、HostSession编译均退出0；完整Lint/Android构建和实机待验收，未运行Gradle。证据：docs/evidence/key-dispatch-lint。
 
 1.0.19（28）：修复历史撤回标记冷启动恢复缺口。原实现只在功能安装时加载一次账号记录，失败后只有新撤回路径再次加载。新增归属FeatureContext的共享页面恢复观察，恢复时提交后台账号加载并刷新已绑定行；AtomicBoolean合并在途请求，数据库与存储操作在工作线程执行并与撤回写入串行，主线程不获取该I/O锁，不增加轮询。相同账号由RecallRecords直接复用内存，账号切换清理后加载对应文件。生产RecallNotices/RecallRecords回归覆盖启动账号为空、恢复账号后不新增撤回和提示即恢复历史记录、账号切换和切回。项目检查及SDK36/API102检查退出0。未运行Gradle、未构建APK，实际微信首次进入聊天的淡化与标记仍待验收；历史总进度3/5不变。证据见docs/evidence/recall-recovery。
+
+1.0.27（36）：新增独立自动收款页面、规则／账户选择、收款与条件退回、回复通知、统一配置及附件备份；接入有界代际资源与专用消息Hook共享。本轮14组最终本地检查全部通过，结果绑定355个非文档输入及前后稳定性核对；第4项源码复核完成，统一提交成功推送后本轮源码交付4/4，以Git记录为准。Android/R8、实机行为和长期性能／内存待验收，历史实机清单仍3/5。最新状态见[源码交付](evidence/auto-transfer/DELIVERY.md)。详见[自动收款记录](AUTO_TRANSFER.md)。本地未运行Gradle或构建APK；提交推送后不跟踪CI。

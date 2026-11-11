@@ -72,7 +72,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     private var host: android.os.ResultReceiver? = null
     fun attachHost(receiver: android.os.ResultReceiver) { host = receiver }
-    fun detachHost() { host = null; clearPaymentContacts() }
+    fun detachHost() { host = null; clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
     private var reloadPending = false
     private val store = ConfigStore(application)
     private val main = Handler(Looper.getMainLooper())
@@ -153,6 +153,45 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         configuration = configuration + patch
         enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
         flushEdits()
+    }
+    fun saveTransferSettings(changes: Map<String, Any>) {
+        if (cleared || busy) return
+        val patch = com.nice.mm.core.feature.AutoTransferSettings.patch(configuration, changes)
+        pendingUpdates.putAll(patch)
+        configuration = configuration + patch
+        enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+        flushEdits()
+    }
+    fun selectTransferRingtone(uri: Uri) {
+        importReplyMedia(uri, 4) { reference ->
+            saveTransferSettings(mapOf("transfer_notify_sound_mode" to 1, "transfer_notify_sound_uri" to reference))
+        }
+    }
+    var transferAccountChoices by mutableStateOf<List<Pair<String, String>>>(emptyList())
+        private set
+    private var transferAccountsGeneration = 0L
+    fun cancelTransferAccounts() { transferAccountsGeneration++; main.removeCallbacks(transferAccountsTimeout) }
+    private val transferAccountsTimeout = Runnable { transferAccountsGeneration++ }
+    fun loadTransferAccounts() {
+        cancelTransferAccounts()
+        transferAccountChoices = emptyList()
+        val generation = transferAccountsGeneration
+        val receiver = host ?: return
+        val reply = object : android.os.ResultReceiver(main) {
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                if (cleared || generation != transferAccountsGeneration) return
+                main.removeCallbacks(transferAccountsTimeout)
+                val keys = data?.getStringArrayList("keys") ?: return
+                val names = data.getStringArrayList("names") ?: return
+                if (code != 0 || keys.size != names.size || keys.size > 128 || keys.distinct().size != keys.size ||
+                    keys.any { it.length > 128 } || names.any { it.length > 512 }) return
+                transferAccountChoices = keys.indices.map { keys[it] to names[it] }
+            }
+        }
+        main.postDelayed(transferAccountsTimeout, 10000)
+        try { receiver.send(21, Bundle().apply {
+            putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(reply))
+        }) } catch (_: RuntimeException) { cancelTransferAccounts() }
     }
     fun importReplyMedia(uri: Uri, mode: Int, save: (String) -> Unit) {
         var reference = ""
@@ -367,6 +406,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
     override fun onCleared() {
         clearPaymentContacts()
+        cancelTransferAccounts()
         avatarWorker.shutdownNow()
         // Preserve the final edit even if the Activity closes before the debounce or
         // while an older write is running. The worker only retains Application data.

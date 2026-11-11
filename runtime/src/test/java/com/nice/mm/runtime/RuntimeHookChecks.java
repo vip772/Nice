@@ -269,6 +269,7 @@ public class RuntimeHookChecks {
     public static void main(String[] args) throws Throwable {
         com.nice.mm.runtime.host.payment.PaymentReflectionChecks.run();
         com.nice.mm.runtime.PaymentDatabaseCoexistenceChecks.run();
+        PaymentMessageCoexistenceChecks.run();
         PaymentRuleDependencyChecks.run();
         paymentBudgetChecks();
         com.nice.mm.runtime.platform.MessageStorageChecks.run();

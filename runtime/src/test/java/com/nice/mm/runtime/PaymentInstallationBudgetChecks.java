@@ -30,14 +30,14 @@ import java.util.Map;
 
 /** Production Hook installation and budgets; platform and host fixtures are supplied by the script. */
 public final class PaymentInstallationBudgetChecks {
-    private static final Map<Executable, XposedInterface.Hooker> nativeHooks = new HashMap<>();
-    private static int failAt = -1;
-    private static int attempts;
+    static final Map<Executable, XposedInterface.Hooker> nativeHooks = new HashMap<>();
+    static int failAt = -1;
+    static int attempts;
 
     private static Object proxy(Class<?> type, InvocationHandler action) {
         return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, action);
     }
-    private static XposedInterface api() {
+    static XposedInterface api() {
         return (XposedInterface) proxy(XposedInterface.class, (self, method, arguments) -> {
             if (!method.getName().equals("hook")) throw new AssertionError(method);
             Executable target = (Executable) arguments[0];
@@ -54,12 +54,12 @@ public final class PaymentInstallationBudgetChecks {
             });
         });
     }
-    private static Object field(Object owner, Class<?> type, String name) throws Exception {
+    static Object field(Object owner, Class<?> type, String name) throws Exception {
         var field = type.getDeclaredField(name);
         field.setAccessible(true);
         return field.get(owner);
     }
-    private static long budget(Object owner, Class<?> type, String name) throws Exception {
+    static long budget(Object owner, Class<?> type, String name) throws Exception {
         return ((ResourceBudget) field(owner, type, name)).used();
     }
     private static void stage(RedPacketSettings settings, int targets, int subscriptions) throws Exception {
@@ -68,7 +68,7 @@ public final class PaymentInstallationBudgetChecks {
         check(settings.getPaymentHooks().callbackCount() == subscriptions, "Subscription count");
         check(budget(null, PaymentResources.class, "GLOBAL_HOOKS") == subscriptions, "Real subscription budget");
     }
-    private static void install(RuntimeServices services, FeatureRegistry registry,
+    static void install(RuntimeServices services, FeatureRegistry registry,
                                 com.nice.mm.core.feature.FeatureDefinition definition,
                                 Map<String, Object> values, boolean[] installed) {
         registry.register(definition, context -> {
@@ -105,7 +105,7 @@ public final class PaymentInstallationBudgetChecks {
             installed[0] = true;
         });
     }
-    private static void released(RuntimeServices services) throws Exception {
+    static void released(RuntimeServices services) throws Exception {
         check(nativeHooks.isEmpty(), "Native Hooks released");
         check(budget(services, RuntimeServices.class, "handles") == 0, "General handles released");
         check(budget(null, RuntimeServices.class, "paymentTargets") == 0, "Payment targets released");
@@ -170,6 +170,7 @@ public final class PaymentInstallationBudgetChecks {
                 registry.close(); released(services);
             } finally { failAt = -1; }
         }
+        TransferInstallationBudgetChecks.run();
         System.out.println("PASS: real payment Hook installation compat DB 8/19 -> message 10/21 -> UI 24/35 -> receive 26/37 -> open 28/39 targets/subscriptions; actual 32-target/48-subscription budgets; both recall install/close orders; 20 full reopen cycles per order; diagnostics gate; all 28 native-install failure positions roll back to zero");
     }
     private static void check(boolean value, String message) {

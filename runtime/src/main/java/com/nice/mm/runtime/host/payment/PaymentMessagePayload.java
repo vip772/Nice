@@ -11,6 +11,7 @@ public final class PaymentMessagePayload {
     private final Field to;
     private final Field content;
     private final Field value;
+    private final Field createTime;
     private final java.util.List<java.lang.reflect.Method> entryPoints;
     public PaymentMessagePayload(long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
@@ -23,6 +24,7 @@ public final class PaymentMessagePayload {
         to = field(payloadType, "f", stringType);
         content = field(payloadType, "h", stringType);
         value = field(stringType, "d", String.class);
+        createTime = field(payloadType, "m", int.class);
         Class<?> owner = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2", false, loader);
         Class<?> sync = Class.forName("pc5.p35", false, loader);
         Class<?> callback = Class.forName("tn3.e5", false, loader);
@@ -57,6 +59,7 @@ public final class PaymentMessagePayload {
         return nested == null ? null : (String) value.get(nested);
     }
     public String content(Object payload) throws IllegalAccessException { return text(content, payload); }
+    public long createTime(Object payload) throws IllegalAccessException { return Integer.toUnsignedLong(createTime.getInt(payload)); }
     public String from(Object payload) throws IllegalAccessException { return text(from, payload); }
     public String to(Object payload) throws IllegalAccessException { return text(to, payload); }
 }

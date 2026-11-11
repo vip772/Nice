@@ -73,13 +73,18 @@ public final class ConfigStore {
         synchronized (LOCK) {
             Map<String,Object> values = new TreeMap<>(readLocked());
             Map<String,Object> payment = new LinkedHashMap<>();
+            Map<String,Object> transfer = new LinkedHashMap<>();
             for (var entry : updates.entrySet()) {
                 if (entry.getKey().startsWith("auto_redpacket.hb_"))
                     payment.put(entry.getKey().substring("auto_redpacket.".length()), entry.getValue());
-                else if (!entry.getKey().equals("auto_redpacket.present") && !entry.getKey().equals("auto_redpacket.runtime_present"))
+                else if (entry.getKey().startsWith("auto_transfer.transfer_"))
+                    transfer.put(entry.getKey().substring("auto_transfer.".length()), entry.getValue());
+                else if (!entry.getKey().equals("auto_transfer.present") && !entry.getKey().equals("auto_transfer.runtime_present")
+                        && !entry.getKey().equals("auto_redpacket.present") && !entry.getKey().equals("auto_redpacket.runtime_present"))
                     values.put(entry.getKey(), entry.getValue());
             }
             if (!payment.isEmpty()) values.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(values, payment));
+            if (!transfer.isEmpty()) values.putAll(com.nice.mm.core.feature.AutoTransferSettings.patch(values, transfer));
             validatePaymentCollections(values);
             writeLocked(ConfigCodec.encode(SCHEMA, values, false));
         }
@@ -236,20 +241,23 @@ public final class ConfigStore {
     /** Keep malformed or oversized rule collections out of the persisted settings. */
     private static void validatePaymentCollections(Map<String, ?> values) throws IOException {
         for (String name : List.of("hb_rule_templates_v1", "hb_rule_bindings_v1",
-                "hb_reply_items_v1", "hb_reply_group_items_v1")) {
-            Object value = values.get("auto_redpacket." + name);
+                "hb_reply_items_v1", "hb_reply_group_items_v1", "transfer_rule_templates_v1",
+                "transfer_rule_bindings_v1", "transfer_reply_items_v1", "transfer_reply_group_items_v1")) {
+            boolean transfer = name.startsWith("transfer_");
+            String canonical = transfer ? name.replaceFirst("transfer_", "hb_") : name;
+            Object value = values.get((transfer ? "auto_transfer." : "auto_redpacket.") + name);
             if (!(value instanceof String text) || text.isBlank()) continue;
             try {
                 org.json.JSONTokener parser = new org.json.JSONTokener(text);
                 if (!(parser.nextValue() instanceof org.json.JSONArray entries) || parser.nextClean() != 0)
                     throw new IOException("Invalid payment rule collection");
-                int limit = name.equals("hb_rule_bindings_v1") ? 512 : name.startsWith("hb_reply_") ? 64 : 128;
+                int limit = canonical.equals("hb_rule_bindings_v1") ? 512 : canonical.startsWith("hb_reply_") ? 64 : 128;
                 if (entries.length() > limit) throw new IOException("Payment rule capacity");
                 java.util.Set<String> identities = new java.util.HashSet<>();
                 for (int i = 0; i < entries.length(); i++) {
                     org.json.JSONObject item = entries.getJSONObject(i);
-                    if (name.startsWith("hb_reply_")) validatePaymentStep(item);
-                    else if (name.equals("hb_rule_templates_v1")) {
+                    if (canonical.startsWith("hb_reply_")) validatePaymentStep(item);
+                    else if (canonical.equals("hb_rule_templates_v1")) {
                         String id = item.getString("id");
                         if (id.isBlank() || id.length() > 512 || !identities.add(id)) throw new IOException("Invalid template identity");
                         validatePaymentRule(item);
@@ -272,9 +280,9 @@ public final class ConfigStore {
         if (delay < 0 || delay > 86400000L) throw new IOException("Invalid reply delay");
     }
     private static void validatePaymentRule(org.json.JSONObject item) throws org.json.JSONException, IOException {
-        for (String field : List.of("grabMode", "delayMode", "listMode", "keywordMode", "replyMode", "notifySoundMode")) {
+        for (String field : List.of("grabMode", "delayMode", "listMode", "keywordMode", "replyMode", "notifySoundMode", "amountCondition", "amountAction")) {
             if (!item.has(field)) continue;
-            int max = field.equals("replyMode") ? 9 : field.equals("grabMode") || field.equals("notifySoundMode") ? 1 : 2;
+            int max = field.equals("replyMode") ? 9 : field.equals("grabMode") || field.equals("notifySoundMode") || field.equals("amountAction") ? 1 : 2;
             int value = item.getInt(field);
             if (value < 0 || value > max) throw new IOException("Invalid rule mode");
         }

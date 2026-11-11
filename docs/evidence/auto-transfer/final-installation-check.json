@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "results": [
+    {
+      "command": "python3 scripts/check_payment_installation_budget.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 40.55,
+      "log": "check_payment_installation_budget.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "return_code": 0,
+      "seconds": 40.45,
+      "log": "check_payment_joint_sdk.py.log"
+    }
+  ]
+}

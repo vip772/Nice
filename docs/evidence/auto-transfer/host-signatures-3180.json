@@ -1,0 +1,570 @@
+{
+  "version": "8.0.78",
+  "versionCode": 3180,
+  "source": "existing local extracted host DEX; declarations only, no native invocation",
+  "classes": [
+    {
+      "class": "Lcom/tencent/mm/plugin/messenger/foundation/a2;",
+      "dex": "classes11.dex",
+      "dex_sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "fields": [],
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "flags": 65545
+        },
+        {
+          "name": "b",
+          "signature": "(Lcom/tencent/mm/modelbase/p0;Lpc5/p35;Ltn3/e5;)Lcom/tencent/mm/modelbase/q0;",
+          "flags": 9
+        },
+        {
+          "name": "a",
+          "signature": "(Ljava/lang/Object;Lpc5/j60;I[BZLpc5/p35;Ltn3/e5;)V",
+          "flags": 1
+        },
+        {
+          "name": "c",
+          "signature": "(Lpc5/k4;Ljava/lang/Object;ILpc5/p35;Ltn3/e5;)V",
+          "flags": 17
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/remittance/model/a1;",
+      "dex": "classes13.dex",
+      "dex_sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "fields": [
+        {
+          "name": "a",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "b",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "c",
+          "type": "Lpc5/o44;",
+          "flags": 1
+        },
+        {
+          "name": "d",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "e",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "f",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "g",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "h",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "i",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/f1;",
+          "flags": 1
+        },
+        {
+          "name": "j",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/g1;",
+          "flags": 1
+        },
+        {
+          "name": "k",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/y0;",
+          "flags": 1
+        },
+        {
+          "name": "l",
+          "type": "Lpc5/xt6;",
+          "flags": 1
+        },
+        {
+          "name": "m",
+          "type": "Ljava/util/ArrayList;",
+          "flags": 1
+        },
+        {
+          "name": "n",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/g1;",
+          "flags": 1
+        },
+        {
+          "name": "o",
+          "type": "Lpc5/l16;",
+          "flags": 1
+        },
+        {
+          "name": "p",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "q",
+          "type": "Lpc5/qh0;",
+          "flags": 1
+        },
+        {
+          "name": "r",
+          "type": "Lpc5/zq;",
+          "flags": 1
+        },
+        {
+          "name": "s",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/e1;",
+          "flags": 1
+        },
+        {
+          "name": "t",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "toString",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/remittance/model/h1;",
+      "dex": "classes13.dex",
+      "dex_sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "fields": [
+        {
+          "name": "A",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "B",
+          "type": "Ljava/util/ArrayList;",
+          "flags": 1
+        },
+        {
+          "name": "C",
+          "type": "Lpc5/f35;",
+          "flags": 1
+        },
+        {
+          "name": "D",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/x0;",
+          "flags": 1
+        },
+        {
+          "name": "E",
+          "type": "Ljava/util/ArrayList;",
+          "flags": 1
+        },
+        {
+          "name": "F",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/c1;",
+          "flags": 1
+        },
+        {
+          "name": "G",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "H",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/w1;",
+          "flags": 1
+        },
+        {
+          "name": "I",
+          "type": "Z",
+          "flags": 1
+        },
+        {
+          "name": "d",
+          "type": "Ljava/lang/String;",
+          "flags": 17
+        },
+        {
+          "name": "e",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "f",
+          "type": "D",
+          "flags": 1
+        },
+        {
+          "name": "g",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "h",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "i",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "m",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "n",
+          "type": "Z",
+          "flags": 1
+        },
+        {
+          "name": "o",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "p",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "q",
+          "type": "I",
+          "flags": 17
+        },
+        {
+          "name": "r",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "s",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "t",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "u",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "v",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/t0;",
+          "flags": 1
+        },
+        {
+          "name": "w",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/v0;",
+          "flags": 1
+        },
+        {
+          "name": "x",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/f1;",
+          "flags": 1
+        },
+        {
+          "name": "y",
+          "type": "Lcom/tencent/mm/plugin/wxpaysdk/api/ResendMsgInfo;",
+          "flags": 1
+        },
+        {
+          "name": "z",
+          "type": "Ljava/util/ArrayList;",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "(ILjava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+          "flags": 65537
+        },
+        {
+          "name": "H",
+          "signature": "(Lorg/json/JSONObject;)Lcom/tencent/mm/plugin/remittance/model/w0;",
+          "flags": 9
+        },
+        {
+          "name": "I",
+          "signature": "(Lorg/json/JSONObject;)Lcom/tencent/mm/plugin/remittance/model/a1;",
+          "flags": 9
+        },
+        {
+          "name": "J",
+          "signature": "(Lorg/json/JSONObject;)Lcom/tencent/mm/plugin/remittance/model/b1;",
+          "flags": 9
+        },
+        {
+          "name": "K",
+          "signature": "(Lorg/json/JSONObject;)Lcom/tencent/mm/plugin/remittance/model/f1;",
+          "flags": 9
+        },
+        {
+          "name": "L",
+          "signature": "(Lorg/json/JSONArray;)Ljava/util/ArrayList;",
+          "flags": 9
+        },
+        {
+          "name": "M",
+          "signature": "(Lorg/json/JSONObject;)Lcom/tencent/mm/plugin/remittance/model/g1;",
+          "flags": 9
+        },
+        {
+          "name": "getFuncId",
+          "signature": "()I",
+          "flags": 1
+        },
+        {
+          "name": "getTenpayCgicmd",
+          "signature": "()I",
+          "flags": 1
+        },
+        {
+          "name": "getUri",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "onGYNetEnd",
+          "signature": "(ILjava/lang/String;Lorg/json/JSONObject;)V",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/remittance/model/n0;",
+      "dex": "classes13.dex",
+      "dex_sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "fields": [
+        {
+          "name": "d",
+          "type": "Ljava/lang/String;",
+          "flags": 17
+        },
+        {
+          "name": "e",
+          "type": "Lcom/tencent/mm/plugin/wallet_core/utils/x;",
+          "flags": 1
+        },
+        {
+          "name": "f",
+          "type": "Lcom/tencent/mm/plugin/wallet_core/utils/x;",
+          "flags": 1
+        },
+        {
+          "name": "g",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "h",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "i",
+          "type": "Lcom/tencent/mm/plugin/remittance/model/m0;",
+          "flags": 1
+        },
+        {
+          "name": "m",
+          "type": "Ljava/lang/String;",
+          "flags": 17
+        },
+        {
+          "name": "n",
+          "type": "Ljava/lang/String;",
+          "flags": 17
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILjava/lang/String;ILjava/lang/String;Ljava/util/Map;JLjava/lang/String;Ljava/lang/String;)V",
+          "flags": 65537
+        },
+        {
+          "name": "<init>",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;JLjava/lang/String;Ljava/lang/String;)V",
+          "flags": 65537
+        },
+        {
+          "name": "getFuncId",
+          "signature": "()I",
+          "flags": 1
+        },
+        {
+          "name": "getTenpayCgicmd",
+          "signature": "()I",
+          "flags": 1
+        },
+        {
+          "name": "getUri",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "onGYNetEnd",
+          "signature": "(ILjava/lang/String;Lorg/json/JSONObject;)V",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "class": "Lpc5/p35;",
+      "dex": "classes7.dex",
+      "dex_sha256": "760ccf4e551627250b048a87fb808f1be0c1af4dda92c2180177a08bf5802879",
+      "fields": [
+        {
+          "name": "d",
+          "type": "J",
+          "flags": 1
+        },
+        {
+          "name": "e",
+          "type": "J",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "()V",
+          "flags": 65537
+        },
+        {
+          "name": "compareContent",
+          "signature": "(Lcom/tencent/mm/protobuf/f;)Z",
+          "flags": 1
+        },
+        {
+          "name": "op",
+          "signature": "(I[Ljava/lang/Object;)I",
+          "flags": 145
+        },
+        {
+          "name": "toJSON",
+          "signature": "()Ljava/lang/Object;",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "class": "Lpc5/k4;",
+      "dex": "classes8.dex",
+      "dex_sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "fields": [
+        {
+          "name": "d",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "e",
+          "type": "Lpc5/q16;",
+          "flags": 1
+        },
+        {
+          "name": "f",
+          "type": "Lpc5/q16;",
+          "flags": 1
+        },
+        {
+          "name": "g",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "h",
+          "type": "Lpc5/q16;",
+          "flags": 1
+        },
+        {
+          "name": "i",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "m",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "n",
+          "type": "Lpc5/p16;",
+          "flags": 1
+        },
+        {
+          "name": "o",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "p",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "q",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "r",
+          "type": "J",
+          "flags": 1
+        },
+        {
+          "name": "s",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "t",
+          "type": "J",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "()V",
+          "flags": 65537
+        },
+        {
+          "name": "compareContent",
+          "signature": "(Lcom/tencent/mm/protobuf/f;)Z",
+          "flags": 1
+        },
+        {
+          "name": "op",
+          "signature": "(I[Ljava/lang/Object;)I",
+          "flags": 145
+        }
+      ]
+    }
+  ]
+}

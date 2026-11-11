@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Failed cancellation retains its reservation; explicit close retries without polling.
  */
 public final class PaymentNotificationResources implements com.nice.mm.core.lifecycle.DeferredCleanup {
-    private static final String TAG = "Nice.auto_redpacket";
+    private final String tag;
     private static final ResourceBudget BUDGET = new ResourceBudget(32, 16, 8);
     private static final SharedTasks CLEANUP = new SharedTasks(1, 8, 8);
     private static final AtomicInteger IDS = new AtomicInteger();
@@ -47,6 +47,7 @@ public final class PaymentNotificationResources implements com.nice.mm.core.life
     }
     public PaymentNotificationResources(FeatureContext context) throws Exception {
         this.context = context;
+        this.tag = "Nice." + context.id();
         context.own(this);
     }
     private static void requireWorker() {
@@ -77,7 +78,7 @@ public final class PaymentNotificationResources implements com.nice.mm.core.life
         synchronized (this) { if (closed || !context.isActive()) return false; }
         // Mark before Binder: notify can commit and then throw.
         entry.published = true;
-        entry.manager.notify(TAG, entry.id, notification);
+        entry.manager.notify(tag, entry.id, notification);
         synchronized (this) { return !closed && context.isActive(); }
     }
     public void finish(Entry entry, boolean keep) {
@@ -93,7 +94,7 @@ public final class PaymentNotificationResources implements com.nice.mm.core.life
     private void cleanup(Entry entry) {
         boolean success = true;
         if (entry.published) {
-            try { entry.manager.cancel(TAG, entry.id); entry.published = false; }
+            try { entry.manager.cancel(tag, entry.id); entry.published = false; }
             catch (Throwable failure) { success = false; report(); }
         }
         if (entry.intent != null) {
@@ -125,7 +126,7 @@ public final class PaymentNotificationResources implements com.nice.mm.core.life
         boolean queried = false;
         try {
             for (StatusBarNotification notice : manager.getActiveNotifications())
-                if (TAG.equals(notice.getTag())) active.add(notice.getId());
+                if (tag.equals(notice.getTag())) active.add(notice.getId());
             queried = true;
         } catch (RuntimeException failure) { report(); }
         for (Entry entry : candidates) {

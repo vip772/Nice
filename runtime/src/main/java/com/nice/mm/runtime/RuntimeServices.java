@@ -44,11 +44,16 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final java.util.Set<Executable> modifying = new java.util.HashSet<>();
     private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
     private final SharedDatabaseWrites databaseWrites;
+    private final SharedPaymentMessages paymentMessages;
+    private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this.api = api;
         this.errors = errors;
         databaseWrites = new SharedDatabaseWrites(
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
+                handles, paymentTargets, errors);
+        paymentMessages = new SharedPaymentMessages(
+                (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
         hooks = new SharedHooks<>(64, 256, 8, 128, (method, dispatch) -> {
             XposedInterface.HookHandle handle = api.hook(method)
@@ -69,7 +74,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     /** Retain this lease in the feature session; failed cleanup retains its global reservation. */
     public AutoCloseable own(String feature, AutoCloseable handle) throws Exception {
-        ResourceBudget budget = feature.equals("auto_redpacket") ? PAYMENT_HANDLES : handles;
+        ResourceBudget budget = feature.equals("auto_redpacket") ? PAYMENT_HANDLES : feature.equals("auto_transfer") ? TRANSFER_HANDLES : handles;
         AutoCloseable permit;
         try { permit = budget.reserve(feature, 1); }
         catch (RuntimeException rejected) {
@@ -91,9 +96,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception {
         return hooks.subscribe(method, feature, callback);
     }
-    /** Only the reviewed database write conflict is shared; other modifying targets remain exclusive. */
+    /** Only reviewed database-write and payment-message targets share modifying owners. */
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
     }

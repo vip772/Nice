@@ -25,8 +25,9 @@ internal fun PaymentContactPicker(model: SettingsModel, source: String, dismiss:
 }
 @Composable
 internal fun PaymentContactSelection(model: SettingsModel, source: String, original: String,
-    dismiss: () -> Unit, modifier: Modifier = Modifier, save: (String) -> Unit) {
-    val key = AutoRedPacketSettings.BY_SOURCE_KEY.getValue(source)
+    dismiss: () -> Unit, modifier: Modifier = Modifier, title: String? = null, save: (String) -> Unit) {
+    val key = AutoRedPacketSettings.BY_SOURCE_KEY[source]
+        ?: com.nice.mm.core.feature.AutoTransferSettings.BY_SOURCE_KEY.getValue(source)
     var selected by rememberSaveable(source) { mutableStateOf(original.split('|').map(String::trim).filter(String::isNotEmpty).distinct()) }
     var category by rememberSaveable(source) { mutableStateOf(0) }
     var query by rememberSaveable(source) { mutableStateOf("") }
@@ -45,7 +46,7 @@ internal fun PaymentContactSelection(model: SettingsModel, source: String, origi
     val encoded = remember(selected) { selected.joinToString("|") }
     val valid = key.accepts(encoded)
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp)) {
-        Text(if (source == "hb_auto_whitelist") "白名单" else "黑名单", style = MaterialTheme.typography.titleLarge)
+        Text(title ?: if (source.endsWith("whitelist")) "白名单" else "黑名单", style = MaterialTheme.typography.titleLarge)
         TabRow(selectedTabIndex = category) {
             listOf("全部", "好友", "群聊").forEachIndexed { index, label ->
                 Tab(selected = category == index, onClick = { category = index }, text = { Text(label) })
@@ -59,6 +60,10 @@ internal fun PaymentContactSelection(model: SettingsModel, source: String, origi
             Text(model.paymentContactsError, color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { model.loadPaymentContacts(true) }) { Text("重试") }
         }
+        TextButton(onClick = {
+            val ids = visible.map { it.id }
+            selected = if (ids.all { it in selectedIds }) selected - ids.toSet() else (selected + ids).distinct()
+        }, enabled = visible.isNotEmpty()) { Text("全选／取消当前筛选") }
         TextButton(onClick = { model.loadPaymentContacts(true) }, enabled = !model.paymentContactsLoading) { Text("刷新") }
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             items(visible, key = { it.id }) { contact ->

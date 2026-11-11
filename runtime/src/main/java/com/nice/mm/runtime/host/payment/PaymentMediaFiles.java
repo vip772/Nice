@@ -29,7 +29,7 @@ public final class PaymentMediaFiles {
         // Reject concurrent copies rather than holding a monitor during provider IO.
         if (!COPYING.compareAndSet(false, true)) throw new IOException("Media publication busy");
         try {
-            File directory = new File(application.getFilesDir(), "nice-payment-inputs");
+            File directory = new File(application.getFilesDir(), owner.id().equals("auto_transfer") ? "nice-transfer-inputs" : "nice-payment-inputs");
             if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Media inbox unavailable");
             File target = new File(directory, id);
             if (target.isFile()) {

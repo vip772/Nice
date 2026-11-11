@@ -17,7 +17,7 @@ fixtures={
 'com/tencent/mm/plugin/messenger/foundation/a2.java':'''package com.tencent.mm.plugin.messenger.foundation;
 public class a2 {public static com.tencent.mm.modelbase.q0 b(com.tencent.mm.modelbase.p0 p,pc5.p35 s,tn3.e5 c){throw new AssertionError("must not invoke");}
 public void c(pc5.k4 p,Object o,int i,pc5.p35 s,tn3.e5 c){throw new AssertionError("must not invoke");}}''',
-'pc5/k4.java':'package pc5;public class k4 {public q16 e,f,h;}',
+'pc5/k4.java':'package pc5;public class k4 {public q16 e,f,h;public int m;}',
 'com/tencent/mm/modelbase/p0.java':'package com.tencent.mm.modelbase;public class p0 {public final pc5.k4 a;public p0(pc5.k4 m){a=m;}}',
 'com/nice/mm/runtime/host/HostEnvironment.java':'package com.nice.mm.runtime.host;public class HostEnvironment {public static void requireWorker(){}}',
 'PayloadChecks.java':'''import com.nice.mm.runtime.host.payment.PaymentMessagePayload;

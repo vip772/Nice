@@ -1,0 +1,91 @@
+{
+  "complete": true,
+  "results": [
+    {
+      "command": "python3 scripts/check_project.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 21.08,
+      "log": "check_project.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_installation_budget.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 37.44,
+      "log": "check_payment_installation_budget.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "return_code": 0,
+      "seconds": 36.38,
+      "log": "check_payment_joint_sdk.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_message_payload.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 8.39,
+      "log": "check_payment_message_payload.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_reply_runtime.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 2.55,
+      "log": "check_payment_reply_runtime.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 45.82,
+      "log": "check_payment_page_sdk.py.log"
+    },
+    {
+      "command": "python3 scripts/check_transfer_behavior.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 27.75,
+      "log": "check_transfer_behavior.py.log"
+    },
+    {
+      "command": "python3 scripts/check_transfer_api.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 14.47,
+      "log": "check_transfer_api.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_notifications.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 2.63,
+      "log": "check_payment_notifications.py.log"
+    },
+    {
+      "command": "python3 scripts/check_transfer_restore.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 5.56,
+      "log": "check_transfer_restore.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_media_files.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 2.05,
+      "log": "check_payment_media_files.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_config_installer_joint.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 6.9,
+      "log": "check_payment_config_installer_joint.py.log"
+    }
+  ]
+}

@@ -24,15 +24,18 @@ public final class SettingsEntry implements AutoCloseable {
     private volatile boolean closed;
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
-    private SettingsEntry() { }
+    private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
+    private SettingsEntry(Application application, ClassLoader loader) {
+        transferAccounts = new com.nice.mm.runtime.host.HostTransferAccounts(application, loader);
+    }
 
     public static void install(Application application, XposedInterface api, ClassLoader loader,
                                ResourceScope scope, Consumer<Throwable> errors,
                                Consumer<android.os.ResultReceiver> reconnect) throws Exception {
-        SettingsEntry owner = new SettingsEntry();
-        var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
-        if (!scope.own(contacts)) { contacts.close(); throw new IllegalStateException("Directory transport rejected"); }
+        SettingsEntry owner = new SettingsEntry(application, loader);
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
+        var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
+        if (!scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
         Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
         Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
@@ -72,6 +75,7 @@ public final class SettingsEntry implements AutoCloseable {
                                 @Override protected void onReceiveResult(int code, android.os.Bundle data) {
                                     if (owner.closed) return;
                                     if (code == 20) { contacts.request(data); return; }
+                                    if (code == 21) { owner.transferAccounts.request(data); return; }
                                     @SuppressWarnings("deprecation")
                                     android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
                                     reconnect.accept(reply);
@@ -144,5 +148,5 @@ public final class SettingsEntry implements AutoCloseable {
     private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
         if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");
     }
-    @Override public void close() { closed = true; }
+    @Override public void close() { closed = true; transferAccounts.close(); }
 }

@@ -1,0 +1,2 @@
+PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution
+PASS transfer and redpacket archive settings/media together; transfer disable leaves every redpacket key unchanged; malformed transfer rule rejected atomically; platform and SQLite doubles, not reinstall/device acceptance

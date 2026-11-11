@@ -1,0 +1,1 @@
+PASS production account parser/cache/store: default/sub-account mapping, preset and availability selection, account isolation, atomic write failure retains previous data, depth rejection, account-change guard, close clears cache, eight-account bound including interrupted bak/new companions, size and worker guards; explicit Android/host/context doubles, not bank/account acceptance

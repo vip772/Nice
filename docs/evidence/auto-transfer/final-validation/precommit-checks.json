@@ -1,0 +1,535 @@
+{
+  "checked_at": "2026-11-11T13:44:22.558491+00:00",
+  "base_head": "8a77cd99260ece035ad4de25a9b806d7388586f3",
+  "branch": "dev",
+  "all_passed": true,
+  "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28",
+  "non_document_inputs_match_tested_snapshot": true,
+  "non_document_input_count": 355,
+  "validation_checks_passed": 14,
+  "log_digests_verified": 14,
+  "diff_check_return_code": 0,
+  "sensitive_content_findings": [],
+  "binary_change_files": [],
+  "document_links_checked_in": [
+    "AGENTS.md",
+    "README.md",
+    "docs/HOOK_COMPATIBILITY.md",
+    "docs/ROADMAP.md",
+    "docs/AUTO_TRANSFER.md",
+    "docs/evidence/auto-transfer/DELIVERY.md",
+    "docs/evidence/auto-transfer/REVIEW.md",
+    "docs/evidence/auto-transfer/STATUS_RECONCILIATION.md"
+  ],
+  "broken_links": [],
+  "python_syntax_checked": [
+    "scripts/check_payment_installation_budget.py",
+    "scripts/check_payment_media_files.py",
+    "scripts/check_payment_message_payload.py",
+    "scripts/check_payment_notifications.py",
+    "scripts/check_transfer_accounts.py",
+    "scripts/check_transfer_api.py",
+    "scripts/check_transfer_behavior.py",
+    "scripts/check_transfer_feedback.py",
+    "scripts/check_transfer_restore.py",
+    "scripts/payment_transfer_installation_fixtures.py"
+  ],
+  "scope": "Changed and untracked candidate files; report excludes its own digest. Regex sensitive-content scan complements manual review and is not proof that all possible secrets are absent.",
+  "candidate_files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "d6a96b0e3eab45049ed47e79763685697f7c4d1d5cf2b62c3705b4191d070e30",
+      "bytes": 5555
+    },
+    {
+      "path": "README.md",
+      "sha256": "ab34ec333c67a9eb34a83d66b97b3f653df6d3396033923ce6483783490b5f9e",
+      "bytes": 6491
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "sha256": "8dc854e59fc6d3cad944878a5934b224154323dd5d1fd8fe4a00a2fce0bfbaa5",
+      "bytes": 2364
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/SettingsModel.kt",
+      "sha256": "76e02b6222db7348d44c2bd0ff7c15514790566391b920b832b6d11cbdd1e90f",
+      "bytes": 21894
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/AutoTransferPage.kt",
+      "sha256": "c54149b87571e9c3185efb5cb1e2e6b9746e61aef437d8d22ad3e90bbdbab92c",
+      "bytes": 13490
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt",
+      "sha256": "086a2e8bea38f10841f0bdd57d6e8c825b8f2fc1b06f00294fb9e440c29f638f",
+      "bytes": 3337
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/NiceApp.kt",
+      "sha256": "16eada27f5889793702375ad7ddb7028671e7c116c29064432bacaf13386752d",
+      "bytes": 2966
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/PaymentContactPicker.kt",
+      "sha256": "c6ce7b6eea32f1fb1759af3eebe66e039ce10eb247d7be2da76d55b727a33857",
+      "bytes": 5195
+    },
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/TransferRulesEditor.kt",
+      "sha256": "400636e61ec2b2cccb27bf29f8b1087ad247fbcb2db2f76120a7d6b630c55a64",
+      "bytes": 8138
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/AutoTransferSettings.java",
+      "sha256": "5508314a8e63ef1297715fd38979a6cfb3fa78eb58013c6ea5294844052ec80d",
+      "bytes": 9273
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureController.java",
+      "sha256": "8d41f877d18a70f039602571c1c2cec1fcecdad090041a1d27c809c558a1dffd",
+      "bytes": 4444
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+      "sha256": "13ae33252a4a230e35b85f08c2aeb719c23e296c2e4bb3d14e37c217a6934f21",
+      "bytes": 2589
+    },
+    {
+      "path": "core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java",
+      "sha256": "32c1aed228e9eb20ad655c7d639a5a8c5de7a0afda973a1710f86d7302eff50a",
+      "bytes": 1036
+    },
+    {
+      "path": "core/src/test/java/com/nice/mm/core/PaymentSettingChecks.java",
+      "sha256": "ee1a68bb4c07b425fdebd5f43c776987706c9c3d11f1194263dd99f94bcf9dd7",
+      "bytes": 20640
+    },
+    {
+      "path": "core/src/test/java/com/nice/mm/core/UiFoundationChecks.java",
+      "sha256": "7d9390841eb3dbd6d9d1a2e71f5ab1ff39c81e16e6e120221e33555f1effc6d1",
+      "bytes": 2838
+    },
+    {
+      "path": "docs/AUTO_TRANSFER.md",
+      "sha256": "c3cfda9d1f42b1163929e66fa0543eb0054d44a092a1cb65af76f71e9d802d45",
+      "bytes": 4634
+    },
+    {
+      "path": "docs/HOOK_COMPATIBILITY.md",
+      "sha256": "7d0388cb6a090becbccfab66e139509f0401797375620ab73cfe8e27ce13c483",
+      "bytes": 8872
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "sha256": "5815571936f3994085c7a1b81fa4c024af37e5857383d27bf4d5dd27efd36c0d",
+      "bytes": 8468
+    },
+    {
+      "path": "docs/evidence/auto-transfer/DELIVERY.md",
+      "sha256": "33cf9d6abab74c87f22490bda36188adcb188be6fc846033bb74aaf2f5542012",
+      "bytes": 3120
+    },
+    {
+      "path": "docs/evidence/auto-transfer/REVIEW.md",
+      "sha256": "55dd2a3f5395155ec27091f993cfcd3ae1d50f4d5065b927bd9e707a362fd296",
+      "bytes": 12842
+    },
+    {
+      "path": "docs/evidence/auto-transfer/STATUS_RECONCILIATION.md",
+      "sha256": "4ebdb7fa886594ea0b663930a6804113f46e0dc4f341f5ae2b12d9672644afaf",
+      "bytes": 3137
+    },
+    {
+      "path": "docs/evidence/auto-transfer/behavior.log",
+      "sha256": "cae39fd558e6537ce47df4fb59f9c66e6c994d1f13a36aa3e4a5ef6724507eb1",
+      "bytes": 1331
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_config_installer_joint.py.log",
+      "sha256": "93998961d65e62c86a993c070fc865cfc6c0e53eb17960c6046aed8a69880b83",
+      "bytes": 439
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_installation_budget.py.log",
+      "sha256": "4521a974909717420cd5d29d27cacee6dd78b76136607d96a8e6a9554fe2c8b6",
+      "bytes": 1144
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_joint_sdk.py.log",
+      "sha256": "6b5cde2849643f9b91744f7850775d14cfc390de280ce115b6b7b497bc643017",
+      "bytes": 3240
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_media_files.py.log",
+      "sha256": "45242db8b0de9bb811f507d628b5499d990498e1bc574d52cb97f7f6a725aed6",
+      "bytes": 269
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_message_payload.py.log",
+      "sha256": "4773f8f99c7e02441686a9fa4835e090d9bbeea5ba8e0a8d2825297ade46e222",
+      "bytes": 147
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_notifications.py.log",
+      "sha256": "3b6014be1c4e4d47d510e9ebde15efebc2a343ae656642c478e0ae8d9182d007",
+      "bytes": 283
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_page_sdk.py.log",
+      "sha256": "d9e727858f5bfd56bb0fe7d743883885bccc14748c534efe882aab9e98a19839",
+      "bytes": 89
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_payment_reply_runtime.py.log",
+      "sha256": "035b710a7ea5e3a111621f60b0d93b998fae6e180626b816a63156570da0f7c6",
+      "bytes": 184
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_project.py.log",
+      "sha256": "e550cb7e38e1ec9ea5a79a2a57449a7cd90ed8d741df9cc7644319224443121b",
+      "bytes": 2913
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_transfer_accounts.py.log",
+      "sha256": "9f05e4406d874229c3a2dfae5d134dfe01118e2a19acdbe03262ed08a635d0f9",
+      "bytes": 383
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_transfer_api.py.log",
+      "sha256": "303d52f74cbdbd7f16ab77a587d97e8be87dff5c8479f626cabe9c7a324de8e3",
+      "bytes": 364
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_transfer_behavior.py.log",
+      "sha256": "67d8e0d3af7a37ad1ce08f520ec4b58c18a697faefbef750d49cb6b9749b54ce",
+      "bytes": 1331
+    },
+    {
+      "path": "docs/evidence/auto-transfer/check_transfer_restore.py.log",
+      "sha256": "86adb26236d23da988aed44b741a5d9e64ecc60ec56f98a125374ecfed76b742",
+      "bytes": 512
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-checks.json",
+      "sha256": "da2bac1ddbd6dd018556d4dcf9efbbd87575b6fefeab03fa8997563bf78f69c0",
+      "bytes": 2469
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-delta-checks.json",
+      "sha256": "3a172fa8527df5f037924b6022e73d69094a0eb85af156857d62b0d16bcb24a3",
+      "bytes": 850
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-installation-check.json",
+      "sha256": "7dded0171c9f0d73026d4afd0215ad875c48488421985fa1319cff4ae587dbc4",
+      "bytes": 502
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-project-check.json",
+      "sha256": "5a69066a01e82ec8a84d28a9acbf019af3d7a56205895c052fc69ad16ab61627",
+      "bytes": 146
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/config-installer.log",
+      "sha256": "93998961d65e62c86a993c070fc865cfc6c0e53eb17960c6046aed8a69880b83",
+      "bytes": 439
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/environment.json",
+      "sha256": "b92612ae1780c2f4e327546ca1f44b11cc9a3f4e54c36f7dd7148658a8154b76",
+      "bytes": 2936
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/installation.log",
+      "sha256": "4521a974909717420cd5d29d27cacee6dd78b76136607d96a8e6a9554fe2c8b6",
+      "bytes": 1144
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/joint-sdk.log",
+      "sha256": "6b5cde2849643f9b91744f7850775d14cfc390de280ce115b6b7b497bc643017",
+      "bytes": 3240
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/media-files.log",
+      "sha256": "45242db8b0de9bb811f507d628b5499d990498e1bc574d52cb97f7f6a725aed6",
+      "bytes": 269
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/message-payload.log",
+      "sha256": "4773f8f99c7e02441686a9fa4835e090d9bbeea5ba8e0a8d2825297ade46e222",
+      "bytes": 147
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/notification-resources.log",
+      "sha256": "3b6014be1c4e4d47d510e9ebde15efebc2a343ae656642c478e0ae8d9182d007",
+      "bytes": 283
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/project.log",
+      "sha256": "e550cb7e38e1ec9ea5a79a2a57449a7cd90ed8d741df9cc7644319224443121b",
+      "bytes": 2913
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/redpacket-reply.log",
+      "sha256": "035b710a7ea5e3a111621f60b0d93b998fae6e180626b816a63156570da0f7c6",
+      "bytes": 184
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/results.json",
+      "sha256": "d0c8d3bcef25ca70e6625c7be2b783d394cf67d01e523d7760a28151a679810c",
+      "bytes": 8591
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/settings-ui.log",
+      "sha256": "d9e727858f5bfd56bb0fe7d743883885bccc14748c534efe882aab9e98a19839",
+      "bytes": 89
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/source-manifest.json",
+      "sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28",
+      "bytes": 68733
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/source-stability.json",
+      "sha256": "61a7e4ce94d0e6c18fbc45217791aaea75e132ac214544100fd1788ffc08b6ab",
+      "bytes": 217
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/transfer-accounts.log",
+      "sha256": "9f05e4406d874229c3a2dfae5d134dfe01118e2a19acdbe03262ed08a635d0f9",
+      "bytes": 383
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/transfer-api.log",
+      "sha256": "303d52f74cbdbd7f16ab77a587d97e8be87dff5c8479f626cabe9c7a324de8e3",
+      "bytes": 364
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/transfer-behavior.log",
+      "sha256": "d5237f6332661d21c4007bda1b38fdc8a34831e12c2ab43ccebda4b2288d6e45",
+      "bytes": 1331
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/transfer-feedback.log",
+      "sha256": "b685f90714c0a43da7d4369270a95f0c9b7eba2e2d5301d751076633b02bad11",
+      "bytes": 390
+    },
+    {
+      "path": "docs/evidence/auto-transfer/final-validation/transfer-restore.log",
+      "sha256": "86adb26236d23da988aed44b741a5d9e64ecc60ec56f98a125374ecfed76b742",
+      "bytes": 512
+    },
+    {
+      "path": "docs/evidence/auto-transfer/host-signatures-3180.json",
+      "sha256": "8bb8fcd69e518b0c04d9ea76bf97b2eb47d31e76786a8b7c324bf1fb6a87d4eb",
+      "bytes": 13246
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+      "sha256": "0d4bd329302e4ef6009af161f39160588939b4ba1322faed6c8546e8c847c6fe",
+      "bytes": 1713
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java",
+      "sha256": "00acf719466c479bca6a1e4beaea775c183826292ddecfa87bebff64b702f418",
+      "bytes": 15769
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/SharedPaymentMessages.java",
+      "sha256": "03fcdb72da4b54ba1eca7a6f286035fd7e2e4ebfbe59d0d910398c841b5ba64a",
+      "bytes": 10375
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java",
+      "sha256": "fe82abcb3ad4e402cde4a6533b7f5c7a267a3a1629dff6a98cbaf23f9099dbe6",
+      "bytes": 20294
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java",
+      "sha256": "6dad88c2a90937e6b9279d591f0e42816bfdd55f5270e5e5d703be10a2775775",
+      "bytes": 6296
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/config/TransferAccountMetadataStore.java",
+      "sha256": "d32aa2271f7cc2160920724178a6bfb1e1956459fedbb6105107fc6ba32c003b",
+      "bytes": 4556
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/entry/SettingsEntry.java",
+      "sha256": "abbdbdba56ecc8d114249cd4c055fe72e6687c77b7ccb16d29f9bab2676f6c38",
+      "bytes": 9293
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/AutoTransferFeature.kt",
+      "sha256": "fbec9184337ce43a08581d76ab9078ff33670ff0d04b315738060f5c545aa873",
+      "bytes": 11618
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/AutoTransferSettings.kt",
+      "sha256": "719e0903c5349365446ca3de2f483dd15580ac3f502768936513426120c47483",
+      "bytes": 3446
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt",
+      "sha256": "36eec5007d8a0aa1b8afef39917bd2c3112629cb8ebec9c5f541c7c822ec18da",
+      "bytes": 4392
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferRuleConfig.kt",
+      "sha256": "ecfb6da8a74f454f8197ebfdf17e694458c06e3e9ccd55326b1cdbc03d717a02",
+      "bytes": 16755
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferSuccessFeedback.kt",
+      "sha256": "d00a40299bc5fcbe97167a4f8ccf6565524054b8dcc15a130adfb60125f160a8",
+      "bytes": 9040
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/HostTransferAccounts.java",
+      "sha256": "555f48d43261c824dd9f362860ae628fa9de34a63f1df3b4d66c8cc88ef390ee",
+      "bytes": 2186
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMediaFiles.java",
+      "sha256": "85ba7dca1bb2edfa68268a539e6633868331c61fa04662d817bc795635351c94",
+      "bytes": 5472
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMessagePayload.java",
+      "sha256": "913356825cdc5afe10658c9a5aa7a21b7a0cc6ca30777489da4024082ddc9f7c",
+      "bytes": 4040
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNotificationResources.java",
+      "sha256": "fa6c7233f3f7f3574e98d55927cdf8f5fdf0b18da29dac4782eb1cffe4c12340",
+      "bytes": 7542
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferMessageObserver.kt",
+      "sha256": "4da99791d848056f271f0efb8d59e072414de3c66dbf4a7b872ea00d3bdda93d",
+      "bytes": 3871
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferNotifier.java",
+      "sha256": "bbb158567467149412f240bd55393f8ac146c72b682a1e617f0febd6583acbcb",
+      "bytes": 11721
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferOperationParams.kt",
+      "sha256": "e39dfb43f2e8bef57579871f8ea0185c44318736f6d24b2ac1cda628ba6d206b",
+      "bytes": 3040
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferQueryParams.kt",
+      "sha256": "08e09be4a2ffa972b36d15fcb17f18fd8902346cae34e0eb364ab52b21a69f51",
+      "bytes": 234
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/TransferReceiveAccountStore.kt",
+      "sha256": "4bd22acf268d04fed4a61e46eb0273cef68c68333889b54fb71df792bd66c9e1",
+      "bytes": 7493
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/payment/WeChatTransferApi.kt",
+      "sha256": "b15fa18ffec57c2464a7c023713d8e46be275eba8f99034c31f5a23cdedbc3e6",
+      "bytes": 7333
+    },
+    {
+      "path": "runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java",
+      "sha256": "2510189ef1a5d68ed4cc8d6773f8c72dedf07f034937888c4208bb98121b2164",
+      "bytes": 12028
+    },
+    {
+      "path": "runtime/src/test/java/com/nice/mm/runtime/PaymentMessageCoexistenceChecks.java",
+      "sha256": "c5af8df14c6db7b3910def6e0762c9a5ace406d09e0e9a643c9cfa0bf15e56fd",
+      "bytes": 8925
+    },
+    {
+      "path": "runtime/src/test/java/com/nice/mm/runtime/RuntimeHookChecks.java",
+      "sha256": "6ee6bd9b3ad9631e90c4bbdcc92259e9161cc6f9d110b7edb3a9b5875c30acd8",
+      "bytes": 32621
+    },
+    {
+      "path": "runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java",
+      "sha256": "9d77472e0c7f92822cc0b44fb033f82d4fcc6ba916a7099da8ce5c322b445941",
+      "bytes": 11999
+    },
+    {
+      "path": "runtime/src/test/java/com/tencent/mm/modelbase/q0.java",
+      "sha256": "dda82d18716815c230f5784b54a9c80c5dd3f7fac436e29e133c817b82d45b4b",
+      "bytes": 53
+    },
+    {
+      "path": "runtime/src/test/java/com/tencent/mm/plugin/messenger/foundation/a2.java",
+      "sha256": "cebe89321467c1fc890870057711575c86bb18b283cbff944bbecbee6f5bf29b",
+      "bytes": 379
+    },
+    {
+      "path": "runtime/src/test/java/pc5/k4.java",
+      "sha256": "a2bde94f807c70053a23e922fed37678414a635708f7e9112a7978b2cca04e3a",
+      "bytes": 32
+    },
+    {
+      "path": "runtime/src/test/java/pc5/p35.java",
+      "sha256": "19e26d4e1e74d3b492abbd0781310f1cf134c83dc0c543eda429e1c2c742ba55",
+      "bytes": 33
+    },
+    {
+      "path": "runtime/src/test/java/tn3/e5.java",
+      "sha256": "68bffd3003d0fa9df6d3c3a1275a9e3a013fa27e08250284dab308f43f4cb644",
+      "bytes": 32
+    },
+    {
+      "path": "scripts/check_payment_installation_budget.py",
+      "sha256": "e687dbe2f6b6e5fcff9be5ec46622b4a759de2c19e73b006242317141c32492f",
+      "bytes": 7685
+    },
+    {
+      "path": "scripts/check_payment_media_files.py",
+      "sha256": "77007d06f185b247e85b198ab60be650ce77c3736515972d8162ef2c81556176",
+      "bytes": 4922
+    },
+    {
+      "path": "scripts/check_payment_message_payload.py",
+      "sha256": "e97765d2a8d8e73a18d2bbaa7923b3f461376008b26ea9964f5c764a765da36d",
+      "bytes": 4082
+    },
+    {
+      "path": "scripts/check_payment_notifications.py",
+      "sha256": "831615f76dbe41c429c267871bd59aeeacdfd3294ac7b0f6af8f8b9d042f34b9",
+      "bytes": 11986
+    },
+    {
+      "path": "scripts/check_transfer_accounts.py",
+      "sha256": "4a35ca557a9fcaee95ec36ea26c6c61469bfe4e0b6c8b598836e40f29f02da41",
+      "bytes": 7954
+    },
+    {
+      "path": "scripts/check_transfer_api.py",
+      "sha256": "afa20599978d4cf07d33a8d2292724f441bae7d58470b4349c262ade5b673aeb",
+      "bytes": 9557
+    },
+    {
+      "path": "scripts/check_transfer_behavior.py",
+      "sha256": "ea4d5cf380e20ca28f4a7e3d174bbc1d6f45c8ce1af13d0d4023efeba64dc1a5",
+      "bytes": 14254
+    },
+    {
+      "path": "scripts/check_transfer_feedback.py",
+      "sha256": "33be61230d018070ef779d8e8b304ef9b1bb68e0beb7af6268c3fdf47ef083fb",
+      "bytes": 12567
+    },
+    {
+      "path": "scripts/check_transfer_restore.py",
+      "sha256": "76b03d87531c95bb9d5a4697c708198488fa6667e1f143e1cc8157386df46837",
+      "bytes": 3865
+    },
+    {
+      "path": "scripts/payment_transfer_installation_fixtures.py",
+      "sha256": "81a63ea82b559957837b90d8fd7a0d7c3220c9397858145911c463b768ae055e",
+      "bytes": 9136
+    }
+  ]
+}

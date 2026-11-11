@@ -84,3 +84,5 @@ Hook 目标不同仍须沿三条链路核查：
 RuntimeServices 的一般修改型 Hook 仍按独占策略管理；SharedDatabaseWrites 仅对已核实的三个数据库后端、精确 updateWithOnConflict 签名以及 auto_redpacket / anti_recall 两个所有者提供专用共存。该适配器先执行防撤回，被拦截的写入不交给红包观察器，正常写入宿主只执行一次；本地证据见[红包依赖链核查](evidence/auto-redpacket/dependency-audit/REVIEW.md)。
 
 以后新增第三个所有者、其他签名、其他后端或改变上述语义时，必须重新核查适配器、预算和全部受影响消费者。现有白名单、回归或本规范本身均不代表框架已经具备任意修改型 Hook 的自动组合或全项目冲突检测能力。
+
+自动收款新增两条3180精确消息目标的专用SharedPaymentMessages共存，仅允许auto_redpacket和auto_transfer；其余通用修改目标仍独占。账户查询／解析观察、共享通知／回复资源与真实安装预算证据见[自动收款复核](evidence/auto-transfer/REVIEW.md)。该记录不扩大数据库共享白名单，且不代表原生Hook、到账或实机性能验收。

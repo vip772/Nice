@@ -1,0 +1,35 @@
+{
+  "complete": true,
+  "results": [
+    {
+      "command": "python3 scripts/check_project.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 21.08,
+      "log": "check_project.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "return_code": 0,
+      "seconds": 40.44,
+      "log": "check_payment_joint_sdk.py.log"
+    },
+    {
+      "command": "python3 scripts/check_transfer_accounts.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 16.59,
+      "log": "check_transfer_accounts.py.log"
+    },
+    {
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "environment": {},
+      "return_code": 0,
+      "seconds": 58.19,
+      "log": "check_payment_page_sdk.py.log"
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "complete": true,
+  "finished_at": "2026-11-11T13:41:34.817789+00:00",
+  "all_passed": true,
+  "source_manifest": "source-manifest.json",
+  "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28",
+  "source_unchanged": true,
+  "checks_total": 14,
+  "checks_passed": 14,
+  "boundaries": {
+    "gradle_run": false,
+    "apk_built": false,
+    "android_r8_acceptance": false,
+    "native_host_acceptance": false,
+    "actual_payment_acceptance": false,
+    "long_term_device_performance": false
+  },
+  "results": [
+    {
+      "id": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:39:22.831154+00:00",
+      "finished_at": "2026-11-11T13:39:44.055221+00:00",
+      "seconds": 21.22,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "project.log",
+      "log_sha256": "e550cb7e38e1ec9ea5a79a2a57449a7cd90ed8d741df9cc7644319224443121b",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "joint-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "started_at": "2026-11-11T13:39:22.831704+00:00",
+      "finished_at": "2026-11-11T13:40:05.080707+00:00",
+      "seconds": 42.25,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "joint-sdk.log",
+      "log_sha256": "6b5cde2849643f9b91744f7850775d14cfc390de280ce115b6b7b497bc643017",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "installation",
+      "command": [
+        "python3",
+        "scripts/check_payment_installation_budget.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:39:44.058252+00:00",
+      "finished_at": "2026-11-11T13:40:27.305172+00:00",
+      "seconds": 43.25,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "installation.log",
+      "log_sha256": "4521a974909717420cd5d29d27cacee6dd78b76136607d96a8e6a9554fe2c8b6",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "transfer-behavior",
+      "command": [
+        "python3",
+        "scripts/check_transfer_behavior.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:05.081578+00:00",
+      "finished_at": "2026-11-11T13:40:29.570592+00:00",
+      "seconds": 24.49,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "transfer-behavior.log",
+      "log_sha256": "d5237f6332661d21c4007bda1b38fdc8a34831e12c2ab43ccebda4b2288d6e45",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "transfer-api",
+      "command": [
+        "python3",
+        "scripts/check_transfer_api.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:27.305991+00:00",
+      "finished_at": "2026-11-11T13:40:42.251135+00:00",
+      "seconds": 14.95,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "transfer-api.log",
+      "log_sha256": "303d52f74cbdbd7f16ab77a587d97e8be87dff5c8479f626cabe9c7a324de8e3",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "transfer-accounts",
+      "command": [
+        "python3",
+        "scripts/check_transfer_accounts.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:29.573392+00:00",
+      "finished_at": "2026-11-11T13:40:43.143964+00:00",
+      "seconds": 13.57,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "transfer-accounts.log",
+      "log_sha256": "9f05e4406d874229c3a2dfae5d134dfe01118e2a19acdbe03262ed08a635d0f9",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "transfer-restore",
+      "command": [
+        "python3",
+        "scripts/check_transfer_restore.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:42.252550+00:00",
+      "finished_at": "2026-11-11T13:40:48.507137+00:00",
+      "seconds": 6.25,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "transfer-restore.log",
+      "log_sha256": "86adb26236d23da988aed44b741a5d9e64ecc60ec56f98a125374ecfed76b742",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "settings-ui",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:43.145446+00:00",
+      "finished_at": "2026-11-11T13:41:33.414170+00:00",
+      "seconds": 50.27,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "settings-ui.log",
+      "log_sha256": "d9e727858f5bfd56bb0fe7d743883885bccc14748c534efe882aab9e98a19839",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "message-payload",
+      "command": [
+        "python3",
+        "scripts/check_payment_message_payload.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:48.510565+00:00",
+      "finished_at": "2026-11-11T13:40:56.414880+00:00",
+      "seconds": 7.9,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "message-payload.log",
+      "log_sha256": "4773f8f99c7e02441686a9fa4835e090d9bbeea5ba8e0a8d2825297ade46e222",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "notification-resources",
+      "command": [
+        "python3",
+        "scripts/check_payment_notifications.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:56.416424+00:00",
+      "finished_at": "2026-11-11T13:40:59.102903+00:00",
+      "seconds": 2.69,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "notification-resources.log",
+      "log_sha256": "3b6014be1c4e4d47d510e9ebde15efebc2a343ae656642c478e0ae8d9182d007",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "redpacket-reply",
+      "command": [
+        "python3",
+        "scripts/check_payment_reply_runtime.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:40:59.104602+00:00",
+      "finished_at": "2026-11-11T13:41:01.996987+00:00",
+      "seconds": 2.89,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "redpacket-reply.log",
+      "log_sha256": "035b710a7ea5e3a111621f60b0d93b998fae6e180626b816a63156570da0f7c6",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "media-files",
+      "command": [
+        "python3",
+        "scripts/check_payment_media_files.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:41:01.998237+00:00",
+      "finished_at": "2026-11-11T13:41:04.423049+00:00",
+      "seconds": 2.42,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "media-files.log",
+      "log_sha256": "45242db8b0de9bb811f507d628b5499d990498e1bc574d52cb97f7f6a725aed6",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "config-installer",
+      "command": [
+        "python3",
+        "scripts/check_payment_config_installer_joint.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:41:04.424048+00:00",
+      "finished_at": "2026-11-11T13:41:10.842077+00:00",
+      "seconds": 6.42,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "config-installer.log",
+      "log_sha256": "93998961d65e62c86a993c070fc865cfc6c0e53eb17960c6046aed8a69880b83",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    },
+    {
+      "id": "transfer-feedback",
+      "command": [
+        "python3",
+        "scripts/check_transfer_feedback.py"
+      ],
+      "environment": {},
+      "started_at": "2026-11-11T13:41:10.842689+00:00",
+      "finished_at": "2026-11-11T13:41:24.194757+00:00",
+      "seconds": 13.35,
+      "return_code": 0,
+      "timed_out": false,
+      "log": "transfer-feedback.log",
+      "log_sha256": "b685f90714c0a43da7d4369270a95f0c9b7eba2e2d5301d751076633b02bad11",
+      "source_manifest_sha256": "836728e1e006f44fb3463e5f54cf16094c0e52003e030ef3980ab7b40a34fa28"
+    }
+  ]
+}

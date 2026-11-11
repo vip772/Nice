@@ -1,0 +1,86 @@
+{
+  "tool_versions": [
+    {
+      "command": [
+        "java",
+        "-version"
+      ],
+      "return_code": 0,
+      "output": "openjdk version \"21.0.11\" 2026-04-21\nOpenJDK Runtime Environment (build 21.0.11+10-1-24.04.2-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.11+10-1-24.04.2-Ubuntu, mixed mode, sharing)"
+    },
+    {
+      "command": [
+        "javac",
+        "-version"
+      ],
+      "return_code": 0,
+      "output": "javac 21.0.11"
+    },
+    {
+      "command": [
+        "python3",
+        "--version"
+      ],
+      "return_code": 0,
+      "output": "Python 3.12.3"
+    }
+  ],
+  "sdk_and_compiler_inputs": [
+    {
+      "path": "/usr/lib/android-sdk/platforms/android-36/android.jar",
+      "bytes": 27768026,
+      "sha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a"
+    },
+    {
+      "path": "/tmp/nice-stage2/api102.jar",
+      "bytes": 17065,
+      "sha256": "a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985"
+    },
+    {
+      "path": "/tmp/join-json-20240303.jar",
+      "bytes": 78332,
+      "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/annotations-13.0.jar",
+      "bytes": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar",
+      "bytes": 60351320,
+      "sha256": "c2b25e8c1c93ec416ba4327f5e31eaec0f0c8847241b9353e294b8db9dce564f"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/kotlin-reflect-2.3.20.jar",
+      "bytes": 3631428,
+      "sha256": "e346fa3c3ff4451f5f707a312887fd4c8555da48cc15fa9db2ba93c33f89f813"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar",
+      "bytes": 46564,
+      "sha256": "196e8ecbf63daf477e34e67c2f871ee232ae7bf8b377432d876d1bbf9d273de3"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+      "bytes": 1841929,
+      "sha256": "ccb14ff83fabcb11458b798dbc9824748ccdffeec79c9aba789e6ed1cda86b1c"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "bytes": 1548360,
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    },
+    {
+      "path": "/tmp/pl-kotlin-libs/kxml2-2.3.0.jar",
+      "bytes": 43858,
+      "sha256": "f264dd9f79a1fde10ce5ecc53221eff24be4c9331c830b7d52f2f08a7b633de2"
+    },
+    {
+      "path": "/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.0/77913398cd4a9cb385000d56d51501954d1da6db/kotlin-compose-compiler-plugin-embeddable-2.4.0.jar",
+      "bytes": 949087,
+      "sha256": "95ccd5c4008e454a5cb26f89405613f2ae33f46bf950c8be4d01bbdbdcfbcd08"
+    }
+  ],
+  "limitations": "Existing local SDK/compiler dependencies; no Gradle, Android packaging/R8, native Hook, live payment or device performance execution."
+}
