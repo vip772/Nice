@@ -18,12 +18,21 @@ import com.nice.mm.core.feature.AutoRedPacketSettings
 internal fun PaymentContactPicker(model: SettingsModel, source: String, dismiss: () -> Unit, modifier: Modifier) {
     val key = AutoRedPacketSettings.BY_SOURCE_KEY.getValue(source)
     val original = (model.configuration[key.id()] as? String).orEmpty()
+    PaymentContactSelection(model, source, original, dismiss, modifier) {
+        model.savePaymentSettings(mapOf(source to it))
+        dismiss()
+    }
+}
+@Composable
+internal fun PaymentContactSelection(model: SettingsModel, source: String, original: String,
+    dismiss: () -> Unit, modifier: Modifier = Modifier, save: (String) -> Unit) {
+    val key = AutoRedPacketSettings.BY_SOURCE_KEY.getValue(source)
     var selected by rememberSaveable(source) { mutableStateOf(original.split('|').map(String::trim).filter(String::isNotEmpty).distinct()) }
     var category by rememberSaveable(source) { mutableStateOf(0) }
     var query by rememberSaveable(source) { mutableStateOf("") }
     DisposableEffect(model, source) {
         model.loadPaymentContacts()
-        onDispose { model.clearPaymentContacts() }
+        onDispose { model.cancelPaymentContacts() }
     }
     val visible = remember(model.paymentContacts, category, query) {
         val search = query.trim()
@@ -48,14 +57,16 @@ internal fun PaymentContactPicker(model: SettingsModel, source: String, dismiss:
         if (model.paymentContactsLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (model.paymentContactsError.isNotEmpty()) {
             Text(model.paymentContactsError, color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = model::loadPaymentContacts) { Text("重试") }
+            TextButton(onClick = { model.loadPaymentContacts(true) }) { Text("重试") }
         }
+        TextButton(onClick = { model.loadPaymentContacts(true) }, enabled = !model.paymentContactsLoading) { Text("刷新") }
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             items(visible, key = { it.id }) { contact ->
                 val checked = contact.id in selectedIds
                 fun toggle() { selected = if (checked) selected - contact.id else selected + contact.id }
                 Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
                     .clickable(role = Role.Checkbox) { toggle() }, verticalAlignment = Alignment.CenterVertically) {
+                    PaymentContactAvatar(model, contact)
                     Text(contact.name, modifier = Modifier.weight(1f).padding(end = 12.dp))
                     RadioButton(selected = checked, onClick = { toggle() })
                 }
@@ -68,8 +79,7 @@ internal fun PaymentContactPicker(model: SettingsModel, source: String, dismiss:
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = dismiss, modifier = Modifier.weight(1f)) { Text("取消") }
             Button(enabled = valid && !model.busy, modifier = Modifier.weight(1f), onClick = {
-                model.savePaymentSettings(mapOf(source to encoded))
-                dismiss()
+                save(encoded)
             }) { Text("保存") }
         }
     }

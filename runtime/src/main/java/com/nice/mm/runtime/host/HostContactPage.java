@@ -30,13 +30,15 @@ public final class HostContactPage implements AutoCloseable {
                     if (account.isBlank() || (!expected.isEmpty() && !expected.equals(account))) throw new IllegalStateException();
                     ArrayList<String> ids = new ArrayList<>();
                     ArrayList<String> names = new ArrayList<>();
-                    directory.contacts(offset, ids, names);
+                    ArrayList<String> avatars = new ArrayList<>();
+                    if (!data.getBoolean("identityOnly")) directory.contacts(offset, ids, names, avatars);
                     if (closed.get() || !account.equals(directory.account()) || database != directory.databaseIdentity()) throw new IllegalStateException();
                     Bundle result = new Bundle();
                     result.putStringArrayList("ids", ids);
                     result.putStringArrayList("names", names);
+                    result.putStringArrayList("avatars", avatars);
                     result.putString("account", account);
-                    result.putBoolean("more", ids.size() == 100);
+                    result.putBoolean("more", ids.size() == 20);
                     reply.send(0, result);
                 } catch (Exception failure) { if (!closed.get()) reply.send(1, null); }
             });

@@ -61,13 +61,17 @@ public final class HostDirectory implements AutoCloseable {
     }
     /** Stable ID order and bounded strings keep each Binder page below 128 KiB. */
     public void contacts(int offset, java.util.List<String> ids, java.util.List<String> names) throws Exception {
+        contacts(offset, ids, names, new java.util.ArrayList<>());
+    }
+    public void contacts(int offset, java.util.List<String> ids, java.util.List<String> names, java.util.List<String> avatars) throws Exception {
         HostEnvironment.requireWorker();
         if (offset < 0 || offset > 20000) throw new IllegalArgumentException("Contact page budget");
         Object db = databaseIdentity();
-        String sql = "SELECT substr(username,1,513),substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,257) "
-                + "FROM rcontact WHERE username<>'' AND ((type & 1)<>0 OR username IN (SELECT chatroomname FROM chatroom)) "
-                + "AND substr(username,1,3)<>'gh_' AND username NOT IN ('filehelper','weixin','newsapp','fmessage','medianote','floatbottle') "
-                + "ORDER BY username LIMIT 100 OFFSET ?";
+        String sql = "SELECT substr(c.username,1,513),substr(CASE WHEN c.conRemark<>'' THEN c.conRemark ELSE c.nickname END,1,257),"
+                + "substr((SELECT CASE WHEN i.reserved1<>'' THEN i.reserved1 ELSE i.reserved2 END FROM img_flag i WHERE i.username=c.username LIMIT 1),1,4096) "
+                + "FROM rcontact c WHERE c.username<>'' AND ((c.type & 1)<>0 OR c.username IN (SELECT chatroomname FROM chatroom)) "
+                + "AND substr(c.username,1,3)<>'gh_' AND c.username NOT IN ('filehelper','weixin','newsapp','fmessage','medianote','floatbottle') "
+                + "ORDER BY c.username LIMIT 20 OFFSET ?";
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{Integer.toString(offset)})) {
             if (cursor == null) throw new IllegalStateException("Contact cursor unavailable");
             while (cursor.moveToNext()) {
@@ -77,6 +81,7 @@ public final class HostDirectory implements AutoCloseable {
                 String name = cursor.isNull(1) ? id : cursor.getString(1);
                 if (name.length() > 256) name = name.substring(0, 256);
                 ids.add(id); names.add(name.isBlank() ? id : name);
+                avatars.add(cursor.isNull(2) ? "" : cursor.getString(2));
             }
         }
     }

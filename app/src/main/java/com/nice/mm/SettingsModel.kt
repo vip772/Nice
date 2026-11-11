@@ -84,7 +84,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
 
     init { reload() }
 
-    private fun operate(success: String, blocking: Boolean = true, status: Boolean = blocking, action: () -> Unit) {
+    private fun operate(success: String, blocking: Boolean = true, status: Boolean = blocking, completed: (() -> Unit)? = null, action: () -> Unit) {
         if (operating || cleared) return
         operating = true
         busy = blocking
@@ -110,6 +110,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                             message = success
                             busy = false
                             operating = false
+                            completed?.invoke()
                             drainUpdates()
                             drainReload()
                         }
@@ -153,6 +154,19 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
         flushEdits()
     }
+    fun importReplyMedia(uri: Uri, mode: Int, save: (String) -> Unit) {
+        var reference = ""
+        operate("媒体已选择", status = false, completed = { save(reference) }) {
+            require(mode in 3..7)
+            val app = getApplication<Application>()
+            val mime = app.contentResolver.getType(uri).orEmpty()
+            val expected = when (mode) { 3, 6 -> "image/"; 4 -> "audio/"; 5 -> "video/"; else -> "" }
+            require(expected.isEmpty() || mime.startsWith(expected)) { "文件类型不匹配" }
+            val extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+                ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "bin"
+            reference = com.nice.mm.runtime.config.PaymentMediaStore(app).importDocument(app, uri, extension)
+        }
+    }
     fun selectPaymentRingtone(uri: Uri?, custom: Boolean) = operate("铃声已保存", status = false) {
         val application = getApplication<Application>()
         val reference = if (custom && uri != null) {
@@ -165,8 +179,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         val changes = mapOf("hb_notify_sound_mode" to if (custom) 1 else 0, "hb_notify_sound_uri" to reference)
         store.updatePaymentSettings(changes)
     }
-    data class PaymentContact(val id: String, val name: String) {
-        val group: Boolean get() = id.endsWith("@chatroom") || id.endsWith("@im.chatroom") || id.endsWith("@openim")
+    data class PaymentContact(val id: String, val name: String, val avatar: String = "") {
+        val group: Boolean get() = id.endsWith("@chatroom") || id.endsWith("@im.chatroom")
     }
     var paymentContacts by mutableStateOf<List<PaymentContact>>(emptyList())
         private set
@@ -174,7 +188,45 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var paymentContactsError by mutableStateOf("")
         private set
+    private val avatarWorker = ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS, ArrayBlockingQueue(32),
+        { task -> Thread(task, "Nice-contact-avatar") }, ThreadPoolExecutor.AbortPolicy()).apply { allowCoreThreadTimeOut(true) }
+    private val avatarCache = object : android.util.LruCache<String, android.graphics.Bitmap>(2 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap) = value.allocationByteCount
+    }
+    private var avatarGeneration = 0L
+    private fun clearContactAvatars() {
+        avatarGeneration++
+        avatarCache.evictAll()
+        avatarWorker.queue.clear()
+    }
+    fun loadContactAvatar(contact: PaymentContact, callback: (android.graphics.Bitmap?) -> Unit): () -> Unit {
+        val active = java.util.concurrent.atomic.AtomicBoolean(true)
+        val generation = avatarGeneration
+        val key = "$contactAccount/${contact.id}/${contact.avatar}"
+        val cached = avatarCache.get(key)
+        if (cached != null) callback(cached)
+        else if (contact.avatar.isNotEmpty()) try {
+            avatarWorker.execute {
+                val image = runCatching { ContactAvatarDecoder.load(contact.avatar) { active.get() && !cleared } }.getOrNull()
+                main.post {
+                    if (!cleared && generation == avatarGeneration && active.get()) {
+                        if (image != null) avatarCache.put(key, image)
+                        callback(image)
+                    }
+                }
+            }
+        } catch (_: RejectedExecutionException) { /* Visible row keeps its placeholder under load. */ }
+        return { active.set(false) }
+    }
+    private var contactAccount = ""
+    private var contactCachedAt = 0L
+    private var cachedContacts: List<PaymentContact> = emptyList()
     private var contactGeneration = 0L
+    fun cancelPaymentContacts() {
+        contactGeneration++
+        main.removeCallbacks(contactTimeout)
+        paymentContactsLoading = false
+    }
     private val contactIds = HashSet<String>()
     private val contactTimeout = Runnable {
         contactGeneration++
@@ -186,11 +238,20 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         main.removeCallbacks(contactTimeout)
         paymentContactsLoading = false
         paymentContacts = emptyList()
+        contactAccount = ""
+        cachedContacts = emptyList()
+        contactCachedAt = 0L
+        clearContactAvatars()
         contactIds.clear()
         paymentContactsError = ""
     }
-    fun loadPaymentContacts() {
-        clearPaymentContacts()
+    fun loadPaymentContacts(force: Boolean = false) {
+        cancelPaymentContacts()
+        paymentContactsError = ""
+        contactIds.clear()
+        val staged = ArrayList<PaymentContact>()
+        val previous = cachedContacts
+        paymentContacts = emptyList()
         val generation = contactGeneration
         val receiver = host
         if (receiver == null) { paymentContactsError = "微信连接不可用，请从微信重新进入"; return }
@@ -204,22 +265,31 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     main.removeCallbacks(contactTimeout)
                     val ids = data?.getStringArrayList("ids")
                     val names = data?.getStringArrayList("names")
+                    val avatars = data?.getStringArrayList("avatars")
                     val identity = data?.getString("account").orEmpty()
-                    val malformed = ids == null || names == null || ids.size != names.size || ids.size > 100 ||
+                    val malformed = ids == null || names == null || avatars == null || avatars.size != ids.size || avatars.any { it.length > 4096 } || ids.size != names.size || ids.size > 20 ||
                         ids.any { it.isBlank() || it.length > 512 } || names.any { it.length > 256 } ||
                         ids.distinct().size != ids.size || ids.any { it in contactIds }
-                    if (code != 0 || malformed || ids == null || names == null || identity.isBlank() ||
+                    if (code != 0 || malformed || identity.isBlank() ||
                         (account.isNotEmpty() && account != identity)) {
                         paymentContactsLoading = false
-                        paymentContacts = emptyList()
                         paymentContactsError = "好友与群聊读取失败，请重试"
                         return
                     }
+                    if (contactAccount != identity) {
+                        paymentContacts = emptyList()
+                        clearContactAvatars()
+                        contactCachedAt = 0L
+                        contactAccount = identity
+                    }
                     contactIds.addAll(ids)
-                    paymentContacts = paymentContacts + ids.indices.map { PaymentContact(ids[it], names[it]) }
-                    if (data.getBoolean("more") && paymentContacts.size < 20000) page(offset + ids.size, identity)
+                    staged.addAll(ids.indices.map { PaymentContact(ids[it], names[it], avatars[it]) })
+                    if (data.getBoolean("more") && staged.size < 20000) page(offset + ids.size, identity)
                     else {
                         paymentContactsLoading = false
+                        cachedContacts = staged.toList()
+                        paymentContacts = cachedContacts
+                        contactCachedAt = android.os.SystemClock.elapsedRealtime()
                         if (data.getBoolean("more")) paymentContactsError = "列表超过20000项，未全部加载"
                     }
                 }
@@ -234,7 +304,38 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                 paymentContactsError = "微信连接不可用，请重新进入"
             }
         }
-        page(0, "")
+        val check = object : android.os.ResultReceiver(main) {
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                if (cleared || generation != contactGeneration) return
+                main.removeCallbacks(contactTimeout)
+                val account = data?.getString("account").orEmpty()
+                if (code != 0 || account.isBlank()) {
+                    cachedContacts = emptyList()
+                    contactCachedAt = 0L
+                    clearContactAvatars()
+                    paymentContactsLoading = false
+                    paymentContactsError = "账户校验失败，请重试"
+                    paymentContacts = emptyList()
+                    return
+                }
+                val sameAccount = account == contactAccount
+                if (!sameAccount) {
+                    paymentContacts = emptyList(); cachedContacts = emptyList(); clearContactAvatars(); contactCachedAt = 0L
+                    contactAccount = account
+                }
+                if (sameAccount) paymentContacts = previous
+                if (!force && contactCachedAt > 0 && android.os.SystemClock.elapsedRealtime() - contactCachedAt < 300000) {
+                    paymentContactsLoading = false
+                } else page(0, account)
+            }
+        }
+        main.postDelayed(contactTimeout, 10000)
+        try { receiver.send(20, Bundle().apply {
+            putBoolean("identityOnly", true)
+            putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(check))
+        }) } catch (_: RuntimeException) {
+            cancelPaymentContacts(); paymentContacts = emptyList(); paymentContactsError = "微信连接不可用"
+        }
     }
     fun resetPaymentStatistics() = operate("红包统计已清零", status = false) {
         store.resetPaymentStatistics()
@@ -266,6 +367,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
     override fun onCleared() {
         clearPaymentContacts()
+        avatarWorker.shutdownNow()
         // Preserve the final edit even if the Activity closes before the debounce or
         // while an older write is running. The worker only retains Application data.
         main.removeCallbacks(commitEdits)

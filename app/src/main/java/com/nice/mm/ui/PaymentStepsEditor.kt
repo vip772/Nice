@@ -31,7 +31,10 @@ internal fun PaymentStepsEditor(source: String, current: String, model: Settings
         PaymentChoiceRow("类型", item.optInt("mode", 1) - 1, paymentReplyModes.drop(1), !model.busy) {
             replace(index, JSONObject(item.toString()).put("mode", it + 1))
         }
-        for ((field, label) in linkedMapOf("content" to "内容或媒体引用", "delayMs" to "等待毫秒")) {
+        PaymentReplyContent(item.optInt("mode", 1), item.optString("content"), model) {
+            replace(index, JSONObject(item.toString()).put("content", it))
+        }
+        for ((field, label) in linkedMapOf("delayMs" to "等待毫秒")) {
             var text by rememberSaveable(source, index, field, draft) { mutableStateOf(item.optString(field)) }
             val number = text.toLongOrNull()
             val valid = when (field) {

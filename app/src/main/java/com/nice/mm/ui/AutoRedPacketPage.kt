@@ -68,9 +68,17 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
                 else -> "general"
             }
             if (group != section) return@forEach
+            val replyMode = (model.configuration[AutoRedPacketSettings.BY_SOURCE_KEY.getValue("hb_reply_type").id()] as? Int) ?: 0
+            if (source == "hb_reply_text" && replyMode !in 1..2) return@forEach
+            if (source == "hb_reply_media_delay") return@forEach
+            if (source in setOf("hb_reply_templates", "hb_reply_random") && replyMode !in 1..2) return@forEach
             val title = names[source] ?: source.removePrefix("hb_").replace('_', ' ')
             val current = model.configuration[key.id()] ?: key.defaultValue()
-            if (source == "hb_auto_whitelist" || source == "hb_auto_blacklist") {
+            if (source == "hb_reply_media_paths") {
+                if (replyMode >= 3) PaymentReplyContent(replyMode, current.toString(), model) {
+                    model.savePaymentSettings(mapOf(source to it))
+                }
+            } else if (source == "hb_auto_whitelist" || source == "hb_auto_blacklist") {
                 OutlinedButton(onClick = { navigate("auto-redpacket/general/" + source) }, modifier = Modifier.fillMaxWidth()) {
                     Text(title, modifier = Modifier.weight(1f))
                     Text("${current.toString().split('|').count { it.isNotBlank() }}项")

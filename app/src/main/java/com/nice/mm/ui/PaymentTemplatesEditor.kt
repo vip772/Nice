@@ -43,6 +43,8 @@ private val ruleLabels = mapOf(
 internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSave: ((String) -> Unit)? = null) {
     var draft by rememberSaveable(current) { mutableStateOf(current.ifBlank { "[]" }) }
     var selected by rememberSaveable { mutableStateOf("") }
+    var listTarget by rememberSaveable { mutableStateOf("") }
+    var listField by rememberSaveable { mutableStateOf("") }
     val entries = remember(draft) { runCatching { JSONArray(draft) }.getOrNull() }
     if (entries == null) { Text("模板无法解析，请保留原始备份。"); return }
     fun replace(index: Int, item: JSONObject?) {
@@ -52,6 +54,22 @@ internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSav
         }
         draft = next.toString()
     }
+    if (listTarget.isNotEmpty()) {
+        val target = (0 until entries.length()).firstOrNull { entries.getJSONObject(it).optString("id") == listTarget }
+        if (target != null) {
+            val item = entries.getJSONObject(target)
+            androidx.compose.ui.window.Dialog(onDismissRequest = { listTarget = "" },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    PaymentContactSelection(model, "hb_auto_$listField", item.optString(listField),
+                        dismiss = { listTarget = "" }) { value ->
+                        replace(target, JSONObject(item.toString()).put(listField, value))
+                        listTarget = ""
+                    }
+                }
+            }
+        }
+    }
     for (index in 0 until entries.length()) {
         val item = entries.getJSONObject(index)
         val id = item.optString("id")
@@ -59,7 +77,17 @@ internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSav
         if (selected != id) continue
         ruleDefaults.forEach { (field, default) ->
             if (field == "notifyVibrateEnabled") return@forEach
-            if (default is Boolean) {
+            if (field == "replyText") {
+                PaymentReplyContent(item.optInt("replyMode"), item.optString(field), model) {
+                    replace(index, JSONObject(item.toString()).put(field, it))
+                }
+                return@forEach
+            }
+            if (field == "whitelist" || field == "blacklist") {
+                OutlinedButton(enabled = !model.busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    listTarget = id; listField = field
+                }) { Text("${ruleLabels[field]} · ${item.optString(field).split('|').count { it.isNotBlank() }} 项") }
+            } else if (default is Boolean) {
                 PaymentSwitchRow(ruleLabels[field] ?: field, item.optBoolean(field, default), !model.busy) {
                     replace(index, JSONObject(item.toString()).put(field, it))
                 }
