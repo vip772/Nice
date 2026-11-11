@@ -1,0 +1,57 @@
+[
+  {
+    "dex": "classes11.dex",
+    "method": "Lcom/tencent/mm/plugin/account/ui/RegSetInfoUI;->onSceneEnd(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)V",
+    "codeOffset": 3295776,
+    "literalOffsets": [
+      3297708
+    ],
+    "literalCodeUnits": [
+      958
+    ]
+  },
+  {
+    "dex": "classes16.dex",
+    "method": "Lv74/f;->onSceneEnd(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)V",
+    "codeOffset": 7506696,
+    "literalOffsets": [
+      7507258
+    ],
+    "literalCodeUnits": [
+      273
+    ]
+  },
+  {
+    "dex": "classes16.dex",
+    "method": "Lf74/c;->onSceneEnd(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)V",
+    "codeOffset": 5678192,
+    "literalOffsets": [
+      5678392
+    ],
+    "literalCodeUnits": [
+      92
+    ]
+  },
+  {
+    "dex": "classes16.dex",
+    "method": "Lv74/v;->w(IILjava/lang/String;)Z",
+    "codeOffset": 7516684,
+    "literalOffsets": [
+      7516860
+    ],
+    "literalCodeUnits": [
+      80
+    ]
+  },
+  {
+    "dex": "classes8.dex",
+    "method": "Lcom/tencent/mm/ui/qc;->a(Landroid/content/Context;IILjava/lang/String;I)Z",
+    "codeOffset": 5452456,
+    "literalOffsets": [
+      5453166
+    ],
+    "literalCodeUnits": [
+      347
+    ]
+  }
+]

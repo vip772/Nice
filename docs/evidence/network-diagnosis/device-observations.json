@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-11",
+  "timezone": "+08:00",
+  "window": "22:21-22:38",
+  "versions": {
+    "nice": "1.0.27 (36)",
+    "wechat": "8.0.78 (3180)",
+    "android": "16 / API 36",
+    "lsposed": "2.1.1-it / API 102"
+  },
+  "instances": [
+    {
+      "instance": "main",
+      "process_roles": [
+        "main",
+        "push"
+      ],
+      "route": "tun0 / Clash",
+      "nice_scope": true
+    },
+    {
+      "instance": "clone",
+      "process_roles": [
+        "main",
+        "push"
+      ],
+      "route": "wlan0",
+      "nice_scope": false
+    }
+  ],
+  "lsposed": {
+    "nice_wechat_scope_instances": [
+      "main"
+    ],
+    "other_modules_scoped_to_both_instances": true,
+    "limits": "Read-only LSPosed scope snapshot; does not prove every scoped module was loaded or executed."
+  },
+  "vpn": {
+    "dns": "172.19.0.2",
+    "validated": true,
+    "observed_rules": [
+      "dns.weixin.qq.com.cn:8080 => DomainSuffix(cn) => DIRECT",
+      "wx.qlogo.cn:443 => DomainSuffix(cn) => DIRECT"
+    ],
+    "limits": "DIRECT is a rule decision; by itself it does not prove request success. Some rules came from naturally occurring app traffic.",
+    "coverage": {
+      "main": true,
+      "clone": false
+    }
+  },
+  "public_https_probes": [
+    {
+      "path": "explicit Clash HTTP proxy",
+      "host": "weixin.qq.com",
+      "http_code": 405,
+      "tcp_seconds": 0.002596,
+      "tls_seconds": 0.096464,
+      "total_seconds": 0.1251
+    },
+    {
+      "path": "wlan0 / DNS result was Fake-IP 198.18.2.45",
+      "host": "weixin.qq.com",
+      "http_code": 0,
+      "error": "connect timeout; invalid direct baseline because Fake-IP requires Clash"
+    },
+    {
+      "path": "wlan0 / --resolve actual IP 182.50.12.156",
+      "host": "weixin.qq.com",
+      "http_code": 405,
+      "tcp_seconds": 0.027798,
+      "tls_seconds": 0.06739,
+      "total_seconds": 0.094999
+    },
+    {
+      "path": "wlan0 / --resolve actual IP 140.207.122.204",
+      "host": "weixin.qq.com",
+      "http_code": 405,
+      "tcp_seconds": 0.0252,
+      "tls_seconds": 0.067675,
+      "total_seconds": 0.092305
+    }
+  ],
+  "probe_limits": "HEAD to public site, no credentials or business payload; HTTP 405 proves TCP/TLS and an HTTP response, not WeChat business success. Root shell is not an app-UID-equivalent baseline.",
+  "native_process_socket_observations": [
+    {
+      "time": "22:32:13.033374",
+      "flow": "local connection A -> 116.130.175.72:43861",
+      "flags": "SYN"
+    },
+    {
+      "time": "22:32:13.083450",
+      "flow": "116.130.175.72:43861 -> local connection A",
+      "flags": "SYN,ACK"
+    },
+    {
+      "time": "22:32:14.153142",
+      "flow": "116.130.175.72:43861 -> local connection A",
+      "flags": "RST"
+    },
+    {
+      "time": "22:34:31-22:34:34",
+      "flows": [
+        "local connection B -> 116.130.175.129:43861",
+        "local connection C -> 116.130.175.72:43861"
+      ],
+      "flags": "repeated SYN; no SYN,ACK in this 8-second window"
+    },
+    {
+      "time": "multiple ss samples",
+      "process": "clone main process",
+      "state": "SYN-SENT with retransmissions",
+      "targets": [
+        "116.130.175.72:23861/33861/43861/63861",
+        "116.130.175.129:23861/33861/43861/63861"
+      ]
+    },
+    {
+      "time": "22:38:53",
+      "process": "main instance main process",
+      "state": "ESTABLISHED",
+      "target": "Clash HTTP proxy; contemporaneous wx.qlogo.cn:443 DIRECT log"
+    },
+    {
+      "time": "22:38:53",
+      "process": "push processes of both instances",
+      "state": "ESTABLISHED",
+      "limits": "Socket state only; no message content or business response inspected."
+    }
+  ],
+  "socket_limits": "The captured connection A was not matched to an fd in the same instant; remote addresses match the repeatedly observed clone process destinations. Current attribution is process traffic context, not proof the screenshot or a WeChat business request used this flow. Remote service ownership and RST origin are unverified; other scoped modules may create sockets inside the host.",
+  "runtime": {
+    "last_report": 1794405530256,
+    "state": "加载或功能异常",
+    "last_stage": "feature.lifecycle",
+    "exception": "IllegalStateException",
+    "location": "com.nice.mm.runtime.host.HostDirectory.scalar:131",
+    "installed_dex_branch": "Host database unavailable",
+    "installed_apk_sha256": "49882cf636b080a9c074efe40e03a0c030545560be2b9196196114e553250285",
+    "limits": "R8 instruction line mapped in the installed APK; not source line 131. No new runtime status appeared during collection; current feature state cannot be inferred solely from this historical error."
+  },
+  "not_performed": [
+    "Gradle",
+    "local APK build",
+    "installation",
+    "WeChat restart",
+    "feature toggling",
+    "VPN/rule changes",
+    "module-off comparison",
+    "business/financial requests"
+  ],
+  "remaining": "Reproduce the screenshot with instance, exact time and failing request; then compare the same operation with Nice off/on and a valid network baseline.",
+  "status_recheck": {
+    "time": "2026-11-11T22:45:34+08:00",
+    "last_report_time": "2026-11-11T21:58:50+08:00",
+    "state": "加载或功能异常",
+    "limits": "No newer report; does not establish whether a feature has recovered."
+  },
+  "publication": "UIDs, PIDs, other module names/counts and local proxy endpoint removed. No raw configuration, runtime data file, account identity, credentials, user messages or packet payload included."
+}

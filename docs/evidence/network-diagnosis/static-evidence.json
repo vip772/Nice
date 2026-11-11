@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "core_storage_getter": true,
+    "database_field_is_interface": true,
+    "database_assigned_by_host_account_init": true,
+    "database_initially_null": true,
+    "native_queue_getter": true,
+    "native_queue_send": true,
+    "native_error_types": true,
+    "socket_error_maps_to_java_type_1": true,
+    "error_code_retained_in_adapter": true,
+    "native_toast_uses_type_1_and_caller_code": true,
+    "installed_line_131_is_database_unavailable": true,
+    "linux_104_is_connection_reset": true
+  },
+  "passed": 12,
+  "total": 12,
+  "files": {
+    "smali_classes11/gp0/j1.smali": "3ad715cf25065b233d7c7eeaa3cf9c62fc39f6b76479d88ecbf4705349af8b88",
+    "smali_classes11/gp0/b0.smali": "b0885a1458a705ca12aa22f004fb9b4a9ef581b45345b416bb55a7ef0d2428f8",
+    "smali_classes11/gp0/m.smali": "a99c865caa1d64d4dc81ac51bbb08688b9d1575a9b0c1d7e5c1e085dc58e95e5",
+    "smali_classes11/qf5/k0.smali": "0cc43badc9ec55694637ddb1d1ae85dd03da4d6c2aa5838a65981ed00f6bc87a",
+    "smali_classes11/com/tencent/mars/stn/StnManager.smali": "1ca7708a1077e1d200d3e278c708189c1856867c45be173b1ac6c9ea526e3bf3",
+    "smali_classes11/com/tencent/mm/network/t2.smali": "850573c075c18d756485d42b5a299e5635a4b4eb97ce75be1ee94f4ba9251e74",
+    "smali_classes11/com/tencent/mars/stn/StnManagerCallback$2.smali": "0b8d5961be2cb7bef1dd10ef98b24eed7b117d24367540f01fbaf6285c51b4a6",
+    "smali_classes11/com/tencent/mm/modelbase/r1.smali": "9543de175719892dc7ceb43f03316e44056a189109ee97cf5203dcf1ed64e79a",
+    "smali_classes8/com/tencent/mm/ui/qc.smali": "ee26494682557c05023fbf5838dcdb621a0872fe2b090233defb681d712149cd"
+  },
+  "installed_apk_sha256": "49882cf636b080a9c074efe40e03a0c030545560be2b9196196114e553250285",
+  "limits": "Static descriptors/control flow and installed DEX line mapping; no proof of screenshot request origin or native business success. Java error type 1 also includes non-socket native errors."
+}

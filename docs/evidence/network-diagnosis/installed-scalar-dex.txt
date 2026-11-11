@@ -1,0 +1,78 @@
+DEX=classes.dex method=Lcom/nice/mm/runtime/host/HostDirectory;->scalar(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;
+addr=0 line=1 op=INVOKE_STATIC Lcom/nice/mm/runtime/host/HostEnvironment;->requireWorker()V
+addr=3 line=4 op=IGET_BOOLEAN Lcom/nice/mm/runtime/host/HostDirectory;->closed:Z
+addr=5 line=6 op=CONST_STRING Directory closed
+addr=7 line=8 op=IF_NEZ
+addr=9 line=10 op=IF_EQZ
+addr=11 line=12 op=INVOKE_VIRTUAL Ljava/lang/String;->length()I
+addr=14 line=15 op=MOVE_RESULT
+addr=15 line=16 op=CONST_16
+addr=17 line=18 op=IF_GT
+addr=19 line=20 op=IGET_OBJECT Lcom/nice/mm/runtime/host/HostDirectory;->database:Ljava/lang/reflect/Field;
+addr=21 line=22 op=IGET_OBJECT Lcom/nice/mm/runtime/host/HostDirectory;->storage:Ljava/lang/reflect/Method;
+addr=23 line=24 op=CONST_4
+addr=24 line=25 op=CONST_4
+addr=25 line=26 op=NEW_ARRAY [Ljava/lang/Object;
+addr=27 line=28 op=INVOKE_STATIC Ll4/k;->f(Ljava/lang/reflect/Method;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+addr=30 line=31 op=MOVE_RESULT_OBJECT
+addr=31 line=32 op=INVOKE_VIRTUAL Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+addr=34 line=35 op=MOVE_RESULT_OBJECT
+addr=35 line=36 op=IF_EQZ
+addr=37 line=38 op=IGET_OBJECT Lcom/nice/mm/runtime/host/HostDirectory;->query:Ljava/lang/reflect/Method;
+addr=39 line=40 op=FILLED_NEW_ARRAY [Ljava/lang/String;
+addr=42 line=43 op=MOVE_RESULT_OBJECT
+addr=43 line=44 op=FILLED_NEW_ARRAY [Ljava/lang/Object;
+addr=46 line=47 op=MOVE_RESULT_OBJECT
+addr=47 line=48 op=INVOKE_STATIC Ll4/k;->f(Ljava/lang/reflect/Method;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+addr=50 line=51 op=MOVE_RESULT_OBJECT
+addr=51 line=52 op=CHECK_CAST Landroid/database/Cursor;
+addr=53 line=54 op=CONST_STRING
+addr=55 line=56 op=IF_EQZ
+addr=57 line=58 op=INVOKE_INTERFACE Landroid/database/Cursor;->moveToFirst()Z
+addr=60 line=61 op=MOVE_RESULT
+addr=61 line=62 op=IF_EQZ
+addr=63 line=64 op=INVOKE_INTERFACE Landroid/database/Cursor;->isNull(I)Z
+addr=66 line=67 op=MOVE_RESULT
+addr=67 line=68 op=IF_EQZ
+addr=69 line=70 op=GOTO
+addr=70 line=71 op=INVOKE_INTERFACE Landroid/database/Cursor;->getString(I)Ljava/lang/String;
+addr=73 line=74 op=MOVE_RESULT_OBJECT
+addr=74 line=75 op=IF_EQZ
+addr=76 line=77 op=INVOKE_VIRTUAL Ljava/lang/String;->length()I
+addr=79 line=80 op=MOVE_RESULT
+addr=80 line=81 op=IF_GT
+addr=82 line=83 op=GOTO
+addr=83 line=84 op=NEW_INSTANCE Ljava/lang/IllegalStateException;
+addr=85 line=86 op=CONST_STRING Directory result budget
+addr=87 line=88 op=INVOKE_DIRECT Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+addr=90 line=91 op=THROW
+addr=91 line=92 op=MOVE_EXCEPTION
+addr=92 line=93 op=GOTO
+addr=93 line=94 op=IGET_BOOLEAN Lcom/nice/mm/runtime/host/HostDirectory;->closed:Z
+addr=95 line=96 op=IF_NEZ
+addr=97 line=98 op=IF_NEZ
+addr=99 line=100 op=GOTO
+addr=100 line=101 op=MOVE_OBJECT
+addr=101 line=102 op=INVOKE_INTERFACE Landroid/database/Cursor;->close()V
+addr=104 line=105 op=RETURN_OBJECT
+addr=105 line=106 op=NEW_INSTANCE Ljava/util/concurrent/RejectedExecutionException;
+addr=107 line=108 op=INVOKE_DIRECT Ljava/util/concurrent/RejectedExecutionException;-><init>(Ljava/lang/String;)V
+addr=110 line=111 op=THROW
+addr=111 line=112 op=IF_EQZ
+addr=113 line=114 op=INVOKE_INTERFACE Landroid/database/Cursor;->close()V
+addr=116 line=117 op=GOTO
+addr=117 line=118 op=MOVE_EXCEPTION
+addr=118 line=119 op=INVOKE_VIRTUAL Ljava/lang/Throwable;->addSuppressed(Ljava/lang/Throwable;)V
+addr=121 line=122 op=THROW
+addr=122 line=123 op=IF_EQZ
+addr=124 line=125 op=INVOKE_INTERFACE Landroid/database/Cursor;->close()V
+addr=127 line=128 op=RETURN_OBJECT
+addr=128 line=129 op=CONST_STRING Host database unavailable
+addr=130 line=131 op=INVOKE_STATIC Ls4/a;->h(Ljava/lang/String;)V
+addr=133 line=134 op=CONST_4
+addr=134 line=135 op=RETURN_OBJECT
+addr=135 line=136 op=CONST_STRING Directory argument budget
+addr=137 line=138 op=INVOKE_STATIC Ls4/a;->e(Ljava/lang/String;)V
+addr=140 line=141 op=GOTO
+addr=141 line=142 op=INVOKE_STATIC La4/g;->k(Ljava/lang/String;)V
+addr=144 line=145 op=GOTO
