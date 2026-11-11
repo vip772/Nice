@@ -12,6 +12,10 @@ import java.util.Set;
 public final class PaymentSettingChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
+        check(com.nice.mm.core.feature.PaymentVibrationPattern.valid("0,180,80,180"));
+        for (String invalid : new String[] {"", "0", "0,0", "0,-1", "0,5001", "0,5000,5000,1", "0,1,"}) {
+            check(!com.nice.mm.core.feature.PaymentVibrationPattern.valid(invalid));
+        }
         Map<String, Object> values = new HashMap<>();
         values.put("hb_reply_group_items_v1", "");
         values.put("hb_auto_enable", false);
@@ -48,7 +52,7 @@ public final class PaymentSettingChecks {
         check(com.nice.mm.core.feature.AutoRedPacketSettings.snapshot(config)
                 .getString("hb_notify_toast_text", "custom notification").equals("custom notification"));
         config.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(config,
-                Map.of("hb_reply_group_items_v1", "", "hb_auto_enable", true)));
+                Map.of("hb_reply_group_items_v1", "", "hb_auto_enable", true, "hb_notify_vibrate_mode", 1, "hb_notify_vibrate_pattern", "0,120,60,120")));
         schema.validate(config);
         var restored = com.nice.mm.core.feature.AutoRedPacketSettings.snapshot(config);
         check(restored.getBoolean("hb_auto_enable", false));
@@ -59,6 +63,8 @@ public final class PaymentSettingChecks {
         var backup = com.nice.mm.core.feature.AutoRedPacketSettings.snapshot(roundTrip);
         check(backup.contains("hb_reply_group_items_v1"));
         check(backup.getBoolean("hb_auto_enable", false));
+        check(backup.getInt("hb_notify_vibrate_mode", 0) == 1);
+        check(backup.getString("hb_notify_vibrate_pattern", "").equals("0,120,60,120"));
         config.putAll(AutoRedPacketSettings.patch(config, Map.of(
                 "hb_stats_count", 7, "hb_block_new_group_known", "sample@chatroom")));
         var localBytes = com.nice.mm.core.config.ConfigCodec.encode(schema, config, false);

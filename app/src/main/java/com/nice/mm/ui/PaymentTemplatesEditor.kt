@@ -23,13 +23,13 @@ private val ruleDefaults = linkedMapOf<String, Any>(
     "notifyFailedText" to "未抢到红包", "notifyFailedToastText" to "未抢到红包"
 )
 private val ruleLabels = mapOf(
-    "name" to "名称", "enabled" to "启用规则", "grabMode" to "领取方式（0页面 1静默）",
-    "delayMode" to "延迟方式（0固定 1随机 2自定义）", "delayMs" to "固定延迟毫秒",
+    "name" to "名称", "enabled" to "启用规则", "grabMode" to "领取方式",
+    "delayMode" to "延迟方式", "delayMs" to "固定延迟毫秒",
     "randomMinMs" to "随机延迟最小毫秒", "randomMaxMs" to "随机延迟最大毫秒",
     "skipSelf" to "跳过自己", "listMode" to "名单模式", "whitelist" to "白名单",
     "blacklist" to "黑名单", "keywordMode" to "关键词模式", "keywords" to "关键词",
-    "quietEnabled" to "启用免打扰", "quietStartSecond" to "免打扰起始（当天秒数）",
-    "quietEndSecond" to "免打扰结束（当天秒数）", "replyMode" to "回复类型（0关闭，1至9）",
+    "quietEnabled" to "启用免打扰", "quietStartSecond" to "免打扰开始时间",
+    "quietEndSecond" to "免打扰结束时间", "replyMode" to "回复类型",
     "replyText" to "回复内容", "replyDelayMs" to "回复延迟毫秒", "replyRandom" to "回复随机延迟",
     "notificationConfigured" to "覆盖全局通知", "notifySystemEnabled" to "系统通知",
     "notifyToastEnabled" to "浮动提示", "notifySoundEnabled" to "铃声", "notifySoundMode" to "铃声模式",
@@ -57,13 +57,14 @@ internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSav
         val id = item.optString("id")
         OutlinedButton(onClick = { selected = if (selected == id) "" else id }) { Text(item.optString("name", id)) }
         if (selected != id) continue
-        Text("模板 ID：$id")
         ruleDefaults.forEach { (field, default) ->
             if (default is Boolean) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(ruleLabels[field] ?: field)
-                    Switch(checked = item.optBoolean(field, default), enabled = !model.busy,
-                        onCheckedChange = { replace(index, JSONObject(item.toString()).put(field, it)) })
+                PaymentSwitchRow(ruleLabels[field] ?: field, item.optBoolean(field, default), !model.busy) {
+                    replace(index, JSONObject(item.toString()).put(field, it))
+                }
+            } else if (paymentChoices(field) != null) {
+                PaymentChoiceRow(ruleLabels[field] ?: field, item.optInt(field), paymentChoices(field)!!, !model.busy) {
+                    replace(index, JSONObject(item.toString()).put(field, it))
                 }
             } else {
                 var text by rememberSaveable(id, field, draft) { mutableStateOf(item.optString(field, default.toString())) }
@@ -79,7 +80,7 @@ internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSav
                 OutlinedTextField(value = text, onValueChange = { if (it.length <= 32768) text = it },
                     label = { Text(ruleLabels[field] ?: field) }, isError = !valid, enabled = !model.busy,
                     modifier = Modifier.fillMaxWidth())
-                TextButton(enabled = valid && !model.busy && text != item.optString(field, default.toString()), onClick = {
+                if (text != item.optString(field, default.toString())) TextButton(enabled = valid && !model.busy && text != item.optString(field, default.toString()), onClick = {
                     replace(index, JSONObject(item.toString()).put(field, if (default is Int) number else text))
                 }) { Text("应用字段") }
             }

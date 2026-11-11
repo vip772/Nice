@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Merged declaration for the runtime notification capability. Injected delivery uses host permission. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <queries><package android:name="com.tencent.mm" /></queries>
     <application>
         <provider android:name="com.nice.mm.runtime.config.ConfigProvider"

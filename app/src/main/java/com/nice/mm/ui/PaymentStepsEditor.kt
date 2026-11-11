@@ -28,8 +28,10 @@ internal fun PaymentStepsEditor(source: String, current: String, model: Settings
     for (index in 0 until entries.length()) {
         val item = entries.getJSONObject(index)
         Text("步骤 ${index + 1}")
-        Text("1文字 · 2艾特 · 3图片 · 4语音 · 5视频 · 6表情 · 7文件 · 8XML · 9收藏")
-        for ((field, label) in linkedMapOf("mode" to "类型", "content" to "内容或媒体引用", "delayMs" to "等待毫秒")) {
+        PaymentChoiceRow("类型", item.optInt("mode", 1) - 1, paymentReplyModes.drop(1), !model.busy) {
+            replace(index, JSONObject(item.toString()).put("mode", it + 1))
+        }
+        for ((field, label) in linkedMapOf("content" to "内容或媒体引用", "delayMs" to "等待毫秒")) {
             var text by rememberSaveable(source, index, field, draft) { mutableStateOf(item.optString(field)) }
             val number = text.toLongOrNull()
             val valid = when (field) {
@@ -39,22 +41,14 @@ internal fun PaymentStepsEditor(source: String, current: String, model: Settings
             }
             OutlinedTextField(value = text, onValueChange = { if (it.length <= 32768) text = it },
                 label = { Text(label) }, isError = !valid, enabled = !model.busy, modifier = Modifier.fillMaxWidth())
-            TextButton(enabled = valid && !model.busy && text != item.optString(field), onClick = {
+            if (text != item.optString(field)) TextButton(enabled = valid && !model.busy && text != item.optString(field), onClick = {
                 val copy = JSONObject(item.toString())
                 copy.put(field, if (field == "content") text else number)
                 replace(index, copy)
             }) { Text("应用字段") }
         }
-        if (item.optInt("mode") in 3..7 && model.importedPaymentMedia.isNotEmpty()) {
-            TextButton(enabled = !model.busy, onClick = {
-                replace(index, JSONObject(item.toString()).put("content", model.importedPaymentMedia))
-            }) { Text("使用刚导入的媒体") }
-        }
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("增加随机延迟")
-            Switch(checked = item.optBoolean("random"), enabled = !model.busy, onCheckedChange = {
-                replace(index, JSONObject(item.toString()).put("random", it))
-            })
+        PaymentSwitchRow("增加随机延迟", item.optBoolean("random"), !model.busy) {
+            replace(index, JSONObject(item.toString()).put("random", it))
         }
         Row {
             TextButton(enabled = !model.busy, onClick = { replace(index, null) }) { Text("删除") }

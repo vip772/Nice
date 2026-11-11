@@ -44,6 +44,8 @@ public class RedPacketNotifier {
         toasts.close();
         sounds.close();
         notices.close();
+        android.os.Vibrator vibrator = hostContext.getSystemService(android.os.Vibrator.class);
+        if (vibrator != null) try { vibrator.cancel(); } catch (RuntimeException failure) { reportStage(); }
     }
     public RedPacketNotifier(FeatureContext featureContext, Context hostContext) throws Exception {
         this(featureContext, hostContext, DEFAULT_TAG, DEFAULT_CHANNEL_ID, DEFAULT_CHANNEL_NAME);
@@ -121,6 +123,7 @@ public class RedPacketNotifier {
                 return false;
             }
 
+            long[] vibration = vibrationPattern();
             String channelId = buildChannelId(vibrate);
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel channel = new NotificationChannel(
@@ -128,8 +131,7 @@ public class RedPacketNotifier {
                         channelName,
                         NotificationManager.IMPORTANCE_HIGH
                 );
-                channel.enableVibration(vibrate);
-                channel.setVibrationPattern(vibrate ? new long[]{0, 180, 80, 180} : null);
+                channel.enableVibration(vibrate && vibrationMode() == 0);
                 channel.setSound(null, null);
                 nm.createNotificationChannel(channel);
                 channel = nm.getNotificationChannel(channelId);
@@ -150,7 +152,7 @@ public class RedPacketNotifier {
             if (owned == null) return false;
             PendingIntent contentIntent = notices.contentIntent(owned, hostContext, buildChatOpenIntents(talker));
             int defaults = 0;
-            if (vibrate) defaults |= Notification.DEFAULT_VIBRATE;
+            if (vibrate && vibrationMode() == 0) defaults |= Notification.DEFAULT_VIBRATE;
             builder.setSmallIcon(icon)
                     .setContentTitle(title)
                     .setContentText(text)
@@ -163,7 +165,7 @@ public class RedPacketNotifier {
             if (Build.VERSION.SDK_INT < 26) {
                 if (sound) builder.setSound(resolveSoundUri(soundUri));
                 else builder.setSound(null);
-                if (vibrate) builder.setVibrate(new long[]{0, 180, 80, 180});
+                if (vibrate) builder.setVibrate(vibration);
             }
             if (contentIntent != null) builder.setContentIntent(contentIntent);
             android.graphics.Bitmap customAvatar = null;
@@ -174,6 +176,13 @@ public class RedPacketNotifier {
             if (destroyed || !featureContext.isActive() || !completion.isActive()) return false;
             published = notices.publish(owned, builder.build());
             if (!published) return false;
+            if (vibrate && vibrationMode() == 1 && Build.VERSION.SDK_INT >= 26) {
+                android.os.Vibrator vibrator = hostContext.getSystemService(android.os.Vibrator.class);
+                if (vibrator != null && featureContext.isActive() && !destroyed) {
+                    vibrator.vibrate(android.os.VibrationEffect.createWaveform(vibration, -1));
+                    if (destroyed || !featureContext.isActive()) vibrator.cancel();
+                }
+            }
             if (Build.VERSION.SDK_INT >= 26 && sound) {
                 playManualNotificationSound(resolveSoundUri(soundUri));
             }
@@ -184,8 +193,19 @@ public class RedPacketNotifier {
         }
         return published;
     }
+    @SuppressWarnings("unchecked")
+    private com.nice.mm.core.config.SettingKey<String> vibrationPatternKey() {
+        return (com.nice.mm.core.config.SettingKey<String>) com.nice.mm.core.feature.AutoRedPacketSettings.BY_SOURCE_KEY.get("hb_notify_vibrate_pattern");
+    }
+    @SuppressWarnings("unchecked")
+    private int vibrationMode() {
+        return featureContext.setting((com.nice.mm.core.config.SettingKey<Integer>) com.nice.mm.core.feature.AutoRedPacketSettings.BY_SOURCE_KEY.get("hb_notify_vibrate_mode"));
+    }
+    private long[] vibrationPattern() {
+        return com.nice.mm.core.feature.PaymentVibrationPattern.parse(featureContext.setting(vibrationPatternKey()));
+    }
     private String buildChannelId(boolean vibrate) {
-        return channelId + "_v" + (vibrate ? "1" : "0");
+        return channelId + "_v" + (vibrate ? "1" : "0") + "_" + vibrationMode();
     }
 
     private Uri resolveSoundUri(String soundUri) {

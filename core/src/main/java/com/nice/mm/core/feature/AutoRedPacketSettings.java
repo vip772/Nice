@@ -55,6 +55,8 @@ public final class AutoRedPacketSettings {
         define(keys, "hb_notify_toast_text", String.class, "", BackupPolicy.INCLUDE);
         define(keys, "hb_notify_sound_enable", Boolean.class, false, BackupPolicy.INCLUDE);
         define(keys, "hb_notify_sound_mode", Integer.class, 0, BackupPolicy.INCLUDE);
+        define(keys, "hb_notify_vibrate_mode", Integer.class, 0, BackupPolicy.INCLUDE);
+        define(keys, "hb_notify_vibrate_pattern", String.class, "0,180,80,180", BackupPolicy.INCLUDE);
         define(keys, "hb_notify_vibrate_enable", Boolean.class, false, BackupPolicy.INCLUDE);
         define(keys, "hb_notify_sound_uri", String.class, "", BackupPolicy.INCLUDE);
         define(keys, "hb_time_format", String.class, "", BackupPolicy.INCLUDE);
@@ -92,6 +94,7 @@ public final class AutoRedPacketSettings {
                 value -> valid(name, value)));
     }
     public static boolean valid(String name, Object value) {
+        if (name.equals("hb_notify_vibrate_pattern")) return value instanceof String text && PaymentVibrationPattern.valid(text);
         if (value instanceof String text) {
             int limit = name.endsWith("_v1") ? 262144 :
                     (name.contains("list") || name.equals("hb_block_new_group_known") || name.endsWith("_media_paths")) ? 65536 : 4096;
@@ -103,7 +106,7 @@ public final class AutoRedPacketSettings {
         if (name.equals("hb_grab_mode")) return number >= 0 && number <= 1;
         if (name.equals("hb_auto_mode") || name.equals("hb_kw_mode")) return number >= 0 && number <= 2;
         if (name.equals("hb_auto_delay_mode")) return number >= 0 && number <= 2;
-        if (name.endsWith("_unit") || name.equals("hb_notify_sound_mode"))
+        if (name.endsWith("_unit") || name.equals("hb_notify_sound_mode") || name.equals("hb_notify_vibrate_mode"))
             return number >= 0 && number <= 1;
         if (name.equals("hb_check_times")) return number >= 1 && number <= 100;
         return number >= 0 && number <= 86400000;

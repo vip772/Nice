@@ -26,7 +26,6 @@ internal fun PaymentBindingsEditor(current: String, model: SettingsModel) {
         draft = next.toString()
     }
     Text("聊天与群绑定", style = MaterialTheme.typography.titleMedium)
-    Text("填写微信聊天 ID 或以 @chatroom 结尾的群 ID。空模板 ID 使用默认规则。")
     for (index in 0 until entries.length()) {
         val item = entries.getJSONObject(index)
         for ((field, label) in linkedMapOf("targetId" to "聊天或群 ID", "label" to "名称", "templateId" to "模板 ID")) {
@@ -34,18 +33,15 @@ internal fun PaymentBindingsEditor(current: String, model: SettingsModel) {
                 if (it.length <= 512) replace(index, JSONObject(item.toString()).put(field, it))
             }, label = { Text(label) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth())
         }
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("启用绑定")
-            Switch(checked = item.optBoolean("enabled"), enabled = !model.busy,
-                onCheckedChange = { replace(index, JSONObject(item.toString()).put("enabled", it)) })
+        PaymentSwitchRow("启用绑定", item.optBoolean("enabled"), !model.busy) {
+            replace(index, JSONObject(item.toString()).put("enabled", it))
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("使用独立规则")
-            Switch(checked = item.optBoolean("customRules"), enabled = !model.busy, onCheckedChange = {
-                val copy = JSONObject(item.toString()).put("customRules", it)
-                if (it && !copy.has("overrideRule")) copy.put("overrideRule", JSONObject().put("id", java.util.UUID.randomUUID().toString()).put("enabled", false))
-                replace(index, copy)
-            })
+        PaymentSwitchRow("使用独立规则", item.optBoolean("customRules"), !model.busy) {
+            val copy = JSONObject(item.toString()).put("customRules", it)
+            if (it && !copy.has("overrideRule")) {
+                copy.put("overrideRule", JSONObject().put("id", java.util.UUID.randomUUID().toString()).put("enabled", false))
+            }
+            replace(index, copy)
         }
         if (item.optBoolean("customRules")) {
             val rule = item.optJSONObject("overrideRule") ?: JSONObject().put("id", item.optString("id"))
