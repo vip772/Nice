@@ -165,41 +165,6 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         val changes = mapOf("hb_notify_sound_mode" to if (custom) 1 else 0, "hb_notify_sound_uri" to reference)
         store.updatePaymentSettings(changes)
     }
-    // Decode on the existing bounded worker; playback and cleanup belong to the UI thread.
-    private var ringtonePreview: android.media.Ringtone? = null
-    private val previewGeneration = java.util.concurrent.atomic.AtomicLong()
-    private val stopPreview = Runnable { stopPaymentRingtone() }
-    fun previewPaymentRingtone(reference: String) {
-        stopPaymentRingtone()
-        val generation = previewGeneration.get()
-        try {
-            worker.execute {
-                val application = getApplication<Application>()
-                val uri = when {
-                    reference.startsWith(com.nice.mm.runtime.config.PaymentMediaStore.PREFIX) ->
-                        com.nice.mm.runtime.config.PaymentMediaStore.uriForReference(reference)
-                    reference.isBlank() -> android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
-                    else -> Uri.parse(reference)
-                }
-                val loaded = runCatching { android.media.RingtoneManager.getRingtone(application, uri) }.getOrNull()
-                if (!main.post {
-                    if (cleared || generation != previewGeneration.get()) {
-                        runCatching { loaded?.stop() }
-                    } else {
-                        ringtonePreview = loaded
-                        runCatching { loaded?.play() }
-                        main.postDelayed(stopPreview, 3500)
-                    }
-                }) runCatching { loaded?.stop() }
-            }
-        } catch (_: RejectedExecutionException) { }
-    }
-    fun stopPaymentRingtone() {
-        previewGeneration.incrementAndGet()
-        main.removeCallbacks(stopPreview)
-        runCatching { ringtonePreview?.stop() }
-        ringtonePreview = null
-    }
     fun resetPaymentStatistics() = operate("红包统计已清零", status = false) {
         store.resetPaymentStatistics()
     }
@@ -229,7 +194,6 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             ?: error("无法打开文件")
     }
     override fun onCleared() {
-        stopPaymentRingtone()
         // Preserve the final edit even if the Activity closes before the debounce or
         // while an older write is running. The worker only retains Application data.
         main.removeCallbacks(commitEdits)

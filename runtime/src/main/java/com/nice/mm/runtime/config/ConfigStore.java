@@ -165,7 +165,7 @@ public final class ConfigStore {
             if (!paymentRegistered()) throw new IOException("Payment settings unavailable");
             Map<String,Object> values = new TreeMap<>(readLocked());
             values.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(values, Map.of(
-                    "hb_stats_count", 0, "hb_stats_amount", 0, "hb_stats_failed", 0, "hb_stats_today", 0)));
+                    "hb_stats_count", 0, "hb_stats_amount", 0, "hb_stats_failed", 0, "hb_stats_today", 0, "hb_stats_today_amount", 0, "hb_stats_day", "")));
             byte[] encoded = ConfigCodec.encode(SCHEMA, values, false);
             try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
                 amounts.replace(encoded, true);

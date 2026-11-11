@@ -47,6 +47,8 @@ public final class AutoRedPacketSettings {
         define(keys, "hb_stats_count", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_stats_amount", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_stats_failed", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
+        define(keys, "hb_stats_day", String.class, "", BackupPolicy.EXCLUDE_EPHEMERAL);
+        define(keys, "hb_stats_today_amount", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_stats_today", Integer.class, 0, BackupPolicy.EXCLUDE_EPHEMERAL);
         define(keys, "hb_notify_system_enable", Boolean.class, false, BackupPolicy.INCLUDE);
         define(keys, "hb_notify_toast_enable", Boolean.class, false, BackupPolicy.INCLUDE);

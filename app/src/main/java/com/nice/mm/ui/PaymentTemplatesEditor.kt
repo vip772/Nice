@@ -58,6 +58,7 @@ internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSav
         OutlinedButton(onClick = { selected = if (selected == id) "" else id }) { Text(item.optString("name", id)) }
         if (selected != id) continue
         ruleDefaults.forEach { (field, default) ->
+            if (field == "notifyVibrateEnabled") return@forEach
             if (default is Boolean) {
                 PaymentSwitchRow(ruleLabels[field] ?: field, item.optBoolean(field, default), !model.busy) {
                     replace(index, JSONObject(item.toString()).put(field, it))

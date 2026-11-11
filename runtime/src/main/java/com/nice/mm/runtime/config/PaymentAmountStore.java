@@ -85,9 +85,8 @@ final class PaymentAmountStore implements AutoCloseable {
                 if (count >= MAX_EVENTS) throw new java.util.concurrent.RejectedExecutionException("Payment event storage capacity");
                 Map<String, Object> next = new TreeMap<>(current);
                 var snapshot = AutoRedPacketSettings.snapshot(current);
-                Map<String,Object> changes = success == null ? Map.of("hb_stats_amount",
-                        snapshot.getInt("hb_stats_amount", 0) + fen) :
-                        (success ? PaymentStatistics.success(snapshot) : PaymentStatistics.failure(snapshot));
+                Map<String,Object> changes = com.nice.mm.core.feature.PaymentDailyStatistics.record(
+                        snapshot, success, fen, com.nice.mm.core.feature.PaymentDailyStatistics.today());
                 next.putAll(AutoRedPacketSettings.patch(current, changes));
                 byte[] bytes = ConfigCodec.encode(schema, next, false);
                 database.execSQL(INSERT, new Object[] {identity});

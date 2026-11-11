@@ -18,19 +18,12 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
             "general" to "领取与过滤", "reply" to "自动回复", "notify" to "领取通知",
             "rules" to "规则与群绑定"
         )
-        Text("自动抢红包", style = MaterialTheme.typography.headlineSmall)
+        if (section.isEmpty()) Text("自动抢红包", style = MaterialTheme.typography.headlineSmall)
         if (section.isEmpty()) {
             sections.forEach { (id, title) ->
                 OutlinedButton(onClick = { navigate("auto-redpacket/$id") }, modifier = Modifier.fillMaxWidth()) { Text(title) }
             }
-            val snapshot = AutoRedPacketSettings.snapshot(model.configuration)
-            Text("领取 ${snapshot.getInt("hb_stats_count", 0)} 次 · 失败 ${snapshot.getInt("hb_stats_failed", 0)} 次")
-            Text("累计 ${snapshot.getInt("hb_stats_amount", 0)} 分")
-            var confirm by remember { mutableStateOf(false) }
-            OutlinedButton(onClick = { confirm = true }, enabled = !model.busy) { Text("清零红包统计") }
-            if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("清零红包统计？") },
-                confirmButton = { TextButton(onClick = { confirm = false; model.resetPaymentStatistics() }) { Text("清零") } },
-                dismissButton = { TextButton(onClick = { confirm = false }) { Text("取消") } })
+            PaymentRecords(model)
             return@Column
         }
         Text(sections[section] ?: "设置", style = MaterialTheme.typography.titleLarge)
@@ -61,7 +54,12 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
             "hb_reply_delay_unit" to "回复延迟单位", "hb_reply_media_paths" to "回复媒体引用",
             "hb_reply_media_delay" to "媒体间隔毫秒"
         )
-        AutoRedPacketSettings.BY_SOURCE_KEY.forEach { (source, key) ->
+        val orderedSettings = AutoRedPacketSettings.BY_SOURCE_KEY.entries.toMutableList()
+        val newGroup = orderedSettings.first { it.key == "hb_block_new_group_enable" }
+        orderedSettings.remove(newGroup)
+        orderedSettings.add(orderedSettings.indexOfFirst { it.key == "hb_auto_close" } + 1, newGroup)
+        orderedSettings.forEach { (source, key) ->
+            if (source in setOf("hb_notify_vibrate_enable", "hb_notify_vibrate_mode", "hb_notify_vibrate_pattern", "hb_time_format")) return@forEach
             if (key.backupPolicy() != BackupPolicy.INCLUDE) return@forEach
             val group = when {
                 source.startsWith("hb_rule_") -> "rules"
@@ -74,8 +72,7 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
             val current = model.configuration[key.id()] ?: key.defaultValue()
             if (current is Boolean) {
                 PaymentSwitchRow(title, current, !model.busy) { model.savePaymentSettings(mapOf(source to it)) }
-                if (source == "hb_notify_vibrate_enable") PaymentVibrationSettings(model)
-            } else if (source in setOf("hb_notify_sound_mode", "hb_notify_sound_uri", "hb_notify_vibrate_mode", "hb_notify_vibrate_pattern")) {
+            } else if (source in setOf("hb_notify_sound_mode", "hb_notify_sound_uri")) {
                 if (source == "hb_notify_sound_mode") PaymentSoundSettings(model)
 
             } else if (paymentChoices(source) != null && current is Int) {

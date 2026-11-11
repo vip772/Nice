@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
 internal val paymentReplyModes = listOf("关闭", "文字", "艾特", "图片", "语音", "视频", "表情", "文件", "XML", "收藏")
@@ -21,7 +22,6 @@ internal fun paymentChoices(field: String): List<String>? = when (field) {
     "hb_auto_delay_unit", "hb_reply_delay_unit" -> listOf("毫秒", "秒")
     "hb_reply_type", "replyMode" -> paymentReplyModes
     "hb_notify_sound_mode", "notifySoundMode" -> listOf("系统铃声", "自定义铃声")
-    "hb_notify_vibrate_mode" -> listOf("系统默认", "自定义节奏")
     else -> null
 }
 
@@ -38,7 +38,7 @@ internal fun PaymentSwitchRow(title: String, checked: Boolean, enabled: Boolean,
 @Composable
 internal fun PaymentChoiceRow(title: String, selected: Int, choices: List<String>, enabled: Boolean, onChange: (Int) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
             .clickable(enabled = enabled) { expanded = true }, verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f).padding(end = 12.dp))
@@ -46,11 +46,15 @@ internal fun PaymentChoiceRow(title: String, selected: Int, choices: List<String
                 modifier = Modifier.widthIn(max = 190.dp))
             Icon(Icons.Default.UnfoldMore, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(20.dp))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            choices.forEachIndexed { index, label ->
-                DropdownMenuItem(text = { Text(label, color = if (selected == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
-                    trailingIcon = { if (selected == index) Icon(Icons.Default.Check, contentDescription = "已选择", tint = MaterialTheme.colorScheme.primary) },
-                    onClick = { expanded = false; if (selected != index) onChange(index) })
+        Box(Modifier.width(1.dp).align(Alignment.CenterEnd)) {
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, offset = DpOffset(0.dp, 0.dp)) {
+                choices.forEachIndexed { index, label ->
+                    DropdownMenuItem(
+                        text = { Text(label, color = if (selected == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
+                        trailingIcon = { if (selected == index) Icon(Icons.Default.Check, contentDescription = "已选择", tint = MaterialTheme.colorScheme.primary) },
+                        onClick = { expanded = false; onChange(index) }
+                    )
+                }
             }
         }
     }

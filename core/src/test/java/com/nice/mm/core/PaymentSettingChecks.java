@@ -16,6 +16,22 @@ public final class PaymentSettingChecks {
         for (String invalid : new String[] {"", "0", "0,0", "0,-1", "0,5001", "0,5000,5000,1", "0,1,"}) {
             check(!com.nice.mm.core.feature.PaymentVibrationPattern.valid(invalid));
         }
+        var dailySchema = new com.nice.mm.core.config.ConfigSchema(AutoRedPacketSettings.ALL_SETTINGS);
+        Map<String, Object> daily = new HashMap<>(dailySchema.defaults());
+        daily.putAll(AutoRedPacketSettings.patch(daily, Map.of("hb_stats_count", 7, "hb_stats_amount", 1000, "hb_stats_today", 99)));
+        var changes = com.nice.mm.core.feature.PaymentDailyStatistics.record(AutoRedPacketSettings.snapshot(daily), true, 0, "2026-11-11");
+        daily.putAll(AutoRedPacketSettings.patch(daily, changes));
+        check(AutoRedPacketSettings.snapshot(daily).getInt("hb_stats_today", 0) == 1);
+        check(AutoRedPacketSettings.snapshot(daily).getInt("hb_stats_count", 0) == 8);
+        daily.putAll(AutoRedPacketSettings.patch(daily, com.nice.mm.core.feature.PaymentDailyStatistics.record(AutoRedPacketSettings.snapshot(daily), null, 125, "2026-11-11")));
+        check(AutoRedPacketSettings.snapshot(daily).getInt("hb_stats_today_amount", 0) == 125);
+        daily.putAll(AutoRedPacketSettings.patch(daily, com.nice.mm.core.feature.PaymentDailyStatistics.record(AutoRedPacketSettings.snapshot(daily), true, 0, "2026-11-12")));
+        check(AutoRedPacketSettings.snapshot(daily).getInt("hb_stats_today", 0) == 1);
+        check(AutoRedPacketSettings.snapshot(daily).getInt("hb_stats_today_amount", -1) == 0);
+        check(AutoRedPacketSettings.snapshot(daily).getInt("hb_stats_amount", 0) == 1125);
+        var dailyBackup = AutoRedPacketSettings.snapshot(com.nice.mm.core.config.ConfigCodec.decode(dailySchema,
+                com.nice.mm.core.config.ConfigCodec.encode(dailySchema, daily, true), true));
+        check(!dailyBackup.contains("hb_stats_day") && !dailyBackup.contains("hb_stats_today_amount"));
         Map<String, Object> values = new HashMap<>();
         values.put("hb_reply_group_items_v1", "");
         values.put("hb_auto_enable", false);
