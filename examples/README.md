@@ -1,6 +1,6 @@
 # Nice API 2 可安装示例
 
-2026-11-12用户针对Nice 1.0.39（48）/微信3180的群聊分析五步手动清单明确反馈“测试全部成功”，业务实机1/1；[用户确认范围](../docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md)保留可选AI/发送未单列明细的边界。hook_demo、真实Dex/JNI及长期性能不在该手动清单内，继续待验收。
+2026-11-12用户先确认Nice 1.0.39（48）/微信3180的群聊分析“测试全部成功”，后针对Hook/Dex补充手动清单确认“除了jni没有测试，其他的都测试成功。”群聊业务、hook_demo三阶段/解除与关闭恢复、code_demo的Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4；JNI未测试，缺NDK/arm64-v8a So，准备阻塞。[用户确认范围](../docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md)保留可选AI/发送未单列明细、Hook/Dex未附具体计数和原始日志的边界；完整冲突/异常矩阵及长期性能仍待验收。
 
 将plugins下某个完整目录复制到微信可读的 `Android/media/com.tencent.mm/Nice/脚本插件/`，保持目录ID与info.prop/main.java结构。Nice插件总开关和每个插件均默认关闭；在Nice插件页刷新并选择加载。最多同时4个，三个例子不会自动开启、发消息或加载So。API与限制见[编写指南](../docs/PLUGIN_API.md)。
 
@@ -16,7 +16,7 @@
 
 ## hook_demo
 
-长按消息→Hook演示→before/after/replace/解除/计数。目标是3180已核实的 `b41.u1.l(String,String):String`，保持参数和结果，replace显式proceed；实际回调次数随微信是否走该名称入口而变化。平台真实三阶段和宿主至多一次验证由HostScriptChecks覆盖，示例只负责可操作的选择/解除。相同目标被其他插件占用会拒绝，关闭本例自动解除。避免用Hook改变其他功能状态。
+长按消息→Hook演示→before/after/replace/解除/计数。目标是3180已核实的 `b41.u1.l(String,String):String`，保持参数和结果，replace显式proceed；实际回调次数随微信是否走该名称入口而变化。平台真实三阶段和宿主至多一次验证由HostScriptChecks覆盖，示例只负责可操作的选择/解除。相同目标被其他插件占用会拒绝，关闭本例自动解除。避免用Hook改变其他功能状态。用户已按[补充手动清单](../docs/PLUGIN_HOST_DEVICE_TESTS.md)确认三阶段计数、解除和菜单独立关闭/恢复通过；同目标冲突与完整多功能开关/失败矩阵仍待验收。
 
 ## code_demo 与 plugin-helper
 
@@ -32,7 +32,7 @@ $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-androi
 # 将so放入code_demo/native/arm64-v8a/libnice_plugin_demo.so。
 ```
 
-源码交付阶段未执行D8、NDK、Gradle、APK构建或下载构建产物；后续实机准备已单独通过SDK36 D8生成并部署helper.dex，详见[Hook与Dex/JNI手动验证](../docs/PLUGIN_HOST_DEVICE_TESTS.md)，实际ART加载仍待用户测试。Android NDK与arm64-v8a So仍缺失，JNI准备阻塞。load也接受含classes.dex的Jar；DEX须为035/037/038/039/040标准单文件格式（含完整header、SHA-1与Adler32），不支持041容器；同代码/native目录在本代缓存，替换需重载，已初始化So需微信重启。NativeBridge必须由返回的DexClassLoader定义，并由其内部System.loadLibrary绑定JNI；ELF/位数/ABI通过只是先决条件，不证明依赖或SELinux可运行。菜单“加载Dex”预期提示Nice Dex helper ready；“初始化JNI”预期结果42，均待Android实机验收。
+源码交付阶段未执行D8、NDK、Gradle、APK构建或下载构建产物；后续实机准备已单独通过SDK36 D8生成并部署helper.dex，详见[Hook与Dex/JNI手动验证](../docs/PLUGIN_HOST_DEVICE_TESTS.md)，后续用户已确认Dex基本ART加载、重复加载和独立关闭通过。Android NDK与arm64-v8a So仍缺失，JNI未测试、准备阻塞。load也接受含classes.dex的Jar；DEX须为035/037/038/039/040标准单文件格式（含完整header、SHA-1与Adler32），不支持041容器；同代码/native目录在本代缓存，替换需重载，已初始化So需微信重启。NativeBridge必须由返回的DexClassLoader定义，并由其内部System.loadLibrary绑定JNI；ELF/位数/ABI通过只是先决条件，不证明依赖或SELinux可运行。菜单“加载Dex”预期提示Nice Dex helper ready，该基本路径已获用户手动成功确认；“初始化JNI”预期结果42，仍待准备So后验收。其他格式、加载失败与驻留矩阵另待专项验证。
 
 ## 本地验证
 

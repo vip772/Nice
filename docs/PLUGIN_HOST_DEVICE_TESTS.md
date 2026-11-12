@@ -1,16 +1,16 @@
 # Nice 1.0.39 宿主Hook与Dex/JNI手动验证
 
-群聊分析已按用户确认通过业务实机1/1；宿主Hook、Dex、JNI是独立能力，需要分别验收。源码交付5/5、本地七组7/7不变。本轮不自动启动微信或切换手机页面，全部手机操作由用户手动完成。
+2026-11-12，用户先确认群聊分析通过，后执行本指南Hook/Dex清单并反馈“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4；JNI未测试、准备阻塞。源码交付5/5、源码阶段本地七组7/7不变。确认来源与范围见[验收记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。以下步骤保留为已执行清单与后续复测参考，本轮不要求重复测试；手机仅由用户手动操作。
 
 ## 当前测试条件
 
 | 项目 | 条件与当前状态 |
 | --- | --- |
-| 宿主Hook | hook_demo已在设备目录，可直接测试；只修改本示例的回调计数，保持微信参数、返回值和调用流程 |
-| Dex | 已由SDK36 D8从仓库Helper/NativeBridge源码生成1104字节DEX038，放入code_demo/code/helper.dex，完整性及部署一致性通过；ART实际加载待用户测试 |
-| JNI | 微信包ABI为arm64-v8a；尚无Android NDK及匹配的libnice_plugin_demo.so，准备阻塞；不能把缺少So时的失败反馈记为JNI成功 |
+| 宿主Hook | 用户已确认before/after/replace计数、解除及独立关闭/恢复通过；示例保持微信参数、返回值和调用流程 |
+| Dex | SDK36 D8生成的1104字节DEX038已部署至code_demo/code/helper.dex；用户已确认基本ART加载、重复加载和独立关闭通过 |
+| JNI | 未测试；微信包ABI为arm64-v8a，尚无Android NDK及匹配的libnice_plugin_demo.so，准备阻塞 |
 
-无需重新安装Nice或替换现有脚本。Dex准备只使用javac与SDK D8，不运行Gradle、不构建APK、不进行R8应用构建，不查询或下载CI产物。生成命令、源码及工具哈希见[准备证据](evidence/plugin-platform/device/dex-preparation.json)。
+无需重新安装Nice或替换现有脚本。Dex准备只使用javac与SDK D8，不运行Gradle、不构建APK、不进行R8应用构建，不查询或下载CI产物。生成命令、源码及工具哈希见[准备证据](evidence/plugin-platform/device/dex-preparation.json)。该JSON及已导出的测试ZIP保留准备时快照，其中pending_user_test表示当时状态；后续用户验收以[验收记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)为准。
 
 ## 1. 宿主Hook演示
 
@@ -37,6 +37,8 @@
 
 后续需使用受控Android NDK，按现有examples/plugin-helper/native/demo.cpp生成arm64-v8a库，放入code_demo/native/arm64-v8a/libnice_plugin_demo.so。核对ELF、依赖与哈希后重载，再从菜单选择“初始化JNI”，预期提示`JNI结果：42`。当前不要求用户自行编译，不以Linux glibc产物代替Android库。So一旦成功加载可能驻留至微信重启，关闭插件仅清理受管资源，不宣称立即卸载原生库。
 
-## 反馈与剩余边界
+## 用户反馈与剩余边界
 
-反馈Hook三阶段计数是否增加、解除后是否停止、单独关闭是否只移除本菜单，以及Dex是否出现指定成功提示。JNI当前记准备阻塞，未完成项保留，不重复群聊分析已验收步骤。Android/R8、混合模式故障、账号/DB并发、UI异常矩阵及至少60分钟同条件性能内存仍按[完整交付矩阵](PLUGIN_PLATFORM_DELIVERY.md)记录。
+用户已对上述Hook/Dex手动清单整体确认成功，没有另附具体计数、截图或原始日志；本次按用户确认登记，不编造助手现场观测或实际提示日志。已通过范围为Hook三阶段计数与解除、独立关闭/恢复，以及Dex基本加载、重复加载和独立关闭。JNI明确未测试，准备阻塞。
+
+同目标冲突、多功能完整双向开关与失败矩阵、其他Dex/Jar格式及动态加载异常/驻留语义、Android/R8、混合模式故障、账号/DB并发、UI异常矩阵及至少60分钟同条件性能内存仍按[完整交付矩阵](PLUGIN_PLATFORM_DELIVERY.md)记录。
