@@ -1,0 +1,1 @@
+package b41;public class u1{public static String l(String member,String room){return member;}}

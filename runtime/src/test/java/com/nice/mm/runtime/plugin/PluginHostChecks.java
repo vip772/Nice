@@ -175,7 +175,7 @@ public final class PluginHostChecks {
                 int before = f.sent.size();
                 f.runtime.get().event("onHandleMsg", Map.of("content", "bounded"));
                 f.flush();
-                check(f.sent.size() == before + 1);
+                if(f.sent.size()!=before+1){for(Throwable e:f.resources.errors)e.printStackTrace();throw new AssertionError("events="+f.sent.size()+" before="+before);}
                 check(f.runtime.get().beginMessage());
                 check(!f.runtime.get().beginMessage());
                 f.runtime.get().endMessage();

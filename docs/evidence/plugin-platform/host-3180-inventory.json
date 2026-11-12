@@ -1,0 +1,3749 @@
+[
+  {
+    "class": "Lcom/tencent/mm/modelbase/m1;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "DEFAULT_RETURN_TIMEOUT",
+        "type": "J",
+        "flags": 26
+      },
+      {
+        "name": "LIMIT_NOT_INITIALIZED",
+        "type": "I",
+        "flags": 26
+      },
+      {
+        "name": "TAG",
+        "type": "Ljava/lang/String;",
+        "flags": 26
+      },
+      {
+        "name": "dispatcher",
+        "type": "Lcom/tencent/mm/network/s;",
+        "flags": 2
+      },
+      {
+        "name": "hasCallbackToQueue",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "irr",
+        "type": "Lcom/tencent/mm/network/y0;",
+        "flags": 2
+      },
+      {
+        "name": "isCanceled",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "isCgiProfilerEnable",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "isKinda",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "isProfileEnable",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "lastDispatchTimestamp",
+        "type": "J",
+        "flags": 2
+      },
+      {
+        "name": "lastdispatch",
+        "type": "J",
+        "flags": 4
+      },
+      {
+        "name": "limit",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "mDispatchInterceptor",
+        "type": "Lb41/n8;",
+        "flags": 2
+      },
+      {
+        "name": "mState",
+        "type": "Lp41/o0;",
+        "flags": 2
+      },
+      {
+        "name": "netId",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "priority",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "queueCallback",
+        "type": "Lcom/tencent/mm/modelbase/u0;",
+        "flags": 2
+      },
+      {
+        "name": "remoteCB",
+        "type": "Lcom/tencent/mm/modelbase/q2;",
+        "flags": 2
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "F",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;Lcom/tencent/mm/network/l0;ILcom/tencent/mm/network/y0;I)V",
+        "flags": 4105,
+        "anchors": []
+      },
+      {
+        "name": "G",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;Lcom/tencent/mm/network/l0;Lcom/tencent/mm/network/y0;I)V",
+        "flags": 4105,
+        "anchors": []
+      },
+      {
+        "name": "accept",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "acceptConcurrent",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "callbackErrorIfNeed",
+        "signature": "(IILjava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "cancel",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "dispatch",
+        "signature": "(Lcom/tencent/mm/network/s;Lcom/tencent/mm/network/y0;Lcom/tencent/mm/network/l0;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "dispatcher",
+        "signature": "()Lcom/tencent/mm/network/s;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "doScene",
+        "signature": "(Lcom/tencent/mm/network/s;Lcom/tencent/mm/modelbase/u0;)I",
+        "flags": 1025,
+        "anchors": []
+      },
+      {
+        "name": "getDispatchInterceptRet",
+        "signature": "(Lcom/tencent/mm/network/s;Lcom/tencent/mm/network/y0;Lcom/tencent/mm/network/l0;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getInfo",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getIsKinda",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getLastDispatchTimestamp",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getMMReqRespHash",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getPriority",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getQueueCallback",
+        "signature": "()Lcom/tencent/mm/modelbase/u0;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getReqResp",
+        "signature": "()Lcom/tencent/mm/network/y0;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getReturnTimeout",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getType",
+        "signature": "()I",
+        "flags": 1025,
+        "anchors": []
+      },
+      {
+        "name": "hasCallBackToQueue",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "hasSpecificQueueBucket",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "isCanceled",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "isCgiProfilerEnable",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "isSupportConcurrent",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "needCheckCallback",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "onDispatched",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "prepareDispatcher",
+        "signature": "(Lcom/tencent/mm/network/s;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "profileEnabled",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "reset",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "securityLimitCount",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "securityLimitCountReach",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "securityVerificationChecked",
+        "signature": "(Lcom/tencent/mm/network/y0;)Lcom/tencent/mm/modelbase/o1;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setCgiProfilerEnable",
+        "signature": "(Z)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setDispatchInterceptor",
+        "signature": "(Lb41/n8;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setHasCallbackToQueue",
+        "signature": "(Z)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setIsKinda",
+        "signature": "(Z)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setOnSceneEnd",
+        "signature": "(Lcom/tencent/mm/modelbase/u0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setPriority",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setProfileEnable",
+        "signature": "(Z)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setSecurityCheckError",
+        "signature": "(Lcom/tencent/mm/modelbase/n1;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "trackState",
+        "signature": "()Lp41/o0;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "uniqueInNetsceneQueue",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "updateDispatchId",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "updateDispatchIdNew",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [],
+    "methods": [
+      {
+        "name": "N",
+        "signature": "(Lcom/tencent/mm/storage/e9;Lgk5/d;)Z",
+        "flags": 9,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      },
+      {
+        "name": "Y",
+        "signature": "(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lam5/d;Ljava/lang/String;ZZLgk5/d;Lcom/tencent/mm/ui/chatting/r6;)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      },
+      {
+        "name": "l",
+        "signature": "(Lgk5/d;Lcom/tencent/mm/pluginsdk/model/app/m;)Z",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      },
+      {
+        "name": "o",
+        "signature": "(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Ljava/lang/String;Lcom/tencent/mm/storage/e9;)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      },
+      {
+        "name": "p",
+        "signature": "(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lgp0/j1;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "l",
+        "type": "[Ljava/lang/String;",
+        "flags": 25
+      },
+      {
+        "name": "m",
+        "type": "Lgp0/j1;",
+        "flags": 9
+      },
+      {
+        "name": "n",
+        "type": "Lgp0/p1;",
+        "flags": 25
+      },
+      {
+        "name": "a",
+        "type": "Lgp0/z1;",
+        "flags": 17
+      },
+      {
+        "name": "b",
+        "type": "Lcom/tencent/mm/sdk/platformtools/x3;",
+        "flags": 17
+      },
+      {
+        "name": "c",
+        "type": "Lb41/od;",
+        "flags": 17
+      },
+      {
+        "name": "d",
+        "type": "Lgp0/b0;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Lgp0/m;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Lgp0/y;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Lou5/w0;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "Lgp0/n1;",
+        "flags": 17
+      },
+      {
+        "name": "i",
+        "type": "Lgp0/w;",
+        "flags": 17
+      },
+      {
+        "name": "j",
+        "type": "Z",
+        "flags": 17
+      },
+      {
+        "name": "k",
+        "type": "Z",
+        "flags": 65
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lkp0/c;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "a",
+        "signature": "()Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "b",
+        "signature": "()Lgp0/m;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "c",
+        "signature": "(Lgp0/o1;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "e",
+        "signature": "()Lcom/tencent/mm/modelbase/r1;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "()Lcom/tencent/mm/sdk/platformtools/x3;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "g",
+        "signature": "()Lb41/od;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "h",
+        "signature": "(Lkp0/c;)V",
+        "flags": 131081,
+        "anchors": []
+      },
+      {
+        "name": "i",
+        "signature": "()Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "()Lgp0/j1;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "k",
+        "signature": "()Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "q",
+        "signature": "()Lgp0/y;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "r",
+        "signature": "()Lgp0/z;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "s",
+        "signature": "()Lgp0/a0;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "t",
+        "signature": "(Ljava/lang/Class;Llp0/a;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "v",
+        "signature": "(Ljava/lang/Class;)Llp0/a;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "w",
+        "signature": "()Lzg5/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "x",
+        "signature": "()Lgp0/b0;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(Lhp0/x;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "(J)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "n",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "o",
+        "signature": "(Lhp0/x;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lph5/n0;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "a",
+        "type": "Landroid/app/Application;",
+        "flags": 9
+      },
+      {
+        "name": "b",
+        "type": "Lph5/y;",
+        "flags": 9
+      },
+      {
+        "name": "c",
+        "type": "Ljava/util/concurrent/ForkJoinPool;",
+        "flags": 9
+      },
+      {
+        "name": "d",
+        "type": "Ljava/util/concurrent/ForkJoinPool;",
+        "flags": 9
+      },
+      {
+        "name": "e",
+        "type": "[Lrh5/a;",
+        "flags": 25
+      },
+      {
+        "name": "f",
+        "type": "[Z",
+        "flags": 25
+      },
+      {
+        "name": "g",
+        "type": "Ljava/util/Set;",
+        "flags": 25
+      },
+      {
+        "name": "h",
+        "type": "Z",
+        "flags": 9
+      },
+      {
+        "name": "i",
+        "type": "[Z",
+        "flags": 25
+      },
+      {
+        "name": "j",
+        "type": "[Z",
+        "flags": 25
+      },
+      {
+        "name": "k",
+        "type": "Z",
+        "flags": 9
+      },
+      {
+        "name": "l",
+        "type": "[Z",
+        "flags": 25
+      },
+      {
+        "name": "m",
+        "type": "Landroid/os/Handler;",
+        "flags": 25
+      },
+      {
+        "name": "n",
+        "type": "Ljava/lang/ThreadLocal;",
+        "flags": 25
+      },
+      {
+        "name": "o",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 25
+      },
+      {
+        "name": "p",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 25
+      },
+      {
+        "name": "q",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 25
+      },
+      {
+        "name": "r",
+        "type": "Landroid/app/Application$ActivityLifecycleCallbacks;",
+        "flags": 25
+      },
+      {
+        "name": "s",
+        "type": "Ljava/util/Map;",
+        "flags": 25
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545,
+        "anchors": []
+      },
+      {
+        "name": "a",
+        "signature": "(Ljava/lang/Iterable;Lph5/r;ZZ)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "b",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "c",
+        "signature": "(Ljava/lang/Class;)Lph5/m;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(Landroid/app/Application;Lph5/y;Lrh5/a;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "e",
+        "signature": "(ZZ)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/util/concurrent/Callable;)Ljava/lang/Object;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "g",
+        "signature": "()Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "h",
+        "signature": "(Ljava/lang/Class;)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "i",
+        "signature": "()V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "(Lph5/w;Lph5/w;Lph5/r;ZZZ)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "k",
+        "signature": "(Z)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "(Ljava/util/Collection;Z)V",
+        "flags": 9,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lb83/l;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "a",
+        "type": "Lcom/tencent/wcdb/database/SQLiteDatabase;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "A",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "B",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "D",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "E",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "F",
+        "signature": "(Ljava/lang/Long;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "G",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "H",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "J",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "close",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "delete",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getPath",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p",
+        "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q",
+        "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "w",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x",
+        "signature": "(Ljava/lang/Long;)I",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/modelbase/r1;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "y",
+        "type": "Lcom/tencent/mm/modelbase/r1;",
+        "flags": 9
+      },
+      {
+        "name": "z",
+        "type": "I",
+        "flags": 9
+      },
+      {
+        "name": "d",
+        "type": "Lcom/tencent/mm/network/s;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/sdk/platformtools/x3;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "Ljava/util/Vector;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Ljava/util/Vector;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Ljava/util/Map;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Ljava/lang/Boolean;",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Ljava/lang/Object;",
+        "flags": 17
+      },
+      {
+        "name": "q",
+        "type": "Lp41/i;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Lx91/q1;",
+        "flags": 17
+      },
+      {
+        "name": "s",
+        "type": "Ljava/util/Set;",
+        "flags": 17
+      },
+      {
+        "name": "t",
+        "type": "Lcom/tencent/mm/modelbase/h2;",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "J",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "Lcom/tencent/mm/sdk/platformtools/e4;",
+        "flags": 17
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 65
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/mm/modelbase/h2;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "a",
+        "signature": "(ILcom/tencent/mm/modelbase/u0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "b",
+        "signature": "(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "c",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "e",
+        "signature": "()V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "g",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "h",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;I)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "i",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;I)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "(Lcom/tencent/mm/modelbase/m1;III)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "k",
+        "signature": "()Lcom/tencent/mm/network/s;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "n",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "o",
+        "signature": "(ILandroidx/lifecycle/y;Lp41/e;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "onAppBackground",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "onAppForeground",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "onSceneEnd",
+        "signature": "(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p",
+        "signature": "(ILcom/tencent/mm/modelbase/u0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q",
+        "signature": "(ILcom/tencent/mm/modelbase/u0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "s",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "t",
+        "signature": "(Lcom/tencent/mm/network/s;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u",
+        "signature": "(Z)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "v",
+        "signature": "(Z)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "w",
+        "signature": "(I)V",
+        "flags": 17,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/h0;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [],
+    "methods": [
+      {
+        "name": "resetChatBubbleWidthWithNewStyle",
+        "signature": "(Landroid/view/View;I)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lkh5/b0;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "a",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "type": "Lkh5/f;",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "type": "Lqf5/i0;",
+        "flags": 17
+      },
+      {
+        "name": "d",
+        "type": "Lqf5/j0;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Lkh5/a;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "J",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lkh5/f;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lqf5/i0;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "O",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "A",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "B",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "C",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "D",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "E",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "F",
+        "signature": "(Ljava/lang/Long;)J",
+        "flags": 131073,
+        "anchors": []
+      },
+      {
+        "name": "G",
+        "signature": "()Z",
+        "flags": 131073,
+        "anchors": []
+      },
+      {
+        "name": "H",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "I",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "J",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "K",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "L",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "M",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "N",
+        "signature": "(Ljava/lang/Long;Z)I",
+        "flags": 131073,
+        "anchors": []
+      },
+      {
+        "name": "P",
+        "signature": "()Lcom/tencent/wcdb/database/SQLiteDatabase;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Q",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "R",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/HashMap;Z)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "S",
+        "signature": "(Ljava/lang/String;Ljava/util/HashMap;ZZ)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "T",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;Z)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "U",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;ILcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "V",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "a",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "b",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "c",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "close",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "delete",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "e",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "finalize",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "g",
+        "signature": "()Lqf5/e1;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getPath",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "h",
+        "signature": "(J)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "i",
+        "signature": "([Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/repair/RepairKit$LeafInfo;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "isOpen",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "k",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "n",
+        "signature": "(Lqf5/j0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "o",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p",
+        "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q",
+        "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "s",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "t",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "v",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "w",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x",
+        "signature": "(Ljava/lang/Long;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "y",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "z",
+        "signature": "(Ljava/lang/String;)Luf5/k;",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lkh5/z;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "f",
+        "type": "Lqf5/e1;",
+        "flags": 25
+      },
+      {
+        "name": "g",
+        "type": "Ljava/util/regex/Pattern;",
+        "flags": 25
+      },
+      {
+        "name": "h",
+        "type": "Ljava/util/HashSet;",
+        "flags": 25
+      },
+      {
+        "name": "a",
+        "type": "Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+        "flags": 17
+      },
+      {
+        "name": "b",
+        "type": "Z",
+        "flags": 17
+      },
+      {
+        "name": "c",
+        "type": "Lqf5/i0;",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Lqf5/j0;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/wcdb/core/Database;Z)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "L",
+        "signature": "(Landroid/database/Cursor;Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "N",
+        "signature": "()Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "A",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "B",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "D",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "E",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "F",
+        "signature": "(Ljava/lang/Long;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "G",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "H",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "I",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "J",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "M",
+        "signature": "(Ljava/util/HashMap;ZZ)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "O",
+        "signature": "(Ljava/lang/RuntimeException;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "P",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "a",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "close",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "delete",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "e",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "finalize",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "g",
+        "signature": "()Lqf5/e1;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getPath",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "h",
+        "signature": "(J)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "k",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "n",
+        "signature": "(Lqf5/j0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "o",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p",
+        "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q",
+        "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "t",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "w",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x",
+        "signature": "(Ljava/lang/Long;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "z",
+        "signature": "(Ljava/lang/String;)Luf5/k;",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/storage/e9;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "B2",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "A2",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "q2",
+        "type": "Lcom/tencent/mm/storage/z8;",
+        "flags": 1
+      },
+      {
+        "name": "r2",
+        "type": "Lcom/tencent/mm/storage/y8;",
+        "flags": 1
+      },
+      {
+        "name": "s2",
+        "type": "Lcom/tencent/mm/storage/c9;",
+        "flags": 1
+      },
+      {
+        "name": "t2",
+        "type": "Lpc5/me;",
+        "flags": 1
+      },
+      {
+        "name": "u2",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "v2",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "w2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "x2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "y2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "z2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "D1",
+        "signature": "(J)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "E1",
+        "signature": "(Lcom/tencent/mm/storage/e9;)Lcom/tencent/mm/storage/e9;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "A2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "B2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "C2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "D2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "E2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "F1",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "F2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "G0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "G2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "H1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "H2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "I2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "J2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "K1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "K2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "L1",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "L2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "M2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "N1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "N2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "O2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "P0",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "P2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Q0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Q1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Q2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "R2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "S1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "S2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "T0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "T2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "U1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "U2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "V0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "V1",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "V2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "W0",
+        "signature": "(J)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "W2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "X0",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "X1",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "X2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Y0",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Y2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Z1",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "Z2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "a3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "b1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "b2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "b3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "c2",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "c3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "clone",
+        "signature": "()Ljava/lang/Object;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "convertFrom",
+        "signature": "(Landroid/database/Cursor;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "convertTo",
+        "signature": "()Landroid/content/ContentValues;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "d2",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "d3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "e2",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "e3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "f2",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "f3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "g2",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "g3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getCreateTime",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getType",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "h2",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "h3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "i1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "i2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "i3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "isVideo",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "j1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "j2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "j3",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "k2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "k3",
+        "signature": "()Lc61/c;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l0",
+        "signature": "()J",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "l3",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "m3",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "n2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "n3",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "o2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "o3",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "p3",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "q3",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "r3",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "s0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "s2",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "s3",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "t1",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "t2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "t3",
+        "signature": "(Z)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "u3",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "unsetOmittedFailResend",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "v1",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "v2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "v3",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "w1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "w2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "x3",
+        "signature": "()V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "y1",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "y2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "z2",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lb41/k7;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "a",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "toString",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "ACTION_WXAPPMESSAGE",
+        "type": "Ljava/lang/String;",
+        "flags": 25
+      },
+      {
+        "name": "DESCRIPTION_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "MEDIA_TAG_NAME_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "MESSAGE_ACTION_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "MESSAGE_EXT_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "MINI_PROGRAM__THUMB_LENGHT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "NATIVE_GAME__THUMB_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "TAG",
+        "type": "Ljava/lang/String;",
+        "flags": 26
+      },
+      {
+        "name": "THUMB_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "TITLE_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "description",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "mediaObject",
+        "type": "Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage$IMediaObject;",
+        "flags": 1
+      },
+      {
+        "name": "mediaTagName",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "messageAction",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "messageExt",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "msgSignature",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "sdkVer",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "thumbData",
+        "type": "[B",
+        "flags": 1
+      },
+      {
+        "name": "thumbDataHash",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "title",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage$IMediaObject;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "checkArgs",
+        "signature": "()Z",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "getType",
+        "signature": "()I",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "setThumbImage",
+        "signature": "(Landroid/graphics/Bitmap;)V",
+        "flags": 17,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/model/app/k0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "a",
+        "type": "Lk04/l0;",
+        "flags": 9
+      },
+      {
+        "name": "b",
+        "type": "[I",
+        "flags": 25
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545,
+        "anchors": []
+      },
+      {
+        "name": "A",
+        "signature": "(Lcom/tencent/mm/storage/e9;Ljava/lang/String;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "B",
+        "signature": "(Lcom/tencent/mm/storage/e9;[BZLandroid/graphics/Bitmap$CompressFormat;Z)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "C",
+        "signature": "([B)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "D",
+        "signature": "(Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "E",
+        "signature": "(Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILcom/tencent/mm/pluginsdk/model/app/a;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "F",
+        "signature": "(Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILcom/tencent/mm/pluginsdk/model/app/a;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "G",
+        "signature": "(Ldx0/r;Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;ILcom/tencent/mm/pluginsdk/model/app/a;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "H",
+        "signature": "(Ldx0/r;Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILcom/tencent/mm/pluginsdk/model/app/a;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "I",
+        "signature": "(Ldx0/r;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[B)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "J",
+        "signature": "(Ldx0/r;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "K",
+        "signature": "(Ldx0/r;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "L",
+        "signature": "(Ldx0/r;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;ZLjava/lang/String;)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "M",
+        "signature": "(Ldx0/r;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;ZLjava/lang/String;Ljava/lang/String;)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "N",
+        "signature": "(Lcom/tencent/mm/storage/e9;Ljava/lang/String;Ljava/lang/String;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "O",
+        "signature": "(JLnu/b;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "P",
+        "signature": "(Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "Q",
+        "signature": "(Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "R",
+        "signature": "(Lgk5/d;Lcom/tencent/mm/storage/e9;IILjava/util/function/Consumer;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "S",
+        "signature": "(Lgk5/d;Lcom/tencent/mm/storage/e9;I)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "T",
+        "signature": "(Ljava/lang/String;Lcom/tencent/mm/storage/e9;)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "U",
+        "signature": "(Lcom/tencent/mm/pluginsdk/model/app/s0;)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "V",
+        "signature": "(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/pluginsdk/model/app/d;Lb41/k7;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "a",
+        "signature": "(Ljava/lang/String;Ldx0/r;Ljava/lang/String;)Lcom/tencent/mm/pluginsdk/model/app/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "b",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "c",
+        "signature": "(I)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "d",
+        "signature": "(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/pluginsdk/model/app/r0;)V",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "e",
+        "signature": "(Lcom/tencent/mm/pluginsdk/model/app/s0;Lbu/h0;Lcom/tencent/mm/pluginsdk/model/app/u0;Lcom/tencent/mm/pluginsdk/model/app/t0;)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "g",
+        "signature": "(Ljava/lang/String;JLjava/lang/String;)Lcom/tencent/mm/pluginsdk/model/app/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "h",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/pluginsdk/model/app/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "i",
+        "signature": "(Ljava/lang/String;JLjava/lang/String;ILjava/lang/String;Ljava/lang/String;JZ)Lcom/tencent/mm/pluginsdk/model/app/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "j",
+        "signature": "(Lcom/tencent/mm/storage/e9;)Lcom/tencent/mm/pluginsdk/model/app/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "k",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "l",
+        "signature": "(Lcom/tencent/mm/storage/e9;)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "m",
+        "signature": "(Z)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "n",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Lb41/k7;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "o",
+        "signature": "(Lcom/tencent/mm/storage/e9;Ljava/lang/String;)Lcom/tencent/mm/pluginsdk/model/app/d;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "p",
+        "signature": "(Ldx0/r;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "q",
+        "signature": "(Ljava/lang/String;)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "r",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "s",
+        "signature": "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "t",
+        "signature": "(Ljava/lang/String;JLjava/lang/String;ILjava/lang/String;Ljava/lang/String;JILjava/lang/String;I)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "u",
+        "signature": "(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/pluginsdk/model/app/d;)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "v",
+        "signature": "(I)Z",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "w",
+        "signature": "(Ldx0/r;Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Lcom/tencent/mm/pluginsdk/model/app/a;)Ljava/lang/String;",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "x",
+        "signature": "(JLjava/lang/String;Ljava/lang/String;)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "y",
+        "signature": "(JLjava/lang/String;Ljava/lang/String;Ljn/h;Z)I",
+        "flags": 9,
+        "anchors": []
+      },
+      {
+        "name": "z",
+        "signature": "(Lcom/tencent/mm/storage/e9;)Landroid/util/Pair;",
+        "flags": 9,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/m0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [],
+    "methods": [
+      {
+        "name": "e",
+        "signature": "(Lcom/tencent/mm/ui/chatting/viewitems/m0;Lkj5/i4;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/ui/chatting/viewitems/ps;)V",
+        "flags": 9,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      },
+      {
+        "name": "g",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/o0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [],
+    "methods": [
+      {
+        "name": "a",
+        "signature": "(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem",
+          "msg is null!"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/pc;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [],
+    "methods": [
+      {
+        "name": "b",
+        "signature": "(ZLjava/lang/String;JLjava/lang/String;Lcom/tencent/mm/plugin/msgquote/model/MsgQuoteItem;Ljava/lang/String;)Lcom/tencent/mm/storage/e9;",
+        "flags": 9,
+        "anchors": [
+          "msg is null!"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/r0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [],
+    "methods": [
+      {
+        "name": "onMMMenuItemSelected",
+        "signature": "(Landroid/view/MenuItem;I)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem",
+          "context item select failed, null dataTag"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lqs5/v5;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [],
+    "methods": [
+      {
+        "name": "b",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lb41/k7;Ls0/d;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "bj",
+        "signature": "(Landroid/content/Context;ILjava/util/List;Lrn3/x0;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "cj",
+        "signature": "(Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "dj",
+        "signature": "(Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;Ljava/lang/String;ZLjava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "ej",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;ZLpc5/yl;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "fj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;ZLpc5/yl;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "gj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "hj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "ij",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Lb41/k7;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "jj",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Lb41/k7;Lcom/tencent/mm/modelscan/ScanCodeInfo;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "kj",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Lb41/k7;Lcom/tencent/mm/modelscan/ScanCodeInfo;Lcom/tencent/mm/modelmulti/SourceImgInfo;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "mj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;II)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "nj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;IIJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "oj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;IIJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "pj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;IIJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "qj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "rj",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;ZLpc5/yl;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "sj",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILpc5/qn6;ZZLjava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "tj",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILpc5/qn6;ZZLjava/lang/String;Ljava/lang/String;Lcom/tencent/mm/plugin/msg/MsgIdTalker;Lpc5/p87;Ljava/lang/String;Lrn3/z0;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "uj",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIZZLjava/lang/String;Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "vj",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIZZLjava/lang/String;Ljava/lang/String;Lpc5/p87;Ljava/lang/String;Lrn3/z0;)V",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lv51/r0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "r",
+        "type": "Ljava/util/List;",
+        "flags": 25
+      },
+      {
+        "name": "d",
+        "type": "Lcom/tencent/mm/modelbase/u0;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/modelbase/o;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "J",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Ltn3/f4;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(JILjava/lang/String;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;IIJLjava/lang/String;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;Ljava/lang/String;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "H",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "J",
+        "signature": "(I)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "K",
+        "signature": "(Lcom/tencent/mm/storage/e9;)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "L",
+        "signature": "(I)V",
+        "flags": 17,
+        "anchors": []
+      },
+      {
+        "name": "doScene",
+        "signature": "(Lcom/tencent/mm/network/s;Lcom/tencent/mm/modelbase/u0;)I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "getType",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "onGYNetEnd",
+        "signature": "(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "securityLimitCount",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "securityLimitCountReach",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "securityVerificationChecked",
+        "signature": "(Lcom/tencent/mm/network/y0;)Lcom/tencent/mm/modelbase/o1;",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "uniqueInNetsceneQueue",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/opensdk/modelmsg/WXFileObject;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "CONTENT_LENGTH_LIMIT",
+        "type": "I",
+        "flags": 26
+      },
+      {
+        "name": "TAG",
+        "type": "Ljava/lang/String;",
+        "flags": 26
+      },
+      {
+        "name": "contentLengthLimit",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "fileData",
+        "type": "[B",
+        "flags": 1
+      },
+      {
+        "name": "filePath",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "<init>",
+        "signature": "([B)V",
+        "flags": 65537,
+        "anchors": []
+      },
+      {
+        "name": "getFileSize",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 2,
+        "anchors": []
+      },
+      {
+        "name": "checkArgs",
+        "signature": "()Z",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "serialize",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setContentLengthLimit",
+        "signature": "(I)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setFileData",
+        "signature": "([B)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "setFilePath",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "type",
+        "signature": "()I",
+        "flags": 1,
+        "anchors": []
+      },
+      {
+        "name": "unserialize",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1,
+        "anchors": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/l0;",
+    "dex": "/tmp/wechat8078_dex/classes3.dex",
+    "sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea",
+    "fields": [],
+    "methods": [
+      {
+        "name": "a",
+        "signature": "(Ljava/util/LinkedList;)V",
+        "flags": 1,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/b0$$a;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+    "fields": [],
+    "methods": [
+      {
+        "name": "onClick",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 17,
+        "anchors": [
+          "MicroMsg.ChattingItem"
+        ]
+      }
+    ]
+  }
+]

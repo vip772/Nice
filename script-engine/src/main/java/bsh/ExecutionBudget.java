@@ -6,7 +6,7 @@ import java.util.function.BooleanSupplier;
 public final class ExecutionBudget implements AutoCloseable {
     private static final ThreadLocal<ExecutionBudget> CURRENT = new ThreadLocal<>();
     private final ExecutionBudget previous;
-    private final long deadline;
+    private long deadline;
     private final BooleanSupplier active;
     private int steps;
     private ExecutionBudget(long millis, BooleanSupplier active) {
@@ -17,6 +17,12 @@ public final class ExecutionBudget implements AutoCloseable {
     }
     public static ExecutionBudget enter(long millis, BooleanSupplier active) {
         return new ExecutionBudget(millis, active);
+    }
+    /** Excludes a reviewed blocking adapter from wall time, never from steps or cancellation. */
+    public static AutoCloseable blocking() {
+        ExecutionBudget budget = CURRENT.get();
+        long start = System.nanoTime();
+        return () -> { if (budget != null) budget.deadline += System.nanoTime() - start; };
     }
     public static void check() {
         ExecutionBudget budget = CURRENT.get();

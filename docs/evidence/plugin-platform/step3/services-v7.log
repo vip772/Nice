@@ -1,0 +1,22 @@
+PASS production host/registry/catalog/task lifecycle: default manual start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)
+PASS trusted host real interpreter: before/after/replace, host exception recovery, post-proceed script failure at-most-once, 20 owners, 100 removable leases, loop/recursion budget, shutdown and zero hook residue (Android/native doubles)
+Exception in thread "main" java.lang.AssertionError: java.lang.AssertionError: expected rejection
+	at com.nice.mm.runtime.plugin.PluginCapabilitiesChecks.work(PluginCapabilitiesChecks.java:46)
+	at com.nice.mm.runtime.plugin.PluginCapabilitiesChecks.main(PluginCapabilitiesChecks.java:77)
+Caused by: java.lang.AssertionError: expected rejection
+	at com.nice.mm.runtime.plugin.PluginCapabilitiesChecks.reject(PluginCapabilitiesChecks.java:41)
+	at com.nice.mm.runtime.plugin.PluginCapabilitiesChecks.lambda$main$16(PluginCapabilitiesChecks.java:88)
+	at com.nice.mm.runtime.plugin.PluginCapabilitiesChecks.lambda$work$0(PluginCapabilitiesChecks.java:45)
+	at com.nice.mm.runtime.plugin.PluginOwner.lambda$execute$4(PluginOwner.java:88)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at com.nice.mm.runtime.plugin.PluginOwner.lambda$new$1(PluginOwner.java:43)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_services.py", line 19, in <module>
+    subprocess.run(['java','-Xmx128m','-cp',':'.join([tmp,*deps]),'com.nice.mm.runtime.plugin.PluginCapabilitiesChecks'],check=True,timeout=45)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx128m', '-cp', '/tmp/nice-plugin-service-0924b_ui:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.plugin.PluginCapabilitiesChecks']' returned non-zero exit status 1.

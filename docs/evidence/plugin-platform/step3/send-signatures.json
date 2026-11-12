@@ -1,0 +1,101 @@
+[
+  {
+    "class": "Lgp0/j1;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "name": "e",
+    "signature": "()Lcom/tencent/mm/modelbase/r1;",
+    "flags": 9,
+    "anchors": []
+  },
+  {
+    "class": "Lph5/n0;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "name": "c",
+    "signature": "(Ljava/lang/Class;)Lph5/m;",
+    "flags": 9,
+    "anchors": []
+  },
+  {
+    "class": "Lcom/tencent/mm/modelbase/r1;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "name": "h",
+    "signature": "(Lcom/tencent/mm/modelbase/m1;I)Z",
+    "flags": 1,
+    "anchors": []
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/model/app/k0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "D",
+    "signature": "(Lcom/tencent/mm/opensdk/modelmsg/WXMediaMessage;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)I",
+    "flags": 9,
+    "anchors": []
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/model/app/k0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "f",
+    "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+    "flags": 9,
+    "anchors": []
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/model/app/k0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "k",
+    "signature": "()Ljava/lang/String;",
+    "flags": 9,
+    "anchors": []
+  },
+  {
+    "class": "Lqs5/v5;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "ij",
+    "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Lb41/k7;)V",
+    "flags": 1,
+    "anchors": []
+  },
+  {
+    "class": "Lv51/r0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "<init>",
+    "signature": "()V",
+    "flags": 65537,
+    "anchors": []
+  },
+  {
+    "class": "Lv51/r0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "<init>",
+    "signature": "(JILjava/lang/String;)V",
+    "flags": 65537,
+    "anchors": []
+  },
+  {
+    "class": "Lv51/r0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "<init>",
+    "signature": "(Ljava/lang/String;Ljava/lang/String;IIJLjava/lang/String;)V",
+    "flags": 65537,
+    "anchors": []
+  },
+  {
+    "class": "Lv51/r0;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "name": "<init>",
+    "signature": "(Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;Ljava/lang/String;)V",
+    "flags": 65537,
+    "anchors": []
+  }
+]

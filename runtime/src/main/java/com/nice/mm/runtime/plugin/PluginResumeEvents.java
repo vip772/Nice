@@ -10,11 +10,11 @@ public final class PluginResumeEvents {
         feature.after(
                 android.app.Activity.class.getDeclaredMethod("onResume"),
                 call -> {
-                    if (runtime.hasRunning()
-                            && call.receiver() instanceof android.app.Activity activity)
-                        runtime.event(
-                                "onHostResume",
+                    if (call.receiver() instanceof android.app.Activity activity) {
+                        runtime.resumed(activity);
+                        if(runtime.hasRunning()) runtime.event("onHostResume",
                                 java.util.Map.of("activity", activity.getClass().getName()));
+                    }
                 });
     }
 }

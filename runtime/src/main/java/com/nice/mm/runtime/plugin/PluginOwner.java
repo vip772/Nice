@@ -20,6 +20,7 @@ public final class PluginOwner implements DeferredCleanup {
     private final ThreadPoolExecutor worker;
     private final List<AutoCloseable> resources = new ArrayList<>();
     private final Map<String, Runnable> delayed = new HashMap<>();
+    private final Map<String, FutureTask<Void>> background = new HashMap<>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ThreadLocal<Boolean> synchronous = ThreadLocal.withInitial(() -> false);
     private volatile boolean closing;
@@ -27,6 +28,7 @@ public final class PluginOwner implements DeferredCleanup {
     private int synchronousCalls;
     private volatile HostScript script;
     private volatile boolean unloaded;
+    private volatile boolean workerFinished;
     private boolean finalQueued;
     private volatile String state = "STARTING";
     private final PluginApi api;
@@ -41,14 +43,19 @@ public final class PluginOwner implements DeferredCleanup {
             Thread thread = new Thread(() -> {
                 try { task.run(); }
                 finally {
-                    if (closing) status.accept(id, state.equals("SCRIPT_FAILED") ? "SCRIPT_FAILED" : "STOPPED");
+                    cleanupChanged();
                 }
             }, "Nice-plugin-" + id);
             thread.setDaemon(true);
             return thread;
-        }, new ThreadPoolExecutor.AbortPolicy());
+        }, new ThreadPoolExecutor.AbortPolicy()) {
+            @Override protected void terminated() { workerFinished=true; cleanupChanged(); }
+        };
         worker.allowCoreThreadTimeOut(true);
         api = new PluginApi(this);
+    }
+    void cleanupChanged() {
+        if(closing && cleanupComplete()) status.accept(id,state.equals("SCRIPT_FAILED")?"SCRIPT_FAILED":"STOPPED");
     }
     public boolean active() { return !closing && feature.isActive(); }
     public String state() { return state; }
@@ -112,6 +119,10 @@ public final class PluginOwner implements DeferredCleanup {
             if (finish && !worker.isShutdown()) worker.execute(this::close);
         }
     }
+    void uiCallback(String callback,Object event) {
+        try { synchronous(callback,event); }
+        catch (Throwable failure) { feature.report(failure); }
+    }
     public synchronized <T extends AutoCloseable> T own(T resource) throws Exception {
         if (!active() || resources.size() >= 64) {
             resource.close();
@@ -125,8 +136,47 @@ public final class PluginOwner implements DeferredCleanup {
         if (!(resource instanceof DeferredCleanup deferred) || deferred.cleanupComplete())
             synchronized (this) { resources.remove(resource); }
     }
+    public String background(String callback, Object value) {
+        checkCallback(callback);
+        String token = UUID.randomUUID().toString();
+        FutureTask<Void> task = new FutureTask<>(() -> {
+            if (active()) {
+                executing = Thread.currentThread();
+                try { invoke(callback, value, true, 2000); }
+                catch (Throwable failure) { if(!Thread.currentThread().isInterrupted()) fail(failure); }
+                finally { executing = null; Thread.interrupted(); }
+            }
+            return null;
+        }) {
+            @Override public void run() {
+                try { super.run(); }
+                finally { synchronized (PluginOwner.this) { background.remove(token, this); } }
+            }
+        };
+        synchronized (this) {
+            check();
+            if (background.size() >= 16) throw new RejectedExecutionException("Plugin task capacity");
+            background.put(token, task);
+        }
+        try { worker.execute(task); }
+        catch (RejectedExecutionException full) { synchronized(this) {background.remove(token);} throw full; }
+        return token;
+    }
+    public boolean cancel(String token) {
+        FutureTask<Void> task;
+        synchronized (this) { task = background.get(token); }
+        if (task == null) return cancelDelay(token);
+        boolean cancelled = task.cancel(true);
+        if (worker.remove(task)) synchronized (this) { background.remove(token,task); }
+        return cancelled;
+    }
+    private static void checkCallback(String callback) {
+        if(callback==null || !callback.matches("[A-Za-z_][A-Za-z0-9_]{0,63}"))
+            throw new IllegalArgumentException("Callback name");
+    }
     public synchronized String later(String callback, Object value, long millis) {
         check();
+        checkCallback(callback);
         if (millis < 0 || millis > 86400000 || delayed.size() >= 16)
             throw new RejectedExecutionException("Plugin delayed task capacity");
         String token = UUID.randomUUID().toString();
@@ -153,6 +203,8 @@ public final class PluginOwner implements DeferredCleanup {
             closing = true;
             for (Runnable work : delayed.values()) main.removeCallbacks(work);
             delayed.clear();
+            for (FutureTask<Void> task : background.values()) task.cancel(true);
+            background.clear();
             snapshot = new ArrayList<>(resources);
             if (!finalQueued && synchronousCalls == 0) {
                 worker.getQueue().clear();
@@ -168,20 +220,22 @@ public final class PluginOwner implements DeferredCleanup {
                         HostScript current = script;
                         if (current != null) current.clear();
                         script = null;
-                        api.clear();
+                        try { api.clear(); } catch(Throwable failure) { feature.report(failure); }
                         unloaded = true;
                     }
                 });
                 worker.shutdown();
             }
         }
+        api.closeResources();
         Collections.reverse(snapshot);
         for (AutoCloseable resource : snapshot) {
             try { release(resource); } catch (Exception failure) { feature.report(failure); }
         }
+        cleanupChanged();
     }
     @Override public synchronized boolean cleanupComplete() {
-        return closing && unloaded && worker.isTerminated() && resources.isEmpty();
+        return closing && unloaded && workerFinished && resources.isEmpty() && api.cleanupComplete();
     }
     public Map<String, Object> runtimeStatus() {
         return Map.of("state", state, "active", active(), "queued", worker.getQueue().size(),

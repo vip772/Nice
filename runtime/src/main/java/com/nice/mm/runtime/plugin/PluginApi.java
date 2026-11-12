@@ -9,7 +9,41 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PluginApi {
     final PluginOwner owner;
     private final Map<String, AutoCloseable> hooks = new ConcurrentHashMap<>();
-    PluginApi(PluginOwner owner) { this.owner = owner; }
+    private final PluginFiles files;
+    private final PluginData data;
+    private final PluginHttp http;
+    private final PluginUi ui;
+    private final PluginCode code;
+    private final PluginMessages messages;
+    private final Map<String,AutoCloseable> menus = new ConcurrentHashMap<>();
+    PluginApi(PluginOwner owner) {
+        this.owner = owner;
+        files = new PluginFiles(owner); data = new PluginData(owner);
+        http = new PluginHttp(owner,files); ui = new PluginUi(owner,files);
+        code = new PluginCode(owner,files); messages = new PluginMessages(owner,files,data);
+    }
+    public PluginFiles files() { owner.check(); return files; }
+    public PluginData data() { owner.check(); return data; }
+    public PluginHttp http() { owner.check(); return http; }
+    public PluginUi ui() { owner.check(); return ui; }
+    public PluginCode code() { owner.check(); return code; }
+    public PluginMessages messages() { owner.check(); return messages; }
+    public String messageMenu(String title,String callback) throws Exception {
+        owner.requireWorker();
+        if(menus.size()>=4)throw new IllegalArgumentException("Plugin menu capacity");
+        HostPluginRuntime runtime=HostPluginRuntime.current();
+        if(runtime==null)throw new IllegalStateException("Plugin runtime unavailable");
+        AutoCloseable handle=runtime.menus().add(owner,title,callback);
+        owner.own(handle);
+        String token=UUID.randomUUID().toString();menus.put(token,handle);return token;
+    }
+    public void removeMenu(String token) throws Exception {
+        owner.requireWorker();AutoCloseable handle=menus.get(token);
+        if(handle==null)throw new IllegalArgumentException("Unknown menu");
+        owner.release(handle);menus.remove(token,handle);
+    }
+    void closeResources() { ui.close(); }
+    boolean cleanupComplete() { return ui.complete(); }
     public Class<?> findClass(String name) throws Exception {
         owner.requireWorker();
         return Class.forName(name, false, owner.application.getClassLoader());
@@ -70,9 +104,12 @@ public final class PluginApi {
     }
     public Map<String, Object> status() { return owner.runtimeStatus(); }
     public String later(String callback, Object value, long millis) { return owner.later(callback, value, millis); }
-    public boolean cancel(String token) { return owner.cancelDelay(token); }
-    public void background(String callback, Object value) { owner.event(callback, value); }
-    void clear() { hooks.clear(); }
+    public boolean cancel(String token) { return owner.cancel(token); }
+    public String background(String callback, Object value) { return owner.background(callback, value); }
+    void clear() {
+        hooks.clear(); menus.clear();
+        try { data.close(); } finally { try { files.clear(); } finally { code.clear(); } }
+    }
 
     /** Thread-bound invocation, invalid immediately after the interceptor returns. */
     public static final class Call {

@@ -29,7 +29,7 @@ public final class FeatureDefinitions {
             new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
             ScriptPluginSettings.ID, "脚本插件", "插件 BeanShell 脚本 启动加载", ScriptPluginSettings.ROUTE,
             ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 80,
-            new FeatureBudget(34, 80, 4, 0, 2, 0, 0, 1, 2, 0)));
+            new FeatureBudget(36, 80, 4, 0, 2, 0, 0, 0, 2, 0)));
     private FeatureDefinitions() { }
     static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }

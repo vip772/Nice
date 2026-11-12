@@ -18,6 +18,12 @@ public final class HostPluginRuntime
     public static final String DIRECTORY =
             "/storage/emulated/0/Android/media/com.tencent.mm/Nice/脚本插件/";
     private static volatile HostPluginRuntime current;
+    static HostPluginRuntime current() { return current; }
+    private volatile java.lang.ref.WeakReference<android.app.Activity> activity = new java.lang.ref.WeakReference<>(null);
+    static android.app.Activity activity() { HostPluginRuntime runtime=current; return runtime==null || runtime.closed?null:runtime.activity.get(); }
+    public void resumed(android.app.Activity page) { if(!closed) activity = new java.lang.ref.WeakReference<>(page); }
+    private final PluginMenus menus;
+    PluginMenus menus() { return menus; }
     private final Application application;
     private final FeatureContext feature;
     private final java.nio.file.Path directory;
@@ -124,6 +130,7 @@ public final class HostPluginRuntime
         this.feature = feature;
         this.application = application;
         this.directory = directory;
+        menus = new PluginMenus(feature, application.getClassLoader());
         selected = ScriptPluginSettings.selected(feature.setting(ScriptPluginSettings.SELECTED));
     }
 
@@ -348,7 +355,7 @@ public final class HostPluginRuntime
                         enqueue(() -> {
                             states.put(plugin, state);
                             running = (int) states.values().stream().filter("RUNNING"::equals).count();
-                            if (state.equals("STOPPED") && restart.remove(plugin)) { scan(); load(plugin); }
+                            if (state.equals("STOPPED") && !occupied(plugin) && restart.remove(plugin)) { scan(); load(plugin); }
                         });
                     });
             hosts.put(id, host);
@@ -588,6 +595,8 @@ public final class HostPluginRuntime
     private synchronized void cleanup() {
         if (cleanupDone) return;
         for (PluginOwner host : hosts.values()) host.close();
+        try { menus.close(); } catch (Exception failure) { feature.report(failure); return; }
+        activity.clear();
         if (!localCleaned) {
             catalog.clear();
             states.clear();

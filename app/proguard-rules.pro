@@ -15,3 +15,11 @@
 # Public script API is reached by BeanShell reflection.
 -keep class com.nice.mm.runtime.plugin.PluginApi { public *; }
 -keep class com.nice.mm.runtime.plugin.PluginApi$* { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginData { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginFiles { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginHttp { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginUi { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginUi$* { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginMessages { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginCode { public *; }
+-keep class com.nice.mm.runtime.host.HostDirectory$ContactPage { public *; }
