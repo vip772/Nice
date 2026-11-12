@@ -201,20 +201,6 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
         flushEdits()
     }
-    /** One atomic settings batch; account switches remain independent from amount/mode drafts. */
-    fun saveCustomBalanceSettings(changes: Map<String, String>) {
-        if (cleared || busy) return
-        val keys = com.nice.mm.core.feature.CustomBalanceSettings.ALL_SETTINGS.associateBy { it.id() }
-        require(changes.isNotEmpty())
-        changes.forEach { (id, value) ->
-            val key = keys[id] ?: error("Unknown custom balance setting")
-            require(key.type() == String::class.java && key.accepts(value))
-        }
-        pendingUpdates.putAll(changes)
-        configuration = configuration + changes
-        enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
-        flushEdits()
-    }
     fun selectTransferRingtone(uri: Uri) {
         importReplyMedia(uri, 4) { reference ->
             saveTransferSettings(mapOf("transfer_notify_sound_mode" to 1, "transfer_notify_sound_uri" to reference))

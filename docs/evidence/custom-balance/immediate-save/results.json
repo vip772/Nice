@@ -1,0 +1,34 @@
+{
+  "base": "af6edee98940e69da7a67dc05f9594bad8871980",
+  "version_name": "1.0.32",
+  "version_code": 41,
+  "checks": {
+    "sdk-compose": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 65.91,
+      "log": "sdk-compose.log",
+      "log_sha256": "419d742c4601292c29373edc132750b634097ecacf881694e1071fb68e9fdf6b"
+    },
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 27.67,
+      "log": "project.log",
+      "log_sha256": "01f4d12b707cdc1d0e2518e70e16a2bee86106ab7a5dbe497324eed0c5880452"
+    }
+  },
+  "inputs": {
+    "count": 384,
+    "before_equals_after": true,
+    "manifest": "source-manifest.json",
+    "manifest_sha256": "ea77a09d5ebf28d9eb668b283d07f713c142593b80b32f483fce382bbf010c88"
+  },
+  "limits": "SDK/Compose targeted compilation, existing core/configuration regressions and static source review only; no UI interaction execution, Android/R8, Gradle/APK, CI tracking or new device/performance acceptance."
+}

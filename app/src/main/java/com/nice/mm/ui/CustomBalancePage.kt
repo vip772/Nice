@@ -3,7 +3,6 @@ package com.nice.mm.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,7 +38,7 @@ private val balanceModeValues = listOf(CustomBalanceSettings.MODE_FIXED,
     CustomBalanceSettings.MODE_INCREASE, CustomBalanceSettings.MODE_DECREASE)
 private val balanceModeLabels = listOf("固定金额", "增加金额", "减少金额")
 
-/** Switches commit immediately; amount/mode drafts commit together, as in the source project. */
+/** Switches and mode selections commit immediately; amounts commit on dialog confirmation. */
 @Composable
 internal fun CustomBalancePage(model: SettingsModel, section: String) {
     if (section.isNotEmpty()) {
@@ -53,32 +52,15 @@ internal fun CustomBalancePage(model: SettingsModel, section: String) {
             model.update(account.enabled, it)
         }
     }
-    // Keep drafts outside the conditional rows: disabling an account retains its saved/draft amount.
-    val storedBalance = model.value(CustomBalanceSettings.BALANCE_AMOUNT)
-    val storedLqt = model.value(CustomBalanceSettings.LQT_AMOUNT)
-    val storedBusiness = model.value(CustomBalanceSettings.BUSINESS_AMOUNT)
-    val storedBalanceMode = model.value(CustomBalanceSettings.BALANCE_MODE)
-    val storedLqtMode = model.value(CustomBalanceSettings.LQT_MODE)
-    val storedBusinessMode = model.value(CustomBalanceSettings.BUSINESS_MODE)
-    var balanceAmount by rememberSaveable(storedBalance) { mutableStateOf(CustomBalanceSettings.normalizeAmount(storedBalance)) }
-    var lqtAmount by rememberSaveable(storedLqt) { mutableStateOf(CustomBalanceSettings.normalizeAmount(storedLqt)) }
-    var businessAmount by rememberSaveable(storedBusiness) { mutableStateOf(CustomBalanceSettings.normalizeAmount(storedBusiness)) }
-    var balanceMode by rememberSaveable(storedBalanceMode) { mutableStateOf(storedBalanceMode) }
-    var lqtMode by rememberSaveable(storedLqtMode) { mutableStateOf(storedLqtMode) }
-    var businessMode by rememberSaveable(storedBusinessMode) { mutableStateOf(storedBusinessMode) }
     if (balanceAccounts.any { model.value(it.enabled) }) {
         Text("金额", style = MaterialTheme.typography.titleMedium)
-        balanceAccounts.forEachIndexed { index, account ->
+        balanceAccounts.forEach { account ->
             if (model.value(account.enabled)) {
-                val mode = when (index) { 0 -> balanceMode; 1 -> lqtMode; else -> businessMode }
-                val amount = when (index) { 0 -> balanceAmount; 1 -> lqtAmount; else -> businessAmount }
+                val mode = model.value(account.mode)
+                val amount = CustomBalanceSettings.normalizeAmount(model.value(account.amount))
                 PaymentChoiceRow("${account.title}显示方式", balanceModeValues.indexOf(mode).coerceAtLeast(0),
                     balanceModeLabels, !model.busy) { selected ->
-                    when (index) {
-                        0 -> balanceMode = balanceModeValues[selected]
-                        1 -> lqtMode = balanceModeValues[selected]
-                        else -> businessMode = balanceModeValues[selected]
-                    }
+                    model.update(account.mode, balanceModeValues[selected])
                 }
                 val title = account.title + when (mode) {
                     CustomBalanceSettings.MODE_INCREASE -> "增加金额"
@@ -86,26 +68,13 @@ internal fun CustomBalancePage(model: SettingsModel, section: String) {
                     else -> "金额"
                 }
                 BalanceAmountInput(title, amount, !model.busy) {
-                    when (index) { 0 -> balanceAmount = it; 1 -> lqtAmount = it; else -> businessAmount = it }
+                    model.update(account.amount, it)
                 }
                 Text(if (mode == CustomBalanceSettings.MODE_FIXED) "直接显示该金额" else "基于微信真实金额计算",
                     style = MaterialTheme.typography.bodySmall)
             }
         }
     }
-    Button(onClick = {
-        val amounts = listOf(balanceAmount, lqtAmount, businessAmount).map(CustomBalanceSettings::normalizeAmount)
-        val modes = listOf(balanceMode, lqtMode, businessMode)
-        model.saveCustomBalanceSettings(buildMap {
-            balanceAccounts.forEachIndexed { index, account ->
-                put(account.amount.id(), amounts[index])
-                put(account.mode.id(), modes[index])
-            }
-        })
-        balanceAmount = amounts[0]
-        lqtAmount = amounts[1]
-        businessAmount = amounts[2]
-    }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("保存设置") }
 }
 
 @Composable
@@ -121,12 +90,12 @@ private fun BalanceAmountInput(title: String, amount: String, enabled: Boolean, 
                 // Reserve room for normalization to append a decimal point and two places.
                 draft = it.filter { character -> character in '0'..'9' || character == '.' || character == ',' }
                     .take(CustomBalanceSettings.MAX_AMOUNT_LENGTH - 3)
-            }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            }, enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth())
         },
         confirmButton = { TextButton(onClick = {
             changed(CustomBalanceSettings.normalizeAmount(draft)); editing = false
-        }) { Text("确定") } },
+        }, enabled = enabled) { Text("确定") } },
         dismissButton = { TextButton(onClick = { editing = false }) { Text("取消") } }
     )
 }

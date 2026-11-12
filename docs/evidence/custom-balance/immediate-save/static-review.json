@@ -1,0 +1,16 @@
+{
+  "base": "af6edee98940e69da7a67dc05f9594bad8871980",
+  "source_scope": [
+    "app/build.gradle.kts",
+    "app/src/main/java/com/nice/mm/SettingsModel.kt",
+    "app/src/main/java/com/nice/mm/ui/CustomBalancePage.kt"
+  ],
+  "reviewed": [
+    "all three accounts use existing typed update for switches, mode selection and confirmed normalized amounts",
+    "only dialog drafts remain; input and cancel/dismiss do not invoke persistence",
+    "amount confirmation follows enabled state",
+    "SettingsModel differs only by removal of unused batch-save method; generic update, async queue, rollback and reload unchanged",
+    "core runtime scripts unchanged from accepted base"
+  ],
+  "scope": "Static source/diff review; not UI event execution or device acceptance"
+}
