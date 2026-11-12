@@ -1,6 +1,6 @@
 # Nice 1.0.39 插件用户实机验收
 
-记录日期：2026-11-12。生产源码：Nice 1.0.39（versionCode 48），dev / `c33e288440d34fa64a5140bf7e89620b5390fe6d`。群聊验收已由`bfab941`登记；Hook/Dex手动指南及Dex准备已由`c07f53cfd4ee5ee4270c21152bd8e6cb4f979448`提交推送。此前已通过设备包信息核对Nice 1.0.39（48）、微信8.0.78（3180），微信主ABI为arm64-v8a；本次只登记用户反馈，不重新操作手机。
+记录日期：2026-11-12。生产源码：Nice 1.0.39（versionCode 48），dev / `c33e288440d34fa64a5140bf7e89620b5390fe6d`。群聊验收已由`bfab941`登记；Hook/Dex手动指南及Dex准备已由`c07f53cfd4ee5ee4270c21152bd8e6cb4f979448`提交推送。此前已通过设备包信息核对Nice 1.0.39（48）、微信8.0.78（3180），微信主ABI为arm64-v8a；用户反馈登记后，按其“怎么准备？怎么操作？”要求补齐JNI辅助So并部署；手机页面仍仅由用户操作，本次没有执行微信JNI。
 
 ## 当前结论与计数
 
@@ -11,7 +11,7 @@
 | 群聊业务 | 通过 | 原五步清单：加载、报告、取消、按需AI/发送、关闭恢复；可选步骤边界见下文 |
 | 宿主Hook | 通过 | before/after/replace计数随新报告增加、昵称与报告正常；解除后计数停止，单独关闭不影响分析菜单，重开恢复 |
 | Dex基本加载 | 通过 | helper.dex加载并调用Helper.message的成功提示、重复加载、关闭后本菜单消失且其他插件保持正常 |
-| JNI基本加载 | 未测试、准备阻塞 | 缺Android NDK与arm64-v8a的libnice_plugin_demo.so；尚无原生初始化成功确认 |
+| JNI基本加载 | 未测试、已准备待测 | arm64-v8a So已生成部署，准备阻塞解除；尚无原生初始化成功确认 |
 
 上述四组基本手动验收完成**3/4**，其中群聊业务保持**1/1**；源码交付保持**5/5**，源码阶段本地检查保持**7/7**。完整冲突、混合故障、并发、异常、Android/R8及长期性能按独立专项保留待验收，不计入这四组基本操作的完成数。
 
@@ -46,7 +46,15 @@ Hook目标为微信3180的静态`b41.u1.l(String,String):String`；新报告通�
 
 Dex使用原辅助源码生成的1104字节DEX038，SHA256为`adef00e7fc51edf9b03f11f6ec648c329c4cbdcc39f4304e0995c16750ec46fd`，已部署到`/sdcard/Android/media/com.tencent.mm/Nice/脚本插件/code_demo/code/helper.dex`。SDK36 D8命令、源码与工具哈希见[准备证据](dex-preparation.json)。准备JSON及测试ZIP保留准备时点的`pending_user_test`快照，本段记录后续用户确认的基本ART加载通过；未补造设备调用日志。
 
-JNI不在已通过范围。helper.dex虽含NativeBridge声明，仍缺受控Android NDK及`code_demo/native/arm64-v8a/libnice_plugin_demo.so`，用户明确未测；后续准备匹配So后需另验初始化结果42与失败边界。普通Linux glibc编译产物不能作为Android So交付。
+JNI不在已通过范围。用户确认Hook/Dex时尚缺NDK/So，明确未测；该时点由`a00eee0`记录。随后用户要求准备测试文件，本轮已解除准备阻塞，状态更新如下。
+
+## JNI后续准备（未执行实机初始化）
+
+从原生产辅助源`examples/plugin-helper/native/demo.cpp`生成5520字节arm64-v8a库，SHA256为`318520dcd3791c7f796d850ba8b3c51c5d1f3c32c19659c15b4cbc9b74f0bb74`，以仅新建方式部署至`code_demo/native/arm64-v8a/libnice_plugin_demo.so`。使用Ubuntu Clang18/LLD18显式目标aarch64-linux-android27，配合官方NDK r27c Android头文件、启动对象和API27 libc桩；未使用Linux glibc或普通Linux GCC生成Android库，也未冒称运行NDK x86_64宿主工具。
+
+编译退出0，ELF64/AArch64、JNI_OnLoad及value导出、仅依赖Android libc.so、无GLIBC版本、16 KiB段对齐、24个编译输入的来源/哈希和部署一致性检查通过。原六个插件脚本及helper.dex未变；设备只读核对Android16/API36、arm64-v8a、4 KiB页。生成命令及哈希见[JNI准备证据](jni-preparation.json)，ELF与反汇编见[检查输出](jni-elf-inspection.txt)。
+
+本轮未加载微信中的So、未调用JNI、未恢复UI自动化。用户现可按[第3节手动清单](../../../PLUGIN_HOST_DEVICE_TESTS.md#3-初始化jni)验证首次/重复调用42与菜单独立关闭。编译和静态检查不计为JNI实机通过，基本手动验收仍3/4。
 
 ## 仍未覆盖的专项
 
@@ -60,4 +68,4 @@ JNI不在已通过范围。helper.dex虽含NativeBridge声明，仍缺受控Andr
 
 ## 记录方式
 
-本次只更新Markdown验收记录、手动指南和当前状态入口，不修改生产源码、版本号、构建配置、准备产物或原有测试证据。不运行Gradle、不构建APK、不跟踪CI，不自动启动微信或操作手机。源码阶段七组结果沿用[第⑤项锁定证据](../step5/REVIEW.md)，本次进行文档链接、改动范围及625个锁定输入稳定性核对，不将用户反馈改写为新一轮自动测试。
+验收登记阶段只更新Markdown；本轮另生成和部署辅助So，新增JNI准备JSON与ELF输出，同步手动指南和当前状态入口，不修改生产源码、版本号、构建配置、旧Dex准备产物或原有测试证据。不运行Gradle、不构建APK、不跟踪CI，不自动启动微信或进行手机UI操作。源码阶段七组结果沿用[第⑤项锁定证据](../step5/REVIEW.md)，本次核对文档链接、改动范围、625个锁定输入稳定性及So准备/部署证据，不将编译或静态检查改写为JNI实机验收。

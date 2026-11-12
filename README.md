@@ -4,7 +4,7 @@
 Material 3 设置界面支持系统浅色、深色和 Android 12+ 动态取色。
 应用图标采用固定橙色背景与黑色 Nice 字样，提供自适应、传统及单色图标。
 
-当前开发版本 **1.0.39（48）**：保留isolated基础插件，新增可信host/API 2的同步Hook、反射、数据、文件、网络、界面/菜单、发送和动态加载接口，以及群聊统计与AI分析案例。源码已由 `c33e288` 交付5/5，本地七组检查7/7。2026-11-12用户先确认群聊分析成功，后明确反馈“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组已通过，基本手动验收3/4；JNI未测试且缺NDK/匹配So，准备阻塞。完整冲突/混合故障/并发/异常矩阵、Android/R8及长期性能仍待验收。见[交付索引](docs/PLUGIN_PLATFORM_DELIVERY.md)与[用户确认范围](docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md)。
+当前开发版本 **1.0.39（48）**：保留isolated基础插件，新增可信host/API 2的同步Hook、反射、数据、文件、网络、界面/菜单、发送和动态加载接口，以及群聊统计与AI分析案例。源码已由 `c33e288` 交付5/5，本地七组检查7/7。2026-11-12用户先确认群聊分析成功，后明确反馈“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组已通过，基本手动验收3/4；JNI未测试；5520字节arm64-v8a So已生成并部署，准备阻塞解除，待用户手动验收。完整冲突/混合故障/并发/异常矩阵、Android/R8及长期性能仍待验收。见[交付索引](docs/PLUGIN_PLATFORM_DELIVERY.md)与[用户确认范围](docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md)。
 
 历史脚本接入版本 **1.0.34（43）**：Nice 1.0.34（43）接入基础脚本插件：默认关闭的统一配置与备份、Nice Material 3 插件页、受管理的消息/页面恢复订阅、BeanShell、独立 Broker 和4个 isolated service 槽位。旧 pl 任意 Hook、宿主对象、文件/网络与动态代码加载 API 不开放；旧插件需按新API改写。本轮五项源码清单前四项4/5；第⑤项以包含本记录的统一中文提交、远端dev同哈希、工作区干净及diff检查通过为完成凭据，满足后源码交付5/5。最终七组本地检查及574个输入稳定性以本轮证据为准；本轮新版实机0/1，Android/R8、真实Binder/UID/隔离进程退出、微信消息及长期性能仍待验收。未运行Gradle、不构建APK，推送后不跟踪CI。见[插件说明](docs/SCRIPT_PLUGINS.md)及[最终证据](docs/evidence/script-plugins/REVIEW.md)。
 

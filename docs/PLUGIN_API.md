@@ -110,4 +110,4 @@ So目录由插件明确指定ABI子目录，≤8库/每库16 MiB，校验ELF、�
 
 ## 验证边界
 
-生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。2026-11-12用户先确认群聊分析“测试全部成功”，后针对Hook/Dex补充手动清单确认“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)；未单独提供可选AI/发送逐项明细或Hook/Dex具体计数及原始日志。JNI未测试且缺NDK/arm64-v8a So，准备阻塞。Android/R8、同目标冲突及完整多功能开关矩阵、数据库并发与页面生命周期/异常矩阵、其他Dex/Jar格式与动态代码失败路径、JNI/SELinux和至少60分钟同条件性能内存仍待验收。
+生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。2026-11-12用户先确认群聊分析“测试全部成功”，后针对Hook/Dex补充手动清单确认“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)；未单独提供可选AI/发送逐项明细或Hook/Dex具体计数及原始日志。JNI未测试；匹配arm64-v8a So已生成部署，准备阻塞解除，待用户手动验收，见[准备证据](evidence/plugin-platform/device/jni-preparation.json)及[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md)。Android/R8、同目标冲突及完整多功能开关矩阵、数据库并发与页面生命周期/异常矩阵、其他Dex/Jar格式与动态代码失败路径、JNI/SELinux和至少60分钟同条件性能内存仍待验收。

@@ -1,6 +1,6 @@
 # Nice 插件平台扩展交付索引
 
-版本 Nice 1.0.39（versionCode 48），工作分支dev；本轮固定①至⑤从ee280ed6开始，①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3、⑤c33e288已提交推送并核对远端同哈希、干净工作区与差异检查，源码交付5/5。2026-11-12用户先确认群聊分析“测试全部成功”，后针对Hook/Dex补充手动清单确认“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4；[确认范围与证据](evidence/plugin-platform/device/USER_ACCEPTANCE.md)单独记录。JNI未测试且缺NDK/匹配So，准备阻塞；完整冲突/混合/并发/异常矩阵、Android/R8及长期性能仍待验收。
+版本 Nice 1.0.39（versionCode 48），工作分支dev；本轮固定①至⑤从ee280ed6开始，①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3、⑤c33e288已提交推送并核对远端同哈希、干净工作区与差异检查，源码交付5/5。2026-11-12用户先确认群聊分析“测试全部成功”，后针对Hook/Dex补充手动清单确认“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4；[确认范围与证据](evidence/plugin-platform/device/USER_ACCEPTANCE.md)单独记录。JNI未测试；匹配arm64-v8a So已生成部署，准备阻塞解除，待用户手动验收；完整冲突/混合/并发/异常矩阵、Android/R8及长期性能仍待验收。
 
 ## 能力与证据
 
@@ -38,7 +38,7 @@
 
 插件页按钮精简、排序、删除、分享仍是独立待办，本轮没有纳入交付完成范围。
 
-## 实机验收记录（基本手动验收3/4，JNI阻塞，其余专项待验收）
+## 实机验收记录（基本手动验收3/4，JNI已准备待测，其余专项待验收）
 
 基本手动清单按群聊业务、宿主Hook、Dex、JNI四组分别计数：前三组已获用户确认，JNI未测试，当前3/4；该计数只表示下表对应的基本操作范围。群聊第4步AI与发送原为按需项目，用户未单独提供是否跳过及逐项日志；Hook/Dex也未另附具体计数、截图或原始日志，见[用户确认记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)及[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md)。后续专项需另行记录Nice版本/提交、微信3180、Android/设备/ABI/刷新率、日志及操作时间，用户数据与密钥脱敏。
 
@@ -52,7 +52,7 @@
 | 账号/DB并发 | 切账号、DB替换、并发新消息与查询、查询超限、写入口仅用可恢复测试数据；旧代不得读/发到新账号，含糊写不重试 | 待验收 |
 | UI/线程/关闭 | 无Activity/销毁、前后台/旋转、打开报告后关闭、队列满、HTTP取消超时、Dialog关闭失败反馈；UI不被后台强持有，关闭后回调不改新代 | 正常报告及关闭/重开按用户确认通过；本行其余专项待验收 |
 | Dex基本加载 | 加载helper.dex并调用Helper.message提示Nice Dex helper ready，重复加载仍成功；关闭仅移除本插件菜单 | 通过（用户对补充手动清单整体确认，含ART基本加载；准备哈希见[证据](evidence/plugin-platform/device/dex-preparation.json)） |
-| JNI基本加载 | 匹配arm64-v8a So，初始化后结果42 | 未测试；缺Android NDK/匹配So，准备阻塞，见[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md) |
+| JNI基本加载 | 匹配arm64-v8a So，初始化后结果42 | 5520字节So已生成部署，ELF/导出/依赖/16 KiB对齐及哈希检查通过；未执行微信JNI，待用户手动验收。见[准备证据](evidence/plugin-platform/device/jni-preparation.json)与[步骤](PLUGIN_HOST_DEVICE_TESTS.md) |
 | 动态代码异常与驻留 | 其他Dex/Jar格式、错误ABI/缺依赖/错误JNI绑定/SELinux明确失败；关闭与重启的类/原生库驻留语义 | 待验收 |
 | 性能与内存 | 同设备/温度/刷新率比较无模块、全关、单开、多开、20次开关；首页/聊天滚动、页面进出/前后台、至少60分钟，记录帧耗时/长帧、CPU、分配GC、微信与Nice PSS/线程队列缓存、关闭后回落和增长趋势 | 待验收 |
 

@@ -1,0 +1,289 @@
+{
+  "created_utc": "2026-11-12T12:18:21.870174+00:00",
+  "preparation_commit": "a00eee01428878f27090c76747f27d7cf27e36a8",
+  "helper_source_commit": "c33e288440d34fa64a5140bf7e89620b5390fe6d",
+  "source_file": "examples/plugin-helper/native/demo.cpp",
+  "source_sha256": "9fc3a0b00303c0534201c415a87fe94f5f3571eba272e1ae5697b603fb642ec5",
+  "target": "aarch64-linux-android27",
+  "abi": "arm64-v8a",
+  "minimum_api": 27,
+  "toolchain": {
+    "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)\nTarget: aarch64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin",
+    "linker": "Ubuntu LLD 18.1.3 (compatible with GNU linkers)",
+    "compiler_sha256": "6d99f6207153b8b2063ace5d2a6177debaf6a6b6f31649e03afac07b98ba0b4d",
+    "linker_sha256": "f8835e48488195c65fb3dcb946053284ddf6b1369922893785209a9073c4e57b",
+    "ndk_sysroot": "r27c / 27.2.12479018; official Android headers and API27 startup objects",
+    "ndk_host_executables_used": false,
+    "ndk_source_url": "https://dl.google.com/android/repository/android-ndk-r27c-linux.zip",
+    "sysroot_manifest_sha256": "c002bac94d31bf1c32ad556530d72be3fec7ad0ef016f21764d6347ca6cd37af",
+    "jni_header_sha256": "5df9074457c041b372f2c68ff646d6e8600cd673a223885e8df21c44c94ec667",
+    "crtbegin_sha256": "6ac99c6bd65d4bb07e0c1085eba60e64db386f3861ac7ed2c8a231f143d6bdbd",
+    "crtend_sha256": "60ac71634f21a7b2ba70e0c60deaaeee2058f4aa06b7000dc63677771a87c3b6",
+    "link_policy": "Official Android NDK startup objects and Android API27 libc.so stub; no Linux glibc, libstdc++, C++ runtime, exceptions or RTTI",
+    "android_libc_stub_sha256": "d453b3123f5220a23ac804e6abcfd684311bae1a8da726be752473835d49edfa"
+  },
+  "commands": [
+    {
+      "label": "clang",
+      "command": [
+        "/usr/bin/clang++-18",
+        "--target=aarch64-linux-android27",
+        "--sysroot=/opt/nice-jni-ndk-r27c",
+        "-fuse-ld=/usr/bin/ld.lld-18",
+        "-shared",
+        "-fPIC",
+        "-O2",
+        "-g0",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-fvisibility=hidden",
+        "-nostdinc++",
+        "-nostdlib",
+        "-Wl,-soname,libnice_plugin_demo.so",
+        "-Wl,-z,relro",
+        "-Wl,-z,now",
+        "-Wl,-z,noexecstack",
+        "-Wl,-z,max-page-size=16384",
+        "-Wl,--build-id=sha1",
+        "-Wl,--no-undefined",
+        "-Wl,--hash-style=both",
+        "/opt/nice-jni-ndk-r27c/usr/lib/aarch64-linux-android/27/crtbegin_so.o",
+        "/root/Nice/examples/plugin-helper/native/demo.cpp",
+        "-L/opt/nice-jni-ndk-r27c/usr/lib/aarch64-linux-android/27",
+        "-lc",
+        "/opt/nice-jni-ndk-r27c/usr/lib/aarch64-linux-android/27/crtend_so.o",
+        "-o",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "readelf",
+      "command": [
+        "/usr/bin/readelf",
+        "-h",
+        "-l",
+        "-d",
+        "-n",
+        "-Ws",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "disassembly",
+      "command": [
+        "/usr/bin/aarch64-linux-gnu-objdump",
+        "-d",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "program_headers",
+      "command": [
+        "/usr/bin/readelf",
+        "-lW",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "dynamic",
+      "command": [
+        "/usr/bin/readelf",
+        "-dW",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "exports",
+      "command": [
+        "/usr/bin/readelf",
+        "--dyn-syms",
+        "-W",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "versions",
+      "command": [
+        "/usr/bin/readelf",
+        "-V",
+        "/tmp/nice-plugin-helper-jni-1.0.39/libnice_plugin_demo.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "clang_version",
+      "command": [
+        "/usr/bin/clang++-18",
+        "--version"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "linker_version",
+      "command": [
+        "/usr/bin/ld.lld-18",
+        "--version"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "header_dependencies",
+      "command": [
+        "/usr/bin/clang++-18",
+        "--target=aarch64-linux-android27",
+        "--sysroot=/opt/nice-jni-ndk-r27c",
+        "-nostdinc++",
+        "-M",
+        "/root/Nice/examples/plugin-helper/native/demo.cpp"
+      ],
+      "returncode": 0
+    }
+  ],
+  "so_bytes": 5520,
+  "so_sha256": "318520dcd3791c7f796d850ba8b3c51c5d1f3c32c19659c15b4cbc9b74f0bb74",
+  "validation": {
+    "ELF": "ELF64 little-endian ET_DYN AArch64",
+    "segment_alignment": "16 KiB",
+    "exports": [
+      "JNI_OnLoad",
+      "Java_sample_nice_plugin_NativeBridge_value"
+    ],
+    "DT_NEEDED": [
+      "libc.so"
+    ],
+    "GLIBC_versions": false,
+    "text_relocations": false,
+    "imports": [
+      "__cxa_finalize",
+      "__cxa_atexit",
+      "__register_atfork"
+    ],
+    "source_and_disassembly_return": 42,
+    "Android_startup_note": "Android API27 / NDK r27c note retained; see jni-elf-inspection.txt",
+    "no_host_linux_headers": true,
+    "header_input_files": 24,
+    "elf_inspection_file": "jni-elf-inspection.txt"
+  },
+  "device_jni_test": "pending_user_test",
+  "gradle_apk_r8_or_ci": "not_run",
+  "ui_automation": "not_run",
+  "deployment": {
+    "path": "/sdcard/Android/media/com.tencent.mm/Nice/脚本插件/code_demo/native/arm64-v8a/libnice_plugin_demo.so",
+    "sha256": "318520dcd3791c7f796d850ba8b3c51c5d1f3c32c19659c15b4cbc9b74f0bb74",
+    "action": "created without replacing any existing plugin file",
+    "all_six_plugin_scripts": "unchanged; byte identical to repository",
+    "helper_dex": "unchanged; original verified SHA256"
+  },
+  "device": {
+    "android": "16",
+    "api": 36,
+    "abi": "arm64-v8a",
+    "page_bytes": 4096,
+    "wechat": "8.0.78 (3180)",
+    "observed_by": "read-only getprop/getconf/dumpsys; no app launch or JNI execution"
+  },
+  "compilation_inputs": [
+    {
+      "path": "/root/Nice/examples/plugin-helper/native/demo.cpp",
+      "sha256": "9fc3a0b00303c0534201c415a87fe94f5f3571eba272e1ae5697b603fb642ec5"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/jni.h",
+      "sha256": "5df9074457c041b372f2c68ff646d6e8600cd673a223885e8df21c44c94ec667"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/stdarg.h",
+      "sha256": "b47104b4497b3906f3a2784d547fbe4f01f47f8df80d2288cbba3e8153bbd2f8"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stdarg___gnuc_va_list.h",
+      "sha256": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stdarg_va_list.h",
+      "sha256": "81c3055f7033e26e7f53705653bc9d69b5202f25c2692e03b3a4f77ff44a7d76"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stdarg_va_arg.h",
+      "sha256": "db0cca3b7768cf07807553fb88ea74e00cba4503e08a5f5504989fb3cc3e4cf1"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stdarg___va_copy.h",
+      "sha256": "f0a8d3c963338173f2d57b2cbc209dde38c90536107b15eb0cf78166d4caee1f"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stdarg_va_copy.h",
+      "sha256": "bb195f56cb08d4cee6a60bd9f62f34466e8ac4f89f6fed043b044cb2f7ead010"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/stdint.h",
+      "sha256": "7ce5540d5fb6e8da9760928e76cbdd5ebef329d701ad598d30d8e6f9d5d78b34"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/stdint.h",
+      "sha256": "b0468a437b15cdc6f8dfae4bd415ff0f6404a464d884206ecda3445529d46f19"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/bits/wchar_limits.h",
+      "sha256": "52b3b385044a1074a5f80791f394c32e676e76e4547fa74f188368e960cb34da"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/sys/cdefs.h",
+      "sha256": "da25177815aa245fd9e8ea9aa362352c968745bfc731d639133b88bf49402abb"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/android/versioning.h",
+      "sha256": "ec615c330dbabfb69ff45f6781c4aa7db57b521f0503dbfc390fb465ce62121d"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/android/api-level.h",
+      "sha256": "54fdb30d96bdce02f112c69000430707914b8cf2ac73fd1a71b543344e66cabe"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/bits/get_device_api_level_inlines.h",
+      "sha256": "0da6d124387c34fa3b780c746ebcc6aa26e9734c1adf576d0931c94a5dc3cf5a"
+    },
+    {
+      "path": "/opt/nice-jni-ndk-r27c/usr/include/android/ndk-version.h",
+      "sha256": "829f4fe2be6548896d1d23656689125b68e04c47f78b1695e870237fbcf2c5f7"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/stddef.h",
+      "sha256": "23b9e2c5d397e05164b24bb46466bf14d951b8caec2d8e1a67a95b14f9a38625"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_ptrdiff_t.h",
+      "sha256": "b4178a57f3711b7013cba747a72a2f178c29fa9364e77d75b2159754072ced43"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_size_t.h",
+      "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_wchar_t.h",
+      "sha256": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_null.h",
+      "sha256": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_nullptr_t.h",
+      "sha256": "898b4465c5d3040d27e760e82983a751b1b0cae23ba280b18a1b81451841f9eb"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_max_align_t.h",
+      "sha256": "3c1e4de47f4f06b35e2c5890d670052e84f716760505ff51b022fc8b21a9400f"
+    },
+    {
+      "path": "/usr/lib/llvm-18/lib/clang/18/include/__stddef_offsetof.h",
+      "sha256": "e5f0f4ff8ff5fc6a1cc8b535f5065f1728eadd2bf1e1401f021f803ec7b4222f"
+    }
+  ]
+}
