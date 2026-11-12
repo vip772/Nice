@@ -106,7 +106,7 @@ for owner, methods in ui.items():
 from payment_transfer_installation_fixtures import fixtures as transfer_fixtures
 fixtures.update(transfer_fixtures(root))
 
-java = list((root/'core/src/main/java').rglob('*.java')) + list((root/'runtime/src/main/java').rglob('*.java'))
+java = list((root/'core/src/main/java').rglob('*.java')) + list((root/'runtime/src/main/java').rglob('*.java')) + list((root/'script-engine/src/main/java').rglob('*.java'))
 kotlin = list((root/'runtime/src/main/java').rglob('*.kt'))
 with tempfile.TemporaryDirectory(prefix='nice-payment-install-budget-') as tmp:
     work = Path(tmp)

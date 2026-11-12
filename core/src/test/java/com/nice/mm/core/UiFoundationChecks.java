@@ -19,7 +19,7 @@ public final class UiFoundationChecks {
             byte[] previous = ConfigCodec.encode(new ConfigSchema(java.util.List.of()), Map.of(), backup);
             check(Boolean.FALSE.equals(ConfigCodec.decodeCurrentOrLegacy(previous, backup).get(logging.id())));
         }
-        check(FeatureCatalog.all().size() == 5 && FeatureCatalog.search("自定义余额").size() == 1 && FeatureCatalog.search("自动收款").size() == 1 && FeatureCatalog.search("自动抢红包").size() == 1 && FeatureCatalog.search("亮屏").isEmpty() && FeatureCatalog.search("艾特").size() == 1);
+        check(FeatureCatalog.all().size() == 6 && FeatureCatalog.search("脚本插件").size() == 1 && FeatureCatalog.search("自定义余额").size() == 1 && FeatureCatalog.search("自动收款").size() == 1 && FeatureCatalog.search("自动抢红包").size() == 1 && FeatureCatalog.search("亮屏").isEmpty() && FeatureCatalog.search("艾特").size() == 1);
         for (boolean backup : new boolean[] {true, false}) {
             byte[] old = ConfigCodec.encode(ConfigSchema.legacy(), Map.of("keep_screen_on.enabled", true), backup);
             check(ConfigCodec.decodeCurrentOrLegacy(old, backup).equals(ConfigSchema.standard().defaults()));

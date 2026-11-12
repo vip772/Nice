@@ -37,6 +37,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         PaymentContactPicker(model, route.substringAfterLast('/'), { navigate("auto-redpacket/general") }, modifier)
         return
     }
+    if (route == com.nice.mm.core.feature.ScriptPluginSettings.ROUTE) {
+        PluginsPage(model, modifier)
+        return
+    }
     Page(modifier) {
         OutlinedTextField(value = query, onValueChange = { query = it.take(128) },
             modifier = Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,

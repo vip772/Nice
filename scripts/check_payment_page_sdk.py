@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-page-') as tmp:
  java=[generated,*list((root/'core/src/main/java').rglob('*.java')),*list((root/'runtime/src/main/java').rglob('*.java'))]
  kotlin=list((root/'runtime/src/main/java').rglob('*.kt'))
  app=[*list((root/'app/src/main/java').rglob('*.kt'))]
+ java.extend((root/'script-engine/src/main/java').rglob('*.java'))
  java.extend((root/'app/src/main/java').rglob('*.java'))
  plugin=list(cache.glob('modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.0/*/*.jar'))[0]
  subprocess.run(['java','-Xmx768m','-cp',':'.join(map(str,libs.glob('*.jar'))),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17','-Xplugin='+str(plugin),'-classpath',cp,'-d',tmp,*map(str,kotlin+app+java)],check=True)

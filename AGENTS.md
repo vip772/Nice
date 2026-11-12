@@ -1,3 +1,4 @@
+> 当前脚本插件交付：Nice 1.0.34（43）接入基础脚本插件：默认关闭的统一配置与备份、Nice Material 3 插件页、受管理的消息/页面恢复订阅、BeanShell、独立 Broker 和4个 isolated service 槽位。旧 pl 任意 Hook、宿主对象、文件/网络与动态代码加载 API 不开放；旧插件需按新API改写。本轮五项源码清单前四项4/5；第⑤项以包含本记录的统一中文提交、远端dev同哈希、工作区干净及diff检查通过为完成凭据，满足后源码交付5/5。最终七组本地检查及574个输入稳定性以本轮证据为准；本轮新版实机0/1，Android/R8、真实Binder/UID/隔离进程退出、微信消息及长期性能仍待验收。未运行Gradle、不构建APK，推送后不跟踪CI。见[插件文档](docs/SCRIPT_PLUGINS.md)和[证据](docs/evidence/script-plugins/REVIEW.md)。以下为历史快照。
 > 当前接入基础：Nice 1.0.33（42）补齐原生 libxposed API 102 功能接入基础：统一资源声明与所有者分区、observe/after 物理 Hook 共享及跨入口冲突检查、失败清理计费/重试、配置容量扩展和五功能运行状态反馈。最终五组本地检查退出0，385个非文档输入检查前后哈希一致；覆盖128功能框架登记、1024项配置往返、现有五功能77个物理目标及80次组合重开。源码前三项3/4，第④项以本记录所在中文提交、远端dev同哈希、工作区干净及差异检查通过为凭据，具备后源码交付4/4。本轮实机0/1，Android/R8、原生Hook及长期性能待验收。插件系统暂停；未运行Gradle、不构建APK，推送后不跟踪CI。见[接入文档](docs/FEATURE_ONBOARDING.md)及[最终证据](docs/evidence/feature-foundation/REVIEW.md)。以下为历史快照。
 
 > 最新验收：用户在提出本轮调整前明确确认 Nice 1.0.31（40）、提交 `af6edee98940e69da7a67dc05f9594bad8871980` 验收成功，上一版实机1/1；本次未提供量化性能或Android/R8记录，不补填这些结果。以下旧版0/1保留历史。
@@ -25,7 +26,7 @@
 # Nice 开发约定
 
 - 应用名 Nice，应用 ID `com.nice.mm`，旧项目仅作功能参考，不修改旧仓库。
-- Material 3 和 Compose 只在 app；runtime 仅依赖 core，禁止引用设置 UI。
+- Material 3 和 Compose 只在 app；runtime 的项目依赖仅为 core 与纯Java script-engine，禁止引用设置 UI。解释器只在隔离服务执行，微信端不得执行脚本。
 - 功能默认关闭，必须声明唯一 ID、进程、版本、状态、资源归属、回滚与关闭方式。
 - 资源关闭逐项隔离异常；重复开关、初始化失败、迟到回调和重新安装必须验证。
 - 主线程和高频 Hook 禁止磁盘、网络、图片解码、重复扫描及逐条日志。

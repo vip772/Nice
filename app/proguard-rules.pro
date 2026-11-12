@@ -7,3 +7,7 @@
 -keepnames class com.nice.mm.runtime.** { *; }
 -keepattributes SourceFile,LineNumberTable
 -keep class me.yun.silk.SilkCodec { *; }
+
+# BeanShell resolves script API and interpreter internals by name.
+-keep class bsh.** { *; }
+-keep class com.nice.mm.runtime.plugin.** { *; }

@@ -41,6 +41,7 @@ public final class BalanceCoexistenceChecks {
             }
             case "auto_redpacket" -> values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", enabled)));
             case "auto_transfer" -> values.putAll(AutoTransferSettings.patch(values, Map.of("transfer_auto_enable", enabled)));
+            case "script_plugins" -> values.put(ScriptPluginSettings.ENABLED.id(),enabled);
             case "custom_balance" -> {
                 values.put(CustomBalanceSettings.BALANCE_ENABLED.id(), enabled);
                 values.put(CustomBalanceSettings.LQT_ENABLED.id(), enabled);
@@ -65,6 +66,7 @@ public final class BalanceCoexistenceChecks {
                     case "anti_recall" -> registry.register(definition, c -> AntiRecallFeature.install(c, APP));
                     case "auto_redpacket" -> install(services, registry, definition, values, new boolean[1]);
                     case "auto_transfer" -> registry.register(definition, c -> AutoTransferFeature.install(c, APP));
+                    case "script_plugins" -> registry.register(definition,c->com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(c,APP));
                     case "custom_balance" -> registry.register(definition, c -> CustomBalanceFeature.install(c, APP));
                     default -> throw new AssertionError(definition.id());
                 }
@@ -180,6 +182,7 @@ public final class BalanceCoexistenceChecks {
                     case "mention_extension" -> Class.forName("com.tencent.mm.storage.f9").getDeclaredMethod("Bb", Class.forName("com.tencent.mm.storage.e9"), boolean.class);
                     case "anti_recall" -> Class.forName("b41.t").getDeclaredMethod("c", String.class, long.class, Class.forName("com.tencent.mm.modelbase.p0"), String.class, String.class, String.class);
                     case "auto_redpacket" -> Class.forName("com.tencent.wcdb.core.Handle").getDeclaredMethod("preparedWithMainStatement", String.class);
+                    case "script_plugins" -> Class.forName("com.tencent.mm.plugin.messenger.foundation.a2").getDeclaredMethod("b",Class.forName("com.tencent.mm.modelbase.p0"),Class.forName("pc5.p35"),Class.forName("tn3.e5"));
                     case "auto_transfer" -> Class.forName("com.tencent.mm.plugin.remittance.model.h1").getDeclaredMethod("onGYNetEnd", int.class, String.class, org.json.JSONObject.class);
                     default -> throw new AssertionError(id);
                 };
@@ -189,7 +192,7 @@ public final class BalanceCoexistenceChecks {
                 s.errors.clear();s.apply();s.healthy();balanceValue(true);
             } finally { failAt = -1; failTarget = null; }
         }
-        System.out.println("PASS 11 balance install failures preserve full existing graph; all four existing installer failures preserve active balance; successful explicit retry and zero residue");
+        System.out.println("PASS 11 balance install failures preserve full existing graph; all five existing installer failures preserve active balance; successful explicit retry and zero residue");
     }
     private static void targetInventory() throws Exception {
         try (var s = new Session()) {

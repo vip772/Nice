@@ -26,7 +26,10 @@ public final class FeatureDefinitions {
             CustomBalanceSettings.ID, "自定义余额", "红包转账 零钱 余额 钱包 零钱通 经营账户 固定金额 增加金额 减少金额",
             CustomBalanceSettings.ROUTE, CustomBalanceSettings.BALANCE_ENABLED, CustomBalanceSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, CustomBalanceSettings.ACTIVATION_SWITCHES,
-            new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)));
+            new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
+            ScriptPluginSettings.ID, "脚本插件", "插件 BeanShell 脚本 启动加载", ScriptPluginSettings.ROUTE,
+            ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 8,
+            new FeatureBudget(2, 8, 4, 0, 2, 0, 0, 0, 2, 0)));
     private FeatureDefinitions() { }
     static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }

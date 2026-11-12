@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Reviewed AddMsg observation: two exact 3180 targets, independent redpacket and transfer owners. */
+/** Reviewed AddMsg observation: two exact 3180 targets, independent payment and script owners. */
 final class SharedPaymentMessages {
     @FunctionalInterface
     interface Installer {
@@ -53,7 +53,7 @@ final class SharedPaymentMessages {
     }
 
     static boolean accepts(Executable method, String feature) {
-        if (!(feature.equals("auto_redpacket") || feature.equals("auto_transfer")) || !(method instanceof Method target)
+        if (!(feature.equals("auto_redpacket") || feature.equals("auto_transfer") || feature.equals("script_plugins")) || !(method instanceof Method target)
                 || !target.getDeclaringClass().getName().equals("com.tencent.mm.plugin.messenger.foundation.a2")) return false;
         String[] parameters = Arrays.stream(target.getParameterTypes()).map(Class::getName).toArray(String[]::new);
         return (target.getName().equals("b") && java.lang.reflect.Modifier.isStatic(target.getModifiers())
@@ -143,10 +143,13 @@ final class SharedPaymentMessages {
             synchronized (targets) {
                 callback.active = false;
                 Callback[] previous = target.callbacks;
-                if (previous.length == 1 && previous[0] == callback) target.callbacks = EMPTY;
-                else if (previous.length == 2) {
-                    if (previous[0] == callback) target.callbacks = new Callback[]{previous[1]};
-                    else if (previous[1] == callback) target.callbacks = new Callback[]{previous[0]};
+                int index = -1;
+                for (int i = 0; i < previous.length; i++) if (previous[i] == callback) { index = i; break; }
+                if (index >= 0) {
+                    Callback[] remaining = previous.length == 1 ? EMPTY : new Callback[previous.length - 1];
+                    System.arraycopy(previous, 0, remaining, 0, index);
+                    System.arraycopy(previous, index + 1, remaining, index, previous.length - index - 1);
+                    target.callbacks = remaining;
                 }
                 last = target.callbacks.length == 0;
                 if (last) target.closing = true;

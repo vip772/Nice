@@ -36,12 +36,12 @@ with tempfile.TemporaryDirectory(prefix='nice-full-coexistence-') as temporary:
     paths.extend(root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
         'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
     paths.extend(root / 'scripts/fixtures/balance' / name for name in (
-        'CustomBalanceRuntimeChecks.java', 'BalanceCoexistenceChecks.java', 'ModificationBudgetChecks.java'))
+        'CustomBalanceRuntimeChecks.java', 'BalanceCoexistenceChecks.java', 'ModificationBudgetChecks.java', 'ScriptPluginInstallationChecks.java'))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', temporary, *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     runtime_cp = '/tmp/join-json-20240303.jar:' + cp
-    for suite in ('ModificationBudgetChecks', 'CustomBalanceRuntimeChecks', 'PaymentInstallationBudgetChecks', 'BalanceCoexistenceChecks'):
+    for suite in ('ModificationBudgetChecks', 'CustomBalanceRuntimeChecks', 'PaymentInstallationBudgetChecks', 'BalanceCoexistenceChecks', 'ScriptPluginInstallationChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + temporary,
                         '-cp', runtime_cp, 'com.nice.mm.runtime.' + suite], check=True, timeout=60)
 print('PASS full production coexistence and exact physical-owner budgets; SDK/API102 and JVM fixtures only, no device acceptance')

@@ -1,0 +1,1 @@
+package android.os; public class Message {public int what,sendingUid;public Messenger replyTo;private Bundle data=new Bundle();public static Message obtain(Handler ignored,int what){Message message=new Message();message.what=what;return message;}public Bundle getData(){return data;}public void setData(Bundle data){this.data=data;}}

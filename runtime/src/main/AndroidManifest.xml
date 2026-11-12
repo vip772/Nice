@@ -11,5 +11,10 @@
         </provider>
         <receiver android:name="com.nice.mm.runtime.config.ConfigConnectionReceiver"
             android:exported="true" />
+        <service android:name="com.nice.mm.runtime.plugin.PluginBrokerService" android:exported="true" android:process=":plugin_broker" />
+        <service android:name="com.nice.mm.runtime.plugin.PluginSlot0" android:exported="false" android:isolatedProcess="true" android:process=":plugin_0" />
+        <service android:name="com.nice.mm.runtime.plugin.PluginSlot1" android:exported="false" android:isolatedProcess="true" android:process=":plugin_1" />
+        <service android:name="com.nice.mm.runtime.plugin.PluginSlot2" android:exported="false" android:isolatedProcess="true" android:process=":plugin_2" />
+        <service android:name="com.nice.mm.runtime.plugin.PluginSlot3" android:exported="false" android:isolatedProcess="true" android:process=":plugin_3" />
     </application>
 </manifest>

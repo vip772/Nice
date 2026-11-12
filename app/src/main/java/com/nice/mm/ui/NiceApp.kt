@@ -59,7 +59,7 @@ fun NiceApp(model: SettingsModel) {
                     else featureRoute = it
                 }, Modifier.padding(padding))
             }
-            Destination.PLUGINS -> Box(Modifier.fillMaxSize().padding(padding))
+            Destination.PLUGINS -> PluginsPage(model, Modifier.padding(padding))
             Destination.SETTINGS -> if (showLogs) LogPage(model, Modifier.padding(padding))
                 else SettingsPage(model, { showLogs = true }, Modifier.padding(padding))
         }

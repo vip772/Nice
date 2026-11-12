@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "environment": {},
+  "exitCode": 0,
+  "seconds": 58.33
+}

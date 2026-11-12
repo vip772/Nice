@@ -76,6 +76,19 @@ public final class SettingsEntry implements AutoCloseable {
                                     if (owner.closed) return;
                                     if (code == 20) { contacts.request(data); return; }
                                     if (code == 21) { owner.transferAccounts.request(data); return; }
+                                    if (code == 22) {
+                                        reconnect.accept(new android.os.ResultReceiver(null) {
+                                            @Override protected void onReceiveResult(int result,android.os.Bundle ignored) {
+                                                if(result==0)com.nice.mm.runtime.plugin.HostPluginRuntime.request(data);
+                                                else {
+                                                    android.os.ResultReceiver target=data==null?null:data.getParcelable("reply");
+                                                    if(target!=null)target.send(1,null);
+                                                }
+                                            }
+                                        });
+                                        return;
+                                    }
+                                    if (code != 0) return;
                                     @SuppressWarnings("deprecation")
                                     android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
                                     reconnect.accept(reply);

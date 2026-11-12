@@ -1,0 +1,25 @@
+{
+  "inputs": 574,
+  "unchanged": true,
+  "localHeadBeforeCommit": "46bc3d11ee2b4ffdf9841ca98c8e242536cd97d2",
+  "fetchedRemoteBeforeCommit": "46bc3d11ee2b4ffdf9841ca98c8e242536cd97d2",
+  "sevenGroupsExitZero": true,
+  "staticManifestServices": 5,
+  "staticChecksOnly": true,
+  "androidManifestMergeValidated": false,
+  "r8Validated": false,
+  "deviceValidated": false,
+  "documentationLinksChecked": {
+    "docs/SCRIPT_PLUGINS.md": 1,
+    "docs/FEATURE_ONBOARDING.md": 5,
+    "docs/evidence/script-plugins/REVIEW.md": 9,
+    "README.md": 23,
+    "AGENTS.md": 19,
+    "docs/ROADMAP.md": 24
+  },
+  "interpreterAdapted": [
+    "loader/BshConvertHelper.java",
+    "loader/BshLoaderManager.java"
+  ],
+  "referencePlUnmodified": true
+}

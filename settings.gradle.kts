@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Nice"
-include(":app", ":core", ":runtime")
+include(":app", ":core", ":runtime", ":script-engine")

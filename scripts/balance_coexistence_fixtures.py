@@ -7,6 +7,28 @@ import re
 
 def extend(fixtures: dict[str, str], root: Path):
     result = dict(fixtures)
+    # Plugin transport boundary: type-correct doubles; default-off manual plugins do not bind.
+    for name in ("IBinder", "Binder", "Messenger", "Message", "RemoteException"):
+        result["android/os/" + name + ".java"] = (root / "scripts/fixtures/plugin/android/os" / (name + ".java")).read_text()
+    result["android/content/ServiceConnection.java"] = (root / "scripts/fixtures/plugin/android/content/ServiceConnection.java").read_text()
+    handler = result["android/os/Handler.java"]
+    handler = handler.replace("public Handler(){}", "public interface Callback{boolean handleMessage(Message message);}private Callback callback;public Handler(Looper looper,Callback callback){this.callback=callback;}public void dispatch(Message message){if(callback!=null)callback.handleMessage(message);}public Handler(){}")
+    result["android/os/Handler.java"] = handler
+    # Production is compiled against the SDK before the doubles. Preserve Bundle's actual
+    # BaseBundle ancestry: data::putString links to BaseBundle.putString in SDK bytecode.
+    result["android/os/BaseBundle.java"] = result["android/os/Bundle.java"].replace(
+        "public class Bundle {", "public class BaseBundle {"
+    ).replace("private final Map<String,Object> values", "protected final Map<String,Object> values")
+    result["android/os/Bundle.java"] = """package android.os;import java.util.ArrayList;
+public class Bundle extends BaseBundle {
+ public void putBinder(String key,IBinder value){values.put(key,value);}
+ public IBinder getBinder(String key){return (IBinder)values.get(key);}
+ public void putParcelable(String key,Object value){values.put(key,value);}
+ public <T>T getParcelable(String key){return (T)values.get(key);}
+ public void putParcelableArrayList(String key,ArrayList<Bundle> value){values.put(key,value);}
+}"""
+    result["android/content/Context.java"] = result["android/content/Context.java"].replace("public class Context {", "public class Context {public static final int BIND_AUTO_CREATE=1;public boolean bindService(Intent intent,ServiceConnection connection,int flags){return false;}public void unbindService(ServiceConnection connection){}")
+
     result['android/content/Context.java'] = result['android/content/Context.java'].replace(
         'public java.io.File getCacheDir()', 'public java.io.File getDir(String name,int mode){java.io.File dir=new java.io.File(getFilesDir(),name);dir.mkdirs();return dir;}public java.io.File getCacheDir()')
     result['android/app/Application.java'] = '''package android.app;
@@ -24,7 +46,7 @@ public class Application extends android.content.Context {
 }'''
     activity = result['android/app/Activity.java']
     result['android/app/Activity.java'] = activity.replace('public Activity(){', 'public void onResume(){}public Activity(){')
-    result['android/os/Binder.java'] = '''package android.os;public class Binder implements IBinder {
+    result['android/os/Binder.java'] = '''package android.os;public class Binder implements IBinder {public boolean alive=true;
  public String getInterfaceDescriptor(){return "fixture";}public boolean pingBinder(){return true;}
  public boolean isBinderAlive(){return true;}public IInterface queryLocalInterface(String descriptor){return null;}
  public void dump(java.io.FileDescriptor fd,String[] args){}public void dumpAsync(java.io.FileDescriptor fd,String[] args){}

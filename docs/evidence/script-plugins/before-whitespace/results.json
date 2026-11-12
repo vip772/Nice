@@ -1,0 +1,67 @@
+{
+  "project": {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "environment": {},
+    "exitCode": 0,
+    "seconds": 21.61
+  },
+  "interpreter": {
+    "command": [
+      "python3",
+      "scripts/check_plugin_script.py"
+    ],
+    "environment": {},
+    "exitCode": 0,
+    "seconds": 9.62
+  },
+  "services": {
+    "command": [
+      "python3",
+      "scripts/check_plugin_services.py"
+    ],
+    "environment": {},
+    "exitCode": 0,
+    "seconds": 10.3
+  },
+  "joint": {
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "environment": {
+      "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+    },
+    "exitCode": 0,
+    "seconds": 51.59
+  },
+  "page": {
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "environment": {},
+    "exitCode": 0,
+    "seconds": 58.33
+  },
+  "status": {
+    "command": [
+      "python3",
+      "scripts/check_host_runtime_status.py"
+    ],
+    "environment": {},
+    "exitCode": 0,
+    "seconds": 6.98
+  },
+  "coexistence": {
+    "command": [
+      "python3",
+      "scripts/check_balance_coexistence.py"
+    ],
+    "environment": {},
+    "exitCode": 0,
+    "seconds": 55.28
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_plugin_services.py"
+  ],
+  "environment": {},
+  "exitCode": 0,
+  "seconds": 10.3
+}

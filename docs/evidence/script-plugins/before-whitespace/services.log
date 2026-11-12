@@ -1,0 +1,4 @@
+PASS production host/registry/catalog/task lifecycle: default manual start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)
+PASS production plugin broker/isolated services: UID/session authentication, four-slot cap, separate bindings, per-plugin stop/death isolation, shutdown acknowledgement after death, late/dead callbacks, 20 cycles, load/event/unload and watchdog cancellation (platform doubles)
+PASS production isolated-service watchdog requests process exit for a real non-cooperative BeanShell loop; kill syscall is a platform double
+PASS service-body regression with real interpreter; Android Binder/UID/SELinux/kill behavior remains pending device validation

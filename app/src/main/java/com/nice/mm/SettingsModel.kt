@@ -64,6 +64,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             store.updateAll(batch)
             // A committed setting remains valid if the host connection has closed.
             try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+            if (batch.keys.any { it.startsWith("script_plugins.") }) main.post {
+                pluginRefreshPending = true
+                drainPluginRefresh()
+            }
         }
     }
     var enabledFeatures by mutableStateOf<List<FeatureCatalog.Entry>>(emptyList())
@@ -78,13 +82,68 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var busy by mutableStateOf(false)
         private set
+    var pluginSnapshot by mutableStateOf(Bundle())
+        private set
+    var pluginBusy by mutableStateOf(false)
+        private set
+    private var pluginVisible = false
+    private var pluginRefreshPending = false
+    fun pluginsVisible(visible: Boolean) {
+        pluginVisible = visible
+        if (visible) { pluginRefreshPending = true; drainPluginRefresh() }
+    }
+    private fun drainPluginRefresh() {
+        if (!pluginRefreshPending || !pluginVisible || operating || pendingUpdates.isNotEmpty() || pluginBusy || cleared) return
+        pluginRefreshPending = false
+        pluginRequest()
+    }
+    private var pluginSequence = 0L
+    private var pluginTimeout: Runnable? = null
+    fun pluginRequest(action: Int = 1, id: String = "") {
+        if (cleared || pluginBusy) return
+        val receiver = host ?: run { message = "微信连接已断开，请从微信重新进入 Nice。"; return }
+        val sequence = ++pluginSequence
+        pluginBusy = true
+        val timeout = Runnable {
+            if (sequence == pluginSequence) { pluginBusy = false; pluginTimeout = null; message = "插件状态请求超时，请刷新重试。"; pluginSequence++; drainPluginRefresh() }
+        }
+        pluginTimeout = timeout
+        main.postDelayed(timeout, 5000)
+        val reply = object : android.os.ResultReceiver(main) {
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                if (cleared || sequence != pluginSequence) return
+                main.removeCallbacks(timeout); pluginTimeout = null; pluginBusy = false
+                if (code == 0 && data != null) pluginSnapshot = data
+                else message = if (code == 2) "插件任务繁忙，请稍后刷新。" else "插件操作失败，请查看运行日志。"
+                drainPluginRefresh()
+            }
+        }
+        val data = Bundle().apply {
+            putInt("action", action); putString("id", id)
+            putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(reply))
+        }
+        try { receiver.send(22, data) } catch (_: RuntimeException) {
+            main.removeCallbacks(timeout); pluginTimeout = null; pluginBusy = false; message = "插件连接不可用。"
+        }
+    }
+    fun setPluginSelected(id: String, enabled: Boolean) {
+        val key = com.nice.mm.core.feature.ScriptPluginSettings.SELECTED
+        val ids = com.nice.mm.core.feature.ScriptPluginSettings.selected(value(key)).toMutableSet()
+        if (enabled) ids.add(id) else ids.remove(id)
+        update(key, com.nice.mm.core.feature.ScriptPluginSettings.selection(ids))
+    }
+    private fun cancelPluginRequest() {
+        pluginSequence++; pluginTimeout?.let(main::removeCallbacks); pluginTimeout = null
+        pluginBusy = false; pluginSnapshot = Bundle(); pluginRefreshPending = false
+    }
     private var host: android.os.ResultReceiver? = null
     fun attachHost(receiver: android.os.ResultReceiver) {
+        cancelPluginRequest()
         host = receiver
         contactDirectory.attach(ReceiverContactDirectoryTransport(receiver))
     }
     fun preparePaymentContacts() { contactDirectory.prepare() }
-    fun detachHost() { host = null; clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
+    fun detachHost() { host = null; cancelPluginRequest(); clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
     private val main = Handler(Looper.getMainLooper())
     private var observing = false
     private val storageChanged = Runnable { reload() }
@@ -152,6 +211,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                             completed?.invoke()
                             drainUpdates()
                             drainReload()
+                            drainPluginRefresh()
                         }
                     }
                 } catch (_: Exception) {
@@ -164,6 +224,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                             operating = false
                             drainUpdates()
                             drainReload()
+                            drainPluginRefresh()
                         }
                     }
                 }
@@ -356,6 +417,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             ?: error("无法打开文件")
     }
     override fun onCleared() {
+        cancelPluginRequest()
         stopObserving()
         contactDirectory.close()
         cancelTransferAccounts()

@@ -41,10 +41,32 @@ public final class PaymentMessageCoexistenceChecks {
                     }
                 }
             }
+            plugins(method);
             failures(method);
             cleanupAndBudget(method);
         }
         System.out.println("PASS production RuntimeServices payment message sharing: both exact 3180 targets, both install/close orders, independent subscriptions, host once, host/module failures, argument restoration, duplicate/unreviewed refusal, install rollback, late callbacks, unhook failure/retry, budget rejection and 20 reopen cycles per target; API102 proxy/host fixtures, not Android acceptance");
+    }
+    private static void plugins(Method method) throws Throwable {
+        String[] owners={"auto_transfer","auto_redpacket","script_plugins"};
+        for (int[] order:new int[][]{{0,1,2},{2,0,1},{1,2,0},{2,1,0},{0,2,1},{1,0,2}}) {
+            for(int cycle=0;cycle<20;cycle++) {
+                var errors=new ArrayList<Throwable>();
+                try(var resources=new RuntimeServices(RuntimeHookChecks.api(),errors::add)) {
+                    var counts=new AtomicInteger[]{new AtomicInteger(),new AtomicInteger(),new AtomicInteger()};
+                    AutoCloseable[] handles=new AutoCloseable[3];
+                    for(int index:order)handles[index]=resources.modify(method,owners[index],call -> {counts[index].incrementAndGet();return call.proceed();});
+                    check(RuntimeHookChecks.hooks.size()==1);
+                    var host=new AtomicInteger();invoke(method,host,null);
+                    check(host.get()==1 && counts[0].get()==1 && counts[1].get()==1 && counts[2].get()==1);
+                    handles[2].close();invoke(method,host,null);
+                    check(host.get()==2 && counts[2].get()==1 && counts[0].get()==2 && counts[1].get()==2);
+                    handles[order[0]].close();handles[order[1]].close();handles[order[2]].close();
+                    check(RuntimeHookChecks.hooks.isEmpty() && errors.isEmpty());
+                }
+            }
+        }
+        System.out.println("PASS script/redpacket/transfer production message adapter: six install orders, independent plugin close, 20 cycles each, one physical target and host-once");
     }
     private static void failures(Method method) throws Throwable {
         for (boolean after : new boolean[]{false, true}) {

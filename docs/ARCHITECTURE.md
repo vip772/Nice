@@ -1,5 +1,7 @@
 # 架构
 
+> 当前1.0.34补充：`app → runtime → core / script-engine`，app也直接使用core。runtime已承担微信注入及Nice的独立Broker/isolated服务；Compose只在app。微信端通过受管理Hook生成有界字符串快照，BeanShell仅在isolated服务执行，不能把解释器带入微信回调。插件全链、容量、关闭死亡追踪和验收边界见[脚本插件](SCRIPT_PLUGINS.md)。以下初版边界与缺口作为历史保留，当前功能接入以[API102规范](FEATURE_ONBOARDING.md)为准。
+
 ## 边界
 
 `app → core ← runtime`。app 是独立 Material 3 设置应用；runtime 是未来微信注入侧。
