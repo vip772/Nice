@@ -219,6 +219,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
     }
+    @Override public AutoCloseable exclusiveModification(Executable method, String feature,
+            com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        return modifyExclusive(method, feature, callback);
+    }
     /** Reserve before installing; unreviewed modifying adapters cannot overwrite each other. */
     private AutoCloseable modifyExclusive(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {

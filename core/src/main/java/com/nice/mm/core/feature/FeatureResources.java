@@ -34,6 +34,10 @@ public interface FeatureResources {
     default ScopedHook scoped(java.lang.reflect.Executable method, String feature) throws Exception {
         throw new UnsupportedOperationException("Scoped adapter unavailable");
     }
+    /** Dynamic scripts never enter the platform's reviewed payment/database sharing adapters. */
+    default AutoCloseable exclusiveModification(Executable method, String feature, FeatureInterceptor callback) throws Exception {
+        return modify(method, feature, callback);
+    }
     default AutoCloseable modify(Executable method, String feature, FeatureInterceptor callback) throws Exception {
         throw new UnsupportedOperationException("Modification adapter unavailable");
     }

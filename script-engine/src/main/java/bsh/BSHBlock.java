@@ -111,6 +111,7 @@ class BSHBlock extends SimpleNode {
     Object evalBlock( CallStack callstack, Interpreter interpreter,
             Boolean overrideNamespace, NodeFilter nodeFilter ) throws EvalError {
 
+        ExecutionBudget.check();
         Object ret = Primitive.VOID;
         final NameSpace enclosingNameSpace;
         if ( null == overrideNamespace )

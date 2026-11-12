@@ -9,7 +9,7 @@ import java.util.*;
 
 /** Worker-only bounded scan; source and metadata are one immutable snapshot per explicit scan. */
 public final class PluginCatalog {
-    public static final int SOURCE_BYTES = 65536, INFO_BYTES = 8192;
+    public static final int SOURCE_BYTES = 524288, INFO_BYTES = 8192;
 
     public record Entry(
             String id,
@@ -17,7 +17,11 @@ public final class PluginCatalog {
             String version,
             String author,
             String description,
-            String source) {}
+            String source, String runtime) {
+        public Entry(String id, String name, String version, String author, String description, String source) {
+            this(id, name, version, author, description, source, "isolated");
+        }
+    }
 
     private PluginCatalog() {}
 
@@ -40,7 +44,7 @@ public final class PluginCatalog {
                 if (!java.nio.file.Files.isRegularFile(main, LinkOption.NOFOLLOW_LINKS)) continue;
                 String source = read(main, SOURCE_BYTES);
                 characters += source.length();
-                if (characters > 524288) throw new IOException("Plugin catalog capacity");
+                if (characters > 2097152) throw new IOException("Plugin catalog capacity");
                 Properties properties = new Properties();
                 if (java.nio.file.Files.exists(info, LinkOption.NOFOLLOW_LINKS)) {
                     if (!java.nio.file.Files.isRegularFile(info, LinkOption.NOFOLLOW_LINKS))
@@ -50,6 +54,12 @@ public final class PluginCatalog {
                 String scope = properties.getProperty("process", "main");
                 if (!scope.equals("main") && !scope.equals("com.tencent.mm"))
                     throw new IOException("Plugin process unsupported");
+                String mode = properties.getProperty("runtime", "isolated");
+                if (!mode.equals("isolated") && !mode.equals("host")
+                        || mode.equals("host") && !properties.getProperty("api", "").equals("2"))
+                    throw new IOException("Plugin runtime unsupported");
+                if (mode.equals("isolated") && source.getBytes(StandardCharsets.UTF_8).length > 65536)
+                    throw new IOException("Isolated source capacity");
                 entries.add(
                         new Entry(
                                 id,
@@ -57,7 +67,7 @@ public final class PluginCatalog {
                                 text(properties, "version", "", 40),
                                 text(properties, "author", "", 120),
                                 text(properties, "description", "", 512),
-                                source));
+                                source, mode));
             }
         }
         entries.sort(Comparator.comparing(Entry::id));

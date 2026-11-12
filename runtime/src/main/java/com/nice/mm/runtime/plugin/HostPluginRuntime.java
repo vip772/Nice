@@ -25,6 +25,7 @@ public final class HostPluginRuntime
     private final LinkedHashMap<String, PluginCatalog.Entry> catalog = new LinkedHashMap<>();
     private final Map<String, String> states = new HashMap<>();
     private final Set<String> restart = new HashSet<>();
+    private final Map<String, PluginOwner> hosts = new ConcurrentHashMap<>();
     private final Map<String, String> tokens = new ConcurrentHashMap<>();
     private final Map<String, WorkerTrace> workers = new ConcurrentHashMap<>();
 
@@ -225,6 +226,8 @@ public final class HostPluginRuntime
                 () -> {
                     for (var entry : states.entrySet())
                         if (entry.getValue().equals("RUNNING")) {
+                            PluginOwner host = hosts.get(entry.getKey());
+                            if (host != null) { host.event(callback, new HashMap<>(event)); continue; }
                             Bundle data = new Bundle();
                             data.putString("id", entry.getKey());
                             data.putString("token", tokens.get(entry.getKey()));
@@ -314,7 +317,9 @@ public final class HostPluginRuntime
     }
 
     private boolean occupied(String id) {
-        return active(states.get(id)) || workers.containsKey(tokens.getOrDefault(id, ""));
+        PluginOwner host = hosts.get(id);
+        return host != null && !host.cleanupComplete() || active(states.get(id))
+                || workers.containsKey(tokens.getOrDefault(id, ""));
     }
 
     private void load(String id) {
@@ -328,6 +333,27 @@ public final class HostPluginRuntime
         long count = states.keySet().stream().filter(this::occupied).count();
         if (count >= ScriptPluginSettings.MAX_RUNNING) {
             states.put(id, "CAPACITY");
+            return;
+        }
+        PluginOwner oldHost = hosts.get(id);
+        if (oldHost != null) {
+            oldHost.close();
+            if (!oldHost.cleanupComplete()) { states.put(id, "STOPPING"); return; }
+            hosts.remove(id, oldHost);
+        }
+        if (entry.runtime().equals("host")) {
+            PluginOwner host = new PluginOwner(feature, application, id, directory.resolve(id),
+                    (plugin, state) -> {
+                        if (closed) { finishCleanup(); return; }
+                        enqueue(() -> {
+                            states.put(plugin, state);
+                            running = (int) states.values().stream().filter("RUNNING"::equals).count();
+                            if (state.equals("STOPPED") && restart.remove(plugin)) { scan(); load(plugin); }
+                        });
+                    });
+            hosts.put(id, host);
+            states.put(id, "STARTING");
+            host.start(entry.source());
             return;
         }
         tokens.put(id, UUID.randomUUID().toString());
@@ -373,7 +399,7 @@ public final class HostPluginRuntime
                         return;
                     }
                     for (var entry : catalog.values())
-                        if (states.getOrDefault(entry.id(), "").equals("STARTING")) sendLoad(entry);
+                        if (states.getOrDefault(entry.id(), "").equals("STARTING") && !entry.runtime().equals("host")) sendLoad(entry);
                 })) connectionLost();
     }
 
@@ -424,6 +450,17 @@ public final class HostPluginRuntime
             return;
         }
         states.put(id, "STOPPING");
+        PluginOwner host = hosts.get(id);
+        if (host != null) {
+            host.close();
+            if (host.cleanupComplete()) {
+                hosts.remove(id, host);
+                states.put(id, "STOPPED");
+                if (restart.remove(id)) { scan(); load(id); }
+            }
+            running = (int) states.values().stream().filter("RUNNING"::equals).count();
+            return;
+        }
         running = (int) states.values().stream().filter("RUNNING"::equals).count();
         Bundle data = new Bundle();
         data.putString("id", id);
@@ -550,6 +587,7 @@ public final class HostPluginRuntime
 
     private synchronized void cleanup() {
         if (cleanupDone) return;
+        for (PluginOwner host : hosts.values()) host.close();
         if (!localCleaned) {
             catalog.clear();
             states.clear();
@@ -571,6 +609,8 @@ public final class HostPluginRuntime
 
     private synchronized void finishCleanup() {
         if (!closed || !localCleaned || !remoteDrained || !workers.isEmpty() || cleanupDone) return;
+        for (PluginOwner host : hosts.values()) if (!host.cleanupComplete()) return;
+        hosts.clear();
         unbind();
         tokens.clear();
         if (current == this) current = null;

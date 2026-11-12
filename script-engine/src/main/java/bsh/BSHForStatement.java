@@ -76,6 +76,7 @@ class BSHForStatement extends SimpleNode implements ParserConstants
         try {
             if ( hasForInit ) forInit.eval( callstack, interpreter );
             while( !Thread.interrupted() ) {
+                ExecutionBudget.check();
                 if (hasExpression && !BSHIfStatement.evaluateCondition(
                         expression, callstack, interpreter))
                     break;

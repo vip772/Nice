@@ -1,0 +1,48 @@
+PASS production host/registry/catalog/task lifecycle: default manual start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)
+com.nice.mm.runtime.plugin.PluginOwner$ScriptFailure: Plugin callback failed
+	at com.nice.mm.runtime.plugin.PluginOwner.invoke(PluginOwner.java:100)
+	at com.nice.mm.runtime.plugin.PluginOwner.synchronous(PluginOwner.java:106)
+	at com.nice.mm.runtime.plugin.PluginApi.lambda$hook$0(PluginApi.java:49)
+	at com.nice.mm.core.feature.FeatureContext.lambda$exclusiveModification$5(FeatureContext.java:87)
+	at com.nice.mm.runtime.plugin.HostScriptChecks.main(HostScriptChecks.java:59)
+Caused by: java.lang.reflect.InaccessibleObjectException: Unable to make protected void java.lang.Object.finalize() throws java.lang.Throwable accessible: module java.base does not "opens java.lang" to unnamed module @2f333739
+	at java.base/java.lang.reflect.AccessibleObject.throwInaccessibleObjectException(AccessibleObject.java:391)
+	at java.base/java.lang.reflect.AccessibleObject.checkCanSetAccessible(AccessibleObject.java:367)
+	at java.base/java.lang.reflect.AccessibleObject.checkCanSetAccessible(AccessibleObject.java:315)
+	at java.base/java.lang.reflect.Method.checkCanSetAccessible(Method.java:203)
+	at java.base/java.lang.reflect.Method.setAccessible(Method.java:197)
+	at bsh.Invocable.<init>(Invocable.java:80)
+	at bsh.ExecutingInvocable.<init>(Invocable.java:284)
+	at bsh.MethodInvocable.<init>(Invocable.java:444)
+	at bsh.Invocable.get(Invocable.java:40)
+	at bsh.BshClassManager$MemberCache.<init>(BshClassManager.java:125)
+	at bsh.BshClassManager.lambda$static$0(BshClassManager.java:94)
+	at bsh.util.ValueReferenceMap.get(ValueReferenceMap.java:101)
+	at bsh.BshClassManager$MemberCache.<init>(BshClassManager.java:119)
+	at bsh.BshClassManager.lambda$static$0(BshClassManager.java:94)
+	at bsh.util.ValueReferenceMap.get(ValueReferenceMap.java:101)
+	at bsh.Reflect.resolveJavaMethod(Reflect.java:453)
+	at bsh.Reflect.resolveExpectedJavaMethod(Reflect.java:402)
+	at bsh.Reflect.invokeObjectMethod(Reflect.java:116)
+	at bsh.Name.invokeMethod(Name.java:865)
+	at bsh.BSHMethodInvocation.eval(BSHMethodInvocation.java:72)
+	at bsh.BSHPrimaryExpression.eval(BSHPrimaryExpression.java:129)
+	at bsh.BSHPrimaryExpression.eval(BSHPrimaryExpression.java:68)
+	at bsh.BSHAssignment.eval(BSHAssignment.java:41)
+	at bsh.BSHBlock.evalBlock(BSHBlock.java:164)
+	at bsh.BSHBlock.eval(BSHBlock.java:107)
+	at bsh.BshMethod.invokeImpl(BshMethod.java:584)
+	at bsh.BshMethod.invoke(BshMethod.java:362)
+	at bsh.BshMethod.invoke(BshMethod.java:371)
+	at bsh.BshMethod.invoke(BshMethod.java:252)
+	at com.nice.mm.runtime.plugin.HostScript.call(HostScript.java:45)
+	at com.nice.mm.runtime.plugin.PluginOwner.invoke(PluginOwner.java:99)
+	... 4 more
+Exception in thread "main" java.lang.AssertionError: before result=3 state=RUNNING
+	at com.nice.mm.runtime.plugin.HostScriptChecks.main(HostScriptChecks.java:63)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_services.py", line 13, in <module>
+    subprocess.run(['java','-Xmx96m','-cp',tmp,'com.nice.mm.runtime.plugin.HostScriptChecks'],check=True,timeout=30)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx96m', '-cp', '/tmp/nice-plugin-service-rwkkg8q1', 'com.nice.mm.runtime.plugin.HostScriptChecks']' returned non-zero exit status 1.

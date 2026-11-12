@@ -71,9 +71,29 @@ public final class ResourceScope implements AutoCloseable {
         }
         return handle;
     }
+    /** Reusable ownership for dynamic subscriptions. Completed leases leave the generation ledger. */
+    @SuppressWarnings("try")
+    public AutoCloseable lease(Acquisition<? extends AutoCloseable> acquisition) throws Exception {
+        final class Lease implements DeferredCleanup {
+            AutoCloseable handle;
+            boolean complete;
+            public synchronized void close() throws Exception {
+                if (complete) return;
+                handle.close();
+                if (handle instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
+                complete = true;
+                handle = null;
+                synchronized (ResourceScope.this) {
+                    resources.removeIf(item -> item instanceof Slot slot && slot.handle == this);
+                }
+            }
+            public synchronized boolean cleanupComplete() { return complete; }
+        }
+        return acquire(() -> { Lease lease = new Lease(); lease.handle = acquisition.acquire(); return lease; });
+    }
     @SuppressWarnings("try")
     private static final class Slot implements DeferredCleanup {
-        private AutoCloseable handle;
+        private volatile AutoCloseable handle;
         private boolean ready;
         private boolean complete;
         private boolean busy;

@@ -58,6 +58,7 @@ class BSHWhileStatement extends SimpleNode implements ParserConstants {
         boolean doOnceFlag = isDoStatement;
         while ( !Thread.interrupted()
                 && ( doOnceFlag || BSHIfStatement.evaluateCondition(condExp, callstack, interpreter)) ) {
+            ExecutionBudget.check();
             doOnceFlag = false;
             if (body == null) continue; // no body
             Object ret = body instanceof BSHBlock

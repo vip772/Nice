@@ -1,0 +1,10 @@
+PASS production host/registry/catalog/task lifecycle: default manual start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)
+Exception in thread "main" java.lang.AssertionError
+	at com.nice.mm.runtime.plugin.HostScriptChecks.check(HostScriptChecks.java:89)
+	at com.nice.mm.runtime.plugin.HostScriptChecks.main(HostScriptChecks.java:61)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_services.py", line 13, in <module>
+    subprocess.run(['java','-Xmx96m','-cp',tmp,'com.nice.mm.runtime.plugin.HostScriptChecks'],check=True,timeout=30)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx96m', '-cp', '/tmp/nice-plugin-service-oq7_qc08', 'com.nice.mm.runtime.plugin.HostScriptChecks']' returned non-zero exit status 1.

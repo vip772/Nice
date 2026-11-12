@@ -410,6 +410,8 @@ public class BshMethod implements Serializable, Cloneable, BshClassManager.Liste
             Node callerInfo, boolean overrideNameSpace, Object extensionReceiver )
         throws EvalError
     {
+        ExecutionBudget.check();
+        ExecutionBudget.checkDepth(callstack == null ? 0 : callstack.depth());
         if (hasModifier("abstract"))
             throw new EvalError(
                     "Cannot invoke abstract method "

@@ -74,6 +74,7 @@ class BSHEnhancedForStatement extends SimpleNode implements ParserConstants {
             NameSpace eachNameSpace = BlockNameSpace.getInstance(enclosingNameSpace, blockId);
             callstack.swap(eachNameSpace);
             while ( !Thread.interrupted() && iterator.hasNext() ) {
+                ExecutionBudget.check();
                 try {
                     Object value = iterator.next();
                     if ( value == null ) value = Primitive.NULL;

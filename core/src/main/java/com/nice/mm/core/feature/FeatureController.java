@@ -26,6 +26,7 @@ public final class FeatureController implements AutoCloseable {
         public <T extends AutoCloseable> T acquire(ResourceScope.Acquisition<T> acquisition) throws Exception {
             return resources.acquire(acquisition);
         }
+        public AutoCloseable lease(ResourceScope.Acquisition<? extends AutoCloseable> acquisition) throws Exception { return resources.lease(acquisition); }
         public void own(AutoCloseable handle) {
             if (!resources.own(handle)) throw new IllegalStateException("Resource ownership rejected");
         }

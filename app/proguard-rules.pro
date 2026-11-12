@@ -11,3 +11,7 @@
 # BeanShell resolves script API and interpreter internals by name.
 -keep class bsh.** { *; }
 -keep class com.nice.mm.runtime.plugin.** { *; }
+
+# Public script API is reached by BeanShell reflection.
+-keep class com.nice.mm.runtime.plugin.PluginApi { public *; }
+-keep class com.nice.mm.runtime.plugin.PluginApi$* { public *; }

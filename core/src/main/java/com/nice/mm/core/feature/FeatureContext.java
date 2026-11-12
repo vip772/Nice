@@ -80,6 +80,12 @@ public final class FeatureContext {
         session.acquire(() -> resources.modify(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
+    /** Reviewed plugin adapter: individually releasable, always exclusive across management entrances. */
+    public AutoCloseable exclusiveModification(Executable method, FeatureInterceptor callback) throws Exception {
+        requireActive();
+        return session.lease(() -> resources.exclusiveModification(method, id(), call ->
+                isActive() ? callback.invoke(call) : call.proceed()));
+    }
     /** Synchronous successful-call observation; receivers and arguments must not escape. */
     public void after(Executable method, Consumer<FeatureInvocation> callback) throws Exception {
         requireActive();
