@@ -110,4 +110,4 @@ So目录由插件明确指定ABI子目录，≤8库/每库16 MiB，校验ELF、�
 
 ## 验证边界
 
-生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。Android/R8、真实菜单数据绑定、发送/送达、数据库schema、Dialog像素与页面生命周期、Dex/JNI/SELinux和至少60分钟同条件性能内存均待最终实机验收。本地测试不替代上述结果。
+生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。2026-11-12用户对群聊分析五步手动清单明确反馈“测试全部成功”，业务实机1/1，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)；未单独提供可选AI/发送逐项明细。Android/R8、独立Hook、完整数据库并发与页面生命周期/异常矩阵、Dex/JNI/SELinux和至少60分钟同条件性能内存仍待验收。用户业务确认及本地测试均不替代这些专项结果。

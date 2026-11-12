@@ -28,6 +28,6 @@ Dex/Jar必须含classes.dex，拒绝纯JVM class Jar；Android只读私有文件
 
 ## 状态
 
-①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3已提交推送并核对。⑤版本1.0.39/48已完成最终补强、源码锁定和交付索引：七组本地检查全部0、625个非文档输入前后SHA256一致、diff检查通过。包含本记录的统一中文提交推送、远端dev同哈希和干净工作区为最终Git凭据，满足后源码清单5/5（100%）。
+①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3、⑤c33e288已提交推送并核对远端同哈希、干净工作区和差异检查。⑤版本1.0.39/48完成最终补强、源码锁定与交付索引：七组本地检查全部0、625个非文档输入前后SHA256一致，源码清单5/5（100%）。
 
-本地验证7/7；本轮实机0/1，Android/R8、原生Hook/Binder/数据库并发/菜单页面/消息送达、ART/JNI/SELinux和至少60分钟性能内存待集中验收。未运行Gradle、未构建APK、不跟踪CI。见[交付与一次性验收](PLUGIN_PLATFORM_DELIVERY.md)、[⑤证据](evidence/plugin-platform/step5/REVIEW.md)及[API](PLUGIN_API.md)。插件页按钮、排序、删除、分享独立保留待办。
+本地验证7/7；2026-11-12用户对五步群聊分析手动清单明确反馈“测试全部成功”，业务实机1/1，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。独立Hook、Binder混合故障、账号/数据库并发与UI异常矩阵、ART/JNI/SELinux、Android/R8和至少60分钟性能内存仍待验收。未运行Gradle、未构建APK、不跟踪CI；本次验收记录不操作手机。见[交付与验收矩阵](PLUGIN_PLATFORM_DELIVERY.md)、[⑤证据](evidence/plugin-platform/step5/REVIEW.md)及[API](PLUGIN_API.md)。插件页按钮、排序、删除、分享独立保留待办。
