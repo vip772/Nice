@@ -22,7 +22,7 @@ public final class ProfileDatabase {
     private final String initialAccount;
     private final WeakReference<Object> identity;
     private final Method query;
-    private String createTimeColumn;
+    private List<String> createTimeColumns;
 
     public ProfileDatabase(FeatureContext context) throws Exception {
         this.context = context;
@@ -126,32 +126,34 @@ public final class ProfileDatabase {
     public long getContactCreateTime(String id) {
         if (id == null || id.isEmpty()) return 0;
         try {
-            if (createTimeColumn == null) {
+            if (createTimeColumns == null) {
                 List<Map<String, Object>> columns = query("PRAGMA table_info(rcontact)", null);
+                boolean createTime = false;
                 boolean addTime = false;
                 for (var column : columns) {
-                    if ("createTime".equals(column.get("name"))) {
-                        createTimeColumn = "createTime";
-                        break;
-                    }
-                    if ("talkerAddTime".equals(column.get("name"))) addTime = true;
+                    if ("createTime".equalsIgnoreCase(String.valueOf(column.get("name"))))
+                        createTime = true;
+                    if ("talkerAddTime".equalsIgnoreCase(String.valueOf(column.get("name"))))
+                        addTime = true;
                 }
-                if (createTimeColumn == null && addTime) createTimeColumn = "talkerAddTime";
+                var available = new ArrayList<String>(2);
+                if (createTime) available.add("createTime");
+                if (addTime) available.add("talkerAddTime");
+                createTimeColumns = List.copyOf(available);
             }
-            if (createTimeColumn == null) return 0;
-            try (Cursor cursor =
-                    rawQuery(
-                            "SELECT "
-                                    + createTimeColumn
-                                    + " FROM rcontact WHERE username=? LIMIT 1",
-                            new String[] {id})) {
-                if (cursor == null || !cursor.moveToFirst()) return 0;
-                long time = cursor.getLong(0);
-                if (time > 0 && time < 100_000_000_000L) time *= 1000;
-                return time < 1_230_768_000_000L || time > System.currentTimeMillis() + 86_400_000L
-                        ? 0
-                        : time;
+            for (String column : createTimeColumns) {
+                try (Cursor cursor =
+                        rawQuery(
+                                "SELECT " + column + " FROM rcontact WHERE username=? LIMIT 1",
+                                new String[] {id})) {
+                    if (cursor == null || !cursor.moveToFirst() || cursor.isNull(0)) continue;
+                    long time = cursor.getLong(0);
+                    if (time > 0 && time < 100_000_000_000L) time *= 1000;
+                    if (time >= 1_230_768_000_000L
+                            && time <= System.currentTimeMillis() + 86_400_000L) return time;
+                }
             }
+            return 0;
         } catch (Exception unavailable) {
             return 0;
         }
@@ -221,7 +223,7 @@ public final class ProfileDatabase {
         for (var row :
                 query(
                         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE"
-                            + " 'sqlite_%'",
+                                + " 'sqlite_%'",
                         null)) {
             String table = String.valueOf(row.get("name"));
             String quoted = quoteTable(table);

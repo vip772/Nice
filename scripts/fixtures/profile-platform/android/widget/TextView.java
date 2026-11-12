@@ -28,12 +28,18 @@ public class TextView extends android.view.View {
 
     public void setTextSize(int unit, float value) {}
 
-    public void setTextColor(int value) {}
+    private android.content.res.ColorStateList colors;
 
-    public void setTextColor(android.content.res.ColorStateList value) {}
+    public void setTextColor(int value) {
+        colors = new android.content.res.ColorStateList(value);
+    }
+
+    public void setTextColor(android.content.res.ColorStateList value) {
+        colors = value;
+    }
 
     public android.content.res.ColorStateList getTextColors() {
-        return null;
+        return colors;
     }
 
     public android.graphics.Typeface getTypeface() {

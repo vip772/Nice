@@ -1,0 +1,34 @@
+{
+  "base_head": "c73077857709b96e1ebcdc264014d9a9b5a2854b",
+  "results": [
+    {
+      "name": "profile",
+      "command": "python3 scripts/check_profile_extension.py",
+      "return_code": 0,
+      "seconds": 71.91,
+      "log": "profile.log",
+      "log_sha256": "09243cea996b496a5bef8576fbbe21d05d254b0e3a6d88c1dccf378668f831cf"
+    },
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "return_code": 0,
+      "seconds": 38.15,
+      "log": "project.log",
+      "log_sha256": "bbefe753e9efef00caa7c9b21e7a1aa1e58aedebdb1a0124f8c921987f4ad864"
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "return_code": 0,
+      "seconds": 69.64,
+      "log": "compose.log",
+      "log_sha256": "419d742c4601292c29373edc132750b634097ecacf881694e1071fb68e9fdf6b"
+    }
+  ],
+  "input_count": 683,
+  "input_hashes_unchanged": true,
+  "changed_inputs": [],
+  "complete": true,
+  "scope": "SDK/API102/Compose and explicit JVM boundaries only; no Gradle/APK/R8/ART/device/performance acceptance."
+}

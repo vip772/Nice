@@ -312,30 +312,16 @@ internal class ProfileGroupInfo(
         return snapshot?.times?.get(memberId) ?: 0L
     }
 
-    private fun profile(activity: Activity): Pair<String, String>? {
-        val intent = activity.intent ?: return null
-        val groupId =
-            intent.getStringExtra("Contact_ChatRoomId")
-                ?: intent.getStringExtra("RoomInfo_Id")
-                ?: return null
-        val memberId =
-            intent.getStringExtra("room_member")
-                ?: intent.getStringExtra("Contact_User")
-                ?: intent.getStringExtra("Chat_User")
-                ?: intent.getStringExtra("Contact_Username")
-                ?: return null
-        if (
-            (!groupId.endsWith("@chatroom") && !groupId.endsWith("@im.chatroom")) ||
-                memberId.isBlank() ||
-                memberId == groupId
-        )
-            return null
+    private fun groupMember(profile: ProfileIdentity): Pair<String, String>? {
+        val groupId = profile.groupId ?: return null
+        val memberId = profile.memberId
+        if (memberId.isBlank() || memberId == groupId) return null
         return groupId to memberId
     }
 
     private inner class JoinTimeProvider : ProfileHeader.Provider {
-        override fun getHeaderText(activity: Activity): String? {
-            val (groupId, memberId) = profile(activity) ?: return null
+        override fun getHeaderText(activity: Activity, profile: ProfileIdentity): String? {
+            val (groupId, memberId) = groupMember(profile) ?: return null
             val enabled =
                 config
                     .preferences(ProfileGroupJoinTimeSettings.PREFS_NAME)
@@ -350,18 +336,19 @@ internal class ProfileGroupInfo(
             return "进群时间：$formatted"
         }
 
-        override fun getHeaderColorSpec(activity: Activity): String =
+        override fun getHeaderColorSpec(activity: Activity): String? =
             config
                 .preferences(ProfileGroupJoinTimeSettings.PREFS_NAME)
                 .getString(
                     ProfileGroupJoinTimeSettings.KEY_COLOR,
                     ProfileGroupJoinTimeSettings.DEFAULT_COLOR,
                 )
+                .takeUnless { it == ProfileGroupJoinTimeSettings.DEFAULT_COLOR }
     }
 
     private inner class InviterProvider : ProfileHeader.Provider {
-        override fun getHeaderText(activity: Activity): String? {
-            val (groupId, memberId) = profile(activity) ?: return null
+        override fun getHeaderText(activity: Activity, profile: ProfileIdentity): String? {
+            val (groupId, memberId) = groupMember(profile) ?: return null
             val enabled =
                 config
                     .preferences(ProfileGroupInviterSettings.PREFS_NAME)
@@ -405,12 +392,13 @@ internal class ProfileGroupInfo(
             return cached?.let { "邀请人：${it.text}" }
         }
 
-        override fun getHeaderColorSpec(activity: Activity): String =
+        override fun getHeaderColorSpec(activity: Activity): String? =
             config
                 .preferences(ProfileGroupInviterSettings.PREFS_NAME)
                 .getString(
                     ProfileGroupInviterSettings.KEY_COLOR,
                     ProfileGroupInviterSettings.DEFAULT_COLOR,
                 )
+                .takeUnless { it == ProfileGroupInviterSettings.DEFAULT_COLOR }
     }
 }

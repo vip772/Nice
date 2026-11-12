@@ -26,16 +26,11 @@ internal class ProfileRealNameProvider(
     private val started = mutableMapOf<String, Long>()
     private var nextToken = 0L
 
-    override fun getHeaderText(activity: android.app.Activity): String? {
+    override fun getHeaderText(activity: android.app.Activity, profile: ProfileIdentity): String? {
         if (!prefs.getBoolean(ProfileRealNameTailSettings.KEY_ENABLE, false)) return null
-        val intent = activity.intent ?: return null
-        val member =
-            sequenceOf("room_member", "Contact_User", "Chat_User", "Contact_Username")
-                .mapNotNull { intent.getStringExtra(it)?.takeIf(String::isNotBlank) }
-                .firstOrNull() ?: return null
+        val member = profile.memberId
         if (!RealNameRules.isValidWxid(member)) return null
-        val group =
-            intent.getStringExtra("Contact_ChatRoomId") ?: intent.getStringExtra("RoomInfo_Id")
+        val group = profile.groupId
         val now = SystemClock.elapsedRealtime()
         val result =
             synchronized(lock) {
@@ -52,11 +47,13 @@ internal class ProfileRealNameProvider(
         )
     }
 
-    override fun getHeaderColorSpec(activity: android.app.Activity): String =
-        prefs.getString(
-            ProfileRealNameTailSettings.KEY_COLOR,
-            ProfileRealNameTailSettings.DEFAULT_COLOR,
-        )
+    override fun getHeaderColorSpec(activity: android.app.Activity): String? =
+        prefs
+            .getString(
+                ProfileRealNameTailSettings.KEY_COLOR,
+                ProfileRealNameTailSettings.DEFAULT_COLOR,
+            )
+            .takeUnless { it == ProfileRealNameTailSettings.DEFAULT_COLOR }
 
     private fun request(member: String, group: String?) {
         val token =

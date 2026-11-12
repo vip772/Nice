@@ -1,0 +1,20 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 profile DEX method, bound identity and native holder/layout contracts
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /tmp/nice-profile-repair-final/fixtures/android/os/Bundle.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS all default-off and five independent subfeature installers, no-op general config, exact selected targets 3/1/2/7/1
+PASS existing 77 + profile 10 physical targets; both enable/close orders, 80 profile reopen cycles; ownership/cache/main queues released
+PASS each of 10 profile native-install failure positions rolls back independently and explicit retry succeeds
+PASS reverse installation failures of all six existing features preserve active profile targets/state; explicit retries retain profile handles
+PASS native holder without private Android listener inspection, bound contact/group identity, synchronous unknown and three asynchronous rows, independent close
+PASS blank primary Intent fallback, createTime=0 uses talkerAddTime, bounded selected-contact query and no repeated date reads
+PASS actual header rows/refresh/no duplicates, ID Preference insert/remove, rendered ID copy, no parent/sibling mutations and owned listener restore, off-main createTime and roomdata inviter/join time, owned persistent binding
+PASS real-name native response/normalization, persistent cache and reopen, pending cancellation and late-callback isolation
+PASS profile capacity rejection, native-unhook/cancel failure ownership and retry, own config reinstall with other handles retained, account-change recovery
+PASS production profile adapter: main queue32/serial queue16 denial, payload bytes retained through uncooperative work, old-generation reopen blocked, cleanup enqueue failure retry
+PASS original binding rules: creator/initial members, departure tombstone, old history rejection and later rejoin
+PASS real native-detail adapter: owned/unowned callback routing, seconds, success cooldown, unsupported group, idle release and account-change discard
+PASS observed protocol119 creation, all q/l/m/w membership success notifications, unchanged native results, persisted departure floors and history-only display
+PASS real profile production installer lifecycle and compatibility; explicit Android/WeChat/native entry fixtures; no device acceptance

@@ -48,6 +48,8 @@ public final class Handler {
 }'''
     result['android/os/SystemClock.java'] = 'package android.os;public class SystemClock {public static long offset;public static long elapsedRealtime(){return System.nanoTime()/1000000+offset;}}'
     result['android/content/ContentValues.java'] = result['android/content/ContentValues.java'].replace('public String getAsString', 'public boolean containsKey(String key){return super.containsKey(key);}public String getAsString')
+    result['android/content/res/ColorStateList.java'] = '''package android.content.res;
+public class ColorStateList {public final int color;public ColorStateList(int value){color=value;}}'''
     # The same wrapper delegates to the WCDB fixture used by recall and payment.
     result['kh5/z.java'] = '''package kh5;
 public final class z {
@@ -62,7 +64,17 @@ public final class z {
         'private final Object wrapper=new Object();', 'private final kh5.z wrapper=new kh5.z();')
     result['com/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference.java'] = '''package com.tencent.mm.plugin.profile.ui;
 public final class NormalProfileHeaderPreference implements android.view.View.OnLongClickListener {
- public int calls;public void B(android.view.View view){calls++;}public boolean onLongClick(android.view.View view){return true;}
+ public com.tencent.mm.storage.y3 K;public String M;public int calls;public void B(android.view.View view){calls++;}public boolean onLongClick(android.view.View view){return true;}
+}'''
+    # Verified 3180 header/holder fields; Android private-listener access is not assumed.
+    result['com/tencent/mm/storage/y3.java'] = '''package com.tencent.mm.storage;
+public class y3 {private final String username;public y3(String value){username=value;}public String b1(){return username;}}'''
+    result['qy3/ab.java'] = '''package qy3;
+public class ab {
+ public final com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference J;
+ public final android.view.View G;public final android.widget.TextView m,o,l,h;
+ public final android.view.View.OnTouchListener I;
+ public ab(com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference owner,android.view.View root,android.widget.TextView row){J=owner;G=root;m=row;o=row;l=row;h=row;I=(view,event)->false;}
 }'''
     result['com/tencent/mm/ui/base/preference/Preference.java'] = '''package com.tencent.mm.ui.base.preference;
 public class Preference {public String q;public CharSequence h,m;public Preference(android.content.Context context){}

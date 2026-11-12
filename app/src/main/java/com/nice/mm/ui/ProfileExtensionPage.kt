@@ -19,6 +19,7 @@ internal fun ProfileExtensionPage(
 ) {
     if (section == "colors") {
         Text("资料页颜色", style = MaterialTheme.typography.headlineSmall)
+        Text("默认颜色随微信主题变化，自定义颜色按设置显示", style = MaterialTheme.typography.bodyMedium)
         GradientEditor(model, S.ADD_COLOR, "添加时间颜色", 2)
         GradientEditor(model, S.REAL_COLOR, "实名尾字颜色", 3)
         GradientEditor(model, S.JOIN_COLOR, "进群时间颜色", 3)

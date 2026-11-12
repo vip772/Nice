@@ -29,10 +29,10 @@ object ProfileExtensionFeature {
         if (context.setting(S.SHOW_ID)) {
             header.addProvider(
                 object : ProfileHeader.Provider {
-                    override fun getHeaderText(activity: Activity): String? =
-                        ids.resolveProfileId(activity, ProfileIdRows.ProfileKind.CONTACT)?.let {
-                            "微信 ID：$it"
-                        }
+                    override fun getHeaderText(
+                        activity: Activity,
+                        profile: ProfileIdentity,
+                    ): String = "微信 ID：${profile.memberId}"
                 }
             )
             context.own(ids)
@@ -163,16 +163,11 @@ internal class ProfileAddTimeProvider(
     private val pending = mutableSetOf<String>()
     @Volatile private var closed = false
 
-    override fun getHeaderText(activity: Activity): String? {
-        val id =
-            activity.intent.getStringExtra("Contact_User")
-                ?: activity.intent.getStringExtra("Contact_Username")
-                ?: return null
+    override fun getHeaderText(activity: Activity, profile: ProfileIdentity): String? {
+        val id = profile.memberId
         val entry = synchronized(results) { results[id] }
         val time = entry?.first
-        val group =
-            activity.intent.getStringExtra("Contact_ChatRoomId")
-                ?: activity.intent.getStringExtra("RoomInfo_Id")
+        val group = profile.groupId
         if (
             entry == null ||
                 time == 0L && android.os.SystemClock.elapsedRealtime() - entry.second >= 15_000L
@@ -203,7 +198,8 @@ internal class ProfileAddTimeProvider(
         return "添加时间：${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date(time))}"
     }
 
-    override fun getHeaderColorSpec(activity: Activity): String = context.setting(S.ADD_COLOR)
+    override fun getHeaderColorSpec(activity: Activity): String? =
+        context.setting(S.ADD_COLOR).takeUnless { it == S.ADD_COLOR.defaultValue() }
 
     override fun close() {
         closed = true

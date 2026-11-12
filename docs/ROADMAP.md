@@ -1,3 +1,5 @@
+> 当前资料页修复：Nice 1.0.42（51）修复资料页共享头部挂载、统一联系人／群身份、添加时间有效值回退和默认主题文字颜色；最终资料专项、项目、Compose三组检查3/3通过，683个非文档输入前后SHA256一致。修复清单①定位与原生核对、②生产修复与回归完成2/3；③以本记录所在统一中文提交、远端dev同哈希、干净工作区及交付前输入核对闭环后计源码3/3。用户对1.0.41的实机反馈为仅微信ID成功，其余四项失败；1.0.42四项实机复测0/4，Android/R8、ART与长期性能待验收。未运行Gradle/APK，推送后不跟踪CI，pl只读。 见[修复证据](evidence/profile-extension/repair/REVIEW.md)和[交付核对](evidence/profile-extension/repair/DELIVERY.md)。以下保留历史时点。
+
 > 当前资料页扩展：Nice 1.0.41（50）完成五项生产实现、独立配置／备份及Nice主题页面，来源为pl/dev的678d1bf；最终八组本地检查8/8，682个非文档输入前后及交付前SHA256一致。源码①至③完成，④以本记录所在统一中文提交、远端dev同哈希及干净工作区闭环，满足后4/4。新版实机0/1，Android/R8及长期性能待验收；不运行Gradle/APK，不跟踪CI。详见[功能说明](PROFILE_EXTENSION.md)、[独立证据](evidence/profile-extension/REVIEW.md)及[交付核对](evidence/profile-extension/DELIVERY.md)。以下为历史。
 
 > 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。

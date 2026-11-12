@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.DexQuery
+import com.nice.mm.core.host.HostReflection
 import java.lang.ref.WeakReference
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -22,13 +23,63 @@ internal class ProfileHeader(
     private val targets: ProfileTargets,
 ) : com.nice.mm.core.lifecycle.DeferredCleanup {
     interface Provider {
-        fun getHeaderText(activity: Activity): String?
+        fun getHeaderText(activity: Activity, profile: ProfileIdentity): String?
 
         fun getHeaderColorSpec(activity: Activity): String? = null
     }
 
     private class Row(val owner: Any, val text: String, val color: String?)
 
+    /** Host fields are resolved once per installation on the control worker. */
+    private class NativeBinding(loader: ClassLoader, headerType: Class<*>) {
+        private val holderType = loader.loadClass("qy3.ab")
+        private val contact = HostReflection.findField(headerType, "K")
+        private val group = HostReflection.findField(headerType, "M")
+        private val username = HostReflection.findMethod(contact.type, "b1")
+        private val owner = HostReflection.findField(holderType, "J")
+        private val root = HostReflection.findField(holderType, "G")
+        private val touch = HostReflection.findField(holderType, "I")
+        private val templates =
+            listOf("m", "o", "l", "h").map { HostReflection.findField(holderType, it) }
+
+        init {
+            check(group.type == String::class.java && username.returnType == String::class.java)
+            check(owner.type == headerType && root.type == View::class.java)
+            check(touch.type == View.OnTouchListener::class.java)
+            check(templates.all { TextView::class.java.isAssignableFrom(it.type) })
+        }
+
+        fun identity(activity: Activity, header: Any): ProfileIdentity? =
+            ProfileIdentity.resolve(
+                activity,
+                contact.get(header)?.let { username.invoke(it) as? String },
+                group.get(header) as? String,
+            )
+
+        fun template(header: Any, viewRoot: ViewGroup): Pair<TextView, View.OnTouchListener?>? {
+            val holder = viewRoot.tag ?: return null
+            if (
+                !holderType.isInstance(holder) ||
+                    owner.get(holder) !== header ||
+                    root.get(holder) !== viewRoot
+            )
+                return null
+            for (field in templates) {
+                val row = field.get(holder) as? TextView ?: continue
+                val parent = row.parent as? LinearLayout ?: continue
+                if (parent.orientation != LinearLayout.VERTICAL) continue
+                var ancestor: View? = parent
+                repeat(16) {
+                    if (ancestor === viewRoot)
+                        return row to (touch.get(holder) as? View.OnTouchListener)
+                    ancestor = ancestor?.parent as? View
+                }
+            }
+            return null
+        }
+    }
+
+    private var native: NativeBinding? = null
     private val ROW_TAG = Any()
     private val roots = arrayOfNulls<WeakReference<ViewGroup>>(8)
     @Volatile private var closing = false
@@ -58,6 +109,7 @@ internal class ProfileHeader(
                         0,
                     )
                 )
+        native = NativeBinding(loader, type)
         context.modify(method) { call ->
             val result = call.proceed()
             runCatching {
@@ -119,26 +171,25 @@ internal class ProfileHeader(
         currentActivity = WeakReference(activity)
         currentHeader = WeakReference(header)
         currentRoot = WeakReference(root)
-        currentGroupId =
-            activity.intent?.getStringExtra("Contact_ChatRoomId")
-                ?: activity.intent?.getStringExtra("RoomInfo_Id")
-        currentMemberId =
-            activity.intent?.getStringExtra("room_member")
-                ?: activity.intent?.getStringExtra("Contact_User")
-                ?: activity.intent?.getStringExtra("Chat_User")
-                ?: activity.intent?.getStringExtra("Contact_Username")
-        val templates =
-            findViews(viewRoot) { it is TextView && listenerInfoLongClick(it) === header }
-                .filterIsInstance<TextView>()
-        val parent =
-            templates.map { it.parent }.distinct().singleOrNull() as? LinearLayout ?: return
-        if (parent.orientation != LinearLayout.VERTICAL) return
-        val template = templates.firstOrNull() ?: return
-        val touch = listenerInfoTouch(template)
+        val profile =
+            native?.identity(activity, header)
+                ?: ProfileIdentity.resolve(activity, null, null)
+                ?: return
+        currentGroupId = profile.groupId
+        currentMemberId = profile.memberId
+        // 3180 stores these rows and their touch handler in qy3.ab. This path does not
+        // depend on Android hidden fields or on the identity of instrumented listeners.
+        val binding = native?.template(header, viewRoot) ?: listenerTemplate(viewRoot, header)
+        if (binding == null) {
+            resources.reportStage()
+            return
+        }
+        val (template, touch) = binding
+        val parent = template.parent as LinearLayout
         val rows =
             providers.mapNotNull { provider ->
                 val text =
-                    runCatching { provider.getHeaderText(activity) }
+                    runCatching { provider.getHeaderText(activity, profile) }
                         .onFailure { resources.report(it) }
                         .getOrNull() ?: return@mapNotNull null
                 Row(ROW_TAG, text, provider.getHeaderColorSpec(activity))
@@ -151,6 +202,8 @@ internal class ProfileHeader(
                     row?.parent === parent &&
                         previous?.text == rows[index].text &&
                         previous.color == rows[index].color &&
+                        (!rows[index].color.isNullOrBlank() ||
+                            row.textColors == template.textColors) &&
                         matchesTemplate(row, template)
                 }
         )
@@ -193,6 +246,20 @@ internal class ProfileHeader(
                 }
             parent.addView(row)
         }
+    }
+
+    private fun listenerTemplate(
+        root: ViewGroup,
+        header: View.OnLongClickListener,
+    ): Pair<TextView, View.OnTouchListener?>? {
+        val templates =
+            findViews(root) { it is TextView && listenerInfoLongClick(it) === header }
+                .filterIsInstance<TextView>()
+        val parent =
+            templates.map { it.parent }.distinct().singleOrNull() as? LinearLayout ?: return null
+        if (parent.orientation != LinearLayout.VERTICAL) return null
+        val row = templates.firstOrNull() ?: return null
+        return row to listenerInfoTouch(row)
     }
 
     private fun matchesTemplate(row: TextView, template: TextView): Boolean {
@@ -285,6 +352,7 @@ internal class ProfileHeader(
                     currentRoot = null
                     currentGroupId = null
                     currentMemberId = null
+                    native = null
                     cleaned = true
                 } finally {
                     synchronized(this) { cleanupScheduled = false }

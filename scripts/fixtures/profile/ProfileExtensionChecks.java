@@ -775,6 +775,132 @@ public final class ProfileExtensionChecks {
                     + " binding");
     }
 
+    /** Host metadata remains usable when private Android listener inspection is unavailable. */
+    private static void nativeHeaderBoundary() throws Throwable {
+        setupReader();
+        com.tencent.mm.modelbase.r1.detail = ProfileExtensionChecks::detailResponse;
+        try (var s = new Session()) {
+            s.values.put(ProfileExtensionSettings.ADD_TIME.id(), true);
+            s.values.put(ProfileExtensionSettings.INVITER.id(), true);
+            s.values.put(ProfileExtensionSettings.JOIN_TIME.id(), true);
+            s.values.put(ProfileExtensionSettings.REAL_NAME.id(), true);
+            s.apply();
+            s.healthy();
+            var page = page(true);
+            page.activity
+                    .getIntent()
+                    .putExtra("Contact_User", "")
+                    .putExtra("Contact_Username", "wxid_wrong_intent");
+            page.header.K = new com.tencent.mm.storage.y3("wxid_fixture1");
+            page.header.M = "room@chatroom";
+            var template = (android.widget.TextView) page.root.getChildAt(0);
+            template.setTextColor(0xFFFFFFFF);
+            // Explicit boundary: production cannot rely on reading View.mListenerInfo.
+            template.setOnLongClickListener(null);
+            page.root.setTag(new qy3.ab(page.header, page.root, template));
+            bindMain(page);
+            check(
+                    texts(page).contains("实名尾字：未知"),
+                    "Native holder renders real-name unknown before any data response");
+            s.awaitTasks();
+            Handler.drain();
+            s.awaitTasks();
+            Handler.drain();
+            check(
+                    texts(page).stream().anyMatch(t -> t.startsWith("添加时间：")),
+                    "Native bound contact overrides blank/stale Intent for contact query and"
+                            + " refresh");
+            check(
+                    texts(page).contains("邀请人：wxid_inviter"),
+                    "Native group and member identity drive inviter query and refresh");
+            check(
+                    texts(page).stream().anyMatch(t -> t.startsWith("进群时间：")),
+                    "Native group and member identity drive join time query and refresh");
+            for (int i = 1; i < page.root.getChildCount(); i++) {
+                var row = (android.widget.TextView) page.root.getChildAt(i);
+                check(
+                        row.getTextColors() == template.getTextColors(),
+                        "Default row color inherits native theme, including dark mode");
+                check(
+                        row.mListenerInfo.mOnTouchListener == ((qy3.ab) page.root.getTag()).I,
+                        "Native holder touch behavior copied without private reflection");
+            }
+            template.setTextColor(0xFF000000);
+            bindMain(page);
+            for (int i = 1; i < page.root.getChildCount(); i++)
+                check(
+                        ((android.widget.TextView) page.root.getChildAt(i)).getTextColors()
+                                == template.getTextColors(),
+                        "Native theme change refreshes inherited row colors");
+            s.healthy();
+            s.set(ID, false);
+            check(page.root.getChildCount() == 1, "Native holder rows removed on close");
+            s.values.put(ProfileExtensionSettings.REAL_NAME.id(), true);
+            s.values.put(ProfileExtensionSettings.REAL_COLOR.id(), "#FF123456,#FFABCDEF");
+            s.apply();
+            bindMain(page);
+            check(
+                    page.root.getChildCount() == 2
+                            && ((android.widget.TextView) page.root.getChildAt(1))
+                                            .getPaint()
+                                            .getShader()
+                                    != null,
+                    "Custom gradient retained instead of inheriting theme");
+        }
+        com.tencent.mm.modelbase.r1.detail = null;
+        System.out.println(
+                "PASS native holder without private Android listener inspection, bound"
+                    + " contact/group identity, synchronous unknown and three asynchronous rows,"
+                    + " independent close");
+    }
+
+    private static void addTimeFallback() throws Throwable {
+        setupReader();
+        var normalReader = kh5.z.reader;
+        var reads = new ArrayList<String>();
+        kh5.z.reader =
+                (sql, args) -> {
+                    if (sql.startsWith("SELECT createTime")) {
+                        reads.add(args[0]);
+                        return cursor(List.of("createTime"), List.of(List.of(0L)));
+                    }
+                    if (sql.startsWith("SELECT talkerAddTime")) {
+                        reads.add(args[0]);
+                        return cursor(List.of("talkerAddTime"), List.of(List.of(JOIN)));
+                    }
+                    return normalReader.apply(sql, args);
+                };
+        try (var s = new Session()) {
+            s.values.put(ProfileExtensionSettings.ADD_TIME.id(), true);
+            s.apply();
+            var page = page(false);
+            page.activity
+                    .getIntent()
+                    .putExtra("Contact_User", "")
+                    .putExtra("Contact_Username", " wxid_fixture1 ");
+            bindMain(page);
+            s.awaitTasks();
+            Handler.drain();
+            check(
+                    texts(page).stream().anyMatch(t -> t.startsWith("添加时间：")),
+                    "Valid talkerAddTime used when present createTime has no value");
+            check(
+                    reads.equals(List.of("wxid_fixture1", "wxid_fixture1")),
+                    "Only selected contact queried, at most two date reads");
+            int count = reads.size();
+            bindMain(page);
+            s.awaitTasks();
+            Handler.drain();
+            check(reads.size() == count, "Successful date remains cached on repeated bind");
+            s.healthy();
+        } finally {
+            kh5.z.reader = normalReader;
+        }
+        System.out.println(
+                "PASS blank primary Intent fallback, createTime=0 uses talkerAddTime,"
+                        + " bounded selected-contact query and no repeated date reads");
+    }
+
     private static void realName() throws Throwable {
         com.tencent.mm.modelbase.r1.sent.clear();
         try (var s = new Session()) {
@@ -1361,6 +1487,8 @@ public final class ProfileExtensionChecks {
             coexistence();
             rollback();
             reverseFailures();
+            nativeHeaderBoundary();
+            addTimeFallback();
             business();
             realName();
             faults();

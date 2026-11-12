@@ -1,3 +1,5 @@
+> 1.0.42资料页修复已补齐原生ViewHolder与页面绑定身份核查；最终三组本地检查通过，未新增目标或扩大额度。上一版用户实机仅微信ID成功，其余四项失败，本版仍待复测。完整依据见[修复证据](evidence/profile-extension/repair/REVIEW.md)。
+
 > 1.0.41资料页新增第七个独立功能，完整生效链、实际目标、4MiB缓存＋额外2MiB跨代载荷及七组基础检查之外的业务专项见[资料页说明](PROFILE_EXTENSION.md)与[证据](evidence/profile-extension/REVIEW.md)。下文六功能容量及77图为1.0.34时点；当前声明以FeatureDefinitions为准，新增资料页常驻10、关联组合87，补查动态1不计入常驻数。
 
 > 可信宿主插件扩展（API 2）的完整生效链、资源边界、编写适配与证据见[最终交付](PLUGIN_PLATFORM_DELIVERY.md)和[API](PLUGIN_API.md)。旧isolated模式仍按原路径；host显式选择不是安全沙箱。

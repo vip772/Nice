@@ -1,0 +1,101 @@
+{
+  "host": "WeChat 8.0.78 / 3180",
+  "scope": "Read-only retained original DEX and compiled layout metadata; not an installed-device observation.",
+  "classes": [
+    {
+      "class": "Lqy3/ab;",
+      "dex": "/tmp/wechat8078_dex/classes8.dex",
+      "dex_sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "fields": [
+        {
+          "owner": "Lqy3/ab;",
+          "name": "G",
+          "type": "Landroid/view/View;",
+          "flags": 17
+        },
+        {
+          "owner": "Lqy3/ab;",
+          "name": "I",
+          "type": "Landroid/view/View$OnTouchListener;",
+          "flags": 17
+        },
+        {
+          "owner": "Lqy3/ab;",
+          "name": "J",
+          "type": "Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;",
+          "flags": 4113
+        },
+        {
+          "owner": "Lqy3/ab;",
+          "name": "h",
+          "type": "Landroid/widget/TextView;",
+          "flags": 17
+        },
+        {
+          "owner": "Lqy3/ab;",
+          "name": "l",
+          "type": "Landroid/widget/TextView;",
+          "flags": 17
+        },
+        {
+          "owner": "Lqy3/ab;",
+          "name": "m",
+          "type": "Landroid/widget/TextView;",
+          "flags": 17
+        },
+        {
+          "owner": "Lqy3/ab;",
+          "name": "o",
+          "type": "Landroid/widget/TextView;",
+          "flags": 17
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;",
+      "dex": "/tmp/wechat8078_dex/classes8.dex",
+      "dex_sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "fields": [
+        {
+          "owner": "Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;",
+          "name": "K",
+          "type": "Lcom/tencent/mm/storage/y3;",
+          "flags": 1
+        },
+        {
+          "owner": "Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;",
+          "name": "M",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "apk": "/root/menu-research/wechat8078-current/wechat8078.apk",
+    "path": "r/p/a2l.xml",
+    "sha256": "23fd01338e57d763fb4b15e17f38bafd4ebd29933419524fe085ddf22c02d7b4",
+    "text_file": "native-layout.txt",
+    "text_sha256": "f5204ad09cc9d1a5c259b7303dfe4281dbdce2b0cd1d523c99c270de5290a0ba"
+  },
+  "native_behavior": {
+    "header_bind": "B(View) creates qy3.ab(this,view) in View.tag after J attachment gate.",
+    "identity": "K is the bound contact; K.b1() is used by native B; M is Contact_ChatRoomId from native T.",
+    "holder": "J is header owner; G is bound root; I is native touch listener; m/o/l/h are TextView rows.",
+    "layout": "m/o/l/h share the vertical contact-text LinearLayout in r/p/a2l.xml.",
+    "private_listener_boundary": "Old code returned with no rows when Android private listener metadata was unavailable; no installed-device log confirms that condition on the user phone."
+  },
+  "username_reference": {
+    "owner": "Lim/f2;",
+    "inheritance": [
+      "Lcom/tencent/mm/storage/y3;",
+      "Lcom/tencent/mm/contact/s;",
+      "Lim/f2;"
+    ],
+    "bound_contact": "Lcom/tencent/mm/storage/y3;",
+    "name": "b1",
+    "signature": "()Ljava/lang/String;",
+    "reference_dex": "/tmp/wechat8078_dex/classes.dex",
+    "dex_sha256": "f7794d11eddc225135544e0963e0ae385ba52d8e0e77bd9851ea9b142d50a269"
+  }
+}

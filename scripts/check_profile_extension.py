@@ -41,7 +41,24 @@ for wrapper in ('Lkh5/z;', 'Lkh5/b0;', 'Lb83/l;'):
     expected[wrapper].extend((name, '(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J') for name in ('l', 'm', 'w'))
 for owner, methods in expected.items():
     assert set(methods).issubset(signatures[owner]), owner
-print('PASS retained 3180 profile DEX hashes and exact method contracts', flush=True)
+# Repair adapter contracts are extracted from the same retained original host, not fixture guesses.
+repair = root / 'docs/evidence/profile-extension/repair'
+contract = json.loads((repair / 'native-contract.json').read_text())
+for item in [*contract['classes'], contract['username_reference']]:
+    dex = item.get('dex', item.get('reference_dex'))
+    assert hashlib.sha256(Path(dex).read_bytes()).hexdigest() == item['dex_sha256'], dex
+field_contracts = {item['class']: {(field['name'], field['type']) for field in item['fields']}
+                   for item in contract['classes']}
+assert {('K', 'Lcom/tencent/mm/storage/y3;'), ('M', 'Ljava/lang/String;')} <= field_contracts[
+    'Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;']
+assert {('J', 'Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;'),
+        ('G', 'Landroid/view/View;'), ('I', 'Landroid/view/View$OnTouchListener;'),
+        *[(name, 'Landroid/widget/TextView;') for name in ('m', 'o', 'l', 'h')]} <= field_contracts['Lqy3/ab;']
+import zipfile
+with zipfile.ZipFile(contract['layout']['apk']) as archive:
+    assert hashlib.sha256(archive.read(contract['layout']['path'])).hexdigest() == contract['layout']['sha256']
+assert hashlib.sha256((repair / contract['layout']['text_file']).read_bytes()).hexdigest() == contract['layout']['text_sha256']
+print('PASS retained 3180 profile DEX method, bound identity and native holder/layout contracts', flush=True)
 
 def run(work):
     import shutil
