@@ -30,7 +30,7 @@ public final class FeatureContext {
     public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
         requireActive();
-        var lease = resources.capability(key);
+        var lease = resources.capability(key, id());
         own(lease);
         return lease;
     }

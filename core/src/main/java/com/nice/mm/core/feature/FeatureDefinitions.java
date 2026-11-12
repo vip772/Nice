@@ -13,20 +13,22 @@ public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
             MentionExtensionSettings.ID, "艾特扩展", "黑科技 艾特全体 隐藏艾特 表情艾特 艾特高亮 艾特提醒 头像提醒 @我 @所有人",
             MentionExtensionSettings.ROUTE, MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 32), new FeatureDefinition(
+            Set.of("com.tencent.mm"), Set.of(3180L), 32, new FeatureBudget(16, 32, 32, 8, 4, 64, 1024 * 1024, 4, 4, 2)), new FeatureDefinition(
             AntiRecallSettings.ID, "无视撤回", "黑科技 防撤回 撤回消息 保留消息 图片 视频 语音",
             AntiRecallSettings.ROUTE, AntiRecallSettings.ENABLED, AntiRecallSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 32), new FeatureDefinition(
+            Set.of("com.tencent.mm"), Set.of(3180L), 32, new FeatureBudget(16, 32, 32, 8, 4, 64, 1024 * 1024, 4, 3, 2)), new FeatureDefinition(
             AutoRedPacketSettings.ID, "自动抢红包", "红包转账 自动领取 静默 红包规则 规则模板 默认规则 指定聊天规则 白名单 黑名单 自动回复 通知",
             AutoRedPacketSettings.ROUTE, AutoRedPacketSettings.ENABLED, AutoRedPacketSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 96), new FeatureDefinition(
+            Set.of("com.tencent.mm"), Set.of(3180L), 96, new FeatureBudget(32, 32, 64, 8, 4, 64, 1024 * 1024, 4, 0, 0)), new FeatureDefinition(
             AutoTransferSettings.ID, "自动收款", "红包转账 转账 领取 退回 收款账户 零钱 零钱通 经营账户 规则模板 指定聊天 白名单 黑名单 自动回复 通知",
             AutoTransferSettings.ROUTE, AutoTransferSettings.ENABLED, AutoTransferSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 64), new FeatureDefinition(
+            Set.of("com.tencent.mm"), Set.of(3180L), 64, new FeatureBudget(8, 32, 64, 8, 4, 64, 1024 * 1024, 4, 3, 0)), new FeatureDefinition(
             CustomBalanceSettings.ID, "自定义余额", "红包转账 零钱 余额 钱包 零钱通 经营账户 固定金额 增加金额 减少金额",
             CustomBalanceSettings.ROUTE, CustomBalanceSettings.BALANCE_ENABLED, CustomBalanceSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 32, CustomBalanceSettings.ACTIVATION_SWITCHES));
+            Set.of("com.tencent.mm"), Set.of(3180L), 32, CustomBalanceSettings.ACTIVATION_SWITCHES,
+            new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)));
     private FeatureDefinitions() { }
+    static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }
     public static ConfigSchema schema(Collection<FeatureDefinition> definitions) {
         List<SettingKey<?>> settings = new ArrayList<>();

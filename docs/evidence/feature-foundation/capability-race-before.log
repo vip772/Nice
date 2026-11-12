@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError
+	at com.nice.mm.core.FeatureFoundationChecks.check(FeatureFoundationChecks.java:13)
+	at com.nice.mm.core.FeatureFoundationChecks.capabilityCloseRace(FeatureFoundationChecks.java:133)
+	at com.nice.mm.core.FeatureFoundationChecks.main(FeatureFoundationChecks.java:137)

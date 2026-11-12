@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_balance_coexistence.py"
+  ],
+  "exit_code": 0,
+  "seconds": 75.91
+}

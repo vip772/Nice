@@ -43,7 +43,7 @@ public final class ModificationBudgetChecks {
             }
             check(targets(s).size() == 0, "All physical reservations released");released(s);
         }
-        System.out.println("PASS all nine physical-owner partitions at exact limits; total=111; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup");
+        System.out.println("PASS declared physical-owner partitions at exact limits; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup");
     }
     private static XposedInterface controlled(CountDownLatch entered, CountDownLatch release, AtomicBoolean failUnhook) {
         XposedInterface delegate = api();

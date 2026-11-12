@@ -42,7 +42,7 @@ public final class ConfigCodec {
             if (magic!=MAGIC || (version!=1 && version!=2) || in.readBoolean()!=backup)
                 throw new IOException("Unsupported format/version");
             int count=in.readInt();
-            if (count<0 || count>256) throw new IOException("Invalid entry count");
+            if (count<0 || count>ConfigSchema.MAX_SETTINGS) throw new IOException("Invalid entry count");
             for (int i=0;i<count;i++) {
                 String id=in.readUTF(); int type=in.readUnsignedByte(); Object value;
                 switch(type) {

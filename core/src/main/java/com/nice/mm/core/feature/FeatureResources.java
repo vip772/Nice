@@ -13,6 +13,12 @@ public interface FeatureResources {
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
         throw new UnsupportedOperationException("Host capability unavailable");
     }
+    default <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+            com.nice.mm.core.host.CapabilityKey<T> key, String feature) throws Exception {
+        return capability(key);
+    }
+    /** Production adapters validate complete declaration/binding before any installer runs. */
+    default void validateDefinition(FeatureDefinition definition) { }
     /** Enqueue one control refresh; never reinstall synchronously from a business callback. */
     default void requestReinstallation(String feature) {
         throw new UnsupportedOperationException("Feature recovery unavailable");

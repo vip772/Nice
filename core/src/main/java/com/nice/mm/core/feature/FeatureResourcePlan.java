@@ -1,0 +1,72 @@
+package com.nice.mm.core.feature;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.ToLongFunction;
+
+/** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
+public final class FeatureResourcePlan {
+    public static final int MAX_FEATURES = 256;
+    public static final long MAX_CACHE_BYTES = 32L * 1024 * 1024;
+    private final Map<String, FeatureBudget> budgets;
+    public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
+        if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
+            throw new IllegalArgumentException("Feature declaration capacity exceeded");
+        Map<String, FeatureBudget> next = new HashMap<>();
+        for (FeatureDefinition definition : definitions) {
+            if (java.util.Set.of("database_write_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice")
+                    .contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
+            if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
+                throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
+        }
+        budgets = Map.copyOf(next);
+        requireTotal(FeatureBudget::modifyingTargets, 4096);
+        requireTotal(FeatureBudget::handles, 8192);
+        requireTotal(FeatureBudget::ownedHandles, 8192);
+        requireTotal(FeatureBudget::observations, 4096);
+        requireTotal(FeatureBudget::taskSlots, 2048);
+        requireTotal(FeatureBudget::cacheBytes, MAX_CACHE_BYTES);
+        requireTotal(FeatureBudget::cacheEntries, 65536);
+        requireTotal(FeatureBudget::capabilityLeases, 1024);
+        requireTotal(FeatureBudget::afterTargets, 1024);
+        requireTotal(FeatureBudget::scopedTargets, 1024);
+    }
+    private void requireTotal(ToLongFunction<FeatureBudget> field, long maximum) {
+        if (total(field) > maximum) throw new IllegalArgumentException("Declared runtime envelope exceeded");
+    }
+    public long total(ToLongFunction<FeatureBudget> field) {
+        long total = 0;
+        for (FeatureBudget budget : budgets.values()) total = Math.addExact(total, field.applyAsLong(budget));
+        return total;
+    }
+    public int features() { return budgets.size(); }
+    public FeatureBudget budget(String id) {
+        FeatureBudget budget = budgets.get(id);
+        if (budget == null) throw new IllegalArgumentException("Undeclared resource owner");
+        return budget;
+    }
+    public Map<String, Long> partitions(ToLongFunction<FeatureBudget> field) {
+        Map<String, Long> result = new HashMap<>();
+        budgets.forEach((id, budget) -> result.put(id, field.applyAsLong(budget)));
+        return Map.copyOf(result);
+    }
+    public Map<String, Integer> modifyingPartitions() {
+        Map<String, Integer> result = new HashMap<>();
+        budgets.forEach((id, budget) -> result.put(id, budget.modifyingTargets()));
+        // Exact reviewed adapters retain their own physical partition and caller-specific subscriptions.
+        addAdapter(result, "database_write_sharing", 3);
+        addAdapter(result, "payment_message_sharing", 2);
+        addAdapter(result, "native_system_notice", Math.toIntExact(total(FeatureBudget::scopedTargets)));
+        return Map.copyOf(result);
+    }
+    private static void addAdapter(Map<String, Integer> owners, String id, int capacity) {
+        if (owners.putIfAbsent(id, capacity) != null) throw new IllegalArgumentException("Reserved adapter owner");
+    }
+    public Map<String, Long> handlePartitions() {
+        Map<String, Long> result = new HashMap<>(partitions(FeatureBudget::handles));
+        modifyingPartitions().forEach((id, count) -> result.putIfAbsent(id, count.longValue()));
+        result.put("chat_binding_observers", total(budget -> (long) budget.observations() + budget.afterTargets()));
+        return Map.copyOf(result);
+    }
+}

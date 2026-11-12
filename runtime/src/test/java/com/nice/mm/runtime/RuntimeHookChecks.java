@@ -176,7 +176,7 @@ public class RuntimeHookChecks {
         try (RuntimeServices services = new RuntimeServices(api(), ignored -> { })) {
             for (int i = 0; i < 20; i++) {
                 AtomicInteger first = new AtomicInteger(), second = new AtomicInteger(), nativeCalls = new AtomicInteger();
-                AutoCloseable one = services.after(method, "mention", call -> { first.incrementAndGet(); throw new IllegalStateException(); });
+                AutoCloseable one = services.after(method, "mention_extension", call -> { first.incrementAndGet(); throw new IllegalStateException(); });
                 AutoCloseable two = services.after(method, "anti_recall", call -> {
                     check(call.result().equals(3));
                     second.incrementAndGet();
@@ -266,12 +266,65 @@ public class RuntimeHookChecks {
         first.close(); second.close();
         System.out.println("PASS: payment handles cross-runtime 64-owner budget, rejection cleanup, release/reopen, cleanup Error retry, failed physical unhook retains target until successful retry");
     }
+    static void foundationHookChecks() throws Throwable {
+        Executable method = RuntimeHookChecks.class.getMethod("target", int.class);
+        try (var services = new RuntimeServices(api(), failure -> {})) {
+            for (int cycle = 0; cycle < 20; cycle++) {
+                var observed = new AtomicInteger();var after = new AtomicInteger();
+                var first = services.observe(method, "mention_extension", target -> observed.incrementAndGet());
+                var second = services.after(method, "anti_recall", call -> {
+                    check(call.result().equals(3) && call.argument(0).equals(2));
+                    try { call.argument(0, 9);throw new AssertionError(); } catch (UnsupportedOperationException expected) { }
+                    try { call.proceed();throw new AssertionError(); } catch (UnsupportedOperationException expected) { }
+                    catch (Throwable failure) { throw new AssertionError(failure); }
+                    after.incrementAndGet();
+                });
+                check(hooks.size() == 1);
+                boolean rejected = false;
+                try { services.modify(method, "custom_balance", call -> call.proceed()); }
+                catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+                check(rejected);
+                rejected = false;
+                try { services.scoped(method, "mention_extension"); }
+                catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+                check(rejected);
+                var calls = new AtomicInteger();check(invoke(method, calls, null).equals(3));
+                check(calls.get() == 1 && observed.get() == 1 && after.get() == 1);
+                RuntimeException hostFailure = new RuntimeException();
+                try { invoke(method, calls, hostFailure);throw new AssertionError(); }
+                catch (RuntimeException expected) { check(expected == hostFailure); }
+                check(observed.get() == 1 && after.get() == 1);
+                if (cycle % 2 == 0) first.close(); else second.close();
+                check(hooks.size() == 1);first.close();second.close();check(hooks.isEmpty());
+                var exclusive = services.modify(method, "custom_balance", call -> call.proceed());
+                rejected = false;
+                try { services.observe(method, "mention_extension", target -> {}); }
+                catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+                check(rejected);exclusive.close();
+            }
+            var retry = services.after(method, "anti_recall", call -> {});
+            failUnhook = true;
+            try { retry.close();throw new AssertionError(); } catch (IllegalStateException expected) { }
+            finally { failUnhook = false; }
+            check(hooks.containsKey(method));retry.close();check(hooks.isEmpty());
+            var scoped = services.scoped(method, "anti_recall");
+            failUnhook = true;
+            try { scoped.close();throw new AssertionError(); } catch (IllegalStateException expected) { }
+            finally { failUnhook = false; }
+            boolean rejected = false;
+            try { services.after(method, "mention_extension", call -> {}); }
+            catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+            check(rejected);scoped.close();check(hooks.isEmpty());
+        }
+        System.out.println("PASS observe/after shared read-only physical Hook, host-once/failure propagation, both close orders, 20 cycles, bidirectional modify/scoped conflicts and failed after/scoped unhook retry");
+    }
     public static void main(String[] args) throws Throwable {
         com.nice.mm.runtime.host.payment.PaymentReflectionChecks.run();
         com.nice.mm.runtime.PaymentDatabaseCoexistenceChecks.run();
         PaymentMessageCoexistenceChecks.run();
         PaymentRuleDependencyChecks.run();
         paymentBudgetChecks();
+        foundationHookChecks();
         com.nice.mm.runtime.platform.MessageStorageChecks.run();
         sharedResumeChecks();
         selfRecallChecks();

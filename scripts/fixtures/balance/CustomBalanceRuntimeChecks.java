@@ -219,7 +219,7 @@ public final class CustomBalanceRuntimeChecks {
                         values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", !balanceFirst)));
                         registry.apply(values, 3180);
                         int baseline = nativeHooks.size();
-                        check(baseline == (balanceFirst ? 13 : 32), "Single side baseline");
+                        check(baseline == (balanceFirst ? 13 : 32), "Single side baseline: " + baseline + " states=" + registry.states() + " errors=" + errors);
                         configure(values, 1, "increase", "10.00");
                         values.putAll(AutoTransferSettings.patch(values, Map.of("transfer_auto_enable", true)));
                         values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", true)));

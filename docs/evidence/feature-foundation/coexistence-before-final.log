@@ -1,0 +1,97 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS declared physical-owner partitions at exact limits; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup
+PASS in-flight duplicate reservation, install failure rollback, general-handle refusal rollback, failed unhook retains target/quota until explicit retry
+PASS real balance installer: 11 exact host targets; 7 active account combinations; 3 amount modes; nested setters/replayed displays, mall kind, LQT cents, host-once/error, late callback, 20 reopen cycles and zero cache/handle residue
+PASS every balance native-install failure (1..11) rolls back; cache quota rejection before install and clean retry
+PASS real balance + full transfer + four redpacket Hook installers + recall/mention target owners: both install/close orders, 43 physical targets; owner partitions, independent configuration and cleanup. Recall/mention bodies are pass-through fixtures
+PASS all 11 balance installation failures with active transfer/redpacket preserve existing Hook handle identities and states
+PASS failed unhook retains quota and inactive callback until retry; callback-close and install-close races release all handles/cache
+PASS weak state capacity=64, no live-state eviction, host-preserving overflow, maximum input=256 and zero retained cache after close
+PASS full production transfer root: physical=5, general-handles=10, owned-handles=24, defaults off, real pending timer cleanup and 20 full reopen cycles
+PASS production AddMsg payload -> shared Hook -> transfer observer -> freshness/rules/dedup -> transfer API -> native queue: both entries, four image statuses, old messages, outgoing/completed/group, close/late callback, sends=9; only host/Android/API102 native chain are fixtures, no device/payment acceptance
+PASS transfer/redpacket production installers with real registry/API102/budgets: both enable/disable orders, recall/mention target-owner coexistence, physical=32, independent message survival; every transfer native-install position rolls back with and without redpacket. Recall/mention callbacks and Android/host declarations are explicit fixtures; no device/payment acceptance
+PASS: real payment Hook installation compat DB 8/19 -> message 10/21 -> UI 24/35 -> receive 26/37 -> open 28/39 targets/subscriptions; actual 32-target/48-subscription budgets; both recall install/close orders; 20 full reopen cycles per order; diagnostics gate; all 28 native-install failure positions roll back to zero
+FULL_OWNER_USAGE {anti_recall=14, auto_redpacket=25, auto_transfer=0, custom_balance=11, database_write_sharing=3, mention_extension=14, native_system_notice=2, payment_message_sharing=2}
+FULL_TARGET private void com.tencent.wcdb.compat.SQLiteStatement.execute(com.tencent.wcdb.core.Handle,android.os.CancellationSignal)
+FULL_TARGET public boolean com.tencent.kinda.framework.WxCrossServices.startLqtDetailUseCaseWithBalanceInMMProcess(android.content.Context,long)
+FULL_TARGET public boolean com.tencent.mm.autogen.events.RevokeNativeMsgEvent.e()
+FULL_TARGET public boolean com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.onSceneEnd(int,int,java.lang.String,com.tencent.mm.modelbase.m1)
+FULL_TARGET public boolean com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onSceneEnd(int,int,java.lang.String,com.tencent.mm.modelbase.m1)
+FULL_TARGET public boolean com.tencent.mm.ui.widget.MMNeat7extView.onTouchEvent(android.view.MotionEvent)
+FULL_TARGET public boolean com.tencent.neattextview.textview.view.NeatTextView.onTouchEvent(android.view.MotionEvent)
+FULL_TARGET public c72.y(java.lang.String,java.lang.String,com.tencent.mm.storage.emotion.EmojiInfo,long,int,int)
+FULL_TARGET public com.tencent.wcdb.core.PreparedStatement com.tencent.wcdb.core.Handle.preparedWithMainStatement(com.tencent.wcdb.winq.Statement)
+FULL_TARGET public com.tencent.wcdb.core.PreparedStatement com.tencent.wcdb.core.Handle.preparedWithMainStatement(java.lang.String)
+FULL_TARGET public final void com.tencent.neattextview.textview.view.NeatTextView.setHint(java.lang.CharSequence)
+FULL_TARGET public int android.database.sqlite.SQLiteDatabase.update(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[])
+FULL_TARGET public int android.database.sqlite.SQLiteDatabase.updateWithOnConflict(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[],int)
+FULL_TARGET public int com.tencent.mm.storage.f9.Qc(long,com.tencent.mm.storage.e9,boolean)
+FULL_TARGET public int com.tencent.wcdb.compat.SQLiteDatabase.delete(java.lang.String,java.lang.String,java.lang.String[])
+FULL_TARGET public int com.tencent.wcdb.compat.SQLiteDatabase.updateWithOnConflict(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[],int)
+FULL_TARGET public int com.tencent.wcdb.database.SQLiteDatabase.update(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[])
+FULL_TARGET public int com.tencent.wcdb.database.SQLiteDatabase.updateWithOnConflict(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[],int)
+FULL_TARGET public int pc5.kk0.op(int,java.lang.Object[])
+FULL_TARGET public long com.tencent.mm.storage.f9.Bb(com.tencent.mm.storage.e9,boolean)
+FULL_TARGET public long com.tencent.mm.storage.f9.yb(com.tencent.mm.storage.e9)
+FULL_TARGET public long com.tencent.wcdb.compat.SQLiteDatabase.insertWithOnConflict(java.lang.String,java.lang.String,android.content.ContentValues,int)
+FULL_TARGET public static boolean com.tencent.mm.pluginsdk.model.app.k0.U(com.tencent.mm.pluginsdk.model.app.s0)
+FULL_TARGET public static com.tencent.mm.modelbase.q0 com.tencent.mm.plugin.messenger.foundation.a2.b(com.tencent.mm.modelbase.p0,pc5.p35,tn3.e5)
+FULL_TARGET public static com.tencent.mm.plugin.remittance.model.a1 com.tencent.mm.plugin.remittance.model.h1.I(org.json.JSONObject)
+FULL_TARGET public static java.lang.String vu1.d1.a(com.tencent.mm.storage.e9)
+FULL_TARGET public static long b41.aa.n(java.lang.String,long)
+FULL_TARGET public static void b41.aa.f(com.tencent.mm.storage.e9,boolean)
+FULL_TARGET public void android.app.Activity.onResume()
+FULL_TARGET public void b41.t.c(java.lang.String,long,com.tencent.mm.modelbase.p0,java.lang.String,java.lang.String,java.lang.String)
+FULL_TARGET public void com.robinhood.ticker.TickerView.d(java.lang.String,boolean)
+FULL_TARGET public void com.robinhood.ticker.TickerView.setText(java.lang.String)
+FULL_TARGET public void com.robinhood.ticker.TickerView.setTextSize(float)
+FULL_TARGET public void com.tencent.mm.feature.emoji.b0.sj(java.lang.String,com.tencent.mm.storage.emotion.EmojiInfo,com.tencent.mm.storage.e9,com.tencent.mm.plugin.msg.MsgIdTalker,p95.d,int)
+FULL_TARGET public void com.tencent.mm.modelsimple.b1.run()
+FULL_TARGET public void com.tencent.mm.modelsimple.c1.run()
+FULL_TARGET public void com.tencent.mm.modelsimple.d1.J(java.lang.String,java.lang.String,com.tencent.mm.storage.e9,java.lang.String)
+FULL_TARGET public void com.tencent.mm.modelsimple.d1.onGYNetEnd(int,int,int,java.lang.String,com.tencent.mm.network.y0,byte[])
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.h6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.i6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.n6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.o6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyBeforeDetailUI.onCreate(android.os.Bundle)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyDetailUI.onCreate(android.os.Bundle)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyDetailUI.onResume()
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewDetailUI.onCreate(android.os.Bundle)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewDetailUI.onResume()
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.initView()
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.onCreate(android.os.Bundle)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.onDestroy()
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.initView()
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onCreate(android.os.Bundle)
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onDestroy()
+FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onResume()
+FULL_TARGET public void com.tencent.mm.plugin.mall.ui.MallWalletSectionCellView.c(pc5.zr6,org.json.JSONObject,boolean,java.lang.String,boolean,ad1.z0,com.tencent.mm.plugin.wallet_core.utils.j2)
+FULL_TARGET public void com.tencent.mm.plugin.messenger.foundation.a2.c(pc5.k4,java.lang.Object,int,pc5.p35,tn3.e5)
+FULL_TARGET public void com.tencent.mm.plugin.remittance.model.h1.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+FULL_TARGET public void com.tencent.mm.plugin.remittance.model.n0.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.e(java.lang.String,boolean)
+FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.f(java.lang.String,boolean,boolean,boolean)
+FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.g(java.lang.String,boolean)
+FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.setFirstMoney(java.lang.String)
+FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.setMoney(java.lang.String)
+FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.setNewMoney(java.lang.String)
+FULL_TARGET public void com.tencent.mm.storage.e9.k1(int)
+FULL_TARGET public void com.tencent.mm.storage.e9.setType(int)
+FULL_TARGET public void com.tencent.mm.storage.e9.v3()
+FULL_TARGET public void com.tencent.mm.ui.chatting.adapter.k.E0(vv5.s0,int)
+FULL_TARGET public void com.tencent.mm.ui.chatting.viewitems.b0.o(com.tencent.mm.ui.chatting.viewitems.h0,gk5.d,java.lang.String,com.tencent.mm.storage.e9)
+FULL_TARGET public void com.tencent.mm.ui.widget.MMNeat7extView.b(java.lang.CharSequence)
+FULL_TARGET public void com.tencent.mm.ui.widget.MMNeat7extView.c(java.lang.CharSequence,android.widget.TextView$BufferType,java.lang.Boolean)
+FULL_TARGET public void com.tencent.neattextview.textview.view.NeatTextView.b(java.lang.CharSequence)
+FULL_TARGET public void com.tencent.neattextview.textview.view.NeatTextView.c(java.lang.CharSequence,android.widget.TextView$BufferType,java.lang.Boolean)
+FULL_TARGET public void com.tencent.wcdb.compat.SQLiteDatabase.beginTransactionWithListener(android.database.sqlite.SQLiteTransactionListener)
+FULL_TARGET public void com.tencent.wcdb.compat.SQLiteDatabase.endTransaction()
+FULL_TARGET public void rn3.p1.d(com.tencent.mm.storage.e9)
+FULL_TARGET public void xl5.g.h(vv5.s0,vv5.c,int,int,boolean,java.util.List)
+PASS complete production installers: both install/close orders, existing=66 / balance=11 / combined=77 fixture targets, independent config, direct/nested Ticker, 80 full reopen cycles, no hook/cache/handle/listener residue
+PASS each existing feature with balance: both enable orders, both isolated close paths and retained native-handle identities
+PASS 11 balance install failures preserve full existing graph; all four existing installer failures preserve active balance; successful explicit retry and zero residue
+PASS full production coexistence and exact physical-owner budgets; SDK/API102 and JVM fixtures only, no device acceptance

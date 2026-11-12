@@ -4,6 +4,8 @@ import java.util.*;
 
 /** Single registry used by persistence, IPC and backup. New settings cannot omit a policy. */
 public final class ConfigSchema {
+    /** Registration ceiling only; serialized configurations retain the independent 1 MiB limit. */
+    public static final int MAX_SETTINGS = 8192;
     public static final SettingKey<Boolean> LOGGING_ENABLED = new SettingKey<>(
             "diagnostics.logging_enabled", "diagnostics", Boolean.class, false, 1,
             BackupPolicy.INCLUDE, value -> true);
@@ -15,7 +17,7 @@ public final class ConfigSchema {
                 !(key.type()==Boolean.class || key.type()==Integer.class || key.type()==String.class) ||
                 registered.put(key.id(),key)!=null) throw new IllegalArgumentException("Invalid or duplicate setting");
         }
-        if (registered.size()>256) throw new IllegalArgumentException("Too many settings");
+        if (registered.size()>MAX_SETTINGS) throw new IllegalArgumentException("Too many settings");
         keys=Collections.unmodifiableMap(registered);
     }
     public static ConfigSchema standard() { return com.nice.mm.core.feature.FeatureDefinitions.schema(com.nice.mm.core.feature.FeatureDefinitions.all()); }

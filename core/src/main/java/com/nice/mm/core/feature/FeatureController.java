@@ -60,7 +60,7 @@ public final class FeatureController implements AutoCloseable {
             scope = null;
         }
         transitioning=true; state=State.STARTING;
-        ResourceScope next=new ResourceScope(capacity, this::report, (id.equals("auto_redpacket") || id.equals("auto_transfer")));
+        ResourceScope next=new ResourceScope(capacity, this::report, true);
         scope=next;
         long ticket=generation.incrementAndGet();
         try {

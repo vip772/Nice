@@ -1,0 +1,56 @@
+{
+  "baseline": "9bb2215ebaafe9fdf8114a37c98e3d4eaaa88c54",
+  "started_utc": "2026-11-12T04:38:21.518130+00:00",
+  "finished_utc": "2026-11-12T04:40:23.941759+00:00",
+  "input_count": 385,
+  "inputs_unchanged": true,
+  "checks": {
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 66.09
+    },
+    "sdk-api102-runtime": {
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "exit_code": 0,
+      "seconds": 103.79
+    },
+    "sdk-compose": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 119.82
+    },
+    "host-status": {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 8.97
+    },
+    "coexistence": {
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 115.3
+    }
+  }
+}

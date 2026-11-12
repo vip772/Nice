@@ -52,6 +52,22 @@ internal fun LogPage(model: SettingsModel, modifier: Modifier) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text("导出日志") }
         }
+        DetailCard("功能运行状态") {
+            for (feature in com.nice.mm.core.feature.FeatureDefinitions.all()) {
+                val configured = if (feature.enabledIn(model.configuration)) "已开启" else "已关闭"
+                val state = when (model.diagnostics.getString("feature." + feature.id())) {
+                    "ENABLED" -> "已安装"
+                    "DISABLED" -> "已停用"
+                    "FAILED" -> "安装或清理失败"
+                    "UNSUPPORTED" -> "当前微信版本或进程不支持"
+                    "STARTING" -> "正在安装"
+                    "STOPPING" -> "正在关闭"
+                    else -> "等待微信运行反馈"
+                }
+                Text("${feature.title()}：配置$configured · 微信最近反馈：$state",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         if (lines.isEmpty()) Text("暂无记录")
         lines.asReversed().forEach { line -> Text(line, style = MaterialTheme.typography.bodySmall) }
     }

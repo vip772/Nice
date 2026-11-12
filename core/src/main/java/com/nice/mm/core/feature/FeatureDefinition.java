@@ -11,13 +11,27 @@ import java.util.Set;
 public record FeatureDefinition(String id, String title, String keywords, String route,
                                 SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                                 Set<String> processes, Set<Long> versions, int resourceLimit,
-                                List<SettingKey<Boolean>> activationSwitches) {
+                                List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget) {
     public FeatureDefinition(String id, String title, String keywords, String route,
                              SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                              Set<String> processes, Set<Long> versions, int resourceLimit) {
-        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit, List.of(enabled));
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
+                List.of(enabled), FeatureBudget.UNDECLARED);
+    }
+    public FeatureDefinition(String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit,
+                             List<SettingKey<Boolean>> activationSwitches) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
+                activationSwitches, FeatureBudget.UNDECLARED);
+    }
+    public FeatureDefinition(String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit, FeatureBudget budget) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit, List.of(enabled), budget);
     }
     public FeatureDefinition {
+        Objects.requireNonNull(budget);
         Objects.requireNonNull(id);
         Objects.requireNonNull(title);
         Objects.requireNonNull(keywords);

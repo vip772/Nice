@@ -9,6 +9,7 @@ public final class SharedTasks implements AutoCloseable {
     private final ThreadPoolExecutor executor;
     private final Map<String, TaskOwner> owners = new HashMap<>();
     private final int featureLimit;
+    private Map<String, Long> partitions;
     private boolean closed;
     public SharedTasks(int threads, int queue, int featureLimit) {
         if (threads < 1 || queue < 1 || featureLimit < 1) throw new IllegalArgumentException();
@@ -19,8 +20,15 @@ public final class SharedTasks implements AutoCloseable {
                 }, new ThreadPoolExecutor.AbortPolicy());
         executor.allowCoreThreadTimeOut(true);
     }
+    public SharedTasks(int threads, Map<String, Long> partitions) {
+        this(threads, Math.max(1, Math.toIntExact(partitions.values().stream().mapToLong(Long::longValue).sum())),
+                Math.max(1, partitions.size()));
+        this.partitions = Map.copyOf(partitions);
+    }
     public synchronized TaskOwner open(String id, int tasks, Consumer<Throwable> errors) {
         Objects.requireNonNull(id);
+        if (partitions != null && (tasks < 1 || tasks > partitions.getOrDefault(id, 0L)))
+            throw new RejectedExecutionException("Undeclared task capacity");
         if (closed) throw new RejectedExecutionException("Pool closed");
         TaskOwner previous = owners.get(id);
         if (previous != null) {

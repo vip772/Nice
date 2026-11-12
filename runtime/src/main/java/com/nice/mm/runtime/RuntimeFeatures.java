@@ -11,17 +11,17 @@ import java.util.stream.Collectors;
 final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
-        Map<String, FeatureRegistry.Installer> installers = Map.of(
-                com.nice.mm.core.feature.MentionExtensionSettings.ID,
-                context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application),
-                com.nice.mm.core.feature.AntiRecallSettings.ID,
-                context -> com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, application),
-                com.nice.mm.core.feature.AutoRedPacketSettings.ID,
-                context -> com.nice.mm.runtime.features.redpacket.core.AutoRedPacketFeature.install(context, application),
-                com.nice.mm.core.feature.AutoTransferSettings.ID,
-                context -> com.nice.mm.runtime.features.transfer.AutoTransferFeature.install(context, application),
-                com.nice.mm.core.feature.CustomBalanceSettings.ID,
-                context -> com.nice.mm.runtime.features.balance.CustomBalanceFeature.install(context, application));
+        Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.MentionExtensionSettings.ID,
+                        context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AntiRecallSettings.ID,
+                        context -> com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AutoRedPacketSettings.ID,
+                        context -> com.nice.mm.runtime.features.redpacket.core.AutoRedPacketFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AutoTransferSettings.ID,
+                        context -> com.nice.mm.runtime.features.transfer.AutoTransferFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.CustomBalanceSettings.ID,
+                        context -> com.nice.mm.runtime.features.balance.CustomBalanceFeature.install(context, application)));
         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
         for (FeatureDefinition definition : FeatureDefinitions.all())

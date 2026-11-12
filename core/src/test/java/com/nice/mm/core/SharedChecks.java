@@ -43,7 +43,7 @@ public final class SharedChecks {
         }, failure -> {});
         AutoCloseable bad = broken.subscribe("point","a",event -> {});
         try { bad.close(); throw new AssertionError(); } catch (IOException expected) { }
-        check(broken.pointCount()==1 && broken.subscriptionCount()==0);
+        check(broken.pointCount()==1 && broken.subscriptionCount()==1); // Failed unhook retains the subscription reservation until cleanup succeeds.
         rejects(() -> broken.subscribe("point","a",event -> {})); broken.close();
         SharedHooks<String,String> failed = new SharedHooks<>(1,1,1,1,(key,callback) -> {
             throw new IOException();

@@ -18,8 +18,11 @@ public final class RuntimeDiagnostics {
     private static final int MAX_BYTES = 64 * 1024;
     private static final String[] FIELDS = {"framework", "frameworkVersion", "frameworkCode", "api",
             "properties", "hostName", "hostPackage", "hostVersion", "hostCode", "process",
-            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis", "feature.auto_transfer", "feature.auto_redpacket",
-            "feature.mention_extension", "feature.anti_recall"};
+            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis"};
+    private static final java.util.List<String> FEATURE_FIELDS = com.nice.mm.core.feature.FeatureDefinitions.all().stream()
+            .map(definition -> "feature." + definition.id()).toList();
+    private static final java.util.Set<String> FEATURE_STATES = java.util.Set.of(
+            "DISABLED", "STARTING", "ENABLED", "STOPPING", "FAILED", "UNSUPPORTED");
     private final AtomicFile file;
 
     public RuntimeDiagnostics(Context context) {
@@ -55,6 +58,13 @@ public final class RuntimeDiagnostics {
                 for (String field : FIELDS) {
                     String value = report.getString(field);
                     if (value != null) status.put(field, bounded(value, 512));
+                }
+                for (String field : FEATURE_FIELDS) {
+                    String value = report.getString(field);
+                    if (value != null) {
+                        if (!FEATURE_STATES.contains(value)) throw new IllegalArgumentException("Invalid feature state");
+                        status.put(field, value);
+                    }
                 }
                 long now = System.currentTimeMillis();
                 status.put("lastReport", now);
@@ -119,6 +129,7 @@ public final class RuntimeDiagnostics {
                 JSONObject status = root.optJSONObject("status");
                 if (status != null) {
                     for (String field : FIELDS) result.putString(field, status.optString(field, "未读取"));
+                    for (String field : FEATURE_FIELDS) result.putString(field, status.optString(field, "UNKNOWN"));
                     result.putString("state", status.optString("state"));
                     result.putLong("lastReport", status.optLong("lastReport"));
                 }

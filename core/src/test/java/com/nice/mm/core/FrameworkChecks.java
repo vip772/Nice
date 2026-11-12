@@ -29,14 +29,15 @@ public final class FrameworkChecks {
         check(controller.enable(s -> session[0]=s)); check(!old.isActive() && session[0].isActive()); controller.close();
         AtomicInteger errorReleased = new AtomicInteger();
         FeatureController errorController = new FeatureController("error_test", 4, failure -> { throw new LinkageError(); });
+        var cleanupAttempts = new AtomicInteger();
         check(!errorController.enable(s -> {
             session[0] = s;
             s.own(errorReleased::incrementAndGet);
-            s.own(() -> { throw new LinkageError(); });
+            s.own(() -> { if (cleanupAttempts.incrementAndGet() == 1) throw new LinkageError(); });
             throw new AssertionError("injected installer failure");
         }));
         check(errorController.state() == FeatureController.State.FAILED && !session[0].isActive() && errorReleased.get() == 1);
-        check(errorController.enable(s -> session[0] = s));
+        check(errorController.enable(s -> session[0] = s) && cleanupAttempts.get() == 2);
         errorController.close();
         ConfigSchema schema=ConfigSchema.standard();
         Map<String,Object> values=new TreeMap<>(schema.defaults());

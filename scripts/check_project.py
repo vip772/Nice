@@ -28,7 +28,7 @@ for p in (root/'app/src/main/res').glob('mipmap-anydpi-*/*.xml'):
 sources=list((root/'core/src').rglob('*.java'))
 with tempfile.TemporaryDirectory(prefix='nice-check-') as output:
     subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',output,*map(str,sources)],check=True)
-    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks','ControlChecks','SharedChecks','FeatureSelectionChecks','CustomBalanceSettingChecks','FeatureContextChecks','MentionChecks','AntiRecallChecks','HostFoundationChecks','KeyedCallbackChecks','PaymentSettingChecks', 'PaymentTransactionChecks', 'PaymentStatisticsChecks', 'PaymentStatRecoveryChecks', 'BoundedStateChecks']:
+    for suite in ['CoreChecks','FrameworkChecks','UiFoundationChecks','ControlChecks','SharedChecks','FeatureFoundationChecks','FeatureSelectionChecks','CustomBalanceSettingChecks','FeatureContextChecks','MentionChecks','AntiRecallChecks','HostFoundationChecks','KeyedCallbackChecks','PaymentSettingChecks', 'PaymentTransactionChecks', 'PaymentStatisticsChecks', 'PaymentStatRecoveryChecks', 'BoundedStateChecks']:
         subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
 print('PASS: XML, application identity and initial source boundary guardrails')
 

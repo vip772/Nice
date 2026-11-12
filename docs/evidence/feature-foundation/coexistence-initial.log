@@ -1,0 +1,17 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS all nine physical-owner partitions at exact limits; total=111; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup
+PASS in-flight duplicate reservation, install failure rollback, general-handle refusal rollback, failed unhook retains target/quota until explicit retry
+PASS real balance installer: 11 exact host targets; 7 active account combinations; 3 amount modes; nested setters/replayed displays, mall kind, LQT cents, host-once/error, late callback, 20 reopen cycles and zero cache/handle residue
+PASS every balance native-install failure (1..11) rolls back; cache quota rejection before install and clean retry
+Exception in thread "main" java.lang.AssertionError: Single side baseline
+	at com.nice.mm.runtime.CustomBalanceRuntimeChecks.check(CustomBalanceRuntimeChecks.java:383)
+	at com.nice.mm.runtime.CustomBalanceRuntimeChecks.coexistence(CustomBalanceRuntimeChecks.java:222)
+	at com.nice.mm.runtime.CustomBalanceRuntimeChecks.main(CustomBalanceRuntimeChecks.java:381)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_balance_coexistence.py", line 45, in <module>
+    subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + temporary,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-full-coexistence-tazl8avd', '-cp', '/tmp/join-json-20240303.jar:/tmp/nice-full-coexistence-tazl8avd:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.CustomBalanceRuntimeChecks']' returned non-zero exit status 1.

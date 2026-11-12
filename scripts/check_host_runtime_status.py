@@ -148,6 +148,13 @@ public class HostStatusChecks {
   check(resolver.observer==null);
   // Storage ordering: old reports never overwrite a newer report/session; current errors still persist.
   var diagnostics=new RuntimeDiagnostics(new android.content.Context());var accept=RuntimeDiagnostics.class.getDeclaredMethod("report",Bundle.class,boolean.class);accept.setAccessible(true);
+  for(var feature:FeatureDefinitions.all()) {
+   var sample=report("33333333-3333-3333-3333-333333333333",System.currentTimeMillis()+1000,1,"state","已加载");
+   sample.putString("feature."+feature.id(),"ENABLED");
+   accept.invoke(diagnostics,sample,false);
+   check(status().getString("feature."+feature.id()).equals("ENABLED"));
+   java.nio.file.Files.deleteIfExists(new java.io.File(android.content.Context.directory, "runtime-status.json").toPath());
+  }
   long now=System.currentTimeMillis()+1000;String session="11111111-1111-1111-1111-111111111111";
   accept.invoke(diagnostics,report(session,now,1,"loaded","已加载"),true);
   accept.invoke(diagnostics,report(session,now,3,"state","已加载"),true);

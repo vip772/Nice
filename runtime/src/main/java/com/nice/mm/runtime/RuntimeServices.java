@@ -1,14 +1,18 @@
 package com.nice.mm.runtime;
 
 import com.nice.mm.core.lifecycle.*;
+import com.nice.mm.core.feature.FeatureBudget;
+import com.nice.mm.core.feature.FeatureDefinitions;
+import com.nice.mm.core.feature.FeatureResourcePlan;
 import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.Executable;
 import java.util.function.Consumer;
 
 /** One budget domain per host runtime. Business resources must be owned by feature sessions. */
 public final class RuntimeServices implements com.nice.mm.core.feature.FeatureResources, AutoCloseable {
-    private final com.nice.mm.core.host.HostCapabilities capabilities =
-            new com.nice.mm.core.host.HostCapabilities(32, 128);
+    private final FeatureResourcePlan plan;
+    private final com.nice.mm.core.host.HostCapabilities capabilities;
+    private final ResourceBudget capabilityLeases, scopedSubscriptions;
     public void initializeHost(android.app.Application application) throws Exception {
         var identity = com.nice.mm.runtime.host.HostEnvironment.capture(application);
         capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY,
@@ -20,6 +24,25 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
         com.nice.mm.runtime.host.HostEnvironment.requireWorker();
         return capabilities.acquire(key);
+    }
+    @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+            com.nice.mm.core.host.CapabilityKey<T> key, String feature) throws Exception {
+        AutoCloseable permit = capabilityLeases.reserve(feature, 1);
+        final com.nice.mm.core.host.CapabilityLease<T> lease;
+        try { lease = capability(key); }
+        catch (Exception | Error failure) { permit.close(); throw failure; }
+        return new com.nice.mm.core.host.CapabilityLease<>() {
+            private boolean closed;
+            public T get() { return lease.get(); }
+            public synchronized void close() throws Exception {
+                if (closed) return;
+                lease.close(); permit.close(); closed = true;
+            }
+        };
+    }
+    @Override public void validateDefinition(com.nice.mm.core.feature.FeatureDefinition definition) {
+        if (!plan.budget(definition.id()).equals(definition.budget()))
+            throw new IllegalArgumentException("Runtime resource declaration mismatch");
     }
     @Override public String moduleApkPath() {
         var info = api.getModuleApplicationInfo();
@@ -34,29 +57,33 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (callback == null) throw new IllegalStateException("Feature recovery unavailable");
         callback.run();
     }
-    private final SharedTasks tasks = new SharedTasks(2, 32, 128);
+    private final SharedTasks tasks;
     private static final ResourceBudget PAYMENT_HANDLES = new ResourceBudget(128, 64, 8);
-    private final ResourceBudget handles = new ResourceBudget(512, 32, 128);
-    private final ResourceBudget cacheBytes = new ResourceBudget(8L * 1024 * 1024, 1024 * 1024, 128);
-    private final SharedHooks<Executable, Executable> hooks;
+    private final ResourceBudget handles, ownedHandles;
+    private final ResourceBudget cacheBytes, cacheEntries, observations, afterSubscriptions;
+    private final SharedHooks<Executable, com.nice.mm.core.feature.FeatureInvocation> hooks;
     private final XposedInterface api;
     private final Consumer<Throwable> errors;
-    private final ModificationTargets modifying = new ModificationTargets();
+    private final ModificationTargets modifying;
 
     /** Reviewed physical-target partitions. One owner cannot spend another owner's capacity. */
     static final class ModificationTargets {
-        static final java.util.Map<String, Integer> LIMITS = java.util.Map.of(
-                "mention_extension", 16, "anti_recall", 16, "auto_redpacket", 32,
-                "auto_transfer", 8, "custom_balance", 24, "database_write_sharing", 3,
-                "payment_message_sharing", 2, "chat_binding_observers", 8, "native_system_notice", 2);
+        static final java.util.Map<String, Integer> LIMITS = new FeatureResourcePlan(FeatureDefinitions.all()).modifyingPartitions();
+        private final java.util.Map<String, Integer> limits;
+        private final java.util.Set<Executable> observations = new java.util.HashSet<>();
+        ModificationTargets(java.util.Map<String, Integer> limits) { this.limits = java.util.Map.copyOf(limits); }
+        synchronized AutoCloseable observe(Executable method) {
+            if (targets.containsKey(method) || !observations.add(method)) throw new ModificationTargetConflict();
+            return () -> { synchronized (ModificationTargets.this) { observations.remove(method); } };
+        }
         private final java.util.Map<Executable, String> targets = new java.util.HashMap<>();
         private final java.util.Map<String, Integer> owners = new java.util.HashMap<>();
 
         synchronized AutoCloseable reserve(Executable method, String owner) {
             java.util.Objects.requireNonNull(method);
             java.util.Objects.requireNonNull(owner);
-            if (targets.containsKey(method)) throw new ModificationTargetConflict();
-            Integer limit = LIMITS.get(owner);
+            if (targets.containsKey(method) || observations.contains(method)) throw new ModificationTargetConflict();
+            Integer limit = limits.get(owner);
             if (limit == null) throw new ModificationOwnerUnsupported();
             int previous = owners.getOrDefault(owner, 0);
             if (previous >= limit) throw new ModificationCapacityExceeded();
@@ -77,6 +104,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             return reservation;
         }
         synchronized int size() { return targets.size(); }
+        synchronized int observationSize() { return observations.size(); }
         synchronized int used(String owner) { return owners.getOrDefault(owner, 0); }
     }
     private static final class ModificationTargetConflict extends java.util.concurrent.RejectedExecutionException {
@@ -93,38 +121,80 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedPaymentMessages paymentMessages;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
-        this.api = api;
-        this.errors = errors;
+        this(api, errors, FeatureDefinitions.all());
+    }
+    RuntimeServices(XposedInterface api, Consumer<Throwable> errors,
+                    java.util.Collection<com.nice.mm.core.feature.FeatureDefinition> definitions) {
+        this.api = java.util.Objects.requireNonNull(api);
+        this.errors = java.util.Objects.requireNonNull(errors);
+        plan = new FeatureResourcePlan(definitions);
+        modifying = new ModificationTargets(plan.modifyingPartitions());
+        handles = new ResourceBudget(plan.handlePartitions());
+        ownedHandles = new ResourceBudget(plan.partitions(FeatureBudget::ownedHandles));
+        cacheBytes = new ResourceBudget(plan.partitions(FeatureBudget::cacheBytes));
+        cacheEntries = new ResourceBudget(plan.partitions(FeatureBudget::cacheEntries));
+        observations = new ResourceBudget(plan.partitions(FeatureBudget::observations));
+        afterSubscriptions = new ResourceBudget(plan.partitions(FeatureBudget::afterTargets));
+        capabilityLeases = new ResourceBudget(plan.partitions(FeatureBudget::capabilityLeases));
+        scopedSubscriptions = new ResourceBudget(plan.partitions(FeatureBudget::scopedTargets));
+        capabilities = new com.nice.mm.core.host.HostCapabilities(32, Math.max(1, Math.toIntExact(plan.total(FeatureBudget::capabilityLeases))));
+        tasks = new SharedTasks(2, plan.partitions(FeatureBudget::taskSlots));
         databaseWrites = new SharedDatabaseWrites(
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
                 handles, paymentTargets, errors);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
-        hooks = new SharedHooks<>(64, 256, 8, 128, (method, dispatch) -> {
-            XposedInterface.HookHandle handle = api.hook(method)
-                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
-                        Object result = chain.proceed();
-                        // Observation after successful invocation only; no host objects escape through the event.
-                        dispatch.accept(method);
-                        return result;
-                    });
-            return handle::unhook;
+        var observerPartitions = plan.partitions(budget -> (long) budget.observations() + budget.afterTargets());
+        hooks = new SharedHooks<>(Math.toIntExact(plan.total(budget -> (long) budget.observations() + budget.afterTargets())),
+                observerPartitions, (method, dispatch) -> {
+            AutoCloseable physicalPermit = modifying.observe(method);
+            final AutoCloseable handlePermit;
+            try { handlePermit = handles.reserve("chat_binding_observers", 1); }
+            catch (Exception | Error failure) { physicalPermit.close(); throw failure; }
+            try {
+                XposedInterface.HookHandle handle = api.hook(method)
+                        .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH).intercept(chain -> {
+                            Object result = chain.proceed();
+                            dispatch.accept(new com.nice.mm.core.feature.FeatureInvocation() {
+                                public Object result() { return result; }
+                                public Object receiver() { return chain.getThisObject(); }
+                                public Object argument(int index) { return chain.getArgs().get(index); }
+                                public int argumentCount() { return chain.getArgs().size(); }
+                                public void argument(int index, Object value) { throw readOnly(); }
+                                public Object proceed() { throw readOnly(); }
+                                public Object proceedWith(Object receiver, Object[] arguments) { throw readOnly(); }
+                                private UnsupportedOperationException readOnly() {
+                                    return new UnsupportedOperationException("Successful-call observation is read-only");
+                                }
+                            });
+                            return result;
+                        });
+                return () -> { handle.unhook(); handlePermit.close(); physicalPermit.close(); };
+            } catch (Exception | Error failure) { handlePermit.close(); physicalPermit.close(); throw failure; }
         }, errors);
     }
+
     public TaskOwner tasks(String feature, Consumer<Throwable> errors) {
-        return tasks.open(feature, 4, errors);
+        return tasks.open(feature, plan.budget(feature).taskSlots(), errors);
     }
     public <K, V> BudgetCache<K, V> cache(String feature) {
-        return new BudgetCache<>(cacheBytes, feature, 64);
+        return new BudgetCache<>(cacheBytes, cacheEntries, feature, plan.budget(feature).cacheEntries());
     }
     /** Retain this lease in the feature session; failed cleanup retains its global reservation. */
     public AutoCloseable own(String feature, AutoCloseable handle) throws Exception {
         ResourceBudget budget = feature.equals("auto_redpacket") ? PAYMENT_HANDLES : feature.equals("auto_transfer") ? TRANSFER_HANDLES : handles;
-        AutoCloseable permit;
+        final AutoCloseable declared;
+        try { declared = ownedHandles.reserve(feature, 1); }
+        catch (RuntimeException rejected) {
+            try { handle.close(); } catch (Exception | Error cleanup) { rejected.addSuppressed(cleanup); }
+            throw rejected;
+        }
+        final AutoCloseable permit;
         try { permit = budget.reserve(feature, 1); }
         catch (RuntimeException rejected) {
-            try { handle.close(); } catch (Exception cleanup) { rejected.addSuppressed(cleanup); }
+            declared.close();
+            try { handle.close(); } catch (Exception | Error cleanup) { rejected.addSuppressed(cleanup); }
             throw rejected;
         }
         return new DeferredCleanup() {
@@ -134,13 +204,13 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 if (closed) return;
                 handle.close();
                 if (handle instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
-                permit.close();
+                permit.close(); declared.close();
                 closed = true;
             }
         };
     }
     public AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception {
-        return hooks.subscribe(method, feature, callback);
+        return subscribeObservation(method, feature, call -> callback.accept(method), observations);
     }
     /** Only reviewed database-write and payment-message targets share modifying owners. */
     public AutoCloseable modify(Executable method, String feature,
@@ -224,100 +294,90 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             throw new IllegalStateException(error);
         }
     }
-    private final java.util.Map<Executable, CallTarget> callObservers = new java.util.HashMap<>();
-    private static final class CallTarget {
-        final java.util.concurrent.CopyOnWriteArrayList<Consumer<com.nice.mm.core.feature.FeatureInvocation>> callbacks =
-                new java.util.concurrent.CopyOnWriteArrayList<>();
-        AutoCloseable hook;
-    }
     @Override public AutoCloseable after(Executable method, String feature,
             Consumer<com.nice.mm.core.feature.FeatureInvocation> callback) throws Exception {
-        AutoCloseable permit = handles.reserve(feature, 1);
-        final CallTarget target;
-        try {
-            synchronized (callObservers) {
-                CallTarget found = callObservers.get(method);
-                if (found == null) {
-                    found = new CallTarget();
-                    CallTarget installed = found;
-                    found.hook = modify(method, "chat_binding_observers", call -> {
-                        Object result = call.proceed();
-                        for (var observer : installed.callbacks) {
-                            try { observer.accept(call); } catch (Throwable failure) { try { errors.accept(failure); } catch (Throwable ignored) { /* Isolate observer errors. */ } }
-                        }
-                        return result;
-                    });
-                    callObservers.put(method, found);
-                }
-                found.callbacks.add(callback);
-                target = found;
-            }
-        } catch (Exception failure) { permit.close(); throw failure; }
+        return subscribeObservation(method, feature, callback, afterSubscriptions);
+    }
+    private AutoCloseable subscribeObservation(Executable method, String feature,
+            Consumer<com.nice.mm.core.feature.FeatureInvocation> callback, ResourceBudget phase) throws Exception {
+        java.util.Objects.requireNonNull(callback);
+        AutoCloseable quota = phase.reserve(feature, 1);
+        final AutoCloseable handlePermit;
+        try { handlePermit = handles.reserve(feature, 1); }
+        catch (Exception | Error failure) { quota.close(); throw failure; }
+        final AutoCloseable subscription;
+        try { subscription = hooks.subscribe(method, feature, callback); }
+        catch (Exception | Error failure) { handlePermit.close(); quota.close(); throw failure; }
         return new AutoCloseable() {
             private boolean closed;
             @Override public synchronized void close() throws Exception {
                 if (closed) return;
-                synchronized (callObservers) {
-                    target.callbacks.remove(callback);
-                    if (target.callbacks.isEmpty()) {
-                        target.hook.close();
-                        callObservers.remove(method);
-                    }
-                }
-                permit.close(); closed = true;
+                subscription.close(); handlePermit.close(); quota.close(); closed = true;
             }
         };
     }
+
     private final java.util.Map<Executable, ScopedTarget> scoped = new java.util.HashMap<>();
     private static final class ScopedTarget {
         final ThreadLocal<com.nice.mm.core.feature.FeatureInterceptor> current = new ThreadLocal<>();
         AutoCloseable hook;
         int users;
+        boolean installing = true, closing;
     }
     /** Only adapters explicitly requesting this capability share the modification target. */
     @Override public com.nice.mm.core.feature.ScopedHook scoped(Executable method, String feature) throws Exception {
+        AutoCloseable subscription = scopedSubscriptions.reserve(feature, 1);
+        final AutoCloseable permit;
+        try { permit = handles.reserve(feature, 1); }
+        catch (Exception | Error failure) { subscription.close(); throw failure; }
         final ScopedTarget target;
-        final AutoCloseable permit = handles.reserve(feature, 1);
+        final boolean install;
         try {
             synchronized (scoped) {
                 ScopedTarget found = scoped.get(method);
-                if (found == null) {
-                    found = new ScopedTarget();
-                    ScopedTarget installed = found;
-                    found.hook = modify(method, "native_system_notice", call -> {
-                        var callback = installed.current.get();
+                if (found != null && (found.installing || found.closing))
+                    throw new java.util.concurrent.RejectedExecutionException("Scoped hook transition pending");
+                install = found == null;
+                if (install) { found = new ScopedTarget(); scoped.put(method, found); }
+                found.users++; target = found;
+            }
+            if (install) {
+                try {
+                    target.hook = modifyExclusive(method, "native_system_notice", call -> {
+                        var callback = target.current.get();
                         return callback == null ? call.proceed() : callback.invoke(call);
                     });
-                    scoped.put(method, found);
+                    synchronized (scoped) { target.installing = false; }
+                } catch (Exception | Error failure) {
+                    synchronized (scoped) { scoped.remove(method, target); }
+                    throw failure;
                 }
-                found.users++;
-                target = found;
             }
-        } catch (Exception failure) { permit.close(); throw failure; }
+        } catch (Exception | Error failure) { permit.close(); subscription.close(); throw failure; }
         return new com.nice.mm.core.feature.ScopedHook() {
             private volatile boolean closed;
+            private volatile boolean retiring;
             public <T> T call(com.nice.mm.core.feature.FeatureInterceptor interceptor,
                               java.util.concurrent.Callable<T> work) throws Exception {
-                if (closed) throw new java.util.concurrent.RejectedExecutionException("Scope closed");
+                if (closed || retiring) throw new java.util.concurrent.RejectedExecutionException("Scope closed");
                 var previous = target.current.get();
                 target.current.set(java.util.Objects.requireNonNull(interceptor));
                 try { return work.call(); }
-                finally {
-                    if (previous == null) target.current.remove();
-                    else target.current.set(previous);
-                }
+                finally { if (previous == null) target.current.remove(); else target.current.set(previous); }
             }
-            @Override public void close() throws Exception {
+            @Override public synchronized void close() throws Exception {
+                if (closed) return;
+                boolean last;
                 synchronized (scoped) {
-                    if (closed) return;
-                    if (target.users == 1) {
-                        target.hook.close();
-                        scoped.remove(method);
-                    }
-                    target.users--;
-                    closed = true;
+                    if (!retiring) { retiring = true; target.users--; }
+                    last = target.users == 0;
+                    if (last) target.closing = true;
                 }
-                permit.close();
+                if (last) {
+                    target.hook.close();
+                    synchronized (scoped) { scoped.remove(method, target); }
+                }
+                permit.close(); subscription.close(); closed = true;
             }
         };
     }

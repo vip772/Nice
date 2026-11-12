@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_joint_sdk.py"
+  ],
+  "exit_code": 0,
+  "seconds": 52.91
+}

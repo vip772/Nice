@@ -19,6 +19,7 @@ public final class FeatureRegistry implements AutoCloseable {
     private final String process;
     private final Consumer<Throwable> errors;
     private boolean started;
+    private final Map<String, String> availability = new LinkedHashMap<>();
     private volatile boolean recoveryNeeded;
     /** Constant-time lifecycle signal gate; failed installs wait for host events, never poll. */
     public boolean needsRecovery() { return recoveryNeeded; }
@@ -34,6 +35,7 @@ public final class FeatureRegistry implements AutoCloseable {
         Objects.requireNonNull(installer);
         if (started || definitions.containsKey(definition.id()) || !schema.keys().containsAll(definition.settings()))
             throw new IllegalArgumentException("Invalid or late feature registration");
+        resources.validateDefinition(definition);
         FeatureController controller = new FeatureController(definition.id(), definition.resourceLimit(), errors);
         definitions.put(definition.id(), definition);
         installers.put(definition.id(), installer);
@@ -45,10 +47,12 @@ public final class FeatureRegistry implements AutoCloseable {
         boolean failed = false;
         for (FeatureDefinition definition : definitions.values()) {
             FeatureController controller = controllers.get(definition.id());
-            if (!definition.processes().contains(process) || !definition.versions().contains(hostVersion) ||
-                    !definition.enabledIn(config)) {
+            boolean supported = definition.processes().contains(process) && definition.versions().contains(hostVersion);
+            availability.put(definition.id(), !supported && definition.enabledIn(config) ? "UNSUPPORTED" : "");
+            if (!supported || !definition.enabledIn(config)) {
                 controller.close();
                 applied.remove(definition.id());
+                failed |= controller.state() == FeatureController.State.FAILED;
                 continue;
             }
             Map<String, Object> settings = new LinkedHashMap<>();
@@ -64,7 +68,11 @@ public final class FeatureRegistry implements AutoCloseable {
     }
     public synchronized Map<String, String> states() {
         Map<String, String> result = new LinkedHashMap<>();
-        for (var entry : controllers.entrySet()) result.put(entry.getKey(), entry.getValue().state().name());
+        for (var entry : controllers.entrySet()) {
+            String reason = availability.getOrDefault(entry.getKey(), "");
+            var state = entry.getValue().state();
+            result.put(entry.getKey(), reason.isEmpty() || state == FeatureController.State.FAILED ? state.name() : reason);
+        }
         return Map.copyOf(result);
     }
     /** A changed external storage generation must reopen only its owner on the next apply. */
@@ -85,6 +93,7 @@ public final class FeatureRegistry implements AutoCloseable {
     @Override public synchronized void close() {
         for (FeatureController controller : controllers.values()) controller.close();
         applied.clear();
+        availability.clear();
         recoveryNeeded = false;
     }
 }

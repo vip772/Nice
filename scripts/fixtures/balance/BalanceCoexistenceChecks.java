@@ -89,7 +89,7 @@ public final class BalanceCoexistenceChecks {
             ids.forEach(id -> configure(values, id, enabled));apply();
         }
         void healthy() {
-            check(errors.isEmpty(), "Unexpected errors: " + errors);
+            check(errors.isEmpty(), "Unexpected errors: " + errors + " states=" + registry.states());
             for (String id : IDS) {
                 var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow();
                 check(registry.states().get(id).equals(definition.enabledIn(values) ? "ENABLED" : "DISABLED"), "State " + id);
@@ -195,7 +195,7 @@ public final class BalanceCoexistenceChecks {
         try (var s = new Session()) {
             s.set(IDS, true);s.healthy();
             var targets = (RuntimeServices.ModificationTargets) field(s.services, RuntimeServices.class, "modifying");
-            check(targets.size() == 77 && nativeHooks.size() == 77, "Physical count matches API102 entry");
+            check(targets.size() + targets.observationSize() == 77 && nativeHooks.size() == 77, "All modifying and observation physical targets match API102 entry");
             var usage = new TreeMap<String, Integer>();
             RuntimeServices.ModificationTargets.LIMITS.keySet().forEach(id -> usage.put(id, targets.used(id)));
             System.out.println("FULL_OWNER_USAGE " + usage);

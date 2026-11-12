@@ -13,6 +13,7 @@ public final class HostCapabilities implements AutoCloseable {
         State state = State.IDLE;
         AutoCloseable value;
         int users;
+        boolean orphaned;
         Entry(Factory<? extends AutoCloseable> factory) { this.factory = factory; }
     }
     private final Map<CapabilityKey<?>, Entry> entries = new HashMap<>();
@@ -59,7 +60,7 @@ public final class HostCapabilities implements AutoCloseable {
             synchronized (this) {
                 entry.value = value; rejected = closed;
                 entry.state = rejected ? State.CLOSING : State.READY;
-                if (rejected) { entry.users--; leases--; }
+                if (rejected) entry.orphaned = true;
             }
             if (rejected) {
                 release(entry);
@@ -75,15 +76,28 @@ public final class HostCapabilities implements AutoCloseable {
                     return key.type().cast(entry.value);
                 }
             }
-            public void close() throws Exception {
+            public synchronized void close() throws Exception {
                 boolean last;
                 synchronized (HostCapabilities.this) {
                     if (released) return;
-                    released = true; entry.users--; leases--;
-                    last = entry.users == 0;
+                    last = entry.users == 1;
                     if (last) entry.state = State.CLOSING;
+                    else { released = true; entry.users--; leases--; }
                 }
-                if (last) release(entry);
+                // A failed final release keeps this lease charged and can be retried explicitly.
+                if (last) {
+                    AutoCloseable value;
+                    synchronized (HostCapabilities.this) { value = entry.value; }
+                    try { if (value != null) value.close(); }
+                    catch (Exception | Error failure) {
+                        synchronized (HostCapabilities.this) { entry.state = State.FAILED; }
+                        throw failure;
+                    }
+                    synchronized (HostCapabilities.this) {
+                        entry.value = null; released = true; entry.users--; leases--;
+                        entry.state = closed ? State.CLOSED : State.IDLE;
+                    }
+                }
             }
         };
     }
@@ -92,13 +106,34 @@ public final class HostCapabilities implements AutoCloseable {
         synchronized (this) { value = entry.value; }
         try { if (value != null) value.close(); }
         catch (Exception | Error failure) { synchronized (this) { entry.state = State.FAILED; } throw failure; }
-        synchronized (this) { entry.value = null; entry.state = closed ? State.CLOSED : State.IDLE; }
+        synchronized (this) {
+            entry.value = null;
+            if (entry.orphaned) { entry.orphaned = false; entry.users--; leases--; }
+            entry.state = closed ? State.CLOSED : State.IDLE;
+        }
     }
     /** Leases drain before service cleanup; active consumers are not destroyed underneath. */
-    @Override public synchronized void close() {
-        closed = true;
-        for (Entry entry : entries.values()) {
-            if (entry.users == 0 && entry.state == State.IDLE) entry.state = State.CLOSED;
+    @Override public void close() {
+        var pending = new java.util.ArrayList<Entry>();
+        synchronized (this) {
+            closed = true;
+            for (Entry entry : entries.values()) {
+                if (entry.orphaned && entry.state == State.FAILED) {
+                    entry.state = State.CLOSING;
+                    pending.add(entry);
+                } else if (entry.users == 0 && entry.state == State.IDLE) entry.state = State.CLOSED;
+            }
         }
+        Throwable failure = null;
+        for (Entry entry : pending) {
+            try { release(entry); }
+            catch (Exception | Error cleanup) {
+                if (failure == null) failure = cleanup;
+                else if (failure != cleanup) failure.addSuppressed(cleanup);
+            }
+        }
+        if (failure instanceof RuntimeException runtime) throw runtime;
+        if (failure instanceof Error error) throw error;
+        if (failure != null) throw new IllegalStateException("Capability cleanup failed", failure);
     }
 }
