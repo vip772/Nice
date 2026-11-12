@@ -1,3 +1,5 @@
+> 本文描述旧isolated模式；当前api=2/runtime=host完整宿主能力见[API与编写指南](PLUGIN_API.md)。宿主源码512 KiB、目录合计2 Mi字符；isolated每插件64 KiB不变。
+
 # Nice 基础脚本插件
 
 适用于 Nice 1.0.34（43）、微信 8.0.78（versionCode 3180）主进程。当前提供 BeanShell 基础脚本、四个独立隔离进程槽位和 Nice Material 3 插件页；原生 Hook 只使用 libxposed API 102。
