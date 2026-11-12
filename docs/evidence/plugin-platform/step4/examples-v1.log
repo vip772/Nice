@@ -1,0 +1,12 @@
+Exception in thread "main" java.lang.Error: HERE!
+	at bsh.BshMethod.invoke(BshMethod.java:310)
+	at bsh.BshMethod.invoke(BshMethod.java:371)
+	at bsh.BshMethod.invoke(BshMethod.java:252)
+	at com.nice.mm.runtime.plugin.HostScript.call(HostScript.java:47)
+	at com.nice.mm.runtime.plugin.PluginExampleChecks.main(PluginExampleChecks.java:76)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_examples.py", line 16, in <module>
+    subprocess.run(['java','-Xmx128m','-cp',cp,'com.nice.mm.runtime.plugin.PluginExampleChecks',str(root),str(captured)],check=True,timeout=30)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx128m', '-cp', '/tmp/nice-plugin-examples-vkd86kjn:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar', 'com.nice.mm.runtime.plugin.PluginExampleChecks', '/root/Nice', '/tmp/nice-plugin-examples-vkd86kjn/queries.json']' returned non-zero exit status 1.

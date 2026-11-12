@@ -1,0 +1,7 @@
+name=群聊统计与AI分析
+version=2.0
+process=main
+runtime=host
+api=2
+author=Nice
+description=群消息长按分析、统计报告、AI模型配置与测试、报告截图发群；需要自行配置AI接口。

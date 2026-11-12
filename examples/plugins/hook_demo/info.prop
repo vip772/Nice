@@ -1,0 +1,7 @@
+name=宿主Hook演示
+version=1.0
+process=main
+runtime=host
+api=2
+author=Nice
+description=通过菜单选择前置、后置或替换，观察群成员名称入口；保持宿主行为。

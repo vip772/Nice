@@ -1,0 +1,6 @@
+PASS actual BeanShell examples: group menu/period/stats/member names/report, explicit AI consent/model-list/test/non2xx, image/file dispatch, stale dialog rejection, unload, three hook registration phases/remove and Dex example load. API effects recorded; no device/UI/HTTP/send/Dex/JNI acceptance
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_examples.py", line 26, in <module>
+    if 'SUM(CASE' in item['sql']: assert rows==[(3,2)],rows
+                                         ^^^^^^^^^^^^^
+AssertionError: [(0, None)]

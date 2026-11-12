@@ -28,4 +28,4 @@ Dex/Jar必须含classes.dex，拒绝纯JVM class Jar；Android只读私有文件
 
 ## 状态
 
-①d560cc3、②db2cbe4已提交推送。③数据/账号、文件配置LRU、HTTP、后台取消、UI/菜单、发送与Dex/JNI适配已实现并由1da3a90提交推送；四组最终本地检查均0，320 Java/21 Kotlin联编，本项文档同步并核实远端后源码3/5。④案例与⑤最终交付待实施。Android/R8未执行；本轮实机0/1；长期性能无实测。见[③证据](evidence/plugin-platform/step3/REVIEW.md)与[API](PLUGIN_API.md)。插件页按钮、排序、删除、分享独立保留待办。
+①d560cc3、②db2cbe4、③1da3a90/3138d61已提交推送。④群聊统计AI完整业务链、独立Hook和Dex/JNI源码示例、适配差异及使用说明已交付，三组本地检查0；本项提交和远端同哈希后源码4/5。⑤最终锁定检查与交付待实施。Android/R8未执行；本轮实机0/1；长期性能无实测。见[④证据](evidence/plugin-platform/step4/REVIEW.md)、[API](PLUGIN_API.md)和[示例](../examples/README.md)。插件页按钮、排序、删除、分享独立保留待办。

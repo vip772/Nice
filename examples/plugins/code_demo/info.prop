@@ -1,0 +1,7 @@
+name=Dex和JNI加载演示
+version=1.0
+process=main
+runtime=host
+api=2
+author=Nice
+description=需先在外部准备helper.dex；菜单显式加载Dex与可选JNI，不自动加载未知文件。

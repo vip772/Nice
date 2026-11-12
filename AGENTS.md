@@ -1,3 +1,4 @@
+> 插件平台④（1.0.38/47）案例与独立Hook/Dex/JNI源码示例已落地；真实解释器/SQL、SDK/API102和服务专项均0。本项中文提交推送核对后源码4/5，⑤继续；Android/R8及新版实机待验收。见[固定清单](docs/PLUGIN_PLATFORM_PLAN.md)。以下保留历史。
 > 插件平台扩展③（1.0.37/46）已实现数据、文件网络、任务取消、UI/菜单、发送与动态加载，四组最终本地检查退出0；代码1da3a90已推送，本项文档提交及远端同哈希、干净工作区后源码3/5。④⑤继续，Android/R8及新版实机待验收。见[方案](docs/PLUGIN_PLATFORM_PLAN.md)。以下保留历史时点。
 > 本轮插件平台扩展按 [固定清单](docs/PLUGIN_PLATFORM_PLAN.md) ①至⑤顺序实施。用户已授权调整旧隔离约束：api=2/runtime=host可信插件允许宿主执行，同步Hook、反射和UI经有预算的专用所有权适配器接入；旧isolated模式保持。以下1.0.34能力限制仅为历史。
 > 当前脚本插件交付：Nice 1.0.34（43）接入基础脚本插件：默认关闭的统一配置与备份、Nice Material 3 插件页、受管理的消息/页面恢复订阅、BeanShell、独立 Broker 和4个 isolated service 槽位。旧 pl 任意 Hook、宿主对象、文件/网络与动态代码加载 API 不开放；旧插件需按新API改写。本轮五项源码清单前四项4/5；第⑤项以包含本记录的统一中文提交、远端dev同哈希、工作区干净及diff检查通过为完成凭据，满足后源码交付5/5。最终七组本地检查及574个输入稳定性以本轮证据为准；本轮新版实机0/1，Android/R8、真实Binder/UID/隔离进程退出、微信消息及长期性能仍待验收。未运行Gradle、不构建APK，推送后不跟踪CI。见[插件文档](docs/SCRIPT_PLUGINS.md)和[证据](docs/evidence/script-plugins/REVIEW.md)。以下为历史快照。

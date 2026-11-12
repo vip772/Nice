@@ -44,7 +44,7 @@ public final class HostScript {
                 }
             }
             if (found == null) return null;
-            return Primitive.unwrap(found.invoke(argument ? new Object[]{event} : new Object[0], interpreter));
+            return Primitive.unwrap(found.invoke(argument ? new Object[]{event == null ? Primitive.NULL : event} : new Object[0], interpreter));
         } finally { gate.unlock(); }
     }
     public void clear() { interpreter.getNameSpace().clear(); }

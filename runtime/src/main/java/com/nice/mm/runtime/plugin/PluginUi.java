@@ -55,7 +55,7 @@ public final class PluginUi implements AutoCloseable {
             AlertDialog dialog=new AlertDialog.Builder(activity).setTitle(title).setView(layout).setNegativeButton("关闭",null).create();
             for(int i=0;i<actions.length;i++) {
                 String action=actions[i];Button button=new Button(activity);button.setText(action);layout.addView(button);
-                button.setOnClickListener(view->{Map<String,String> event=new HashMap<>(context);event.put("action",action);owner.event(callback,event);});
+                button.setOnClickListener(view->{dialog.dismiss();Map<String,String> event=new HashMap<>(context);event.put("action",action);owner.event(callback,event);});
             }
             attach(dialog);
             if(!owner.active() || closed){dialog.dismiss();return;}
