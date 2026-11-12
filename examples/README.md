@@ -32,7 +32,7 @@ $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-androi
 # 将so放入code_demo/native/arm64-v8a/libnice_plugin_demo.so。
 ```
 
-本轮没有执行D8、NDK、Gradle、APK构建或下载构建产物。load也接受含classes.dex的Jar；DEX须为035/037/038/039/040标准单文件格式（含完整header、SHA-1与Adler32），不支持041容器；同代码/native目录在本代缓存，替换需重载，已初始化So需微信重启。NativeBridge必须由返回的DexClassLoader定义，并由其内部System.loadLibrary绑定JNI；ELF/位数/ABI通过只是先决条件，不证明依赖或SELinux可运行。菜单“加载Dex”预期提示Nice Dex helper ready；“初始化JNI”预期结果42，均待Android实机验收。
+源码交付阶段未执行D8、NDK、Gradle、APK构建或下载构建产物；后续实机准备已单独通过SDK36 D8生成并部署helper.dex，详见[Hook与Dex/JNI手动验证](../docs/PLUGIN_HOST_DEVICE_TESTS.md)，实际ART加载仍待用户测试。Android NDK与arm64-v8a So仍缺失，JNI准备阻塞。load也接受含classes.dex的Jar；DEX须为035/037/038/039/040标准单文件格式（含完整header、SHA-1与Adler32），不支持041容器；同代码/native目录在本代缓存，替换需重载，已初始化So需微信重启。NativeBridge必须由返回的DexClassLoader定义，并由其内部System.loadLibrary绑定JNI；ELF/位数/ABI通过只是先决条件，不证明依赖或SELinux可运行。菜单“加载Dex”预期提示Nice Dex helper ready；“初始化JNI”预期结果42，均待Android实机验收。
 
 ## 本地验证
 

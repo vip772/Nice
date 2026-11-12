@@ -21,7 +21,7 @@
 ## 本次没有覆盖的专项
 
 - 独立hook_demo的before/after/replace与解除、同目标冲突、相关功能两种开关顺序及完整Hook独立性矩阵。
-- code_demo真实Dex/So/JNI加载、ART与SELinux；交付目录仅含脚本和辅助源码，没有helper.dex或So。
+- code_demo真实Dex/So/JNI加载、ART与SELinux；本次群聊验收时目录仅含脚本和辅助源码，没有helper.dex或So。后续Dex准备已单独完成，实际加载仍待测试，见[补充手动步骤](../../../PLUGIN_HOST_DEVICE_TESTS.md)。
 - host/isolated混合运行、四槽超额、20轮启停、Broker故障与重连、隔离进程退出及启动加载完整矩阵。
 - 切账号、数据库替换/并发写、超额/异常回滚、销毁旋转、队列饱和、HTTP超时与取消、Dialog清理失败重试等专项。正常业务的菜单与关闭恢复已按本次清单验收，不等于上述失败路径全部通过。
 - Android/R8外部构建结果、至少60分钟同条件帧耗时/CPU/GC/内存测量。用户已安装并运行新版；本次不查询CI，不补填构建或量化性能结论。

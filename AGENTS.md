@@ -1,3 +1,4 @@
+> 补充实机准备：群聊验收记录已由bfab941推送；宿主Hook待用户手动验证，SDK36 D8已从原辅助源码生成并部署1104字节helper.dex，ART加载待验收。微信ABI为arm64-v8a，缺Android NDK/So，JNI准备阻塞。手机仅由用户操作；未运行Gradle/APK或跟踪CI。见[手动步骤](docs/PLUGIN_HOST_DEVICE_TESTS.md)。下方缺Dex描述保留准备前历史。
 > 最新实机确认（2026-11-12）：用户针对Nice 1.0.39（48）、微信8.0.78（3180）的五步群聊分析手动清单明确反馈“测试全部成功”，业务实机1/1；平台源码c33e288已推送，交付5/5、本地检查7/7。独立Hook、Dex/JNI、混合故障/并发专项、Android/R8及长期性能仍待验收。见[确认范围与证据](docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md)。本次仅记录用户验收，不操作手机；下列0/1保留历史时点。
 > 插件平台⑤（1.0.39/48）源码、API/适配指南、群聊案例和Hook/Dex/JNI示例已齐；最终七组本地检查7/7，625个输入前后SHA256一致。源码①至⑤以本轮统一中文提交、远端dev同哈希、干净工作区和diff检查通过为凭据计5/5；新版实机0/1，Android/R8、真实发送/ART/JNI及长期性能待验收。未运行Gradle/APK、不跟踪CI。见[最终交付](docs/PLUGIN_PLATFORM_DELIVERY.md)。以下保留历史快照。
 > 插件平台④（1.0.38/47）案例与独立Hook/Dex/JNI源码示例已落地；真实解释器/SQL、SDK/API102和服务专项均0。本项中文提交推送核对后源码4/5，⑤继续；Android/R8及新版实机待验收。见[固定清单](docs/PLUGIN_PLATFORM_PLAN.md)。以下保留历史。

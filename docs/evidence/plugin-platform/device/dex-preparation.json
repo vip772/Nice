@@ -1,0 +1,53 @@
+{
+  "created_utc": "2026-11-12T11:32:51.519629+00:00",
+  "helper_source_commit": "c33e288440d34fa64a5140bf7e89620b5390fe6d",
+  "preparation_commit": "bfab941ac7b9c1a343ef4d91b84274db1bb0c35f",
+  "minimum_api": 27,
+  "sdk_build_tools": "36.0.0",
+  "d8_jar_sha256": "4097ff9c46c185c6e7214da7fe9b1befb5adeea5cc9ca349270e0249904f9240",
+  "dex_version": "038",
+  "dex_bytes": 1104,
+  "dex_sha256": "adef00e7fc51edf9b03f11f6ec648c329c4cbdcc39f4304e0995c16750ec46fd",
+  "source_files": {
+    "examples/plugin-helper/src/sample/nice/plugin/Helper.java": "0df8b67d23775b5ec6b2d8ebdccc94e0c0789c9b142d5d0be783ef78b4d26b0e",
+    "examples/plugin-helper/src/sample/nice/plugin/NativeBridge.java": "692ec4b67e0528944a89e2f118137c8b24d5617984057c60e6221602caef59c7"
+  },
+  "commands": [
+    {
+      "label": "javac",
+      "command": [
+        "javac",
+        "--release",
+        "8",
+        "-d",
+        "/tmp/nice-plugin-helper-dex-1.0.39/classes",
+        "/root/Nice/examples/plugin-helper/src/sample/nice/plugin/Helper.java",
+        "/root/Nice/examples/plugin-helper/src/sample/nice/plugin/NativeBridge.java"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "d8",
+      "command": [
+        "java",
+        "-cp",
+        "/usr/lib/android-sdk/build-tools/36.0.0/lib/d8.jar",
+        "com.android.tools.r8.D8",
+        "--min-api",
+        "27",
+        "--lib",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "--output",
+        "/tmp/nice-plugin-helper-dex-1.0.39/dex",
+        "/tmp/nice-plugin-helper-dex-1.0.39/classes/sample/nice/plugin/Helper.class",
+        "/tmp/nice-plugin-helper-dex-1.0.39/classes/sample/nice/plugin/NativeBridge.class"
+      ],
+      "returncode": 0
+    }
+  ],
+  "validation": "DEX header, length, endian, SHA1, Adler32, expected class/string symbols and deployed copy all pass",
+  "device_dex_load": "pending_user_test",
+  "jni": "blocked_no_android_ndk_or_matching_so",
+  "gradle_or_apk_build": "not_run",
+  "ui_automation": "not_run"
+}
