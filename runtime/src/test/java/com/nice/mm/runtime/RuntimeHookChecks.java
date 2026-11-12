@@ -281,26 +281,26 @@ public class RuntimeHookChecks {
         Executable method = RuntimeHookChecks.class.getMethod("target", int.class);
         try (RuntimeServices services = new RuntimeServices(api(), failure -> errors++)) {
             AtomicInteger calls = new AtomicInteger();
-            AutoCloseable hook = services.modify(method, "mention", call -> { call.argument(0, 7); return call.proceed(); });
+            AutoCloseable hook = services.modify(method, "mention_extension", call -> { call.argument(0, 7); return call.proceed(); });
             check(invoke(method, calls, null).equals(8) && calls.get() == 1);
             boolean rejected = false;
             try { services.modify(method, "other", call -> call.proceed()); } catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
             check(rejected); hook.close(); hook.close(); check(hooks.isEmpty());
-            hook = services.modify(method, "mention", call -> { call.proceed(); throw new IllegalStateException("post"); });
+            hook = services.modify(method, "mention_extension", call -> { call.proceed(); throw new IllegalStateException("post"); });
             calls.set(0); check(invoke(method, calls, null).equals(3) && calls.get() == 1); hook.close();
-            hook = services.modify(method, "mention", call -> { call.argument(0, 7); throw new IllegalStateException("pre"); });
+            hook = services.modify(method, "mention_extension", call -> { call.argument(0, 7); throw new IllegalStateException("pre"); });
             calls.set(0); check(invoke(method, calls, null).equals(3) && calls.get() == 1); hook.close();
-            hook = services.modify(method, "mention", call -> call.proceed());
+            hook = services.modify(method, "mention_extension", call -> call.proceed());
             RuntimeException nativeFailure = new RuntimeException("host");
             calls.set(0);
             try { invoke(method, calls, nativeFailure); throw new AssertionError(); }
             catch (RuntimeException expected) { check(expected == nativeFailure && calls.get() == 1); }
             hook.close();
             failInstall = true;
-            try { services.modify(method, "mention", call -> call.proceed()); throw new AssertionError(); }
+            try { services.modify(method, "mention_extension", call -> call.proceed()); throw new AssertionError(); }
             catch (IllegalStateException expected) { }
             failInstall = false;
-            hook = services.modify(method, "mention", call -> 99); calls.set(0);
+            hook = services.modify(method, "mention_extension", call -> 99); calls.set(0);
             check(invoke(method, calls, null).equals(99) && calls.get() == 0); hook.close();
             check(errors == 2 && hooks.isEmpty());
         }

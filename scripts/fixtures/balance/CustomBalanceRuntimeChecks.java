@@ -110,7 +110,7 @@ public final class CustomBalanceRuntimeChecks {
                 registry.apply(values, 3180); check(nativeHooks.isEmpty(), "Defaults off");
                 for (int mask = 1; mask < 8; mask++) {
                     configure(values, mask, "increase", "10.00"); registry.apply(values, 3180);
-                    check(nativeHooks.size() == 10 && errors.isEmpty(), "Ten exact 3180 balance targets");
+                    check(nativeHooks.size() == 11 && errors.isEmpty(), "Eleven exact 3180 balance targets");
                     for (int account = 0; account < 3; account++) {
                         Object ticker = widget(TEXT, List.of("零钱", "零钱通", "经营账户").get(account));
                         // Native controls finish text metrics only after attachment for LQT/business.
@@ -166,16 +166,16 @@ public final class CustomBalanceRuntimeChecks {
                 invoke(late, TEXT, ticker, "300.00");check(text(ticker).equals("300.00"), "Closed callback preserves native input");
                 for (int cycle = 0; cycle < 20; cycle++) {
                     configure(values, 1, "increase", "10.00");registry.apply(values, 3180);
-                    check(nativeHooks.size() == 10, "Reopen target count");
+                    check(nativeHooks.size() == 11, "Reopen target count");
                     configure(values, 0, "increase", "10.00");registry.apply(values, 3180);clean(services);
                 }
                 check(errors.isEmpty(), "No module behavior errors: " + errors);
             }
         }
-        System.out.println("PASS real balance installer: 10 exact host targets; 7 active account combinations; 3 amount modes; nested setters/replayed displays, mall kind, LQT cents, host-once/error, late callback, 20 reopen cycles and zero cache/handle residue");
+        System.out.println("PASS real balance installer: 11 exact host targets; 7 active account combinations; 3 amount modes; nested setters/replayed displays, mall kind, LQT cents, host-once/error, late callback, 20 reopen cycles and zero cache/handle residue");
     }
     private static void failuresAndCapacity() throws Exception {
-        for (int fail = 1; fail <= 10; fail++) {
+        for (int fail = 1; fail <= 11; fail++) {
             var errors = new ArrayList<Throwable>();
             try (var services = new RuntimeServices(api(), errors::add)) {
                 var values = new HashMap<String, Object>(SCHEMA.defaults());configure(values, 1, "fixed", "1.00");
@@ -191,11 +191,11 @@ public final class CustomBalanceRuntimeChecks {
             var cache = services.<String, String>cache(ID);cache.put("capacity", "occupied", 1024 * 1024);
             try (var registry = registry(services, errors, new FeatureContext[1])) {
                 registry.apply(values, 3180);check(nativeHooks.isEmpty() && !errors.isEmpty(), "Cache rejection precedes Hook installation");
-                cache.close();errors.clear();registry.apply(values, 3180);check(nativeHooks.size() == 10 && errors.isEmpty(), "Retry after cache capacity released");
+                cache.close();errors.clear();registry.apply(values, 3180);check(nativeHooks.size() == 11 && errors.isEmpty(), "Retry after cache capacity released");
             } finally {cache.close();}
             clean(services);
         }
-        System.out.println("PASS every balance native-install failure (1..10) rolls back; cache quota rejection before install and clean retry");
+        System.out.println("PASS every balance native-install failure (1..11) rolls back; cache quota rejection before install and clean retry");
     }
     private static void coexistence() throws Throwable {
         for (boolean balanceFirst : new boolean[]{false, true}) for (boolean balanceClosesFirst : new boolean[]{false, true}) {
@@ -219,12 +219,12 @@ public final class CustomBalanceRuntimeChecks {
                         values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", !balanceFirst)));
                         registry.apply(values, 3180);
                         int baseline = nativeHooks.size();
-                        check(baseline == (balanceFirst ? 12 : 32), "Single side baseline");
+                        check(baseline == (balanceFirst ? 13 : 32), "Single side baseline");
                         configure(values, 1, "increase", "10.00");
                         values.putAll(AutoTransferSettings.patch(values, Map.of("transfer_auto_enable", true)));
                         values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", true)));
                         registry.apply(values, 3180);
-                        check(nativeHooks.size() == 42 && errors.isEmpty(), "Full transfer/redpacket plus recall/mention owners plus balance");
+                        check(nativeHooks.size() == 43 && errors.isEmpty(), "Full transfer/redpacket plus recall/mention owners plus balance");
                         // An unrelated configuration change does not reinstall any other feature.
                         int installed = attempts;values.put(ConfigSchema.LOGGING_ENABLED.id(), true);registry.apply(values, 3180);
                         check(attempts == installed, "Unrelated setting leaves feature generations intact");
@@ -235,7 +235,7 @@ public final class CustomBalanceRuntimeChecks {
                             values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", false)));
                         }
                         registry.apply(values, 3180);
-                        check(nativeHooks.size() == (balanceClosesFirst ? 32 : 12), "Independent close retains other target graph");
+                        check(nativeHooks.size() == (balanceClosesFirst ? 32 : 13), "Independent close retains other target graph");
                         if (balanceClosesFirst) check(budget(null, RuntimeServices.class, "TRANSFER_HANDLES") == transferOwned, "Balance never clears transfer ownership");
                         else {Object ticker = widget(TEXT, "零钱");dispatch(TEXT, ticker, "100.00");check(text(ticker).equals("110.00"), "Balance survives payment feature close");}
                         configure(values, 0, "fixed", "0.00");
@@ -247,10 +247,10 @@ public final class CustomBalanceRuntimeChecks {
                 clean(services);
             }
         }
-        System.out.println("PASS real balance + full transfer + four redpacket Hook installers + recall/mention target owners: both install/close orders, 42 physical targets below 64, independent configuration and cleanup. Recall/mention bodies are pass-through fixtures");
+        System.out.println("PASS real balance + full transfer + four redpacket Hook installers + recall/mention target owners: both install/close orders, 43 physical targets; owner partitions, independent configuration and cleanup. Recall/mention bodies are pass-through fixtures");
     }
     private static void coexistenceFailureRollback() throws Throwable {
-        for (int position=1;position<=10;position++) {
+        for (int position=1;position<=11;position++) {
             var errors = new ArrayList<Throwable>();
             try(var services=new RuntimeServices(api(),errors::add)) {
                 var capabilities=(HostCapabilities)field(services,RuntimeServices.class,"capabilities");
@@ -271,7 +271,7 @@ public final class CustomBalanceRuntimeChecks {
                 clean(services);
             }
         }
-        System.out.println("PASS all 10 balance installation failures with active transfer/redpacket preserve existing Hook handle identities and states");
+        System.out.println("PASS all 11 balance installation failures with active transfer/redpacket preserve existing Hook handle identities and states");
     }
     private static XposedInterface controlledApi(CountDownLatch installing, CountDownLatch releaseInstall,
                                                 AtomicReference<Method> failUnhook, java.util.concurrent.atomic.AtomicBoolean once) {
@@ -300,7 +300,7 @@ public final class CustomBalanceRuntimeChecks {
         try (var services = new RuntimeServices(controlledApi(null, null, unhookTarget, once), errors::add)) {
             var values = new HashMap<String, Object>(SCHEMA.defaults());configure(values, 1, "fixed", "1.00");
             try (var registry = registry(services, errors, new FeatureContext[1])) {
-                registry.apply(values, 3180);check(nativeHooks.size() == 10, "Unhook case installed");
+                registry.apply(values, 3180);check(nativeHooks.size() == 11, "Unhook case installed");
                 var late = nativeHooks.get(TEXT);
                 configure(values, 0, "fixed", "1.00");registry.apply(values, 3180);
                 check(registry.states().get(ID).equals("FAILED") && nativeHooks.size() == 1, "Failed uninstall stays owned");

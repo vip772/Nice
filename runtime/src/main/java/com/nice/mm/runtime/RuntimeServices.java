@@ -41,7 +41,53 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedHooks<Executable, Executable> hooks;
     private final XposedInterface api;
     private final Consumer<Throwable> errors;
-    private final java.util.Set<Executable> modifying = new java.util.HashSet<>();
+    private final ModificationTargets modifying = new ModificationTargets();
+
+    /** Reviewed physical-target partitions. One owner cannot spend another owner's capacity. */
+    static final class ModificationTargets {
+        static final java.util.Map<String, Integer> LIMITS = java.util.Map.of(
+                "mention_extension", 16, "anti_recall", 16, "auto_redpacket", 32,
+                "auto_transfer", 8, "custom_balance", 24, "database_write_sharing", 3,
+                "payment_message_sharing", 2, "chat_binding_observers", 8, "native_system_notice", 2);
+        private final java.util.Map<Executable, String> targets = new java.util.HashMap<>();
+        private final java.util.Map<String, Integer> owners = new java.util.HashMap<>();
+
+        synchronized AutoCloseable reserve(Executable method, String owner) {
+            java.util.Objects.requireNonNull(method);
+            java.util.Objects.requireNonNull(owner);
+            if (targets.containsKey(method)) throw new ModificationTargetConflict();
+            Integer limit = LIMITS.get(owner);
+            if (limit == null) throw new ModificationOwnerUnsupported();
+            int previous = owners.getOrDefault(owner, 0);
+            if (previous >= limit) throw new ModificationCapacityExceeded();
+            AutoCloseable reservation = new AutoCloseable() {
+                private boolean closed;
+                @Override public void close() {
+                    synchronized (ModificationTargets.this) {
+                        if (closed) return;
+                        targets.remove(method);
+                        int remaining = owners.get(owner) - 1;
+                        if (remaining == 0) owners.remove(owner); else owners.put(owner, remaining);
+                        closed = true;
+                    }
+                }
+            };
+            targets.put(method, owner);
+            owners.put(owner, previous + 1);
+            return reservation;
+        }
+        synchronized int size() { return targets.size(); }
+        synchronized int used(String owner) { return owners.getOrDefault(owner, 0); }
+    }
+    private static final class ModificationTargetConflict extends java.util.concurrent.RejectedExecutionException {
+        private static final long serialVersionUID = 1L;
+    }
+    private static final class ModificationCapacityExceeded extends java.util.concurrent.RejectedExecutionException {
+        private static final long serialVersionUID = 1L;
+    }
+    private static final class ModificationOwnerUnsupported extends java.util.concurrent.RejectedExecutionException {
+        private static final long serialVersionUID = 1L;
+    }
     private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
     private final SharedDatabaseWrites databaseWrites;
     private final SharedPaymentMessages paymentMessages;
@@ -106,22 +152,18 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     /** Reserve before installing; unreviewed modifying adapters cannot overwrite each other. */
     private AutoCloseable modifyExclusive(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
-        synchronized (modifying) {
-            if (modifying.contains(method))
-                throw new java.util.concurrent.RejectedExecutionException("Modification target busy");
-        }
+        AutoCloseable physicalPermit = modifying.reserve(method, feature);
         ResourceBudget targetBudget = feature.equals("auto_redpacket") ? paymentTargets : null;
-        AutoCloseable targetPermit = targetBudget == null ? null : targetBudget.reserve(feature, 1);
-        synchronized (modifying) {
-            if (modifying.size() >= 64 || !modifying.add(method)) {
-                if (targetPermit != null) targetPermit.close();
-                throw new java.util.concurrent.RejectedExecutionException("Modification target busy");
-            }
+        final AutoCloseable targetPermit;
+        try { targetPermit = targetBudget == null ? null : targetBudget.reserve(feature, 1); }
+        catch (RuntimeException | Error error) {
+            physicalPermit.close();
+            throw error;
         }
         AutoCloseable permit;
         try { permit = handles.reserve(feature, 1); }
-        catch (RuntimeException error) {
-            synchronized (modifying) { modifying.remove(method); }
+        catch (RuntimeException | Error error) {
+            physicalPermit.close();
             if (targetPermit != null) targetPermit.close();
             throw error;
         }
@@ -170,14 +212,14 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                     handle.unhook();
                     permit.close();
                     if (targetPermit != null) targetPermit.close();
-                    synchronized (modifying) { modifying.remove(method); }
+                    physicalPermit.close();
                     closed = true;
                 }
             };
         } catch (Throwable error) {
             permit.close();
             if (targetPermit != null) targetPermit.close();
-            synchronized (modifying) { modifying.remove(method); }
+            physicalPermit.close();
             if (error instanceof Exception exception) throw exception;
             throw new IllegalStateException(error);
         }

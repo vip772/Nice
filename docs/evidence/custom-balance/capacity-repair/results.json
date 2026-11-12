@@ -1,0 +1,44 @@
+{
+  "coexistence": {
+    "command": [
+      "python3",
+      "scripts/check_balance_coexistence.py"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "seconds": 59.43,
+    "log": "coexistence.log"
+  },
+  "project": {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "seconds": 29.57,
+    "log": "project.log"
+  },
+  "runtime": {
+    "command": [
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "environment": {
+      "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+    },
+    "exit_code": 0,
+    "seconds": 47.44,
+    "log": "runtime.log"
+  },
+  "resource-inventory": {
+    "command": [
+      "python3",
+      "scripts/check_payment_resource_inventory.py"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "seconds": 0.32,
+    "log": "resource-inventory.log"
+  }
+}

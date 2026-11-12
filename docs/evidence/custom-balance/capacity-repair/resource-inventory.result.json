@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_resource_inventory.py"
+  ],
+  "environment": {},
+  "exit_code": 0,
+  "seconds": 0.32,
+  "log": "resource-inventory.log"
+}

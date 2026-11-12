@@ -32,6 +32,7 @@ import java.util.Map;
 public final class PaymentInstallationBudgetChecks {
     static final Map<Executable, XposedInterface.Hooker> nativeHooks = new HashMap<>();
     static int failAt = -1;
+    static Executable failTarget;
     static int attempts;
 
     private static Object proxy(Class<?> type, InvocationHandler action) {
@@ -43,7 +44,7 @@ public final class PaymentInstallationBudgetChecks {
             Executable target = (Executable) arguments[0];
             return proxy(XposedInterface.HookBuilder.class, (builder, operation, values) -> {
                 if (!operation.getName().equals("intercept")) return builder;
-                if (++attempts == failAt) throw new IllegalStateException("Installation failure fixture");
+                if (++attempts == failAt || target.equals(failTarget)) throw new IllegalStateException("Installation failure fixture");
                 check(!nativeHooks.containsKey(target), "Duplicate native Hook");
                 nativeHooks.put(target, (XposedInterface.Hooker) values[0]);
                 return proxy(XposedInterface.HookHandle.class, (handle, event, ignored) -> {

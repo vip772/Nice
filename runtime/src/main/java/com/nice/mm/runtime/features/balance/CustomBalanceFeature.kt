@@ -34,8 +34,10 @@ object CustomBalanceFeature {
 private class CustomBalanceHooker(private val context: FeatureContext, private val loader: ClassLoader) {
     private val viewStates = BalanceViewStates(context)
     // One override across nested setters: dynamic arithmetic must run only once per native call chain.
-    private val amountHookFrames = ThreadLocal<ArrayDeque<Boolean>>()
+    private enum class AmountFrame { PLAIN, OVERRIDE, PASSTHROUGH }
+    private val amountHookFrames = ThreadLocal<ArrayDeque<AmountFrame>>()
     private val activeAmountOverride = ThreadLocal<AmountOverride>()
+    private class BalanceViewCapacity : java.util.concurrent.RejectedExecutionException()
 
     private var animatorField: Field? = null
     private var cellKindField: Field? = null
@@ -157,11 +159,22 @@ private class CustomBalanceHooker(private val context: FeatureContext, private v
     private fun amountHook(method: Method, before: (FeatureInvocation) -> Unit) {
         val textArgument = if (method.declaringClass.name == MALL_WALLET_SECTION_CELL_VIEW) 3 else 0
         context.modify(method) { call ->
+            val frames = amountHookFrames.get()
+            if (frames?.peekLast() == AmountFrame.PASSTHROUGH) return@modify call.proceed()
             val raw = call.argument(textArgument)
             if (raw is String && raw.length > BalanceViewStates.MAX_TEXT_LENGTH) return@modify call.proceed()
-            val depth = amountHookFrames.get()?.size ?: 0
+            val depth = frames?.size ?: 0
             try {
-                before(call)
+                try { before(call) }
+                catch (failure: BalanceViewCapacity) {
+                    // The native setter may delegate to another intercepted setter on this view.
+                    amountHookFrames.get()?.let { current ->
+                        current.removeLast()
+                        current.addLast(AmountFrame.PASSTHROUGH)
+                    }
+                    context.report(failure)
+                    return@modify call.proceed()
+                }
                 call.proceed()
             } finally {
                 if ((amountHookFrames.get()?.size ?: 0) > depth) exitAmountHook()
@@ -326,7 +339,7 @@ private class CustomBalanceHooker(private val context: FeatureContext, private v
     private fun originalAmountText(view: View?, target: AmountTarget, raw: String): String {
         if (view == null) return raw
         synchronized(viewStates) {
-            val state = viewStates.state(view) ?: throw java.util.concurrent.RejectedExecutionException("Balance view capacity")
+            val state = viewStates.state(view) ?: throw BalanceViewCapacity()
             if (state.target == target.name && state.rendered?.let { sameAmount(raw, it) } == true) {
                 return formatAmountLike(raw, CustomBalanceSettings.amountDecimal(state.original).toPlainString())
             }
@@ -348,14 +361,14 @@ private class CustomBalanceHooker(private val context: FeatureContext, private v
     }
 
     private fun enterAmountHook(view: View?, raw: String?): Boolean {
-        val frames = amountHookFrames.get() ?: ArrayDeque<Boolean>().also(amountHookFrames::set)
+        val frames = amountHookFrames.get() ?: ArrayDeque<AmountFrame>().also(amountHookFrames::set)
         check(frames.size < 32) { "Balance hook nesting capacity" }
-        frames.addLast(false)
+        frames.addLast(AmountFrame.PLAIN)
         val active = activeAmountOverride.get() ?: return false
         if (view != null && raw != null && raw.any { it.isDigit() }) {
             val original = formatAmountLike(raw, CustomBalanceSettings.amountDecimal(active.original).toPlainString())
             synchronized(viewStates) {
-                val state = viewStates.state(view) ?: throw java.util.concurrent.RejectedExecutionException("Balance view capacity")
+                val state = viewStates.state(view) ?: throw BalanceViewCapacity()
                 state.target = active.target.name
                 state.original = original
                 state.rendered = raw
@@ -368,7 +381,7 @@ private class CustomBalanceHooker(private val context: FeatureContext, private v
         val frames = amountHookFrames.get() ?: return
         if (frames.isEmpty()) return
         frames.removeLast()
-        frames.addLast(true)
+        frames.addLast(AmountFrame.OVERRIDE)
         activeAmountOverride.set(AmountOverride(target, original))
     }
 
@@ -379,7 +392,7 @@ private class CustomBalanceHooker(private val context: FeatureContext, private v
             activeAmountOverride.remove()
             return
         }
-        if (frames.removeLast()) activeAmountOverride.remove()
+        if (frames.removeLast() == AmountFrame.OVERRIDE) activeAmountOverride.remove()
         if (frames.isEmpty()) amountHookFrames.remove()
     }
 

@@ -1,0 +1,313 @@
+{
+  "Lcom/tencent/mm/plugin/wallet_core/ui/view/WcPayMoneyLoadingView;": {
+    "superclass": "Landroid/widget/FrameLayout;",
+    "dex": "/tmp/wechat8078_dex/classes13.dex",
+    "dex_sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+    "methods": [
+      {
+        "name": "b",
+        "signature": "()V",
+        "parameters": [],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "()V",
+        "parameters": [],
+        "returns": "V",
+        "access_flags": 17
+      },
+      {
+        "name": "d",
+        "signature": "(Landroid/util/AttributeSet;I)V",
+        "parameters": [
+          "Landroid/util/AttributeSet;",
+          "I"
+        ],
+        "returns": "V",
+        "access_flags": 17
+      },
+      {
+        "name": "e",
+        "signature": "(Ljava/lang/String;Z)V",
+        "parameters": [
+          "Ljava/lang/String;",
+          "Z"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;ZZZ)V",
+        "parameters": [
+          "Ljava/lang/String;",
+          "Z",
+          "Z",
+          "Z"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "g",
+        "signature": "(Ljava/lang/String;Z)V",
+        "parameters": [
+          "Ljava/lang/String;",
+          "Z"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "setFirstMoney",
+        "signature": "(Ljava/lang/String;)V",
+        "parameters": [
+          "Ljava/lang/String;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "setMoney",
+        "signature": "(Ljava/lang/String;)V",
+        "parameters": [
+          "Ljava/lang/String;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "setNewMoney",
+        "signature": "(Ljava/lang/String;)V",
+        "parameters": [
+          "Ljava/lang/String;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "setTextSize",
+        "signature": "(F)V",
+        "parameters": [
+          "F"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      }
+    ]
+  },
+  "Lcom/robinhood/ticker/TickerView;": {
+    "superclass": "Landroid/view/View;",
+    "dex": "/tmp/wechat8078_dex/classes14.dex",
+    "dex_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "methods": [
+      {
+        "name": "b",
+        "signature": "()I",
+        "parameters": [],
+        "returns": "I",
+        "access_flags": 17
+      },
+      {
+        "name": "c",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;II)V",
+        "parameters": [
+          "Landroid/content/Context;",
+          "Landroid/util/AttributeSet;",
+          "I",
+          "I"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "d",
+        "signature": "(Ljava/lang/String;Z)V",
+        "parameters": [
+          "Ljava/lang/String;",
+          "Z"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "setText",
+        "signature": "(Ljava/lang/String;)V",
+        "parameters": [
+          "Ljava/lang/String;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "setTextSize",
+        "signature": "(F)V",
+        "parameters": [
+          "F"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      }
+    ]
+  },
+  "Lcom/tencent/neattextview/textview/view/NeatTextView;": {
+    "superclass": "Landroid/view/View;",
+    "dex": "/tmp/wechat8078_dex/classes14.dex",
+    "dex_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "methods": [
+      {
+        "name": "d",
+        "signature": "(Lcom/tencent/neattextview/textview/view/NeatTextView;)Landroid/text/Layout;",
+        "parameters": [
+          "Lcom/tencent/neattextview/textview/view/NeatTextView;"
+        ],
+        "returns": "Landroid/text/Layout;",
+        "access_flags": 4105
+      },
+      {
+        "name": "b",
+        "signature": "(Ljava/lang/CharSequence;)V",
+        "parameters": [
+          "Ljava/lang/CharSequence;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "(Ljava/lang/CharSequence;Landroid/widget/TextView$BufferType;Ljava/lang/Boolean;)V",
+        "parameters": [
+          "Ljava/lang/CharSequence;",
+          "Landroid/widget/TextView$BufferType;",
+          "Ljava/lang/Boolean;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "e",
+        "signature": "()V",
+        "parameters": [],
+        "returns": "V",
+        "access_flags": 17
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "parameters": [
+          "Ljava/lang/String;"
+        ],
+        "returns": "Ljava/lang/String;",
+        "access_flags": 17
+      },
+      {
+        "name": "g",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "parameters": [
+          "Landroid/content/Context;",
+          "Landroid/util/AttributeSet;",
+          "I"
+        ],
+        "returns": "V",
+        "access_flags": 17
+      },
+      {
+        "name": "onTouchEvent",
+        "signature": "(Landroid/view/MotionEvent;)Z",
+        "parameters": [
+          "Landroid/view/MotionEvent;"
+        ],
+        "returns": "Z",
+        "access_flags": 1
+      },
+      {
+        "name": "setHint",
+        "signature": "(I)V",
+        "parameters": [
+          "I"
+        ],
+        "returns": "V",
+        "access_flags": 17
+      },
+      {
+        "name": "setHint",
+        "signature": "(Ljava/lang/CharSequence;)V",
+        "parameters": [
+          "Ljava/lang/CharSequence;"
+        ],
+        "returns": "V",
+        "access_flags": 17
+      },
+      {
+        "name": "setTextSize",
+        "signature": "(F)V",
+        "parameters": [
+          "F"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      }
+    ]
+  },
+  "Lcom/tencent/mm/ui/widget/MMNeat7extView;": {
+    "superclass": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+    "dex": "/tmp/wechat8078_dex/classes14.dex",
+    "dex_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "methods": [
+      {
+        "name": "b",
+        "signature": "(Ljava/lang/CharSequence;)V",
+        "parameters": [
+          "Ljava/lang/CharSequence;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "(Ljava/lang/CharSequence;Landroid/widget/TextView$BufferType;Ljava/lang/Boolean;)V",
+        "parameters": [
+          "Ljava/lang/CharSequence;",
+          "Landroid/widget/TextView$BufferType;",
+          "Ljava/lang/Boolean;"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      },
+      {
+        "name": "onTouchEvent",
+        "signature": "(Landroid/view/MotionEvent;)Z",
+        "parameters": [
+          "Landroid/view/MotionEvent;"
+        ],
+        "returns": "Z",
+        "access_flags": 1
+      }
+    ]
+  },
+  "Landroidx/appcompat/widget/AppCompatTextView;": {
+    "superclass": "Landroid/widget/TextView;",
+    "dex": "/tmp/wechat8078_dex/classes14.dex",
+    "dex_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "methods": [
+      {
+        "name": "setTextSize",
+        "signature": "(IF)V",
+        "parameters": [
+          "I",
+          "F"
+        ],
+        "returns": "V",
+        "access_flags": 1
+      }
+    ]
+  },
+  "Lcom/tencent/mm/view/x2c/X2CTextView;": {
+    "superclass": "Landroidx/appcompat/widget/AppCompatTextView;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "dex_sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+    "methods": []
+  }
+}

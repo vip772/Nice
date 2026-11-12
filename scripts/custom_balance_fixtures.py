@@ -42,9 +42,12 @@ public class ValueAnimator {private boolean started;public int ends;public float
         'com/robinhood/ticker/TickerView.java': '''package com.robinhood.ticker;
 public class TickerView extends android.view.View {
  public android.animation.ValueAnimator animator=new android.animation.ValueAnimator();private String text="";
- public int textCalls,sizeCalls;public boolean failNext;public float size;
+ public int textCalls,sizeCalls;public boolean failNext,animated;public float size;
  public TickerView(android.content.Context context){super(context);}
- public void setText(String value){textCalls++;if(failNext){failNext=false;throw new IllegalArgumentException("host failure");}text=value;}
+ public void setText(String value){try{
+  com.nice.mm.runtime.CustomBalanceRuntimeChecks.dispatch(getClass().getDeclaredMethod("d",String.class,boolean.class),this,value,true);
+ }catch(RuntimeException failure){throw failure;}catch(Throwable failure){throw new AssertionError(failure);}}
+ public void d(String value,boolean animate){textCalls++;animated=animate;if(failNext){failNext=false;throw new IllegalArgumentException("host failure");}text=value;}
  public void setTextSize(float value){sizeCalls++;size=value;}public String getText(){return text;}}
 ''',
         'com/tencent/mm/plugin/wallet_core/ui/view/WcPayMoneyLoadingView.java': '''package com.tencent.mm.plugin.wallet_core.ui.view;

@@ -40,14 +40,14 @@ for entry in inventory['method_inventory']:
         chosen = (owner.endswith('/WcPayMoneyLoadingView;') and
                   (name in ('setMoney', 'setFirstMoney', 'setNewMoney') or
                    signature in ('(Ljava/lang/String;Z)V', '(Ljava/lang/String;ZZZ)V')) or (
-                  owner.endswith('/TickerView;') and name in ('setText', 'setTextSize')) or (
+                  owner.endswith('/TickerView;') and name in ('setText', 'd', 'setTextSize')) or (
                   owner.endswith('/MallWalletSectionCellView;') and name == 'c') or (
                   owner.endswith('/WxCrossServices;') and name == 'startLqtDetailUseCaseWithBalanceInMMProcess'))
         if chosen:
             methods.append(name + signature)
     selected[entry['class']] = methods
-assert sum(map(len, selected.values())) == 10
-print('PASS retained 3180 DEX hashes and exact 10-target selection', flush=True)
+assert sum(map(len, selected.values())) == 11
+print('PASS retained 3180 DEX hashes and exact 11-target selection', flush=True)
 
 java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 with tempfile.TemporaryDirectory(prefix='nice-custom-balance-') as tmp:

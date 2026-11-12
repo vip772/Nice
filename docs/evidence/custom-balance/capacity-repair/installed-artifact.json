@@ -1,0 +1,16 @@
+{
+  "module": {
+    "version_name": "1.0.30",
+    "version_code": 39,
+    "apk_sha256": "4d2c20b681c4c6b330f83619300e670264093d2a13836217c0cf136ddff8c3d4",
+    "classes_dex_sha256": "bdb07eaef25276d1aaec3982bdfdf4393ac5f0a8117dc80d844f62517764d7b5"
+  },
+  "host": {
+    "package": "com.tencent.mm",
+    "version_name": "8.0.78",
+    "version_code": 3180
+  },
+  "report": "feature.lifecycle: RejectedExecutionException @ com.nice.mm.runtime.RuntimeServices.modifyExclusive:350",
+  "bytecode": "size >= 0x40 or failed Set.add both flow to RejectedExecutionException construction at installed line 350; contains duplicate has a separate line 365 branch",
+  "scope": "Read installed APK and package/status metadata only. No hook injection, config write, APK install, restart or live resource-map enumeration performed."
+}
