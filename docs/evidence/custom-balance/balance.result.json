@@ -1,0 +1,10 @@
+{
+  "name": "balance",
+  "command": [
+    "python3",
+    "scripts/check_custom_balance.py"
+  ],
+  "environment": {},
+  "exit_code": 0,
+  "seconds": 39.1
+}

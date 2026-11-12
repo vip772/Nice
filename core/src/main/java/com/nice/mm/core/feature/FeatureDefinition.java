@@ -10,13 +10,20 @@ import java.util.Set;
 /** Metadata shared by configuration, navigation and host installation. */
 public record FeatureDefinition(String id, String title, String keywords, String route,
                                 SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
-                                Set<String> processes, Set<Long> versions, int resourceLimit) {
+                                Set<String> processes, Set<Long> versions, int resourceLimit,
+                                List<SettingKey<Boolean>> activationSwitches) {
+    public FeatureDefinition(String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit, List.of(enabled));
+    }
     public FeatureDefinition {
         Objects.requireNonNull(id);
         Objects.requireNonNull(title);
         Objects.requireNonNull(keywords);
         Objects.requireNonNull(route);
         Objects.requireNonNull(enabled);
+        activationSwitches = List.copyOf(activationSwitches);
         settings = List.copyOf(settings);
         processes = Set.copyOf(processes);
         versions = Set.copyOf(versions);
@@ -26,13 +33,26 @@ public record FeatureDefinition(String id, String title, String keywords, String
                 processes.isEmpty() || processes.stream().anyMatch(String::isBlank) ||
                 versions.isEmpty() || versions.stream().anyMatch(version -> version < 1) || resourceLimit < 1)
             throw new IllegalArgumentException("Incomplete feature definition");
+        if (activationSwitches.isEmpty() || !activationSwitches.contains(enabled) ||
+                new HashSet<>(activationSwitches).size() != activationSwitches.size())
+            throw new IllegalArgumentException("Invalid activation switches");
+        for (SettingKey<Boolean> key : activationSwitches) {
+            if (!settings.contains(key) || key.type() != Boolean.class || key.defaultValue() ||
+                    key.backupPolicy() != BackupPolicy.INCLUDE || !id.equals(key.featureId()))
+                throw new IllegalArgumentException("Foreign activation switch");
+        }
         Set<String> ids = new HashSet<>();
         for (SettingKey<?> setting : settings) {
             if (!id.equals(setting.featureId()) || !ids.add(setting.id()))
                 throw new IllegalArgumentException("Foreign or duplicate feature setting");
         }
     }
+    public boolean enabledIn(java.util.Map<String, ?> values) {
+        for (SettingKey<Boolean> key : activationSwitches)
+            if (Boolean.TRUE.equals(values.get(key.id()))) return true;
+        return false;
+    }
     public FeatureCatalog.Entry catalogEntry() {
-        return new FeatureCatalog.Entry(id, title, keywords, route, enabled);
+        return new FeatureCatalog.Entry(id, title, keywords, route, enabled, activationSwitches);
     }
 }

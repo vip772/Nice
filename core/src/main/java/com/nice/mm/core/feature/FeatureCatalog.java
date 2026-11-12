@@ -13,8 +13,13 @@ import java.util.Objects;
 
 /** Shared source of navigation/search metadata; never stores callbacks, contexts or views. */
 public final class FeatureCatalog {
-    public record Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled) {
+    public record Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled,
+                        List<SettingKey<Boolean>> activationSwitches) {
+        public Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled) {
+            this(id, title, keywords, route, enabled, List.of(enabled));
+        }
         public Entry {
+            activationSwitches = List.copyOf(activationSwitches);
             Objects.requireNonNull(id);
             Objects.requireNonNull(title);
             Objects.requireNonNull(keywords);
@@ -24,6 +29,13 @@ public final class FeatureCatalog {
                     !id.equals(enabled.featureId()) || enabled.type() != Boolean.class ||
                     enabled.defaultValue() || enabled.backupPolicy() != BackupPolicy.INCLUDE)
                 throw new IllegalArgumentException("Feature requires a restorable default-off switch");
+            if (activationSwitches.isEmpty() || !activationSwitches.contains(enabled) ||
+                    new HashSet<>(activationSwitches).size() != activationSwitches.size())
+                throw new IllegalArgumentException("Invalid catalog activation switches");
+            for (SettingKey<Boolean> key : activationSwitches)
+                if (!id.equals(key.featureId()) || key.type() != Boolean.class || key.defaultValue() ||
+                        key.backupPolicy() != BackupPolicy.INCLUDE)
+                    throw new IllegalArgumentException("Foreign catalog activation switch");
         }
     }
     private static final List<Entry> ENTRIES = java.util.Collections.unmodifiableList(FeatureDefinitions.all().stream()
@@ -44,7 +56,12 @@ public final class FeatureCatalog {
             if (!ids.add(entry.id()) || !switches.add(entry.enabled().id()) ||
                     !schema.keys().contains(entry.enabled()))
                 throw new IllegalArgumentException("Invalid feature catalog registration");
-            if (Boolean.TRUE.equals(values.get(entry.enabled().id()))) result.add(entry);
+            boolean active = false;
+            for (SettingKey<Boolean> key : entry.activationSwitches()) {
+                if (!schema.keys().contains(key)) throw new IllegalArgumentException("Unregistered activation switch");
+                active |= Boolean.TRUE.equals(values.get(key.id()));
+            }
+            if (active) result.add(entry);
         }
         return List.copyOf(result);
     }

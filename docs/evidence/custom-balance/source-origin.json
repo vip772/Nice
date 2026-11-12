@@ -1,0 +1,25 @@
+{
+  "nice_base": "1a232b01478051649252da51d7bcb509e660bf3b",
+  "source_repository": "https://github.com/vip772/pl",
+  "source_branch": "dev",
+  "source_commit": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_files": [
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/payment/fakebalance/FakeWalletBalanceFeature.kt",
+      "sha256": "2d7f198d07a54b55e90c642d6c9e24ce74262d2c24a6a0292ab58fa358c889d9"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/payment/fakebalance/FakeWalletBalanceSettings.kt",
+      "sha256": "8a188d2abdcd2567e1425c3d098faf05b58c00c8b4dd5cae37fceb1350493c55"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/payment/fakebalance/FakeWalletBalanceSettingsProvider.kt",
+      "sha256": "ef4014a42eaa6dd786d655775293bd441471e3154b4fee33d0d941b4edfabfaf"
+    },
+    {
+      "path": "app/src/main/java/t/mma/ui/miuix/MiuixSettingsPagePart19.kt",
+      "sha256": "e5b19667e33884c8481585959ec9e6754bfed7b16b83c6384fbeab61621ac5e6"
+    }
+  ],
+  "source_read_only": true
+}

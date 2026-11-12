@@ -1,0 +1,10 @@
+PASS retained 3180 DEX hashes and exact 10-target selection
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS real balance installer: 10 exact host targets; 7 active account combinations; 3 amount modes; nested setters/replayed displays, mall kind, LQT cents, host-once/error, late callback, 20 reopen cycles and zero cache/handle residue
+PASS every balance native-install failure (1..10) rolls back; cache quota rejection before install and clean retry
+PASS real balance + full transfer + four redpacket Hook installers + recall/mention target owners: both install/close orders, 42 physical targets below 64, independent configuration and cleanup. Recall/mention bodies are pass-through fixtures
+PASS all 10 balance installation failures with active transfer/redpacket preserve existing Hook handle identities and states
+PASS failed unhook retains quota and inactive callback until retry; callback-close and install-close races release all handles/cache
+PASS weak state capacity=64, no live-state eviction, host-preserving overflow, maximum input=256 and zero retained cache after close
+PASS custom balance actual installer/registry/RuntimeServices and real resource budgets; explicit host/Android/native entry fixtures; no device or performance acceptance

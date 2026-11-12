@@ -1,0 +1,1282 @@
+{
+  "host": "WeChat 8.0.78 / versionCode 3180",
+  "process": "com.tencent.mm",
+  "loader": "Application actual host/Tinker ClassLoader",
+  "method_inventory": [
+    {
+      "class": "Lcom/tencent/mm/plugin/wallet_core/ui/view/WcPayMoneyLoadingView;",
+      "superclass": "Landroid/widget/FrameLayout;",
+      "dex": "/tmp/wechat8078_dex/classes13.dex",
+      "dex_sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "a",
+          "signature": "(Z)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "b",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "c",
+          "signature": "()V",
+          "access_flags": 17,
+          "has_code": true
+        },
+        {
+          "name": "d",
+          "signature": "(Landroid/util/AttributeSet;I)V",
+          "access_flags": 17,
+          "has_code": true
+        },
+        {
+          "name": "e",
+          "signature": "(Ljava/lang/String;Z)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "f",
+          "signature": "(Ljava/lang/String;ZZZ)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "g",
+          "signature": "(Ljava/lang/String;Z)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onActivityDestroy",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setAnimationDuration",
+          "signature": "(J)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setFirstMoney",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setLoadingPb",
+          "signature": "(Landroid/widget/ProgressBar;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setMoney",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setNewMoney",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setPrefixSymbol",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setProgressBarStyle",
+          "signature": "(I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTextColor",
+          "signature": "(I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTextSize",
+          "signature": "(F)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTextSizeNotScaled",
+          "signature": "(F)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTypeface",
+          "signature": "(Landroid/graphics/Typeface;)V",
+          "access_flags": 1,
+          "has_code": true
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/kinda/framework/WxCrossServices;",
+      "superclass": "Lph5/w;",
+      "dex": "/tmp/wechat8078_dex/classes13.dex",
+      "dex_sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "access_flags": 65545,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "()V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "access$000",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;Ljava/lang/String;Lcom/tencent/kinda/gen/ITransmitKvData;Lcom/tencent/kinda/gen/UseCaseCallback;)Lcom/tencent/kinda/gen/UseCase;",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$100",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;[Ljava/lang/String;)Ljava/util/HashMap;",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$200",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;)Lcom/tencent/mm/ui/widget/dialog/u3;",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$202",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;Lcom/tencent/mm/ui/widget/dialog/u3;)Lcom/tencent/mm/ui/widget/dialog/u3;",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$300",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;)Lcom/tencent/mm/sdk/event/IListener;",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$400",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;)Lcom/tencent/mm/sdk/event/IListener;",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$502",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;J)J",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$600",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;)Z",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "access$700",
+          "signature": "(Lcom/tencent/kinda/framework/WxCrossServices;ILandroid/content/Intent;Lfc5/i;)V",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "bj",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;)V",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "checkSnsPayLiteAppMinVersion",
+          "signature": "()Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "cj",
+          "signature": "(Lfc5/i;Landroid/content/Intent;)V",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "dj",
+          "signature": "(Lfc5/i;Landroid/content/Intent;)V",
+          "access_flags": 4105,
+          "has_code": true
+        },
+        {
+          "name": "fillOpeimId",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;)V",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "getAppPayNativeReportSessionId",
+          "signature": "()Ljava/lang/String;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "getFunnelNativeReportSessionId",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;)Ljava/lang/String;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "getFunnelPrepayId",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;)Ljava/lang/String;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "getPrepayIdFromPackage",
+          "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "handleWalletLockKindaCallBack",
+          "signature": "(ILandroid/content/Intent;Lfc5/i;)V",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "initIfNeed",
+          "signature": "()V",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "isCloseAllLiteAppUseCase",
+          "signature": "()Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "isEnableLiteAppSnsPayByPayScene",
+          "signature": "(Ljava/lang/String;Lcom/tencent/kinda/gen/ITransmitKvData;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "isEnableLiteAppSnsPayUseCase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/kinda/gen/ITransmitKvData;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "isEnableLiteAppUseCase",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "isPrepayIdIndicatesLiteApp",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "isQrCodeUrlIndicatesLiteApp",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "judgeReprot",
+          "signature": "()V",
+          "access_flags": 9,
+          "has_code": true
+        },
+        {
+          "name": "lambda$handleHKHongbaoRouteInfoFromUriSpan$2",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;)V",
+          "access_flags": 4106,
+          "has_code": true
+        },
+        {
+          "name": "lambda$startKindaWalletLockVerify$0",
+          "signature": "(Lfc5/i;Landroid/content/Intent;)V",
+          "access_flags": 4106,
+          "has_code": true
+        },
+        {
+          "name": "lambda$startKindaWalletLockVerify$1",
+          "signature": "(Lfc5/i;Landroid/content/Intent;)V",
+          "access_flags": 4106,
+          "has_code": true
+        },
+        {
+          "name": "npsKvDataToMap",
+          "signature": "(Lcom/tencent/kinda/gen/ITransmitKvData;[Ljava/lang/String;)Ljava/util/HashMap;",
+          "access_flags": 138,
+          "has_code": true
+        },
+        {
+          "name": "prepareInWxAppPayUseCase",
+          "signature": "(Landroid/os/Bundle;)Lcom/tencent/kinda/gen/ITransmitKvData;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "preparePayDesk",
+          "signature": "()V",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "processBindCardBundle",
+          "signature": "(Landroid/os/Bundle;)Lcom/tencent/kinda/gen/ITransmitKvData;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "shouldStartLiteAppUseCase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/kinda/gen/ITransmitKvData;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "startLqtDetailUseCase",
+          "signature": "(Landroid/content/Context;Lcom/tencent/kinda/gen/ITransmitKvData;)Z",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "startUseCase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/kinda/gen/ITransmitKvData;Lcom/tencent/kinda/gen/UseCaseCallback;)Lcom/tencent/kinda/gen/UseCase;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "tryLoadLibrary",
+          "signature": "()V",
+          "access_flags": 9,
+          "has_code": true
+        },
+        {
+          "name": "TenPaySDKABTestKindaEnable",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "canOpenKindaCashier",
+          "signature": "(Landroid/content/Context;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "checkIfNeedRequestUserBindqueryWhenUnBindCard",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "checkIfNeedUpdateOfflinePayToken",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "ensureLibraryLoaded",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getAccountLoginSuccessTime",
+          "signature": "()J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getAppColdStartTime",
+          "signature": "()J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getColorByMode",
+          "signature": "(JJ)J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getCrossActivity",
+          "signature": "()Landroid/app/Activity;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getDeeplinkUrlInMemory",
+          "signature": "()Ljava/lang/String;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getFirstPreloadTime",
+          "signature": "()J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getKindaLiteUseCaseSessionId",
+          "signature": "()Ljava/lang/String;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getLastEnterForegroundTime",
+          "signature": "()J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getOverseaFunctionUrlWithToken",
+          "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "handleHKHongbaoRouteInfoFromUriSpan",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "handleHKNativeCashier",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;Lfc5/k;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "handleHKOfflineNewXmlMsg",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "handleHKWalletScanCodeRoute",
+          "signature": "(Ljava/lang/String;ILfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isDeviceSupportNFC",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isEnableLiteAppUseCase",
+          "signature": "(Ljava/lang/String;Ljava/lang/Object;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isKindaActivity",
+          "signature": "(Landroid/app/Activity;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isKindaEnabled",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isKindaLitePaying",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isOfflineReady",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isSwitch2InWxAppPay",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "isUseCaseAlive",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "markFirstPreloadTimeIfNeeded",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyAddPaycardUsecase",
+          "signature": "(Landroid/os/Bundle;Ljava/lang/String;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyAllLiteAppForPay",
+          "signature": "(Ljava/lang/String;Ljava/util/Map;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyAllUseCase",
+          "signature": "(Ljava/lang/Object;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyKindaOnManualAuthOk",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyRealnameCancel",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyRealnameEnd",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifySpecificUseCase",
+          "signature": "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyUploadCardSuccess",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "notifyWalletPageRefresh",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onAccountInitialized",
+          "signature": "(Landroid/content/Context;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onAccountReleased",
+          "signature": "(Landroid/content/Context;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onNotify",
+          "signature": "(Lyu3/v;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "parseHKHongbaoRouteInfoData",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;)[B",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "parseHKWalletRouteInfoData",
+          "signature": "(Ljava/lang/String;)[B",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "preloadKindalite",
+          "signature": "()V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "registerLiteAppModuleEventForPay",
+          "signature": "(Ljava/lang/String;Lfc5/m;)I",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "requestHKCashierFromLite",
+          "signature": "(Lorg/json/JSONObject;Lfc5/j;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "requestHKCashierNotify",
+          "signature": "(Landroid/content/Context;Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "saveDeeplinkUrlInMemory",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setCurrentSeesionUserName",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setOverseaUrlTokens",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "shouldHandleHKWalletCGPUrl",
+          "signature": "(Ljava/lang/String;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startBindCardUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startFaceCheckUseCase",
+          "signature": "(Ljava/lang/String;Landroid/content/Intent;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startFastBindUseCase",
+          "signature": "(Ljava/lang/String;ILjava/lang/Runnable;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startGetEncryptHKPasswd",
+          "signature": "(Ljava/lang/String;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startHKOfflinePrePay",
+          "signature": "(Landroid/content/Context;I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startHKOfflinePrePayFromJsApi",
+          "signature": "(Landroid/content/Context;Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startInWxAppPayUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startInWxAppPayUseCase",
+          "signature": "(Lfc5/l;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startJSApiWCPaySecurityCrosscut",
+          "signature": "(Ljava/util/Map;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startJsApiComponentUseCase",
+          "signature": "(Landroid/content/Context;Lcom/tencent/mm/pluginsdk/wallet/WalletJsapiData;Lcom/tencent/mm/ui/ea;I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startKindaWalletLockVerify",
+          "signature": "(Landroid/content/Intent;ILfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startListen",
+          "signature": "(Ljava/lang/String;Lfc5/n;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtDetailUseCaseInMMProcess",
+          "signature": "(Landroid/content/Context;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtDetailUseCaseInOtherProcess",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtDetailUseCaseWithBalanceInMMProcess",
+          "signature": "(Landroid/content/Context;J)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtFetchUseCase",
+          "signature": "(Landroid/content/Context;Landroid/content/Intent;Lfc5/i;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtFixedDepositEntranceUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtFixedDepositMakePlanUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtFixedDepositPlanListUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startLqtSaveUseCase",
+          "signature": "(Landroid/content/Context;Landroid/content/Intent;Lfc5/i;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startModifyPwdUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startOfflinePay",
+          "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startOfflinePrePay",
+          "signature": "(Landroid/content/Context;IIILjava/util/Map;ZLjava/lang/String;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startOverseaWalletSuccPageUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startPatternLockUseCase",
+          "signature": "(Landroid/content/Intent;ZLfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startPayIBGJsGetSuccPageUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startPaySecurityUseCase",
+          "signature": "(ILfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startQrcodeCollectionSettingUseCase",
+          "signature": "(Landroid/content/Intent;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startResetPwdUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startResetPwdUseCaseFromJsApi",
+          "signature": "(Landroid/content/Intent;Lfc5/i;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startSNSPay",
+          "signature": "(Landroid/content/Context;Lcom/tencent/mm/pluginsdk/wallet/PayInfo;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startScanQRCodePay",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startTeenagerPay",
+          "signature": "(Landroid/content/Context;[BLfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startTeenagerPayGetDetail",
+          "signature": "(Landroid/content/Context;Lfc5/o;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startTouchLockUseCase",
+          "signature": "(Landroid/content/Intent;ZLfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startUiTest",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startUniPcPay",
+          "signature": "(Landroid/os/Bundle;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startUseCase",
+          "signature": "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletBalanceEntryUseCase",
+          "signature": "(Landroid/content/Context;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletBalanceFetchPageUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletBalanceFetchUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletBalanceRechargeUIUseCase",
+          "signature": "(Landroid/content/Context;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletBalanceSaveUseCase",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletLockSettingUseCase",
+          "signature": "(Landroid/content/Context;Landroid/content/Intent;Lfc5/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWalletSecuritySetting",
+          "signature": "(Landroid/content/Context;Landroid/content/Intent;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWeBankLoanPay",
+          "signature": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lfc5/p;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWxpayAppPay",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWxpayH5Pay",
+          "signature": "(Landroid/content/Context;Landroid/os/Bundle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWxpayJsApiPay",
+          "signature": "(Landroid/content/Context;Lcom/tencent/mm/pluginsdk/wallet/WalletJsapiData;Lcom/tencent/mm/ui/ea;I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "startWxpayQueryCashierPay",
+          "signature": "(Ljava/lang/String;II)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "stopListen",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "tryStartTransferToBankDetailUseCase",
+          "signature": "(Ljava/lang/String;Lfc5/i;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "tryStartTransferToBankUseCase",
+          "signature": "(Ljava/lang/String;Lfc5/i;)Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "unregisterLiteAppModuleEventForPay",
+          "signature": "(Ljava/lang/String;I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "updateLocationCacheIfNeed",
+          "signature": "(FFJLjava/lang/String;I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "updateOfflinePayDefaultCard",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "updateOfflinePayTokenFromScene",
+          "signature": "(I)V",
+          "access_flags": 1,
+          "has_code": true
+        }
+      ]
+    },
+    {
+      "class": "Lcom/robinhood/ticker/TickerView;",
+      "superclass": "Landroid/view/View;",
+      "dex": "/tmp/wechat8078_dex/classes14.dex",
+      "dex_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "access_flags": 65545,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "a",
+          "signature": "()V",
+          "access_flags": 17,
+          "has_code": true
+        },
+        {
+          "name": "b",
+          "signature": "()I",
+          "access_flags": 17,
+          "has_code": true
+        },
+        {
+          "name": "c",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;II)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "d",
+          "signature": "(Ljava/lang/String;Z)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getAnimateMeasurementChange",
+          "signature": "()Z",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getAnimationDelay",
+          "signature": "()J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getAnimationDuration",
+          "signature": "()J",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getAnimationInterpolator",
+          "signature": "()Landroid/view/animation/Interpolator;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getGravity",
+          "signature": "()I",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getText",
+          "signature": "()Ljava/lang/String;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getTextColor",
+          "signature": "()I",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getTextSize",
+          "signature": "()F",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "getTypeface",
+          "signature": "()Landroid/graphics/Typeface;",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onDraw",
+          "signature": "(Landroid/graphics/Canvas;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onMeasure",
+          "signature": "(II)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "onSizeChanged",
+          "signature": "(IIII)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setAnimateMeasurementChange",
+          "signature": "(Z)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setAnimationDelay",
+          "signature": "(J)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setAnimationDuration",
+          "signature": "(J)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setAnimationInterpolator",
+          "signature": "(Landroid/view/animation/Interpolator;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setCharacterLists",
+          "signature": "([Ljava/lang/String;)V",
+          "access_flags": 129,
+          "has_code": true
+        },
+        {
+          "name": "setGravity",
+          "signature": "(I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setPreferredScrollingDirection",
+          "signature": "(Lxb/i;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setText",
+          "signature": "(Ljava/lang/String;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTextColor",
+          "signature": "(I)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTextSize",
+          "signature": "(F)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "setTypeface",
+          "signature": "(Landroid/graphics/Typeface;)V",
+          "access_flags": 1,
+          "has_code": true
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/mall/ui/MallWalletSectionCellView;",
+      "superclass": "Landroid/widget/LinearLayout;",
+      "dex": "/tmp/wechat8078_dex/classes3.dex",
+      "dex_sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea",
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "access_flags": 65545,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "<init>",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "access_flags": 65537,
+          "has_code": true
+        },
+        {
+          "name": "a",
+          "signature": "(Lcom/tencent/mm/plugin/mall/ui/MallWalletSectionCellView;Ljava/lang/String;)V",
+          "access_flags": 9,
+          "has_code": true
+        },
+        {
+          "name": "getRedDotConfig",
+          "signature": "()Lorg/json/JSONObject;",
+          "access_flags": 2,
+          "has_code": true
+        },
+        {
+          "name": "b",
+          "signature": "()V",
+          "access_flags": 17,
+          "has_code": true
+        },
+        {
+          "name": "c",
+          "signature": "(Lpc5/zr6;Lorg/json/JSONObject;ZLjava/lang/String;ZLad1/z0;Lcom/tencent/mm/plugin/wallet_core/utils/j2;)V",
+          "access_flags": 1,
+          "has_code": true
+        },
+        {
+          "name": "d",
+          "signature": "(Landroid/content/Context;)V",
+          "access_flags": 17,
+          "has_code": true
+        }
+      ]
+    }
+  ],
+  "limits": "Static declarations from retained 8.0.78 DEX. Native Hook and device behavior remain unverified."
+}

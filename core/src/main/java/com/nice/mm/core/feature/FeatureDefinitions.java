@@ -22,7 +22,10 @@ public final class FeatureDefinitions {
             Set.of("com.tencent.mm"), Set.of(3180L), 96), new FeatureDefinition(
             AutoTransferSettings.ID, "自动收款", "红包转账 转账 领取 退回 收款账户 零钱 零钱通 经营账户 规则模板 指定聊天 白名单 黑名单 自动回复 通知",
             AutoTransferSettings.ROUTE, AutoTransferSettings.ENABLED, AutoTransferSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 64));
+            Set.of("com.tencent.mm"), Set.of(3180L), 64), new FeatureDefinition(
+            CustomBalanceSettings.ID, "自定义余额", "红包转账 零钱 余额 钱包 零钱通 经营账户 固定金额 增加金额 减少金额",
+            CustomBalanceSettings.ROUTE, CustomBalanceSettings.BALANCE_ENABLED, CustomBalanceSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 32, CustomBalanceSettings.ACTIVATION_SWITCHES));
     private FeatureDefinitions() { }
     public static List<FeatureDefinition> all() { return ALL; }
     public static ConfigSchema schema(Collection<FeatureDefinition> definitions) {

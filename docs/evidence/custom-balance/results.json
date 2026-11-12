@@ -1,0 +1,65 @@
+{
+  "base": "1a232b01478051649252da51d7bcb509e660bf3b",
+  "input_count": 379,
+  "inputs_stable": true,
+  "checks": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 21.45
+    },
+    {
+      "name": "balance",
+      "command": [
+        "python3",
+        "scripts/check_custom_balance.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 39.1
+    },
+    {
+      "name": "page",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 49.55
+    },
+    {
+      "name": "joint",
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "exit_code": 0,
+      "seconds": 38.74
+    },
+    {
+      "name": "payment-install",
+      "command": [
+        "python3",
+        "scripts/check_payment_installation_budget.py"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "seconds": 38.09
+    }
+  ],
+  "all_passed": true,
+  "boundaries": [
+    "No Gradle/APK/R8",
+    "Host/Android/API102 entry fixtures in behavior tests",
+    "Native Hook/UI/device/performance acceptance pending"
+  ]
+}

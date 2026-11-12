@@ -26,7 +26,8 @@ fun NiceApp(model: SettingsModel) {
         showLogs = false
         featureRoute = when {
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
-            featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" -> Categories.TRANSFER.route
+            featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
+                featureRoute == "custom-balance" -> Categories.TRANSFER.route
             else -> null
         }
         showEnabledFeatures = false

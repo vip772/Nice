@@ -28,6 +28,10 @@ internal object FeatureScreens {
             AutoTransferPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == "custom-balance" || route.startsWith("custom-balance/")) {
+            CustomBalancePage(model, route.substringAfter('/', ""))
+            return
+        }
         val category = Categories.entries.firstOrNull { it.route == route }
         if (category == null) { Text("该功能入口不可用"); return }
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -58,6 +62,12 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("自动收款", style = MaterialTheme.typography.titleMedium)
                         Text("收款、退回、账户选择、规则及自动回复")
+                    }
+                }
+                OutlinedCard(onClick = { navigate("custom-balance") }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("自定义余额", style = MaterialTheme.typography.titleMedium)
+                        Text("自定义零钱、零钱通和经营账户显示")
                     }
                 }
             } else Text("暂无可用功能", style = MaterialTheme.typography.bodyMedium)

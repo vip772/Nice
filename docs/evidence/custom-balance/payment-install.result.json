@@ -1,0 +1,10 @@
+{
+  "name": "payment-install",
+  "command": [
+    "python3",
+    "scripts/check_payment_installation_budget.py"
+  ],
+  "environment": {},
+  "exit_code": 0,
+  "seconds": 38.09
+}

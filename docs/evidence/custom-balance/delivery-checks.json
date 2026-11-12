@@ -1,0 +1,57 @@
+{
+  "nice_base": "1a232b01478051649252da51d7bcb509e660bf3b",
+  "branch": "dev",
+  "version_name": "1.0.30",
+  "version_code": 39,
+  "input_count": 379,
+  "input_inventory_matches": true,
+  "input_hashes_match_final_check_snapshot": true,
+  "five_result_records_and_logs_consistent": true,
+  "behavior_and_sdk_checks_rerun_during_document_only_handoff": false,
+  "reference_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "reference_worktree_clean": true,
+  "reference_file_hashes_match": true,
+  "document_count": 7,
+  "local_document_links_checked": 73,
+  "missing_local_document_links": [],
+  "worktree_diff_check_exit_code": 0,
+  "staged_diff_check_exit_code": 0,
+  "staged_files_before_this_record": 42,
+  "staged_patch_sha256_before_this_record": "d86f2a82360efa462430444c34ff2ad2bd1df0b582d325b2282906175f9cf98b",
+  "handoff_documents": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "cca6b0e45f329dd1e5269e79156748caf757f392da0eb81ba88763c4e77ecc2e"
+    },
+    {
+      "path": "README.md",
+      "sha256": "bf43b5f92d8e6e5d6f697b8d1acb1eff558c1a86d4866557e3002364af0ac644"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "sha256": "35dd01ab42ffdb22ba8b672d503993d0281544d75cc1a0600112a59dcd0e2c4b"
+    },
+    {
+      "path": "docs/HOOK_COMPATIBILITY.md",
+      "sha256": "b72fc64826801e654cee56db14a96098e3770676791bb0b1e56ce4fddd764c08"
+    },
+    {
+      "path": "docs/UNIFIED_FEATURE_CHECKLIST.md",
+      "sha256": "b399c69ad8e0a64637f3655372285aae719e527af2db21f81090bede33eb1738"
+    },
+    {
+      "path": "docs/CUSTOM_BALANCE.md",
+      "sha256": "3fa64754a167d7f5f5fff7c5a864d6e4308e49e6725ad3291025367e75760182"
+    },
+    {
+      "path": "docs/evidence/custom-balance/REVIEW.md",
+      "sha256": "af787170e243af73e17acda6ea6c28218c526022b4d4c83ad0eb9774e3edd67d"
+    }
+  ],
+  "delivery_gate": "Stage this record, then commit and push together; completion requires local HEAD == remote dev and clean worktree.",
+  "boundaries": [
+    "No Gradle, APK or R8 build run locally",
+    "No CI polling after push",
+    "Native API102, WeChat pages, configuration restore and device performance acceptance pending"
+  ]
+}
