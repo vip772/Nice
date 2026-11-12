@@ -1,3 +1,5 @@
+> 当前资料页扩展：Nice 1.0.41（50）完成五项生产实现、独立配置／备份及Nice主题页面，来源为pl/dev的678d1bf；最终八组本地检查8/8，682个非文档输入前后及交付前SHA256一致。源码①至③完成，④以本记录所在统一中文提交、远端dev同哈希及干净工作区闭环，满足后4/4。新版实机0/1，Android/R8及长期性能待验收；不运行Gradle/APK，不跟踪CI。详见[功能说明](PROFILE_EXTENSION.md)、[独立证据](evidence/profile-extension/REVIEW.md)及[交付核对](evidence/profile-extension/DELIVERY.md)。以下为历史。
+
 > 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。
 
 > 当前插件页管理：1.0.40（49）完成开关自动运行、自动状态更新、独立排序及备份、等待清理删除和ZIP微信好友分享；首末／单项排序按钮隐藏。源码与本地交付见[管理说明](PLUGIN_MANAGEMENT.md)及[独立证据](evidence/plugin-management/REVIEW.md)。新版实机0/1，Android/R8与长期性能待验收；按用户要求不暂存、不提交、不推送，HEAD保持368a15d，历史验收改动保留。以下1.0.39的4/4及“仅更新9份Markdown”属于旧版登记，不代表本次管理页通过。

@@ -10,8 +10,10 @@ import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 
 /** Production physical reservations/native adapter, explicit API102 boundary proxy. */
 public final class ModificationBudgetChecks {
-    private static final List<Method> METHODS = Arrays.stream(String.class.getDeclaredMethods())
-            .sorted(Comparator.comparing(Method::toString)).toList();
+    private static final List<Method> METHODS = java.util.stream.Stream.of(
+                    String.class, java.util.Arrays.class, java.util.Collections.class)
+            .flatMap(type -> Arrays.stream(type.getDeclaredMethods()))
+            .distinct().sorted(Comparator.comparing(Method::toString)).toList();
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
     private static RuntimeServices.ModificationTargets targets(RuntimeServices s) throws Exception {
         return (RuntimeServices.ModificationTargets) field(s, RuntimeServices.class, "modifying");

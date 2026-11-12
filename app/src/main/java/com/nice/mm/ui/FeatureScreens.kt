@@ -32,6 +32,10 @@ internal object FeatureScreens {
             CustomBalancePage(model, route.substringAfter('/', ""))
             return
         }
+        if (route == "profile-extension" || route.startsWith("profile-extension/")) {
+            ProfileExtensionPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         val category = Categories.entries.firstOrNull { it.route == route }
         if (category == null) { Text("该功能入口不可用"); return }
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -49,6 +53,12 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("无视撤回", style = MaterialTheme.typography.titleMedium)
                         Text("保留他人撤回的消息，可选本地撤回提示", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                OutlinedCard(onClick = { navigate("profile-extension") }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("资料页扩展", style = MaterialTheme.typography.titleMedium)
+                        Text("微信 ID、添加时间、实名尾字、进群时间及邀请人", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             } else if (category == Categories.TRANSFER) {

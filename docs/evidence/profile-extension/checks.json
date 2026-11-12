@@ -1,0 +1,74 @@
+{
+  "base_head": "b0acf344b1c0c393a21acab942c28b9787956697",
+  "results": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "return_code": 0,
+      "seconds": 25.92,
+      "log": "project.log",
+      "log_sha256": "bbefe753e9efef00caa7c9b21e7a1aa1e58aedebdb1a0124f8c921987f4ad864"
+    },
+    {
+      "name": "sdk",
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py",
+      "return_code": 0,
+      "seconds": 49.63,
+      "log": "sdk.log",
+      "log_sha256": "85684b19f2261925158a8f0c7b3e3eb5817600c94a2699690d18c6535aff43e6"
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "return_code": 0,
+      "seconds": 55.14,
+      "log": "compose.log",
+      "log_sha256": "419d742c4601292c29373edc132750b634097ecacf881694e1071fb68e9fdf6b"
+    },
+    {
+      "name": "status",
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "return_code": 0,
+      "seconds": 6.35,
+      "log": "status.log",
+      "log_sha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17"
+    },
+    {
+      "name": "coexistence",
+      "command": "python3 scripts/check_balance_coexistence.py",
+      "return_code": 0,
+      "seconds": 57.83,
+      "log": "coexistence.log",
+      "log_sha256": "2c1c89a29e16ca0547872026c29ec1060324423ad49e897425099c1de6ea57d7"
+    },
+    {
+      "name": "script",
+      "command": "python3 scripts/check_plugin_script.py",
+      "return_code": 0,
+      "seconds": 9.12,
+      "log": "script.log",
+      "log_sha256": "c0cc66767bc5de950cdca8c8be053ab19f702b97040caa6e5f4805b4aa4087aa"
+    },
+    {
+      "name": "services",
+      "command": "python3 scripts/check_plugin_services.py",
+      "return_code": 0,
+      "seconds": 17.14,
+      "log": "services.log",
+      "log_sha256": "717e3e1e05cf2d0418a39dca39ffeaad6af0b080ec9aea104f378be8c074a296"
+    },
+    {
+      "name": "profile",
+      "command": "python3 scripts/check_profile_extension.py",
+      "return_code": 0,
+      "seconds": 54.56,
+      "log": "profile.log",
+      "log_sha256": "f3598db85c23dde241b581ed66c71a63bdf6cfe8a4eade7ee71a50cb2d5993db"
+    }
+  ],
+  "input_count": 682,
+  "input_hashes_unchanged": true,
+  "changed_inputs": [],
+  "complete": true,
+  "scope": "Static, real SDK/API102/Compose compilation and explicit-boundary JVM checks only; no Gradle/APK/R8/device/performance acceptance."
+}

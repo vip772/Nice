@@ -23,7 +23,9 @@ final class RuntimeFeatures {
                 Map.entry(com.nice.mm.core.feature.CustomBalanceSettings.ID,
                         context -> com.nice.mm.runtime.features.balance.CustomBalanceFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ScriptPluginSettings.ID,
-                        context -> com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(context, application)));
+                        context -> com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.ProfileExtensionSettings.ID,
+                        context -> com.nice.mm.runtime.features.profile.ProfileExtensionFeature.install(context, application)));
         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
         for (FeatureDefinition definition : FeatureDefinitions.all())

@@ -1,0 +1,55 @@
+{
+  "base_head": "b0acf344b1c0c393a21acab942c28b9787956697",
+  "source_reference_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_reference_worktree_clean": true,
+  "final_check_groups": 8,
+  "all_return_codes_zero": true,
+  "input_count": 682,
+  "inputs_before_after_and_precommit_identical": true,
+  "inputs_after_sha256": "741e4026dc3fabbd138d8da86710019f0078ac174ecef1693abf5cbe84a0334b",
+  "final_and_archived_log_sha256_verified": true,
+  "changed_paths_before_adding_this_record": 91,
+  "sensitive_patterns_in_delivery_files": {
+    "private_key": [],
+    "github_token": [],
+    "authorization_credential": [],
+    "credential_url": [],
+    "live_wechat_id_pattern": [],
+    "phone_pattern": []
+  },
+  "reviewed_hash_false_positives": [
+    {
+      "path": "docs/evidence/profile-extension/initial-inputs-after.json",
+      "line": 445,
+      "reason": "Digits are part of a verified 64-character source SHA256, not a phone field."
+    },
+    {
+      "path": "docs/evidence/profile-extension/initial-inputs-before.json",
+      "line": 445,
+      "reason": "Digits are part of a verified 64-character source SHA256, not a phone field."
+    },
+    {
+      "path": "docs/evidence/profile-extension/inputs-after.json",
+      "line": 445,
+      "reason": "Digits are part of a verified 64-character source SHA256, not a phone field."
+    },
+    {
+      "path": "docs/evidence/profile-extension/inputs-before.json",
+      "line": 445,
+      "reason": "Digits are part of a verified 64-character source SHA256, not a phone field."
+    },
+    {
+      "path": "docs/evidence/profile-extension/pre-click-review/inputs-after.json",
+      "line": 445,
+      "reason": "Digits are part of a verified 64-character source SHA256, not a phone field."
+    },
+    {
+      "path": "docs/evidence/profile-extension/pre-click-review/inputs-before.json",
+      "line": 445,
+      "reason": "Digits are part of a verified 64-character source SHA256, not a phone field."
+    }
+  ],
+  "changed_markdown_local_links_exist": true,
+  "diff_check_passed": true,
+  "scope": "Precommit source/input/log/document checks only. Android/R8, ART/native Hook, real WeChat and performance acceptance pending."
+}

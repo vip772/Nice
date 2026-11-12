@@ -28,6 +28,7 @@ fun NiceApp(model: SettingsModel) {
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
+            featureRoute == "profile-extension" -> Categories.ADVANCED.route
             else -> null
         }
         showEnabledFeatures = false

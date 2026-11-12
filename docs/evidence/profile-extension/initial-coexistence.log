@@ -1,0 +1,15 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Exception in thread "main" java.lang.AssertionError: Distinct fixture targets available
+	at com.nice.mm.runtime.ModificationBudgetChecks.check(ModificationBudgetChecks.java:15)
+	at com.nice.mm.runtime.ModificationBudgetChecks.partitions(ModificationBudgetChecks.java:28)
+	at com.nice.mm.runtime.ModificationBudgetChecks.main(ModificationBudgetChecks.java:95)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_balance_coexistence.py", line 45, in <module>
+    subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + temporary,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-full-coexistence-jox0p6w9', '-cp', '/tmp/join-json-20240303.jar:/tmp/nice-full-coexistence-jox0p6w9:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.ModificationBudgetChecks']' returned non-zero exit status 1.

@@ -1,3 +1,5 @@
+> 当前资料页扩展：Nice 1.0.41（50）完成 pl/dev 五项资料显示、黑科技独立入口、Nice二／三级设置页和十项备份设置；最终八组本地检查8/8，682个非文档输入前后及交付前SHA256一致。源码①至③完成，④以本记录所在统一中文提交、远端dev同哈希及干净工作区闭环，满足后源码交付4/4。新版实机0/1，Android/R8与至少60分钟同条件性能待验收；未运行Gradle/APK，不跟踪CI，pl只读。见[功能说明](docs/PROFILE_EXTENSION.md)、[审查证据](docs/evidence/profile-extension/REVIEW.md)及[交付核对](docs/evidence/profile-extension/DELIVERY.md)。以下保留历史时点。
+
 > 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](docs/evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。
 
 > 当前插件管理（1.0.40／49）：移除启动选项与手动加载／刷新按钮，开关自动运行、持久显示排序、等待清理后删除真实目录及ZIP微信好友分享已实现；首项无上移、末项无下移、单项均隐藏。本轮源码与本地验证交付见[管理说明](docs/PLUGIN_MANAGEMENT.md)及[证据](docs/evidence/plugin-management/REVIEW.md)，新版实机与Android/R8、长期性能待验收。按用户最新要求，不暂存、不提交、不推送，HEAD保持368a15d；历史9份验收文档改动保留，下面“仅同步9份Markdown”均为旧版登记时点。原1.0.39基本实机4/4不转记为本版通过；手机仅用户操作，不运行Gradle/APK，不跟踪CI。

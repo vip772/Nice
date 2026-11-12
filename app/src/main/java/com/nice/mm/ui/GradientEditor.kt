@@ -21,18 +21,26 @@ import com.nice.mm.core.config.SettingKey
 import java.util.Locale
 
 @Composable
-internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title: String) {
+internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title: String, colorStops: Int = 3) {
     var open by remember { mutableStateOf(false) }
+    fun normalized(raw: String): List<String> {
+        val valid = raw.split(',').mapNotNull { part ->
+            runCatching { android.graphics.Color.parseColor(part); part }.getOrNull()
+        }.take(colorStops)
+        return (if (valid.isEmpty()) key.defaultValue().split(',') else valid).let { colors ->
+            List(colorStops) { index -> colors.getOrElse(index) { colors.last() } }
+        }
+    }
     val saved = model.value(key)
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            GradientPreview(saved.split(',').map { Color(android.graphics.Color.parseColor(it)) })
+            GradientPreview(normalized(saved).map { Color(android.graphics.Color.parseColor(it)) })
             TextButton(onClick = { open = true }, enabled = !model.busy) { Text("编辑颜色") }
         }
     }
     if (!open) return
-    var stops by remember(saved) { mutableStateOf(saved.split(',')) }
+    var stops by remember(saved) { mutableStateOf(normalized(saved)) }
     var selected by remember { mutableIntStateOf(0) }
     var hex by remember(selected, stops) { mutableStateOf(stops[selected]) }
     val parsed = runCatching { android.graphics.Color.parseColor(stops[selected]) }.getOrDefault(0xFFFF0000.toInt())
@@ -62,7 +70,7 @@ internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title
                 val valid = hex.matches(Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"))
                 OutlinedTextField(value = hex, onValueChange = { hex = it.take(9) }, label = { Text("#RRGGBB / #AARRGGBB") }, singleLine = true, isError = !valid)
                 TextButton(onClick = { stops = stops.toMutableList().also { it[selected] = hex } }, enabled = valid) { Text("应用颜色值") }
-                TextButton(onClick = { selected = 0; stops = key.defaultValue().split(',') }) { Text("恢复默认") }
+                TextButton(onClick = { selected = 0; stops = normalized(key.defaultValue()) }) { Text("恢复默认") }
             }
         }, confirmButton = { TextButton(onClick = { model.update(key, stops.joinToString(",")); open = false }, enabled = !model.busy) { Text("保存") } },
         dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } })

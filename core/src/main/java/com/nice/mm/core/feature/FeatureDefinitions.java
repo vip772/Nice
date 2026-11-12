@@ -29,7 +29,11 @@ public final class FeatureDefinitions {
             new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
             ScriptPluginSettings.ID, "脚本插件", "插件 BeanShell 脚本 启动加载", ScriptPluginSettings.ROUTE,
             ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 80,
-            new FeatureBudget(36, 80, 4, 0, 2, 0, 0, 0, 2, 0)));
+            new FeatureBudget(36, 80, 4, 0, 2, 0, 0, 0, 2, 0)), new FeatureDefinition(
+            ProfileExtensionSettings.ID, "资料页扩展", "黑科技 资料页显示 微信ID 添加时间 实名尾字 进群时间 邀请人",
+            ProfileExtensionSettings.ROUTE, ProfileExtensionSettings.SHOW_ID, ProfileExtensionSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 64, ProfileExtensionSettings.ACTIVATION_SWITCHES,
+            new FeatureBudget(8, 48, 24, 0, 2, 385, 4 * 1024 * 1024, 2, 4, 0)));
     private FeatureDefinitions() { }
     static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }
