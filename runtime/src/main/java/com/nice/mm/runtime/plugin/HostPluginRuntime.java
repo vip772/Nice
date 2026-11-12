@@ -47,11 +47,13 @@ public final class HostPluginRuntime
                     () -> {
                         workers.remove(token, this);
                         if (closed) main.post(HostPluginRuntime.this::finishCleanup);
-                        else enqueue(() -> maybeRestart(token));
+                        else { pendingWorkerDeaths.add(token); enqueue(() -> {}); }
                     };
         }
     }
 
+    private final Set<String> pendingWorkerDeaths = ConcurrentHashMap.newKeySet();
+    private volatile boolean connectionFailed;
     private Set<String> selected;
     private boolean draining, executing;
     private volatile boolean bound;
@@ -277,6 +279,8 @@ public final class HostPluginRuntime
             executing = true;
         }
         for (; ; ) {
+            if(connectionFailed && !closed) {connectionFailed=false;unavailable("CONNECTION_FAILED");}
+            if(!closed) for(String token:pendingWorkerDeaths) if(pendingWorkerDeaths.remove(token)) workerExited(token);
             Runnable work;
             boolean terminal;
             synchronized (queue) {
@@ -371,6 +375,7 @@ public final class HostPluginRuntime
 
     private void bind() {
         if (bound || closed) return;
+        remoteDrained=false;
         try {
             bound =
                     application.bindService(
@@ -547,20 +552,32 @@ public final class HostPluginRuntime
         return result;
     }
 
+    private void workerExited(String token) {
+        for(var entry:tokens.entrySet()) {
+            if(!entry.getValue().equals(token) || hosts.containsKey(entry.getKey()))continue;
+            String id=entry.getKey(),previous=states.get(id);
+            if(active(previous))states.put(id,"STOPPING".equals(previous)?"STOPPED":"EXITED");
+        }
+        running=(int)states.values().stream().filter("RUNNING"::equals).count();
+        maybeRestart(token);
+    }
+
     private void connectionLost() {
         remoteDrained = true;
-        if (closed) {
-            finishCleanup();
-            return;
-        }
-        // Losing a broker invalidates this generation; tracked workers remain billed until death.
-        feature.requestReinstallation();
+        if (closed) {finishCleanup();return;}
+        // The broker owns only isolated slots. A failed IPC session cannot stop host plugins.
+        connectionFailed=true;
+        // A full inbox already has an active drainer, which consumes the flag before more work.
+        if(!enqueue(() -> {}))enqueueOverflow();
     }
 
     private void unavailable(String state) {
-        for (var entry : states.entrySet()) if (active(entry.getValue())) entry.setValue(state);
-        running = 0;
-        restart.clear();
+        for (var entry : states.entrySet()) {
+            if(hosts.containsKey(entry.getKey()))continue;
+            if(active(entry.getValue()))entry.setValue(workers.containsKey(tokens.getOrDefault(entry.getKey(),""))?"STOPPING":state);
+            restart.remove(entry.getKey());
+        }
+        running=(int)states.values().stream().filter("RUNNING"::equals).count();
         unbind();
     }
 
@@ -622,6 +639,7 @@ public final class HostPluginRuntime
         hosts.clear();
         unbind();
         tokens.clear();
+        pendingWorkerDeaths.clear();
         if (current == this) current = null;
         cleanupDone = true;
     }

@@ -22,11 +22,12 @@ public final class PluginCode {
         byte[] bytes;
         try(InputStream stream=Files.newInputStream(input)){bytes=PluginFiles.limited(stream,16*1024*1024);}
         boolean dex=bytes.length>8 && bytes[0]=='d' && bytes[1]=='e' && bytes[2]=='x' && bytes[3]=='\n';
+        if(dex)validateDex(bytes);
         if(!dex) {
             try(ZipFile zip=new ZipFile(input.toFile())) {
                 var entry=zip.getEntry("classes.dex");
                 if(entry==null || entry.getSize()>16*1024*1024)throw new IOException("Dex-backed Jar required");
-                try(InputStream stream=zip.getInputStream(entry)){PluginFiles.limited(stream,16*1024*1024);}
+                try(InputStream stream=zip.getInputStream(entry)){validateDex(PluginFiles.limited(stream,16*1024*1024));}
             }
         }
         String hash=hex(MessageDigest.getInstance("SHA-256").digest(bytes));
@@ -91,6 +92,22 @@ public final class PluginCode {
         if(!java.lang.reflect.Modifier.isStatic(init.getModifiers()) || init.getReturnType()!=void.class)
             throw new IOException("JNI initializer signature");
         init.setAccessible(true);init.invoke(null);
+    }
+    /** Standard single-file DEX 035-040. ART still verifies instructions and references. */
+    static void validateDex(byte[] dex) throws IOException {
+        if(dex.length<112 || dex[0]!='d' || dex[1]!='e' || dex[2]!='x' || dex[3]!='\n' || dex[7]!=0)
+            throw new IOException("Dex header");
+        String version=new String(dex,4,3,java.nio.charset.StandardCharsets.US_ASCII);
+        if(!Set.of("035","037","038","039","040").contains(version))throw new IOException("Dex version unsupported");
+        java.nio.ByteBuffer header=java.nio.ByteBuffer.wrap(dex).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        if(header.getInt(32)!=dex.length || header.getInt(36)!=112 || header.getInt(40)!=0x12345678)
+            throw new IOException("Dex size or byte order");
+        try {
+            MessageDigest signature=MessageDigest.getInstance("SHA-1");signature.update(dex,32,dex.length-32);
+            if(!MessageDigest.isEqual(Arrays.copyOfRange(dex,12,32),signature.digest()))throw new IOException("Dex signature");
+        } catch(java.security.NoSuchAlgorithmException unavailable) {throw new IOException("Dex signature unavailable",unavailable);}
+        java.util.zip.Adler32 checksum=new java.util.zip.Adler32();checksum.update(dex,12,dex.length-12);
+        if(Integer.toUnsignedLong(header.getInt(8))!=checksum.getValue())throw new IOException("Dex checksum");
     }
     static void validateElf(byte[] elf) throws IOException {
         if(elf.length<20 || elf[0]!=0x7f || elf[1]!='E' || elf[2]!='L' || elf[3]!='F' || elf[5]!=1 || (elf[4]!=1 && elf[4]!=2))

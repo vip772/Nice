@@ -1,3 +1,5 @@
+> 可信宿主插件扩展（API 2）的完整生效链、资源边界、编写适配与证据见[最终交付](PLUGIN_PLATFORM_DELIVERY.md)和[API](PLUGIN_API.md)。旧isolated模式仍按原路径；host显式选择不是安全沙箱。
+
 # 原生 API 102 功能接入基础
 
 适用于 Nice 1.0.34（43）及后续业务功能。运行入口继续使用原生 libxposed API 102；基础脚本插件的运行链、API和隔离边界见 [脚本插件](SCRIPT_PLUGINS.md)。功能独立性、性能与交付要求同时遵守 [统一清单](UNIFIED_FEATURE_CHECKLIST.md) 和 [Hook 协作规范](HOOK_COMPATIBILITY.md)。

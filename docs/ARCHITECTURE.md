@@ -1,3 +1,4 @@
+> 插件平台⑤（1.0.39/48）：host/isolated按插件分别管理；Broker连接故障不停止host插件，旧isolated进程仍计费至Binder死亡。最终接口、适配指南和集中验收边界见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)。
 > 插件平台③新增审核过的PluginData/Files/Http/Ui/Menus/Messages/Code，worker-only I/O、弱账号DB身份、两目标共享菜单、有界UI与只读Dex/JNI路径；规范与边界见[宿主API](PLUGIN_API.md)。
 > 新增宿主/隔离混合插件方案见[固定清单](PLUGIN_PLATFORM_PLAN.md)。api=2/runtime=host不跨进程传输微信对象，旧隔离限制不适用于该显式模式。
 # 架构

@@ -57,9 +57,7 @@ public final class PluginUi implements AutoCloseable {
                 String action=actions[i];Button button=new Button(activity);button.setText(action);layout.addView(button);
                 button.setOnClickListener(view->{dialog.dismiss();Map<String,String> event=new HashMap<>(context);event.put("action",action);owner.event(callback,event);});
             }
-            attach(dialog);
-            if(!owner.active() || closed){dialog.dismiss();return;}
-            dialog.show();
+            show(dialog);
             Window window=dialog.getWindow();if(window!=null)window.setLayout(-1,(int)(activity.getResources().getDisplayMetrics().heightPixels*0.85));
         });
     }
@@ -72,7 +70,7 @@ public final class PluginUi implements AutoCloseable {
             if(secret)input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
             AlertDialog dialog=new AlertDialog.Builder(activity).setTitle(title).setView(input).setNegativeButton("取消",null)
                     .setPositiveButton("确定",(ignored,which)->{Map<String,String> event=new HashMap<>(context);event.put("value",input.getText().toString());owner.event(callback,event);}).create();
-            attach(dialog);dialog.show();
+            show(dialog);
         });
     }
     public void choices(String title,String[] choices,String callback,Map<String,String> context) {
@@ -81,7 +79,7 @@ public final class PluginUi implements AutoCloseable {
         for(String value:choices)if(value==null || value.length()>256)throw new IllegalArgumentException("Choice text");
         post(()->{AlertDialog dialog=new AlertDialog.Builder(activity()).setTitle(title).setItems(choices,(ignored,index)->{
             Map<String,String> event=new HashMap<>(context);event.put("index",Integer.toString(index));event.put("value",choices[index]);owner.event(callback,event);
-        }).setNegativeButton("取消",null).create();attach(dialog);dialog.show();});
+        }).setNegativeButton("取消",null).create();show(dialog);});
     }
     /** Native plugin dialogs must be explicitly attached; automatic dismissal owns their lifetime. */
     public void attach(Dialog dialog) {
@@ -89,9 +87,14 @@ public final class PluginUi implements AutoCloseable {
         if(Looper.myLooper()!=Looper.getMainLooper())throw new IllegalStateException("Dialog UI thread");
         if(dialogs.size()>=4)throw new IllegalStateException("Plugin dialog capacity");
         if(closed)throw new IllegalStateException("Plugin UI closed");
-        DialogHandle handle=new DialogHandle(dialog);dialogs.add(handle);
-        dialog.setOnDismissListener(ignored->{dialogs.remove(handle);handle.complete=true;handle.dialog=null;owner.cleanupChanged();});
+        DialogHandle handle=new DialogHandle(Objects.requireNonNull(dialog));
+        dialog.setOnDismissListener(ignored->{dialogs.remove(handle);handle.dialog=null;owner.cleanupChanged();});
+        dialogs.add(handle);
         if(closed || !owner.active())handle.close();
+    }
+    private void show(Dialog dialog) {
+        attach(dialog);
+        if(!closed && owner.active())dialog.show();
     }
     /** Worker-rendered report image; no view capture or bitmap allocation on the main thread. */
     public String image(String relative,String title,String body) throws Exception {
@@ -127,8 +130,19 @@ public final class PluginUi implements AutoCloseable {
     @Override public void close() {closed=true;for(DialogHandle handle:dialogs)handle.close();}
     public boolean complete(){return dialogs.isEmpty() && pending.get()==0;}
     private final class DialogHandle {
-        volatile Dialog dialog;volatile boolean complete;
+        volatile Dialog dialog;
+        final java.util.concurrent.atomic.AtomicBoolean dismissQueued=new java.util.concurrent.atomic.AtomicBoolean();
         DialogHandle(Dialog dialog){this.dialog=dialog;}
-        void close(){main.post(()->{try{Dialog value=dialog;if(value!=null)value.dismiss();complete=true;dialog=null;dialogs.remove(this);owner.cleanupChanged();}catch(RuntimeException failure){owner.feature.report(failure);}});}
+        void close(){
+            if(!dismissQueued.compareAndSet(false,true))return;
+            if(!main.post(()->{
+                try {Dialog value=dialog;if(value!=null)value.dismiss();dialog=null;dialogs.remove(this);}
+                catch(Throwable failure){owner.feature.report(failure);}
+                finally {dismissQueued.set(false);owner.cleanupChanged();}
+            })) {
+                dismissQueued.set(false);
+                owner.feature.report(new IllegalStateException("Dialog dispatch rejected"));
+            }
+        }
     }
 }

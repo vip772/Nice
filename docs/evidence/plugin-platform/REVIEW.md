@@ -1,5 +1,19 @@
 # 插件平台扩展交付证据
 
+## 最终交付：1.0.39（48）
+
+①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3已推送并核对。⑤统一中文提交、远端dev同哈希、工作区干净和diff检查通过后源码交付5/5；最终七组检查7/7，625项非文档输入前后一致。新版实机0/1，Android/R8与长期性能仍待验收，未运行Gradle/APK、不跟踪CI。
+
+- [交付索引、编写适配和集中实机验收](../../PLUGIN_PLATFORM_DELIVERY.md)
+- [固定清单](../../PLUGIN_PLATFORM_PLAN.md)与[API 2](../../PLUGIN_API.md)
+- [③能力/签名/资源证据](step3/REVIEW.md)
+- [④群聊案例及Hook/Dex/JNI示例](step4/REVIEW.md)
+- [⑤最终源码、失败路径和检查说明](step5/REVIEW.md)、[兼容记录](step5/COMPATIBILITY.md)
+- [七组结果](step5/final/results.json)、[检查前输入](step5/final/inputs-before.json)、[检查后输入](step5/final/inputs-after.json)、[交付复核](step5/delivery-check.json)
+
+以下为①②当时记录，旧计数和待办仅作历史快照，当前以以上最终交付为准。
+
+
 ## ①方案
 基准ee280ed6，远端一致/干净现场，原群聊分析附件存在。d560cc3设计提交已推送dev并联网核实同哈希。
 

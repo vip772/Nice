@@ -1,0 +1,87 @@
+{
+  "baseline": "5b72ad3db8e03834d5616be030d5820d9cf46046",
+  "version": "1.0.39",
+  "versionCode": 48,
+  "inputs": 625,
+  "stable": true,
+  "changedInputs": [],
+  "suites": [
+    {
+      "suite": "project",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": null,
+      "provenance": "completed before terminal_wait interruption; recorded .rc and .log retained"
+    },
+    {
+      "suite": "isolated-script",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "returncode": 0,
+      "seconds": null,
+      "provenance": "completed before terminal_wait interruption; recorded .rc and .log retained"
+    },
+    {
+      "suite": "examples",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_plugin_examples.py"
+      ],
+      "returncode": 0,
+      "seconds": null,
+      "provenance": "completed before terminal_wait interruption; recorded .rc and .log retained"
+    },
+    {
+      "suite": "services",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "returncode": 0,
+      "seconds": null,
+      "provenance": "completed before terminal_wait interruption; recorded .rc and .log retained"
+    },
+    {
+      "suite": "sdk",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": null,
+      "provenance": "completed before terminal_wait interruption; recorded .rc and .log retained"
+    },
+    {
+      "suite": "compose",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": null,
+      "provenance": "completed before terminal_wait interruption; recorded .rc and .log retained"
+    },
+    {
+      "suite": "coexistence",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "returncode": 0,
+      "seconds": 65.736,
+      "provenance": "rerun after tool interruption, same locked inputs"
+    }
+  ],
+  "diffCheck": 0,
+  "seconds": null,
+  "resumeReason": "terminal_wait timeout interrupted the seventh suite; first six rc=0 preserved; only seventh rerun under same input SHA256",
+  "androidR8": "not run",
+  "device": "pending",
+  "gradleApk": "not run",
+  "ci": "not requested"
+}

@@ -1,0 +1,79 @@
+{
+  "baseline": "5b72ad3db8e03834d5616be030d5820d9cf46046",
+  "version": "1.0.39",
+  "versionCode": 48,
+  "inputs": 625,
+  "stable": true,
+  "changedInputs": [],
+  "suites": [
+    {
+      "suite": "project",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 23.84
+    },
+    {
+      "suite": "isolated-script",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "returncode": 0,
+      "seconds": 9.046
+    },
+    {
+      "suite": "examples",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_plugin_examples.py"
+      ],
+      "returncode": 0,
+      "seconds": 7.795
+    },
+    {
+      "suite": "services",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "returncode": 0,
+      "seconds": 17.309
+    },
+    {
+      "suite": "sdk",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": 37.797
+    },
+    {
+      "suite": "compose",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": 48.55
+    },
+    {
+      "suite": "coexistence",
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "returncode": 0,
+      "seconds": 50.639
+    }
+  ],
+  "diffCheck": 0,
+  "seconds": 197.501,
+  "androidR8": "not run",
+  "device": "pending",
+  "gradleApk": "not run",
+  "ci": "not requested"
+}

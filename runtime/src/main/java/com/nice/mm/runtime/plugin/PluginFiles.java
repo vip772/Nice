@@ -28,7 +28,9 @@ public final class PluginFiles {
     static Path child(Path base,String relative) throws IOException {
         if(relative==null || relative.isEmpty() || relative.length()>240 || relative.contains("\\") || relative.contains(":"))
             throw new IOException("Plugin relative path");
-        Path path=base.resolve(relative).normalize();
+        Path requested=Path.of(relative);
+        if(requested.isAbsolute())throw new IOException("Plugin absolute path");
+        Path path=base.resolve(requested).normalize();
         if(path.getNameCount()-base.getNameCount()>8)throw new IOException("Plugin path depth");
         if(!path.startsWith(base) || path.equals(base)) throw new IOException("Plugin path escape");
         Path walk=path;

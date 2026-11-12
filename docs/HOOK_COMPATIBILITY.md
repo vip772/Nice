@@ -94,3 +94,5 @@ RuntimeServices 的一般修改型 Hook 仍按独占策略管理；SharedDatabas
 自动收款新增两条3180精确消息目标的专用SharedPaymentMessages共存，仅允许auto_redpacket和auto_transfer；其余通用修改目标仍独占。账户查询／解析观察、共享通知／回复资源与真实安装预算证据见[自动收款复核](evidence/auto-transfer/REVIEW.md)。该记录不扩大数据库共享白名单，且不代表原生Hook、到账或实机性能验收。
 
 自定义余额（1.0.31）通过FeatureContext独占修改接口接入11个3180目标。旧1.0.30的10目标和42/64组合统计有夹具遗漏，不能证明全功能同开容量；本轮完整安装器复现已有66＋余额11＝77，RuntimeServices改用九个固定所有者分区、总和111，仍按Executable保持独占，支付共享白名单不变。全部直接消费者、两种开启关闭顺序、80次全量启停、11处余额故障及四个旧功能反向必需目标故障、容量／并发／卸载失败重试均已做本地回归，完整平台替身与证据见[容量修复复核](evidence/custom-balance/capacity-repair/REVIEW.md)。该结论不代替原生Hook、全功能业务实机组合和长期性能验收。
+
+插件API 2以script_plugins专用owner支持每插件独占动态Hook和有界共享消息菜单，通用入口继续跨observe/after/scoped/modify拒绝同目标，未扩大支付或DB共享白名单。完整目标、36修改额度、77既有物理目标及组合回归、账号/发送/混合模式间接依赖见[插件最终交付](PLUGIN_PLATFORM_DELIVERY.md)与[兼容记录](evidence/plugin-platform/step5/COMPATIBILITY.md)。任意可信脚本反射/SQL/JNI副作用不等于平台已验证独立，必须按本文逐插件审查。

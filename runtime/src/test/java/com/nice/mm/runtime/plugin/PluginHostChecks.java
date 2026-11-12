@@ -69,7 +69,8 @@ public final class PluginHostChecks {
                                     return true;
                                 }));
 
-        Fixture(Path directory, boolean startup) throws Exception {
+        Fixture(Path directory, boolean startup) throws Exception {this(directory,startup,"demo");}
+        Fixture(Path directory, boolean startup,String selected) throws Exception {
             this.directory = directory;
             registry =
                     new FeatureRegistry(
@@ -83,7 +84,7 @@ public final class PluginHostChecks {
                             .findFirst()
                             .orElseThrow(),
                     feature -> runtime.set(HostPluginRuntime.open(feature, app, directory)));
-            registry.apply(configuration(true, startup, "demo"), 3180L);
+            registry.apply(configuration(true, startup, selected), 3180L);
             flush();
         }
 
@@ -140,10 +141,11 @@ public final class PluginHostChecks {
             return value.get();
         }
 
-        String state() throws Exception {
+        String state() throws Exception {return state("demo");}
+        String state(String id) throws Exception {
             ArrayList<Bundle> entries =
                     request(PluginProtocol.LIST).getParcelableArrayList("plugins");
-            return entries.get(0).getString("state", "");
+            return entries.stream().filter(e->e.getString("id","").equals(id)).findFirst().orElseThrow().getString("state", "");
         }
 
         public void close() throws Exception {
@@ -202,9 +204,10 @@ public final class PluginHostChecks {
                 f.response(PluginProtocol.WORKER, token, null, worker);
                 f.response(PluginProtocol.STATUS, token, "RUNNING", null);
                 ((Binder) f.broker.getBinder()).die();
-                check(f.resources.reinstall.get() == 1 && !f.runtime.get().cleanupComplete());
-                worker.die();
-                check(f.runtime.get().cleanupComplete());
+                f.flush();check(f.resources.reinstall.get() == 0 && !f.runtime.get().hasRunning());
+                check(f.state().equals("STOPPING"));
+                worker.die();f.flush();check(f.state().equals("STOPPED"));
+                f.registry.close();check(f.runtime.get().cleanupComplete());
             }
         }
         try (Fixture f = new Fixture(directory, false)) {
@@ -229,6 +232,7 @@ public final class PluginHostChecks {
             f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
             check(f.runtime.get().cleanupComplete());
         }
+        hybrid(directory);
         Files.delete(directory.resolve("demo/main.java"));
         try (Fixture f = new Fixture(directory, false)) {
             check(f.state().equals("MISSING"));
@@ -247,6 +251,43 @@ public final class PluginHostChecks {
                     + " cycles (IPC/UI doubles)");
     }
 
+    private static void hybrid(Path directory) throws Exception {
+        Path host=directory.resolve("trusted");Files.createDirectories(host);
+        Files.writeString(host.resolve("info.prop"),"runtime=host\napi=2\nprocess=main\n");
+        Files.writeString(host.resolve("main.java"),"void onLoad(){} void onHandleMsg(e){System.setProperty(\"nice.hybrid.event\",e.get(\"content\"));}");
+        try {
+            for(boolean death:new boolean[]{false,true})try(Fixture f=new Fixture(directory,true,ScriptPluginSettings.selection(Set.of("demo","trusted")))) {
+                long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while(!f.state("trusted").equals("RUNNING")&&System.nanoTime()<end)Thread.sleep(2);
+                check(f.state("trusted").equals("RUNNING"));
+                if(death) {
+                    f.connect();String token=f.load().getData().getString("token","");Binder worker=new Binder();
+                    f.response(PluginProtocol.WORKER,token,null,worker);f.response(PluginProtocol.STATUS,token,"RUNNING",null);
+                    ((Binder)f.broker.getBinder()).die();f.flush();check(f.state("demo").equals("STOPPING"));
+                    check(f.state("trusted").equals("RUNNING")&&f.runtime.get().hasRunning());
+                    worker.die();f.flush();check(f.state("demo").equals("STOPPED"));
+                } else {
+                    f.app.bindings.keySet().iterator().next().onNullBinding(new ComponentName("test","missing"));f.flush();
+                    check(f.state("demo").equals("CONNECTION_FAILED"));
+                }
+                check(f.resources.reinstall.get()==0&&f.state("trusted").equals("RUNNING"));
+                System.clearProperty("nice.hybrid.event");f.runtime.get().event("onHandleMsg",Map.of("content","host-survived"));f.flush();
+                end=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while(!"host-survived".equals(System.getProperty("nice.hybrid.event"))&&System.nanoTime()<end)Thread.sleep(2);
+                check("host-survived".equals(System.getProperty("nice.hybrid.event")));
+                // A fresh IPC session must not inherit the old session's drained acknowledgement.
+                f.request(PluginProtocol.RUN);
+                Messenger replacement=new Messenger(new Handler(Looper.getMainLooper(),message->{f.sent.add(message);return true;}));
+                f.app.bindings.keySet().iterator().next().onServiceConnected(new ComponentName("test","replacement"),replacement.getBinder());f.flush();
+                f.registry.close();check(!f.runtime.get().cleanupComplete());
+                f.load().replyTo.send(Message.obtain(null,PluginProtocol.DRAINED));
+                end=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while(!f.runtime.get().cleanupComplete()&&System.nanoTime()<end)Thread.sleep(2);
+                check(f.runtime.get().cleanupComplete());
+            }
+        } finally {Files.delete(host.resolve("info.prop"));Files.delete(host.resolve("main.java"));Files.delete(host);System.clearProperty("nice.hybrid.event");}
+        System.out.println("PASS mixed host/isolated registry: broker bind failure and binder death preserve trusted host state and real interpreter event; isolated old workers billed until death and reconnected session awaits fresh drained acknowledgement; IPC doubles only");
+    }
     private static Map<String, Object> configuration(
             boolean enabled, boolean startup, String selected) {
         Map<String, Object> values = new HashMap<>(ConfigSchema.standard().defaults());

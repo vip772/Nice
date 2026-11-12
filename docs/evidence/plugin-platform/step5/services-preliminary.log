@@ -1,0 +1,1 @@
+PASS production host/registry/catalog/task lifecycle: default manual start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)

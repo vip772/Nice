@@ -1,0 +1,12 @@
+Exception in thread "main" java.lang.IllegalArgumentException: Invalid setting: script_plugins.selected
+	at com.nice.mm.core.config.ConfigSchema.validate(ConfigSchema.java:43)
+	at com.nice.mm.core.feature.FeatureRegistry.apply(FeatureRegistry.java:45)
+	at com.nice.mm.runtime.plugin.PluginHostChecks$Fixture.<init>(PluginHostChecks.java:87)
+	at com.nice.mm.runtime.plugin.PluginHostChecks.hybrid(PluginHostChecks.java:259)
+	at com.nice.mm.runtime.plugin.PluginHostChecks.main(PluginHostChecks.java:235)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_services.py", line 17, in <module>
+    subprocess.run(['java','-Xmx96m','-cp',':'.join([tmp,*deps]),'com.nice.mm.runtime.plugin.PluginHostChecks'],check=True,timeout=30)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx96m', '-cp', '/tmp/nice-plugin-service-mah577i9:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.plugin.PluginHostChecks']' returned non-zero exit status 1.

@@ -1,5 +1,8 @@
 package gp0;
 public class j1 {public static final Storage STORE=new Storage();public static Storage x(){return STORE;}
+ public static final com.tencent.mm.modelbase.r1 QUEUE=new com.tencent.mm.modelbase.r1();
+ public static Runnable afterQueue;public static boolean queueAvailable=true;
+ public static com.tencent.mm.modelbase.r1 e(){if(afterQueue!=null)afterQueue.run();return queueAvailable?QUEUE:null;}
  public static class Storage {public Database f=new Database();}
  public static class Database {
   public int closes,writes;public boolean change;public java.util.List<Object[]> rows=java.util.List.<Object[]>of(new Object[]{1L,"row"});

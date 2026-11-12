@@ -1,6 +1,6 @@
 # Nice 宿主插件 API 2
 
-适用于微信8.0.78（3180）主进程。默认关闭；`info.prop` 必须同时包含 `runtime=host`、`api=2`、`process=main`。未声明的插件保持原isolated接口，见[基础接口](SCRIPT_PLUGINS.md)。host插件与微信同进程，仅运行可信源码；这不是权限沙箱。旧pl脚本需按本API适配。
+适用于 Nice 1.0.39（48）、微信8.0.78（3180）主进程。默认关闭；`info.prop` 必须同时包含 `runtime=host`、`api=2`、`process=main`。未声明的插件保持原isolated接口，见[基础接口](SCRIPT_PLUGINS.md)。host插件与微信同进程，仅运行可信源码；这不是权限沙箱。旧pl脚本需按本API适配。
 
 ## 文件和入口
 
@@ -29,7 +29,7 @@ api=2
 - `nice.background(String callback,Object data)`：将自定义一参数回调排入同一工作线程，返回任务token。没有额外线程池。
 - `nice.later(String callback,Object data,long delayMillis)`：0至86400000毫秒，返回token；到期后排入普通事件队列。无任务时无轮询。
 - `nice.cancel(String token)`：取消排队/运行中的后台任务或延迟任务；返回是否找到并提出取消。interrupt不等于实际退出，不合作调用继续占用原线程/槽位。
-- `nice.status()`：返回state/active/queued/running/delayed/resources/cleanupComplete。关闭先拒绝新调用，再取消任务、断开网络、清理Hook与Dialog，最后在worker调用onUnload并清空解释器。未完成清理继续占用槽位；明确操作触发重试，不轮询。
+- `nice.status()`：返回state/active/queued/running/delayed/resources/cleanupComplete。关闭先拒绝新调用，再提出任务/网络取消、Hook和Dialog清理，并在worker调用onUnload与清空解释器；主线程Dialog释放可能稍后完成，所有清理均完成才归还槽位。未完成清理继续占用槽位；明确操作触发重试，不轮询。Broker绑定失败或死亡仅停用该会话的isolated插件，host插件保持原状态和事件；isolated旧worker仍计费到真实Binder死亡，不因重连绕过。
 
 每插件一个worker，排队16、后台登记16、延迟16、受管资源64；空闲15秒允许worker退出。解释器每次普通回调2秒合作预算、200000检查步、递归64层；同步Hook与UI回调8毫秒。平台HTTP等待暂停解释器墙钟预算，HTTP自身保留超时和取消。已进入的任意反射Java/JNI阻塞调用无法被强杀；违规直接创建的线程/资源不在自动接管范围。onUnload只清理脚本内状态，不能重新申请能力。
 
@@ -93,21 +93,21 @@ worker-only `request(url,method,Map<String,String> headers,String body)`返回Ma
 - `choices(title,String[] choices,callback,context)`：≤128项；回调含index/value。
 - `run(callback,data)`：主线程轻量回调UiEvent，`activity()`仅当前UI线程访问有效Activity，`data()`读输入。
 - `activity()`：只能在UI回调内取得当前弱引用Activity；无页面/销毁时报错。
-- `attach(Dialog)`：在UI回调中把自建Dialog交给owner，随后show；关闭自动dismiss。最多4 Dialog，不得覆盖平台设置的dismiss监听。
+- `attach(Dialog)`：在UI回调中把自建Dialog交给owner，随后show；关闭自动dismiss，重复清理不会重复堆积同一Dialog释放任务；派发拒绝或dismiss异常保留未完成状态，显式重试。最多4 Dialog，不得覆盖平台设置的dismiss监听。
 - `image(relative,title,body)`：worker离屏生成PNG报告，不读取屏幕，Bitmap最终recycle。标题120、正文24000字符、最多96行/宽1080；超过限制需拆页。
 
 UI排队16、报告正文65536、context16键，回调只有有界数据。Activity不由平台全局强持有；插件不得自行保存Activity/View。关闭使迟到UI操作失效，dismiss完成前仍计清理未完成。
 
 ## 消息发送 `nice.messages()`
 
-worker-only `text(talker,text)`、`image(talker,privateRelativePath)`、`file(talker,privateRelativePath)` 返回boolean；文本≤32768字符，媒体≤32 MiB且非空，调用前复核账号。使用3180核实的原生队列/图片服务/文件逻辑，无新增发送Hook，不使用红包/收款队列、去重或支付状态。true仅表示原生入口受理，不证明送达；不自动重试，用户确认目标后调用。失败抛错或false，文件交接前失败清理临时副本；交接成功后归微信所有。
+worker-only `text(talker,text)`、`image(talker,privateRelativePath)`、`file(talker,privateRelativePath)` 返回boolean；文本≤32768字符，媒体≤32 MiB且非空，调用前复核账号。使用3180核实的原生队列/图片服务/文件逻辑，无新增发送Hook，不使用红包/收款队列、去重或支付状态。true仅表示原生入口受理，不证明送达；不自动重试，用户确认目标后调用。失败抛错或false，文件交接前失败或复制被取消时清理已创建副本；CREATE_NEW避免覆盖/删除已有目标，复制期间检查关闭/interrupt/32 MiB增长上限；交接成功后归微信所有。
 
 ## Dex/Jar/So `nice.code()`
 
-worker-only `load(sourceRelative,nativeDirectoryOrNull)`返回ClassLoader。源码包路径相对外部插件目录；Dex≤16 MiB或Jar必须含有界classes.dex，拒绝纯JVM class Jar；SHA256命名复制到私有只读文件，Android14在写入前设置只读，用DexClassLoader和私有优化目录。最多4加载器；同一代码/native目录在本代复用，不支持原地热替换。父加载器先模块API，再微信loader。加载器强引用关闭清空，类静态资源不保证即时卸载。
+worker-only `load(sourceRelative,nativeDirectoryOrNull)`返回ClassLoader。源码包路径相对外部插件目录；Dex≤16 MiB或Jar必须含有界classes.dex，拒绝纯JVM class Jar；SHA256命名复制到私有只读文件，Android14在写入前设置只读，用DexClassLoader和私有优化目录。标准单文件DEX仅接受035/037/038/039/040，检查112字节header、file_size、little-endian、SHA-1与Adler32；拒绝041容器和损坏的Jar内classes.dex。该检查不是ART指令/引用验证，Android版本不支持的指令仍由ART拒绝。最多4加载器；同一代码/native目录在本代复用，不支持原地热替换。父加载器先模块API，再微信loader。加载器强引用关闭清空，类静态资源不保证即时卸载。
 
 So目录由插件明确指定ABI子目录，≤8库/每库16 MiB，校验ELF、进程位数、little-endian及ARM/ARM64/x86/x86_64机器类型。库复制到私有只读目录并作为DexClassLoader原生查找路径。`initializeJni(loader,className,method)`要求无参static void初始化器确由该loader定义；初始化器从自己的类调用System.loadLibrary。ELF通过不代表依赖库、导出符号、JNI_OnLoad或SELinux通过；失败反馈且不自动重试。So/JNI和静态资源可能一直驻留到微信重启，关闭不能宣称卸载。
 
 ## 验证边界
 
-生产代码SDK/API102定向联编、真实解释器和平台替身专项见[证据](evidence/plugin-platform/REVIEW.md)。Android/R8、真实菜单数据绑定、发送/送达、数据库schema、Dialog像素与页面生命周期、Dex/JNI/SELinux和至少60分钟同条件性能内存均待最终实机验收。本地测试不替代上述结果。
+生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。Android/R8、真实菜单数据绑定、发送/送达、数据库schema、Dialog像素与页面生命周期、Dex/JNI/SELinux和至少60分钟同条件性能内存均待最终实机验收。本地测试不替代上述结果。

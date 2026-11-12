@@ -28,4 +28,6 @@ Dex/Jar必须含classes.dex，拒绝纯JVM class Jar；Android只读私有文件
 
 ## 状态
 
-①d560cc3、②db2cbe4、③1da3a90/3138d61已提交推送。④群聊统计AI完整业务链、独立Hook和Dex/JNI源码示例、适配差异及使用说明已交付，三组本地检查0；本项提交和远端同哈希后源码4/5。⑤最终锁定检查与交付待实施。Android/R8未执行；本轮实机0/1；长期性能无实测。见[④证据](evidence/plugin-platform/step4/REVIEW.md)、[API](PLUGIN_API.md)和[示例](../examples/README.md)。插件页按钮、排序、删除、分享独立保留待办。
+①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3已提交推送并核对。⑤版本1.0.39/48已完成最终补强、源码锁定和交付索引：七组本地检查全部0、625个非文档输入前后SHA256一致、diff检查通过。包含本记录的统一中文提交推送、远端dev同哈希和干净工作区为最终Git凭据，满足后源码清单5/5（100%）。
+
+本地验证7/7；本轮实机0/1，Android/R8、原生Hook/Binder/数据库并发/菜单页面/消息送达、ART/JNI/SELinux和至少60分钟性能内存待集中验收。未运行Gradle、未构建APK、不跟踪CI。见[交付与一次性验收](PLUGIN_PLATFORM_DELIVERY.md)、[⑤证据](evidence/plugin-platform/step5/REVIEW.md)及[API](PLUGIN_API.md)。插件页按钮、排序、删除、分享独立保留待办。

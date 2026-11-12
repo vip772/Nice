@@ -49,7 +49,16 @@ public final class PluginMessages {
         if(destination==null || destination.isEmpty())return false;
         Path target=Path.of(destination);boolean copied=false,handed=false;
         try {
-            Files.createDirectories(target.getParent());Files.copy(source,target);copied=true;
+            Files.createDirectories(target.getParent());
+            try(var input=Files.newInputStream(source);var output=Files.newOutputStream(target,StandardOpenOption.CREATE_NEW)) {
+                copied=true;byte[] buffer=new byte[8192];long copiedBytes=0;int length;
+                while((length=input.read(buffer))!=-1) {
+                    owner.check();
+                    if(Thread.currentThread().isInterrupted())throw new java.io.InterruptedIOException("Message copy cancelled");
+                    if((copiedBytes+=length)>32L*1024*1024)throw new java.io.IOException("Message file capacity");
+                    output.write(buffer,0,length);
+                }
+            }
             Object message=messageType.getDeclaredConstructor().newInstance();
             messageType.getField("mediaObject").set(message,fileType.getDeclaredConstructor(String.class).newInstance(target.toString()));
             messageType.getField("title").set(message,name);
