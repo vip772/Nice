@@ -25,14 +25,16 @@ public final class SettingsEntry implements AutoCloseable {
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
-    private SettingsEntry(Application application, ClassLoader loader) {
+    private final com.nice.mm.runtime.plugin.PluginManagement plugins;
+    private SettingsEntry(Application application, ClassLoader loader, Consumer<Throwable> errors) {
+        plugins = new com.nice.mm.runtime.plugin.PluginManagement(application, errors);
         transferAccounts = new com.nice.mm.runtime.host.HostTransferAccounts(application, loader);
     }
 
     public static void install(Application application, XposedInterface api, ClassLoader loader,
                                ResourceScope scope, Consumer<Throwable> errors,
                                Consumer<android.os.ResultReceiver> reconnect) throws Exception {
-        SettingsEntry owner = new SettingsEntry(application, loader);
+        SettingsEntry owner = new SettingsEntry(application, loader, errors);
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
         if (!scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
@@ -77,9 +79,14 @@ public final class SettingsEntry implements AutoCloseable {
                                     if (code == 20) { contacts.request(data); return; }
                                     if (code == 21) { owner.transferAccounts.request(data); return; }
                                     if (code == 22) {
+                                        if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
+                                            owner.plugins.request(data);
+                                            return;
+                                        }
                                         reconnect.accept(new android.os.ResultReceiver(null) {
                                             @Override protected void onReceiveResult(int result,android.os.Bundle ignored) {
-                                                if(result==0)com.nice.mm.runtime.plugin.HostPluginRuntime.request(data);
+                                                if(owner.closed)return;
+                                                if(result==0)owner.plugins.request(data);
                                                 else {
                                                     android.os.ResultReceiver target=data==null?null:data.getParcelable("reply");
                                                     if(target!=null)target.send(1,null);
@@ -161,5 +168,5 @@ public final class SettingsEntry implements AutoCloseable {
     private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
         if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");
     }
-    @Override public void close() { closed = true; transferAccounts.close(); }
+    @Override public void close() { closed = true; plugins.close(); transferAccounts.close(); }
 }

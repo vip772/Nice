@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_plugin_script.py"
+    ],
+    "env": {},
+    "exit": 0,
+    "log": "script.log",
+    "name": "script",
+    "seconds": 10.39
+  },
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_host_runtime_status.py"
+    ],
+    "env": {},
+    "exit": 0,
+    "log": "status.log",
+    "name": "status",
+    "seconds": 5.9
+  },
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_balance_coexistence.py"
+    ],
+    "env": {},
+    "exit": 0,
+    "log": "coexistence.log",
+    "name": "coexistence",
+    "seconds": 57.5
+  }
+]

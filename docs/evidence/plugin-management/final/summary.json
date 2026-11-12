@@ -1,0 +1,48 @@
+{
+  "apk_built": false,
+  "branch": "dev",
+  "changed_inputs": [],
+  "checks": 7,
+  "ci_followed": false,
+  "committed": false,
+  "device_acceptance": {
+    "historical_1_0_39_basic_acceptance": {
+      "passed": 4,
+      "source": "user confirmation, retained in the existing acceptance document",
+      "total": 4
+    },
+    "management_bundle": {
+      "passed": 0,
+      "total": 1
+    },
+    "new_management_scenarios": {
+      "passed": 0,
+      "total": 5
+    }
+  },
+  "device_ui_automated": false,
+  "gradle_run": false,
+  "head": "368a15df140f189d70ad48bfe7cce324bf409a60",
+  "local_checklist": {
+    "completed": 3,
+    "items": [
+      "repository and dependency review",
+      "implementation and lifecycle failure paths",
+      "final local validation and documentation/evidence"
+    ],
+    "total": 3
+  },
+  "messages_sent_by_assistant": false,
+  "passed": 7,
+  "pending": [
+    "Android Lint/manifest/R8 and full Android build",
+    "real Binder, process release and Android BAL",
+    "native friend selection, confirmation and ZIP delivery",
+    "long-term same-condition frame/CPU/GC/PSS/resource measurements"
+  ],
+  "production_inputs_checked": 605,
+  "pushed": false,
+  "staged": false,
+  "version_code": 49,
+  "version_name": "1.0.40"
+}

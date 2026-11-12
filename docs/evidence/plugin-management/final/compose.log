@@ -1,0 +1,5 @@
+COMMAND python3 -u scripts/check_payment_page_sdk.py
+app/src/main/java/com/nice/mm/EmojiChoiceActivity.kt:32:27: warning: the corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+    override fun onCreate(state: Bundle?) {
+                          ^^^^^
+PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8

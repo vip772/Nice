@@ -32,7 +32,7 @@ public final class PluginBoundaryChecks {
         FeatureRegistry registry=new FeatureRegistry(ConfigSchema.standard(),resources,"com.tencent.mm",errors::add);
         AtomicReference<FeatureContext> context=new AtomicReference<>();
         registry.register(FeatureDefinitions.all().stream().filter(d->d.id().equals("script_plugins")).findFirst().orElseThrow(),context::set);
-        registry.apply(Map.of(ScriptPluginSettings.ENABLED.id(),true,ScriptPluginSettings.RUN_ON_START.id(),false),3180L);
+        registry.apply(Map.of(ScriptPluginSettings.ENABLED.id(),true),3180L);
         PluginOwner owner=new PluginOwner(context.get(),new Application(),"boundaries",root,(id,state)->{});
         owner.start("void onLoad(){} void idle(e){} void onUnload(){}");work(owner,()->{});
         try {

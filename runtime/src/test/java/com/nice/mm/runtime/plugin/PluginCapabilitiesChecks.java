@@ -51,7 +51,7 @@ public final class PluginCapabilitiesChecks {
         FeatureRegistry registry=new FeatureRegistry(ConfigSchema.standard(),resources,"com.tencent.mm",errors::add);
         AtomicReference<FeatureContext> context=new AtomicReference<>();
         registry.register(FeatureDefinitions.all().stream().filter(d->d.id().equals("script_plugins")).findFirst().orElseThrow(),context::set);
-        registry.apply(Map.of(ScriptPluginSettings.ENABLED.id(),true,ScriptPluginSettings.RUN_ON_START.id(),false),3180L);
+        registry.apply(Map.of(ScriptPluginSettings.ENABLED.id(),true),3180L);
         PluginOwner owner=new PluginOwner(context.get(),new Application(),"capabilities",root,(id,state)->{});
         owner.start("int calls=0; void onLoad(){} void onAction(e){calls++;} void idle(e){} void onUnload(){}");
         work(owner,()->{});

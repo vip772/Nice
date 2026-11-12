@@ -1,3 +1,7 @@
+> 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。
+
+> 当前管理页行为以[1.0.40插件管理](PLUGIN_MANAGEMENT.md)为准：开关自动运行，列表和状态自动更新，支持排序、删除和ZIP好友分享；启动选项与加载／刷新按钮已移除。本文下列使用步骤和限制保留1.0.34历史，不能据此寻找新版已删除的按钮。
+
 > 本文描述旧isolated模式；当前api=2/runtime=host完整宿主能力见[API与编写指南](PLUGIN_API.md)。宿主源码512 KiB、目录合计2 Mi字符；isolated每插件64 KiB不变。
 
 # Nice 基础脚本插件

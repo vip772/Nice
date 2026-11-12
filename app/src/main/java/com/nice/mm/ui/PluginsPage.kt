@@ -1,22 +1,53 @@
 package com.nice.mm.ui
 import android.os.Bundle
+import android.os.Build
+import android.app.ActivityOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.ScriptPluginSettings
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
     val enabled = model.value(ScriptPluginSettings.ENABLED)
     val selected = ScriptPluginSettings.selected(model.value(ScriptPluginSettings.SELECTED))
     @Suppress("DEPRECATION")
-    val plugins = model.pluginSnapshot.getParcelableArrayList<Bundle>("plugins").orEmpty()
+    val byId = model.pluginSnapshot.getParcelableArrayList<Bundle>("plugins").orEmpty().associateBy { it.getString("id", "") }
+    val plugins = ScriptPluginSettings.displayOrder(model.value(ScriptPluginSettings.ORDER), byId.keys).mapNotNull(byId::get)
+    var deleting by remember { mutableStateOf<Bundle?>(null) }
+    val context = LocalContext.current
+    val share = model.pluginShare
+    LaunchedEffect(share) {
+        if (share != null) {
+            val options = ActivityOptions.makeBasic().apply {
+                if (Build.VERSION.SDK_INT >= 36) setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
+                else if (Build.VERSION.SDK_INT >= 34) {
+                    @Suppress("DEPRECATION")
+                    setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                }
+            }
+            val success = runCatching { share.send(context, 0, null, null, null, null, options.toBundle()) }.isSuccess
+            model.pluginShareConsumed(success)
+        }
+    }
+    deleting?.let { plugin ->
+        val id = plugin.getString("id", "")
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("删除插件") },
+            text = { Text("删除“${plugin.getString("name", id)}”及其目录中的全部文件？插件将先停用，删除后无法撤销。") },
+            confirmButton = { TextButton(onClick = { deleting = null; model.deletePlugin(id) }) { Text("删除") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("取消") } }
+        )
+    }
     DisposableEffect(model) {
         model.pluginsVisible(true)
         onDispose { model.pluginsVisible(false) }
@@ -26,17 +57,10 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
         item {
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PluginSwitch("启用脚本插件", enabled, !model.busy) { model.update(ScriptPluginSettings.ENABLED, it) }
-                    PluginSwitch("启动微信时加载已选插件", model.value(ScriptPluginSettings.RUN_ON_START), !model.busy) { model.update(ScriptPluginSettings.RUN_ON_START, it) }
-                    Text("开关默认关闭，勾选插件后会加载。启动加载关闭时，重启微信后需手动加载。", style = MaterialTheme.typography.bodySmall)
+                    PluginSwitch("启用脚本插件", enabled, !model.busy && !model.pluginBusy) { model.update(ScriptPluginSettings.ENABLED, it) }
+                    Text("总开关开启时自动运行已开启的插件，重启微信后保持；关闭总开关会停止全部插件并保留选择。新插件默认关闭。", style = MaterialTheme.typography.bodySmall)
                     Text("目录：Android/media/com.tencent.mm/Nice/脚本插件/", style = MaterialTheme.typography.bodySmall)
                 }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = !model.pluginBusy, onClick = { model.pluginRequest() }) { Text("刷新列表与状态") }
-                Button(enabled = enabled && !model.pluginBusy, onClick = { model.pluginRequest(5) }) { Text("加载已选") }
             }
         }
         item {
@@ -49,25 +73,26 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
             }, style = MaterialTheme.typography.bodySmall)
             else if (plugins.isEmpty()) Text("目录中暂无插件。每个插件使用独立目录，包含 main.java 和可选的 info.prop。")
         }
-        items(plugins, key = { it.getString("id", "") }) { plugin ->
+        itemsIndexed(plugins, key = { _, plugin -> plugin.getString("id", "") }) { index, plugin ->
             val id = plugin.getString("id", "")
             val checked = id in selected
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PluginSwitch(plugin.getString("name", id), checked, enabled && !model.busy) { model.setPluginSelected(id, it) }
+                    PluginSwitch(plugin.getString("name", id), checked, enabled && !model.busy && !model.pluginBusy) { model.setPluginSelected(id, it) }
                     Text(listOf(plugin.getString("version", ""), plugin.getString("author", "")).filter(String::isNotBlank).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     val description = plugin.getString("description", "")
                     if (description.isNotBlank()) Text(description, style = MaterialTheme.typography.bodyMedium)
                     Text("微信最近反馈：" + pluginState(plugin.getString("state", "STOPPED")), style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(enabled = enabled && checked && !model.pluginBusy, onClick = { model.pluginRequest(2, id) }) { Text("加载") }
-                        TextButton(enabled = enabled && checked && !model.pluginBusy, onClick = { model.pluginRequest(4, id) }) { Text("重载") }
-                        TextButton(enabled = enabled && checked && !model.pluginBusy, onClick = { model.pluginRequest(3, id) }) { Text("卸载") }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (index > 0) TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { model.movePlugin(id, -1) }) { Text("上移") }
+                        if (index < plugins.lastIndex) TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { model.movePlugin(id, 1) }) { Text("下移") }
+                        TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { deleting = plugin }) { Text("删除") }
+                        TextButton(enabled = !model.busy && !model.pluginBusy && plugin.getString("state") != "MISSING", onClick = { model.sharePlugin(id) }) { Text("分享") }
                     }
                 }
             }
         }
-        item { Text("基础脚本支持加载、卸载、消息与页面恢复回调及 toast 提示；暂不兼容旧插件的任意 Hook、宿主反射、文件、网络和 Dex/So API。脚本文件需单独保留，设置备份只包含开关与插件选择。", style = MaterialTheme.typography.bodySmall) }
+        item { Text("支持 isolated 基础脚本和 API 2 可信 host 插件。修改脚本后关闭再开启即可重新读取；原生库热更新可能需要重启微信。设置备份包含开关、选择与显示顺序；分享打包插件目录，不包含微信私有配置和运行数据。", style = MaterialTheme.typography.bodySmall) }
     }
 }
 @Composable
@@ -77,9 +102,10 @@ private fun PluginSwitch(title: String, checked: Boolean, enabled: Boolean, chan
     }
 }
 private fun pluginState(state: String): String = when (state) {
-    "RUNNING" -> "运行中"; "STARTING" -> "正在加载"; "STOPPING" -> "正在卸载"
-    "STOPPED", "CLOSED" -> "已卸载"; "TIMEOUT" -> "执行超时，正在终止"
+    "RUNNING" -> "运行中"; "STARTING" -> "正在启动"; "STOPPING" -> "正在停止并清理"
+    "STOPPED", "CLOSED" -> "已停止"; "TIMEOUT" -> "执行超时，正在终止"
     "OVERLOADED" -> "事件积压，正在终止"; "CAPACITY" -> "已达同时运行上限（4个）"
     "MISSING" -> "插件文件缺失"; "CONNECTION_FAILED" -> "脚本进程连接失败"
+    "UNAVAILABLE" -> "平台尚未就绪，请查看运行日志"
     else -> "运行失败或进程退出"
 }

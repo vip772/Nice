@@ -1,3 +1,7 @@
+> 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。
+
+> 后续独立插件管理项：1.0.40（49）已实现开关自动运行、排序／删除／分享及事件状态更新，按用户要求仅本地交付，不暂存、不提交、不推送。说明与当前源码／验证状态见[管理说明](PLUGIN_MANAGEMENT.md)和[证据](evidence/plugin-management/REVIEW.md)。下列①至⑤、旧4/4及仅同步文档表述保留原1.0.39历史；新版实机待验收。
+
 # Nice 插件能力扩展：固定实施清单
 
 基准：dev / ee280ed6c9b84a3bce4982584eff616d91d79153；本地与远端一致，工作区干净，diff检查通过。原始群聊分析附件185642字节存在。参考pl只读。
@@ -30,4 +34,4 @@ Dex/Jar必须含classes.dex，拒绝纯JVM class Jar；Android只读私有文件
 
 ①d560cc3、②db2cbe4、③1da3a90/3138d61、④5b72ad3、⑤c33e288已提交推送并核对远端同哈希、干净工作区和差异检查。⑤版本1.0.39/48完成最终补强、源码锁定与交付索引：七组本地检查全部0、625个非文档输入前后SHA256一致，源码清单5/5（100%）。
 
-源码阶段本地验证7/7；2026-11-12用户先确认群聊分析“测试全部成功”，后针对Hook/Dex补充清单确认“除了jni没有测试，其他的都测试成功。”据此群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。JNI未测试；匹配arm64-v8a So已生成部署，准备阻塞解除，待用户手动验收；同目标冲突与完整多功能开关矩阵、Binder混合故障、账号/数据库并发、UI异常、其他Dex/Jar格式和加载失败矩阵、JNI/SELinux、Android/R8和至少60分钟性能内存仍待验收。未运行Gradle、未构建APK、不跟踪CI；本次仅准备辅助So和证据，不进行手机UI操作；[JNI准备](evidence/plugin-platform/device/jni-preparation.json)及[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md)已同步。见[交付与验收矩阵](PLUGIN_PLATFORM_DELIVERY.md)、[⑤证据](evidence/plugin-platform/step5/REVIEW.md)及[API](PLUGIN_API.md)。插件页按钮、排序、删除、分享独立保留待办。
+源码阶段本地验证7/7；2026-11-12用户先确认群聊分析、宿主Hook及Dex成功，后在JNI清单后反馈“出现42了，算全部成功。完成后不提交推送。”据此群聊业务、宿主Hook、Dex、JNI四组基本手动验收4/4，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。JNI演示原生调用返回42已有用户确认；同目标冲突与完整多功能开关矩阵、Binder混合故障、账号/数据库并发、UI异常、其他Dex/Jar格式和加载失败矩阵、JNI/SELinux异常与驻留语义、Android/R8和至少60分钟性能内存仍待独立验收。本次仅本地同步9份Markdown，不暂存、不提交、不推送，HEAD保持368a15d；未运行Gradle、未构建APK、不跟踪CI、不进行手机UI操作。[JNI准备](evidence/plugin-platform/device/jni-preparation.json)保留准备时待测快照，[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md)保留为复测参考，本次不要求重复测试。见[交付与验收矩阵](PLUGIN_PLATFORM_DELIVERY.md)、[⑤证据](evidence/plugin-platform/step5/REVIEW.md)及[API](PLUGIN_API.md)。插件页按钮、排序、删除、分享在该时点独立保留待办，后由1.0.40本地管理项实现，范围与验收以文首链接为准。

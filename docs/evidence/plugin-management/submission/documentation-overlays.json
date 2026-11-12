@@ -1,0 +1,90 @@
+{
+  "base_head": "368a15df140f189d70ad48bfe7cce324bf409a60",
+  "reason": "User now explicitly authorizes committing and pushing all local changes",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "before_sha256": "c6490b1ca1ce5291a14791f12acd2e232c120c7aa12981e4a7c98547af67fc99",
+      "after_sha256": "ebca607481ae90253261502397622dd5899b4587f5214ff7aadaa0c2663c7f74",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "897b797c2ea4635ed88f860ddd6c7377d9fb824c1c33dcaf1bf67b0e1529f63e",
+      "after_sha256": "73fdda1b1e87951b7e6836822bebe949682f1bd112d1df7be63676888505eb09",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/PLUGIN_API.md",
+      "before_sha256": "81b8f86f2bfecce28c7b37e1ae1b12462b7a8fea1eb867819959ed53d79bfa0c",
+      "after_sha256": "31c42fb480c79a653027e8413851aec2e90e778347247bda31cda070255ae853",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/PLUGIN_HOST_DEVICE_TESTS.md",
+      "before_sha256": "e614035a2ab163dc0fd0e68ac29ca8335e143e631e89b1ba0676da42781de4c3",
+      "after_sha256": "752ed628a58a8f233d97d9fe08833c581392dc74f990496b292530ec90748c93",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/PLUGIN_MANAGEMENT.md",
+      "before_sha256": "02d9cd3796ffe6454360b5bc3cad4a055f3e5c0c2ca25a5a1ff715d543398cfc",
+      "after_sha256": "79e603972a06f70bae8e75c8faf49c5ffb9f6284a6b77a14d9409d77f4673a78",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/PLUGIN_PLATFORM_DELIVERY.md",
+      "before_sha256": "309a4146d3755d3a15add97eb8cf56e34c8d4e0273e0477d0af5f199ace1d8a5",
+      "after_sha256": "3a495e5026fb45599e32e8ee51ec8519477ef67a9e7b9fe94d480d915b517a7e",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/PLUGIN_PLATFORM_PLAN.md",
+      "before_sha256": "99a016191c477bbfe1397da17f200de9b3cc5efba4e51ae100100c3d9b053653",
+      "after_sha256": "9e710ad826e9e248a4ee095ad942684748ba1ad82eadbc62b6277a260d1f027f",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "before_sha256": "06ca2d1bd8b4147b6d3e13c89ec97f9a60ba5a4f79603cc15555f3be03e436c5",
+      "after_sha256": "e75583559a33283591b3ff740cd36a974690ddc21d63d41cbf86a270816f3d78",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/SCRIPT_PLUGINS.md",
+      "before_sha256": "b56312eef0e765fdc5dc8ae0594ecdb3ead423cdf48e60c20ee2696c1484c7ad",
+      "after_sha256": "8301c118348d47203b044ffeaad5d1110cd7f3e5e88c027354e7c25589d3e5cd",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/evidence/plugin-management/REVIEW.md",
+      "before_sha256": "d814ed840e3aaf2729a8246a1d7798cb4a19694f13d548b10a233e617bcc39c9",
+      "after_sha256": "54cc5445a5b4c40919f7b70f6cf82d1c3743bd7939ed0c7508e08abc6242f253",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md",
+      "before_sha256": "40a92564d4dadfcd33e663f4e885d53b4503009e79a6e223ab2494320b89b51f",
+      "after_sha256": "6cd2ad7309092006d5812a540b5115cec7f1b1e1606b7fbeac22285f0993d20c",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    },
+    {
+      "path": "examples/README.md",
+      "before_sha256": "e9e6ad7f4c72481ee56c789bf0f8d0b94ca46f5fd2c081e1d79527a834286f2e",
+      "after_sha256": "3118c9e3eefb8709540b4260703beb6e002545a351dffc33ddb49145c8ffdafc",
+      "change": "prefix_only",
+      "prior_content_preserved_byte_for_byte": true
+    }
+  ]
+}

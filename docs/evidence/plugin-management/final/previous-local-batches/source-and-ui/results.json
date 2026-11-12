@@ -1,0 +1,52 @@
+[
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_project.py"
+    ],
+    "env": {},
+    "exit": 0,
+    "log": "project.log",
+    "name": "project",
+    "seconds": 28.53
+  },
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_plugin_services.py"
+    ],
+    "env": {},
+    "exit": 0,
+    "log": "services.log",
+    "name": "services",
+    "seconds": 26.53
+  },
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "env": {
+      "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+    },
+    "exit": 0,
+    "log": "sdk.log",
+    "name": "sdk",
+    "seconds": 43.22
+  },
+  {
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "env": {},
+    "exit": 0,
+    "log": "compose.log",
+    "name": "compose",
+    "seconds": 58.76
+  }
+]

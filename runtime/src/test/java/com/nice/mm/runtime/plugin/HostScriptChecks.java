@@ -43,7 +43,7 @@ public final class HostScriptChecks {
         FeatureRegistry registry = new FeatureRegistry(ConfigSchema.standard(), resources, "com.tencent.mm", errors::add);
         AtomicReference<FeatureContext> context = new AtomicReference<>();
         registry.register(FeatureDefinitions.all().stream().filter(d -> d.id().equals(ScriptPluginSettings.ID)).findFirst().orElseThrow(),context::set);
-        registry.apply(Map.of(ScriptPluginSettings.ENABLED.id(),true, ScriptPluginSettings.RUN_ON_START.id(),false, ScriptPluginSettings.SELECTED.id(),""),3180L);
+        registry.apply(Map.of(ScriptPluginSettings.ENABLED.id(),true,  ScriptPluginSettings.SELECTED.id(),""),3180L);
         Path directory=Files.createTempDirectory("nice-host-script-");
         var method=Target.class.getMethod("value",int.class);
         try {

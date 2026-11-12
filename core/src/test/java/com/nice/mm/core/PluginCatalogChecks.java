@@ -11,8 +11,7 @@ public final class PluginCatalogChecks {
     public static void main(String[] args) throws Exception {
         var schema = ConfigSchema.standard();
         check(
-                !ScriptPluginSettings.ENABLED.defaultValue()
-                        && !ScriptPluginSettings.RUN_ON_START.defaultValue());
+                !ScriptPluginSettings.ENABLED.defaultValue());
         check(
                 ScriptPluginSettings.selected(ScriptPluginSettings.SELECTED.defaultValue())
                         .isEmpty());
@@ -30,8 +29,8 @@ public final class PluginCatalogChecks {
                                     Map.of(
                                             ScriptPluginSettings.ENABLED.id(),
                                             true,
-                                            ScriptPluginSettings.RUN_ON_START.id(),
-                                            true,
+                                            ScriptPluginSettings.ORDER.id(),
+                                            "second\ndemo",
                                             ScriptPluginSettings.SELECTED.id(),
                                             selection),
                                     backup),

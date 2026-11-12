@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
         if (session.check()) {
             model.reload()
             model.preparePaymentContacts()
+            model.pluginsResumed()
         }
     }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {

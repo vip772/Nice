@@ -1,6 +1,10 @@
+> 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。
+
+> 下文是已获确认的1.0.39手动清单，旧加载／重载／刷新和启动选项名称保留历史；1.0.40已改为插件开关与自动状态更新，重新读取用关闭再开启。新增管理页集中实机清单见[插件管理](PLUGIN_MANAGEMENT.md#集中实机验收)，当前尚未验收；不要求重做旧4/4，也不自动操作微信。
+
 # Nice 1.0.39 宿主Hook与Dex/JNI手动验证
 
-2026-11-12，用户先确认群聊分析通过，后执行本指南Hook/Dex清单并反馈“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4；JNI未测试；匹配So已生成部署，准备阻塞解除，待用户手动验收。源码交付5/5、源码阶段本地七组7/7不变。确认来源与范围见[验收记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。第1、2节保留为已执行清单和复测参考，不要求重复测试；第3节JNI已具备测试文件，现可由用户手动操作。
+2026-11-12，用户先确认群聊分析、Hook/Dex清单成功，JNI清单后反馈“出现42了，算全部成功。完成后不提交推送。”据此群聊业务、宿主Hook、Dex、JNI四组基本手动验收4/4；源码交付5/5、源码阶段本地七组7/7不变。确认来源与范围见[验收记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。本轮仅本地同步文档，不暂存、不提交、不推送；以下第1至3节保留为已提供清单与复测参考，本次不要求重复测试。
 
 ## 当前测试条件
 
@@ -8,9 +12,9 @@
 | --- | --- |
 | 宿主Hook | 用户已确认before/after/replace计数、解除及独立关闭/恢复通过；示例保持微信参数、返回值和调用流程 |
 | Dex | SDK36 D8生成的1104字节DEX038已部署至code_demo/code/helper.dex；用户已确认基本ART加载、重复加载和独立关闭通过 |
-| JNI | Android16/API36、微信arm64-v8a、4 KiB页；匹配的5520字节So已部署并检查通过，未执行微信JNI，待用户手动验收 |
+| JNI | Android16/API36、微信arm64-v8a、4 KiB页；5520字节So已部署；用户明确反馈出现42并整体确认清单成功，基本加载通过 |
 
-无需重新安装Nice或替换现有脚本。Dex准备只使用javac与SDK D8，不运行Gradle、不构建APK、不进行R8应用构建，不查询或下载CI产物。生成命令、源码及工具哈希见[准备证据](evidence/plugin-platform/device/dex-preparation.json)。该JSON及已导出的测试ZIP保留准备时快照，其中pending_user_test表示当时状态；后续用户验收以[验收记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)为准。
+无需重新安装Nice或替换现有脚本。Dex准备只使用javac与SDK D8，不运行Gradle、不构建APK、不进行R8应用构建，不查询或下载CI产物。生成命令、源码及工具哈希见[准备证据](evidence/plugin-platform/device/dex-preparation.json)。Dex/JNI准备JSON、ELF输出及已导出的测试ZIP保留准备时快照，其中pending_user_test表示当时状态；后续用户验收以[验收记录](evidence/plugin-platform/device/USER_ACCEPTANCE.md)为准。
 
 ## 1. 宿主Hook演示
 
@@ -35,18 +39,18 @@
 
 So已准备并直接部署到`code_demo/native/arm64-v8a/libnice_plugin_demo.so`，无需用户安装NDK、重新安装Nice、复制文件或自己编译。文件5520字节，SHA256为`318520dcd3791c7f796d850ba8b3c51c5d1f3c32c19659c15b4cbc9b74f0bb74`。
 
-准备使用原`demo.cpp`、Clang18/LLD18、官方NDK r27c Android头文件/启动对象及API27 libc桩，显式目标`aarch64-linux-android27`。ELF64/AArch64、JNI_OnLoad与value导出、仅依赖Android libc.so、无GLIBC版本、16 KiB段对齐和部署哈希通过。原六个插件源码文件和helper.dex未变；生成与检查命令见[JNI准备证据](evidence/plugin-platform/device/jni-preparation.json)，[ELF与反汇编](evidence/plugin-platform/device/jni-elf-inspection.txt)。这些是准备检查，不代表微信JNI已执行。
+准备使用原`demo.cpp`、Clang18/LLD18、官方NDK r27c Android头文件/启动对象及API27 libc桩，显式目标`aarch64-linux-android27`。ELF64/AArch64、JNI_OnLoad与value导出、仅依赖Android libc.so、无GLIBC版本、16 KiB段对齐和部署哈希通过。原六个插件源码文件和helper.dex未变；生成与检查命令见[JNI准备证据](evidence/plugin-platform/device/jni-preparation.json)，[ELF与反汇编](evidence/plugin-platform/device/jni-elf-inspection.txt)。这些准备检查本身不作为实机证据；后续用户“出现42了，算全部成功”的反馈是JNI基本验收通过的来源。
 
 1. 从微信内常用入口进入Nice→插件，找到“Dex和JNI加载演示”。若已运行，先点一次“重载”；若关闭，勾选并加载，刷新确认运行中。其他插件不用重载。
 2. 回测试群，长按一条消息→“代码加载演示”→“初始化JNI”。无需先点“加载Dex”，本入口会自行加载helper.dex和So。
 3. 预期提示`JNI结果：42`。这要求NativeBridge从自己的DexClassLoader完成System.loadLibrary，再调用So导出的value函数，不能只凭“运行中”判成功。
 4. 保持当前插件运行状态，再点一次“初始化JNI”，应仍返回42；两次之间不要重载或关闭再开，以便复用同一原生加载器。
-5. 返回Nice关闭该插件，群消息长按确认“代码加载演示”消失，群聊分析等其他已开启插件的菜单仍正常。完成后反馈首次、重复调用与关闭结果即可。
+5. 返回Nice关闭该插件，群消息长按确认“代码加载演示”消失，群聊分析等其他已开启插件的菜单仍正常。此步骤属于已提供的原手动清单；本次已接受用户整体成功确认，不再要求补测。
 
 若出现通用“加载失败”提示，保留实际提示和操作时间，告知是否曾成功返回42及之后是否重载，不反复重载，不据此判断手机不支持；后续按证据排查。So成功加载后可能驻留至微信重启，关闭只清理受管资源。成功后若要再次重载/重开验证，先由用户手动完整退出并重新启动微信，避免旧加载器已加载该So导致跨加载器重复加载失败；本轮不要求额外重启，也不会自动操作微信。
 
 ## 用户反馈与剩余边界
 
-用户已对上述Hook/Dex手动清单整体确认成功，没有另附具体计数、截图或原始日志；本次按用户确认登记，不编造助手现场观测或实际提示日志。已通过范围为Hook三阶段计数与解除、独立关闭/恢复，以及Dex基本加载、重复加载和独立关闭。JNI明确未测试；匹配So现已准备，待用户按第3节验收。
+用户先确认群聊与Hook/Dex清单成功，后对JNI清单明确反馈“出现42了，算全部成功。完成后不提交推送。”据此四组基本手动验收4/4。Hook三阶段计数与解除、独立关闭/恢复以及Dex基本加载、重复加载和独立关闭沿用此前用户确认；JNI首次返回42有明确反馈，同次运行重复调用和关闭按其清单整体确认登记。用户未另附具体Hook计数、重复JNI调用次数、关闭逐项记录、截图或原始日志，不编造助手现场观测或实际调用日志。本轮仅更新本地Markdown，保留旧准备证据，不提交、不推送，不自动操作微信。
 
 同目标冲突、多功能完整双向开关与失败矩阵、其他Dex/Jar格式及动态加载异常/驻留语义、Android/R8、混合模式故障、账号/DB并发、UI异常矩阵及至少60分钟同条件性能内存仍按[完整交付矩阵](PLUGIN_PLATFORM_DELIVERY.md)记录。

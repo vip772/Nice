@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.core.config.ConfigSchema
+import com.nice.mm.core.feature.ScriptPluginSettings
+import com.nice.mm.runtime.plugin.PluginProtocol
 import com.nice.mm.core.feature.FeatureCatalog
 import com.nice.mm.contacts.ContactDirectory
 import com.nice.mm.contacts.ContactDirectoryDispatch
@@ -64,7 +66,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             store.updateAll(batch)
             // A committed setting remains valid if the host connection has closed.
             try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
-            if (batch.keys.any { it.startsWith("script_plugins.") }) main.post {
+            if (batch.keys.any { it == ScriptPluginSettings.ENABLED.id() || it == ScriptPluginSettings.SELECTED.id() }) main.post {
                 pluginRefreshPending = true
                 drainPluginRefresh()
             }
@@ -87,54 +89,162 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     var pluginBusy by mutableStateOf(false)
         private set
     private var pluginVisible = false
+    private var pluginForeground = false
+    private val pluginClient = android.os.Binder()
+    private var pluginAction = 0
+    private var pluginWatch = ""
     private var pluginRefreshPending = false
+    private var pluginDeletePending: String? = null
+    private var pluginDeleted: String? = null
+    var pluginShare by mutableStateOf<android.app.PendingIntent?>(null)
+        private set
+
     fun pluginsVisible(visible: Boolean) {
         pluginVisible = visible
         if (visible) { pluginRefreshPending = true; drainPluginRefresh() }
+        else { stopPluginWatch(); releasePluginShare() }
+    }
+    fun pluginsResumed() {
+        pluginForeground = true
+        if (pluginVisible) { pluginRefreshPending = true; drainPluginRefresh() }
+    }
+    private fun stopPluginWatch() {
+        val watch = pluginWatch
+        pluginWatch = ""
+        if (pluginAction == PluginProtocol.LIST && pluginBusy) {
+            pluginSequence++
+            pluginTimeout?.let(main::removeCallbacks)
+            pluginTimeout = null
+            pluginBusy = false
+        }
+        if (watch.isEmpty()) return
+        try { host?.send(22, Bundle().apply {
+            putInt("action", PluginProtocol.UNWATCH); putString("watch", watch)
+            putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(object : android.os.ResultReceiver(null) {}))
+        }) } catch (_: RuntimeException) { }
     }
     private fun drainPluginRefresh() {
-        if (!pluginRefreshPending || !pluginVisible || operating || pendingUpdates.isNotEmpty() || pluginBusy || cleared) return
+        if (operating || pendingUpdates.isNotEmpty() || pluginBusy || cleared) return
+        pluginDeleted?.let { id ->
+            pluginDeleted = null
+            val key = ScriptPluginSettings.ORDER
+            val order = value(key).split("\n").filter { it.isNotEmpty() && it != id }
+            update(key, ScriptPluginSettings.order(order))
+            return
+        }
+        pluginDeletePending?.let { id ->
+            pluginDeletePending = null
+            pluginRequest(PluginProtocol.DELETE, id)
+            return
+        }
+        if (!pluginRefreshPending || !pluginVisible || !pluginForeground) return
         pluginRefreshPending = false
         pluginRequest()
     }
     private var pluginSequence = 0L
     private var pluginTimeout: Runnable? = null
-    fun pluginRequest(action: Int = 1, id: String = "") {
+    private fun pluginRequest(action: Int = PluginProtocol.LIST, id: String = "") {
         if (cleared || pluginBusy) return
         val receiver = host ?: run { message = "微信连接已断开，请从微信重新进入 Nice。"; return }
+        stopPluginWatch()
         val sequence = ++pluginSequence
+        val watch = if (action == PluginProtocol.LIST) java.util.UUID.randomUUID().toString() else ""
+        pluginWatch = watch
+        pluginAction = action
         pluginBusy = true
         val timeout = Runnable {
-            if (sequence == pluginSequence) { pluginBusy = false; pluginTimeout = null; message = "插件状态请求超时，请刷新重试。"; pluginSequence++; drainPluginRefresh() }
+            if (sequence == pluginSequence) {
+                pluginBusy = false; pluginTimeout = null
+                message = "插件操作超时，返回页面后可重新获取状态。"
+                pluginSequence++; stopPluginWatch(); drainPluginRefresh()
+            }
         }
         pluginTimeout = timeout
-        main.postDelayed(timeout, 5000)
+        main.postDelayed(timeout, if (action == PluginProtocol.LIST) 5000 else 30000)
         val reply = object : android.os.ResultReceiver(main) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
-                if (cleared || sequence != pluginSequence) return
+                if (cleared || sequence != pluginSequence || watch.isNotEmpty() && watch != pluginWatch) {
+                    discardPluginShare(data)
+                    return
+                }
                 main.removeCallbacks(timeout); pluginTimeout = null; pluginBusy = false
-                if (code == 0 && data != null) pluginSnapshot = data
-                else message = if (code == 2) "插件任务繁忙，请稍后刷新。" else "插件操作失败，请查看运行日志。"
+                if (code == 0 && data != null) {
+                    if (action == PluginProtocol.SHARE) {
+                        @Suppress("DEPRECATION")
+                        val launch = data.getParcelable<android.app.PendingIntent>("share")
+                        if (launch != null && pluginVisible && pluginForeground) pluginShare = launch
+                        else {
+                            launch?.cancel()
+                            message = "分享页面已关闭，可返回后重试。"
+                        }
+                    } else {
+                        if (data.containsKey("plugins")) pluginSnapshot = data
+                        if (action == PluginProtocol.DELETE) { pluginDeleted = id; message = "插件已删除" }
+                    }
+                } else message = when (code) {
+                    2 -> "插件任务繁忙，请稍后重新进入页面。"
+                    3 -> "插件资源尚未释放，文件未删除，请稍后重试。"
+                    4 -> "插件文件删除未完成，请检查目录权限后重试。"
+                    5 -> "分享临时文件已达容量上限，请稍后再试。"
+                    else -> "插件操作失败，请检查运行日志、目录与分享容量。"
+                }
+                if (action != PluginProtocol.LIST) pluginRefreshPending = true
                 drainPluginRefresh()
             }
         }
         val data = Bundle().apply {
-            putInt("action", action); putString("id", id)
+            putInt("action", action); putString("id", id); putString("watch", watch)
+            putBinder("client", pluginClient)
             putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(reply))
         }
         try { receiver.send(22, data) } catch (_: RuntimeException) {
-            main.removeCallbacks(timeout); pluginTimeout = null; pluginBusy = false; message = "插件连接不可用。"
+            main.removeCallbacks(timeout); pluginTimeout = null; pluginBusy = false
+            pluginSequence++; stopPluginWatch(); message = "插件连接不可用。"
         }
     }
     fun setPluginSelected(id: String, enabled: Boolean) {
-        val key = com.nice.mm.core.feature.ScriptPluginSettings.SELECTED
-        val ids = com.nice.mm.core.feature.ScriptPluginSettings.selected(value(key)).toMutableSet()
+        val key = ScriptPluginSettings.SELECTED
+        val ids = ScriptPluginSettings.selected(value(key)).toMutableSet()
         if (enabled) ids.add(id) else ids.remove(id)
-        update(key, com.nice.mm.core.feature.ScriptPluginSettings.selection(ids))
+        update(key, ScriptPluginSettings.selection(ids))
+    }
+    fun movePlugin(id: String, direction: Int) {
+        if (pluginBusy || direction != -1 && direction != 1) return
+        @Suppress("DEPRECATION")
+        val available = pluginSnapshot.getParcelableArrayList<Bundle>("plugins").orEmpty().map { it.getString("id", "") }
+        val key = ScriptPluginSettings.ORDER
+        val order = ScriptPluginSettings.displayOrder(value(key), available).toMutableList()
+        val index = order.indexOf(id)
+        if (index < 0 || index + direction !in order.indices) return
+        java.util.Collections.swap(order, index, index + direction)
+        update(key, ScriptPluginSettings.order(order))
+    }
+    fun deletePlugin(id: String) {
+        if (pluginBusy || busy || pluginDeletePending != null || !ScriptPluginSettings.validId(id)) return
+        pluginDeletePending = id
+        setPluginSelected(id, false)
+        drainPluginRefresh()
+    }
+    fun sharePlugin(id: String) { if (!busy && !operating) pluginRequest(PluginProtocol.SHARE, id) }
+    fun pluginShareConsumed(success: Boolean) {
+        if (!success) pluginShare?.cancel()
+        pluginShare = null
+        message = if (success) "请在微信选择好友并确认发送。" else "微信分享页打开失败，请重新尝试。"
+    }
+    private fun discardPluginShare(data: Bundle?) {
+        @Suppress("DEPRECATION")
+        val launch = data?.getParcelable<android.app.PendingIntent>("share")
+        launch?.cancel()
+    }
+    private fun releasePluginShare() {
+        pluginShare?.cancel()
+        pluginShare = null
     }
     private fun cancelPluginRequest() {
+        stopPluginWatch()
         pluginSequence++; pluginTimeout?.let(main::removeCallbacks); pluginTimeout = null
         pluginBusy = false; pluginSnapshot = Bundle(); pluginRefreshPending = false
+        releasePluginShare(); pluginDeletePending = null; pluginDeleted = null
     }
     private var host: android.os.ResultReceiver? = null
     fun attachHost(receiver: android.os.ResultReceiver) {
@@ -143,7 +253,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         contactDirectory.attach(ReceiverContactDirectoryTransport(receiver))
     }
     fun preparePaymentContacts() { contactDirectory.prepare() }
-    fun detachHost() { host = null; cancelPluginRequest(); clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
+    fun detachHost() { cancelPluginRequest(); host = null; clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
     private val main = Handler(Looper.getMainLooper())
     private var observing = false
     private val storageChanged = Runnable { reload() }
@@ -166,6 +276,9 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         }
     }
     fun stopObserving() {
+        pluginForeground = false
+        stopPluginWatch()
+        releasePluginShare()
         if (!observing) return
         observing = false
         main.removeCallbacks(storageChanged)
@@ -200,10 +313,17 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                         if (!cleared) {
                             confirmedConfiguration = configuration
                             loaded = true
+                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                this.configuration[it.id()] != configuration[it.id()]
+                            }) pluginRefreshPending = true
                             this.configuration = configuration + pendingUpdates
                             enabledFeatures = if (pendingUpdates.isEmpty()) activeFeatures else
                                 FeatureCatalog.enabled(ConfigStore.SCHEMA, this.configuration)
-                            if (snapshot != null) diagnostics = snapshot
+                            if (snapshot != null) {
+                                if (diagnostics.getString("feature.script_plugins") != snapshot.getString("feature.script_plugins"))
+                                    pluginRefreshPending = true
+                                diagnostics = snapshot
+                            }
                             loggingEnabled = enabled
                             message = success
                             busy = false
@@ -217,6 +337,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                 } catch (_: Exception) {
                     if (!cleared) main.post {
                         if (!cleared) {
+                            pluginDeletePending = null
                             configuration = confirmedConfiguration + pendingUpdates
                             enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
                             message = "操作失败，文件可能损坏或无法访问，请检查后重试。"
@@ -232,6 +353,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         } catch (_: RejectedExecutionException) {
             operating = false
             busy = false
+            pluginDeletePending = null
             configuration = confirmedConfiguration + pendingUpdates
             enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
             message = "任务已停止"

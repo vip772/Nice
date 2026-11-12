@@ -66,6 +66,12 @@ public final class ConfigCodec {
         }
         try {
             RetiredPaymentSettings.discard(schema, values);
+            // Exact read-only compatibility: the old startup switch no longer controls execution.
+            if (schema.keys().stream().anyMatch(key -> key.id().equals("script_plugins.order"))
+                    && values.containsKey("script_plugins.run_on_start")) {
+                if (!(values.remove("script_plugins.run_on_start") instanceof Boolean))
+                    throw new IOException("Invalid retired plugin setting");
+            }
             Map<String,Object> validated=schema.validate(values);
             if (backup) {
                 for (SettingKey<?> key:schema.keys()) {
@@ -76,7 +82,7 @@ public final class ConfigCodec {
             return validated;
         } catch (IllegalArgumentException failure) { throw new IOException("Invalid configuration",failure); }
     }
-    /** Validate both formats completely; only the three explicitly retired settings are discarded. */
+    /** Validate both formats completely; only explicitly retired settings are discarded. */
     public static Map<String,Object> decodeCurrentOrLegacy(byte[] data, boolean backup) throws IOException {
         try { return decode(ConfigSchema.standard(), data, backup); }
         catch (IOException currentFailure) {

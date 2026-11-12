@@ -1,0 +1,217 @@
+{
+  "baseline_head": "368a15df140f189d70ad48bfe7cce324bf409a60",
+  "baseline_patch": "historical-before-management.patch",
+  "baseline_patch_sha256": "0cf6f385c2e97e9020b25d4bdc08218fda31c5af02c769a1d4b0ece59f1dac87",
+  "declared_operations": [
+    {
+      "arguments": [
+        "AGENTS.md",
+        "> 当前插件管理（1.0.40／49）：移除启动选项与手动加载／刷新按钮，开关自动运行、持久显示排序、等待清理后删除真实目录及ZIP微信好友分享已实现；首项无上移、末项无下移、单项均隐藏。本轮源码与本地验证交付见[管理说明](docs/PLUGIN_MANAGEMENT.md)及[证据](docs/evidence/plugin-management/REVIEW.md)，新版实机与Android/R8、长期性能待验收。按用户最新要求，不暂存、不提交、不推送，HEAD保持368a15d；历史9份验收文档改动保留，下面“仅同步9份Markdown”均为旧版登记时点。原1.0.39基本实机4/4不转记为本版通过；手机仅用户操作，不运行Gradle/APK，不跟踪CI。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "README.md",
+        "当前开发版本 **1.0.39（48）**",
+        "历史插件平台版本 **1.0.39（48）**"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "README.md",
+        "历史插件平台版本 **1.0.39（48）**",
+        "当前开发版本 **1.0.40（49）**：插件开关自动运行与重启恢复，页面事件驱动更新，新增持久显示排序、确认停用清理后删除真实目录、完整插件ZIP微信好友分享；首末排序按钮按位置隐藏。源码及本地验证见[管理说明](docs/PLUGIN_MANAGEMENT.md)和[交付证据](docs/evidence/plugin-management/REVIEW.md)。本轮不暂存、不提交、不推送，新版实机与Android/R8、长期性能待验收。\n\n历史插件平台版本 **1.0.39（48）**"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "README.md",
+        "范围与验收状态以[1.0.39交付索引](docs/PLUGIN_PLATFORM_DELIVERY.md)为准。",
+        "管理页以[1.0.40说明](docs/PLUGIN_MANAGEMENT.md)为准；平台接口及旧版验收见[平台交付索引](docs/PLUGIN_PLATFORM_DELIVERY.md)。"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/ROADMAP.md",
+        "> 当前插件页管理：1.0.40（49）完成开关自动运行、自动状态更新、独立排序及备份、等待清理删除和ZIP微信好友分享；首末／单项排序按钮隐藏。源码与本地交付见[管理说明](PLUGIN_MANAGEMENT.md)及[独立证据](evidence/plugin-management/REVIEW.md)。新版实机0/1，Android/R8与长期性能待验收；按用户要求不暂存、不提交、不推送，HEAD保持368a15d，历史验收改动保留。以下1.0.39的4/4及“仅更新9份Markdown”属于旧版登记，不代表本次管理页通过。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_PLATFORM_PLAN.md",
+        "> 后续独立插件管理项：1.0.40（49）已实现开关自动运行、排序／删除／分享及事件状态更新，按用户要求仅本地交付，不暂存、不提交、不推送。说明与当前源码／验证状态见[管理说明](PLUGIN_MANAGEMENT.md)和[证据](evidence/plugin-management/REVIEW.md)。下列①至⑤、旧4/4及仅同步文档表述保留原1.0.39历史；新版实机待验收。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_PLATFORM_PLAN.md",
+        "插件页按钮、排序、删除、分享独立保留待办。",
+        "插件页按钮、排序、删除、分享在该时点独立保留待办，后由1.0.40本地管理项实现，范围与验收以文首链接为准。"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_PLATFORM_DELIVERY.md",
+        "> 当前插件管理版本1.0.40（49）：开关自动运行、事件更新、排序／删除／分享已实现，独立[管理说明](PLUGIN_MANAGEMENT.md)与[证据](evidence/plugin-management/REVIEW.md)记录本轮状态。按用户要求只保留本地，不暂存、不提交、不推送，新版实机待验收。下文版本1.0.39及4/4是既有平台交付／验收历史，旧文档登记保留，不转记为新版通过。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_PLATFORM_DELIVERY.md",
+        "统一Schema备份包含script_plugins总开关、启动加载和已选ID；",
+        "1.0.40统一Schema备份包含script_plugins总开关、已选ID和独立显示顺序；旧启动加载键只读迁移后丢弃；"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_PLATFORM_DELIVERY.md",
+        "插件页按钮精简、排序、删除、分享仍是独立待办，本轮没有纳入交付完成范围。",
+        "插件页按钮精简、排序、删除、分享没有纳入1.0.39平台①至⑤；现已作为1.0.40独立管理项实现，见文首链接。"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_API.md",
+        "> 插件页在1.0.40（49）改为开关自动运行和事件刷新，新增显示排序、删除及完整目录ZIP微信好友分享。设置备份含开关、选择和顺序，旧启动选项退役。完整行为、资源和新版待验收范围见[插件管理](PLUGIN_MANAGEMENT.md)。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_API.md",
+        "适用于 Nice 1.0.39（48）、",
+        "适用于 Nice 1.0.40（49）、"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_API.md",
+        "Nice统一备份仅含平台开关/选择/启动加载；",
+        "Nice统一备份仅含平台开关/选择/显示顺序；"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_API.md",
+        "本轮仅本地同步文档，不暂存、不提交、不推送。Android/R8、",
+        "上述1.0.39验收登记仅本地同步文档，不暂存、不提交、不推送；1.0.40源码管理项另见文首。Android/R8、"
+      ],
+      "kind": "edit"
+    },
+    {
+      "arguments": [
+        "docs/SCRIPT_PLUGINS.md",
+        "> 当前管理页行为以[1.0.40插件管理](PLUGIN_MANAGEMENT.md)为准：开关自动运行，列表和状态自动更新，支持排序、删除和ZIP好友分享；启动选项与加载／刷新按钮已移除。本文下列使用步骤和限制保留1.0.34历史，不能据此寻找新版已删除的按钮。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "docs/PLUGIN_HOST_DEVICE_TESTS.md",
+        "> 下文是已获确认的1.0.39手动清单，旧加载／重载／刷新和启动选项名称保留历史；1.0.40已改为插件开关与自动状态更新，重新读取用关闭再开启。新增管理页集中实机清单见[插件管理](PLUGIN_MANAGEMENT.md#集中实机验收)，当前尚未验收；不要求重做旧4/4，也不自动操作微信。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "examples/README.md",
+        "> 当前1.0.40插件页使用开关自动运行，状态自动更新；改脚本后关闭再开启。完整目录可排序、删除或打包ZIP交微信好友选择并确认发送，详见[插件管理](../docs/PLUGIN_MANAGEMENT.md)。本轮没有修改示例或已部署Dex／So，旧1.0.39验收4/4保持原范围；下面旧按钮名称保留历史。"
+      ],
+      "kind": "prefix"
+    },
+    {
+      "arguments": [
+        "docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md",
+        "> 版本边界补记：本页4/4仅对应1.0.39已确认的群聊／Hook／Dex／JNI基本手动验收。1.0.40新增插件管理源码及本地证据另见[管理交付](../../plugin-management/REVIEW.md)，其自动启动、排序／删除／好友分享及生命周期操作尚待新版实机确认。保留以下用户原话、旧准备证据及文档登记语义；本轮仍不暂存、不提交、不推送。"
+      ],
+      "kind": "prefix"
+    }
+  ],
+  "files": [
+    {
+      "baseline_sha256": "b3f3dba864ecb592f180d59e0369f6c7a3bc6c1222f758d8d5130f0f51077f66",
+      "current_sha256": "c6490b1ca1ce5291a14791f12acd2e232c120c7aa12981e4a7c98547af67fc99",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "c6490b1ca1ce5291a14791f12acd2e232c120c7aa12981e4a7c98547af67fc99",
+      "path": "AGENTS.md"
+    },
+    {
+      "baseline_sha256": "d652c516e54135ca635c91b5ce51757fabc04903faacde54d36d6f8fbfe16ffd",
+      "current_sha256": "897b797c2ea4635ed88f860ddd6c7377d9fb824c1c33dcaf1bf67b0e1529f63e",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "897b797c2ea4635ed88f860ddd6c7377d9fb824c1c33dcaf1bf67b0e1529f63e",
+      "path": "README.md"
+    },
+    {
+      "baseline_sha256": "59e287bdd7799788bf2bd19d446e73c929ddf2e765df67e1b695e75648eaff6e",
+      "current_sha256": "81b8f86f2bfecce28c7b37e1ae1b12462b7a8fea1eb867819959ed53d79bfa0c",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "81b8f86f2bfecce28c7b37e1ae1b12462b7a8fea1eb867819959ed53d79bfa0c",
+      "path": "docs/PLUGIN_API.md"
+    },
+    {
+      "baseline_sha256": "6dd5aead9ac7c0318f92ec8e924f2567519cbebad452d3b874d192d1698a8019",
+      "current_sha256": "e614035a2ab163dc0fd0e68ac29ca8335e143e631e89b1ba0676da42781de4c3",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "e614035a2ab163dc0fd0e68ac29ca8335e143e631e89b1ba0676da42781de4c3",
+      "path": "docs/PLUGIN_HOST_DEVICE_TESTS.md"
+    },
+    {
+      "baseline_sha256": "be8137e095acf09c47a1ae0b60d8eb6ed9809970c0a9123806c5c9b6766f3599",
+      "current_sha256": "309a4146d3755d3a15add97eb8cf56e34c8d4e0273e0477d0af5f199ace1d8a5",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "309a4146d3755d3a15add97eb8cf56e34c8d4e0273e0477d0af5f199ace1d8a5",
+      "path": "docs/PLUGIN_PLATFORM_DELIVERY.md"
+    },
+    {
+      "baseline_sha256": "2abffbae657a0aa271a9626e9015be109f9fe323f418a63f28e85070bf2be0fe",
+      "current_sha256": "99a016191c477bbfe1397da17f200de9b3cc5efba4e51ae100100c3d9b053653",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "99a016191c477bbfe1397da17f200de9b3cc5efba4e51ae100100c3d9b053653",
+      "path": "docs/PLUGIN_PLATFORM_PLAN.md"
+    },
+    {
+      "baseline_sha256": "0aa6d6b4ec3d08ba2a237dbcbdc8a67bdaf7f1917f95dbfe4f6e8f67bae4e3ce",
+      "current_sha256": "06ca2d1bd8b4147b6d3e13c89ec97f9a60ba5a4f79603cc15555f3be03e436c5",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "06ca2d1bd8b4147b6d3e13c89ec97f9a60ba5a4f79603cc15555f3be03e436c5",
+      "path": "docs/ROADMAP.md"
+    },
+    {
+      "baseline_sha256": "b8ddf7e35b767960df19742dcb975046afa5925bebaa99759171f68f87413e9e",
+      "current_sha256": "40a92564d4dadfcd33e663f4e885d53b4503009e79a6e223ab2494320b89b51f",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "40a92564d4dadfcd33e663f4e885d53b4503009e79a6e223ab2494320b89b51f",
+      "path": "docs/evidence/plugin-platform/device/USER_ACCEPTANCE.md"
+    },
+    {
+      "baseline_sha256": "7884efd885ab85b575bf91cc64e23b420be4bcc50cb6dfd8f95c0f00529c11ec",
+      "current_sha256": "e9e6ad7f4c72481ee56c789bf0f8d0b94ca46f5fd2c081e1d79527a834286f2e",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "e9e6ad7f4c72481ee56c789bf0f8d0b94ca46f5fd2c081e1d79527a834286f2e",
+      "path": "examples/README.md"
+    },
+    {
+      "baseline_sha256": null,
+      "current_sha256": "b56312eef0e765fdc5dc8ae0594ecdb3ead423cdf48e60c20ee2696c1484c7ad",
+      "exact_declared_edit_replay": true,
+      "expected_sha256": "b56312eef0e765fdc5dc8ae0594ecdb3ead423cdf48e60c20ee2696c1484c7ad",
+      "path": "docs/SCRIPT_PLUGINS.md"
+    }
+  ],
+  "historical_changes_preserved": true,
+  "historical_document_count": 9,
+  "note": "Original acceptance text and user quotes retained; only explicit management/version-boundary edits were applied."
+}

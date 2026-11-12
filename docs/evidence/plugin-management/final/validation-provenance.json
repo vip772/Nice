@@ -1,0 +1,17 @@
+{
+  "all_checks_executed_in_this_run": true,
+  "checks_in_order": [
+    "project",
+    "services",
+    "sdk",
+    "compose",
+    "script",
+    "status",
+    "coexistence"
+  ],
+  "current_input_set_and_hashes_match": true,
+  "execution": "one_complete_run_after_final_source_and_newline_normalization",
+  "input_count": 605,
+  "prior_batches": "previous-local-batches; historical only, not the current validation basis",
+  "reused_prechange_results": false
+}

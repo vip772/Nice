@@ -1,6 +1,10 @@
+> 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。
+
+> 插件页在1.0.40（49）改为开关自动运行和事件刷新，新增显示排序、删除及完整目录ZIP微信好友分享。设置备份含开关、选择和顺序，旧启动选项退役。完整行为、资源和新版待验收范围见[插件管理](PLUGIN_MANAGEMENT.md)。
+
 # Nice 宿主插件 API 2
 
-适用于 Nice 1.0.39（48）、微信8.0.78（3180）主进程。默认关闭；`info.prop` 必须同时包含 `runtime=host`、`api=2`、`process=main`。未声明的插件保持原isolated接口，见[基础接口](SCRIPT_PLUGINS.md)。host插件与微信同进程，仅运行可信源码；这不是权限沙箱。旧pl脚本需按本API适配。
+适用于 Nice 1.0.40（49）、微信8.0.78（3180）主进程。默认关闭；`info.prop` 必须同时包含 `runtime=host`、`api=2`、`process=main`。未声明的插件保持原isolated接口，见[基础接口](SCRIPT_PLUGINS.md)。host插件与微信同进程，仅运行可信源码；这不是权限沙箱。旧pl脚本需按本API适配。
 
 ## 文件和入口
 
@@ -73,7 +77,7 @@ Call提供 `receiver()`、`size()`、`argument(i)`、`argument(i,value)`、`proc
 
 数据根为微信app私有 `files/nice-plugins/<pluginId>`，与外部插件源码目录分离。`path(relative)`只返回该根内路径；`read(relative)`/`write(relative,byte[])`、`text(relative)`/`text(relative,String)`、`delete(relative)`均worker-only。拒绝绝对路径、穿越、冒号、反斜线和符号链接；深度≤8、节点≤256、总文件64 MiB、单文件32 MiB。写入临时文件后原子替换，失败保留原文件。
 
-`get(key,fallback)`/`put(key,value)`为独立properties配置：128键、键64字符、值8192字符、总64 KiB。`cacheGet(key)`/`cachePut(key,byte[])`复制数据，LRU≤64项/1 MiB，关闭清空。私有持久文件和配置关闭不删除。Nice统一备份仅含平台开关/选择/启动加载；脚本、私有数据、API凭证不在通用备份，需用户单独迁移。不记录正文或凭证到日志。
+`get(key,fallback)`/`put(key,value)`为独立properties配置：128键、键64字符、值8192字符、总64 KiB。`cacheGet(key)`/`cachePut(key,byte[])`复制数据，LRU≤64项/1 MiB，关闭清空。私有持久文件和配置关闭不删除。Nice统一备份仅含平台开关/选择/显示顺序；脚本、私有数据、API凭证不在通用备份，需用户单独迁移。不记录正文或凭证到日志。
 
 ## 网络 `nice.http()`
 
@@ -110,4 +114,4 @@ So目录由插件明确指定ABI子目录，≤8库/每库16 MiB，校验ELF、�
 
 ## 验证边界
 
-生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。2026-11-12用户先确认群聊分析“测试全部成功”，后针对Hook/Dex补充手动清单确认“除了jni没有测试，其他的都测试成功。”群聊业务、宿主Hook三阶段/解除与关闭恢复、Dex基本加载/重复加载与独立关闭三组通过，基本手动验收3/4，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)；未单独提供可选AI/发送逐项明细或Hook/Dex具体计数及原始日志。JNI未测试；匹配arm64-v8a So已生成部署，准备阻塞解除，待用户手动验收，见[准备证据](evidence/plugin-platform/device/jni-preparation.json)及[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md)。Android/R8、同目标冲突及完整多功能开关矩阵、数据库并发与页面生命周期/异常矩阵、其他Dex/Jar格式与动态代码失败路径、JNI/SELinux和至少60分钟同条件性能内存仍待验收。
+生产代码SDK/API102/Compose定向联编、真实解释器和平台替身专项见[交付索引](PLUGIN_PLATFORM_DELIVERY.md)与[证据](evidence/plugin-platform/REVIEW.md)。编写、pl脚本适配与集中验收步骤见交付索引。2026-11-12用户先确认群聊分析、Hook及Dex成功，后在JNI清单后反馈“出现42了，算全部成功。完成后不提交推送。”据此群聊业务、宿主Hook、Dex、JNI四组基本手动验收4/4，见[确认范围](evidence/plugin-platform/device/USER_ACCEPTANCE.md)。未单独提供可选AI/发送明细、Hook具体计数或原始日志；JNI明确报告42并整体确认，未另附重复调用及关闭逐项记录。[JNI准备证据](evidence/plugin-platform/device/jni-preparation.json)保留准备时快照，[手动步骤](PLUGIN_HOST_DEVICE_TESTS.md)供复测参考。上述1.0.39验收登记仅本地同步文档，不暂存、不提交、不推送；1.0.40源码管理项另见文首。Android/R8、同目标冲突及完整多功能开关矩阵、数据库并发与页面生命周期/异常矩阵、其他Dex/Jar格式与动态代码失败路径、JNI/SELinux异常和原生驻留语义、至少60分钟同条件性能内存仍待独立验收。

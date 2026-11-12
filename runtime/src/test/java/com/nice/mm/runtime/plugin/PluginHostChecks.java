@@ -211,7 +211,7 @@ public final class PluginHostChecks {
             }
         }
         try (Fixture f = new Fixture(directory, false)) {
-            check(f.app.bindings.isEmpty());
+            check(f.app.bindings.size() == 1);
             f.request(PluginProtocol.RUN);
             check(f.app.bindings.size() == 1);
             f.connect();
@@ -232,6 +232,8 @@ public final class PluginHostChecks {
             f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
             check(f.runtime.get().cleanupComplete());
         }
+        management(directory);
+        managementFailures(directory);
         hybrid(directory);
         Files.delete(directory.resolve("demo/main.java"));
         try (Fixture f = new Fixture(directory, false)) {
@@ -244,11 +246,197 @@ public final class PluginHostChecks {
         Files.delete(directory.resolve("demo"));
         Files.delete(directory);
         System.out.println(
-                "PASS production host/registry/catalog/task lifecycle: default manual start,"
+                "PASS production host/registry/catalog/task lifecycle: automatic selected start,"
                     + " startup load, missing attachment/removal, worker-before-ready, bounded"
                     + " detached event, recursion suppression, selected removal, old-token denial,"
                     + " reload, drained-before-death hold, broker-death hold, close/retry and 20"
                     + " cycles (IPC/UI doubles)");
+    }
+
+    private static void management(Path directory) throws Exception {
+        for (int cycle = 0; cycle < 20; cycle++) {
+            try (Fixture f = new Fixture(directory, false)) {
+                check(f.app.bindings.size() == 1);
+                f.connect();
+                String token = f.load().getData().getString("token", "");
+                Binder worker = new Binder();
+                f.response(PluginProtocol.WORKER, token, null, worker);
+                AtomicInteger updates = new AtomicInteger();
+                String watch = UUID.randomUUID().toString();
+                Bundle subscribe = new Bundle();
+                subscribe.putInt("action", PluginProtocol.LIST);
+                subscribe.putString("watch", watch);
+                Binder client = new Binder();
+                subscribe.putBinder("client", client);
+                subscribe.putParcelable("reply", new ResultReceiver(null) {
+                    protected void onReceiveResult(int code, Bundle data) { check(code == 0); updates.incrementAndGet(); }
+                });
+                HostPluginRuntime.request(subscribe); f.flush();
+                check(client.recipients.size() == 1);
+                int before = updates.get();
+                f.response(PluginProtocol.STATUS, token, "RUNNING", null);
+                check(updates.get() > before);
+                before = updates.get();
+                f.runtime.get().event("onHandleMsg", Map.of("content", "no-change")); f.flush();
+                check(updates.get() == before);
+                Bundle unsubscribe = new Bundle();
+                unsubscribe.putInt("action", PluginProtocol.UNWATCH);
+                unsubscribe.putString("watch", watch);
+                unsubscribe.putParcelable("reply", new ResultReceiver(null) {});
+                if (cycle % 2 == 0) HostPluginRuntime.request(unsubscribe);
+                else client.die();
+                f.flush();
+                check(client.recipients.isEmpty());
+                HostPluginRuntime.configure(configuration(true, false, "")); f.flush();
+                check(updates.get() == before);
+                HostPluginRuntime.configure(configuration(true, false, "demo")); f.flush();
+                f.response(PluginProtocol.STATUS, token, "STOPPED", null);
+                check(f.load().getData().getString("token", "").equals(token));
+                worker.die(); f.flush();
+                check(!f.load().getData().getString("token", "").equals(token));
+                f.registry.close(); f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
+                check(f.runtime.get().cleanupComplete());
+            }
+        }
+        Path source = directory.resolve("demo/main.java");
+        try (Fixture f = new Fixture(directory, false)) {
+            f.connect();
+            String token = f.load().getData().getString("token", "");
+            Binder worker = new Binder();
+            f.response(PluginProtocol.WORKER, token, null, worker);
+            f.response(PluginProtocol.STATUS, token, "RUNNING", null);
+            HostPluginRuntime.configure(configuration(true, false, "")); f.flush();
+            AtomicInteger code = new AtomicInteger(-1);
+            Bundle delete = new Bundle();
+            delete.putInt("action", PluginProtocol.DELETE); delete.putString("id", "demo");
+            delete.putParcelable("reply", new ResultReceiver(null) {
+                protected void onReceiveResult(int result, Bundle data) { code.set(result); }
+            });
+            HostPluginRuntime.request(delete); f.flush();
+            check(code.get() == -1 && Files.exists(source));
+            f.response(PluginProtocol.STATUS, token, "STOPPED", null);
+            check(code.get() == -1 && Files.exists(source));
+            worker.die(); f.flush();
+            check(code.get() == 0 && !Files.exists(directory.resolve("demo")));
+            f.registry.close(); f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
+            check(f.runtime.get().cleanupComplete());
+        } finally { Files.createDirectories(source.getParent()); Files.writeString(source, "void onLoad(){}"); }
+        System.out.println("PASS automatic startup without legacy flag, 20 rapid off/on generations, status push/dedup/unsubscribe/client death, selected removal and delete holds until worker death (Android/IPC doubles)");
+    }
+
+
+    private static Bundle subscription(Binder client, String token, AtomicInteger updates) {
+        Bundle data = new Bundle();
+        data.putInt("action", PluginProtocol.LIST);
+        data.putString("watch", token);
+        data.putBinder("client", client);
+        data.putParcelable("reply", new ResultReceiver(null) {
+            protected void onReceiveResult(int code, Bundle result) { check(code == 0); updates.incrementAndGet(); }
+        });
+        return data;
+    }
+
+    private static void managementFailures(Path directory) throws Exception {
+        try (Fixture f = new Fixture(directory, false)) {
+            f.connect();
+            String token = f.load().getData().getString("token", "");
+            Binder worker = new Binder();
+            f.response(PluginProtocol.WORKER, token, null, worker);
+            Binder first = new Binder(), second = new Binder();
+            AtomicInteger oldUpdates = new AtomicInteger(), updates = new AtomicInteger();
+            String oldWatch = UUID.randomUUID().toString(), watch = UUID.randomUUID().toString();
+            HostPluginRuntime.request(subscription(first, oldWatch, oldUpdates)); f.flush();
+            check(oldUpdates.get() == 1 && first.recipients.size() == 1);
+            IBinder.DeathRecipient delayedOldDeath = first.recipients.get(0);
+            HostPluginRuntime.request(subscription(second, watch, updates)); f.flush();
+            check(updates.get() == 1 && first.recipients.isEmpty() && second.recipients.size() == 1);
+            delayedOldDeath.binderDied();
+            Bundle cancel = new Bundle();
+            cancel.putInt("action", PluginProtocol.UNWATCH);
+            cancel.putString("watch", oldWatch);
+            cancel.putParcelable("reply", new ResultReceiver(null) {});
+            HostPluginRuntime.request(cancel);
+            f.response(PluginProtocol.STATUS, token, "RUNNING", null);
+            check(updates.get() == 2 && oldUpdates.get() == 1);
+            f.registry.close();
+            check(second.recipients.isEmpty());
+            f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
+            worker.die(); check(f.runtime.get().cleanupComplete());
+        }
+        try (Fixture f = new Fixture(directory, false)) {
+            f.connect();
+            String token = f.load().getData().getString("token", "");
+            Binder worker = new Binder(), client = new Binder();
+            f.response(PluginProtocol.WORKER, token, null, worker);
+            f.response(PluginProtocol.STATUS, token, "RUNNING", null);
+            AtomicInteger updates = new AtomicInteger();
+            String watch = UUID.randomUUID().toString();
+            HostPluginRuntime.request(subscription(client, watch, updates)); f.flush();
+            HostPluginRuntime.configure(configuration(true, false, "")); f.flush();
+            AtomicInteger code = new AtomicInteger(-1);
+            Bundle deletion = new Bundle();
+            deletion.putInt("action", PluginProtocol.DELETE); deletion.putString("id", "demo");
+            deletion.putParcelable("reply", new ResultReceiver(null) {
+                protected void onReceiveResult(int result, Bundle data) { code.set(result); }
+            });
+            HostPluginRuntime.request(deletion); f.flush();
+            check(code.get() == -1);
+            CountDownLatch blocked = new CountDownLatch(1), release = new CountDownLatch(1);
+            f.resources.pool.submit(() -> {
+                blocked.countDown();
+                try { check(release.await(5, TimeUnit.SECONDS)); }
+                catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new AssertionError(interrupted); }
+            });
+            check(blocked.await(5, TimeUnit.SECONDS));
+            try {
+                for (int i = 0; i < 32; i++) {
+                    Bundle list = new Bundle(); list.putInt("action", PluginProtocol.LIST);
+                    list.putParcelable("reply", new ResultReceiver(null) {});
+                    HostPluginRuntime.request(list);
+                }
+                Bundle cancel = new Bundle(); cancel.putInt("action", PluginProtocol.UNWATCH);
+                cancel.putString("watch", watch); cancel.putParcelable("reply", new ResultReceiver(null) {});
+                HostPluginRuntime.request(cancel);
+                check(client.recipients.isEmpty()); // No inbox capacity is required to unsubscribe.
+                var main = HostPluginRuntime.class.getDeclaredField("main"); main.setAccessible(true);
+                ((Handler) main.get(f.runtime.get())).expire(); // Deterministic 10-second timeout.
+            } finally { release.countDown(); }
+            f.flush(); check(code.get() == 3 && Files.exists(directory.resolve("demo/main.java")));
+            f.response(PluginProtocol.STATUS, token, "STOPPED", null);
+            worker.die(); f.flush();
+            check(code.get() == 3 && Files.exists(directory.resolve("demo/main.java")));
+            f.registry.close(); f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
+            check(f.runtime.get().cleanupComplete());
+        }
+        try (Fixture f = new Fixture(directory, false)) {
+            f.connect();
+            String token = f.load().getData().getString("token", "");
+            Binder worker = new Binder();
+            f.response(PluginProtocol.WORKER, token, null, worker);
+            f.response(PluginProtocol.STATUS, token, "RUNNING", null);
+            CountDownLatch blocked = new CountDownLatch(1), release = new CountDownLatch(1);
+            f.resources.pool.submit(() -> {
+                blocked.countDown();
+                try { check(release.await(5, TimeUnit.SECONDS)); }
+                catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new AssertionError(interrupted); }
+            });
+            check(blocked.await(5, TimeUnit.SECONDS));
+            try {
+                for (int i = 0; i < 32; i++) {
+                    Bundle list = new Bundle(); list.putInt("action", PluginProtocol.LIST);
+                    list.putParcelable("reply", new ResultReceiver(null) {});
+                    HostPluginRuntime.request(list);
+                }
+                HostPluginRuntime.configure(configuration(true, false, ""));
+            } finally { release.countDown(); }
+            f.flush();
+            check(!f.runtime.get().hasRunning() && f.state().equals("STOPPING"));
+            f.response(PluginProtocol.STATUS, token, "STOPPED", null);
+            worker.die(); f.flush();
+            f.registry.close(); f.load().replyTo.send(Message.obtain(null, PluginProtocol.DRAINED));
+            check(f.runtime.get().cleanupComplete());
+        }
+        System.out.println("PASS management ownership: single initial snapshot, old unsubscribe/death cannot cancel replacement, close releases client, full-inbox configuration/unsubscribe and deletion timeout preserve files after later worker death (IPC/time doubles)");
     }
 
     private static void hybrid(Path directory) throws Exception {
@@ -292,7 +480,6 @@ public final class PluginHostChecks {
             boolean enabled, boolean startup, String selected) {
         Map<String, Object> values = new HashMap<>(ConfigSchema.standard().defaults());
         values.put(ScriptPluginSettings.ENABLED.id(), enabled);
-        values.put(ScriptPluginSettings.RUN_ON_START.id(), startup);
         values.put(ScriptPluginSettings.SELECTED.id(), selected);
         return values;
     }

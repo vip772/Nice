@@ -1,0 +1,2 @@
+# Unified diff uses a single space for empty context lines; retain the original evidence bytes.
+historical-before-management.patch whitespace=-blank-at-eol,-blank-at-eof
