@@ -1,0 +1,1 @@
+package l51;public class t0 extends com.tencent.mm.modelbase.m1 {public final long imageId,localId;public final String talker;public final int original;public t0(long image,long local,String chat,int kind,com.tencent.mm.modelbase.v0 listener,int flag){imageId=image;localId=local;talker=chat;original=kind;}}

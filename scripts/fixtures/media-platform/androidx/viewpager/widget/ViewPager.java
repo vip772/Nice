@@ -1,0 +1,1 @@
+package androidx.viewpager.widget;public class ViewPager {public interface OnPageChangeListener {void onPageSelected(int position);void onPageScrolled(int position,float offset,int pixels);void onPageScrollStateChanged(int state);}}

@@ -1,0 +1,48 @@
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:813:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1038:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1061:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1520:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: all 348 real core/runtime Java and 56 Kotlin sources SDK/API102 joint compilation; zero host/production substitutes; no Gradle/APK/R8 or device acceptance

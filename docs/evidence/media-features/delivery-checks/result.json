@@ -1,0 +1,9 @@
+{
+  "command": "python3 scripts/check_media_features.py",
+  "returncode": 0,
+  "seconds": 87.2,
+  "log": "media.log",
+  "sha256": "ca5a6c9c71ca43f8208e3fc1df68f6a018815585399136edba55d38ff18c0b9c",
+  "inputs_unchanged": true,
+  "input_count": 777
+}

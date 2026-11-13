@@ -1,0 +1,1 @@
+package k04;public class l0 extends com.tencent.mm.modelbase.m1 {public static com.tencent.mm.pluginsdk.model.app.d record;public static int constructed;public final com.tencent.mm.pluginsdk.model.app.d g;public final long id;public l0(long local,String talker,String media,com.tencent.mm.modelbase.v0 callback){constructed++;id=local;g=record;}}

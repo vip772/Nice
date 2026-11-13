@@ -1,0 +1,1 @@
+package l93;public class q3$$k implements Runnable {public com.tencent.mm.plugin.gallery.ui.ImagePreviewUI d;public int calls;public boolean fail;public void run(){calls++;if(fail)throw new IllegalArgumentException("Host refresh fixture");}}

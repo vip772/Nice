@@ -1,0 +1,57 @@
+{
+  "repository": "https://github.com/vip772/pl",
+  "branch": "dev",
+  "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "worktree_clean": true,
+  "files": [
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autocache/AutoCacheFeature.kt",
+      "sha256": "0c10dcd30ecf3f22e0610a40ca6d0de7c8f816b9336ece9d145bba5def98da06"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autocache/NativeMediaCache.kt",
+      "sha256": "a4b9927506477a49a3075485aa390a4b7bc417f40fcfa1e30339181dd3e7664e"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autooriginal/AutoOriginalImageFeature.kt",
+      "sha256": "c12617bb6757c086a6c0e01f137c1352738c1055489dc2921cc6f4a3ded39078"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autooriginal/AutoOriginalImageSettings.kt",
+      "sha256": "a3fbc16931eae08736293d10d1431fe98439739f7868fa8bab111396f0bb5974"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autooriginal/AutoOriginalImageSettingsProvider.kt",
+      "sha256": "4ed44be3e0354bceed8ee100fd2d0da4a54b5b5b445943e3213d25a0d868bbed"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/automerge/AutoMergeFeature.kt",
+      "sha256": "8ec9ccbd127c5ef6a5ad4ddd45f2b85d1c3b790dd082a89f495255a8d025ca79"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/automerge/AutoMergeRuntime.kt",
+      "sha256": "989a88d82b958ea7d055799c5233da6abce3b006ab958a4fafe033902743c98c"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/automerge/AutoMergeSettings.kt",
+      "sha256": "9de5cf2b128269f058b1abcb981f3032717db65583726e93d506e78c0bf1c5d6"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/automerge/AutoMergeSettingsProvider.kt",
+      "sha256": "0bd806365fa0daba70aae9ea7caa19fae9b53df439698a5f684e09097857e65a"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autovieworiginal/AutoViewOriginalFeature.kt",
+      "sha256": "912957088ab42dc813ebf59341aa6033b740d13c952b131d6fdfcb9a015a274f"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autovieworiginal/AutoViewOriginalSettings.kt",
+      "sha256": "af9a7faf75449a90056ef6bc3b6d827d52bd29726fe3b565a3b0c68ab941e795"
+    },
+    {
+      "path": "app/src/main/java/t/mma/hooks/items/autovieworiginal/AutoViewOriginalSettingsProvider.kt",
+      "sha256": "c943bae6c57e7d8bb7097dd5f6396ebf4bba63565928a7d7ee9802fdd45c22e2"
+    }
+  ],
+  "scope": "read-only functional reference; Nice lifecycle, configuration and host adapters implemented separately"
+}

@@ -28,7 +28,7 @@ fun NiceApp(model: SettingsModel) {
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
-            featureRoute == "message-details" -> Categories.CHAT.route
+            featureRoute in setOf("message-details", "auto-cache", "auto-original-image", "auto-merge", "auto-view-original") -> Categories.CHAT.route
             featureRoute == "profile-extension" -> Categories.ADVANCED.route
             else -> null
         }

@@ -27,7 +27,15 @@ final class RuntimeFeatures {
                 Map.entry(com.nice.mm.core.feature.ProfileExtensionSettings.ID,
                         context -> com.nice.mm.runtime.features.profile.ProfileExtensionFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageDetailsSettings.ID,
-                        context -> com.nice.mm.runtime.features.message.MessageDetailsFeature.install(context, application)));
+                        context -> com.nice.mm.runtime.features.message.MessageDetailsFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AutoCacheSettings.ID,
+                        context -> com.nice.mm.runtime.features.media.AutoCacheFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AutoOriginalImageSettings.ID,
+                        context -> com.nice.mm.runtime.features.media.AutoOriginalImageFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AutoMergeSettings.ID,
+                        context -> com.nice.mm.runtime.features.media.AutoMergeFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.AutoViewOriginalSettings.ID,
+                        context -> com.nice.mm.runtime.features.media.AutoViewOriginalFeature.install(context, application)));
         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
         for (FeatureDefinition definition : FeatureDefinitions.all())

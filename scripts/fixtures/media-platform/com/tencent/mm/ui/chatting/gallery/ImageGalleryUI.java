@@ -1,0 +1,1 @@
+package com.tencent.mm.ui.chatting.gallery;public class ImageGalleryUI extends android.app.Activity {public com.tencent.mm.ui.base.MMViewPager n=new com.tencent.mm.ui.base.MMViewPager();public int resumes,destroys;public boolean fail;public void onResume(){resumes++;if(fail)throw new IllegalArgumentException("Host resume fixture");}public void onDestroy(){destroys++;}}

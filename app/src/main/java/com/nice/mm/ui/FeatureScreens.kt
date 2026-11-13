@@ -40,6 +40,10 @@ internal object FeatureScreens {
             MessageDetailsPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route.substringBefore('/') in MediaFeatureRoutes) {
+            MediaFeaturePage(model, route, navigate)
+            return
+        }
         val category = Categories.entries.firstOrNull { it.route == route }
         if (category == null) { Text("该功能入口不可用"); return }
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -72,6 +76,7 @@ internal object FeatureScreens {
                         Text("消息时间、类型及消息内容详情", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
+                MediaFeatureCards(navigate)
             } else if (category == Categories.TRANSFER) {
                 OutlinedCard(onClick = { navigate("auto-redpacket") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {

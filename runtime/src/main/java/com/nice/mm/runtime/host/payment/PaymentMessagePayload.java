@@ -40,6 +40,9 @@ public final class PaymentMessagePayload {
         entryPoints = java.util.List.of(wrappedEntry, directEntry);
     }
     public java.util.List<java.lang.reflect.Method> entryPoints() { return entryPoints; }
+    /** The wrapped AddMsg method returns the persisted q0 row; direct c() delegates to it. */
+    public java.lang.reflect.Method resultEntryPoint() { return entryPoints.get(0); }
+
     private static Field field(Class<?> owner, String name, Class<?> type) throws Exception {
         Field field = owner.getDeclaredField(name);
         if (field.getType() != type || java.lang.reflect.Modifier.isStatic(field.getModifiers()))

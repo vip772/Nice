@@ -25,8 +25,8 @@ internal fun PaymentContactPicker(model: SettingsModel, source: String, dismiss:
 }
 @Composable
 internal fun PaymentContactSelection(model: SettingsModel, source: String, original: String,
-    dismiss: () -> Unit, modifier: Modifier = Modifier, title: String? = null, save: (String) -> Unit) {
-    val key = AutoRedPacketSettings.BY_SOURCE_KEY[source]
+    dismiss: () -> Unit, modifier: Modifier = Modifier, title: String? = null, selectionKey: com.nice.mm.core.config.SettingKey<String>? = null, save: (String) -> Unit) {
+    val key = selectionKey ?: AutoRedPacketSettings.BY_SOURCE_KEY[source]
         ?: com.nice.mm.core.feature.AutoTransferSettings.BY_SOURCE_KEY.getValue(source)
     var selected by rememberSaveable(source) { mutableStateOf(original.split('|').map(String::trim).filter(String::isNotEmpty).distinct()) }
     var category by rememberSaveable(source) { mutableStateOf(0) }

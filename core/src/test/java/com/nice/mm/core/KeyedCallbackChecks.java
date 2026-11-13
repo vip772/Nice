@@ -76,11 +76,12 @@ public final class KeyedCallbackChecks {
         worker.start();
         try {
             check(entered.await(3, TimeUnit.SECONDS));
+            check(first.pendingCount() == 0 && first.outstandingCount() == 1);
             firstQueue.queued.get(0).run(); check(shared.used() == 1);
-            first.close(); check(shared.used() == 1);
+            first.close(); check(shared.used() == 1 && first.outstandingCount() == 1);
             check(!next.post("new", 0, calls::incrementAndGet));
         } finally { release.countDown(); worker.join(3000); }
-        check(!worker.isAlive() && shared.used() == 0);
+        check(!worker.isAlive() && shared.used() == 0 && first.outstandingCount() == 0);
         check(next.post("new", 0, () -> { throw new IllegalStateException("callback"); }));
         nextQueue.queued.get(0).run(); check(shared.used() == 0);
         next.close();

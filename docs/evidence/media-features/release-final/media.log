@@ -1,0 +1,160 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:813:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1038:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1061:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1520:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS current complete core/runtime/script-engine SDK/API102 compilation
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS four actual media installers: six pairs/both enable-close orders, 20 full reopen cycles, config reinstall, exact seven targets and zero residue
+PASS all seven media native installation failure points rollback and retry
+PASS album/preview raw flags and merge native clicks, chat/source filtering, selected media, repeated refresh and host exception propagation
+PASS view-original actual page hooks, 301 pages, idempotence, stale-page guard, late listeners and removal failure/retry
+PASS original media mode, group prefix, filename/CDATAs, XML boundary and packed type behavior
+PASS production cache store local-first/server fallback and native image/video/file completion, ownership, initialization, VFS and account guard
+PASS production cache: c->b-only event, persisted group distinct from sender, 30 duplicates/one key/timer, no hook DB, local/server/outgoing guards, download throttle and chat filter
+PASS pending overflow, shared task capacity/backoff/recovery, platform timer refusal and clean re-enable
+PASS in-flight native query cancellation retains budget, blocks new generation, rejects late sends, then releases; real account-change reinstallation
+PASS exact AddMsg sharing: b four owners/24 orders, c three owners/6 orders x20 cycles; cache c rejected, independent close, host-once/result/exception, argument rollback, install failure, budget refusal, late callbacks and failed-unhook retry
+MEDIA_FULL_TARGET_COUNT 96
+MEDIA_FULL_TARGET private void com.tencent.wcdb.compat.SQLiteStatement.execute(com.tencent.wcdb.core.Handle,android.os.CancellationSignal)
+MEDIA_FULL_TARGET public android.view.View com.tencent.mm.plugin.record.ui.h0.getView(int,android.view.View,android.view.ViewGroup)
+MEDIA_FULL_TARGET public boolean android.view.ViewGroup.dispatchTouchEvent(android.view.MotionEvent)
+MEDIA_FULL_TARGET public boolean com.tencent.kinda.framework.WxCrossServices.startLqtDetailUseCaseWithBalanceInMMProcess(android.content.Context,long)
+MEDIA_FULL_TARGET public boolean com.tencent.mm.autogen.events.RevokeNativeMsgEvent.e()
+MEDIA_FULL_TARGET public boolean com.tencent.mm.chatroom.ui.ChatroomInfoUI.onPreferenceTreeClick(com.tencent.mm.ui.base.preference.q,com.tencent.mm.ui.base.preference.Preference)
+MEDIA_FULL_TARGET public boolean com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.onSceneEnd(int,int,java.lang.String,com.tencent.mm.modelbase.m1)
+MEDIA_FULL_TARGET public boolean com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onSceneEnd(int,int,java.lang.String,com.tencent.mm.modelbase.m1)
+MEDIA_FULL_TARGET public boolean com.tencent.mm.ui.widget.MMNeat7extView.onTouchEvent(android.view.MotionEvent)
+MEDIA_FULL_TARGET public boolean com.tencent.neattextview.textview.view.NeatTextView.onTouchEvent(android.view.MotionEvent)
+MEDIA_FULL_TARGET public c72.y(java.lang.String,java.lang.String,com.tencent.mm.storage.emotion.EmojiInfo,long,int,int)
+MEDIA_FULL_TARGET public com.tencent.wcdb.core.PreparedStatement com.tencent.wcdb.core.Handle.preparedWithMainStatement(com.tencent.wcdb.winq.Statement)
+MEDIA_FULL_TARGET public com.tencent.wcdb.core.PreparedStatement com.tencent.wcdb.core.Handle.preparedWithMainStatement(java.lang.String)
+MEDIA_FULL_TARGET public final void com.tencent.neattextview.textview.view.NeatTextView.setHint(java.lang.CharSequence)
+MEDIA_FULL_TARGET public int android.database.sqlite.SQLiteDatabase.update(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[])
+MEDIA_FULL_TARGET public int android.database.sqlite.SQLiteDatabase.updateWithOnConflict(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[],int)
+MEDIA_FULL_TARGET public int com.tencent.mm.storage.f9.Qc(long,com.tencent.mm.storage.e9,boolean)
+MEDIA_FULL_TARGET public int com.tencent.wcdb.compat.SQLiteDatabase.delete(java.lang.String,java.lang.String,java.lang.String[])
+MEDIA_FULL_TARGET public int com.tencent.wcdb.compat.SQLiteDatabase.updateWithOnConflict(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[],int)
+MEDIA_FULL_TARGET public int com.tencent.wcdb.database.SQLiteDatabase.update(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[])
+MEDIA_FULL_TARGET public int com.tencent.wcdb.database.SQLiteDatabase.updateWithOnConflict(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[],int)
+MEDIA_FULL_TARGET public int kh5.z.q(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[])
+MEDIA_FULL_TARGET public int pc5.kk0.op(int,java.lang.Object[])
+MEDIA_FULL_TARGET public int qn.o.doScene(com.tencent.mm.network.s,com.tencent.mm.modelbase.u0)
+MEDIA_FULL_TARGET public long com.tencent.mm.storage.f9.Bb(com.tencent.mm.storage.e9,boolean)
+MEDIA_FULL_TARGET public long com.tencent.mm.storage.f9.yb(com.tencent.mm.storage.e9)
+MEDIA_FULL_TARGET public long com.tencent.wcdb.compat.SQLiteDatabase.insertWithOnConflict(java.lang.String,java.lang.String,android.content.ContentValues,int)
+MEDIA_FULL_TARGET public long kh5.z.l(java.lang.String,java.lang.String,android.content.ContentValues)
+MEDIA_FULL_TARGET public long kh5.z.m(java.lang.String,java.lang.String,android.content.ContentValues)
+MEDIA_FULL_TARGET public long kh5.z.w(java.lang.String,java.lang.String,android.content.ContentValues)
+MEDIA_FULL_TARGET public static boolean com.tencent.mm.pluginsdk.model.app.k0.U(com.tencent.mm.pluginsdk.model.app.s0)
+MEDIA_FULL_TARGET public static com.tencent.mm.modelbase.q0 com.tencent.mm.plugin.messenger.foundation.a2.b(com.tencent.mm.modelbase.p0,pc5.p35,tn3.e5)
+MEDIA_FULL_TARGET public static com.tencent.mm.plugin.remittance.model.a1 com.tencent.mm.plugin.remittance.model.h1.I(org.json.JSONObject)
+MEDIA_FULL_TARGET public static java.lang.String vu1.d1.a(com.tencent.mm.storage.e9)
+MEDIA_FULL_TARGET public static long b41.aa.n(java.lang.String,long)
+MEDIA_FULL_TARGET public static void b41.aa.f(com.tencent.mm.storage.e9,boolean)
+MEDIA_FULL_TARGET public void android.app.Activity.onResume()
+MEDIA_FULL_TARGET public void b41.t.c(java.lang.String,long,com.tencent.mm.modelbase.p0,java.lang.String,java.lang.String,java.lang.String)
+MEDIA_FULL_TARGET public void com.robinhood.ticker.TickerView.d(java.lang.String,boolean)
+MEDIA_FULL_TARGET public void com.robinhood.ticker.TickerView.setText(java.lang.String)
+MEDIA_FULL_TARGET public void com.robinhood.ticker.TickerView.setTextSize(float)
+MEDIA_FULL_TARGET public void com.tencent.mm.chatroom.ui.ChatroomInfoUI.initView()
+MEDIA_FULL_TARGET public void com.tencent.mm.feature.emoji.b0.sj(java.lang.String,com.tencent.mm.storage.emotion.EmojiInfo,com.tencent.mm.storage.e9,com.tencent.mm.plugin.msg.MsgIdTalker,p95.d,int)
+MEDIA_FULL_TARGET public void com.tencent.mm.modelsimple.b1.run()
+MEDIA_FULL_TARGET public void com.tencent.mm.modelsimple.c1.run()
+MEDIA_FULL_TARGET public void com.tencent.mm.modelsimple.d1.J(java.lang.String,java.lang.String,com.tencent.mm.storage.e9,java.lang.String)
+MEDIA_FULL_TARGET public void com.tencent.mm.modelsimple.d1.onGYNetEnd(int,int,int,java.lang.String,com.tencent.mm.network.y0,byte[])
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.gallery.ui.ImagePreviewUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.h6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.i6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.n6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.model.o6.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyBeforeDetailUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyDetailUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyDetailUI.onResume()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewDetailUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewDetailUI.onResume()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.initView()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNewReceiveUI.onDestroy()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.initView()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onCreate(android.os.Bundle)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onDestroy()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.luckymoney.ui.LuckyMoneyNotHookReceiveUI.onResume()
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.mall.ui.MallWalletSectionCellView.c(pc5.zr6,org.json.JSONObject,boolean,java.lang.String,boolean,ad1.z0,com.tencent.mm.plugin.wallet_core.utils.j2)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.messenger.foundation.a2.c(pc5.k4,java.lang.Object,int,pc5.p35,tn3.e5)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference.B(android.view.View)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.remittance.model.h1.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.remittance.model.i.H(int,int,int,java.lang.String,com.tencent.mm.network.y0,byte[])
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.remittance.model.n0.onGYNetEnd(int,java.lang.String,org.json.JSONObject)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.e(java.lang.String,boolean)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.f(java.lang.String,boolean,boolean,boolean)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.g(java.lang.String,boolean)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.setFirstMoney(java.lang.String)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.setMoney(java.lang.String)
+MEDIA_FULL_TARGET public void com.tencent.mm.plugin.wallet_core.ui.view.WcPayMoneyLoadingView.setNewMoney(java.lang.String)
+MEDIA_FULL_TARGET public void com.tencent.mm.storage.e9.k1(int)
+MEDIA_FULL_TARGET public void com.tencent.mm.storage.e9.setType(int)
+MEDIA_FULL_TARGET public void com.tencent.mm.storage.e9.v3()
+MEDIA_FULL_TARGET public void com.tencent.mm.ui.chatting.adapter.k.E0(vv5.s0,int)
+MEDIA_FULL_TARGET public void com.tencent.mm.ui.chatting.gallery.ImageGalleryUI.onDestroy()
+MEDIA_FULL_TARGET public void com.tencent.mm.ui.chatting.gallery.ImageGalleryUI.onResume()
+MEDIA_FULL_TARGET public void com.tencent.mm.ui.chatting.viewitems.b0.o(com.tencent.mm.ui.chatting.viewitems.h0,gk5.d,java.lang.String,com.tencent.mm.storage.e9)
+MEDIA_FULL_TARGET public void com.tencent.mm.ui.widget.MMNeat7extView.b(java.lang.CharSequence)
+MEDIA_FULL_TARGET public void com.tencent.mm.ui.widget.MMNeat7extView.c(java.lang.CharSequence,android.widget.TextView$BufferType,java.lang.Boolean)
+MEDIA_FULL_TARGET public void com.tencent.mm.view.recyclerview.WxRecyclerAdapter.F0(vv5.s0,int,java.util.List)
+MEDIA_FULL_TARGET public void com.tencent.neattextview.textview.view.NeatTextView.b(java.lang.CharSequence)
+MEDIA_FULL_TARGET public void com.tencent.neattextview.textview.view.NeatTextView.c(java.lang.CharSequence,android.widget.TextView$BufferType,java.lang.Boolean)
+MEDIA_FULL_TARGET public void com.tencent.wcdb.compat.SQLiteDatabase.beginTransactionWithListener(android.database.sqlite.SQLiteTransactionListener)
+MEDIA_FULL_TARGET public void com.tencent.wcdb.compat.SQLiteDatabase.endTransaction()
+MEDIA_FULL_TARGET public void l93.c0$$f.run()
+MEDIA_FULL_TARGET public void l93.q3$$k.run()
+MEDIA_FULL_TARGET public void qn.o.onGYNetEnd(int,int,int,java.lang.String,com.tencent.mm.network.y0,byte[])
+MEDIA_FULL_TARGET public void rn3.p1.d(com.tencent.mm.storage.e9)
+MEDIA_FULL_TARGET public void xl5.g.h(vv5.s0,vv5.c,int,int,boolean,java.util.List)
+PASS real media + existing complete installers: both enable/close orders, 80 full reopens, 86 combined/96 including profile native targets and zero ownership residue; existing redpacket root uses its four real hook installers
+PASS media production installers and JVM host/platform regression; device and performance acceptance pending

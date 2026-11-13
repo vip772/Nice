@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Reviewed AddMsg observation: two exact 3180 targets, independent payment and script owners. */
+/** Reviewed AddMsg chain: two exact 3180 targets; independent payment, script and media observers. */
 final class SharedPaymentMessages {
     @FunctionalInterface
     interface Installer {
@@ -53,8 +53,9 @@ final class SharedPaymentMessages {
     }
 
     static boolean accepts(Executable method, String feature) {
-        if (!(feature.equals("auto_redpacket") || feature.equals("auto_transfer") || feature.equals("script_plugins")) || !(method instanceof Method target)
+        if (!(feature.equals("auto_redpacket") || feature.equals("auto_transfer") || feature.equals("script_plugins") || feature.equals("auto_cache")) || !(method instanceof Method target)
                 || !target.getDeclaringClass().getName().equals("com.tencent.mm.plugin.messenger.foundation.a2")) return false;
+        if (feature.equals("auto_cache") && !target.getName().equals("b")) return false;
         String[] parameters = Arrays.stream(target.getParameterTypes()).map(Class::getName).toArray(String[]::new);
         return (target.getName().equals("b") && java.lang.reflect.Modifier.isStatic(target.getModifiers())
                 && target.getReturnType().getName().equals("com.tencent.mm.modelbase.q0")

@@ -1,0 +1,44 @@
+[
+  {
+    "command": "python3 scripts/check_media_features.py",
+    "returncode": 0,
+    "seconds": 84.73,
+    "log": "media.log",
+    "sha256": "ca5a6c9c71ca43f8208e3fc1df68f6a018815585399136edba55d38ff18c0b9c"
+  },
+  {
+    "command": "python3 scripts/check_project.py",
+    "returncode": 0,
+    "seconds": 38.3,
+    "log": "project.log",
+    "sha256": "ba00a2e71090dfa0a4ef650af8bf60194e6b6e33592155ee6421007924f8bf54"
+  },
+  {
+    "command": "python3 scripts/check_payment_page_sdk.py",
+    "returncode": 0,
+    "seconds": 77.71,
+    "log": "compose.log",
+    "sha256": "95af016750745d4d1adf75ef6d3de2d65323939f07b9f68937a648871a624f20"
+  },
+  {
+    "command": "python3 scripts/check_payment_joint_sdk.py",
+    "returncode": 0,
+    "seconds": 61.31,
+    "log": "joint-sdk.log",
+    "sha256": "6cf05a1486e853d1f3633ecbe597e185347da5cee4b36b090b2e8f804abe689f"
+  },
+  {
+    "command": "python3 scripts/check_host_runtime_status.py",
+    "returncode": 0,
+    "seconds": 7.5,
+    "log": "host-status.log",
+    "sha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17"
+  },
+  {
+    "command": "python3 scripts/check_plugin_script.py",
+    "returncode": 0,
+    "seconds": 10.78,
+    "log": "plugin.log",
+    "sha256": "c0cc66767bc5de950cdca8c8be053ab19f702b97040caa6e5f4805b4aa4087aa"
+  }
+]

@@ -23,6 +23,8 @@ public final class KeyedCallbacks implements AutoCloseable {
     private final Map<String, Posting> pending = new HashMap<>();
     private final int capacity;
     private boolean closed;
+    private int runningCount;
+
     public KeyedCallbacks(Dispatcher dispatcher, ResourceBudget budget, String owner, int capacity,
                           BooleanSupplier active, Consumer<Throwable> errors) {
         if (capacity < 1) throw new IllegalArgumentException("Invalid callback capacity");
@@ -63,6 +65,7 @@ public final class KeyedCallbacks implements AutoCloseable {
         try { dispatcher.remove(previous); } catch (RuntimeException failure) { report(failure); }
     }
     public synchronized int pendingCount() { return pending.size(); }
+    public synchronized int outstandingCount() { return pending.size() + runningCount; }
     public synchronized boolean isClosed() { return closed; }
     @Override public void close() {
         ArrayList<Posting> dropped;
@@ -104,12 +107,12 @@ public final class KeyedCallbacks implements AutoCloseable {
                     return;
                 }
                 pending.remove(key);
-                claimed = action; action = null; running = true;
+                claimed = action; action = null; running = true; runningCount++;
             }
             try {
                 if (claimed != null && active.getAsBoolean()) claimed.run();
             } catch (RuntimeException failure) { report(failure); }
-            finally { synchronized (KeyedCallbacks.this) { running = false; release(); } }
+            finally { synchronized (KeyedCallbacks.this) { running = false; runningCount--; release(); } }
         }
     }
 }

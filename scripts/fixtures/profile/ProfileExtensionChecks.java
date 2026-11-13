@@ -31,7 +31,7 @@ public final class ProfileExtensionChecks {
     private static final List<String> OTHERS =
             FeatureDefinitions.all().stream()
                     .map(FeatureDefinition::id)
-                    .filter(id -> !id.equals(ID))
+                    .filter(id -> !id.equals(ID) && !java.util.Set.of("auto_cache","auto_original_image","auto_merge","auto_view_original").contains(id))
                     .toList();
 
     private static void check(boolean value, String message) {
@@ -151,7 +151,7 @@ public final class ProfileExtensionChecks {
                     () -> HostDirectory.class.getDeclaredConstructor().newInstance());
             services.setRecovery(() -> recovery++);
             for (var definition : FeatureDefinitions.all())
-                switch (definition.id()) {
+                if (definition.id().equals(ID) || OTHERS.contains(definition.id())) switch (definition.id()) {
                     case "mention_extension" ->
                             registry.register(
                                     definition, c -> MentionExtensionFeature.install(c, APP));
@@ -229,7 +229,7 @@ public final class ProfileExtensionChecks {
         void healthy() {
             check(errors.isEmpty(), "Unexpected errors " + errors + " states=" + registry.states());
             for (var d : FeatureDefinitions.all())
-                check(
+                if (d.id().equals(ID) || OTHERS.contains(d.id())) check(
                         registry.states()
                                 .get(d.id())
                                 .equals(d.enabledIn(values) ? "ENABLED" : "DISABLED"),

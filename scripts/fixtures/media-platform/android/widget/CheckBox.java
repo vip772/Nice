@@ -1,0 +1,1 @@
+package android.widget;public class CheckBox extends android.view.View {private boolean checked;public CheckBox(android.content.Context c){super(c);}public boolean isChecked(){return checked;}public void setChecked(boolean value){checked=value;}}

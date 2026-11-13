@@ -1,3 +1,5 @@
+> 当前聊天媒体：Nice 1.0.44（53）接入独立的自动缓存、自动勾选原图、自动勾选合并、自动查看原图，四开关默认关闭，六项设置统一备份并适配 Nice 主题。release-final 六组 SDK/静态及 JVM 检查 6/6，运行期间 777 个非文档输入前后 SHA256 一致；提交前仅修整夹具末尾空行，生产源码保持一致，当前输入媒体复核和差异登记另存交付证据。固定清单①调查、②实现与资源、③本地验证已完成 3/4；④以包含本记录的统一中文提交、origin/dev 同哈希和干净工作区闭环后计源码交付 4/4。四项实机验收 0/4，Android/R8、ART/真实下载及至少 60 分钟同条件性能待验收。未运行 Gradle/APK，不操作手机，推送后不跟踪 CI，pl 只读。见[功能说明](docs/MEDIA_FEATURES.md)、[兼容审查](docs/evidence/media-features/REVIEW.md)和[交付核对](docs/evidence/media-features/DELIVERY.md)。以下保留历史时点。
+
 > 当前开发版本 **1.0.43（52）**：新增独立「功能 → 聊天功能 → 消息详情」，保留 pl/dev 的时间／类型模板、头像与消息布局、详情编辑复制搜索替换、原会话发送及合并转发类型；14项设置统一备份，适配Nice主题，删除插件页指定两段说明。最终五组本地检查5/5，734个非文档输入前后哈希一致。源码交付以统一中文提交、远端dev同哈希、干净工作区及交付前核对为凭据；新版实机0/1，Android/R8、ART/Binder与长期性能待验收。未运行Gradle/APK，推送后不跟踪CI，pl只读。见[功能说明](docs/MESSAGE_DETAILS.md)及[交付核对](docs/evidence/message-details/DELIVERY.md)。以下为历史。
 
 > 当前开发版本 **1.0.42（51）**：修复资料页原生头部挂载、联系人／群身份、添加时间回退与默认文字颜色。三组本地检查通过，源码交付以本轮统一提交、远端dev同哈希及干净工作区为凭据。用户上一版仅微信ID实机成功，其余四项失败；本版四项复测0/4，Android/R8与长期性能待验收。见[资料页说明](docs/PROFILE_EXTENSION.md)及[修复交付](docs/evidence/profile-extension/repair/DELIVERY.md)。以下旧版本与提交限制均为历史时点。
