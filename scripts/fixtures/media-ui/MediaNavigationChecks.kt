@@ -1,0 +1,31 @@
+package com.nice.mm.ui
+
+import com.nice.mm.core.feature.AutoCacheSettings
+import com.nice.mm.core.feature.AutoMergeSettings
+import com.nice.mm.core.feature.AutoOriginalImageSettings
+import com.nice.mm.core.feature.AutoViewOriginalSettings
+import com.nice.mm.core.feature.FeatureCatalog
+
+fun main() {
+    val routes = setOf("auto-cache", "auto-view-original", "auto-original-image", "auto-merge")
+    check(MediaFeatureNavigation.featureRoutes == routes)
+    for (route in routes) {
+        check(MediaFeatureNavigation.parent(route) == "automatic-extension")
+    }
+    check(MediaFeatureNavigation.CACHE_CHATS_ROUTE == "auto-cache/chats")
+    check(MediaFeatureNavigation.parent("auto-cache/chats") == "auto-cache")
+    check(MediaFeatureNavigation.parent("automatic-extension") == null)
+    for (route in listOf(null, "message-details", "auto-transfer", "profile-extension", "category-chat")) {
+        check(MediaFeatureNavigation.parent(route) == null)
+    }
+    val featureIds = setOf(AutoCacheSettings.ID, AutoViewOriginalSettings.ID,
+        AutoOriginalImageSettings.ID, AutoMergeSettings.ID)
+    val matches = FeatureCatalog.search("自动类扩展")
+    check(matches.map { it.id() }.toSet() == featureIds)
+    check(matches.map { it.route() }.toSet() == routes)
+    check(FeatureCatalog.all().size == 12)
+    for (feature in matches) {
+        check(FeatureCatalog.search(feature.title()).any { it.route() == feature.route() })
+    }
+    println("PASS production media navigation: four existing feature routes, chat-list parent, grouped return, unrelated routes unchanged, group/title search and catalog count")
+}

@@ -40,7 +40,11 @@ internal object FeatureScreens {
             MessageDetailsPage(model, route.substringAfter('/', ""), navigate)
             return
         }
-        if (route.substringBefore('/') in MediaFeatureRoutes) {
+        if (route == MediaFeatureNavigation.GROUP_ROUTE) {
+            AutomaticExtensionPage(navigate)
+            return
+        }
+        if (route in MediaFeatureNavigation.featureRoutes) {
             MediaFeaturePage(model, route, navigate)
             return
         }
@@ -76,7 +80,11 @@ internal object FeatureScreens {
                         Text("消息时间、类型及消息内容详情", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                MediaFeatureCards(navigate)
+                OutlinedCard(onClick = { navigate(MediaFeatureNavigation.GROUP_ROUTE) },
+                    modifier = Modifier.fillMaxWidth()) {
+                    Text(MediaFeatureNavigation.GROUP_TITLE, modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium)
+                }
             } else if (category == Categories.TRANSFER) {
                 OutlinedCard(onClick = { navigate("auto-redpacket") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {

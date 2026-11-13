@@ -38,19 +38,19 @@ public final class FeatureDefinitions {
             MessageDetailsSettings.ROUTE, MessageDetailsSettings.ENABLED, MessageDetailsSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32,
             new FeatureBudget(8, 32, 8, 0, 2, 8, 6 * 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
-            AutoCacheSettings.ID, "自动缓存", "聊天功能 图片 视频 文件 PDF 文档 下载 缓存 适用聊天",
+            AutoCacheSettings.ID, "自动缓存", "聊天功能 自动类扩展 图片 视频 文件 PDF 文档 下载 缓存 适用聊天",
             AutoCacheSettings.ROUTE, AutoCacheSettings.ENABLED, AutoCacheSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 8,
             new FeatureBudget(0, 8, 2, 0, 1, 0, 0, 1, 0, 0)), new FeatureDefinition(
-            AutoOriginalImageSettings.ID, "自动勾选原图", "聊天功能 相册 图片 原图 发送 高清",
+            AutoOriginalImageSettings.ID, "自动勾选原图", "聊天功能 自动类扩展 相册 图片 原图 发送 高清",
             AutoOriginalImageSettings.ROUTE, AutoOriginalImageSettings.ENABLED, AutoOriginalImageSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 2,
             new FeatureBudget(2, 2, 0, 0, 0, 0, 0, 0, 0, 0)), new FeatureDefinition(
-            AutoMergeSettings.ID, "自动勾选合并", "聊天功能 相册 合并 发送 图片 视频",
+            AutoMergeSettings.ID, "自动勾选合并", "聊天功能 自动类扩展 相册 合并 发送 图片 视频",
             AutoMergeSettings.ROUTE, AutoMergeSettings.ENABLED, AutoMergeSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 2,
             new FeatureBudget(2, 2, 0, 0, 0, 0, 0, 0, 0, 0)), new FeatureDefinition(
-            AutoViewOriginalSettings.ID, "自动查看原图", "聊天功能 查看 原图 图片 视频 下载 高清",
+            AutoViewOriginalSettings.ID, "自动查看原图", "聊天功能 自动类扩展 查看 原图 图片 视频 下载 高清",
             AutoViewOriginalSettings.ROUTE, AutoViewOriginalSettings.ENABLED, AutoViewOriginalSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 8,
             new FeatureBudget(2, 8, 2, 0, 0, 1, 64 * 1024, 0, 0, 0)));

@@ -1,0 +1,8 @@
+PASS static media composition wiring: grouped category, ordered entries, full-height picker outside Page, existing dropdown, own setting key and back-handler priority
+scripts/fixtures/media-ui/PickerMeasureChecks.kt:2:36: warning: suppression of error 'INVISIBLE_REFERENCE' might compile and work, but the compiler behavior is UNSPECIFIED and WILL NOT BE PRESERVED. Please report your use case to the Kotlin issue tracker instead: https://kotl.in/issue
+@file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+                                   ^^^^^^^^^^^^^^^^^^^^^
+PASS production media navigation: four existing feature routes, chat-list parent, grouped return, unrelated routes unchanged, group/title search and catalog count
+PASS actual Compose ColumnMeasurePolicy: unbounded weighted list=0 px; full-height bounded list=496 px. Measurement logic only, not Android rendering.
+COMPOSE_LAYOUT_JAR_SHA256 5ca7945f637cf6cd9abead6059ae8c7db3db9d6560fe5f24cf30ac438b6739af
+PASS media navigation/measurement checks; real Android rendering, Binder and device acceptance remain separate

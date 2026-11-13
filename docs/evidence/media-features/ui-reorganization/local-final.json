@@ -1,0 +1,148 @@
+{
+  "snapshot_kind": "pre_commit_validation",
+  "created_utc": "2026-11-13T14:43:06.222076+00:00",
+  "repository": "/root/Nice",
+  "branch": "dev",
+  "base_head": "1b4fbb1e824b622e66f85f773287bb237fe1ad54",
+  "remote": "https://github.com/vip772/Nice.git",
+  "version": {
+    "name": "1.0.45",
+    "code": 54
+  },
+  "source_snapshot": {
+    "inputs": 781,
+    "unchanged_before_after_and_delivery": true,
+    "before_manifest": "checks/inputs-before.json",
+    "after_manifest": "checks/inputs-after.json",
+    "before_manifest_sha256": "c2eb3327c2f887a06494b3a101d89431dec5bca3c82f7c7bad8e0bd45b5014b2",
+    "after_manifest_sha256": "c2eb3327c2f887a06494b3a101d89431dec5bca3c82f7c7bad8e0bd45b5014b2",
+    "current_sources_aggregate_sha256": "8fb699a3d2256f3970f2a1ce5ade0a468e8667b9e4e79daca8fa51b80305a7e9"
+  },
+  "checks": [
+    {
+      "command": "python3 scripts/check_media_ui.py",
+      "returncode": 0,
+      "seconds": 25.78,
+      "log": "media-ui.log",
+      "sha256": "e2da32dbcf75827c272990de46435598d437f110d3712986d54857e6f119f384"
+    },
+    {
+      "command": "python3 scripts/check_contact_directory.py",
+      "returncode": 0,
+      "seconds": 16.38,
+      "log": "contacts.log",
+      "sha256": "5daa9314ce3d5c57f1334e95f7034bdf4ea2733b215f32ed2773a65c578c6663"
+    },
+    {
+      "command": "python3 scripts/check_contact_transport.py",
+      "returncode": 0,
+      "seconds": 21.81,
+      "log": "contact-transport.log",
+      "sha256": "e442d960bf368a83db1149a4b928a69e9b8360b4dc747942b9df8b393bb57dde"
+    },
+    {
+      "command": "python3 scripts/check_payment_contact_sql.py",
+      "returncode": 0,
+      "seconds": 0.33,
+      "log": "contact-sql.log",
+      "sha256": "783c4ced6a1726ebbdda71dc337f609367e703b3a53e7db7f4007d60f2991c18"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "seconds": 37.85,
+      "log": "project.log",
+      "sha256": "ba00a2e71090dfa0a4ef650af8bf60194e6b6e33592155ee6421007924f8bf54"
+    },
+    {
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "seconds": 79.39,
+      "log": "compose.log",
+      "sha256": "95af016750745d4d1adf75ef6d3de2d65323939f07b9f68937a648871a624f20"
+    }
+  ],
+  "all_indexed_blobs_equal_worktree_excluding_self": true,
+  "indexed_files_verified_excluding_self": 2305,
+  "snapshot_excluded_files": [
+    "docs/evidence/media-features/ui-reorganization/local-final.json"
+  ],
+  "exclusion_reason": "This record cannot store its own final SHA256; its blob is verified separately after staging and commit",
+  "changed_files_sha256_excluding_self": {
+    "AGENTS.md": "552d471e1868a06d92a5ff99db7f63bdd0be28373d29c9d53407fe9c8d38764e",
+    "README.md": "61e45249372977aa150d96380d8652035cfa1bb41aac2dd04774ae12d93fbb6e",
+    "app/build.gradle.kts": "dd01685a6fd67f3fae546d7e94fdf373d1d4ec8184e4636adb59739cf8faead7",
+    "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt": "30f7766b2179e3a5ebe15169648d63c1acf603668fd0f0a720013c89804f9d9f",
+    "app/src/main/java/com/nice/mm/ui/FeaturesPage.kt": "00525774f7bcfec43d4264791ea2ff41f6b5101dc15f562a54140e2ada381b39",
+    "app/src/main/java/com/nice/mm/ui/MediaFeatureNavigation.kt": "1af7227560344dc677eb33788d0bf10668a992c33e5c8e3d57186951c3cf55f0",
+    "app/src/main/java/com/nice/mm/ui/MediaFeaturePage.kt": "35a97a103da102c787ddca61f5cbfbee0d6a5e81537c4074b6a5ad4fa0ab02bf",
+    "app/src/main/java/com/nice/mm/ui/NiceApp.kt": "5de27778f2c875789e24952b6eeaf07aac732869b3e9d5d25caa6ee61202ab2a",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java": "43365c40b1f38c4610a554a98c63aac9bd67fe3ae0a67b83d302d0c3ad5ce215",
+    "docs/MEDIA_FEATURES.md": "2085e1a0bd366173e49775e27d4994537086b1a439deff2e91f23b9a56c336ec",
+    "docs/ROADMAP.md": "97514c47c8ffe3ee75ff37744a4326445fed83f98864745208ac3206130404a6",
+    "docs/evidence/media-features/DELIVERY.md": "527a97f50870202f05ca0853967963dba4ec47e13ae0cfda0ae631172d549c8a",
+    "docs/evidence/media-features/REVIEW.md": "89c18a4b01f4210753fa59b3261c419a5f66a5f62a8d6d7c4d5ddeee4df70e39",
+    "docs/evidence/media-features/USER_ACCEPTANCE.md": "cd49925d2d963d79ae72aa7f6b63e14ce2f73a26790a9d842e5286d88b89239e",
+    "docs/evidence/media-features/ui-reorganization/REVIEW.md": "fc837f1fb386049b8bc427dcec0fd9d7df2800e17beff957e2872905cbbbe748",
+    "docs/evidence/media-features/ui-reorganization/checks/checks.json": "eac11e241e4cc970bbd616831c86d618a96a18d53a65f5bb4cad798c1118c9e9",
+    "docs/evidence/media-features/ui-reorganization/checks/compose.log": "95af016750745d4d1adf75ef6d3de2d65323939f07b9f68937a648871a624f20",
+    "docs/evidence/media-features/ui-reorganization/checks/contact-sql.log": "783c4ced6a1726ebbdda71dc337f609367e703b3a53e7db7f4007d60f2991c18",
+    "docs/evidence/media-features/ui-reorganization/checks/contact-transport.log": "e442d960bf368a83db1149a4b928a69e9b8360b4dc747942b9df8b393bb57dde",
+    "docs/evidence/media-features/ui-reorganization/checks/contacts.log": "5daa9314ce3d5c57f1334e95f7034bdf4ea2733b215f32ed2773a65c578c6663",
+    "docs/evidence/media-features/ui-reorganization/checks/inputs-after.json": "c2eb3327c2f887a06494b3a101d89431dec5bca3c82f7c7bad8e0bd45b5014b2",
+    "docs/evidence/media-features/ui-reorganization/checks/inputs-before.json": "c2eb3327c2f887a06494b3a101d89431dec5bca3c82f7c7bad8e0bd45b5014b2",
+    "docs/evidence/media-features/ui-reorganization/checks/media-ui.log": "e2da32dbcf75827c272990de46435598d437f110d3712986d54857e6f119f384",
+    "docs/evidence/media-features/ui-reorganization/checks/project.log": "ba00a2e71090dfa0a4ef650af8bf60194e6b6e33592155ee6421007924f8bf54",
+    "docs/evidence/media-features/ui-reorganization/checks/running.json": "c8f1b5ded2c5420194b69764945e01cc17069c40e7f09fe7324e2251d51071f0",
+    "scripts/check_media_ui.py": "27d174f10e200f818a03fcae5f158edd18f98ca646b2bd7fb4b9816a866731d4",
+    "scripts/fixtures/media-ui/MediaNavigationChecks.kt": "0f07fc9d92dfec019670371c1fa0d4ecd42e37ccbecb8f5e224f8b02b39bbef0",
+    "scripts/fixtures/media-ui/PickerMeasureChecks.kt": "28303ff42fb548d19109e7dca0eb586439df05c3dfe331951bc28a143cd5bff1"
+  },
+  "changed_files_count_including_self": 29,
+  "markdown_link_paths": {
+    "result": "passed",
+    "documents": [
+      "AGENTS.md",
+      "README.md",
+      "docs/MEDIA_FEATURES.md",
+      "docs/ROADMAP.md",
+      "docs/evidence/media-features/DELIVERY.md",
+      "docs/evidence/media-features/REVIEW.md",
+      "docs/evidence/media-features/USER_ACCEPTANCE.md",
+      "docs/evidence/media-features/ui-reorganization/REVIEW.md"
+    ],
+    "targets_checked": 171,
+    "scope": "local target path existence; fragments not checked"
+  },
+  "evidence_json_parsed_excluding_self": 4,
+  "diff_check": "passed",
+  "cached_diff_check": "passed",
+  "runtime_sources": "unchanged",
+  "shared_contact_controller_transport_query": "unchanged",
+  "feature_ids_setting_keys_backup_format_and_budgets": "unchanged",
+  "reference_pl_worktree": "clean and read-only",
+  "user_authorization": "Implement agreed grouping, dropdown and chat picker fix; finish with unified commit and push",
+  "git_delivery": {
+    "state_at_snapshot": "pre_commit",
+    "commit_reference": "The commit containing this record",
+    "completion_conditions": [
+      "unified Chinese commit",
+      "normal origin/dev push",
+      "live remote refs/heads/dev hash equals local HEAD",
+      "clean worktree"
+    ],
+    "post_push_evidence": "Reported after commit/push without rewriting this pre-commit snapshot"
+  },
+  "acceptance": {
+    "prior_1_0_44_basic_business": "4/4 user confirmed; reported chat picker defect excluded",
+    "current_1_0_45_group_dropdown_chat_picker": "0/3 pending"
+  },
+  "platform_boundaries": {
+    "gradle": "not run",
+    "apk": "not built",
+    "device_operations": "none",
+    "android_r8": "pending",
+    "ci_tracking": "not performed",
+    "long_term_performance": "no new same-condition measurements"
+  }
+}
