@@ -22,18 +22,28 @@ screens = (ui / 'FeatureScreens.kt').read_text()
 chat_section = screens.split('category == Categories.CHAT', 1)[1].split('category == Categories.TRANSFER', 1)[0]
 assert 'navigate(MediaFeatureNavigation.GROUP_ROUTE)' in chat_section
 assert 'MediaFeatureCards' not in screens
-assert 'if (route in MediaFeatureNavigation.featureRoutes)' in screens
-media = (ui / 'MediaFeaturePage.kt').read_text()
+assert 'if (MediaFeatureNavigation.isSettingsPage(route))' in screens
+assert 'AutomaticExtensionPage(model, navigate)' in screens and 'MediaFeaturePage(' not in screens
+media = (ui / 'AutomaticExtensionPage.kt').read_text()
 assert 'AlertDialog' not in media and 'PaymentChoiceRow("缓存类型"' in media
-entry_block = media.split('private val mediaEntries = listOf(', 1)[1].split(')', 1)[0]
-assert re.findall(r'(Auto\w+Settings)\.ROUTE', entry_block) == [
-    'AutoCacheSettings', 'AutoViewOriginalSettings', 'AutoOriginalImageSettings', 'AutoMergeSettings']
+assert not (ui / 'MediaFeaturePage.kt').exists()
+settings_page = media.split('internal fun AutomaticExtensionPage(', 1)[1].split('private fun AutoCacheOptions(', 1)[0]
+assert re.findall(r'PaymentSwitchRow\("([^\"]+)", model.value\((Auto\w+Settings)\.ENABLED\)', settings_page) == [
+    ('自动缓存', 'AutoCacheSettings'), ('自动查看原图', 'AutoViewOriginalSettings'),
+    ('自动勾选原图', 'AutoOriginalImageSettings'), ('自动勾选合并', 'AutoMergeSettings')]
+for setting in ('AutoCacheSettings', 'AutoViewOriginalSettings', 'AutoOriginalImageSettings', 'AutoMergeSettings'):
+    assert f'model.update({setting}.ENABLED, it)' in settings_page
+assert 'AutoCacheOptions(model, navigate)' in settings_page
+assert 'navigate(' not in settings_page and 'OutlinedCard(' not in settings_page
+assert 'navigate(MediaFeatureNavigation.CACHE_CHATS_ROUTE)' in media
+assert media.count('navigate(MediaFeatureNavigation.GROUP_ROUTE)') == 2
+assert 'navigate(AutoCacheSettings.ROUTE)' not in media
 assert 'selectionKey = AutoCacheSettings.CHATS' in media
 assert 'model.update(AutoCacheSettings.CHATS, selected)' in media
 app = (ui / 'NiceApp.kt').read_text()
 assert app.index('mediaParent != null -> mediaParent') < app.index("featureRoute?.contains('/')")
-assert 'featureRoute == MediaFeatureNavigation.GROUP_ROUTE -> Categories.CHAT.route' in app
-print('PASS static media composition wiring: grouped category, ordered entries, full-height picker outside Page, existing dropdown, own setting key and back-handler priority', flush=True)
+assert 'MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route' in app
+print('PASS static media composition wiring: four direct switches on one page, own setting callbacks, inline cache options, no feature submenu, full-height picker, grouped return and legacy route compatibility', flush=True)
 
 with tempfile.TemporaryDirectory(prefix='nice-media-ui-') as temporary:
     work = Path(temporary)

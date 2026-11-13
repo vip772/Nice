@@ -17,9 +17,8 @@ internal object MediaFeatureNavigation {
         AutoMergeSettings.ROUTE
     )
 
-    fun parent(route: String?): String? = when {
-        route == CACHE_CHATS_ROUTE -> AutoCacheSettings.ROUTE
-        route in featureRoutes -> GROUP_ROUTE
-        else -> null
-    }
+    /** Old catalog routes render the same settings page without an intermediate screen. */
+    fun isSettingsPage(route: String?): Boolean = route == GROUP_ROUTE || route in featureRoutes
+
+    fun parent(route: String?): String? = if (route == CACHE_CHATS_ROUTE) GROUP_ROUTE else null
 }

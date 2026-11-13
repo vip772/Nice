@@ -40,12 +40,8 @@ internal object FeatureScreens {
             MessageDetailsPage(model, route.substringAfter('/', ""), navigate)
             return
         }
-        if (route == MediaFeatureNavigation.GROUP_ROUTE) {
-            AutomaticExtensionPage(navigate)
-            return
-        }
-        if (route in MediaFeatureNavigation.featureRoutes) {
-            MediaFeaturePage(model, route, navigate)
+        if (MediaFeatureNavigation.isSettingsPage(route)) {
+            AutomaticExtensionPage(model, navigate)
             return
         }
         val category = Categories.entries.firstOrNull { it.route == route }

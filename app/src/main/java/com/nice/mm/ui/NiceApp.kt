@@ -30,7 +30,7 @@ fun NiceApp(model: SettingsModel) {
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
-            featureRoute == "message-details" || featureRoute == MediaFeatureNavigation.GROUP_ROUTE -> Categories.CHAT.route
+            featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
             featureRoute == "profile-extension" -> Categories.ADVANCED.route
             else -> null
         }

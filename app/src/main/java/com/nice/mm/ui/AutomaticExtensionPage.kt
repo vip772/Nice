@@ -3,6 +3,7 @@ package com.nice.mm.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -15,12 +16,6 @@ import com.nice.mm.core.feature.AutoMergeSettings
 import com.nice.mm.core.feature.AutoOriginalImageSettings
 import com.nice.mm.core.feature.AutoViewOriginalSettings
 
-private val mediaEntries = listOf(
-    AutoCacheSettings.ROUTE to "自动缓存",
-    AutoViewOriginalSettings.ROUTE to "自动查看原图",
-    AutoOriginalImageSettings.ROUTE to "自动勾选原图",
-    AutoMergeSettings.ROUTE to "自动勾选合并"
-)
 private val cacheTypes = listOf(
     "图片和视频" to AutoCacheSettings.TYPE_MEDIA,
     "图片、视频和 PDF" to AutoCacheSettings.TYPE_MEDIA_PDF,
@@ -29,47 +24,27 @@ private val cacheTypes = listOf(
 private val cacheTypeLabels = cacheTypes.map { it.first }
 
 @Composable
-internal fun AutomaticExtensionPage(navigate: (String) -> Unit) {
+internal fun AutomaticExtensionPage(model: SettingsModel, navigate: (String) -> Unit) {
     Text(MediaFeatureNavigation.GROUP_TITLE, style = MaterialTheme.typography.headlineSmall)
-    mediaEntries.forEach { (route, title) ->
-        OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
-            Text(title, modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-        }
-    }
-}
-
-@Composable
-internal fun MediaFeaturePage(model: SettingsModel, route: String, navigate: (String) -> Unit) {
-    when (route) {
-        AutoCacheSettings.ROUTE -> AutoCachePage(model, navigate)
-        AutoViewOriginalSettings.ROUTE -> {
-            Text("自动查看原图", style = MaterialTheme.typography.headlineSmall)
-            PaymentSwitchRow("启用自动查看原图", model.value(AutoViewOriginalSettings.ENABLED), !model.busy) {
-                model.update(AutoViewOriginalSettings.ENABLED, it)
-            }
-        }
-        AutoOriginalImageSettings.ROUTE -> {
-            Text("自动勾选原图", style = MaterialTheme.typography.headlineSmall)
-            PaymentSwitchRow("启用自动勾选原图", model.value(AutoOriginalImageSettings.ENABLED), !model.busy) {
-                model.update(AutoOriginalImageSettings.ENABLED, it)
-            }
-        }
-        AutoMergeSettings.ROUTE -> {
-            Text("自动勾选合并", style = MaterialTheme.typography.headlineSmall)
-            PaymentSwitchRow("启用自动勾选合并", model.value(AutoMergeSettings.ENABLED), !model.busy) {
-                model.update(AutoMergeSettings.ENABLED, it)
-            }
-        }
-        else -> Text("该功能入口不可用")
-    }
-}
-
-@Composable
-private fun AutoCachePage(model: SettingsModel, navigate: (String) -> Unit) {
-    Text("自动缓存", style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("启用自动缓存", model.value(AutoCacheSettings.ENABLED), !model.busy) {
+    PaymentSwitchRow("自动缓存", model.value(AutoCacheSettings.ENABLED), !model.busy) {
         model.update(AutoCacheSettings.ENABLED, it)
     }
+    PaymentSwitchRow("自动查看原图", model.value(AutoViewOriginalSettings.ENABLED), !model.busy) {
+        model.update(AutoViewOriginalSettings.ENABLED, it)
+    }
+    PaymentSwitchRow("自动勾选原图", model.value(AutoOriginalImageSettings.ENABLED), !model.busy) {
+        model.update(AutoOriginalImageSettings.ENABLED, it)
+    }
+    PaymentSwitchRow("自动勾选合并", model.value(AutoMergeSettings.ENABLED), !model.busy) {
+        model.update(AutoMergeSettings.ENABLED, it)
+    }
+    HorizontalDivider()
+    Text("自动缓存设置", style = MaterialTheme.typography.titleMedium)
+    AutoCacheOptions(model, navigate)
+}
+
+@Composable
+private fun AutoCacheOptions(model: SettingsModel, navigate: (String) -> Unit) {
     val currentType = model.value(AutoCacheSettings.TYPE)
     PaymentChoiceRow("缓存类型", cacheTypes.indexOfFirst { it.second == currentType }.coerceAtLeast(0),
         cacheTypeLabels, !model.busy) { selected ->
@@ -96,12 +71,12 @@ internal fun AutoCacheChatSelectionPage(
         model = model,
         source = AutoCacheSettings.CHATS.id(),
         original = model.value(AutoCacheSettings.CHATS),
-        dismiss = { navigate(AutoCacheSettings.ROUTE) },
+        dismiss = { navigate(MediaFeatureNavigation.GROUP_ROUTE) },
         modifier = modifier,
         title = "适用聊天（不选表示全部）",
         selectionKey = AutoCacheSettings.CHATS
     ) { selected ->
         model.update(AutoCacheSettings.CHATS, selected)
-        navigate(AutoCacheSettings.ROUTE)
+        navigate(MediaFeatureNavigation.GROUP_ROUTE)
     }
 }
