@@ -119,6 +119,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
     private final SharedDatabaseWrites databaseWrites;
     private final SharedPaymentMessages paymentMessages;
+    private final SharedChatBindings chatBindings;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this(api, errors, FeatureDefinitions.all());
@@ -142,6 +143,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         databaseWrites = new SharedDatabaseWrites(
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
                 handles, paymentTargets, errors);
+        chatBindings = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "chat_message_binding", callback), handles, errors);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
@@ -212,9 +215,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception {
         return subscribeObservation(method, feature, call -> callback.accept(method), observations);
     }
-    /** Only reviewed database-write and payment-message targets share modifying owners. */
+    /** Only exact reviewed database, payment and chat binding targets share owners. */
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
@@ -300,6 +304,25 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable after(Executable method, String feature,
             Consumer<com.nice.mm.core.feature.FeatureInvocation> callback) throws Exception {
+        if (SharedChatBindings.accepts(method, feature)) {
+            AutoCloseable quota = afterSubscriptions.reserve(feature, 1);
+            try {
+                AutoCloseable handle = chatBindings.subscribe(method, feature, call -> {
+                    Object result = call.proceed();
+                    callback.accept(new com.nice.mm.core.feature.FeatureInvocation() {
+                        public Object receiver() { return call.receiver(); }
+                        public Object argument(int index) { return call.argument(index); }
+                        public int argumentCount() { return call.argumentCount(); }
+                        public Object result() { return result; }
+                        public void argument(int index, Object value) { throw new UnsupportedOperationException("Observation only"); }
+                        public Object proceed() { throw new UnsupportedOperationException("Observation only"); }
+                        public Object proceedWith(Object receiver, Object[] args) { throw new UnsupportedOperationException("Observation only"); }
+                    });
+                    return result;
+                });
+                return () -> { handle.close(); quota.close(); };
+            } catch (Exception | Error failure) { quota.close(); throw failure; }
+        }
         return subscribeObservation(method, feature, callback, afterSubscriptions);
     }
     private AutoCloseable subscribeObservation(Executable method, String feature,

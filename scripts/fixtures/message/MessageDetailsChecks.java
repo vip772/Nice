@@ -1,0 +1,237 @@
+package com.nice.mm.runtime;
+
+import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
+import android.app.Application;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.runtime.features.message.MessageDetailsFeature;
+import com.nice.mm.runtime.features.mention.MentionExtensionFeature;
+import com.nice.mm.runtime.features.antirecall.AntiRecallFeature;
+import com.nice.mm.runtime.host.HostDirectory;
+import com.nice.mm.runtime.host.HostDomains;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** Real feature installers, registry, bridge, task and ownership managers. Android/host bodies are fixtures. */
+public final class MessageDetailsChecks {
+    private static final Application APP = new Application();
+    private static final String ID = MessageDetailsSettings.ID;
+    private static final List<String> RELATED = List.of("mention_extension", "anti_recall");
+    private static void check(boolean value, String label) { if (!value) throw new AssertionError(label); }
+    private static class Session implements AutoCloseable {
+        final List<Throwable> errors = new CopyOnWriteArrayList<>();
+        final RuntimeServices services = new RuntimeServices(api(), errors::add);
+        final ConfigSchema schema = ConfigSchema.standard();
+        final Map<String,Object> values = new HashMap<>(schema.defaults());
+        final FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+        FeatureContext context;
+        Object runtime;
+        Session() throws Exception {
+            var capabilities=(HostCapabilities)field(services,RuntimeServices.class,"capabilities");
+            capabilities.register(HostDomains.DIRECTORY,()->HostDirectory.class.getDeclaredConstructor().newInstance());
+            for(var definition:FeatureDefinitions.all()) switch(definition.id()) {
+                case "message_details" -> registry.register(definition,c->{
+                    context=c;MessageDetailsFeature.install(c,APP);
+                    // Retrieve the generation's real runtime through its cache ownership anchor.
+                });
+                case "mention_extension" -> registry.register(definition,c->MentionExtensionFeature.install(c,APP));
+                case "anti_recall" -> registry.register(definition,c->AntiRecallFeature.install(c,APP));
+            }
+        }
+        void set(String id, boolean enabled) throws Exception {
+            if(id.equals(ID))values.put(MessageDetailsSettings.ENABLED.id(),enabled);
+            if(id.equals("mention_extension")) {
+                values.put(MentionExtensionSettings.ENABLED.id(),enabled);
+                for(var key:List.of(MentionExtensionSettings.ALL,MentionExtensionSettings.HIDDEN,MentionExtensionSettings.HIGHLIGHT,MentionExtensionSettings.AVATAR,MentionExtensionSettings.NOTICE))values.put(key.id(),enabled);
+            }
+            if(id.equals("anti_recall")) {
+                values.put(AntiRecallSettings.ENABLED.id(),enabled);values.put(AntiRecallSettings.NOTICE_MARKER.id(),true);
+            }
+            apply();
+        }
+        void await() throws Exception {
+            var tasks=(com.nice.mm.core.lifecycle.SharedTasks)field(services,RuntimeServices.class,"tasks");
+            long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+            while(true) {
+                List<com.nice.mm.core.lifecycle.TaskOwner> owners;
+                synchronized(tasks){owners=((Map<?,?>)field(tasks,tasks.getClass(),"owners")).values().stream().map(v->(com.nice.mm.core.lifecycle.TaskOwner)v).toList();}
+                if(owners.stream().allMatch(v->v.size()==0))return;
+                check(System.nanoTime()<end,"Managed worker completes");Thread.sleep(1);
+            }
+        }
+        void apply() throws Exception {registry.apply(values,3180);await();Handler.drain();registry.apply(values,3180);await();Handler.drain();}
+        void healthy() {
+            for(var error:errors)error.printStackTrace();
+            check(errors.isEmpty(),"Unexpected errors "+errors+" states="+registry.states());
+            for(String id:List.of(ID,"mention_extension","anti_recall")) {
+                var d=FeatureDefinitions.all().stream().filter(v->v.id().equals(id)).findFirst().orElseThrow();
+                check(registry.states().get(id).equals(d.enabledIn(values)?"ENABLED":"DISABLED"),"State "+id+registry.states());
+            }
+        }
+        public void close() throws Exception {
+            registry.close();await();Handler.drain();registry.close();Handler.drain();registry.close();services.close();released(services);
+            check(budget(services,RuntimeServices.class,"cacheBytes")==0,"Cache bytes released");
+            check(Handler.pending()==0,"Queued callbacks released");check(APP.callbacks()==0,"App callbacks released");
+        }
+    }
+    private static void lifecycle() throws Exception {
+        for(String related:RELATED) for(boolean detailsFirst:new boolean[]{false,true}) for(boolean detailsCloseFirst:new boolean[]{false,true}) {
+            try(var s=new Session()) {
+                s.apply();s.healthy();check(nativeHooks.isEmpty(),"Default off");
+                s.set(detailsFirst?ID:related,true);s.healthy();var existing=new HashMap<>(nativeHooks);
+                s.set(detailsFirst?related:ID,true);s.healthy();existing.forEach((method,hook)->check(nativeHooks.get(method)==hook,"Retain shared native handle"));
+                var combined=new HashMap<>(nativeHooks);int installed=attempts;
+                s.values.put(ConfigSchema.LOGGING_ENABLED.id(),true);s.apply();s.healthy();check(attempts==installed,"Unrelated config does not reinstall");
+                s.set(detailsCloseFirst?ID:related,false);s.healthy();check(!nativeHooks.isEmpty(),"Other side survives close");
+                s.set(detailsCloseFirst?related:ID,false);s.healthy();check(nativeHooks.isEmpty(),"Both sides clean");
+                for(int cycle=0;cycle<20;cycle++){s.set(ID,true);s.healthy();s.set(ID,false);s.healthy();check(nativeHooks.isEmpty(),"Reopen clears hooks");}
+            }
+        }
+        try(var s=new Session()) {
+            s.values.put(MessageDetailsSettings.FORMAT.id(),"${time} | ${type}");s.set(ID,true);s.set("mention_extension",true);s.set("anti_recall",true);s.healthy();
+            check(nativeHooks.keySet().stream().filter(v->SharedChatBindings.accepts(v,ID)).count()==3,"Three physical chat targets even with all direct owners");
+            s.values.put(MessageDetailsSettings.TEXT_SIZE.id(),14);s.apply();s.healthy();
+            s.set(ID,false);s.healthy();check(nativeHooks.containsKey(xl5.g.class.getMethod("h",vv5.s0.class,vv5.c.class,int.class,int.class,boolean.class,List.class)),"Recall native bind survives details reconfiguration/close");
+        }
+        System.out.println("PASS real message/mention/recall installers, single and combined, both enable/close orders, config reinstall, 160 message reopen cycles and zero managed residue");
+    }
+    private static void rollback() throws Exception {
+        for(int position=1;position<=5;position++)try(var s=new Session()) {
+            s.values.put(MessageDetailsSettings.FORMAT.id(),"${time} | ${type}");
+            s.values.put(MessageDetailsSettings.ENABLED.id(),true);attempts=0;failAt=position;
+            try{s.registry.apply(s.values,3180);s.await();Handler.drain();}finally{failAt=-1;}
+            check(s.registry.states().get(ID).equals("FAILED"),"Each bind/touch/record install failure surfaced "+position);
+            s.registry.close();Handler.drain();s.registry.close();check(nativeHooks.isEmpty(),"Atomic failed install rollback");
+            s.errors.clear();s.apply();s.healthy();check(nativeHooks.size()==5,"Explicit retry installs full type path");
+        }finally{failAt=-1;}
+        for(String related:RELATED)try(var s=new Session()) {
+            s.set(related,true);s.healthy();var old=new HashMap<>(nativeHooks);
+            failTarget=android.view.ViewGroup.class.getMethod("dispatchTouchEvent",android.view.MotionEvent.class);
+            s.values.put(MessageDetailsSettings.ENABLED.id(),true);
+            try{s.registry.apply(s.values,3180);s.await();Handler.drain();}finally{failTarget=null;}
+            check(s.registry.states().get(ID).equals("FAILED"),"Failure with existing owner");check(nativeHooks.equals(old),"Rollback preserves existing related feature");
+            s.errors.clear();s.apply();s.healthy();
+        }finally{failTarget=null;}
+        System.out.println("PASS all five physical installation failures roll back, preserve pre-existing owners and recover on explicit retry");
+    }
+    private interface NativeBody {Object run() throws Throwable;}
+    private static Object invoke(Method method,Object receiver,Object[] args,NativeBody body) throws Throwable {
+        var hook=nativeHooks.get(method);check(hook!=null,"Installed target "+method);
+        int[] calls={0};
+        var chain=(io.github.libxposed.api.XposedInterface.Chain)Proxy.newProxyInstance(MessageDetailsChecks.class.getClassLoader(),new Class<?>[]{io.github.libxposed.api.XposedInterface.Chain.class},(self,event,values)->switch(event.getName()) {
+            case "getArgs" -> Arrays.asList(args);
+            case "getThisObject" -> receiver;
+            case "proceed","proceedWith" -> {check(++calls[0]==1,"Native bind at most once");yield body.run();}
+            default -> throw new AssertionError(event);
+        });
+        return hook.intercept(chain);
+    }
+    private static void mainThread(NativeBody body) {
+        Looper.onMain(()->{try{body.run();}catch(Throwable error){throw new AssertionError(error);}});
+    }
+    private static final class Row {
+        final RelativeLayout root=new RelativeLayout(APP);
+        final com.tencent.mm.ui.chatting.viewitems.h0 holder=new com.tencent.mm.ui.chatting.viewitems.h0();
+        final vv5.s0 adapterHolder=new vv5.s0();
+        final com.tencent.mm.storage.e9 message=new com.tencent.mm.storage.e9();
+        Row() {
+            holder.timeTV=new TextView(APP);holder.clickArea=new View(APP);holder.convertView=root;
+            root.addView(holder.timeTV,new RelativeLayout.LayoutParams(50,10));root.addView(holder.clickArea,new RelativeLayout.LayoutParams(120,30));
+            root.setTag(holder);adapterHolder.itemView=root;
+            message.field_msgId=91;message.field_msgSvrId=103;message.field_type=1;message.field_content="wxid_test:\nhello raw";message.field_talker="room@chatroom";message.field_createTime=1700000000123L;
+        }
+        List<TextView> labels(){var found=new ArrayList<TextView>();for(int i=0;i<root.getChildCount();i++)if(root.getChildAt(i) instanceof TextView t&&t!=holder.timeTV)found.add(t);return found;}
+    }
+    private static void bindings() throws Exception {
+        try(var s=new Session()) {
+            s.values.put(MessageDetailsSettings.FORMAT.id(),"${createTime}|${type}|${direction}|${msgId}");s.set(ID,true);s.healthy();
+            var row=new Row();var item=new am5.d();item.d=new hn5.a();item.d.b=row.message;
+            var adapter=new com.tencent.mm.ui.chatting.adapter.k();adapter.data.add(item);
+            Method full=adapter.getClass().getMethod("E0",vv5.s0.class,int.class);
+            Method bind=xl5.g.class.getMethod("h",vv5.s0.class,vv5.c.class,int.class,int.class,boolean.class,List.class);
+            Method payload=com.tencent.mm.view.recyclerview.WxRecyclerAdapter.class.getMethod("F0",vv5.s0.class,int.class,List.class);
+            mainThread(()->invoke(full,adapter,new Object[]{row.adapterHolder,0},()->invoke(bind,new xl5.g(),new Object[]{row.adapterHolder,item,0,0,false,List.of()},()->null)));
+            s.healthy();check(row.labels().size()==1,"Nested full/item bind mounts exactly one label; children="+row.root.getChildCount());
+            check(row.labels().get(0).getText().toString().equals("1700000000123|文字|收到|91"),"Real fields produce template time/type/direction/id: "+row.labels().get(0).getText());
+            mainThread(()->{row.labels().get(0).mListenerInfo.mOnClickListener.onClick(row.labels().get(0));return null;});
+            ResultReceiver remote=android.content.Context.launched.getParcelableExtra("details");var reply=new Reply();request(remote,0,reply,new Reply());
+            check(reply.data.get(0).getString("raw").equals("hello raw"),"Click obtains full original content and strips group sender only");
+            row.message.field_content="changed";
+            for(int i=0;i<25;i++)mainThread(()->invoke(payload,adapter,new Object[]{row.adapterHolder,0,List.of()},()->null));
+            check(row.labels().size()==1,"Payload rebind never duplicates label");
+            s.set(ID,false);check(row.labels().isEmpty(),"Disable removes mounted labels");
+            check(row.root.attaches.isEmpty()&&row.root.getViewTreeObserver().global.isEmpty()&&row.root.getViewTreeObserver().pre.isEmpty(),"Disable removes row observers");s.healthy();
+        }
+        try(var s=new Session()) {
+            s.values.put(MessageDetailsSettings.FORMAT.id(),"${type}");s.set(ID,true);s.healthy();
+            var ui=new com.tencent.mm.plugin.record.ui.RecordMsgDetailUI();var row=new LinearLayout(ui);row.setOrientation(LinearLayout.HORIZONTAL);
+            var body=new LinearLayout(ui);body.setOrientation(LinearLayout.VERTICAL);body.addView(new TextView(ui));body.addView(new ImageView(ui),new LinearLayout.LayoutParams(-1,1));row.addView(body);
+            var adapter=new com.tencent.mm.plugin.record.ui.h0();var model=(pc5.rq0)adapter.item;model.I=2;
+            Method target=adapter.getClass().getMethod("getView",int.class,View.class,ViewGroup.class);
+            mainThread(()->invoke(target,adapter,new Object[]{0,row,new LinearLayout(ui)},()->row));
+            check(body.getChildCount()==3&&body.getChildAt(1) instanceof TextView,"Record type inserted before separator");
+            check(((TextView)body.getChildAt(1)).getText().toString().contains("图片"),"Record uses independent dataitem type enum");
+            model.I=1;mainThread(()->invoke(target,adapter,new Object[]{0,row,new LinearLayout(ui)},()->row));
+            check(body.getChildCount()==3&&((TextView)body.getChildAt(1)).getText().toString().contains("文字"),"Recycled record updates without duplicate");
+            s.values.put(MessageDetailsSettings.ENABLED.id(),false);ViewGroup.failRemove=true;
+            try{s.registry.apply(s.values,3180);Handler.drain();s.registry.apply(s.values,3180);check(s.registry.states().get(ID).equals("FAILED"),"Failed UI cleanup retained for retry");}finally{ViewGroup.failRemove=false;}
+            s.errors.clear();s.apply();s.healthy();check(body.getChildCount()==2,"Retry removes only owned record label");
+        }
+        System.out.println("PASS production nested full/item/payload binding, original time/type/content click, recycled rows, record enum/placement, disable and failed UI cleanup retry; Android geometry is a fixture");
+    }
+    private static Object call(Object target,String name,Class<?>[] args,Object... values) throws Exception {
+        try{return target.getClass().getMethod(name,args).invoke(target,values);}catch(InvocationTargetException failure){if(failure.getCause() instanceof Exception e)throw e;throw new AssertionError(failure.getCause());}
+    }
+    private static final class Reply extends ResultReceiver {
+        final List<Integer> codes=new CopyOnWriteArrayList<>();final List<Bundle> data=new CopyOnWriteArrayList<>();
+        Reply(){super(null);}protected void onReceiveResult(int code,Bundle value){codes.add(code);if(value!=null)data.add(value);}
+    }
+    private static Object bridge(Session s) throws Exception {
+        var resources=new com.nice.mm.runtime.host.message.MessageResources(s.context);
+        var type=Class.forName("com.nice.mm.runtime.host.message.MessageContentBridge");
+        return type.getConstructor(FeatureContext.class,Application.class,com.nice.mm.runtime.host.message.MessageResources.class).newInstance(s.context,APP,resources);
+    }
+    private static ResultReceiver show(Object bridge,String raw,String display,Reply dismiss) throws Exception {
+        Looper.onMain(()->{try{call(bridge,"show",new Class<?>[]{android.content.Context.class,String.class,String.class,String.class,String.class,List.class},APP,"room@chatroom","消息详情",raw,display,List.of("wxid_test"));}catch(Exception error){throw new RuntimeException(error);}});
+        return android.content.Context.launched.getParcelableExtra("details");
+    }
+    private static void request(ResultReceiver remote,int index,Reply reply,Reply dismiss) {
+        Bundle data=new Bundle();data.putInt("index",index);data.putParcelable("reply",reply);if(dismiss!=null)data.putParcelable("dismiss",dismiss);remote.send(1,data);Handler.drain();
+    }
+    private static void send(ResultReceiver remote,String text,Reply reply){Bundle data=new Bundle();data.putString("text",text);data.putParcelable("reply",reply);remote.send(2,data);Handler.drain();}
+    private static void bridgeCases() throws Exception {
+        try(var s=new Session()) {
+            s.set(ID,true);s.healthy();Object bridge=bridge(s);Reply dismiss=new Reply();
+            String raw="甲".repeat(70000),display="乙".repeat(100000);var remote=show(bridge,raw,display,dismiss);var reply=new Reply();
+            request(remote,0,reply,dismiss);check(reply.data.size()==1&&reply.data.get(0).getInt("count")==4,"Pull delivers one bounded chunk");
+            request(remote,1,reply,null);request(remote,2,reply,null);request(remote,3,reply,null);
+            check(reply.data.stream().map(v->v.getString("raw")).reduce("",String::concat).equals(raw),"Raw chunk reconstruction");
+            check(reply.data.stream().map(v->v.getString("initial")).reduce("",String::concat).equals(display),"Formatted chunk reconstruction");
+            check(field(bridge,bridge.getClass(),"snapshot")==null,"Snapshot released after final chunk");
+            var old=remote;var newer=show(bridge,"new","new",new Reply());var late=new Reply();request(old,0,late,null);check(late.codes.equals(List.of(-1)),"Old content callback rejected");
+            var sent=new Reply();send(newer,"worker text",sent);s.await();check(sent.codes.equals(List.of(1)),"Text enqueued on managed worker");
+            check(com.tencent.mm.modelbase.r1.sent.size()==1,"Exactly one text request");
+            var xmlReply=new Reply();send(newer,"<appmsg><type>5</type></appmsg>",xmlReply);s.await();
+            check(xmlReply.codes.equals(List.of(1))&&com.tencent.mm.pluginsdk.model.app.k0.xmlSent==1,"AppMsg sent via production worker XML sender");
+            remote=show(bridge,"x","x",new Reply());var second=new Reply();
+            com.tencent.mm.modelbase.r1.entered=new CountDownLatch(1);com.tencent.mm.modelbase.r1.release=new CountDownLatch(1);
+            send(remote,"first in flight",second);check(com.tencent.mm.modelbase.r1.entered.await(3,TimeUnit.SECONDS),"Native send entered");
+            var duplicate=new Reply();send(remote,"duplicate",duplicate);check(duplicate.codes.equals(List.of(0)),"Concurrent send rejected");
+            var replacement=show(bridge,"next","next",new Reply());send(replacement,"other window duplicate",duplicate);check(duplicate.codes.size()==2&&duplicate.codes.get(1)==0,"Cross-window send remains reserved");
+            com.tencent.mm.modelbase.r1.release.countDown();s.await();check(second.codes.isEmpty(),"Late old-window send result is inert");
+            com.tencent.mm.modelbase.r1.entered=null;com.tencent.mm.modelbase.r1.release=null;
+            int count=com.tencent.mm.modelbase.r1.sent.size();b41.y1.current="different-account";send(replacement,"wrong account",new Reply());s.await();Handler.drain();check(com.tencent.mm.modelbase.r1.sent.size()==count,"Account replacement refuses sending");b41.y1.current="fixture-account";
+            ((AutoCloseable)bridge).close();
+        }finally{com.tencent.mm.modelbase.r1.entered=null;com.tencent.mm.modelbase.r1.release=null;b41.y1.current="fixture-account";}
+        try(var s=new Session()) {
+            s.set(ID,true);Object bridge=bridge(s);var remote=show(bridge,"expires","expires",new Reply());Handler.expire();var reply=new Reply();request(remote,0,reply,null);check(reply.codes.equals(List.of(-1)),"Unclaimed snapshot expires");((AutoCloseable)bridge).close();
+        }
+        System.out.println("PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary");
+    }
+    public static void main(String[] args) throws Exception {lifecycle();rollback();bindings();bridgeCases();}
+}

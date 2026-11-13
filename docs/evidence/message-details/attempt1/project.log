@@ -1,0 +1,19 @@
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, mention search catalog, logging defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS 128 feature declarations/registry generations and independent partitions; undeclared/duplicate/envelope refusal; 1024-setting persistence/backup round-trips; cross-cache entry quotas; capability final/orphan cleanup retry; unsupported state; lock-free native install/close race and failed unhook retry. No native Hook/performance acceptance
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS custom balance: source amount rules, all eight switch combinations, one catalog entry, nine-key backup round-trip, old backup defaults, invalid and corrupt input rejection
+PASS profile settings: five independent activators, ten backup settings, previous-version migration, Unicode tails, colors, validation and search
+Exception in thread "main" java.lang.AssertionError
+	at com.nice.mm.core.MessageDetailsSettingChecks.check(MessageDetailsSettingChecks.java:16)
+	at com.nice.mm.core.MessageDetailsSettingChecks.main(MessageDetailsSettingChecks.java:23)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 32, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-ykn3snsg', 'com.nice.mm.core.MessageDetailsSettingChecks']' returned non-zero exit status 1.

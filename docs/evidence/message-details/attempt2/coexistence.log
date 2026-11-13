@@ -1,0 +1,72 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:813:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1038:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1061:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1520:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS declared physical-owner partitions at exact limits; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup
+PASS in-flight duplicate reservation, install failure rollback, general-handle refusal rollback, failed unhook retains target/quota until explicit retry
+PASS real balance installer: 11 exact host targets; 7 active account combinations; 3 amount modes; nested setters/replayed displays, mall kind, LQT cents, host-once/error, late callback, 20 reopen cycles and zero cache/handle residue
+PASS every balance native-install failure (1..11) rolls back; cache quota rejection before install and clean retry
+PASS real balance + full transfer + four redpacket Hook installers + recall/mention target owners: both install/close orders, 43 physical targets; owner partitions, independent configuration and cleanup. Recall/mention bodies are pass-through fixtures
+PASS all 11 balance installation failures with active transfer/redpacket preserve existing Hook handle identities and states
+PASS failed unhook retains quota and inactive callback until retry; callback-close and install-close races release all handles/cache
+PASS weak state capacity=64, no live-state eviction, host-preserving overflow, maximum input=256 and zero retained cache after close
+PASS full production transfer root: physical=5, general-handles=10, owned-handles=24, defaults off, real pending timer cleanup and 20 full reopen cycles
+PASS production AddMsg payload -> shared Hook -> transfer observer -> freshness/rules/dedup -> transfer API -> native queue: both entries, four image statuses, old messages, outgoing/completed/group, close/late callback, sends=9; only host/Android/API102 native chain are fixtures, no device/payment acceptance
+PASS transfer/redpacket production installers with real registry/API102/budgets: both enable/disable orders, recall/mention target-owner coexistence, physical=32, independent message survival; every transfer native-install position rolls back with and without redpacket. Recall/mention callbacks and Android/host declarations are explicit fixtures; no device/payment acceptance
+PASS: real payment Hook installation compat DB 8/19 -> message 10/21 -> UI 24/35 -> receive 26/37 -> open 28/39 targets/subscriptions; actual 32-target/48-subscription budgets; both recall install/close orders; 20 full reopen cycles per order; diagnostics gate; all 28 native-install failure positions roll back to zero
+Exception in thread "main" java.lang.AssertionError: message_details
+	at com.nice.mm.runtime.BalanceCoexistenceChecks$Session.<init>(BalanceCoexistenceChecks.java:72)
+	at com.nice.mm.runtime.BalanceCoexistenceChecks.targetInventory(BalanceCoexistenceChecks.java:199)
+	at com.nice.mm.runtime.BalanceCoexistenceChecks.main(BalanceCoexistenceChecks.java:210)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_balance_coexistence.py", line 45, in <module>
+    subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + temporary,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-full-coexistence-cm0u7zvb', '-cp', '/tmp/join-json-20240303.jar:/tmp/nice-full-coexistence-cm0u7zvb:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.BalanceCoexistenceChecks']' returned non-zero exit status 1.

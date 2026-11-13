@@ -32,6 +32,15 @@ import java.util.concurrent.TimeUnit
 class SettingsModel(application: Application) : AndroidViewModel(application) {
     var configuration by mutableStateOf<Map<String, Any>>(ConfigStore.SCHEMA.defaults())
         private set
+    fun resetMessageDetails() {
+        if (cleared || busy) return
+        val defaults = com.nice.mm.core.feature.MessageDetailsSettings.ALL_SETTINGS.associate { it.id() to it.defaultValue() }
+        pendingUpdates.putAll(defaults)
+        configuration = configuration + defaults
+        enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+        flushEdits()
+    }
+
     fun <T : Any> value(key: com.nice.mm.core.config.SettingKey<T>): T =
         key.type().cast(configuration[key.id()]) ?: key.defaultValue()
     fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T, deferred: Boolean = false) {

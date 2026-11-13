@@ -1,0 +1,18 @@
+[
+  {
+    "name": "message",
+    "command": "python3 scripts/check_message_details.py",
+    "return_code": 0,
+    "seconds": 76.02,
+    "log": "message.log",
+    "log_sha256": "b16bbd0461b5713e8f0eb4f2a5b46b2270e4a82e5db7f84fadff5aecdcdaf71c"
+  },
+  {
+    "name": "project",
+    "command": "python3 scripts/check_project.py",
+    "return_code": 1,
+    "seconds": 10.93,
+    "log": "project.log",
+    "log_sha256": "7ef9bf50165c87f187c2ec1b8a7796ee6a7efb83294c2dd85d0a530ab4d3920a"
+  }
+]

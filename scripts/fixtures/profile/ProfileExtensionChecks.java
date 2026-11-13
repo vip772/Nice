@@ -11,6 +11,7 @@ import com.nice.mm.core.host.HostCapabilities;
 import com.nice.mm.runtime.features.antirecall.AntiRecallFeature;
 import com.nice.mm.runtime.features.balance.CustomBalanceFeature;
 import com.nice.mm.runtime.features.mention.MentionExtensionFeature;
+import com.nice.mm.runtime.features.message.MessageDetailsFeature;
 import com.nice.mm.runtime.features.profile.ProfileExtensionFeature;
 import com.nice.mm.runtime.features.transfer.AutoTransferFeature;
 import com.nice.mm.runtime.host.HostDirectory;
@@ -68,6 +69,10 @@ public final class ProfileExtensionChecks {
                 values.put(CustomBalanceSettings.LQT_ENABLED.id(), enabled);
                 values.put(CustomBalanceSettings.BALANCE_MODE.id(), "increase");
                 values.put(CustomBalanceSettings.BALANCE_AMOUNT.id(), "10.00");
+            }
+            case "message_details" -> {
+                values.put(MessageDetailsSettings.ENABLED.id(), enabled);
+                values.put(MessageDetailsSettings.FORMAT.id(), "${time} | ${type}");
             }
             case "script_plugins" -> values.put(ScriptPluginSettings.ENABLED.id(), enabled);
             case "profile_extension" ->
@@ -165,6 +170,8 @@ public final class ProfileExtensionChecks {
                                     c ->
                                             com.nice.mm.runtime.features.plugin.ScriptPluginFeature
                                                     .install(c, APP));
+                    case "message_details" ->
+                            registry.register(definition, c -> MessageDetailsFeature.install(c, APP));
                     case "profile_extension" ->
                             registry.register(
                                     definition,
@@ -304,12 +311,12 @@ public final class ProfileExtensionChecks {
                     else s.set(ID, true);
                     s.healthy();
                     retains(previous);
-                    check(nativeHooks.size() == 87, "Existing 77 plus profile 10");
+                    check(nativeHooks.size() == 90, "Existing 80 plus profile 10");
                     if (profileClosesFirst) s.set(ID, false);
                     else s.others(false);
                     s.healthy();
                     check(
-                            nativeHooks.size() == (profileClosesFirst ? 77 : 10),
+                            nativeHooks.size() == (profileClosesFirst ? 80 : 10),
                             "Independent close");
                     if (profileClosesFirst) s.others(false);
                     else s.set(ID, false);
@@ -323,7 +330,7 @@ public final class ProfileExtensionChecks {
                     }
                 }
         System.out.println(
-                "PASS existing 77 + profile 10 physical targets; both enable/close orders, 80"
+                "PASS existing 80 + profile 10 physical targets; both enable/close orders, 80"
                         + " profile reopen cycles; ownership/cache/main queues released");
     }
 
@@ -346,11 +353,11 @@ public final class ProfileExtensionChecks {
                 check(
                         s.registry.states().get(ID).equals("FAILED"),
                         "Install failure surfaced at " + position);
-                check(nativeHooks.equals(baseline), "Rollback preserves existing 77");
+                check(nativeHooks.equals(baseline), "Rollback preserves existing 80");
                 s.errors.clear();
                 s.apply();
                 s.healthy();
-                check(nativeHooks.size() == 87, "Explicit install retry");
+                check(nativeHooks.size() == 90, "Explicit install retry");
             } finally {
                 failAt = -1;
             }
@@ -402,6 +409,8 @@ public final class ProfileExtensionChecks {
                                                     Class.forName("com.tencent.mm.modelbase.p0"),
                                                     Class.forName("pc5.p35"),
                                                     Class.forName("tn3.e5"));
+                            case "message_details" ->
+                                    android.view.ViewGroup.class.getDeclaredMethod("dispatchTouchEvent", android.view.MotionEvent.class);
                             case "custom_balance" ->
                                     Class.forName("com.robinhood.ticker.TickerView")
                                             .getDeclaredMethod("setText", String.class);
@@ -429,7 +438,7 @@ public final class ProfileExtensionChecks {
             }
         }
         System.out.println(
-                "PASS reverse installation failures of all six existing features preserve active"
+                "PASS reverse installation failures of all seven existing features preserve active"
                         + " profile targets/state; explicit retries retain profile handles");
     }
 
@@ -590,6 +599,7 @@ public final class ProfileExtensionChecks {
         activity.setIntent(new android.content.Intent().putExtra("Contact_User", "wxid_fixture1"));
         if (group) activity.getIntent().putExtra("Contact_ChatRoomId", "room@chatroom");
         var root = new android.widget.LinearLayout(activity);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
         var header = new com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference();
         var template = new android.widget.TextView(activity);
         template.setText("原生资料");
@@ -679,7 +689,9 @@ public final class ProfileExtensionChecks {
             var group = new com.tencent.mm.chatroom.ui.ChatroomInfoUI();
             group.setIntent(new android.content.Intent().putExtra("RoomInfo_Id", "room@chatroom"));
             var decor = new android.widget.LinearLayout(group);
+            decor.setOrientation(android.widget.LinearLayout.VERTICAL);
             var container = new android.widget.LinearLayout(group);
+            container.setOrientation(android.widget.LinearLayout.VERTICAL);
             var title = new android.widget.TextView(group);
             title.setText("微信 ID：room@chatroom");
             var sibling = new android.widget.TextView(group);
@@ -720,6 +732,7 @@ public final class ProfileExtensionChecks {
             var other = new com.tencent.mm.chatroom.ui.ChatroomInfoUI();
             other.setIntent(new android.content.Intent().putExtra("RoomInfo_Id", "other@chatroom"));
             var otherRoot = new android.widget.LinearLayout(other);
+            otherRoot.setOrientation(android.widget.LinearLayout.VERTICAL);
             var otherTitle = new android.widget.TextView(other);
             otherTitle.setText("微信 ID：other@chatroom");
             otherRoot.addView(otherTitle);
@@ -982,8 +995,8 @@ public final class ProfileExtensionChecks {
             s.awaitTasks();
             Handler.drain();
             check(
-                    s.registry.states().get(ID).equals("FAILED") && nativeHooks.size() == 78,
-                    "Failed profile unhook keeps only own target plus existing 77");
+                    s.registry.states().get(ID).equals("FAILED") && nativeHooks.size() == 81,
+                    "Failed profile unhook keeps only own target plus existing 80");
             var targets =
                     (RuntimeServices.ModificationTargets)
                             field(s.services, RuntimeServices.class, "modifying");
@@ -993,13 +1006,13 @@ public final class ProfileExtensionChecks {
             s.awaitTasks();
             Handler.drain();
             check(
-                    s.registry.states().get(ID).equals("FAILED") && nativeHooks.size() == 78,
+                    s.registry.states().get(ID).equals("FAILED") && nativeHooks.size() == 81,
                     "Old unhook failure blocks new generation");
             s.failedUnhooks.clear();
             s.errors.clear();
             s.apply();
             s.healthy();
-            check(nativeHooks.size() == 87, "Explicit cleanup and reinstall retry");
+            check(nativeHooks.size() == 90, "Explicit cleanup and reinstall retry");
         }
         var definition =
                 FeatureDefinitions.all().stream()

@@ -15,7 +15,7 @@ public final class FeatureResourcePlan {
             throw new IllegalArgumentException("Feature declaration capacity exceeded");
         Map<String, FeatureBudget> next = new HashMap<>();
         for (FeatureDefinition definition : definitions) {
-            if (java.util.Set.of("database_write_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice")
+            if (java.util.Set.of("database_write_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding")
                     .contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
                 throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
@@ -57,6 +57,7 @@ public final class FeatureResourcePlan {
         // Exact reviewed adapters retain their own physical partition and caller-specific subscriptions.
         addAdapter(result, "database_write_sharing", 3);
         addAdapter(result, "payment_message_sharing", 2);
+        addAdapter(result, "chat_message_binding", 3);
         addAdapter(result, "native_system_notice", Math.toIntExact(total(FeatureBudget::scopedTargets)));
         return Map.copyOf(result);
     }

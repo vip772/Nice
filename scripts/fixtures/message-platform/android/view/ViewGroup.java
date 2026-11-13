@@ -1,0 +1,11 @@
+package android.view;public class ViewGroup extends View {
+ public static class LayoutParams {public static final int MATCH_PARENT=-1,WRAP_CONTENT=-2;public int width,height;public LayoutParams(int a,int b){width=a;height=b;}public LayoutParams(LayoutParams value){this(value.width,value.height);}}
+ public static class MarginLayoutParams extends LayoutParams {public int topMargin,bottomMargin,leftMargin,rightMargin;public MarginLayoutParams(int a,int b){super(a,b);}public void setMarginStart(int value){leftMargin=value;}public void setMarginEnd(int value){rightMargin=value;}public int getMarginStart(){return leftMargin;}public int getMarginEnd(){return rightMargin;}}
+ public static boolean failRemove;private final java.util.List<View> children=new java.util.ArrayList<>();private boolean clip=true,clipPadding=true;
+ public ViewGroup(android.content.Context context){super(context);}public int getChildCount(){return children.size();}public View getChildAt(int index){return children.get(index);}
+ public void addView(View value){addView(value,children.size());}public void addView(View value,LayoutParams p){value.setLayoutParams(p);addView(value);}
+ public void addView(View value,int index){children.add(index,value);value.parent(this);}public void addView(View value,int index,LayoutParams p){value.setLayoutParams(p);addView(value,index);}
+ public void removeViewAt(int index){removeView(children.get(index));}public void removeView(View value){if(failRemove)throw new IllegalStateException("Remove fixture");children.remove(value);value.parent(null);}public int indexOfChild(View value){return children.indexOf(value);}
+ public boolean getClipChildren(){return clip;}public void setClipChildren(boolean value){clip=value;}public boolean getClipToPadding(){return clipPadding;}public void setClipToPadding(boolean value){clipPadding=value;}
+ public boolean dispatchTouchEvent(MotionEvent event){return false;}public void offsetDescendantRectToMyCoords(View child,android.graphics.Rect out){}
+}

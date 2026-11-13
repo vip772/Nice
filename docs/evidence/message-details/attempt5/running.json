@@ -1,0 +1,18 @@
+[
+  {
+    "name": "coexistence",
+    "command": "python3 scripts/check_balance_coexistence.py",
+    "return_code": 0,
+    "seconds": 77.5,
+    "log": "coexistence.log",
+    "log_sha256": "304196e01abf391303b9d5866110196256c529e4e6e810adf0b8fd47834d38bf"
+  },
+  {
+    "name": "profile",
+    "command": "python3 scripts/check_profile_extension.py",
+    "return_code": 1,
+    "seconds": 59.7,
+    "log": "profile.log",
+    "log_sha256": "02efdd7502c2383d2547953526ec2dfd8d8a4fa086afab2b14bdee83ba8d155c"
+  }
+]

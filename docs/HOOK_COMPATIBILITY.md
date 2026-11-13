@@ -1,3 +1,5 @@
+> 1.0.43消息详情新增三条精确聊天绑定的SharedChatBindings，只允许message_details、anti_recall与mention_extension在已审查声明上共存，固定详情外层／艾特内层／防撤回成功观察顺序，宿主至多执行一次；其他管理入口和所有者继续拒绝冲突。完整支付／余额／消息组合80物理目标，加入资料页为90；最终五组本地检查通过，覆盖双向启停、失败回滚与清理重试。目标、预算、共享状态和平台边界见[本轮兼容审查](evidence/message-details/REVIEW.md)。Android/R8、ART、实机与长期性能待验收。
+
 > 1.0.42仅改变资料页既有头部Hook成功后的绑定与Provider身份传递，目标、阶段、参数／返回语义及预算不变。保留原77＋资料10目标组合，最终资料专项覆盖双向启停、80次重开、10处安装失败和六项反向失败；新增原生holder／空白过期Intent边界见[修复审查](evidence/profile-extension/repair/REVIEW.md)。这些JVM结果不代替ART、真实业务和性能验收。
 
 > 1.0.41资料页扩展已按本文新增独立所有权、真实3180声明、数据库包装器after与自有协议回包适配、双向安装／关闭及故障回归记录；完整依据与实际预算见[资料页兼容审查](evidence/profile-extension/REVIEW.md)。本地通过范围与Android/R8、实机和长期性能分列，不扩大支付／数据库白名单。

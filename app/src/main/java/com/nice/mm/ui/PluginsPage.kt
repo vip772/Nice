@@ -58,7 +58,6 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
             OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PluginSwitch("启用脚本插件", enabled, !model.busy && !model.pluginBusy) { model.update(ScriptPluginSettings.ENABLED, it) }
-                    Text("总开关开启时自动运行已开启的插件，重启微信后保持；关闭总开关会停止全部插件并保留选择。新插件默认关闭。", style = MaterialTheme.typography.bodySmall)
                     Text("目录：Android/media/com.tencent.mm/Nice/脚本插件/", style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -92,7 +91,6 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
                 }
             }
         }
-        item { Text("支持 isolated 基础脚本和 API 2 可信 host 插件。修改脚本后关闭再开启即可重新读取；原生库热更新可能需要重启微信。设置备份包含开关、选择与显示顺序；分享打包插件目录，不包含微信私有配置和运行数据。", style = MaterialTheme.typography.bodySmall) }
     }
 }
 @Composable

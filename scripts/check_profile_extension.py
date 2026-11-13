@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from balance_coexistence_fixtures import extend as balance_extend
 from profile_extension_fixtures import extend as profile_extend
+from message_details_fixtures import extend as message_extend
 
 root = Path(__file__).resolve().parents[1]
 source = root / 'scripts/check_custom_balance.py'
@@ -20,7 +21,7 @@ for node in ast.parse(source.read_text()).body:
     nodes.append(node)
 namespace = {'__file__': str(source)}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
-fixtures = profile_extend(balance_extend(namespace['fixtures'], root))
+fixtures = message_extend(profile_extend(balance_extend(namespace['fixtures'], root)), worker_sender=False)
 java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 inventory = json.loads((root / 'docs/evidence/profile-extension/host-target-inventory.json').read_text())
 for dex, digest in {(entry['dex'], entry['dex_sha256']) for entry in inventory['classes']}:

@@ -1,0 +1,3 @@
+package android.graphics.drawable;public class GradientDrawable extends Drawable {
+ private float radius;private android.content.res.ColorStateList color;public void setShape(int shape){}public android.content.res.ColorStateList getColor(){return color;}public float getCornerRadius(){return radius;}public void setColor(int value){color=new android.content.res.ColorStateList(value);}public void setCornerRadius(float value){radius=value;}public void draw(android.graphics.Canvas value){}
+ public void setAlpha(int value){}public void setColorFilter(android.graphics.ColorFilter value){}public int getOpacity(){return 0;}}

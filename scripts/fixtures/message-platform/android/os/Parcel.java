@@ -1,0 +1,1 @@
+package android.os;public class Parcel {public Object value;public static Parcel obtain(){return new Parcel();}public void setDataPosition(int value){}public void recycle(){}}

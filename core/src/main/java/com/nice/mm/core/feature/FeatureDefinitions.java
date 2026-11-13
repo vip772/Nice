@@ -33,7 +33,11 @@ public final class FeatureDefinitions {
             ProfileExtensionSettings.ID, "资料页扩展", "黑科技 资料页显示 微信ID 添加时间 实名尾字 进群时间 邀请人",
             ProfileExtensionSettings.ROUTE, ProfileExtensionSettings.SHOW_ID, ProfileExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 64, ProfileExtensionSettings.ACTIVATION_SWITCHES,
-            new FeatureBudget(8, 48, 24, 0, 2, 385, 4 * 1024 * 1024, 2, 4, 0)));
+            new FeatureBudget(8, 48, 24, 0, 2, 385, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(
+            MessageDetailsSettings.ID, "消息详情", "聊天功能 消息显示时间 时间 消息类型 消息内容 XML 编辑 搜索 替换",
+            MessageDetailsSettings.ROUTE, MessageDetailsSettings.ENABLED, MessageDetailsSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 32,
+            new FeatureBudget(8, 32, 8, 0, 2, 8, 6 * 1024 * 1024, 1, 0, 0)));
     private FeatureDefinitions() { }
     static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }

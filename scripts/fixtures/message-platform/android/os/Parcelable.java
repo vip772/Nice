@@ -1,0 +1,1 @@
+package android.os;public interface Parcelable {void writeToParcel(Parcel out,int flags);int describeContents();interface Creator<T>{T createFromParcel(Parcel in);T[] newArray(int size);}}

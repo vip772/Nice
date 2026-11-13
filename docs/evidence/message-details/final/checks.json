@@ -1,0 +1,53 @@
+{
+  "base_head": "a486ff109ce756158c4fdda51f8f669cba938f70",
+  "version": "1.0.43",
+  "version_code": 52,
+  "results": [
+    {
+      "name": "coexistence",
+      "command": "python3 scripts/check_balance_coexistence.py",
+      "return_code": 0,
+      "seconds": 76.24,
+      "log": "coexistence.log",
+      "log_sha256": "304196e01abf391303b9d5866110196256c529e4e6e810adf0b8fd47834d38bf"
+    },
+    {
+      "name": "profile",
+      "command": "python3 scripts/check_profile_extension.py",
+      "return_code": 0,
+      "seconds": 64.6,
+      "log": "profile.log",
+      "log_sha256": "10e967253c3aa7567b5726aa2d5b5a11d0362541bd353a62ea396edfab0bf005"
+    },
+    {
+      "name": "message",
+      "command": "python3 scripts/check_message_details.py",
+      "return_code": 0,
+      "seconds": 62.14,
+      "log": "message.log",
+      "log_sha256": "b16bbd0461b5713e8f0eb4f2a5b46b2270e4a82e5db7f84fadff5aecdcdaf71c"
+    },
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "return_code": 0,
+      "seconds": 27.23,
+      "log": "project.log",
+      "log_sha256": "088be8743564692fa09ea63543d97702901a6b2029e9ae4675b94f9cdb8bb83d"
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "return_code": 0,
+      "seconds": 59.77,
+      "log": "compose.log",
+      "log_sha256": "95af016750745d4d1adf75ef6d3de2d65323939f07b9f68937a648871a624f20"
+    }
+  ],
+  "input_count": 734,
+  "input_hashes_unchanged": true,
+  "changed_inputs": [],
+  "diff_check": 0,
+  "complete": true,
+  "scope": "Static, SDK/API102 and Compose compilation, explicit Android/WeChat/Binder JVM boundaries. No Gradle/APK/R8, CI, ART, device or performance acceptance."
+}

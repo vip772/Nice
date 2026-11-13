@@ -1,3 +1,5 @@
+> 当前开发版本 **1.0.43（52）**：新增独立「功能 → 聊天功能 → 消息详情」，保留 pl/dev 的时间／类型模板、头像与消息布局、详情编辑复制搜索替换、原会话发送及合并转发类型；14项设置统一备份，适配Nice主题，删除插件页指定两段说明。最终五组本地检查5/5，734个非文档输入前后哈希一致。源码交付以统一中文提交、远端dev同哈希、干净工作区及交付前核对为凭据；新版实机0/1，Android/R8、ART/Binder与长期性能待验收。未运行Gradle/APK，推送后不跟踪CI，pl只读。见[功能说明](docs/MESSAGE_DETAILS.md)及[交付核对](docs/evidence/message-details/DELIVERY.md)。以下为历史。
+
 > 当前开发版本 **1.0.42（51）**：修复资料页原生头部挂载、联系人／群身份、添加时间回退与默认文字颜色。三组本地检查通过，源码交付以本轮统一提交、远端dev同哈希及干净工作区为凭据。用户上一版仅微信ID实机成功，其余四项失败；本版四项复测0/4，Android/R8与长期性能待验收。见[资料页说明](docs/PROFILE_EXTENSION.md)及[修复交付](docs/evidence/profile-extension/repair/DELIVERY.md)。以下旧版本与提交限制均为历史时点。
 
 > 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](docs/evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。

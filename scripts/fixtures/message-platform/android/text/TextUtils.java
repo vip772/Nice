@@ -1,0 +1,1 @@
+package android.text;public class TextUtils {public static boolean equals(CharSequence a,CharSequence b){return java.util.Objects.equals(a,b);}public enum TruncateAt {END}public static boolean isEmpty(CharSequence text){return text==null||text.length()==0;}}

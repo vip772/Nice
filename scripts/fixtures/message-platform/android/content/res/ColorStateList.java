@@ -1,0 +1,1 @@
+package android.content.res;public class ColorStateList {public final int color;public ColorStateList(int value){color=value;}public int getDefaultColor(){return color;}public static ColorStateList valueOf(int value){return new ColorStateList(value);}}

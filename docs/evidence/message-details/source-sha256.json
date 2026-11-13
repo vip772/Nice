@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/vip772/pl",
+  "branch": "dev",
+  "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "files": {
+    "ForwardedRecordTypeLabels.kt": "cadec80a7d80295151f085cd73403e1d5ebae51d095a53bacc71b1f0e309407e",
+    "GroupMemberHistorySettingsProvider.kt": "142537218623a19dab8af73e88a9d36f7d9a0093da28db89d214d0d671abd059",
+    "HchatExtraFeature.kt": "3243d7f9df95a548b07815513e5975a52d782e82537c439188df9bcdd0e5389b",
+    "HchatExtraSettings.kt": "71e9139d1d6dd625df204d50bb0fc800552a65ee2bcfeb749d108ce44b8c49da",
+    "MessageDetailsLayoutObserver.kt": "c998267cd5ff2df11815f7d67bbc4e359bb2556ddfc41265b8a357244fd0ab78",
+    "MessageDetailsPreDrawQueue.kt": "a4a4fd03b946dc447017414abc2908704cde9e13f7df7bcd3a93eac84535e324",
+    "MessageDetailsSettingsProvider.kt": "cddb0cb427b874a38f8d5423161ad11fced581fdd42f756d7938fb6cbd24d301",
+    "MessageTypeLabels.kt": "0284f3aa17ed341baaab47b188b75a4da5a9ace4613b2f1c44f4ba6606a2e5ee",
+    "RedPacketDetailsSettingsProvider.kt": "e7556153891886c21793eb16f18dac3ecdc0007d3e829da48e401ee90453595a",
+    "SkipWebRiskSettingsProvider.kt": "8a34cbade02eb451a28762f5364d424c9304f0d00860b92b51a170650c7511c6",
+    "MessageDetailsPendingLayoutObserver.kt": "c8fa37faf016f72382bc9ac14643965f1fb279bbd05f4f594efdfdbb0badae69",
+    "MessageDetailsCardHierarchy.kt": "81de3dd7703605ce5587f814dad60478a5c745eb4b58bfc241da1806035a0eff",
+    "MessageDetailsFinderColumn.kt": "c5010854c6511b2bd0fc274b01ad724dd38fac6c8d4e166d3482667fd3a0212c"
+  }
+}

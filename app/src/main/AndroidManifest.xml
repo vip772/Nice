@@ -7,6 +7,8 @@
             android:taskAffinity="com.nice.mm.settings" android:excludeFromRecents="true"
             android:allowTaskReparenting="false">
         </activity>
+        <activity android:name=".MessageDetailsActivity" android:exported="true"
+            android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".EmojiChoiceActivity" android:exported="true"
             android:excludeFromRecents="true" android:theme="@style/Theme.Nice.Choice" />
     </application>

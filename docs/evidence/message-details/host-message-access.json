@@ -1,0 +1,4183 @@
+[
+  {
+    "class": "Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;",
+    "superclass": "Lvv5/n0;",
+    "dex": "/tmp/wechat8078_dex/classes10.dex",
+    "sha256": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5",
+    "fields": [
+      {
+        "name": "A",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Lvv5/u;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Landroid/util/LongSparseArray;",
+        "flags": 17
+      },
+      {
+        "name": "D",
+        "type": "Landroid/util/LongSparseArray;",
+        "flags": 17
+      },
+      {
+        "name": "E",
+        "type": "Landroid/util/LongSparseArray;",
+        "flags": 17
+      },
+      {
+        "name": "F",
+        "type": "Lvv5/y0;",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Lvv5/b1;",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "Landroidx/recyclerview/widget/h2;",
+        "flags": 1
+      },
+      {
+        "name": "data",
+        "type": "Ljava/util/ArrayList;",
+        "flags": 2
+      },
+      {
+        "name": "t",
+        "type": "Lvv5/s;",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "Z",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Ljava/util/concurrent/ConcurrentHashMap;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Ljava/util/concurrent/ConcurrentHashMap;",
+        "flags": 17
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Lvv5/d1;",
+        "flags": 17
+      },
+      {
+        "name": "z",
+        "type": "Landroid/util/LongSparseArray;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lvv5/s;Ljava/util/ArrayList;Z)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lvv5/s;Ljava/util/ArrayList;ZILkotlin/jvm/internal/i;)V",
+        "flags": 69633,
+        "references": []
+      },
+      {
+        "name": "H0",
+        "signature": "(Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;)Ljava/util/ArrayList;",
+        "flags": 4121,
+        "references": []
+      },
+      {
+        "name": "B0",
+        "signature": "(Landroid/view/View;)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "C0",
+        "signature": "(Lvv5/s0;ILvv5/w;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "D0",
+        "signature": "(Lvv5/s0;ILvv5/w;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "E0",
+        "signature": "(Lvv5/s0;I)V",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lvv5/n0;', 'm0', '()I')",
+          "METHOD ('Lvv5/n0;', 'getItemViewType', '(I)I')",
+          "FIELD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'data', 'Ljava/util/ArrayList;')",
+          "METHOD ('Ljava/util/ArrayList;', 'get', '(I)Ljava/lang/Object;')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'g', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "FIELD ('Lvv5/s0;', 'i', 'Ljava/lang/Object;')",
+          "METHOD ('Lvv5/n0;', 'o0', '()Landroidx/recyclerview/widget/RecyclerView;')",
+          "FIELD ('Lvv5/s0;', 'm', 'Landroidx/recyclerview/widget/RecyclerView;')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'L0', '(I)Lvv5/r;')",
+          "METHOD ('Lvv5/r;', 'h', '(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V')",
+          "FIELD ('Landroidx/recyclerview/widget/k3;', 'itemView', 'Landroid/view/View;')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'I0', '(Landroid/view/View;Lvv5/c;I)V')",
+          "FIELD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'A', 'Z')",
+          "METHOD ('Lvv5/c1;', '<init>', '(Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;)V')",
+          "METHOD ('Landroid/view/View;', 'post', '(Ljava/lang/Runnable;)Z')"
+        ]
+      },
+      {
+        "name": "F",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "F0",
+        "signature": "(Lvv5/s0;ILjava/util/List;)V",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lvv5/n0;', 'm0', '()I')",
+          "METHOD ('Lvv5/n0;', 'getItemViewType', '(I)I')",
+          "FIELD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'data', 'Ljava/util/ArrayList;')",
+          "METHOD ('Ljava/util/ArrayList;', 'get', '(I)Ljava/lang/Object;')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'g', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lvv5/n0;', 'o0', '()Landroidx/recyclerview/widget/RecyclerView;')",
+          "FIELD ('Lvv5/s0;', 'm', 'Landroidx/recyclerview/widget/RecyclerView;')",
+          "FIELD ('Lvv5/s0;', 'i', 'Ljava/lang/Object;')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'L0', '(I)Lvv5/r;')",
+          "METHOD ('Lvv5/r;', 'h', '(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V')",
+          "FIELD ('Landroidx/recyclerview/widget/k3;', 'itemView', 'Landroid/view/View;')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'I0', '(Landroid/view/View;Lvv5/c;I)V')"
+        ]
+      },
+      {
+        "name": "G0",
+        "signature": "(Landroid/view/ViewGroup;I)Lvv5/s0;",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'L0', '(I)Lvv5/r;')",
+          "METHOD ('Lvv5/n0;', 'o0', '()Landroidx/recyclerview/widget/RecyclerView;')",
+          "METHOD ('Lvv5/r;', 'c', '(Landroidx/recyclerview/widget/RecyclerView;)Landroid/view/View;')",
+          "METHOD ('Landroid/view/View;', 'getContext', '()Landroid/content/Context;')",
+          "METHOD ('Lcom/tencent/mm/ui/jd;', 'b', '(Landroid/content/Context;)Landroid/view/LayoutInflater;')",
+          "METHOD ('Lvv5/r;', 'e', '()I')",
+          "METHOD ('Landroid/view/LayoutInflater;', 'inflate', '(ILandroid/view/ViewGroup;Z)Landroid/view/View;')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'e', '(Ljava/lang/Object;)V')",
+          "METHOD ('Lvv5/r;', 'd', '(Landroidx/recyclerview/widget/RecyclerView;Landroid/view/View;)Lvv5/s0;')",
+          "METHOD ('Lvv5/s0;', '<init>', '(Landroid/view/View;)V')",
+          "FIELD ('Lvv5/s0;', 'm', 'Landroidx/recyclerview/widget/RecyclerView;')",
+          "METHOD ('Lvv5/r;', 'i', '(Landroidx/recyclerview/widget/RecyclerView;Lvv5/s0;I)V')",
+          "METHOD ('Landroidx/recyclerview/widget/RecyclerView;', 'getAdapter', '()Landroidx/recyclerview/widget/f2;')",
+          "FIELD ('Lvv5/s0;', 'f', 'Landroidx/recyclerview/widget/f2;')"
+        ]
+      },
+      {
+        "name": "I0",
+        "signature": "(Landroid/view/View;Lvv5/c;I)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "J0",
+        "signature": "(I)Lvv5/r;",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "K",
+        "signature": "(I)J",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "K0",
+        "signature": "(I)Lvv5/r;",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "L",
+        "signature": "(I)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "L0",
+        "signature": "(I)Lvv5/r;",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "M",
+        "signature": "(Landroidx/recyclerview/widget/k3;ILvv5/w;)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "M0",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "N",
+        "signature": "(Landroidx/recyclerview/widget/k3;ILvv5/w;)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "N0",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;)V",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "FIELD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'G', 'Lvv5/b1;')",
+          "METHOD ('Lvv5/b1;', 'onScrollStateChanged', '(Landroidx/recyclerview/widget/RecyclerView;I)V')"
+        ]
+      },
+      {
+        "name": "O",
+        "signature": "(Landroidx/recyclerview/widget/k3;I)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "O0",
+        "signature": "(Lvv5/s0;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "P",
+        "signature": "(Landroidx/recyclerview/widget/k3;ILjava/util/List;)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "P0",
+        "signature": "(Lvv5/s0;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Q",
+        "signature": "(Landroid/view/ViewGroup;ILvv5/w;)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Q0",
+        "signature": "(Lvv5/s0;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "R",
+        "signature": "(Landroid/view/ViewGroup;ILvv5/w;)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "R0",
+        "signature": "(Ljava/util/ArrayList;)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "S",
+        "signature": "(Landroid/view/ViewGroup;I)Landroidx/recyclerview/widget/k3;",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "d0",
+        "signature": "(Landroidx/recyclerview/widget/k3;Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getData",
+        "signature": "()Ljava/util/List;",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "h0",
+        "signature": "(Landroidx/recyclerview/widget/k3;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onAttachedToRecyclerView",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onDetachedFromRecyclerView",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onPause",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onResume",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onViewAttachedToWindow",
+        "signature": "(Landroidx/recyclerview/widget/k3;)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "onViewDetachedFromWindow",
+        "signature": "(Landroidx/recyclerview/widget/k3;)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "onViewRecycled",
+        "signature": "(Landroidx/recyclerview/widget/k3;)V",
+        "flags": 4161,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/view/recyclerview/WxRecyclerView;",
+    "superclass": "Lcom/tencent/mm/view/x2c/X2CRecyclerView;",
+    "dex": "/tmp/wechat8078_dex/classes10.dex",
+    "sha256": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5",
+    "fields": [
+      {
+        "name": "q2",
+        "type": "Lvv5/p1;",
+        "flags": 25
+      },
+      {
+        "name": "r2",
+        "type": "Lc96/g;",
+        "flags": 25
+      },
+      {
+        "name": "s2",
+        "type": "Lc96/g;",
+        "flags": 25
+      },
+      {
+        "name": "l2",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "m2",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "n2",
+        "type": "Landroidx/recyclerview/widget/n2;",
+        "flags": 1
+      },
+      {
+        "name": "o2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "p2",
+        "type": "Lvv5/q1;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65544,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "c1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "canScrollHorizontally",
+        "signature": "(I)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "canScrollVertically",
+        "signature": "(I)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "d1",
+        "signature": "(IILandroid/view/animation/Interpolator;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "e1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getFlingSpeedFactor",
+        "signature": "()I",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "getRemoveAnimatorWhenDetach",
+        "signature": "()Z",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "getSubTag",
+        "signature": "()Ljava/lang/String;",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "h1",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onAttachedToWindow",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onDetachedFromWindow",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onLayout",
+        "signature": "(ZIIII)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onMeasure",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onViewAdded",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onViewRemoved",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "requestLayout",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "s0",
+        "signature": "(II)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "scrollBy",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "scrollTo",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setAdapter",
+        "signature": "(Landroidx/recyclerview/widget/f2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setFlingSpeedFactor",
+        "signature": "(I)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "setLayoutFrozen",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setRemoveAnimatorWhenDetach",
+        "signature": "(Z)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "setSubTag",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 17,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lb41/y1;",
+    "superclass": "Ljava/lang/Object;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "a",
+        "type": "I",
+        "flags": 9
+      }
+    ],
+    "methods": [
+      {
+        "name": "A",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "B",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "C",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "D",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "E",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "F",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "G",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "H",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "I",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "J",
+        "signature": "()Ljava/lang/Boolean;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "K",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "L",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "M",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "N",
+        "signature": "(ILjava/util/Map;)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "O",
+        "signature": "()V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "P",
+        "signature": "(IZ)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "Q",
+        "signature": "(ILjava/lang/String;Ljava/lang/String;)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "R",
+        "signature": "(J)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "S",
+        "signature": "(Z)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "T",
+        "signature": "(Z)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "a",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Z)Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "b",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "c",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "d",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "e",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "f",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "g",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "h",
+        "signature": "()Lcom/tencent/mm/storage/y3;",
+        "flags": 9,
+        "references": [
+          "METHOD ('Lgp0/j1;', 'v', '(Ljava/lang/Class;)Llp0/a;')",
+          "METHOD ('Lcom/tencent/mm/plugin/messenger/foundation/h2;', 'cj', '()Lcom/tencent/mm/storage/j4;')",
+          "METHOD ('Lb41/y1;', 'u', '()Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mm/storage/j4;', 'n', '(Ljava/lang/String;Z)Lcom/tencent/mm/storage/y3;')",
+          "FIELD ('Lcom/tencent/mm/contact/s;', 'O2', 'J')",
+          "METHOD ('Lcom/tencent/mm/storage/y3;', '<init>', '()V')",
+          "METHOD ('Lgp0/j1;', 'j', '()Lgp0/j1;')",
+          "METHOD ('Lgp0/j1;', 'x', '()Lgp0/b0;')",
+          "METHOD ('Lgp0/b0;', 'c', '()Lcom/tencent/mm/storage/q3;')",
+          "METHOD ('Lcom/tencent/mm/storage/q3;', 'm', '(ILjava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Lcom/tencent/mm/contact/s;', 'U1', '(Ljava/lang/String;)V')",
+          "METHOD ('Lcom/tencent/mm/contact/s;', 'E1', '(Ljava/lang/String;)V')",
+          "METHOD ('Lcom/tencent/mm/storage/j4;', 'h0', '(Lcom/tencent/mm/storage/y3;)Z')"
+        ]
+      },
+      {
+        "name": "i",
+        "signature": "()J",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "j",
+        "signature": "()J",
+        "flags": 9,
+        "references": [
+          "METHOD ('Lgp0/j1;', 'j', '()Lgp0/j1;')",
+          "METHOD ('Lgp0/j1;', 'x', '()Lgp0/b0;')",
+          "METHOD ('Lgp0/b0;', 'c', '()Lcom/tencent/mm/storage/q3;')",
+          "FIELD ('Lcom/tencent/mm/storage/t3;', 'Qx', 'Lcom/tencent/mm/storage/t3;')",
+          "METHOD ('Lcom/tencent/mm/storage/q3;', 'n', '(Lcom/tencent/mm/storage/t3;Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/Long;', 'longValue', '()J')"
+        ]
+      },
+      {
+        "name": "k",
+        "signature": "()J",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "l",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "m",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "n",
+        "signature": "(ILjava/lang/String;)Lvn3/q0;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "o",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "p",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "q",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "r",
+        "signature": "()I",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "s",
+        "signature": "()Ljava/util/Map;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "t",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "u",
+        "signature": "()Ljava/lang/String;",
+        "flags": 9,
+        "references": [
+          "METHOD ('Lgp0/j1;', 'x', '()Lgp0/b0;')",
+          "METHOD ('Lgp0/b0;', 'c', '()Lcom/tencent/mm/storage/q3;')",
+          "METHOD ('Lcom/tencent/mm/storage/q3;', 'm', '(ILjava/lang/Object;)Ljava/lang/Object;')"
+        ]
+      },
+      {
+        "name": "v",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "w",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "x",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "y",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "z",
+        "signature": "()Z",
+        "flags": 9,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/adapter/k;",
+    "superclass": "Lzs3/z1;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "J1",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "Lgk5/d;",
+        "flags": 17
+      },
+      {
+        "name": "K1",
+        "type": "Ljava/util/Set;",
+        "flags": 17
+      },
+      {
+        "name": "L",
+        "type": "Lcom/tencent/mm/pluginsdk/ui/tools/u3;",
+        "flags": 17
+      },
+      {
+        "name": "L1",
+        "type": "Lcom/tencent/mm/ui/chatting/k6;",
+        "flags": 1
+      },
+      {
+        "name": "M",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "M1",
+        "type": "Lcom/tencent/mm/ui/chatting/k6;",
+        "flags": 17
+      },
+      {
+        "name": "N",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "N1",
+        "type": "Lcom/tencent/mm/ui/chatting/j6;",
+        "flags": 1
+      },
+      {
+        "name": "O1",
+        "type": "Lcom/tencent/mm/ui/chatting/j6;",
+        "flags": 17
+      },
+      {
+        "name": "P",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "P1",
+        "type": "Lcom/tencent/mm/pluginsdk/ui/chat/jg;",
+        "flags": 1
+      },
+      {
+        "name": "Q",
+        "type": "Ljava/util/Map;",
+        "flags": 17
+      },
+      {
+        "name": "Q1",
+        "type": "Lcom/tencent/mm/pluginsdk/ui/chat/jg;",
+        "flags": 17
+      },
+      {
+        "name": "R",
+        "type": "Ljava/util/Map;",
+        "flags": 17
+      },
+      {
+        "name": "R1",
+        "type": "Lcom/tencent/mm/ui/ef;",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "S1",
+        "type": "Lcom/tencent/mm/ui/ef;",
+        "flags": 17
+      },
+      {
+        "name": "T",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "T1",
+        "type": "Lcom/tencent/mm/ui/chatting/w0;",
+        "flags": 1
+      },
+      {
+        "name": "U",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "U1",
+        "type": "Lcom/tencent/mm/ui/chatting/w0;",
+        "flags": 17
+      },
+      {
+        "name": "V",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "V1",
+        "type": "Lcom/tencent/mm/pluginsdk/ui/span/z;",
+        "flags": 17
+      },
+      {
+        "name": "W",
+        "type": "Ljava/util/concurrent/CopyOnWriteArraySet;",
+        "flags": 17
+      },
+      {
+        "name": "W1",
+        "type": "Lcom/tencent/mm/ui/chatting/adapter/ChattingDataAdapter$chatMsgChange$1;",
+        "flags": 17
+      },
+      {
+        "name": "X",
+        "type": "Landroid/view/View$OnClickListener;",
+        "flags": 1
+      },
+      {
+        "name": "X1",
+        "type": "Lri0/u1;",
+        "flags": 17
+      },
+      {
+        "name": "Y",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "Y1",
+        "type": "Lcom/tencent/mm/sdk/platformtools/e4;",
+        "flags": 17
+      },
+      {
+        "name": "Z",
+        "type": "Ltm5/f0;",
+        "flags": 1
+      },
+      {
+        "name": "Z1",
+        "type": "Lvn3/h0;",
+        "flags": 17
+      },
+      {
+        "name": "a2",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "b2",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "l1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p0",
+        "type": "Ln51/g;",
+        "flags": 1
+      },
+      {
+        "name": "p1",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "type": "J",
+        "flags": 17
+      },
+      {
+        "name": "x1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y0",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "y1",
+        "type": "Lcom/tencent/mm/ui/chatting/viewitems/os;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lgk5/d;Lcom/tencent/mm/pluginsdk/ui/tools/u3;Lcom/tencent/mm/plugin/mvvmlist/MvvmList;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "E0",
+        "signature": "(Lvv5/s0;I)V",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Ljava/lang/System;', 'nanoTime', '()J')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'E0', '(Lvv5/s0;I)V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'K', 'Lgk5/d;')",
+          "FIELD ('Lgk5/d;', 'c', 'Lcom/tencent/mm/ui/chatting/manager/c;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/manager/c;', 'a', '(Ljava/lang/Class;)Leo/e;')",
+          "FIELD ('Lbk5/y;', 'f', 'Lbk5/v;')",
+          "METHOD ('Landroidx/recyclerview/widget/k3;', 'getItemViewType', '()I')",
+          "METHOD ('Ljava/lang/Object;', 'getClass', '()Ljava/lang/Class;')",
+          "FIELD ('Lbk5/v;', 'k', 'Ljava/util/HashMap;')",
+          "METHOD ('Ljava/lang/Integer;', 'valueOf', '(I)Ljava/lang/Integer;')",
+          "METHOD ('Ljava/util/HashMap;', 'get', '(Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Ljava/util/ArrayList;', '<init>', '()V')",
+          "METHOD ('Ljava/util/HashMap;', 'put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;')",
+          "FIELD ('Lbk5/v;', 'a', 'Z')",
+          "METHOD ('Lbk5/e;', '<init>', '(IJLjava/lang/String;ZIILkotlin/jvm/internal/i;)V')",
+          "METHOD ('Ljava/util/List;', 'add', '(Ljava/lang/Object;)Z')",
+          "FIELD ('Landroidx/recyclerview/widget/k3;', 'itemView', 'Landroid/view/View;')",
+          "METHOD ('Landroid/view/View;', 'setTag', '(ILjava/lang/Object;)V')",
+          "METHOD ('Ljava/lang/StringBuilder;', '<init>', '(Ljava/lang/String;)V')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(I)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(Ljava/lang/String;)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(J)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(C)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'toString', '()Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mars/xlog/Log;', 'i', '(Ljava/lang/String;Ljava/lang/String;)V')",
+          "FIELD ('Lzs3/z1;', 'I', 'Lcom/tencent/mm/plugin/mvvmlist/MvvmList;')",
+          "FIELD ('Lcom/tencent/mm/plugin/mvvmlist/MvvmList;', 'o', 'Ljava/util/ArrayList;')",
+          "METHOD ('Ljava/util/ArrayList;', 'get', '(I)Ljava/lang/Object;')",
+          "FIELD ('Lam5/d;', 'd', 'Lhn5/a;')",
+          "FIELD ('Lhn5/a;', 'b', 'Lcom/tencent/mm/storage/e9;')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'g', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Landroid/view/View;', 'findViewById', '(I)Landroid/view/View;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/component/s0;', 'f', 'Lcom/tencent/mm/sdk/event/pending/UIPendingEventNotifier;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/component/q0;', '<init>', '(Lcom/tencent/mm/storage/e9;Landroid/view/View;)V')",
+          "METHOD ('Lcom/tencent/mm/sdk/event/pending/UIPendingEventNotifier;', 'a', '(Lcf5/a;Z)V')"
+        ]
+      },
+      {
+        "name": "G0",
+        "signature": "(Landroid/view/ViewGroup;I)Lvv5/s0;",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Ljava/lang/System;', 'currentTimeMillis', '()J')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'G0', '(Landroid/view/ViewGroup;I)Lvv5/s0;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'K', 'Lgk5/d;')",
+          "FIELD ('Lgk5/d;', 'c', 'Lcom/tencent/mm/ui/chatting/manager/c;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/manager/c;', 'a', '(Ljava/lang/Class;)Leo/e;')",
+          "FIELD ('Lbk5/y;', 'f', 'Lbk5/v;')",
+          "METHOD ('Ljava/lang/Object;', 'getClass', '()Ljava/lang/Class;')",
+          "FIELD ('Lbk5/v;', 'j', 'Ljava/util/HashMap;')",
+          "METHOD ('Ljava/lang/Integer;', 'valueOf', '(I)Ljava/lang/Integer;')",
+          "METHOD ('Ljava/util/HashMap;', 'get', '(Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Ljava/util/ArrayList;', '<init>', '()V')",
+          "METHOD ('Ljava/util/HashMap;', 'put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;')",
+          "FIELD ('Lbk5/v;', 'a', 'Z')",
+          "METHOD ('Lbk5/e;', '<init>', '(IJLjava/lang/String;ZIILkotlin/jvm/internal/i;)V')",
+          "METHOD ('Ljava/util/List;', 'add', '(Ljava/lang/Object;)Z')"
+        ]
+      },
+      {
+        "name": "M0",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "O",
+        "signature": "(Landroidx/recyclerview/widget/k3;I)V",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "S",
+        "signature": "(Landroid/view/ViewGroup;I)Landroidx/recyclerview/widget/k3;",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "S0",
+        "signature": "(Lcom/tencent/mm/storage/e9;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "U0",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "V0",
+        "signature": "(J)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "W0",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "X0",
+        "signature": "(I)Lcom/tencent/mm/storage/e9;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Y0",
+        "signature": "(J)Lcom/tencent/mm/storage/e9;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Z0",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "a1",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "b1",
+        "signature": "()Lcom/tencent/mm/ui/chatting/k6;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "c1",
+        "signature": "(J)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "d1",
+        "signature": "(I)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "e1",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "f1",
+        "signature": "(Lcom/tencent/mm/storage/e9;)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "g1",
+        "signature": "()V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "getCount",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Ljava/lang/Object;",
+        "flags": 4161,
+        "references": []
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "h1",
+        "signature": "(Ljava/lang/String;JLql5/n;Lak5/y;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "i",
+        "signature": "(Ljava/lang/Object;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "i1",
+        "signature": "(IZZ)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "j1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "k1",
+        "signature": "(Lcom/tencent/mm/plugin/msg/MsgIdTalker;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "l1",
+        "signature": "(Lcom/tencent/mm/plugin/msg/MsgIdTalker;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "q",
+        "signature": "(Lzs3/s1;)V",
+        "flags": 1,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lim/c8;",
+    "superclass": "Lqf5/f0;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "J1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "K1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "L1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "M1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "N1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "O1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "P1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "Q1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "R1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "S1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "T1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "U1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "V1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "W1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "X1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "Y1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "Z1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "a2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "b2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "c2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "d2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "e2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "f2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "g2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "h2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "i2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "j2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "k2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "l1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "l2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "m2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "n2",
+        "type": "Lqf5/e0;",
+        "flags": 25
+      },
+      {
+        "name": "o2",
+        "type": "Ltf5/e;",
+        "flags": 25
+      },
+      {
+        "name": "p1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "x1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "y0",
+        "type": "Luf5/n0;",
+        "flags": 25
+      },
+      {
+        "name": "y1",
+        "type": "Luf5/d;",
+        "flags": 25
+      },
+      {
+        "name": "A",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "L",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "M",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "N",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "P",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "Q",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "R",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "T",
+        "type": "[B",
+        "flags": 1
+      },
+      {
+        "name": "U",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "V",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "X",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "Y",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "Z",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "field_bizChatId",
+        "type": "J",
+        "flags": 2
+      },
+      {
+        "name": "field_bizChatUserId",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_bizClientMsgId",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_content",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_createTime",
+        "type": "J",
+        "flags": 2
+      },
+      {
+        "name": "field_flag",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "field_fromUsername",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_historyId",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_imgPath",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_isSend",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "field_isShowTimer",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "field_lvbuffer",
+        "type": "[B",
+        "flags": 2
+      },
+      {
+        "name": "field_msgId",
+        "type": "J",
+        "flags": 2
+      },
+      {
+        "name": "field_msgSeq",
+        "type": "J",
+        "flags": 2
+      },
+      {
+        "name": "field_msgSvrId",
+        "type": "J",
+        "flags": 2
+      },
+      {
+        "name": "field_reserved",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_solitaireFoldInfo",
+        "type": "Lpc5/ti4;",
+        "flags": 2
+      },
+      {
+        "name": "field_status",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "field_talker",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_talkerId",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "field_toUsername",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_transBrandWording",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_transContent",
+        "type": "Ljava/lang/String;",
+        "flags": 2
+      },
+      {
+        "name": "field_type",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "g",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p0",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65544,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "initAutoDBInfo",
+        "signature": "(Ljava/lang/Class;)Lqf5/e0;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "A0",
+        "signature": "()[B",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_lvbuffer', '[B')"
+        ]
+      },
+      {
+        "name": "D0",
+        "signature": "()J",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "E0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'G', 'Ljava/lang/String;')"
+        ]
+      },
+      {
+        "name": "F0",
+        "signature": "()J",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_msgSvrId', 'J')"
+        ]
+      },
+      {
+        "name": "G0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_reserved', 'Ljava/lang/String;')"
+        ]
+      },
+      {
+        "name": "L0",
+        "signature": "()Lpc5/ti4;",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "M0",
+        "signature": "()I",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_status', 'I')"
+        ]
+      },
+      {
+        "name": "N0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_talker', 'Ljava/lang/String;')"
+        ]
+      },
+      {
+        "name": "P0",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Q0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "T0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "V0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "W0",
+        "signature": "(J)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "X0",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Y0",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Z0",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "b1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "compareContent",
+        "signature": "(Lqf5/f0;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "convertFrom",
+        "signature": "(Landroid/content/ContentValues;Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "convertFrom",
+        "signature": "(Landroid/database/Cursor;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "convertTo",
+        "signature": "()Landroid/content/ContentValues;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "e1",
+        "signature": "(J)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "f1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getCreateTime",
+        "signature": "()J",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_createTime', 'J')"
+        ]
+      },
+      {
+        "name": "getDBInfo",
+        "signature": "()Lqf5/e0;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getMsgId",
+        "signature": "()J",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_msgId', 'J')"
+        ]
+      },
+      {
+        "name": "getObserverOwner",
+        "signature": "()Ltf5/e;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getPrimaryKeyValue",
+        "signature": "()Ljava/lang/Object;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getTable",
+        "signature": "()Luf5/n0;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getTableName",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getType",
+        "signature": "()I",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_type', 'I')"
+        ]
+      },
+      {
+        "name": "i1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "j",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": [
+          "FIELD ('Lim/c8;', 'field_content', 'Ljava/lang/String;')"
+        ]
+      },
+      {
+        "name": "j1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "k1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "l0",
+        "signature": "()J",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "l1",
+        "signature": "([B)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "m1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "n1",
+        "signature": "(J)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "p0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "parseBuff",
+        "signature": "()V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "q0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "q1",
+        "signature": "(J)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "r0",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "r1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "s0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "s1",
+        "signature": "(Lpc5/ti4;)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "setMsgId",
+        "signature": "(J)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setType",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "t1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "toJSON",
+        "signature": "()Ljava/lang/Object;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "u1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "v1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "w1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "x0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "x1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "z0",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lxl5/g;",
+    "superclass": "Lvv5/r;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "e",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "Lgk5/d;",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "Lcom/tencent/mm/ui/chatting/adapter/k;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Landroid/view/View$OnLayoutChangeListener;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(ILgk5/d;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "c",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "d",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;Landroid/view/View;)Lvv5/s0;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "f",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "g",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "h",
+        "signature": "(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "FIELD ('Lxl5/g;', 'h', 'Lcom/tencent/mm/ui/chatting/adapter/k;')",
+          "METHOD ('Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;', 'getData', '()Ljava/util/List;')",
+          "METHOD ('Ljava/util/List;', 'get', '(I)Ljava/lang/Object;')",
+          "FIELD ('Lam5/d;', 'd', 'Lhn5/a;')",
+          "FIELD ('Lhn5/a;', 'b', 'Lcom/tencent/mm/storage/e9;')",
+          "METHOD ('Ljava/lang/Object;', 'getClass', '()Ljava/lang/Class;')",
+          "FIELD ('Lam5/d;', 'i', 'Lcom/tencent/mm/ui/chatting/viewitems/b0;')",
+          "FIELD ('Landroidx/recyclerview/widget/k3;', 'itemView', 'Landroid/view/View;')",
+          "METHOD ('Landroid/view/View;', 'getTag', '()Ljava/lang/Object;')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'f', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'setChattingItem', '(Lcom/tencent/mm/ui/chatting/viewitems/b0;)V')",
+          "METHOD ('Landroid/view/View;', 'setTag', '(ILjava/lang/Object;)V')",
+          "METHOD ('Ljava/lang/System;', 'currentTimeMillis', '()J')",
+          "METHOD ('Lim/c8;', 'getMsgId', '()J')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'P', 'J')",
+          "METHOD ('Ljava/lang/StringBuilder;', '<init>', '(Ljava/lang/String;)V')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(I)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(Ljava/lang/String;)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(J)Ljava/lang/StringBuilder;')",
+          "METHOD ('Lim/c8;', 'F0', '()J')",
+          "METHOD ('Lcom/tencent/mm/storage/e9;', 'getCreateTime', '()J')",
+          "METHOD ('Lcom/tencent/mm/storage/e9;', 'getType', '()I')",
+          "METHOD ('Lim/c8;', 'z0', '()I')",
+          "METHOD ('Lim/c8;', 'N0', '()Ljava/lang/String;')",
+          "METHOD ('Lim/c8;', 'D0', '()J')",
+          "METHOD ('Ljava/lang/Object;', 'hashCode', '()I')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(Z)Ljava/lang/StringBuilder;')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'toString', '()Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mars/xlog/Log;', 'i', '(Ljava/lang/String;Ljava/lang/String;)V')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'g', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lxl5/c;', '<init>', '(Lvv5/s0;)V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'timeTV', 'Landroid/widget/TextView;')",
+          "FIELD ('Lam5/d;', 'e', 'Ljava/lang/String;')",
+          "METHOD ('Lkc6/o0;', 'P', '(Ljava/lang/CharSequence;)Z')",
+          "METHOD ('Ljava/lang/Boolean;', 'valueOf', '(Z)Ljava/lang/Boolean;')",
+          "METHOD ('Ljava/util/ArrayList;', '<init>', '()V')",
+          "FIELD ('Lzm0/c;', 'a', 'Ljava/lang/ThreadLocal;')",
+          "METHOD ('Ljava/lang/Integer;', 'valueOf', '(I)Ljava/lang/Integer;')",
+          "METHOD ('Ljava/util/ArrayList;', 'add', '(Ljava/lang/Object;)Z')",
+          "METHOD ('Ljava/util/Collections;', 'reverse', '(Ljava/util/List;)V')",
+          "METHOD ('Ljava/util/ArrayList;', 'toArray', '()[Ljava/lang/Object;')",
+          "METHOD ('Lym0/a;', 'd', '(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V')",
+          "METHOD ('Ljava/util/ArrayList;', 'get', '(I)Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/Integer;', 'intValue', '()I')",
+          "METHOD ('Landroid/view/View;', 'setVisibility', '(I)V')",
+          "METHOD ('Lym0/a;', 'f', '(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V')",
+          "METHOD ('Lpp0/u;', 'E', '(Ljava/lang/Boolean;Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Landroid/widget/TextView;', 'setText', '(Ljava/lang/CharSequence;)V')",
+          "METHOD ('Lxl5/d;', '<init>', '(Lxl5/g;Lcom/tencent/mm/storage/e9;)V')",
+          "METHOD ('Landroid/view/View;', 'setOnClickListener', '(Landroid/view/View$OnClickListener;)V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'historyMsgTip', 'Landroid/view/View;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'S', 'J')",
+          "FIELD ('Lxl5/g;', 'f', 'Lgk5/d;')",
+          "METHOD ('Lgp0/j1;', 'v', '(Ljava/lang/Class;)Llp0/a;')",
+          "METHOD ('Lcom/tencent/mm/plugin/messenger/foundation/h2;', 'lj', '()Lcom/tencent/mm/storage/f9;')",
+          "METHOD ('Lgk5/d;', 'x', '()Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mm/sdk/platformtools/y8;', 'J0', '(Ljava/lang/String;)Z')",
+          "METHOD ('Lcom/tencent/mm/storage/f9;', 'Za', '(Ljava/lang/String;)Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mm/plugin/messenger/foundation/h2;', 'fj', '()Lvn3/x;')",
+          "METHOD ('Lcom/tencent/mm/storage/w4;', 'Z0', '(Ljava/lang/String;)J')",
+          "METHOD ('Lcom/tencent/mm/storage/f9;', 'uc', '(Ljava/lang/String;)Z')",
+          "METHOD ('Ldx0/e3;', 'l', '()Ldx0/e3;')",
+          "METHOD ('Lcom/tencent/mm/storage/f9$$t2;', '<init>', '(Lcom/tencent/mm/storage/f9;Ljava/lang/String;Ljava/lang/String;J)V')",
+          "METHOD ('Lcom/tencent/mm/storage/f9$$u2;', '<init>', '(Lcom/tencent/mm/storage/f9;Ljava/lang/String;JLjava/lang/String;)V')",
+          "METHOD ('Ldx0/e3;', 'g', '(Ljava/lang/String;Lr96/a;Lr96/a;)Lcom/tencent/mm/storage/e9;')",
+          "METHOD ('Lcom/tencent/mm/storage/f9;', 'Ud', '(Ljava/lang/String;)Z')",
+          "FIELD ('Ldx0/b3;', 'a', 'Ldx0/b3;')",
+          "FIELD ('Lcom/tencent/mm/storage/f9;', 'r', 'Lqf5/k0;')",
+          "METHOD ('Ldx0/b3;', 'a0', '(Lqf5/k0;Ljava/lang/String;Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;')",
+          "METHOD ('Lcom/tencent/mm/storage/e9;', '<init>', '()V')",
+          "METHOD ('Lcom/tencent/mm/storage/f9;', 'K1', '(J)Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mm/storage/f9;', 'db', '(Ljava/lang/String;)Ljava/lang/String;')",
+          "METHOD ('Lqf5/k0;', 'f', '(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;')",
+          "METHOD ('Landroid/database/Cursor;', 'moveToFirst', '()Z')",
+          "METHOD ('Lcom/tencent/mm/storage/e9;', 'convertFrom', '(Landroid/database/Cursor;)V')",
+          "METHOD ('Landroid/database/Cursor;', 'close', '()V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'noMoreMsgTip', 'Landroid/view/View;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'U', 'Z')",
+          "METHOD ('Lam5/a;', 'i', '()Z')",
+          "FIELD ('Lam5/d;', 'g', 'Z')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'chattingItem', 'Lcom/tencent/mm/ui/chatting/viewitems/b0;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'convertView', 'Landroid/view/View;')",
+          "METHOD ('Lgk5/d;', 'I', '()Z')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/jh;', 'setInterceptTouchEvent', '(Z)V')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'setChatHolder', '(Lcom/tencent/mm/ui/chatting/adapter/q;)V')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'd0', '()Z')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'C', '(Lgk5/d;Lcom/tencent/mm/storage/e9;)Ljava/lang/String;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'p', '(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'o', '(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Ljava/lang/String;Lcom/tencent/mm/storage/e9;)V')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'J', '(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lcom/tencent/mm/storage/e9;)V')",
+          "FIELD ('Lam5/d;', 'h', 'Lhn5/a1;')",
+          "METHOD ('Ljava/lang/Class;', 'getName', '()Ljava/lang/String;')",
+          "FIELD ('Lhn5/a1;', 'b', 'Ljava/lang/String;')",
+          "FIELD ('Lhn5/a1;', 'a', 'Lr96/a;')",
+          "FIELD ('Lhn5/a1;', 'e', 'Ljava/util/List;')",
+          "METHOD ('Ljava/util/ArrayList;', 'clear', '()V')",
+          "METHOD ('Ljava/lang/System;', 'nanoTime', '()J')",
+          "FIELD ('Lhn5/a1;', 'c', 'Ljava/util/List;')",
+          "METHOD ('Ljava/util/ArrayList;', 'iterator', '()Ljava/util/Iterator;')",
+          "METHOD ('Ljava/util/Iterator;', 'hasNext', '()Z')",
+          "METHOD ('Ljava/util/Iterator;', 'next', '()Ljava/lang/Object;')",
+          "METHOD ('Lr96/l;', 'invoke', '(Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/Long;', 'valueOf', '(J)Ljava/lang/Long;')",
+          "FIELD ('Lhn5/a1;', 'f', 'J')",
+          "FIELD ('Lc96/f0;', 'a', 'Lc96/f0;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'getAdapterPosition', '()I')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'm', '(Lcom/tencent/mm/ui/chatting/viewitems/h0;ILgk5/d;Lcom/tencent/mm/storage/e9;)V')",
+          "FIELD ('Lxl5/b;', 'a', 'Z')",
+          "METHOD ('Llb2/e;', 'g', '()Llb2/e;')",
+          "METHOD ('Lcom/tencent/mm/repairer/config/chatting/asyncbind/RepairerConfigChatListAsyncBind_ShowDebugView;', '<init>', '()V')",
+          "METHOD ('Llb2/e;', 'c', '(Lod5/e;)I')",
+          "METHOD ('Lxl5/i;', 'a', '(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Z)V')",
+          "METHOD ('Lxl5/b;', 'a', '()Z')",
+          "METHOD ('Ljava/util/ArrayList;', 'size', '()I')",
+          "FIELD ('Lhn5/a1;', 'd', 'Ljava/util/List;')",
+          "METHOD ('Lc96/l;', '<init>', '(Ljava/lang/Object;Ljava/lang/Object;)V')",
+          "METHOD ('Lxl5/h;', '<init>', '()V')",
+          "METHOD ('Ld96/n0;', 'H0', '(Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/util/List;')",
+          "METHOD ('Ljava/lang/Float;', 'valueOf', '(F)Ljava/lang/Float;')",
+          "METHOD ('Ljava/util/Arrays;', 'copyOf', '([Ljava/lang/Object;I)[Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/String;', 'format', '(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;')",
+          "METHOD ('Ld96/d0;', 'p', '(Ljava/lang/Iterable;I)I')",
+          "METHOD ('Ljava/util/ArrayList;', '<init>', '(I)V')",
+          "METHOD ('Ljava/lang/Iterable;', 'iterator', '()Ljava/util/Iterator;')",
+          "FIELD ('Lc96/l;', 'd', 'Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/Number;', 'intValue', '()I')",
+          "METHOD ('Ljava/lang/StringBuilder;', 'append', '(C)Ljava/lang/StringBuilder;')",
+          "FIELD ('Lc96/l;', 'e', 'Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/Number;', 'floatValue', '()F')",
+          "METHOD ('Ld96/n0;', 'f0', '(Ljava/lang/Iterable;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lr96/l;ILjava/lang/Object;)Ljava/lang/String;')",
+          "FIELD ('Lgk5/d;', 'c', 'Lcom/tencent/mm/ui/chatting/manager/c;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/manager/c;', 'a', '(Ljava/lang/Class;)Leo/e;')",
+          "FIELD ('Lbk5/y;', 'f', 'Lbk5/v;')",
+          "METHOD ('Lam5/d;', 'h', '()I')",
+          "FIELD ('Lbk5/v;', 'p', 'Lbk5/f;')",
+          "FIELD ('Lbk5/f;', 'a', 'Ljava/util/Map;')",
+          "METHOD ('Ljava/util/Map;', 'get', '(Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Ljava/util/Map;', 'put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Ljava/util/List;', 'addAll', '(Ljava/util/Collection;)Z')",
+          "METHOD ('Ljava/lang/Exception;', '<init>', '()V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/m;', 'a', 'Lc96/g;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'n', '(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lam5/d;Ljava/lang/String;)V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/component/v2;', 'm', 'Lcom/tencent/mm/pluginsdk/ui/i0;')",
+          "METHOD ('Landroid/view/View;', 'getVisibility', '()I')",
+          "FIELD ('Lcom/tencent/mm/pluginsdk/ui/i0;', 'b', 'Z')",
+          "FIELD ('Lcom/tencent/mm/pluginsdk/ui/i0;', 'c', 'I')",
+          "METHOD ('Landroid/widget/TextView;', 'setShadowLayer', '(FFFI)V')",
+          "FIELD ('Lcom/tencent/mm/pluginsdk/ui/i0;', 'd', 'Z')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/component/v2;', 'u0', '()I')",
+          "METHOD ('Landroid/view/View;', 'setBackgroundResource', '(I)V')",
+          "METHOD ('Lgk5/d;', 'g', '()Landroid/app/Activity;')",
+          "METHOD ('Landroid/content/Context;', 'getResources', '()Landroid/content/res/Resources;')",
+          "METHOD ('Landroid/content/res/Resources;', 'getColor', '(I)I')",
+          "METHOD ('Landroid/widget/TextView;', 'setTextColor', '(I)V')",
+          "FIELD ('Lxl5/g;', 'm', 'I')",
+          "FIELD ('Lxl5/g;', 'i', 'I')",
+          "METHOD ('Landroid/widget/TextView;', 'setPadding', '(IIII)V')",
+          "METHOD ('Landroid/view/View;', 'getLayoutParams', '()Landroid/view/ViewGroup$LayoutParams;')",
+          "METHOD ('Landroid/content/res/Resources;', 'getDimensionPixelSize', '(I)I')",
+          "METHOD ('Landroid/view/ViewGroup$MarginLayoutParams;', 'setMargins', '(IIII)V')",
+          "METHOD ('Landroid/view/View;', 'setLayoutParams', '(Landroid/view/ViewGroup$LayoutParams;)V')",
+          "METHOD ('Landroid/view/View;', 'setBackgroundColor', '(I)V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'userTV', 'Landroid/widget/TextView;')",
+          "METHOD ('Lkotlin/jvm/internal/o;', 'c', '(Ljava/lang/Object;Ljava/lang/Object;)Z')",
+          "FIELD ('Lcom/tencent/mm/pluginsdk/ui/i0;', 'e', 'Z')",
+          "METHOD ('Landroid/view/View;', 'getContext', '()Landroid/content/Context;')",
+          "METHOD ('Lke5/a;', 'b', '(Landroid/content/Context;I)I')",
+          "METHOD ('Lgk5/d;', 's', '()Landroid/content/res/Resources;')",
+          "FIELD ('Lcom/tencent/mm/pluginsdk/ui/i0;', 'a', 'I')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'maskView', 'Landroid/view/View;')",
+          "METHOD ('Lrn3/m1;', 'a', '(Lcom/tencent/mm/storage/e9;)Lcom/tencent/mm/plugin/msg/MsgIdTalker;')",
+          "METHOD ('Landroid/view/View;', 'setTag', '(Ljava/lang/Object;)V')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/component/ta;', 'y0', '(J)Z')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/component/ta;', 'u0', '(J)J')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'T', 'Z')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/adapter/m;', 'a', '(Lcom/tencent/mm/storage/e9;)Z')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'V', 'Z')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'checkBox', 'Landroid/widget/CheckBox;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'W', 'Ljava/util/concurrent/CopyOnWriteArraySet;')",
+          "METHOD ('Ljava/util/concurrent/CopyOnWriteArraySet;', 'contains', '(Ljava/lang/Object;)Z')",
+          "METHOD ('Landroid/widget/CompoundButton;', 'setChecked', '(Z)V')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'X', 'Landroid/view/View$OnClickListener;')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/h0;', 'showEditView', '(Z)V')",
+          "METHOD ('Ljava/lang/Float;', 'floatValue', '()F')",
+          "METHOD ('Landroid/view/View;', 'setAlpha', '(F)V')",
+          "FIELD ('Lxl5/c;', 'b', 'Lvv5/s0;')",
+          "METHOD ('Lzl5/h;', 'a', '(Lam5/d;)Lzl5/f;')",
+          "FIELD ('Lzl5/e;', 'n', 'Lzl5/f;')",
+          "FIELD ('Lzl5/e;', 'o', 'Lzl5/a;')",
+          "METHOD ('Lzl5/c;', 'b', '(Lam5/d;)Lzl5/a;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'Q', 'Ljava/util/Map;')",
+          "METHOD ('Ljava/util/HashMap;', 'entrySet', '()Ljava/util/Set;')",
+          "METHOD ('Ljava/util/Set;', 'iterator', '()Ljava/util/Iterator;')",
+          "METHOD ('Ljava/util/Map$Entry;', 'getKey', '()Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/Number;', 'longValue', '()J')",
+          "METHOD ('Ljava/util/Map$Entry;', 'getValue', '()Ljava/lang/Object;')",
+          "METHOD ('Ljava/lang/ref/Reference;', 'get', '()Ljava/lang/Object;')",
+          "METHOD ('Ljava/util/HashMap;', 'remove', '(Ljava/lang/Object;)Ljava/lang/Object;')",
+          "FIELD ('Lcom/tencent/mm/ui/chatting/adapter/k;', 'R', 'Ljava/util/Map;')",
+          "METHOD ('Lcom/tencent/mars/xlog/Log;', 'printErrStackTrace', '(Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V')",
+          "METHOD ('Ljava/lang/ref/WeakReference;', '<init>', '(Ljava/lang/Object;)V')",
+          "METHOD ('Ljava/util/HashMap;', 'put', '(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;')",
+          "METHOD ('Lcom/tencent/mm/storage/e9;', 'J2', '()Z')",
+          "METHOD ('Lcom/tencent/mm/ui/chatting/viewitems/b0;', 'M', '()Z')",
+          "FIELD ('Lxl5/g;', 'n', 'Landroid/view/View$OnLayoutChangeListener;')",
+          "METHOD ('Landroid/view/View;', 'addOnLayoutChangeListener', '(Landroid/view/View$OnLayoutChangeListener;)V')"
+        ]
+      },
+      {
+        "name": "j",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;)V",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lkotlin/jvm/internal/o;', 'h', '(Ljava/lang/Object;Ljava/lang/String;)V')",
+          "METHOD ('Lvv5/r;', 'j', '(Landroidx/recyclerview/widget/RecyclerView;)V')",
+          "FIELD ('Lxl5/g;', 'h', 'Lcom/tencent/mm/ui/chatting/adapter/k;')"
+        ]
+      },
+      {
+        "name": "k",
+        "signature": "(Lvv5/s0;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "l",
+        "signature": "(Lvv5/s0;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "m",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Ldx0/p3;",
+    "superclass": "Lim/c8;",
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "p2",
+        "type": "Lqf5/e0;",
+        "flags": 25
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65544,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "getDBInfo",
+        "signature": "()Lqf5/e0;",
+        "flags": 1,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Landroidx/recyclerview/widget/RecyclerView;",
+    "superclass": "Landroid/view/ViewGroup;",
+    "dex": "/tmp/wechat8078_dex/classes17.dex",
+    "sha256": "7f2767e8b7b50eff1af7cff9a2d06f77be5f88b0f253e8d4a0f9351d64f839c3",
+    "fields": [
+      {
+        "name": "h2",
+        "type": "[I",
+        "flags": 25
+      },
+      {
+        "name": "i2",
+        "type": "[I",
+        "flags": 25
+      },
+      {
+        "name": "j2",
+        "type": "[Ljava/lang/Class;",
+        "flags": 25
+      },
+      {
+        "name": "k2",
+        "type": "Landroid/view/animation/Interpolator;",
+        "flags": 25
+      },
+      {
+        "name": "A",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Landroid/view/accessibility/AccessibilityManager;",
+        "flags": 17
+      },
+      {
+        "name": "H",
+        "type": "Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "J1",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "K",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "K1",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "L",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "L1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "M",
+        "type": "Landroidx/recyclerview/widget/j2;",
+        "flags": 1
+      },
+      {
+        "name": "M1",
+        "type": "Landroidx/recyclerview/widget/j3;",
+        "flags": 17
+      },
+      {
+        "name": "N",
+        "type": "Landroid/widget/EdgeEffect;",
+        "flags": 1
+      },
+      {
+        "name": "N1",
+        "type": "Landroidx/recyclerview/widget/r0;",
+        "flags": 1
+      },
+      {
+        "name": "O1",
+        "type": "Landroidx/recyclerview/widget/p0;",
+        "flags": 17
+      },
+      {
+        "name": "P",
+        "type": "Landroid/widget/EdgeEffect;",
+        "flags": 1
+      },
+      {
+        "name": "P1",
+        "type": "Landroidx/recyclerview/widget/h3;",
+        "flags": 17
+      },
+      {
+        "name": "Q",
+        "type": "Landroid/widget/EdgeEffect;",
+        "flags": 1
+      },
+      {
+        "name": "Q1",
+        "type": "Landroidx/recyclerview/widget/w2;",
+        "flags": 1
+      },
+      {
+        "name": "R",
+        "type": "Landroid/widget/EdgeEffect;",
+        "flags": 1
+      },
+      {
+        "name": "R1",
+        "type": "Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "Landroidx/recyclerview/widget/n2;",
+        "flags": 1
+      },
+      {
+        "name": "S1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "T",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "T1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "U",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "U1",
+        "type": "Landroidx/recyclerview/widget/l2;",
+        "flags": 17
+      },
+      {
+        "name": "V",
+        "type": "Landroid/view/VelocityTracker;",
+        "flags": 1
+      },
+      {
+        "name": "V1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "W1",
+        "type": "Landroidx/recyclerview/widget/m3;",
+        "flags": 1
+      },
+      {
+        "name": "X1",
+        "type": "Landroidx/recyclerview/widget/i2;",
+        "flags": 1
+      },
+      {
+        "name": "Y1",
+        "type": "[I",
+        "flags": 17
+      },
+      {
+        "name": "Z1",
+        "type": "Ln3/f0;",
+        "flags": 1
+      },
+      {
+        "name": "a2",
+        "type": "[I",
+        "flags": 17
+      },
+      {
+        "name": "b2",
+        "type": "[I",
+        "flags": 17
+      },
+      {
+        "name": "c2",
+        "type": "[I",
+        "flags": 17
+      },
+      {
+        "name": "d",
+        "type": "Landroidx/recyclerview/widget/b3;",
+        "flags": 17
+      },
+      {
+        "name": "d2",
+        "type": "[I",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "type": "Landroidx/recyclerview/widget/z2;",
+        "flags": 17
+      },
+      {
+        "name": "e2",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "Landroidx/recyclerview/widget/RecyclerView$SavedState;",
+        "flags": 1
+      },
+      {
+        "name": "f2",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "Landroidx/recyclerview/widget/c;",
+        "flags": 1
+      },
+      {
+        "name": "g2",
+        "type": "Landroidx/recyclerview/widget/c4;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "Landroidx/recyclerview/widget/o;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Landroidx/recyclerview/widget/d4;",
+        "flags": 17
+      },
+      {
+        "name": "l1",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "type": "Landroid/graphics/Rect;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Landroid/graphics/Rect;",
+        "flags": 17
+      },
+      {
+        "name": "p0",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "p1",
+        "type": "Landroidx/recyclerview/widget/u2;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Landroid/graphics/RectF;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Landroidx/recyclerview/widget/f2;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Landroidx/recyclerview/widget/RecyclerView$LayoutManager;",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Landroidx/recyclerview/widget/a3;",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "Ljava/util/ArrayList;",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Ljava/util/ArrayList;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Landroidx/recyclerview/widget/v2;",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "x1",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "y",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y0",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "y1",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "z",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65544,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "A0",
+        "signature": "(Landroid/view/View;Landroid/graphics/Rect;)V",
+        "flags": 8,
+        "references": [
+          "METHOD ('Landroid/view/View;', 'getLayoutParams', '()Landroid/view/ViewGroup$LayoutParams;')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView$LayoutParams;', 'e', 'Landroid/graphics/Rect;')",
+          "METHOD ('Landroid/view/View;', 'getLeft', '()I')",
+          "FIELD ('Landroid/graphics/Rect;', 'left', 'I')",
+          "FIELD ('Landroid/view/ViewGroup$MarginLayoutParams;', 'leftMargin', 'I')",
+          "METHOD ('Landroid/view/View;', 'getTop', '()I')",
+          "FIELD ('Landroid/graphics/Rect;', 'top', 'I')",
+          "FIELD ('Landroid/view/ViewGroup$MarginLayoutParams;', 'topMargin', 'I')",
+          "METHOD ('Landroid/view/View;', 'getRight', '()I')",
+          "FIELD ('Landroid/graphics/Rect;', 'right', 'I')",
+          "FIELD ('Landroid/view/ViewGroup$MarginLayoutParams;', 'rightMargin', 'I')",
+          "METHOD ('Landroid/view/View;', 'getBottom', '()I')",
+          "FIELD ('Landroid/graphics/Rect;', 'bottom', 'I')",
+          "FIELD ('Landroid/view/ViewGroup$MarginLayoutParams;', 'bottomMargin', 'I')",
+          "METHOD ('Landroid/graphics/Rect;', 'set', '(IIII)V')"
+        ]
+      },
+      {
+        "name": "I",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V",
+        "flags": 4105,
+        "references": []
+      },
+      {
+        "name": "J",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;I)V",
+        "flags": 4105,
+        "references": []
+      },
+      {
+        "name": "K",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;)Z",
+        "flags": 4105,
+        "references": []
+      },
+      {
+        "name": "M",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView;II)V",
+        "flags": 4105,
+        "references": []
+      },
+      {
+        "name": "S",
+        "signature": "(Landroidx/recyclerview/widget/k3;)V",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "Z0",
+        "signature": "()V",
+        "flags": 2,
+        "references": []
+      },
+      {
+        "name": "getScrollingChildHelper",
+        "signature": "()Ln3/f0;",
+        "flags": 2,
+        "references": []
+      },
+      {
+        "name": "p0",
+        "signature": "(Landroid/view/View;)Landroidx/recyclerview/widget/RecyclerView;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "y0",
+        "signature": "(Landroid/view/View;)Landroidx/recyclerview/widget/k3;",
+        "flags": 9,
+        "references": []
+      },
+      {
+        "name": "B0",
+        "signature": "(Landroid/view/View;)Landroid/graphics/Rect;",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "C0",
+        "signature": "(I)Landroidx/recyclerview/widget/p2;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "D0",
+        "signature": "(I)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "E0",
+        "signature": "()Z",
+        "flags": 1,
+        "references": [
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'z', 'Z')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'I', 'Z')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'g', 'Landroidx/recyclerview/widget/c;')",
+          "METHOD ('Landroidx/recyclerview/widget/c;', 'g', '()Z')"
+        ]
+      },
+      {
+        "name": "F0",
+        "signature": "()V",
+        "flags": 1,
+        "references": [
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'u', 'Ljava/util/ArrayList;')",
+          "METHOD ('Ljava/util/ArrayList;', 'size', '()I')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 's', 'Landroidx/recyclerview/widget/RecyclerView$LayoutManager;')",
+          "METHOD ('Landroidx/recyclerview/widget/RecyclerView$LayoutManager;', 'assertNotInLayoutOrScroll', '(Ljava/lang/String;)V')",
+          "METHOD ('Landroidx/recyclerview/widget/RecyclerView;', 'I0', '()V')",
+          "METHOD ('Landroidx/recyclerview/widget/RecyclerView;', 'requestLayout', '()V')"
+        ]
+      },
+      {
+        "name": "G0",
+        "signature": "()Z",
+        "flags": 1,
+        "references": [
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'K', 'I')"
+        ]
+      },
+      {
+        "name": "H0",
+        "signature": "(I)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "I0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "J0",
+        "signature": "(IIZ)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "K0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "L0",
+        "signature": "(Z)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "M0",
+        "signature": "(Landroid/view/MotionEvent;)V",
+        "flags": 17,
+        "references": [
+          "METHOD ('Landroid/view/MotionEvent;', 'getActionIndex', '()I')",
+          "METHOD ('Landroid/view/MotionEvent;', 'getPointerId', '(I)I')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'U', 'I')",
+          "METHOD ('Landroid/view/MotionEvent;', 'getX', '(I)F')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'x0', 'I')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'W', 'I')",
+          "METHOD ('Landroid/view/MotionEvent;', 'getY', '(I)F')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'y0', 'I')",
+          "FIELD ('Landroidx/recyclerview/widget/RecyclerView;', 'p0', 'I')"
+        ]
+      },
+      {
+        "name": "N",
+        "signature": "(Landroidx/recyclerview/widget/k3;)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "N0",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "O",
+        "signature": "(Landroidx/recyclerview/widget/p2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "O0",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "P",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView$a;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "P0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "Q",
+        "signature": "(Landroidx/recyclerview/widget/v2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Q0",
+        "signature": "()V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "R",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "R0",
+        "signature": "(Z)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "S0",
+        "signature": "(Landroidx/recyclerview/widget/k3;Landroidx/recyclerview/widget/m2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "T",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "T0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "U",
+        "signature": "(II)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "U0",
+        "signature": "(Landroidx/recyclerview/widget/p2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "V",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "V0",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "W",
+        "signature": "(II)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "W0",
+        "signature": "(Landroidx/recyclerview/widget/v2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "X",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "X0",
+        "signature": "(Landroidx/recyclerview/widget/w2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "Y",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "Y0",
+        "signature": "(Landroid/view/View;Landroid/view/View;)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "Z",
+        "signature": "()V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "a0",
+        "signature": "()V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "a1",
+        "signature": "(IILandroid/view/MotionEvent;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "addFocusables",
+        "signature": "(Ljava/util/ArrayList;II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "b0",
+        "signature": "(II[I[II)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "b1",
+        "signature": "(II[I)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "c0",
+        "signature": "(IIII[II)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "c1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "checkLayoutParams",
+        "signature": "(Landroid/view/ViewGroup$LayoutParams;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "computeHorizontalScrollExtent",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "computeHorizontalScrollOffset",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "computeHorizontalScrollRange",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "computeVerticalScrollExtent",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "computeVerticalScrollOffset",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "computeVerticalScrollRange",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "d0",
+        "signature": "(II)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "d1",
+        "signature": "(IILandroid/view/animation/Interpolator;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "dispatchNestedFling",
+        "signature": "(FFZ)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "dispatchNestedPreFling",
+        "signature": "(FF)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "dispatchNestedPreScroll",
+        "signature": "(II[I[I)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "dispatchNestedScroll",
+        "signature": "(IIII[I)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "dispatchRestoreInstanceState",
+        "signature": "(Landroid/util/SparseArray;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "dispatchSaveInstanceState",
+        "signature": "(Landroid/util/SparseArray;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "draw",
+        "signature": "(Landroid/graphics/Canvas;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "drawChild",
+        "signature": "(Landroid/graphics/Canvas;Landroid/view/View;J)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "e0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "e1",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "f0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "f1",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "focusSearch",
+        "signature": "(Landroid/view/View;I)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "g0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "g1",
+        "signature": "(Z)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "generateDefaultLayoutParams",
+        "signature": "()Landroid/view/ViewGroup$LayoutParams;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "generateLayoutParams",
+        "signature": "(Landroid/util/AttributeSet;)Landroid/view/ViewGroup$LayoutParams;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "generateLayoutParams",
+        "signature": "(Landroid/view/ViewGroup$LayoutParams;)Landroid/view/ViewGroup$LayoutParams;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getAdapter",
+        "signature": "()Landroidx/recyclerview/widget/f2;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getBaseline",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getChildDrawingOrder",
+        "signature": "(II)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getClipToPadding",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getCompatAccessibilityDelegate",
+        "signature": "()Landroidx/recyclerview/widget/m3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getEdgeEffectFactory",
+        "signature": "()Landroidx/recyclerview/widget/j2;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getItemAnimator",
+        "signature": "()Landroidx/recyclerview/widget/n2;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getItemDecorationCount",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getLayoutManager",
+        "signature": "()Landroidx/recyclerview/widget/RecyclerView$LayoutManager;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getMaxFlingVelocity",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getMinFlingVelocity",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getNanoTime",
+        "signature": "()J",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "getOnFlingListener",
+        "signature": "()Landroidx/recyclerview/widget/u2;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getPreserveFocusAfterLayout",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getRecycledViewPool",
+        "signature": "()Landroidx/recyclerview/widget/y2;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "getScrollState",
+        "signature": "()I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "h0",
+        "signature": "()V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "h1",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "hasNestedScrollingParent",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "i",
+        "signature": "(Landroidx/recyclerview/widget/w2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "i0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "isAttachedToWindow",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "isNestedScrollingEnabled",
+        "signature": "()Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "k0",
+        "signature": "(Landroidx/recyclerview/widget/h3;)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "l0",
+        "signature": "(FF)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "m0",
+        "signature": "(Landroid/view/View;)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "n0",
+        "signature": "(Landroid/view/View;)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "o0",
+        "signature": "([I)V",
+        "flags": 17,
+        "references": []
+      },
+      {
+        "name": "onAttachedToWindow",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onDetachedFromWindow",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onDraw",
+        "signature": "(Landroid/graphics/Canvas;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onGenericMotionEvent",
+        "signature": "(Landroid/view/MotionEvent;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onInterceptTouchEvent",
+        "signature": "(Landroid/view/MotionEvent;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onLayout",
+        "signature": "(ZIIII)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onMeasure",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onRequestFocusInDescendants",
+        "signature": "(ILandroid/graphics/Rect;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onRestoreInstanceState",
+        "signature": "(Landroid/os/Parcelable;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onSaveInstanceState",
+        "signature": "()Landroid/os/Parcelable;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onSizeChanged",
+        "signature": "(IIII)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "onTouchEvent",
+        "signature": "(Landroid/view/MotionEvent;)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "q0",
+        "signature": "(I)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "r",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "r0",
+        "signature": "(IZ)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "removeDetachedView",
+        "signature": "(Landroid/view/View;Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "requestChildFocus",
+        "signature": "(Landroid/view/View;Landroid/view/View;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "requestChildRectangleOnScreen",
+        "signature": "(Landroid/view/View;Landroid/graphics/Rect;Z)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "requestDisallowInterceptTouchEvent",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "requestLayout",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "s0",
+        "signature": "(II)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "scrollBy",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "scrollTo",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "sendAccessibilityEventUnchecked",
+        "signature": "(Landroid/view/accessibility/AccessibilityEvent;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setAccessibilityDelegateCompat",
+        "signature": "(Landroidx/recyclerview/widget/m3;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setAdapter",
+        "signature": "(Landroidx/recyclerview/widget/f2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setChildDrawingOrderCallback",
+        "signature": "(Landroidx/recyclerview/widget/i2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setClipToPadding",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setEdgeEffectFactory",
+        "signature": "(Landroidx/recyclerview/widget/j2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setHasFixedSize",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setItemAnimator",
+        "signature": "(Landroidx/recyclerview/widget/n2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setItemViewCacheSize",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setLayoutFrozen",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setLayoutManager",
+        "signature": "(Landroidx/recyclerview/widget/RecyclerView$LayoutManager;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setNestedScrollingEnabled",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setOnFlingListener",
+        "signature": "(Landroidx/recyclerview/widget/u2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setOnScrollListener",
+        "signature": "(Landroidx/recyclerview/widget/w2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setPreserveFocusAfterLayout",
+        "signature": "(Z)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setRecycledViewPool",
+        "signature": "(Landroidx/recyclerview/widget/y2;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setRecyclerListener",
+        "signature": "(Landroidx/recyclerview/widget/a3;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setScrollState",
+        "signature": "(I)V",
+        "flags": 0,
+        "references": []
+      },
+      {
+        "name": "setScrollingTouchSlop",
+        "signature": "(I)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "setViewCacheExtension",
+        "signature": "(Landroidx/recyclerview/widget/i3;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "smoothScrollBy",
+        "signature": "(II)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "startNestedScroll",
+        "signature": "(I)Z",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "stopNestedScroll",
+        "signature": "()V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "t0",
+        "signature": "(Landroidx/recyclerview/widget/k3;)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "u0",
+        "signature": "(Landroidx/recyclerview/widget/k3;)J",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "v0",
+        "signature": "(Landroid/view/View;)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "w0",
+        "signature": "(Landroid/view/View;)I",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "x0",
+        "signature": "(Landroid/view/View;)Landroidx/recyclerview/widget/k3;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "z0",
+        "signature": "(Landroid/view/View;Landroid/graphics/Rect;)V",
+        "flags": 1,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lvv5/c;",
+    "superclass": "Ljava/lang/Object;",
+    "dex": "/tmp/wechat8078_dex/classes2.dex",
+    "sha256": "947089d2cf70ffabe9f94bab1c29dfe3806303c4ce867c96f745f81f879ed357",
+    "fields": [],
+    "methods": [
+      {
+        "name": "getItemId",
+        "signature": "()J",
+        "flags": 1025,
+        "references": []
+      },
+      {
+        "name": "h",
+        "signature": "()I",
+        "flags": 1025,
+        "references": []
+      }
+    ]
+  },
+  {
+    "class": "Lvv5/s0;",
+    "superclass": "Lvv5/r0;",
+    "dex": "/tmp/wechat8078_dex/classes2.dex",
+    "sha256": "947089d2cf70ffabe9f94bab1c29dfe3806303c4ce867c96f745f81f879ed357",
+    "fields": [
+      {
+        "name": "e",
+        "type": "Landroid/content/Context;",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "Landroidx/recyclerview/widget/f2;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Lx4/a;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "Ljava/lang/Object;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Ljava/lang/Object;",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "Landroidx/recyclerview/widget/RecyclerView;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/view/View;Lx4/a;)V",
+        "flags": 65537,
+        "references": []
+      },
+      {
+        "name": "n",
+        "signature": "()Ljava/lang/Object;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "o",
+        "signature": "()Landroid/content/Context;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "p",
+        "signature": "()Landroidx/recyclerview/widget/RecyclerView;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "s",
+        "signature": "(I)Landroid/view/View;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "t",
+        "signature": "(Ljava/lang/Object;)V",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "u",
+        "signature": "(II)Lvv5/s0;",
+        "flags": 1,
+        "references": [
+          "METHOD ('Lvv5/s0;', 's', '(I)Landroid/view/View;')",
+          "METHOD ('Landroid/widget/TextView;', 'setText', '(I)V')"
+        ]
+      },
+      {
+        "name": "v",
+        "signature": "(ILjava/lang/CharSequence;)Lvv5/s0;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "w",
+        "signature": "(II)Lvv5/s0;",
+        "flags": 1,
+        "references": []
+      },
+      {
+        "name": "x",
+        "signature": "(II)Lvv5/s0;",
+        "flags": 1,
+        "references": []
+      }
+    ]
+  }
+]

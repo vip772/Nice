@@ -1,0 +1,21 @@
+{
+  "base_head": "a486ff109ce756158c4fdda51f8f669cba938f70",
+  "version": "1.0.43",
+  "version_code": 52,
+  "results": [
+    {
+      "name": "coexistence",
+      "command": "python3 scripts/check_balance_coexistence.py",
+      "return_code": 1,
+      "seconds": 73.73,
+      "log": "coexistence.log",
+      "log_sha256": "a50d1be56ae16d24ed4a748ac2d39484f553960cbfad8828bde39a8cae6590f0"
+    }
+  ],
+  "input_count": 734,
+  "input_hashes_unchanged": true,
+  "changed_inputs": [],
+  "diff_check": 0,
+  "complete": false,
+  "scope": "Static, SDK/API102 and Compose compilation, explicit Android/WeChat/Binder JVM boundaries. No Gradle/APK/R8, CI, ART, device or performance acceptance."
+}
