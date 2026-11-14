@@ -25,7 +25,8 @@ internal class ForwardUi(private val context: FeatureContext,
     internal class Page(
         val title: String, val summary: String, val kind: Int,
         val labels: List<Pair<String, String>>, val groups: List<Boolean>, val avatars: List<String>,
-        val confirm: String, val select: (List<Int>) -> Unit, val dismiss: () -> Unit
+        val confirm: String, val select: (List<Int>) -> Unit, val dismiss: () -> Unit,
+        val voiceAction: ((Int) -> Unit)? = null
     ) {
         @Volatile var connection: Connection? = null
     }
@@ -38,6 +39,16 @@ internal class ForwardUi(private val context: FeatureContext,
 
     inner class DialogHandle internal constructor(private val page: Page) : AutoCloseable {
         override fun close() { page.connection?.takeIf { it.page === page }?.let { release(it, false) } }
+        fun voiceState(busy: Boolean, status: String, audio: android.os.ParcelFileDescriptor? = null, duration: Int = 0) {
+            val connection = page.connection ?: return
+            if (closed || !context.isActive() || connection.released || current !== connection ||
+                connection.page !== page || page.kind != P.KIND_VOICE) return
+            connection.remote?.send(P.VOICE_STATE, Bundle().apply {
+                putInt("revision", connection.revision); putBoolean("busy", busy)
+                putString("status", status.take(256)); putInt("duration", duration.coerceAtLeast(0))
+                if (audio != null) putParcelable("audio", audio)
+            })
+        }
         fun transition(action: () -> Unit) {
             val connection = page.connection
             if (closed || !context.isActive() || connection == null || current !== connection || connection.released) return
@@ -63,6 +74,10 @@ internal class ForwardUi(private val context: FeatureContext,
 
     fun showLoading(activity: Activity, onDismiss: () -> Unit, title: String, message: String): DialogHandle =
         open(activity, Page(title, message, 3, emptyList(), emptyList(), emptyList(), "", {}, onDismiss))
+
+    fun showFavoriteVoice(activity: Activity, onAction: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
+        open(activity, Page("发送收藏语音", "发送到当前聊天？", P.KIND_VOICE, emptyList(),
+            emptyList(), emptyList(), "发送", {}, onDismiss, onAction))
 
     private fun open(activity: Activity, page: Page): DialogHandle {
         check(!closed && context.isActive() && page.labels.size <= ContactDirectoryProtocol.MAX_CONTACTS)
@@ -96,10 +111,14 @@ internal class ForwardUi(private val context: FeatureContext,
                 }
                 when (code) {
                     P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
+                    P.VOICE_PREVIEW, P.VOICE_SEND -> {
+                        if (data != null && data.getInt("revision", -1) == connection.revision &&
+                            connection.page.kind == P.KIND_VOICE) connection.page.voiceAction?.invoke(code)
+                    }
                     P.SELECT -> {
                         val chosen = data?.getIntegerArrayList("selected").orEmpty().distinct()
                         val active = connection.page
-                        if (active.kind == 3 || chosen.isEmpty() || chosen.size > P.MAX_SELECTION ||
+                        if (active.kind >= 3 || chosen.isEmpty() || chosen.size > P.MAX_SELECTION ||
                             chosen.any { it !in active.labels.indices } || active.kind == 0 && chosen.size != 1) return
                         ui.release(connection, false)
                         active.select(chosen)

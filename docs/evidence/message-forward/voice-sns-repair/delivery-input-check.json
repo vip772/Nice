@@ -1,0 +1,27 @@
+{
+  "baseline": "01d6e1cab737df070083e58c57a57f1c57479430",
+  "branch": "dev",
+  "versionName": "1.0.54",
+  "versionCode": 63,
+  "checks": {
+    "compose": 0,
+    "project": 0,
+    "provider": 0,
+    "forward": 0,
+    "avatar": 0
+  },
+  "inputs": 885,
+  "current_equals_before_and_after": true,
+  "pl_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "pl_clean": true,
+  "diff_check": true,
+  "new_files": 0,
+  "credential_pattern_candidates": 0,
+  "edited_doc_local_links_valid": true,
+  "native_contract_checked": 18,
+  "post_commit_requires": [
+    "git show --check",
+    "git ls-remote origin refs/heads/dev equals local HEAD",
+    "git status --porcelain empty"
+  ]
+}

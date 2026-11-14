@@ -1,0 +1,121 @@
+{
+  "wechat": "8.0.78/3180",
+  "read_only": true,
+  "methods": 12,
+  "fields": 6,
+  "checked": 18,
+  "dexes": {
+    "classes16.dex": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+    "classes6.dex": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  "declarations": {
+    "Lcom/tencent/mm/ui/MMActivity;->enableOptionMenu(Z)V": {
+      "dex": "classes16.dex",
+      "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/model/j7;->o(Ljava/lang/String;Lpc5/jp4;)Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 9,
+      "static": true
+    },
+    "Lcom/tencent/mm/plugin/sns/model/j7;->p(Lpc5/jp4;)Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 9,
+      "static": true
+    },
+    "Lcom/tencent/mm/plugin/sns/model/j7;->q(Lpc5/jp4;)Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 9,
+      "static": true
+    },
+    "Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI$10;->e:Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 4113,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI$10;->onMenuItemClick(Landroid/view/MenuItem;)Z": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/storage/r7;->c:Lcom/tencent/mm/storage/r7;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 25,
+      "static": true
+    },
+    "Lpc5/jp4;->g:Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lpc5/jp4;->i:Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lpc5/jp4;->n:I": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lpc5/jp4;->q:Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/model/n0;->d(Lpc5/jp4;ILmh4/s0;Lcom/tencent/mm/storage/r7;)Z": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 9,
+      "static": true
+    },
+    "Lcom/tencent/mm/plugin/sns/model/t7;->m(Lpc5/jp4;ILjava/lang/String;ZZILjava/lang/String;)Z": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/storage/f2;->L1(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->F7(Landroid/os/Bundle;)V": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->L7()V": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    },
+    "Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->getLocalid()Ljava/lang/String;": {
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "flags": 1,
+      "static": false
+    }
+  }
+}

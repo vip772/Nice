@@ -40,8 +40,16 @@ internal class MessageForwardHooker(
     private val executor = ForwardExecutor(context)
     private val systemShare = MessageForwardSystemShare(host)
     private val chatLivePhotoResolver = ChatLivePhotoResolver(host, logger)
+    private var snsEditor: SnsForwardEditor? = null
 
     fun install() {
+        if (context.setting(S.SNS_ENABLED)) {
+            val editor = SnsForwardEditor(host, snsResolver, ::putPreparedImageItems)
+            context.own(editor)
+            snsEditor = editor
+            host.snsEditor = editor
+            editor.install()
+        }
         if (context.setting(S.CHAT_ENABLED)) {
             chatLivePhotoResolver.warmup()
             host.single.menuCreateMethods(context, logger).also { check(it.isNotEmpty()) }.forEach { method ->
@@ -244,19 +252,7 @@ internal class MessageForwardHooker(
         if (activity.intent?.getBooleanExtra("key_is_biz_chat", false) == true) {
             toast(activity, "暂不支持企业会话语音转发"); return true
         }
-        host.ui.showChoices(activity, "发送收藏语音", "发送到当前聊天？", listOf("发送" to ""), {
-            if (favoriteForwardEnabled() && !activity.isFinishing && !activity.isDestroyed) {
-                startSend(activity, listOf(target), "收藏语音", { null }) { targets, complete ->
-                    host.coordinator.enqueueScheduledItems(host.coordinator.CHANNEL_MODULE,
-                        listOf(favoriteContent(localId)), targets, 0, 0) { success, total, stopped ->
-                        complete(success, total, stopped)
-                        if (success == total && !stopped) main.post {
-                            if (favoriteForwardEnabled() && !activity.isFinishing && !activity.isDestroyed) activity.finish()
-                        }
-                    }
-                }
-            }
-        }, {})
+        host.favoriteVoiceDialog.show(activity, localId, target)
         return true
     }
 
@@ -549,9 +545,8 @@ internal class MessageForwardHooker(
             ),
             onSelected = { index ->
                 when (index) {
-                    0 -> prepareSnsForward(activity, snapshot, "转发到朋友圈") { prepared ->
-                        forwardPreparedSnsToMoments(activity, prepared)
-                    }
+                    0 -> if (snapshot.isImage || snapshot.isVideo) snsEditor?.open(activity, snapshot)
+                        else forwardPreparedSnsToMoments(activity, PreparedSnsForward(snapshot.text))
                     1 -> chooseSnsDirectTargets(activity, snapshot)
                     2 -> prepareSnsForward(activity, snapshot, "分享朋友圈") { prepared ->
                         submitPreparation { systemShare.shareSns(activity, prepared)?.let { toast(activity, it) } }
@@ -647,7 +642,7 @@ internal class MessageForwardHooker(
         val loading = host.ui.showLoading(
             activity = activity,
             onDismiss = {
-                if (!closingForTransition.get()) canceled.set(true)
+                if (!closingForTransition.get()) snsResolver.cancel(canceled)
             },
             title = title,
             message = if (snapshot.isImage || snapshot.isVideo) "" else "正在读取朋友圈..."

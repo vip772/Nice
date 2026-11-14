@@ -1,5 +1,13 @@
 package com.nice.mm.runtime.host.forward
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.lifecycle.DeferredCleanup
+import com.nice.mm.core.lifecycle.ResourceBudget
+import com.nice.mm.core.lifecycle.SharedTasks
+import com.nice.mm.runtime.host.HostEnvironment
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Future
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -74,7 +82,7 @@ internal data class PreparedSnsForward(
 internal class SnsForwardContentResolver(
     private val host: ForwardHost,
     private val logger: (String, Throwable?) -> Unit
-) : AutoCloseable {
+) : DeferredCleanup {
     private val context = host.context
     private val localMediaMethods = host.snsLocal.locate(context, logger)
     private val nativeMediaMethods = host.snsNative.locate(context, logger)
@@ -83,6 +91,7 @@ internal class SnsForwardContentResolver(
     private val lifecycleLock = Any()
     @Volatile private var closed = false
     private val pendingMain = linkedSetOf<MainCall>()
+    private val batches = ConcurrentHashMap.newKeySet<Preparation>()
     private inner class MainCall(var action: (() -> Boolean)?) : Runnable {
         val done = CountDownLatch(1)
         val result = AtomicBoolean(false)
@@ -110,7 +119,9 @@ internal class SnsForwardContentResolver(
             closed = true
             pendingMain.toList().forEach { it.discard() }
         }
+        batches.toList().forEach { cancel(it.canceled) }
         downloads.close()
+        workers.close()
     }
     private val mainHandler = ForwardHandler(context)
 
@@ -149,83 +160,157 @@ internal class SnsForwardContentResolver(
         }.getOrNull()
     }
 
-    fun prepare(snapshot: SnsForwardSnapshot, canceled: AtomicBoolean): PreparedSnsForward {
-        if (canceled.get()) throw InterruptedException("已取消")
-        return when {
-            snapshot.isImage -> {
-                val selected = snapshot.media.take(MAX_IMAGES)
-                val images = selected.mapIndexed { index, media ->
-                    resolveLocalImage(media, index, canceled)
-                }.toMutableList()
-                val requested = selected.mapIndexed { index, media ->
-                    images[index] == null && triggerImageDownload(media)
+    /** Two nonblocking worker lanes, stable source order, one cross-generation preparation. */
+    fun prepareAsync(snapshot: SnsForwardSnapshot, canceled: AtomicBoolean,
+        complete: (Result<PreparedSnsForward>) -> Unit) {
+        val permit = try { PREPARATIONS.reserve(context.id(), 1) }
+        catch (failure: Throwable) { complete(Result.failure(failure)); return }
+        val batch = Preparation(snapshot, canceled, permit, complete)
+        batches.add(batch)
+        batch.start()
+    }
+
+    private inner class Preparation(val snapshot: SnsForwardSnapshot, val canceled: AtomicBoolean,
+        val permit: AutoCloseable, val complete: (Result<PreparedSnsForward>) -> Unit) {
+        private val count = if (snapshot.isImage && snapshot.media.size > 1) 2 else 1
+        private val remaining = AtomicInteger(count)
+        private val index = AtomicInteger()
+        private val failure = AtomicReference<Throwable?>()
+        private val images = arrayOfNulls<PreparedSnsImage>(snapshot.media.size.coerceAtMost(MAX_IMAGES))
+        private var value: PreparedSnsForward? = null
+        private val lanes = List(count) { Lane() }
+        inner class Lane : Runnable {
+            val state = AtomicInteger() // queued, running, actually exited
+            @Volatile var future: Future<*>? = null
+            override fun run() {
+                if (!state.compareAndSet(0, 1)) return
+                try {
+                    checkActive(canceled)
+                    if (snapshot.isImage) {
+                        while (failure.get() == null) {
+                            val next = index.getAndIncrement()
+                            if (next >= images.size) break
+                            images[next] = prepareImage(snapshot, snapshot.media[next], next, canceled)
+                        }
+                    } else value = prepare(snapshot, canceled)
+                } catch (error: Throwable) { failure.compareAndSet(null, error) }
+                finally { state.set(2); finished() }
+            }
+            fun cancelQueued() {
+                future?.cancel(true)
+                if (state.compareAndSet(0, 2)) finished()
+            }
+        }
+        fun start() {
+            for (lane in lanes) {
+                try {
+                    if (closed || canceled.get()) throw InterruptedException()
+                    lane.future = workers.submit(lane)
+                    if (closed || canceled.get()) lane.cancelQueued()
+                } catch (error: Throwable) {
+                    failure.compareAndSet(null, error)
+                    lane.cancelQueued()
                 }
-                val deadline = SystemClock.elapsedRealtime() + NATIVE_IMAGE_TIMEOUT_MS
-                selected.forEachIndexed { index, media ->
-                    if (images[index] == null && requested[index]) {
-                        images[index] = waitForLocalImage(media, index, canceled, deadline)
-                    }
-                    if (images[index] == null) {
-                        images[index] = downloadMedia(
-                            urls = listOf(media.url),
-                            cacheKey = "${snapshot.id}_${media.id}_$index",
-                            extension = "jpg",
-                            maxBytes = MAX_IMAGE_BYTES,
-                            canceled = canceled
-                        )?.let { path ->
-                            path.takeIf(::isUsableImage) ?: run {
-                                host.disk.discard(path)
-                                null
-                            }
+            }
+        }
+        fun cancel() { lanes.forEach { it.cancelQueued() } }
+        private fun finished() {
+            if (remaining.decrementAndGet() != 0) return
+            val error = failure.get() ?: if (closed || canceled.get() || !context.isActive()) InterruptedException() else null
+            val result = if (error != null) Result.failure(error) else runCatching {
+                if (snapshot.isImage) {
+                    check(images.isNotEmpty())
+                    PreparedSnsForward(snapshot.text, images.map { checkNotNull(it) })
+                }
+                else checkNotNull(value)
+            }
+            if (result.isFailure) {
+                images.filterNotNull().flatMap { listOf(it.imagePath, it.liveVideoPath) }.forEach(host.disk::discard)
+                value?.paths()?.forEach(host.disk::discard)
+            }
+            batches.remove(this)
+            permit.close()
+            complete(result)
+        }
+    }
+    fun cancel(canceled: AtomicBoolean) {
+        canceled.set(true)
+        downloads.cancel(canceled)
+        batches.filter { it.canceled === canceled }.forEach { it.cancel() }
+    }
+    override fun cleanupComplete() = closed && batches.isEmpty() && workers.size() == 0 && downloads.cleanupComplete()
+    private fun checkActive(canceled: AtomicBoolean) {
+        if (closed || canceled.get() || !host.sameAccount() || Thread.currentThread().isInterrupted) throw InterruptedException()
+    }
+
+    fun prepare(snapshot: SnsForwardSnapshot, canceled: AtomicBoolean): PreparedSnsForward {
+        HostEnvironment.requireWorker()
+        checkActive(canceled)
+        val owned = ArrayList<String>()
+        try {
+            return when {
+                snapshot.isImage -> {
+                    val items = snapshot.media.take(MAX_IMAGES).mapIndexed { index, media ->
+                        prepareImage(snapshot, media, index, canceled).also {
+                            owned.add(it.imagePath); owned.add(it.liveVideoPath)
                         }
                     }
+                    check(items.isNotEmpty()) { "未找到朋友圈图片" }
+                    PreparedSnsForward(snapshot.text, items)
                 }
-                val resolved = images.mapIndexed { index, path ->
-                    path ?: throw IllegalStateException("第${index + 1}张图片下载失败")
+                snapshot.isVideo -> {
+                    val media = snapshot.media.firstOrNull() ?: error("未找到朋友圈视频")
+                    val video = resolveVideoFile(snsLocalId(snapshot.id), media,
+                        "${snapshot.id}_${media.id}_video", canceled) ?: error("朋友圈视频下载失败")
+                    owned.add(video)
+                    val thumb = resolveLocalVideoThumb(media, canceled)
+                        ?: generateVideoThumb(video, "${snapshot.id}_${media.id}", canceled)
+                        ?: error("朋友圈视频封面生成失败")
+                    owned.add(thumb)
+                    checkActive(canceled)
+                    PreparedSnsForward(snapshot.text, video = video, videoThumb = thumb)
                 }
-                if (resolved.isEmpty()) throw IllegalStateException("未找到朋友圈图片")
-                val imageItems = selected.mapIndexed { index, media ->
-                    val imagePath = resolved[index]
-                    val liveMedia = media.livePhotoVideo
-                        ?: return@mapIndexed PreparedSnsImage(imagePath)
-                    val liveVideo = resolveVideoFile(
-                        snsId = snapshot.id,
-                        media = liveMedia,
-                        cacheKey = "${snapshot.id}_${media.id}_${liveMedia.id}_live",
-                        canceled = canceled
-                    )
-                    if (liveVideo == null) {
-                        logger("第${index + 1}张实况视频下载失败，保留静态封面", null)
-                        return@mapIndexed PreparedSnsImage(imagePath)
-                    }
-                    val duration = videoDurationMillis(liveVideo)
-                        .takeIf { it > 0L }
-                        ?.coerceAtMost(Int.MAX_VALUE.toLong())
-                        ?.toInt()
-                    if (duration == null) {
-                        logger("第${index + 1}张实况视频无效，保留静态封面", null)
-                        return@mapIndexed PreparedSnsImage(imagePath)
-                    }
-                    PreparedSnsImage(imagePath, liveVideo, duration)
-                }
-                PreparedSnsForward(snapshot.text, imageItems = imageItems)
+                else -> PreparedSnsForward(snapshot.text)
             }
-            snapshot.isVideo -> {
-                val media = snapshot.media.firstOrNull()
-                    ?: throw IllegalStateException("未找到朋友圈视频")
-                val video = resolveVideoFile(
-                    snsId = snapshot.id,
-                    media = media,
-                    cacheKey = "${snapshot.id}_${media.id}_video",
-                    canceled = canceled
-                ) ?: throw IllegalStateException("朋友圈视频下载失败")
-                val videoThumb = resolveLocalVideoThumb(media, canceled)
-                    ?: generateVideoThumb(video, "${snapshot.id}_${media.id}", canceled)
-                    ?: throw IllegalStateException("朋友圈视频封面生成失败")
-                PreparedSnsForward(snapshot.text, video = video, videoThumb = videoThumb)
+        } catch (failure: Throwable) { owned.forEach(host.disk::discard); throw failure }
+    }
+
+    private fun prepareImage(snapshot: SnsForwardSnapshot, media: SnsForwardMedia, index: Int,
+        canceled: AtomicBoolean): PreparedSnsImage {
+        checkActive(canceled)
+        var path = resolveLocalImage(media, index, canceled)
+        // Direct image URL comes from the exact 3180 full-media field. No 60s native pre-wait.
+        if (path == null) path = downloadMedia(listOf(media.url), "${snapshot.id}_${media.id}_$index",
+            "jpg", MAX_IMAGE_BYTES, canceled)?.let { candidate ->
+                if (isUsableImage(candidate)) candidate else { host.disk.discard(candidate); null }
             }
-            else -> PreparedSnsForward(snapshot.text)
+        if (path == null && triggerImageDownload(media)) {
+            path = waitForLocalImage(media, index, canceled, SystemClock.elapsedRealtime() + NATIVE_IMAGE_TIMEOUT_MS)
         }
+        val image = path ?: error("第${index + 1}张图片下载失败")
+        val liveMedia = media.livePhotoVideo ?: return PreparedSnsImage(image)
+        val live = try {
+            resolveVideoFile(snsLocalId(snapshot.id), liveMedia,
+                "${snapshot.id}_${media.id}_${liveMedia.id}_live", canceled)
+        } catch (failure: Throwable) { host.disk.discard(image); throw failure }
+            ?: return PreparedSnsImage(image)
+        val duration = videoDurationMillis(live).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        return if (duration > 0) PreparedSnsImage(image, live, duration) else {
+            host.disk.discard(live); PreparedSnsImage(image)
+        }
+    }
+
+    private val snsStorage = host.targets.exact("Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;")
+    private val snsById = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/f2;->L1(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;")
+    private val snsGetLocalId = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->getLocalid()Ljava/lang/String;")
+    // Resolve all throwing host declarations and owned handlers before opening the worker owner.
+    private val workers = PREPARE_WORKERS.open("sns-prepare-${java.util.UUID.randomUUID()}", 2, context::report)
+    private fun snsLocalId(id: String): String {
+        val number = id.toULongOrNull()?.toLong() ?: return ""
+        if (!host.sameAccount()) return ""
+        val storage = KavaReflector.invoke(snsStorage, null) ?: return ""
+        val info = KavaReflector.invoke(snsById, storage, number) ?: return ""
+        return (KavaReflector.invoke(snsGetLocalId, info) as? String).orEmpty()
     }
 
     private fun snapshotFromTimeline(timeline: Any): SnsForwardSnapshot? {
@@ -282,21 +367,15 @@ internal class SnsForwardContentResolver(
 
     private fun mediaFromNative(media: Any, includeLivePhoto: Boolean): SnsForwardMedia? {
         val strings = directStringValues(media)
-        val urls = strings.filter(::isHttpUrl).map(::decodeUrl).distinct()
         val id = (KavaReflector.readField(media, "d") as? String)
             ?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: strings.firstOrNull { it.isNotBlank() && !isHttpUrl(it) }
             ?: Integer.toHexString(System.identityHashCode(media))
         val type = protobufType(media)
-        val standardThumb = httpField(media, "o")
-        val version58Thumb = httpField(media, "q")
-        val url = when {
-            version58Thumb.isNotBlank() -> httpField(media, "n")
-            standardThumb.isNotBlank() -> httpField(media, "i")
-            else -> httpField(media, "i").ifBlank { httpField(media, "n") }
-        }.ifBlank { urls.firstOrNull().orEmpty() }
-        val thumbUrl = version58Thumb.ifBlank { standardThumb }
+        // 3180 jp4: g=full media URL, i=thumbnail URL. n is int; q is not a thumbnail fallback.
+        val url = httpField(media, "g")
+        val thumbUrl = httpField(media, "i")
         val livePhotoVideo = if (includeLivePhoto) {
             livePhotoVideoObject(media)?.let { mediaFromNative(it, includeLivePhoto = false) }
         } else {
@@ -361,7 +440,7 @@ internal class SnsForwardContentResolver(
                     ?.takeIf { it.isNotBlank() }
                     ?.let(paths::add)
             }
-            if (native.videoFinishedPath == null && native.videoFullPath == null) {
+            run {
                 val method = localMediaMethods.videoPath
                 if (method != null && accepts(method, media.nativeObject)) {
                     (KavaReflector.invokeOrThrow(method, null, media.nativeObject) as? String)
@@ -370,13 +449,13 @@ internal class SnsForwardContentResolver(
                 }
             }
             for (path in paths.distinct()) {
-                val localPath = materializeLocalMedia(
-                    path = path,
-                    cacheKey = "${media.id}_video",
-                    extension = "mp4",
-                    maxBytes = MAX_VIDEO_BYTES,
-                    canceled = canceled
-                ) ?: continue
+                // A missing full-path candidate must not skip j7.p's independent cache path.
+                val localPath = try {
+                    materializeLocalMedia(path, "${media.id}_video", "mp4", MAX_VIDEO_BYTES, canceled)
+                } catch (failure: Exception) {
+                    checkActive(canceled)
+                    null
+                } ?: continue
                 if (isUsableVideo(localPath)) return@runCatching localPath
                 if (localPath != path) host.disk.discard(localPath)
             }
@@ -393,11 +472,9 @@ internal class SnsForwardContentResolver(
         canceled: AtomicBoolean
     ): String? {
         var video = resolveLocalVideo(snsId, media, canceled)
-        if (video == null && triggerVideoDownload(snsId, media)) {
-            video = waitForLocalVideo(snsId, media, canceled)
-        }
         if (video != null) return video
-        return downloadMedia(
+        // Correct CDN source first; native enqueue remains a fallback for protected media.
+        video = downloadMedia(
             urls = listOf(media.url),
             cacheKey = cacheKey,
             extension = "mp4",
@@ -409,6 +486,9 @@ internal class SnsForwardContentResolver(
                 null
             }
         }
+        if (video != null) return video
+        return if (snsId.isNotBlank() && triggerVideoDownload(snsId, media))
+            waitForLocalVideo(snsId, media, canceled) else null
     }
 
     private fun resolveLocalVideoThumb(
@@ -455,8 +535,7 @@ internal class SnsForwardContentResolver(
                     ORIGINAL_IMAGE_DOWNLOAD_TYPE,
                     null,
                     scene
-                )
-                true
+                ) as? Boolean == true
             }.onFailure {
                 logger("调用微信朋友圈原图下载失败: ${media.id}", it)
             }.getOrDefault(false)
@@ -477,7 +556,7 @@ internal class SnsForwardContentResolver(
                     service,
                     media.nativeObject,
                     SNS_VIDEO_DOWNLOAD_TYPE,
-                    snsId.ifBlank { media.id },
+                    snsId,
                     false,
                     true,
                     SNS_VIDEO_SOURCE,
@@ -496,9 +575,9 @@ internal class SnsForwardContentResolver(
         deadline: Long
     ): String? {
         while (SystemClock.elapsedRealtime() < deadline) {
-            if (closed || !host.context.isActive() || canceled.get()) throw InterruptedException("已取消")
+            checkActive(canceled)
             resolveLocalImage(media, index, canceled)?.let { return it }
-            SystemClock.sleep(NATIVE_POLL_INTERVAL_MS)
+            Thread.sleep(NATIVE_POLL_INTERVAL_MS)
         }
         return resolveLocalImage(media, index, canceled)
     }
@@ -510,9 +589,9 @@ internal class SnsForwardContentResolver(
     ): String? {
         val deadline = SystemClock.elapsedRealtime() + NATIVE_VIDEO_TIMEOUT_MS
         while (SystemClock.elapsedRealtime() < deadline) {
-            if (closed || !host.context.isActive() || canceled.get()) throw InterruptedException("已取消")
+            checkActive(canceled)
             resolveLocalVideo(snsId, media, canceled)?.let { return it }
-            SystemClock.sleep(NATIVE_POLL_INTERVAL_MS)
+            Thread.sleep(NATIVE_POLL_INTERVAL_MS)
         }
         return resolveLocalVideo(snsId, media, canceled)
     }
@@ -566,10 +645,11 @@ internal class SnsForwardContentResolver(
         maxBytes: Long,
         canceled: AtomicBoolean
     ): String? {
+        checkActive(canceled)
         if (path.isBlank()) return null
         val file = File(path)
-        if (file.isFile && file.length() in 1..maxBytes) return file.absolutePath
-        return host.disk.produce("sns_local", cacheKey, maxBytes, ".$extension", { closed || canceled.get() }) { target ->
+        if (file.isFile && file.canRead() && file.length() in 1..maxBytes) return file.absolutePath
+        return host.disk.produce("sns_local", "$cacheKey:$path", maxBytes, ".$extension", { closed || canceled.get() }) { target ->
             val input = KavaReflector.invokeOrThrow(openVfs, null, path) as? InputStream ?: return@produce false
             input.use { source -> FileOutputStream(target).use { output -> copyLimited(source, output, maxBytes, canceled) } }
             true
@@ -585,7 +665,7 @@ internal class SnsForwardContentResolver(
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0L
         while (true) {
-            if (closed || !host.context.isActive() || canceled.get()) throw InterruptedException("已取消")
+            checkActive(canceled)
             val read = input.read(buffer)
             if (read <= 0) break
             total += read
@@ -764,7 +844,7 @@ internal class SnsForwardContentResolver(
         canceled: AtomicBoolean
     ): String? {
         for (rawUrl in urls.distinct().take(4)) {
-            if (closed || !host.context.isActive() || canceled.get()) throw InterruptedException("Forward canceled")
+            checkActive(canceled)
             val url = decodeUrl(rawUrl)
             if (!isHttpUrl(url)) continue
             val path = host.disk.produce("sns_remote", "$cacheKey:$url", maxBytes, ".$extension", { closed || canceled.get() }) { file ->
@@ -793,6 +873,8 @@ internal class SnsForwardContentResolver(
     companion object {
         private const val SNS_INFO_CLASS = "com.tencent.mm.plugin.sns.storage.SnsInfo"
         private const val TIMELINE_OBJECT_CLASS = "com.tencent.mm.protocal.protobuf.TimeLineObject"
+        private val PREPARATIONS = ResourceBudget(1, 1, 1)
+        private val PREPARE_WORKERS = SharedTasks(2, 2, 4)
         private const val MAX_RESOLVE_DEPTH = 5
         private const val MAX_IMAGES = 9
         private const val MAX_IMAGE_BYTES = 32L * 1024L * 1024L
@@ -800,8 +882,8 @@ internal class SnsForwardContentResolver(
         private const val ORIGINAL_IMAGE_DOWNLOAD_TYPE = 2
         private const val SNS_VIDEO_DOWNLOAD_TYPE = 1
         private const val SNS_VIDEO_SOURCE = 31
-        private const val NATIVE_IMAGE_TIMEOUT_MS = 60_000L
-        private const val NATIVE_VIDEO_TIMEOUT_MS = 90_000L
+        private const val NATIVE_IMAGE_TIMEOUT_MS = 15_000L
+        private const val NATIVE_VIDEO_TIMEOUT_MS = 30_000L
         private const val NATIVE_POLL_INTERVAL_MS = 500L
         private const val NATIVE_INVOKE_TIMEOUT_MS = 5_000L
     }

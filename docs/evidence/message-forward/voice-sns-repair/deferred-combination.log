@@ -1,0 +1,7 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS current production core/runtime/script SDK/API102 compile
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS nine-feature production installer graph: 115 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
+PASS forward checks; Android/native bodies are fixtures, no device/performance acceptance

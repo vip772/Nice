@@ -46,19 +46,19 @@ def extend(fixtures):
         'pc5/kk0.java': result['pc5/kk0.java'].replace('public class kk0 {', 'public class kk0 {public String d,m;public int e,f,h,q;public p16 g;public byte[] toByteArray(){return new byte[]{1};}'),
         'pc5/p16.java': 'package pc5;public class p16 {}',
         'b41/h9.java': 'package b41;public class h9 {public static com.tencent.mm.modelbase.r1 e(){return new com.tencent.mm.modelbase.r1();}}',
-        'pc5/jp4.java': 'package pc5;public class jp4 {}',
+        'pc5/jp4.java': 'package pc5;public class jp4 {public String d,g,i,o,q;public int e,n;}',
         'mh4/s0.java': 'package mh4;public class s0 {}',
-        'mh4/z0.java': 'package mh4;public class z0 {public static String J(pc5.jp4 media){return "";}}',
-        'com/tencent/mm/storage/r7.java': 'package com.tencent.mm.storage;public class r7 {}',
+        'mh4/z0.java': 'package mh4;public class z0 {public static String J(pc5.jp4 media){return "big_"+media.d;}}',
+        'com/tencent/mm/storage/r7.java': 'package com.tencent.mm.storage;public class r7 {public final String a;private r7(String v){a=v;}public static final r7 c=new r7("timeline");}',
         'com/tencent/mm/plugin/sns/model/p4.java': '''package com.tencent.mm.plugin.sns.model;public class p4 {
-            public static String ej(){return "";}public static n0 Gj(){return new n0();}public static t7 Tj(){return new t7();}
+            public static String ej(){return "vfs://sns/";}public static n0 Gj(){return new n0();}public static t7 Tj(){return new t7();}
             public static com.tencent.mm.plugin.sns.storage.f2 Jj(){return new com.tencent.mm.plugin.sns.storage.f2();}}''',
         'com/tencent/mm/plugin/sns/model/n0.java': 'package com.tencent.mm.plugin.sns.model;public class n0 {public boolean d(pc5.jp4 m,int t,mh4.s0 o,com.tencent.mm.storage.r7 r){return false;}}',
         'com/tencent/mm/plugin/sns/model/t7.java': 'package com.tencent.mm.plugin.sns.model;public class t7 {public boolean m(pc5.jp4 a,int b,String c,boolean d,boolean e,int f,String g){return false;}}',
-        'com/tencent/mm/plugin/sns/model/j6.java': 'package com.tencent.mm.plugin.sns.model;public class j6 {public static String d(String root,String id){return "";}}',
-        'com/tencent/mm/plugin/sns/model/j7.java': 'package com.tencent.mm.plugin.sns.model;public class j7 {public static String p(pc5.jp4 m){return "";}public static String q(pc5.jp4 m){return "";}public static String o(String s,pc5.jp4 m){return "";}}',
-        'com/tencent/mm/plugin/sns/storage/f2.java': 'package com.tencent.mm.plugin.sns.storage;public class f2 {public SnsInfo L1(long id){return null;}}',
-        'com/tencent/mm/plugin/sns/storage/SnsInfo.java': 'package com.tencent.mm.plugin.sns.storage;public class SnsInfo {}',
+        'com/tencent/mm/plugin/sns/model/j6.java': 'package com.tencent.mm.plugin.sns.model;public class j6 {public static String d(String root,String id){return root+id+"/";}}',
+        'com/tencent/mm/plugin/sns/model/j7.java': 'package com.tencent.mm.plugin.sns.model;public class j7 {public static String videoPath="vfs://sns-video";public static int localCalls;public static String localId;public static String p(pc5.jp4 m){localCalls++;return videoPath;}public static String q(pc5.jp4 m){return "vfs://sns-thumb";}public static String o(String s,pc5.jp4 m){localId=s;return "";}}',
+        'com/tencent/mm/plugin/sns/storage/f2.java': 'package com.tencent.mm.plugin.sns.storage;public class f2 {public static long queried;public SnsInfo L1(long id){queried=id;return new SnsInfo();}}',
+        'com/tencent/mm/plugin/sns/storage/SnsInfo.java': 'package com.tencent.mm.plugin.sns.storage;public class SnsInfo {public static String localId="sns_table_9";public String getLocalid(){return localId;}}',
         'pc5/lj6.java': 'package pc5;public class lj6 {public java.util.List<Long> d=java.util.List.of();}',
         'jk4/p.java': 'package jk4;public class p {public pc5.lj6 k1(){return new pc5.lj6();}}',
         'fk4/u0.java': 'package fk4;public class u0 {public Object invokeSuspend(Object value){return value;}}',
@@ -106,4 +106,37 @@ def extend(fixtures):
   if(failDownload)throw new IllegalStateException("Download fixture");
   if(downloadMakesAvailable)com.tencent.mm.vfs.z6.exists=true;
  }}"""
+    result['android/os/ParcelFileDescriptor.java'] = """package android.os;
+public final class ParcelFileDescriptor implements java.io.Closeable,android.os.Parcelable {
+ public int describeContents(){return 1;}public void writeToParcel(android.os.Parcel parcel,int flags){}
+ public static final int MODE_READ_ONLY=0x10000000;
+ public static final java.util.concurrent.atomic.AtomicInteger opened=new java.util.concurrent.atomic.AtomicInteger();
+ private java.io.RandomAccessFile file;private ParcelFileDescriptor(java.io.File path)throws java.io.IOException {file=new java.io.RandomAccessFile(path,"r");opened.incrementAndGet();}
+ public static ParcelFileDescriptor open(java.io.File path,int mode)throws java.io.IOException {if(mode!=MODE_READ_ONLY)throw new AssertionError("Read only");return new ParcelFileDescriptor(path);}
+ public java.io.FileDescriptor getFileDescriptor()throws java.io.IOException {return file.getFD();}
+ public void close()throws java.io.IOException {if(file!=null){var prior=file;file=null;opened.decrementAndGet();prior.close();}}
+}"""
+    result['android/media/MediaMetadataRetriever.java'] = result['android/media/MediaMetadataRetriever.java'].replace(
+        'public String extractMetadata(int key){return null;}', 'public static String duration;public String extractMetadata(int key){return duration;}')
+    result['com/tencent/mm/ui/MMActivity.java'] = 'package com.tencent.mm.ui;public class MMActivity extends MMBaseActivity {public boolean optionEnabled;public void enableOptionMenu(boolean enabled){optionEnabled=enabled;}}'
+    result['com/tencent/mm/plugin/sns/ui/SnsUploadUI.java'] = """package com.tencent.mm.plugin.sns.ui;
+public class SnsUploadUI extends com.tencent.mm.ui.MMActivity {
+ public static boolean resetFails;public int resets,navs,commits;public String editedText="edited text",location="chosen location";
+ public android.view.View overlay;
+ public void F7(android.os.Bundle state){if(resetFails)throw new IllegalStateException("Reset fixture");resets++;}
+ public void L7(){navs++;enableOptionMenu(true);}
+ public void addContentView(android.view.View view,android.view.ViewGroup.LayoutParams lp){overlay=view;}
+} """
+    # Java nested name must match the real anonymous class binary name SnsUploadUI$10.
+    result['com/tencent/mm/plugin/sns/ui/SnsUploadUI$10.java'] = """package com.tencent.mm.plugin.sns.ui;
+public class SnsUploadUI$10 implements android.view.MenuItem.OnMenuItemClickListener {
+ public final SnsUploadUI e;public SnsUploadUI$10(SnsUploadUI page){e=page;}
+ public boolean onMenuItemClick(android.view.MenuItem item){e.commits++;return false;}}
+"""
+    result['android/widget/FrameLayout.java'] = 'package android.widget;public class FrameLayout extends android.view.ViewGroup {public FrameLayout(android.content.Context c){super(c);}public static class LayoutParams extends android.view.ViewGroup.LayoutParams {public int gravity;public LayoutParams(int w,int h){super(w,h);}public LayoutParams(int w,int h,int g){super(w,h);gravity=g;}}}'
+    result['android/widget/ProgressBar.java'] = 'package android.widget;public class ProgressBar extends android.view.View {public ProgressBar(android.content.Context c){super(c);}}'
+    result['android/app/Activity.java'] = result['android/app/Activity.java'].replace('public class Activity', 'public class Activity').replace('{','{public void addContentView(android.view.View v,android.view.ViewGroup.LayoutParams lp){}',1)
+    result['android/view/ViewGroup.java'] = result['android/view/ViewGroup.java'].replace('public void removeViewAt(', 'public void removeAllViews(){while(getChildCount()>0)removeView(getChildAt(0));}public void removeViewAt(')
+    result['com/tencent/mm/vfs/z6.java'] = result['com/tencent/mm/vfs/z6.java'].replace('public static java.io.InputStream E(String p){', 'public static volatile java.util.concurrent.CountDownLatch entered,release;\npublic static final java.util.concurrent.atomic.AtomicInteger activeReads=new java.util.concurrent.atomic.AtomicInteger(),maxReads=new java.util.concurrent.atomic.AtomicInteger();\npublic static java.io.InputStream E(String p){\n if(p.startsWith("vfs://sns")) {\n  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("Media read on UI");\n  int active=activeReads.incrementAndGet();maxReads.accumulateAndGet(active,Math::max);\n  try{if(entered!=null)entered.countDown();var gate=release;while(gate!=null&&gate.getCount()>0)try{gate.await();}catch(InterruptedException ignored){}}\n  finally{activeReads.decrementAndGet();}\n }\n')
+    result['android/graphics/BitmapFactory.java'] = 'package android.graphics;public class BitmapFactory {public static class Options {public boolean inJustDecodeBounds;public int outWidth,outHeight;}public static Bitmap decodeFile(String path,Options options){options.outWidth=64;options.outHeight=64;return null;}}'
     return result

@@ -19,6 +19,7 @@ public final class ForwardPickerChecks {
         final ResultReceiver remote;
         final List<Bundle> pages = new ArrayList<>();
         int revision, replaced, dismissed;
+        final List<Bundle> voiceStates = new ArrayList<>();
         final ResultReceiver reply = new ResultReceiver(null) {
             protected void onReceiveResult(int code, Bundle data) { pages.add(data); }
         };
@@ -26,6 +27,7 @@ public final class ForwardPickerChecks {
             protected void onReceiveResult(int code, Bundle data) {
                 if (code == ForwardPickerProtocol.REPLACE) { revision = data.getInt("revision"); replaced++; }
                 else if (code == ForwardPickerProtocol.DISMISS) dismissed++;
+                else if (code == ForwardPickerProtocol.VOICE_STATE) voiceStates.add(data);
             }
         };
         Client(Intent intent) { remote = intent.getParcelableExtra("forward"); }
@@ -33,6 +35,9 @@ public final class ForwardPickerChecks {
             var data = new Bundle(); data.putInt("revision", revision); data.putInt("offset", offset);
             data.putParcelable("reply", reply); data.putParcelable("dismiss", control);
             remote.send(ForwardPickerProtocol.PAGE, data); Handler.drain();
+        }
+        void action(int code, int version) {
+            var data = new Bundle(); data.putInt("revision",version); remote.send(code,data); Handler.drain();
         }
         void select(int count, int version) {
             var data = new Bundle(); data.putInt("revision", version);

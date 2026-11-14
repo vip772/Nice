@@ -215,6 +215,31 @@ internal class ForwardVoices(private val host: ForwardHost) {
         }
     }
 
+    /** A read-only descriptor crosses Binder; host-private paths never escape. */
+    fun preview(source: ForwardFavorites.VoiceSource): android.os.ParcelFileDescriptor? {
+        HostEnvironment.requireWorker()
+        if (!context.isActive() || !host.sameAccount() || Thread.currentThread().isInterrupted) return null
+        val raw = File(source.path)
+        if (!raw.isFile || !raw.canRead() || raw.length() !in 1..MAX_BYTES) return null
+        CONVERSIONS.reserve(context.id(), 1).use {
+            val codec = runCatching { codec(context.moduleApkPath()) }.getOrNull()
+            val type = runCatching { codec?.getFileType(raw.absolutePath) ?: 0 }.getOrDefault(0)
+            if (type != 1 && decodable(raw)) {
+                if (!context.isActive() || Thread.currentThread().isInterrupted) return null
+                return android.os.ParcelFileDescriptor.open(raw, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+            codec ?: return null
+            val temporary = host.disk.temporary("voice-preview", MAX_BYTES, extension = ".mp3")
+            temporary.use {
+                if (codec.silkToMp3(raw.absolutePath, temporary.file.absolutePath, 24_000) != 0 ||
+                    temporary.file.length() !in 1..MAX_BYTES || !context.isActive() ||
+                    !host.sameAccount() || Thread.currentThread().isInterrupted) return null
+                // Open descriptors survive unlink; MediaPlayer duplicates its input descriptor.
+                return android.os.ParcelFileDescriptor.open(temporary.file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+        }
+    }
+
     private fun decodable(file: File): Boolean = runCatching {
         val retriever = MediaMetadataRetriever()
         try {

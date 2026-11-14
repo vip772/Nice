@@ -1,0 +1,9 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_forward.py", line 25, in <module>
+    fixtures = forward_extend(swipe_extend(message_extend(profile_extend(balance_extend(namespace['fixtures'], root)))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/forward_fixtures.py", line 121, in extend
+    result['com/tencent/mm/ui/MMActivity.java'] = result['com/tencent/mm/ui/MMActivity.java'].replace('public class MMActivity', 'public class MMActivity').replace('{', '{public boolean optionEnabled;public void enableOptionMenu(boolean enabled){optionEnabled=enabled;}',1)
+                                                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'com/tencent/mm/ui/MMActivity.java'

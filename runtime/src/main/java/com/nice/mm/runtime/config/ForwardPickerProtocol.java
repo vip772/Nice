@@ -10,6 +10,10 @@ public final class ForwardPickerProtocol {
     public static final int PAGE = 1;
     public static final int SELECT = 2;
     public static final int REPLACE = 3;
+    public static final int VOICE_PREVIEW = 4;
+    public static final int VOICE_SEND = 5;
+    public static final int VOICE_STATE = 6;
+    public static final int KIND_VOICE = 4;
 
     private ForwardPickerProtocol() { }
 

@@ -78,12 +78,12 @@ public final class ForwardChecks {
     static void lifecycle() throws Exception {
         try(var s=new Session(true)){s.apply();check(nativeHooks.isEmpty(),"Default-off hooks");
             for(int cycle=0;cycle<20;cycle++){for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),true);s.apply();s.healthy();
-                check(nativeHooks.size()==27,"All sources install 27 unique physical targets, got "+nativeHooks.size());
+                check(nativeHooks.size()==29,"All sources install 29 unique physical targets, got "+nativeHooks.size());
                 if(cycle==0){
                     var modifying=field(s.services,RuntimeServices.class,"modifying");
                     var used=modifying.getClass().getDeclaredMethod("used",String.class);used.setAccessible(true);
                     int direct=(int)used.invoke(modifying,ID);int shared=(int)used.invoke(modifying,"forward_menu_sharing");
-                    check(direct==21&&shared==3,"Exact modifying partition use");
+                    check(direct==23&&shared==3,"Exact modifying partition use");
                     var owned=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"ownedHandles");
                     var handles=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"handles");
                     System.out.println("PASS full installer measured budget: direct="+direct+"/24 shared="+shared+"/3 owned="+owned.used(ID)+"/24 handles="+handles.used(ID)+"/64");
@@ -98,11 +98,11 @@ public final class ForwardChecks {
             check(nativeHooks.size()==11,"Forward 4 + swipe 8 - one shared completion");
             s.values.put(forwardCloseFirst?MessageForwardSettings.CHAT_ENABLED.id():SwipeQuoteSettings.REPEAT_ENABLED.id(),false);s.apply();
             check(nativeHooks.size()==(forwardCloseFirst?8:4),"Independent surviving feature");}
-        for(int failure=1;failure<=27;failure++)try(var s=new Session(true)){
+        for(int failure=1;failure<=29;failure++)try(var s=new Session(true)){
             for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),true);attempts=0;failAt=failure;
             try{s.apply();}finally{failAt=-1;}check(s.registry.states().get(ID).equals("FAILED"),"Failure surfaced "+failure);
             s.registry.close();s.await();check(nativeHooks.isEmpty(),"Install rollback "+failure);s.errors.clear();}
-        System.out.println("PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 27 target failures and rollback; native/Android bodies are fixtures");
+        System.out.println("PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 29 target failures and rollback; native/Android bodies are fixtures");
     }
     static void retransmitLifecycle() throws Exception {
         var pageType=com.tencent.mm.ui.transmit.MsgRetransmitUI.class;

@@ -91,7 +91,7 @@ public final class ForwardFavoriteChecks {
                 if(downloaded){com.tencent.mm.vfs.z6.exists=false;Files.move(path,path.resolveSibling("favorite-away.amr"));}
                 var page=new com.tencent.mm.plugin.fav.ui.FavSelectUI();page.setIntent(new Intent().putExtra("key_to_user","target@chatroom"));
                 var voice=item(1,3);((pc5.rq0)voice.field_favProto.f.get(0)).y=millis;
-                select(page,page,voice,new AtomicInteger());var client=new ForwardPickerChecks.Client(Context.launched);client.request(0);client.select(1,0);
+                select(page,page,voice,new AtomicInteger());var client=new ForwardPickerChecks.Client(Context.launched);client.request(0);client.action(ForwardPickerProtocol.VOICE_SEND,0);
                 if(downloaded){waitUntil(s,()->tc2.s2.downloads==1);Files.move(path.resolveSibling("favorite-away.amr"),path);Handler.expire();}
                 waitUntil(s,()->page.finished);
                 check(v61.d1.duration==millis,"Favorite duration retained instead of media metadata fallback");
@@ -106,7 +106,7 @@ public final class ForwardFavoriteChecks {
                 waitUntil(s,()->done.get()==1);check(!sent.get(),"Cancel/timeout/disable never reports sent");Handler.expire();s.await();check(done.get()==1,"Completion exactly once and no late download");
             }
         } finally {Files.deleteIfExists(path);Files.deleteIfExists(path.resolveSibling("favorite-away.amr"));tc2.s2.path="vfs://favorite";tc2.s2.downloads=0;tc2.s2.downloadMakesAvailable=false;tc2.h5.rows.clear();}
-        System.out.println("PASS full confirmation -> owned batch -> local/downloaded voice -> UI Looper upload, native duration, cancellation/60s deadline/disable and once-only completion");
+        System.out.println("PASS full confirmation -> local/downloaded voice -> UI Looper upload, native duration, cancellation/60s deadline/disable and once-only completion");
     }
     static long pendingBudget() throws Exception {
         var field=FavoriteVoiceSend.class.getDeclaredField("PENDING");field.setAccessible(true);
@@ -180,5 +180,40 @@ public final class ForwardFavoriteChecks {
         try(var s=new Session(false)) {s.enable();s.healthy();item(91,3);check(s.host.getMediaSender().favorites().get(91).getType()==3,"Abstract declaration dispatches to actual service receiver");}
         System.out.println("PASS real abstract h5.H contract with concrete service dispatch");
     }
-    public static void main(String[] args) throws Throwable {storageContract();menus();selectors();sending();failures();batch();}
+    static void preview() throws Throwable {
+        var path=Path.of(System.getProperty("nice.install.files"),"favorite-preview.amr");Files.write(path,new byte[]{35,33,65,77,82,10});
+        android.media.MediaMetadataRetriever.duration="7500";
+        try {
+            for(int mode=0;mode<4;mode++)try(var s=new Session(false)) {
+                install(s);tc2.s2.path=path.toString();tc2.s2.downloads=0;tc2.s2.downloadMakesAvailable=false;
+                var page=new com.tencent.mm.plugin.fav.ui.FavSelectUI();page.setIntent(new Intent().putExtra("key_to_user","friend"));
+                var voice=item(91,3);select(page,page,voice,new AtomicInteger());var client=new ForwardPickerChecks.Client(Context.launched);client.request(0);
+                check(client.pages.get(0).getInt("kind")==ForwardPickerProtocol.KIND_VOICE,"Voice-specific page");
+                check(tc2.s2.downloads==0,"Opening page never downloads");
+                client.select(1,0);client.action(ForwardPickerProtocol.VOICE_PREVIEW,9);check(client.voiceStates.isEmpty(),"SELECT and stale voice action ignored");
+                if(mode>0){Files.move(path,path.resolveSibling("preview-away"));com.tencent.mm.vfs.z6.exists=false;}
+                client.action(ForwardPickerProtocol.VOICE_PREVIEW,0);
+                if(mode>0)waitUntil(s,()->tc2.s2.downloads==1);
+                if(mode==2){client.remote.send(ForwardPickerProtocol.DISMISS,null);Handler.drain();}
+                else if(mode==3)s.registry.close();
+                if(mode>0){Files.move(path.resolveSibling("preview-away"),path);Handler.expire();}
+                if(mode<2){
+                    waitUntil(s,()->client.voiceStates.stream().anyMatch(b->b.getParcelable("audio")!=null));
+                    check(!page.finished,"Preview never sends or closes selector");
+                    check(client.voiceStates.stream().anyMatch(b->b.getInt("duration")==7500),"Preview preserves native duration");
+                    check(tc2.s2.downloads==(mode==1?1:0),"Preview starts at most one download");
+                    client.action(ForwardPickerProtocol.VOICE_PREVIEW,0);
+                    waitUntil(s,()->client.voiceStates.stream().filter(b->b.getParcelable("audio")!=null).count()==2);
+                    check(tc2.s2.downloads==(mode==1?1:0),"Reload uses cached source");
+                    client.remote.send(ForwardPickerProtocol.DISMISS,null);Handler.drain();
+                }else {s.await();Handler.drain();check(client.voiceStates.stream().noneMatch(b->b.getParcelable("audio")!=null),"Cancel/disable cannot deliver late audio");}
+                check(android.os.ParcelFileDescriptor.opened.get()==0,"No host descriptor residue");
+                var owned=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"ownedHandles");
+                check(owned.used("message_forward")<=24,"Preview owner stays inside transferred handle budget");
+                System.out.println("PASS active preview transferred handles "+owned.used("message_forward")+"/24");
+            }
+        }finally{android.media.MediaMetadataRetriever.duration=null;Files.deleteIfExists(path);Files.deleteIfExists(path.resolveSibling("preview-away"));tc2.s2.path="vfs://favorite";tc2.h5.rows.clear();}
+        System.out.println("PASS voice preview page, explicit download, cached reload, duration, action/revision isolation, cancel/disable and descriptor closure; Binder duplication and decoder remain platform boundaries");
+    }
+    public static void main(String[] args) throws Throwable {storageContract();menus();selectors();sending();preview();failures();batch();}
 }

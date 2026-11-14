@@ -1,0 +1,42 @@
+{
+  "compose": {
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "returncode": 0,
+    "seconds": 96.99
+  },
+  "project": {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "seconds": 37.91
+  },
+  "provider": {
+    "command": [
+      "python3",
+      "scripts/check_forward_provider.py"
+    ],
+    "returncode": 0,
+    "seconds": 5.05
+  },
+  "forward": {
+    "command": [
+      "python3",
+      "scripts/check_forward.py"
+    ],
+    "returncode": 0,
+    "seconds": 140.28
+  },
+  "avatar": {
+    "command": [
+      "python3",
+      "scripts/check_forward_avatar.py"
+    ],
+    "returncode": 0,
+    "seconds": 16.57
+  }
+}

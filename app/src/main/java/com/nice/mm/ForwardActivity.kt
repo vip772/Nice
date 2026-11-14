@@ -4,6 +4,10 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.ResultReceiver
+import android.os.ParcelFileDescriptor
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Pause
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -38,6 +42,8 @@ class ForwardActivity : ComponentActivity() {
     private data class Choice(val index: Int, val title: String, val subtitle: String, val group: Boolean, val avatar: String)
     private val main = Handler(Looper.getMainLooper())
     private val avatars = ForwardAvatarLoader()
+    private val voice = ForwardVoicePlayer()
+    private var voiceBusy by mutableStateOf(false)
     private var revision by mutableIntStateOf(0)
     private var contactPage by mutableStateOf(false)
     private val session = HostSession(this) { release() }
@@ -75,8 +81,13 @@ class ForwardActivity : ComponentActivity() {
         })
         dismiss = ReceiverTransport.remote(object : ResultReceiver(main) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
-                val page = weak.get() ?: return
-                if (page.released || page.completed) return
+                val audio = data?.getParcelable<ParcelFileDescriptor>("audio")
+                val page = weak.get()
+                if (page == null || page.released || page.completed || page.failed || !page.session.check()) {
+                    runCatching { audio?.close() }; return
+                }
+                if (code == P.VOICE_STATE) { page.receiveVoice(data, audio); return }
+                runCatching { audio?.close() }
                 if (code == P.REPLACE && data != null) page.replace(data.getInt("revision", -1))
                 else if (code == P.DISMISS) page.finish()
             }
@@ -89,6 +100,7 @@ class ForwardActivity : ComponentActivity() {
 
     private fun fail(message: String) {
         failed = true; ready = false; status = message
+        voiceBusy = false; voice.clear()
         choices.clear(); selected = emptySet()
         main.removeCallbacks(timeout)
     }
@@ -96,6 +108,7 @@ class ForwardActivity : ComponentActivity() {
     private fun replace(next: Int) {
         if (next <= revision || released || completed) return
         revision = next
+        voiceBusy = false; voice.clear()
         choices.clear(); selected = emptySet(); expected = -1
         ready = false; failed = false; status = "正在载入…"
         request(0)
@@ -122,7 +135,7 @@ class ForwardActivity : ComponentActivity() {
         val groups = data.getBooleanArray("groups") ?: run { fail("联系人数据无效"); return }
         val avatarUrls = data.getStringArrayList("avatars") ?: run { fail("联系人数据无效"); return }
         val count = titles.size
-        if (offset != choices.size || offset < 0 || offset > total || total !in 0..ContactDirectoryProtocol.MAX_CONTACTS || nextKind !in 0..3 ||
+        if (offset != choices.size || offset < 0 || offset > total || total !in 0..ContactDirectoryProtocol.MAX_CONTACTS || nextKind !in 0..P.KIND_VOICE || nextKind == P.KIND_VOICE && total != 0 ||
             expected != -1 && total != expected || offset != 0 && nextKind != kind ||
             count !in 0..minOf(P.MAX_PAGE_ITEMS, total - offset) || count == 0 && offset < total ||
             count != subtitles.size || groups.size != count || avatarUrls.size != count ||
@@ -143,8 +156,26 @@ class ForwardActivity : ComponentActivity() {
         if (choices.size < total) request(choices.size) else main.removeCallbacks(timeout)
     }
 
+    private fun receiveVoice(data: Bundle?, audio: ParcelFileDescriptor?) {
+        if (data == null || data.getInt("revision", -1) != revision || kind != P.KIND_VOICE || !ready) {
+            runCatching { audio?.close() }; return
+        }
+        voiceBusy = data.getBoolean("busy")
+        status = data.getString("status").orEmpty().take(256)
+        if (audio != null) voice.load(audio, data.getInt("duration", 0))
+    }
+
+    private fun voiceAction(code: Int) {
+        if (!ready || voiceBusy || released || failed || kind != P.KIND_VOICE || !session.check()) return
+        voice.pause()
+        voiceBusy = true
+        status = if (code == P.VOICE_PREVIEW) "正在准备试听…" else "正在准备发送…"
+        try { remote?.send(code, Bundle().apply { putInt("revision", revision) }) }
+        catch (_: RuntimeException) { voiceBusy = false; status = "连接微信失败，请关闭后重试" }
+    }
+
     private fun choose(indices: Set<Int>) {
-        if (!ready || completed || !session.check() || indices.isEmpty() || indices.size > P.MAX_SELECTION) return
+        if (kind >= 3 || !ready || completed || !session.check() || indices.isEmpty() || indices.size > P.MAX_SELECTION) return
         completed = true
         try { remote?.send(P.SELECT, Bundle().apply {
             putInt("revision", revision); putIntegerArrayList("selected", ArrayList(indices.sorted()))
@@ -190,7 +221,9 @@ class ForwardActivity : ComponentActivity() {
                     Text(title, style = MaterialTheme.typography.headlineSmall)
                     if (summary.isNotEmpty()) Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodyMedium)
-                    if (!ready || kind == 3) {
+                    if (ready && kind == P.KIND_VOICE) {
+                        FavoriteVoiceControls()
+                    } else if (!ready || kind == 3) {
                         if (!failed) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
                     } else {
                         if (kind != 0 || choices.size > 12) {
@@ -237,7 +270,7 @@ class ForwardActivity : ComponentActivity() {
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    if (kind != P.KIND_VOICE || !ready) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         TextButton(onClick = { finish() }) { Text(if (kind == 3) "取消" else "返回") }
                         if (ready && kind in 1..2) {
                             Button(onClick = { choose(selected) }, enabled = selected.isNotEmpty()) { Text(confirm) }
@@ -246,6 +279,47 @@ class ForwardActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun FavoriteVoiceControls() {
+        var dragged by remember(revision) { mutableStateOf<Float?>(null) }
+        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalIconButton(onClick = { voice.toggle() }, enabled = voice.prepared && !voiceBusy) {
+                        Icon(if (voice.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (voice.playing) "暂停" else "播放")
+                    }
+                    Text(if (voice.prepared) "试听" else if (voice.loaded) "正在加载试听…" else "点击预览后可试听",
+                        Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("${voiceTime(voice.position)} / ${voiceTime(voice.duration)}",
+                        style = MaterialTheme.typography.labelMedium)
+                }
+                Slider(value = dragged ?: voice.position.toFloat(), onValueChange = { dragged = it },
+                    valueRange = 0f..voice.duration.coerceAtLeast(1).toFloat(), enabled = voice.prepared && !voiceBusy,
+                    onValueChangeFinished = { dragged?.let { voice.seekTo(it.toInt()) }; dragged = null })
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    TextButton(onClick = { voice.seekTo(voice.position - 5000) }, enabled = voice.prepared && !voiceBusy) { Text("−5秒") }
+                    TextButton(onClick = { voice.seekTo(voice.position + 5000) }, enabled = voice.prepared && !voiceBusy) { Text("+5秒") }
+                }
+            }
+        }
+        if (voice.error.isNotEmpty()) Text(voice.error, color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { finish() }, modifier = Modifier.weight(1f)) { Text("取消") }
+            FilledTonalButton(onClick = { voiceAction(P.VOICE_PREVIEW) }, enabled = !voiceBusy,
+                modifier = Modifier.weight(1f)) { Text(if (voice.loaded) "重载" else "预览") }
+            Button(onClick = { voiceAction(P.VOICE_SEND) }, enabled = !voiceBusy,
+                modifier = Modifier.weight(1f)) { Text("发送") }
+        }
+    }
+
+    private fun voiceTime(millis: Int): String {
+        val seconds = millis.coerceAtLeast(0) / 1000
+        return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
     }
 
     @Composable
@@ -313,8 +387,10 @@ class ForwardActivity : ComponentActivity() {
         choices.clear(); selected = emptySet()
         main.removeCallbacksAndMessages(null)
         avatars.close()
+        voice.close()
     }
-    override fun onResume() { super.onResume(); session.check() }
+    override fun onResume() { super.onResume(); if (session.check()) voice.visible(true) }
+    override fun onPause() { voice.visible(false); super.onPause() }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
         if (session.check()) super.dispatchTouchEvent(event) else true
     @android.annotation.SuppressLint("RestrictedApi")

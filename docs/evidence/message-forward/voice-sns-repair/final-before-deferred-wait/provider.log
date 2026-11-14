@@ -1,0 +1,2 @@
+PASS production Provider unauthorized UID/shared UID/write/read/query denial, exact publication and explicit grants, revocation, own UID, invalid URI and idempotent abort; Binder/grant enforcement are JVM doubles
+PASS Provider SDK + JVM access checks; Android identity/grant propagation remains pending device acceptance

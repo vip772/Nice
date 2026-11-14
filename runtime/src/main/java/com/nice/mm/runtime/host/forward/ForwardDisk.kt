@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
 /** Bounded disk leases. A handed-off file stays alive until its native Activity is destroyed. */
 internal class ForwardDisk(private val context: FeatureContext, private val application: Application) :
     DeferredCleanup, Application.ActivityLifecycleCallbacks {
-    internal class Entry(val kind: String, val source: String, val permit: AutoCloseable) {
+    internal class Entry(val kind: String, val source: String, val maximum: Long, var permit: AutoCloseable) {
         var file: File? = null
         var busy = true
         var discard = false
@@ -70,6 +70,16 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
         val file: File get() = checkNotNull(entry.file)
         /** Publish a finished VFS copy; ordinary conversion temporaries are never published. */
         fun keep() {
+            HostEnvironment.requireWorker()
+            val length = file.length()
+            check(length in 1..entry.maximum) { "Forward file size limit" }
+            // Convert the peak write reservation to actual bytes without an unbilled gap.
+            // Both ResourceBudget operations are reentrant under this same monitor; no I/O
+            // runs here and the new weight cannot exceed the already reserved maximum.
+            synchronized(DISK) {
+                entry.permit.close()
+                entry.permit = DISK.reserve(context.id(), length)
+            }
             synchronized(this@ForwardDisk) { entry.busy = false; if (closed) entry.discard = true }
             scheduleCleanup()
         }
@@ -82,7 +92,7 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
     fun temporary(kind: String, maximum: Long, source: String = "", extension: String = ""): Temporary {
         HostEnvironment.requireWorker()
         val permit = DISK.reserve(context.id(), maximum)
-        val entry = Entry(kind, source, permit)
+        val entry = Entry(kind, source, maximum, permit)
         try {
             synchronized(this) {
                 check(!closed && context.isActive() && entries.size < 32 && entries.count { it.kind == kind } < 18) {

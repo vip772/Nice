@@ -1,0 +1,135 @@
+SOURCE com/tencent/mm/plugin/sns/model/j8.smali SHA256 55da2cae80e1ebb4162d64543382c0a0c80636f927d45c005a8c7f5764c44f73
+1580:
+1581:     :goto_1dc
+1582:     if-eqz v13, :cond_1f2
+1583:
+1584:     invoke-static {v9}, Lcom/tencent/mm/plugin/sns/model/j1;->l(Lpc5/jp4;)Ljava/lang/String;
+1585:
+1586:     move-result-object v10
+1587:
+1588:     invoke-static {v10, v14}, Lcom/tencent/mm/vfs/z6;->i(Ljava/lang/String;Z)Ljava/lang/String;
+1589:
+1590:     move-result-object v10
+1591:
+1592:     iput-object v10, v9, Lpc5/jp4;->g:Ljava/lang/String;
+1593:
+1594:     invoke-static {v9}, Lcom/tencent/mm/plugin/sns/model/j1;->u(Lpc5/jp4;)Ljava/lang/String;
+1595:
+1596:     move-result-object v10
+1597:
+1598:     invoke-static {v10, v14}, Lcom/tencent/mm/vfs/z6;->i(Ljava/lang/String;Z)Ljava/lang/String;
+1599:
+1600:     move-result-object v10
+1601:
+1602:     iput-object v10, v9, Lpc5/jp4;->i:Ljava/lang/String;
+1603:
+1604:     :cond_1f2
+1605:     iget-object v8, v8, Lmh4/w0;->s:Lmh4/w0;
+1606:
+1607:     if-eqz v8, :cond_288
+1608:
+1609:     iget-object v15, v8, Lmh4/w0;->a:Ljava/lang/String;
+1610:
+1611:     iget-object v10, v8, Lmh4/w0;->m:Ljava/lang/String;
+2263:
+2264:     iget-object v1, v4, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentObj:Lpc5/da0;
+2265:
+2266:     iput-object p2, v1, Lpc5/da0;->g:Ljava/lang/String;
+2267:
+2268:     :cond_3f
+2269:     invoke-static {p4}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+2270:
+2271:     move-result p2
+2272:
+2273:     if-nez p2, :cond_4a
+2274:
+2275:     iput-object p4, p1, Lpc5/jp4;->g:Ljava/lang/String;
+2276:
+2277:     iput v3, p1, Lpc5/jp4;->h:I
+2278:
+2279:     goto :goto_54
+2280:
+2281:     :cond_4a
+2282:     invoke-static {p3}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+2283:
+2284:     move-result p2
+2285:
+2286:     if-nez p2, :cond_54
+2287:
+2288:     iput-object p3, p1, Lpc5/jp4;->g:Ljava/lang/String;
+2289:
+2290:     iput v3, p1, Lpc5/jp4;->h:I
+2291:
+2292:     :cond_54
+2293:     :goto_54
+2294:     invoke-static {p3}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+2295:
+2296:     move-result p2
+2297:
+4214:     const-string v1, "com.tencent.mm.plugin.sns.model.UploadPackHelper"
+4215:
+4216:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+4217:
+4218:     invoke-static {}, Ll61/y;->f()Lpc5/jp4;
+4219:
+4220:     move-result-object v2
+4221:
+4222:     iput-object p1, v2, Lpc5/jp4;->d:Ljava/lang/String;
+4223:
+4224:     iput p2, v2, Lpc5/jp4;->e:I
+4225:
+4226:     iput-object p3, v2, Lpc5/jp4;->g:Ljava/lang/String;
+4227:
+4228:     const/4 p1, 0x0
+4229:
+4230:     iput p1, v2, Lpc5/jp4;->h:I
+4231:
+4232:     iput-object p4, v2, Lpc5/jp4;->i:Ljava/lang/String;
+4233:
+4234:     iput p1, v2, Lpc5/jp4;->m:I
+4235:
+SOURCE com/tencent/mm/plugin/sns/model/s2.smali SHA256 976f6f193658918f2940514faaa7f10b084596b079c7b5ab7c6de0d45d82f20a
+2044:     iput v3, v4, Laq3/o;->e:I
+2045:
+2046:     iput p4, v4, Laq3/o;->f:I
+2047:
+2048:     iget-object p4, p0, Lcom/tencent/mm/plugin/sns/model/s2;->t:Ljava/util/HashMap;
+2049:
+2050:     invoke-virtual {p4, p1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+2051:
+2052:     move-result-object p4
+2053:
+2054:     check-cast p4, Lpc5/jp4;
+2055:
+2056:     iget-object p4, p4, Lpc5/jp4;->g:Ljava/lang/String;
+2057:
+2058:     iput-object p4, v4, Laq3/o;->i:Ljava/lang/String;
+2059:
+2060:     iput-object p3, v4, Laq3/o;->o:Ljava/lang/String;
+2061:
+2062:     iget-object p3, p0, Lcom/tencent/mm/plugin/sns/model/s2;->d:Lcom/tencent/mm/modelbase/o;
+2063:
+2064:     iget-object p3, p3, Lcom/tencent/mm/modelbase/o;->b:Lcom/tencent/mm/modelbase/n;
+2065:
+4990:     move-result-object v3
+4991:
+4992:     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+4993:
+4994:     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+4995:
+4996:     move-result-object v12
+4997:
+4998:     invoke-static {}, Ls61/i2;->bj()Ls61/i2;
+4999:
+5000:     move-result-object v9
+5001:
+5002:     iget-object v11, v0, Lpc5/jp4;->g:Ljava/lang/String;
+5003:
+5004:     iget-wide v13, v8, Lcom/tencent/mm/protocal/protobuf/SnsObject;->Id:J
+5005:
+5006:     invoke-virtual/range {v9 .. v14}, Ls61/i2;->fj(ILjava/lang/String;Ljava/lang/String;J)V
+5007:     :try_end_907
+5008:     .catch Ljava/lang/Exception; {:try_start_8af .. :try_end_907} :catch_907
+5009:
+5010:     :catch_907
+5011:     :cond_907

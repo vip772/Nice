@@ -1,0 +1,315 @@
+SOURCE SnsUploadUI.smali SHA256 1b6246169bcac1c050942aab14d7330e1f00f61082da738a78ef7e223e1e7746
+1187:
+1188:     const/4 v0, 0x0
+1189:
+1190:     return v0
+1191: .end method
+1192:
+1193: .method public F7(Landroid/os/Bundle;)V
+1194:     .registers 6
+1195:
+1196:     const-string/jumbo v0, "resetWidget"
+1197:
+1198:     const-string v1, "com.tencent.mm.plugin.sns.ui.SnsUploadUI"
+1199:
+1200:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1201:
+1202:     const-string v2, "MicroMsg.SnsUploadUI"
+1203:
+1204:     invoke-static {v2, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+1205:
+1206:     iget-object v2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->q:Lcom/tencent/mm/plugin/sns/ui/previewimageview/DynamicGridView;
+1207:
+1208:     const/16 v3, 0x8
+1209:
+1210:     if-eqz v2, :cond_16
+1211:
+1212:     invoke-virtual {v2, v3}, Landroid/view/View;->setVisibility(I)V
+1213:
+1214:     :cond_16
+1215:     iget-object v2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->g:Landroid/widget/LinearLayout;
+1216:
+1217:     if-eqz v2, :cond_22
+1218:
+1219:     invoke-virtual {v2}, Landroid/view/ViewGroup;->removeAllViews()V
+1220:
+1221:     iget-object v2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->g:Landroid/widget/LinearLayout;
+1222:
+1223:     invoke-virtual {v2, v3}, Landroid/view/View;->setVisibility(I)V
+1224:
+1225:     :cond_22
+1226:     iget-object v2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->u:Lcom/tencent/mm/plugin/sns/ui/c5;
+1227:
+1228:     if-eqz v2, :cond_29
+1229:
+1230:     invoke-interface {v2}, Lcom/tencent/mm/plugin/sns/ui/c5;->h()Z
+1231:
+1232:     :cond_29
+1233:     invoke-virtual {p0}, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->w7()V
+1234:
+1235:     invoke-virtual {p0, p1}, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->m7(Landroid/os/Bundle;)V
+1236:
+1237:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1238:
+1239:     return-void
+1240: .end method
+1241:
+1242: .method public final G7([BI)V
+1243:     .registers 7
+1244:
+1245:     const-string/jumbo v0, "saveDraft"
+1246:
+1247:     const-string v1, "com.tencent.mm.plugin.sns.ui.SnsUploadUI"
+1248:
+1249:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1250:
+1251:     iget-boolean v2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->V:Z
+1252:
+1253:     if-eqz v2, :cond_10
+1254:
+1255:     if-eqz p1, :cond_10
+1256:
+1257:     or-int/lit8 p2, p2, 0x4
+1761:
+1762:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1763:
+1764:     return-void
+1765: .end method
+1766:
+1767: .method public L7()V
+1768:     .registers 6
+1769:
+1770:     const-string/jumbo v0, "updateNavState"
+1771:
+1772:     const-string v1, "com.tencent.mm.plugin.sns.ui.SnsUploadUI"
+1773:
+1774:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1775:
+1776:     iget-object v2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->u:Lcom/tencent/mm/plugin/sns/ui/c5;
+1777:
+1778:     if-eqz v2, :cond_14
+1779:
+1780:     invoke-interface {v2}, Lcom/tencent/mm/plugin/sns/ui/c5;->i()Z
+1781:
+1782:     move-result v2
+1783:
+1784:     if-eqz v2, :cond_14
+1785:
+1786:     const/4 v2, 0x1
+1787:
+1788:     goto :goto_15
+1789:
+1790:     :cond_14
+1791:     const/4 v2, 0x0
+1792:
+1793:     :goto_15
+1794:     invoke-virtual {p0, v2}, Lcom/tencent/mm/ui/MMActivity;->enableOptionMenu(Z)V
+1795:
+1796:     invoke-static {v2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+1797:
+1798:     move-result-object v2
+1799:
+1800:     filled-new-array {v2}, [Ljava/lang/Object;
+1801:
+1802:     move-result-object v2
+1803:
+1804:     const-string v3, "MicroMsg.SnsUploadUI"
+1805:
+1806:     const-string/jumbo v4, "updateNavState: enableOptionMenu=%b"
+1807:
+1808:     invoke-static {v3, v4, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+1809:
+1810:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1811:
+1812:     return-void
+1813: .end method
+1814:
+1815: .method public M7(Ljava/lang/String;ZILjava/util/ArrayList;Ljava/util/ArrayList;ILjava/util/ArrayList;)V
+1816:     .registers 14
+1817:
+1818:     const-string/jumbo v0, "updatePicConfig"
+1819:
+1820:     const-string v1, "com.tencent.mm.plugin.sns.ui.SnsUploadUI"
+1821:
+1822:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+1823:
+1824:     const-string v2, "MicroMsg.SnsUploadUI"
+1825:
+1826:     invoke-static {v2, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+1827:
+1828:     invoke-virtual {p0}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+1829:
+1830:     move-result-object v2
+1831:
+SOURCE SnsUploadUI$10.smali SHA256 54e6290fdccc75cc0c001fa92890e74bf7dd9f44bbf58dc7a99380807b798267
+6: .implements Landroid/view/MenuItem$OnMenuItemClickListener;
+7:
+8:
+9: # instance fields
+10: .field public final synthetic d:[Z
+11:
+12: .field public final synthetic e:Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;
+13:
+14:
+15: # direct methods
+16: .method public constructor <init>(Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;[Z)V
+17:     .registers 3
+18:
+19:     iput-object p1, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI$10;->e:Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;
+20:
+21:     iput-object p2, p0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI$10;->d:[Z
+22:
+23:     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+24:
+25:     return-void
+26: .end method
+27:
+28:
+29: # virtual methods
+30: .method public onMenuItemClick(Landroid/view/MenuItem;)Z
+31:     .registers 21
+32:
+33:     move-object/from16 v0, p0
+34:
+35:     const-string/jumbo v1, "onMenuItemClick"
+36:
+37:     const-string v2, "com.tencent.mm.plugin.sns.ui.SnsUploadUI$10"
+38:
+39:     invoke-static {v1, v2}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+40:
+41:     sget-object v3, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->Q1:Ljava/lang/ref/WeakReference;
+42:
+43:     const-string v3, "access$1700"
+44:
+45:     const-string v4, "com.tencent.mm.plugin.sns.ui.SnsUploadUI"
+46:
+47:     invoke-static {v3, v4}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+48:
+49:     iget-object v5, v0, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI$10;->e:Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;
+50:
+51:     iget-boolean v6, v5, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->V:Z
+52:
+53:     invoke-static {v3, v4}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+54:
+55:     const-string/jumbo v3, "view_clk"
+56:
+286:
+287:     invoke-static {v1, v2}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+288:
+289:     return v8
+290:
+291:     :cond_11b
+292:     const-string/jumbo v6, "user click send."
+293:
+294:     invoke-static {v9, v6}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+295:
+296:     invoke-static {}, Lcom/tencent/mm/plugin/sns/model/p4;->Xj()Lcom/tencent/mm/sdk/platformtools/q3;
+297:
+298:     move-result-object v6
+299:
+300:     const-string v9, "access$300"
+301:
+302:     invoke-static {v9, v4}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+303:
+304:     iget-object v10, v5, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->l1:Ljava/lang/Runnable;
+305:
+306:     invoke-static {v9, v4}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+307:
+308:     invoke-virtual {v6, v10}, Lcom/tencent/mm/sdk/platformtools/q3;->removeCallbacks(Ljava/lang/Runnable;)V
+309:
+310:     invoke-static {}, Landroid/os/Parcel;->obtain()Landroid/os/Parcel;
+311:
+312:     move-result-object v6
+313:
+314:     invoke-virtual {v5}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+315:
+316:     move-result-object v9
+317:
+318:     iget-object v10, v5, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->f:Lst5/i;
+319:
+320:     invoke-interface {v10}, Lst5/i;->getText()Landroid/text/Editable;
+321:
+322:     move-result-object v10
+323:
+324:     invoke-virtual {v10}, Ljava/lang/Object;->toString()Ljava/lang/String;
+325:
+326:     move-result-object v10
+327:
+328:     const-string v11, "Kdescription"
+329:
+330:     invoke-virtual {v9, v11, v10}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+331:
+332:     invoke-virtual {v5}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+333:
+334:     move-result-object v9
+335:
+336:     iget-object v10, v5, Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->f:Lst5/i;
+SOURCE r7.smali SHA256 a60192932446684cc5883ac157c6bee59c46802607147ac41744ef0a4e254b11
+40: # direct methods
+41: .method public static constructor <clinit>()V
+42:     .registers 2
+43:
+44:     new-instance v0, Lcom/tencent/mm/storage/r7;
+45:
+46:     const-string/jumbo v1, "timeline"
+47:
+48:     invoke-direct {v0, v1}, Lcom/tencent/mm/storage/r7;-><init>(Ljava/lang/String;)V
+49:
+50:     sput-object v0, Lcom/tencent/mm/storage/r7;->c:Lcom/tencent/mm/storage/r7;
+51:
+52:     new-instance v0, Lcom/tencent/mm/storage/r7;
+53:
+54:     const-string v1, "album_friend"
+55:
+56:     invoke-direct {v0, v1}, Lcom/tencent/mm/storage/r7;-><init>(Ljava/lang/String;)V
+57:
+58:     sput-object v0, Lcom/tencent/mm/storage/r7;->d:Lcom/tencent/mm/storage/r7;
+59:
+60:     new-instance v0, Lcom/tencent/mm/storage/r7;
+61:
+62:     const-string v1, "album_self"
+63:
+64:     invoke-direct {v0, v1}, Lcom/tencent/mm/storage/r7;-><init>(Ljava/lang/String;)V
+65:
+66:     sput-object v0, Lcom/tencent/mm/storage/r7;->e:Lcom/tencent/mm/storage/r7;
+67:
+68:     new-instance v0, Lcom/tencent/mm/storage/r7;
+69:
+70:     const-string v1, "album_stranger"
+SOURCE nice-sns-native-bodies.txt SHA256 9ed2be65888ca0aaa5c33c838b669f8fc6743a045ad954afe777e455239aad9b
+946:     const-string v0, "addSnsVideoTask"
+947:
+948:     const-string v1, "com.tencent.mm.plugin.sns.model.SnsVideoService"
+949:
+950:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+951:
+952:     const-string v2, "addSnsVideoTask snsLocalId:%s mediaId:%s"
+953:
+954:     filled-new-array {p3, p7}, [Ljava/lang/Object;
+955:
+956:     move-result-object v3
+957:
+958:     const-string v4, "MicroMsg.SnsVideoService"
+959:
+960:     invoke-static {v4, v2, v3}, Lcom/tencent/mm/sdk/platformtools/Log;->c(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+961:
+962:     iget v2, p1, Lpc5/jp4;->h:I
+963:
+964:     const/4 v3, 0x2
+965:
+966:     if-ne v2, v3, :cond_21
+967:
+968:     const-string p1, "add video task, but url is weixin, do nothing"
+969:
+970:     invoke-static {v4, p1}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;)V
+971:
+972:     invoke-static {v0, v1}, Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+973:
+974:     const/4 p1, 0x0
+975:
+976:     return p1
+977:
+978:     :cond_21
+979:     const-class v2, Lh92/e0;
+980:
+981:     invoke-static {v2}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;

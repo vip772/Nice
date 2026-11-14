@@ -1,0 +1,2 @@
+PASS production avatar cache reuse, cancellation, 2-worker/32-queue bound across 20 reopens, uncooperative decoder exit and late UI delivery cleanup
+BOUNDARY Android Bitmap/Handler/decoder are fixtures; real HTTP, pixels, ART and performance await device acceptance

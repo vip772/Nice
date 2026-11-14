@@ -48,6 +48,7 @@ internal class ForwardHost(val context: FeatureContext, val application: Applica
     val messageSender by lazy { ForwardMessageSender(this) }
     val mediaSender by lazy { ForwardMedia(this) }
     val favoriteVoiceSends by lazy { FavoriteVoiceSend(this) }
+    val favoriteVoiceDialog by lazy { FavoriteVoiceDialog(this) }
     val coordinator = SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) }
     val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, 3180, loader) }
     fun message() = this
@@ -68,11 +69,13 @@ internal class ForwardHost(val context: FeatureContext, val application: Applica
         check(sameAccount())
         return HostReflection.invoke(databaseQuery, directory.databaseIdentity(), sql, args) as? android.database.Cursor
     }
+    var snsEditor: SnsForwardEditor? = null
     private val lifecycle = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
         override fun onActivityStarted(activity: Activity) = Unit
         override fun onActivityResumed(activity: Activity) {
             if (closed || !context.isActive()) return
+            runCatching { snsEditor?.resumed(activity) }.onFailure(context::report)
             activityRef = WeakReference(activity)
             activity.intent?.getStringExtra("Chat_User")?.trim()?.takeIf { it.isNotEmpty() }?.let { talker = it }
         }
@@ -80,6 +83,7 @@ internal class ForwardHost(val context: FeatureContext, val application: Applica
         override fun onActivityStopped(activity: Activity) = Unit
         override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
         override fun onActivityDestroyed(activity: Activity) {
+            runCatching { snsEditor?.destroyed(activity) }.onFailure(context::report)
             if (activityRef.get() === activity) { activityRef.clear(); talker = "" }
             // 3180 inherits onDestroy from MMBaseActivity. The existing owned listener
             // observes page termination without hooking every activity in that hierarchy.
@@ -166,6 +170,7 @@ internal class ForwardHost(val context: FeatureContext, val application: Applica
     }
     override fun close() {
         closed = true
+        snsEditor = null
         talker = ""
         activityRef.clear()
         durations.clear()

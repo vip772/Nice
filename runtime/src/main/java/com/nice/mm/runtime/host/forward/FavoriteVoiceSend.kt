@@ -16,10 +16,21 @@ internal class FavoriteVoiceSend(private val host: ForwardHost) : DeferredCleanu
     @Volatile private var closed = false
     init { context.own(this) }
 
-    fun enqueue(id: Long, target: String, complete: (Boolean) -> Unit): SelectedMessageSendHandle? {
-        if (closed || !context.isActive() || id <= 0 || target.isBlank()) return null
+    fun enqueue(id: Long, target: String, complete: (Boolean) -> Unit): SelectedMessageSendHandle? =
+        enqueueWithStatus(id, target, {}, complete)
+
+    fun enqueueWithStatus(id: Long, target: String, downloading: () -> Unit,
+        complete: (Boolean) -> Unit): SelectedMessageSendHandle? {
+        if (target.isBlank()) return null
+        return prepare(id, downloading, { source -> host.voices.send(target, source.path, source.durationMillis) }, complete)
+    }
+
+    /** The same bounded download operation owns preview decoding until its worker really exits. */
+    fun prepare(id: Long, downloading: () -> Unit, consume: (ForwardFavorites.VoiceSource) -> Boolean,
+        complete: (Boolean) -> Unit): SelectedMessageSendHandle? {
+        if (closed || !context.isActive() || id <= 0) return null
         val permit = try { PENDING.reserve(context.id(), 1) } catch (_: RejectedExecutionException) { return null }
-        val operation = Operation(id, target, complete, permit, SystemClock.elapsedRealtime() + 60_000L)
+        val operation = Operation(id, consume, downloading, complete, permit, SystemClock.elapsedRealtime() + 60_000L)
         synchronized(this) {
             if (closed) { permit.close(); return null }
             operations.add(operation)
@@ -64,9 +75,12 @@ internal class FavoriteVoiceSend(private val host: ForwardHost) : DeferredCleanu
         try {
             if (active(operation) && host.sameAccount()) {
                 val source = host.mediaSender.favorites().voiceSource(operation.id, !operation.requested)
+                val first = !operation.requested
                 operation.requested = true
-                if (source == null) waiting = active(operation)
-                else if (active(operation)) sent = host.voices.send(operation.target, source.path, source.durationMillis)
+                if (source == null) {
+                    waiting = active(operation)
+                    if (first && waiting) operation.downloading()
+                } else if (active(operation)) sent = operation.consume(source)
             }
         } catch (failure: Throwable) { if (active(operation)) context.report(failure) }
         finally {
@@ -103,7 +117,8 @@ internal class FavoriteVoiceSend(private val host: ForwardHost) : DeferredCleanu
         operations.toList().forEach(::cancel)
     }
     override fun cleanupComplete() = operations.isEmpty()
-    private inner class Operation(val id: Long, val target: String, val complete: (Boolean) -> Unit,
+    private inner class Operation(val id: Long, val consume: (ForwardFavorites.VoiceSource) -> Boolean,
+        val downloading: () -> Unit, val complete: (Boolean) -> Unit,
         val permit: AutoCloseable, val deadline: Long) {
         val next = Runnable { probe(this) }
         @Volatile var canceled = false
