@@ -1,0 +1,18 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+RUN ForwardFavoriteChecks
+PASS favorite old/new/top-search/legacy-search/filter menus, exact index/header binding, stale tags, settings path and duplicate identity
+PASS four selector click declarations, only voice selection consumed, confirmation/cancel, exact intent target and browsing/nonvoice preserved
+PASS full confirmation -> owned batch -> local/downloaded voice -> UI Looper upload, native duration, cancellation/60s deadline/disable and once-only completion
+PASS favorite callback/worker/budget refusal, 16+1 admission, download failure, blocked cancel/disable retains charge until exit, no late completion
+Exception in thread "main" java.lang.AssertionError: Voice/text continuation across recipients or failure/cancel/close
+	at com.nice.mm.runtime.ForwardChecks.check(ForwardChecks.java:27)
+	at com.nice.mm.runtime.ForwardFavoriteChecks.batch(ForwardFavoriteChecks.java:168)
+	at com.nice.mm.runtime.ForwardFavoriteChecks.main(ForwardFavoriteChecks.java:176)
+Traceback (most recent call last):
+  File "/tmp/nice-favorite-review-jvm.py", line 23, in <module>
+    subprocess.run(['java','-Dnice.install.source='+str(r/'scripts/check_custom_balance.py'),'-Dnice.install.files='+str(w/'host-files'),'-Dnice.profile.files='+str(w/'profile-files'),'-cp',runtime_cp,'com.nice.mm.runtime.'+suite],check=True,timeout=150)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-favorite-review-work/host-files', '-Dnice.profile.files=/tmp/nice-favorite-review-work/profile-files', '-cp', '/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-favorite-review-work:/tmp/nice-favorite-review-work/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.ForwardFavoriteChecks']' returned non-zero exit status 1.

@@ -1,0 +1,86 @@
+[
+  {
+    "dex": "classes.dex",
+    "count": 14,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes10.dex",
+    "count": 4,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes11.dex",
+    "count": 8,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes12.dex",
+    "count": 450,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes14.dex",
+    "count": 1,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes16.dex",
+    "count": 1,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes17.dex",
+    "count": 13,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes2.dex",
+    "count": 4,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes3.dex",
+    "count": 70,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes4.dex",
+    "count": 38,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes5.dex",
+    "count": 16,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes6.dex",
+    "count": 17,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes8.dex",
+    "count": 32,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes9.dex",
+    "count": 1,
+    "code": 0,
+    "stderr": ""
+  }
+]

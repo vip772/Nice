@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/root/Nice/docs/evidence/message-forward/favorite-repair/host-3180-audit.py", line 97, in <module>
+    assert all(record['code_offset'] and record['flags'] & 1 for record in found.values()), [record for record in found.values() if not(record['code_offset'] and record['flags'] & 1)]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'descriptor': 'Ltc2/h5;->H(J)Ltc2/m3;', 'dex': 'classes12.dex', 'sha256': '718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb', 'flags': 1025, 'code_offset': 0}]

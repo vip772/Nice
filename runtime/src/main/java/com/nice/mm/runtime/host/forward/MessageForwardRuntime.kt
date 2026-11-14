@@ -33,8 +33,7 @@ internal class MessageForwardHooker(
     private val hookedMethods = Collections.newSetFromMap(ConcurrentHashMap<Method, Boolean>())
     private val bindingsByItem = Collections.synchronizedMap(WeakHashMap<MenuItem, MessageBinding>())
     private val bindingsByGroup = ConcurrentHashMap<Int, MessageBinding>()
-    private val favoriteBindingsByItem = Collections.synchronizedMap(WeakHashMap<MenuItem, Long>())
-    @Volatile private var pendingFavoriteLocalId = 0L
+    private val favoriteBindingsByItem = Collections.synchronizedMap(WeakHashMap<MenuItem, FavoriteBinding>())
     @Volatile private var lastFavoriteHandledItem: WeakReference<MenuItem>? = null
     @Volatile private var lastFavoriteHandledAt = 0L
     private val messageIdMethods = ConcurrentHashMap<Class<*>, Method>()
@@ -69,14 +68,19 @@ internal class MessageForwardHooker(
             }
         }
         if (context.setting(S.FAVORITE_ENABLED)) {
-            host.favoriteMenus.menuCreateMethods(context, false, logger).also { check(it.isNotEmpty()) }.forEach { method ->
+            host.favoriteMenus.menuCreateMethods().also { check(it.isNotEmpty()) }.forEach { method ->
                 context.modify(method) { call -> val result=call.proceed(); if (!closed) addFavoriteForwardMenu(call); result }
             }
-            host.favoriteMenus.menuClickMethods(context, false, logger).also { check(it.isNotEmpty()) }.forEach { method ->
+            host.favoriteMenus.menuClickMethods().also { check(it.isNotEmpty()) }.forEach { method ->
                 context.modify(method) { call ->
                     if (!closed && (call.argument(0) as? MenuItem)?.itemId == FAVORITE_FORWARD_MENU_ITEM_ID) {
                         handleFavoriteForwardClick(call); null
                     } else call.proceed()
+                }
+            }
+            host.favoriteMenus.selectClickMethods().forEach { method ->
+                context.modify(method) { call ->
+                    if (!closed && handleFavoriteSelectClick(call)) null else call.proceed()
                 }
             }
         }
@@ -99,7 +103,6 @@ internal class MessageForwardHooker(
         bindingsByItem.clear()
         bindingsByGroup.clear()
         favoriteBindingsByItem.clear()
-        pendingFavoriteLocalId = 0L
         lastFavoriteHandledItem = null
         lastFavoriteHandledAt = 0L
         executor.shutdown()
@@ -191,64 +194,70 @@ internal class MessageForwardHooker(
 
     private fun addFavoriteForwardMenu(param: FeatureInvocation) {
         if (!favoriteForwardEnabled()) return
-        val args = param.arguments() ?: return
-        val favorite = host.favoriteResolver.resolveMenuItem(args.getOrNull(2))
-            ?: host.favoriteResolver.resolveMenuItem(args.getOrNull(1) as? View)
-            ?: host.favoriteResolver.resolveMenuItem(args)
-            ?: host.favoriteResolver.resolveMenuItem(param.receiver())
-            ?: host.favoriteResolver.resolve(args)
-            ?: return
-        if (KavaReflector.invokeMethod(
-                args.getOrNull(0) ?: return,
-                "findItem",
-                host.favoriteMenus.HCHAT_VOICE_FAVORITE_FORWARD_MENU_ITEM_ID
-            ) != null
-        ) return
+        val menu = param.argument(0) ?: return
+        val view = param.argument(1) as? View
+        val favorite = host.favoriteResolver.menuItem(param.receiver(), view) ?: return
         val localId = host.favoriteResolver.localId(favorite)
-        if (localId <= 0L) return
-        val menu = args.getOrNull(0) ?: return
-        val view = args.getOrNull(1) as? View
-        val item = addIconMenuItem(
-            menu = menu,
-            view = view,
-            groupId = readMenuGroupId(menu),
-            itemId = FAVORITE_FORWARD_MENU_ITEM_ID,
-            title = FAVORITE_FORWARD_MENU_TITLE
-        ) ?: return
+        val activity = host.favoriteResolver.activity(view?.context) ?: currentActivity() ?: return
+        host.observeSource(view)
+        val item = addIconMenuItem(menu, view, readMenuGroupId(menu),
+            FAVORITE_FORWARD_MENU_ITEM_ID, FAVORITE_FORWARD_MENU_TITLE) ?: return
         synchronized(favoriteBindingsByItem) {
-            if (!favoriteBindingsByItem.containsKey(item)) {
-                favoriteBindingsByItem[item] = localId
-                pendingFavoriteLocalId = localId
-            }
+            // Only the currently built menu can be consumed; no cross-page pending-ID fallback.
+            favoriteBindingsByItem.clear()
+            favoriteBindingsByItem[item] = FavoriteBinding(localId, WeakReference(activity))
         }
     }
 
-    @Synchronized
     private fun handleFavoriteForwardClick(param: FeatureInvocation) {
         if (!favoriteForwardEnabled()) return
-        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+        val item = param.argument(0) as? MenuItem ?: return
         if (item.itemId != FAVORITE_FORWARD_MENU_ITEM_ID) return
         val now = SystemClock.elapsedRealtime()
-        if (lastFavoriteHandledItem?.get() === item &&
-            now - lastFavoriteHandledAt < FAVORITE_CLICK_DEDUP_MS
-        ) return
-
-        val activity = currentActivity() ?: return
-        val localId = favoriteBindingsByItem.remove(item)
-            ?: pendingFavoriteLocalId.takeIf { it > 0L }
-            ?: host.favoriteResolver.localId(host.favoriteResolver.resolve(param.arguments()))
-        favoriteBindingsByItem.clear()
-        pendingFavoriteLocalId = 0L
-        if (localId <= 0L) {
-            toast(activity, "当前收藏不可用")
-            return
-        }
+        if (lastFavoriteHandledItem?.get() === item && now - lastFavoriteHandledAt < FAVORITE_CLICK_DEDUP_MS) return
+        val binding = synchronized(favoriteBindingsByItem) {
+            favoriteBindingsByItem.remove(item).also { favoriteBindingsByItem.clear() }
+        } ?: return
+        val activity = binding.activity.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return
         lastFavoriteHandledItem = WeakReference(item)
         lastFavoriteHandledAt = now
         main.post {
-            if (activity.isFinishing || activity.isDestroyed) return@post
-            showFavoriteActions(activity, localId)
+            if (favoriteForwardEnabled() && !activity.isFinishing && !activity.isDestroyed)
+                showFavoriteActions(activity, binding.localId)
         }
+    }
+
+    /** Only voice rows in a recipient-bearing selector are consumed. Browsing/other types stay native. */
+    private fun handleFavoriteSelectClick(param: FeatureInvocation): Boolean {
+        if (!favoriteForwardEnabled()) return false
+        val view = param.argument(1) as? View ?: return false
+        val activity = host.favoriteResolver.activity(view.context) ?: return false
+        val name = activity.javaClass.name
+        if (name !in FAVORITE_SELECT_PAGES) return false
+        if (name != FAVORITE_SELECT_PAGE && activity.intent?.getIntExtra("key_search_type", 0) != 1) return false
+        val favorite = host.favoriteResolver.rowItem(view) ?: return false
+        if (!host.favoriteResolver.isVoice(favorite)) return false
+        val localId = host.favoriteResolver.localId(favorite)
+        val target = activity.intent?.getStringExtra("key_to_user").orEmpty().trim()
+        if (!target.matches(FAVORITE_TARGET_ID)) { toast(activity, "当前聊天不可用"); return true }
+        if (activity.isFinishing || activity.isDestroyed) return true
+        if (activity.intent?.getBooleanExtra("key_is_biz_chat", false) == true) {
+            toast(activity, "暂不支持企业会话语音转发"); return true
+        }
+        host.ui.showChoices(activity, "发送收藏语音", "发送到当前聊天？", listOf("发送" to ""), {
+            if (favoriteForwardEnabled() && !activity.isFinishing && !activity.isDestroyed) {
+                startSend(activity, listOf(target), "收藏语音", { null }) { targets, complete ->
+                    host.coordinator.enqueueScheduledItems(host.coordinator.CHANNEL_MODULE,
+                        listOf(favoriteContent(localId)), targets, 0, 0) { success, total, stopped ->
+                        complete(success, total, stopped)
+                        if (success == total && !stopped) main.post {
+                            if (favoriteForwardEnabled() && !activity.isFinishing && !activity.isDestroyed) activity.finish()
+                        }
+                    }
+                }
+            }
+        }, {})
+        return true
     }
 
     private fun sendFavorite(
@@ -1440,6 +1449,8 @@ internal class MessageForwardHooker(
         return context.isActive() && context.setting(S.FAVORITE_ENABLED)
     }
 
+    private data class FavoriteBinding(val localId: Long, val activity: WeakReference<Activity>)
+
     private data class MessageBinding(val nativeMessage: Any)
 
     private data class MomentsPreparation(
@@ -1460,6 +1471,10 @@ internal class MessageForwardHooker(
     )
 
     companion object {
+        private const val FAVORITE_SELECT_PAGE = "com.tencent.mm.plugin.fav.ui.FavSelectUI"
+        private val FAVORITE_SELECT_PAGES = setOf(FAVORITE_SELECT_PAGE,
+            "com.tencent.mm.plugin.fav.ui.FavSearchUI", "com.tencent.mm.plugin.fav.ui.FavFilterUI")
+        private val FAVORITE_TARGET_ID = Regex("[A-Za-z0-9_@.\\-]{1,128}")
         private const val MENU_TITLE = "N转发"
         private const val MULTI_MOMENTS_MENU_ITEM_ID = 0x48434d50
         private const val MULTI_MOMENTS_MENU_TITLE = "N转发到朋友圈"

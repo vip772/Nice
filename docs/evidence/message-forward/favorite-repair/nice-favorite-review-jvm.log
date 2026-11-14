@@ -1,0 +1,17 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+RUN ForwardFavoriteChecks
+PASS favorite old/new/top-search/legacy-search/filter menus, exact index/header binding, stale tags, settings path and duplicate identity
+PASS four selector click declarations, only voice selection consumed, confirmation/cancel, exact intent target and browsing/nonvoice preserved
+PASS full confirmation -> owned batch -> local/downloaded voice -> UI Looper upload, native duration, cancellation/60s deadline/disable and once-only completion
+PASS favorite callback/worker/budget refusal, 16+1 admission, download failure, blocked cancel/disable retains charge until exit, no late completion
+RUN ForwardChecks
+PASS four independent default-off activations, all 16 states, persistence/backup roundtrip and prior-schema migration
+PASS production completion gate and cross-sender/cross-generation outstanding work budget
+PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 27 target failures and rollback; native/Android bodies are fixtures
+PASS inherited host onDestroy, existing owned lifecycle fallback, unrelated/duplicate/late events and no false delivery success
+PASS production custom/selected text to friend+group, paced steps, pre-start/running cancel, rejected admission, native completion/late duplicate and no second dispatch on ambiguous failure
+PASS production disk leases/native handoff/close cleanup and ephemeral picker 64-row pagination, invalid/late selection rejection
+PASS multi-moments real hook/worker/UI chain, ordered snapshots, UI exit, exit failure, queue refusal/close and 257-selection refusal without launch or pending flags
+PASS targeted JVM checks

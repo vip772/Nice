@@ -122,7 +122,7 @@ public final class ForwardSnsMenuChecks {
                 check(bindings(menus).isEmpty(), "Failed menu drops native snapshots");
             });
         }
-        System.out.println("PASS SNS handoff cross-entry conflict and host exception propagation with call-scope cleanup; all 21 install failures covered by ForwardChecks");
+        System.out.println("PASS SNS handoff cross-entry conflict and host exception propagation with call-scope cleanup; all 27 install failures covered by ForwardChecks");
     }
     public static void main(String[] args) throws Throwable { paths(); failures(); }
 }

@@ -1,0 +1,31 @@
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, mention search catalog, logging defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS 128 feature declarations/registry generations and independent partitions; undeclared/duplicate/envelope refusal; 1024-setting persistence/backup round-trips; cross-cache entry quotas; capability final/orphan cleanup retry; unsupported state; lock-free native install/close race and failed unhook retry. No native Hook/performance acceptance
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS custom balance: source amount rules, all eight switch combinations, one catalog entry, nine-key backup round-trip, old backup defaults, invalid and corrupt input rejection
+PASS profile settings: five independent activators, ten backup settings, previous-version migration, Unicode tails, colors, validation and search
+PASS message details settings: default off, fourteen complete backup settings, three positions, previous-version migration, capacity validation and search
+PASS all six media settings: default-off, searchable routes, INCLUDE, full codec backup/persistence roundtrip, four enabled catalog entries, prior-schema migration and corrupt/capacity validation
+PASS swipe default off, two independent switches, searchable route, INCLUDE backup/persistence and prior-schema migration
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse
+PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations
+PASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race
+PASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget
+PASS: retired wish local/backup decode preserves other settings, rejects retired writes and invalid data
+PASS: production reply capacity two-owner 64-chain/4MiB bounds, independent 32-chain/2MiB quotas, both release orders and byte-rejection count rollback
+PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge
+PASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation
+PASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion
+PASS: statistics refusal/conflict recovery, bounded timed retries, ambiguous counter no-repeat, idempotent amount retry, stale/duplicate receipts, close and capacities
+PASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close
+PASS plugin default-off selection/config backup, UTF8 catalog, symlink escape, size/entry/process/encoding refusal
+PASS plugin display order/config backup and exact old startup migration; full ZIP/Dex/So/empty directory, links/traversal/count/size/cancellation refusal, existing output preservation and safe recursive deletion
+PASS: XML, application identity and initial source boundary guardrails
+PASS: no launcher or LSP settings entry, retired sample feature
+PASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)
+PASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation

@@ -73,4 +73,37 @@ def extend(fixtures):
     result['com/tencent/mm/modelbase/r1.java'] = result['com/tencent/mm/modelbase/r1.java'].replace(
         'public boolean g(m1 request){sent.add(request);return true;}', '''public static boolean throwAfterAccept;
         public boolean g(m1 request){if(failing)return false;sent.add(request);if(throwAfterAccept)throw new IllegalStateException("native entered");return true;}''')
+    result['ph5/n0.java'] = result['ph5/n0.java'].replace('if(type==rn3.u0.class)', 'if(type==tc2.h6.class)return new com.tencent.mm.plugin.fav.o();if(type==rn3.u0.class)')
+    # 3180 favorite menu generations, exact row holder, adapters and recipient pages.
+    result['android/widget/AdapterView.java'] = 'package android.widget;public class AdapterView<T> extends android.view.View {public AdapterView(android.content.Context c){super(c);}}'
+    result['android/widget/ListView.java'] = 'package android.widget;public class ListView extends AdapterView<Object> {public int headers;public ListView(android.content.Context c){super(c);}public int getHeaderViewsCount(){return headers;}}'
+    result['zd2/g.java'] = 'package zd2;public class g {public tc2.m3 a;public g(tc2.m3 item){a=item;}}'
+    result['com/tencent/mm/plugin/fav/ui/adapter/c.java'] = 'package com.tencent.mm.plugin.fav.ui.adapter;public class c {public java.util.List<tc2.m3> rows=java.util.List.of();public tc2.m3 i(int index){return index<0||index>=rows.size()?null:rows.get(index);}}'
+    result['com/tencent/mm/plugin/fav/ui/la.java'] = 'package com.tencent.mm.plugin.fav.ui;public class la {public com.tencent.mm.plugin.fav.ui.adapter.c n;public android.widget.ListView list;public android.widget.ListView J7(){return list;}}'
+    for page, adapter, list_name in [('FavoriteIndexUI','W','h'),('FavSearchUI','n','q'),('FavFilterUI','o','p'),('FavSelectUI','X','h')]:
+        result['com/tencent/mm/plugin/fav/ui/'+page+'.java'] = ('package com.tencent.mm.plugin.fav.ui;public class '+page+' extends android.app.Activity {'
+            +'public com.tencent.mm.plugin.fav.ui.adapter.c '+adapter+'=new com.tencent.mm.plugin.fav.ui.adapter.c();public android.widget.ListView '+list_name+'=new android.widget.ListView(this);'
+            +'public void onItemClick(android.widget.AdapterView parent,android.view.View view,int position,long id) {}}')
+    for name in ['o9','j2','p5']:
+        result['com/tencent/mm/plugin/fav/ui/'+name+'.java'] = 'package com.tencent.mm.plugin.fav.ui;public class '+name+' {public void onItemClick(android.widget.AdapterView parent,android.view.View view,int position,long id){}}'
+    result['de2/m.java'] = 'package de2;public class m {public tc2.m3 b;public void a(kj5.i4 menu,android.view.View view,android.view.ContextMenu.ContextMenuInfo info){}}'
+    result['de2/n.java'] = 'package de2;public class n {public void onMMMenuItemSelected(android.view.MenuItem item,int index){}}'
+    for name, fields in [('gc','public FavoriteIndexUI c;public int a;'),('ea','public la a;public int b;'),('v1','public FavFilterUI e;public int d;'),('w4','public FavSearchUI e;public int d;')]:
+        key='com/tencent/mm/plugin/fav/ui/'+name+'.java'
+        result[key] = result[key].replace('public class '+name+' {','public class '+name+' {'+fields)
+    result['tc2/h5.java'] = 'package tc2;public interface h5 {java.util.Map<Long,m3> rows=new java.util.concurrent.ConcurrentHashMap<>();tc2.m3 H(long id);}'
+    result['com/tencent/mm/plugin/fav/o.java'] = 'package com.tencent.mm.plugin.fav;public class o implements tc2.h6 {public tc2.h5 sj(){return id->tc2.h5.rows.getOrDefault(id,id==1?tc2.m3.item:null);}}'
+    result['pc5/rq0.java'] = result['pc5/rq0.java'].replace('public int I;', 'public int I,y=7500;')
+    result['tc2/s2.java'] = """package tc2;public class s2 {
+ public static volatile int downloads;public static String path="vfs://favorite";
+ public static boolean downloadMakesAvailable,failDownload,ignoreInterrupt;
+ public static volatile java.util.concurrent.CountDownLatch entered,release;
+ public static String y(pc5.rq0 d){return path;}
+ public static void F0(m3 m,boolean b){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("Download on UI");
+  downloads++;if(entered!=null)entered.countDown();var gate=release;
+  if(gate!=null){boolean ready=false;while(!ready)try{gate.await();ready=true;}catch(InterruptedException e){if(!ignoreInterrupt){Thread.currentThread().interrupt();return;}}}
+  if(failDownload)throw new IllegalStateException("Download fixture");
+  if(downloadMakesAvailable)com.tencent.mm.vfs.z6.exists=true;
+ }}"""
     return result

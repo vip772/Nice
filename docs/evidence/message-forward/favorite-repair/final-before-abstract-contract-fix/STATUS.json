@@ -1,0 +1,5 @@
+{
+  "status": "superseded",
+  "reason": "Real DEX h5.H is abstract; old fixture allowed ForwardTargets.exact. Run intentionally stopped before changing inputs; never final acceptance.",
+  "terminated_process_count": 4
+}

@@ -47,6 +47,7 @@ internal class ForwardHost(val context: FeatureContext, val application: Applica
     val mediaFiles = SelectedMessageMediaFiles(this)
     val messageSender by lazy { ForwardMessageSender(this) }
     val mediaSender by lazy { ForwardMedia(this) }
+    val favoriteVoiceSends by lazy { FavoriteVoiceSend(this) }
     val coordinator = SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) }
     val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, 3180, loader) }
     fun message() = this

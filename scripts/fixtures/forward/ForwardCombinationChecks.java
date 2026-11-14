@@ -49,14 +49,14 @@ public final class ForwardCombinationChecks {
         for(boolean forwardFirst:new boolean[]{false,true})for(boolean forwardCloseFirst:new boolean[]{false,true})try(var s=new Session()) {
             s.old(false);s.forward(false);check(nativeHooks.isEmpty(),"Combined all-off baseline");
             if(forwardFirst)s.forward(true);else s.old(true);var initial=new HashMap<>(nativeHooks);
-            if(forwardFirst)s.old(true);else s.forward(true);retain(initial);check(nativeHooks.size()==107,"87 existing + 21 forward - shared retransmit target, got "+nativeHooks.size());
+            if(forwardFirst)s.old(true);else s.forward(true);retain(initial);check(nativeHooks.size()==113,"87 existing + 27 forward - shared retransmit target, got "+nativeHooks.size());
             int before=attempts;s.values.put(ConfigSchema.LOGGING_ENABLED.id(),true);s.old(true);s.apply();check(attempts==before,"Unrelated config preserves all physical handles");
             if(forwardCloseFirst)s.forward(false);else s.old(false);
-            check(nativeHooks.size()==(forwardCloseFirst?87:21),"Independent close retains remaining installer graph");
+            check(nativeHooks.size()==(forwardCloseFirst?87:27),"Independent close retains remaining installer graph, got "+nativeHooks.size());
             if(forwardCloseFirst)s.old(false);else s.forward(false);check(nativeHooks.isEmpty(),"Combined close baseline");
-            for(int cycle=0;cycle<20;cycle++){s.old(true);s.forward(true);check(nativeHooks.size()==107,"Reopened installer graph");s.forward(false);s.old(false);check(nativeHooks.isEmpty(),"Reopened graph cleans to zero");}
+            for(int cycle=0;cycle<20;cycle++){s.old(true);s.forward(true);check(nativeHooks.size()==113,"Reopened installer graph");s.forward(false);s.old(false);check(nativeHooks.isEmpty(),"Reopened graph cleans to zero");}
         }
-        System.out.println("PASS nine-feature production installer graph: 107 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners");
+        System.out.println("PASS nine-feature production installer graph: 113 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners");
     }
     static void failures() throws Exception {
         try(var s=new Session()) {
@@ -64,7 +64,7 @@ public final class ForwardCombinationChecks {
             failTarget=com.tencent.mm.ui.chatting.component.m5.class.getMethod("onCreateMMMenu",kj5.i4.class);
             try{for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),true);s.forward.apply(s.values,3180);Handler.drain();}finally{failTarget=null;}
             check(s.forward.states().get(MessageForwardSettings.ID).equals("FAILED"),"Forward failure explicit");retain(prior);
-            check(nativeHooks.size()==87,"Forward rollback preserves complete existing graph");s.errors.clear();s.forward(true);check(nativeHooks.size()==107,"Forward retry coexists");
+            check(nativeHooks.size()==87,"Forward rollback preserves complete existing graph");s.errors.clear();s.forward(true);check(nativeHooks.size()==113,"Forward retry coexists");
         }finally{failTarget=null;}
         try(var s=new Session()) {
             s.forward(true);var prior=new HashMap<>(nativeHooks);failAt=attempts+1;
@@ -75,7 +75,7 @@ public final class ForwardCombinationChecks {
                 check(registry.states().values().stream().anyMatch("FAILED"::equals),"Existing installer failure is explicit");
             } finally {failAt=-1;}
             retain(prior);check(s.forward.states().get(MessageForwardSettings.ID).equals("ENABLED"),"Existing install failure preserves forward state");
-            s.errors.clear();s.old(true);s.apply();check(nativeHooks.size()==107,"Existing graph retry preserves forward");
+            s.errors.clear();s.old(true);s.apply();check(nativeHooks.size()==113,"Existing graph retry preserves forward");
         }finally{failAt=-1;}
         System.out.println("PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles");
     }

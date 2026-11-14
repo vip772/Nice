@@ -1,0 +1,32 @@
+[
+  {
+    "dex": "classes11.dex",
+    "count": 1,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes12.dex",
+    "count": 21,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes5.dex",
+    "count": 2,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes6.dex",
+    "count": 1,
+    "code": 0,
+    "stderr": ""
+  },
+  {
+    "dex": "classes8.dex",
+    "count": 4,
+    "code": 0,
+    "stderr": ""
+  }
+]

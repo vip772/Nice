@@ -43,10 +43,17 @@ internal class ForwardFavorites(private val host: ForwardHost) {
     private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
     private val contract = host.targets.type("tc2.h6")
     private val storage = host.targets.exact("Lcom/tencent/mm/plugin/fav/o;->sj()Ltc2/h5;")
-    private val get = host.targets.exact("Ltc2/h5;->H(J)Ltc2/m3;")
+    // H is an abstract storage contract in 3180; invoke it on the concrete service receiver.
+    private val get = host.targets.type("tc2.h5").getDeclaredMethod("H", java.lang.Long.TYPE).apply {
+        check(returnType == host.targets.type("tc2.m3") && !java.lang.reflect.Modifier.isStatic(modifiers))
+        isAccessible = true
+    }
     private val send = host.targets.type("com.tencent.mm.plugin.fav.ui.x5").getDeclaredMethod("j", Context::class.java,
         String::class.java, String::class.java, java.lang.Boolean.TYPE, host.targets.type("tc2.m3"), Runnable::class.java).apply { isAccessible = true }
     private val filePath = host.targets.exact("Ltc2/s2;->y(Lpc5/rq0;)Ljava/lang/String;")
+    private val exists = host.targets.exact("Lcom/tencent/mm/vfs/z6;->j(Ljava/lang/String;)Z")
+    private val download = host.targets.exact("Ltc2/s2;->F0(Ltc2/m3;Z)V")
+    private val duration = host.targets.type("pc5.rq0").getField("y")
     private val vfs = host.targets.type("com.tencent.mm.vfs.z6").getDeclaredMethod("E", String::class.java).apply { isAccessible = true }
     private fun native(id: Long): Any? {
         HostEnvironment.requireWorker()
@@ -66,15 +73,33 @@ internal class ForwardFavorites(private val host: ForwardHost) {
         check(xml.length <= 512 * 1024)
         return WeChatMessage.xmlTag(xml, "desc").ifBlank { WeChatMessage.xmlTag(xml, "title") }
     }
-    private fun mediaPath(value: Any): String {
+    private fun mediaPath(value: Any, maximum: Long = 100L * 1024 * 1024): String {
         val proto = KavaReflector.readField(value, "field_favProto") ?: return ""
         val data = KavaReflector.readField(proto, "f") as? List<*> ?: return ""
         if (data.isEmpty() || data.size > 256) return ""
         val entry = data.first() ?: return ""
         val path = HostReflection.invoke(filePath, null, entry) as? String ?: return ""
-        return host.disk.materialize(path, "favorite", 100L * 1024 * 1024) {
+        if (path.isBlank() || path.length > 4096 ||
+            (!File(path).isFile && HostReflection.invoke(exists, null, path) != true)) return ""
+        return host.disk.materialize(path, "favorite", maximum) {
             HostReflection.invoke(vfs, null, path) as? java.io.InputStream
         }
+    }
+    data class VoiceSource(val path: String, val durationMillis: Int)
+    fun voiceSource(id: Long, requestDownload: Boolean): VoiceSource? {
+        val value = native(id) ?: return null
+        if ((KavaReflector.readField(value, "field_type") as? Number)?.toInt() != 3) return null
+        val proto = KavaReflector.readField(value, "field_favProto") ?: return null
+        val data = KavaReflector.readField(proto, "f") as? List<*> ?: return null
+        val entry = data.singleOrNull() ?: return null
+        val path = mediaPath(value, 10L * 1024 * 1024)
+        if (path.isBlank()) {
+            if (requestDownload && host.sameAccount()) HostReflection.invoke(download, null, value, true)
+            return null
+        }
+        // 3180 FavoriteVoiceDetailUI -> s2.Z divides rq0.y by 1000 for display.
+        val millis = duration.getInt(entry).coerceAtLeast(1)
+        return VoiceSource(path, millis)
     }
     fun previewPath(id: Long): String? = native(id)?.let(::mediaPath)?.takeIf { it.isNotBlank() }
     fun send(talker: String, content: String): Boolean {
@@ -83,8 +108,8 @@ internal class ForwardFavorites(private val host: ForwardHost) {
         val value = native(id) ?: return false
         val type = (KavaReflector.readField(value, "field_type") as? Number)?.toInt() ?: return false
         if (type == 3) {
-            val path = mediaPath(value)
-            return path.isNotBlank() && host.voices.send(talker, path)
+            val source = voiceSource(id, false) ?: return false
+            return host.voices.send(talker, source.path, source.durationMillis)
         }
         HostReflection.invoke(send, null, host.application, talker, "", false, value, null)
         return true

@@ -1,0 +1,555 @@
+{
+  "host": "WeChat 8.0.78 / 3180",
+  "process": "com.tencent.mm",
+  "loader": "Application.classLoader",
+  "hook_count": 14,
+  "method_count": 23,
+  "field_count": 21,
+  "classes": [
+    {
+      "owner": "Lcom/tencent/mm/vfs/z6;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/vfs/z6;->E(Ljava/lang/String;)Ljava/io/InputStream;",
+          "dex": "classes11.dex",
+          "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+          "flags": 9,
+          "code_offset": 5180304
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/vfs/z6;->j(Ljava/lang/String;)Z",
+          "dex": "classes11.dex",
+          "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+          "flags": 9,
+          "code_offset": 5177624
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lim/o3;",
+      "superclass": "Lqf5/f0;",
+      "dex": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lim/o3;->field_favProto:Lpc5/mr0;",
+          "dex": "classes11.dex",
+          "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+          "flags": 1
+        },
+        {
+          "descriptor": "Lim/o3;->field_localId:J",
+          "dex": "classes11.dex",
+          "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+          "flags": 1
+        },
+        {
+          "descriptor": "Lim/o3;->field_type:I",
+          "dex": "classes11.dex",
+          "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/o;",
+      "superclass": "Ljp0/o;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/o;->sj()Ltc2/h5;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2810796
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/FavBaseUI;",
+      "superclass": "Lcom/tencent/mm/plugin/secdata/ui/MMSecDataActivity;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavBaseUI;->h:Landroid/widget/ListView;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/a2;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/a2;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2864920
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/a5;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/a5;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2866168
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/ea;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/ea;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 2922956
+        }
+      ],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/ea;->a:Lcom/tencent/mm/plugin/fav/ui/la;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/ea;->b:I",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/gc;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/gc;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2967968
+        }
+      ],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/gc;->a:I",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/gc;->c:Lcom/tencent/mm/plugin/fav/ui/FavoriteIndexUI;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/hc;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/hc;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2980200
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/ia;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/ia;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 2985396
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/j2;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/j2;->onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2987072
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/o9;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/o9;->onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 3014152
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/p5;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/p5;->onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 3015548
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/v1;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/v1;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 3028664
+        }
+      ],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/v1;->d:I",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/v1;->e:Lcom/tencent/mm/plugin/fav/ui/FavFilterUI;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/w4;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/w4;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 3031240
+        }
+      ],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/w4;->d:I",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/w4;->e:Lcom/tencent/mm/plugin/fav/ui/FavSearchUI;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        }
+      ]
+    },
+    {
+      "owner": "Lde2/m;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lde2/m;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 5551796
+        }
+      ],
+      "fields": [
+        {
+          "descriptor": "Lde2/m;->b:Ltc2/m3;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 4113
+        }
+      ]
+    },
+    {
+      "owner": "Lde2/n;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lde2/n;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 5552576
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lpc5/rq0;",
+      "superclass": "Lcom/tencent/mm/protobuf/f;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lpc5/rq0;->y:I",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Ltc2/h5;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Ltc2/h5;->H(J)Ltc2/m3;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1025,
+          "code_offset": 0
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Ltc2/m3;",
+      "superclass": "Lim/o3;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": []
+    },
+    {
+      "owner": "Ltc2/s2;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Ltc2/s2;->F0(Ltc2/m3;Z)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 9,
+          "code_offset": 8779364
+        },
+        {
+          "descriptor": "Ltc2/s2;->Z(J)F",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 9,
+          "code_offset": 8766832
+        },
+        {
+          "descriptor": "Ltc2/s2;->y(Lpc5/rq0;)Ljava/lang/String;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 9,
+          "code_offset": 8770528
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lzd2/g;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lzd2/g;->a:Ltc2/m3;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/FavFilterUI;",
+      "superclass": "Lcom/tencent/mm/plugin/secdata/ui/MMSecDataActivity;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavFilterUI;->o:Lcom/tencent/mm/plugin/fav/ui/adapter/c;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavFilterUI;->p:Landroid/widget/ListView;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/FavSearchUI;",
+      "superclass": "Lcom/tencent/mm/plugin/secdata/ui/MMSecDataActivity;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavSearchUI;->n:Lcom/tencent/mm/plugin/fav/ui/adapter/c;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        },
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavSearchUI;->q:Landroid/widget/ListView;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/FavSelectUI;",
+      "superclass": "Lcom/tencent/mm/plugin/fav/ui/FavBaseUI;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavSelectUI;->onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2847772
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/FavoriteIndexUI;",
+      "superclass": "Lcom/tencent/mm/plugin/fav/ui/FavBaseUI;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/FavoriteIndexUI;->W:Lcom/tencent/mm/plugin/fav/ui/adapter/c;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/adapter/c;",
+      "superclass": "Lcom/tencent/mm/plugin/fav/ui/adapter/b;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/adapter/c;->i(I)Ltc2/m3;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 2869728
+        }
+      ],
+      "fields": []
+    },
+    {
+      "owner": "Lcom/tencent/mm/plugin/fav/ui/la;",
+      "superclass": "Lcom/tencent/mm/ui/component/UIComponent;",
+      "dex": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/la;->J7()Landroid/widget/ListView;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 2997836
+        }
+      ],
+      "fields": [
+        {
+          "descriptor": "Lcom/tencent/mm/plugin/fav/ui/la;->n:Lcom/tencent/mm/plugin/fav/ui/adapter/c;",
+          "dex": "classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1
+        }
+      ]
+    }
+  ],
+  "boundary": "Read-only DEX declarations/flags; Android/ART/native sending/performance remain untested"
+}

@@ -54,7 +54,7 @@ def run(work):
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
-    for suite in ('ChatBindingChecks', 'ForwardChecks', 'ForwardContactChecks', 'ForwardPickerChecks', 'ForwardVoiceChecks', 'ForwardSnsMenuChecks', 'ForwardSharedChecks', 'ForwardOwnershipChecks', 'ForwardCombinationChecks', 'ForwardShareFilesChecks'):
+    for suite in ('ChatBindingChecks', 'ForwardChecks', 'ForwardContactChecks', 'ForwardPickerChecks', 'ForwardVoiceChecks', 'ForwardFavoriteChecks', 'ForwardSnsMenuChecks', 'ForwardSharedChecks', 'ForwardOwnershipChecks', 'ForwardCombinationChecks', 'ForwardShareFilesChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
                         '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)

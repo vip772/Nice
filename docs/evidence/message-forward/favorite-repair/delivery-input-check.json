@@ -1,0 +1,291 @@
+{
+  "checked_at": "2026-11-14T14:08:13.289253+00:00",
+  "stage": "pre-commit; publication verified separately after push",
+  "base_commit": "7836ca48e69f6ed6984166a4085c601c535fdcad",
+  "branch": "dev",
+  "remote_dev_before_commit": "7836ca48e69f6ed6984166a4085c601c535fdcad",
+  "version_name": "1.0.53",
+  "version_code": 62,
+  "final_results": "final/results.json",
+  "final_checks_passed": true,
+  "checks": [
+    {
+      "name": "forward",
+      "exit_code": 0
+    },
+    {
+      "name": "swipe",
+      "exit_code": 0
+    },
+    {
+      "name": "project",
+      "exit_code": 0
+    },
+    {
+      "name": "host-audit",
+      "exit_code": 0
+    }
+  ],
+  "inputs_count": 883,
+  "exact_input_set_and_sha256_match_final": true,
+  "final_inputs_before_sha256": "7cf91c33c4c2d16e462778ebb40c8905322f7b31214edc35d9402af891474145",
+  "final_inputs_after_sha256": "7cf91c33c4c2d16e462778ebb40c8905322f7b31214edc35d9402af891474145",
+  "diff_check_exit_code": 0,
+  "pl": {
+    "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+    "worktree_clean": true,
+    "read_only": true
+  },
+  "credential_pattern_scan": {
+    "files": 61,
+    "suspected_files": []
+  },
+  "changed_paths": [
+    "AGENTS.md",
+    "README.md",
+    "app/build.gradle.kts",
+    "docs/HOOK_COMPATIBILITY.md",
+    "docs/MESSAGE_FORWARD.md",
+    "docs/ROADMAP.md",
+    "docs/evidence/message-forward/favorite-repair/DELIVERY.md",
+    "docs/evidence/message-forward/favorite-repair/REVIEW.md",
+    "docs/evidence/message-forward/favorite-repair/abstract-contract-baseline.log",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/STATUS.json",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/forward.json",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/forward.log",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/host-audit.json",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/host-audit.log",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/inputs-before.json",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/project.log",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/swipe.json",
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/swipe.log",
+    "docs/evidence/message-forward/favorite-repair/final/forward.json",
+    "docs/evidence/message-forward/favorite-repair/final/forward.log",
+    "docs/evidence/message-forward/favorite-repair/final/host-audit.json",
+    "docs/evidence/message-forward/favorite-repair/final/host-audit.log",
+    "docs/evidence/message-forward/favorite-repair/final/inputs-after.json",
+    "docs/evidence/message-forward/favorite-repair/final/inputs-before.json",
+    "docs/evidence/message-forward/favorite-repair/final/project.json",
+    "docs/evidence/message-forward/favorite-repair/final/project.log",
+    "docs/evidence/message-forward/favorite-repair/final/results.json",
+    "docs/evidence/message-forward/favorite-repair/final/swipe.json",
+    "docs/evidence/message-forward/favorite-repair/final/swipe.log",
+    "docs/evidence/message-forward/favorite-repair/host-3180-audit.py",
+    "docs/evidence/message-forward/favorite-repair/host-3180-contracts.json",
+    "docs/evidence/message-forward/favorite-repair/native-body-review.json",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-batch-development.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-batch-development2.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-combo-review.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-complete-development.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-development.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract-de2.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract-duration.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract-rq0.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-jvm.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-jvm2.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-native-audit.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-native-audit2.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-review-development.log",
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-review-jvm.log",
+    "docs/evidence/message-forward/favorite-repair/run-final.py",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/CustomMassSendSender.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/FavoriteMenuItemResolver.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/FavoriteMenuLocator.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/FavoriteVoiceSend.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardHost.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardSenders.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt",
+    "scripts/check_forward.py",
+    "scripts/fixtures/forward/ForwardChecks.java",
+    "scripts/fixtures/forward/ForwardCombinationChecks.java",
+    "scripts/fixtures/forward/ForwardFavoriteChecks.java",
+    "scripts/fixtures/forward/ForwardSnsMenuChecks.java",
+    "scripts/forward_fixtures.py"
+  ],
+  "evidence_manifest": {
+    "docs/evidence/message-forward/favorite-repair/DELIVERY.md": {
+      "sha256": "ca6b176e6734fb100c3482bbcbea6a28a2a3dfbc2a18f16f808840eea51cc103",
+      "bytes": 2698
+    },
+    "docs/evidence/message-forward/favorite-repair/REVIEW.md": {
+      "sha256": "16bf2bee3c34fe7408f69db3159176cb790c74b23a6a90db77f859554a14ff89",
+      "bytes": 12262
+    },
+    "docs/evidence/message-forward/favorite-repair/abstract-contract-baseline.log": {
+      "sha256": "016cb217f8c9a2537d669c1b9e9724d5f61eae879785a4689a88d4e7ca9d7ce8",
+      "bytes": 2334
+    },
+    "docs/evidence/message-forward/favorite-repair/final/forward.json": {
+      "sha256": "639fb74b7a230bbc44a4ef766e53c97b629c0e6d294fc8a3c8370fa5ebc14496",
+      "bytes": 247
+    },
+    "docs/evidence/message-forward/favorite-repair/final/forward.log": {
+      "sha256": "cfffafcbf721d64fbf21e02db0ba13baef0fbcc2f6e2dbea30929e5a86ef9127",
+      "bytes": 26690
+    },
+    "docs/evidence/message-forward/favorite-repair/final/host-audit.json": {
+      "sha256": "16f9175cab68bdab45d1387cb4167eed42d427cacdfce25670e5c6065a390da5",
+      "bytes": 293
+    },
+    "docs/evidence/message-forward/favorite-repair/final/host-audit.log": {
+      "sha256": "d297b6d1a24d56cf3f3df6838646815bf57e37fafc92b090604ea58e41ba48b2",
+      "bytes": 112
+    },
+    "docs/evidence/message-forward/favorite-repair/final/inputs-after.json": {
+      "sha256": "7cf91c33c4c2d16e462778ebb40c8905322f7b31214edc35d9402af891474145",
+      "bytes": 117824
+    },
+    "docs/evidence/message-forward/favorite-repair/final/inputs-before.json": {
+      "sha256": "7cf91c33c4c2d16e462778ebb40c8905322f7b31214edc35d9402af891474145",
+      "bytes": 117824
+    },
+    "docs/evidence/message-forward/favorite-repair/final/project.json": {
+      "sha256": "ef6774cba8350b466f27f808310d2b9edfdf90781e2669a97d22fa9b35b154e0",
+      "bytes": 247
+    },
+    "docs/evidence/message-forward/favorite-repair/final/project.log": {
+      "sha256": "d7aabd84ece1651faf544f246542d78ba5bf824b44e37bce78b50d51bb7e58fb",
+      "bytes": 4550
+    },
+    "docs/evidence/message-forward/favorite-repair/final/results.json": {
+      "sha256": "fc8a02508e74971b1e1342f8f1536be7af9947a6879779fec667fbec2c926953",
+      "bytes": 1446
+    },
+    "docs/evidence/message-forward/favorite-repair/final/swipe.json": {
+      "sha256": "0daf0cfaee365fe12f3f4f664bfbd8b7f997a2cf0ef7e09b2718d8eee55e3025",
+      "bytes": 247
+    },
+    "docs/evidence/message-forward/favorite-repair/final/swipe.log": {
+      "sha256": "0c31ee0418131ebadd15a6ce24c0b0afb7f8710b5ca3c6212da69fb07b521122",
+      "bytes": 25259
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/STATUS.json": {
+      "sha256": "c8d4fbb90acac0aad8ee8324584461ad7238e6187579563013ef4f69568b8a1e",
+      "bytes": 220
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/forward.json": {
+      "sha256": "f5370cb422f97f019ef6284c7ef6c1ecbfaae45a39b8795d46e36789e6eee794",
+      "bytes": 247
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/forward.log": {
+      "sha256": "e30e206938e787d8885bc50ccd8015d47f4f4d35bc87719a229a766ee5669ebd",
+      "bytes": 26626
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/host-audit.json": {
+      "sha256": "65584878876b6db0709247b87c0cc835eaa4dd85b09f3098a7cf5e8465845dcd",
+      "bytes": 293
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/host-audit.log": {
+      "sha256": "d297b6d1a24d56cf3f3df6838646815bf57e37fafc92b090604ea58e41ba48b2",
+      "bytes": 112
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/inputs-before.json": {
+      "sha256": "aa308163368a8c44ddc10ec3fe6fd573173bee1af11ff54622e27a7f9e4ae43f",
+      "bytes": 117824
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/project.log": {
+      "sha256": "88488fe8733c1ffc09a9dd8d84771518ca53ce6ffe184640aabb7191ba2a8f73",
+      "bytes": 4458
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/swipe.json": {
+      "sha256": "b0fadf534faa1e9aa36b2d9b2d9f31f4e46aa30d9062f6c2b95acc8cec44a52c",
+      "bytes": 247
+    },
+    "docs/evidence/message-forward/favorite-repair/final-before-abstract-contract-fix/swipe.log": {
+      "sha256": "0c31ee0418131ebadd15a6ce24c0b0afb7f8710b5ca3c6212da69fb07b521122",
+      "bytes": 25259
+    },
+    "docs/evidence/message-forward/favorite-repair/host-3180-audit.py": {
+      "sha256": "af2c38a931d3a7efdd46ddd7f4098cac95bf0d78408e292a56c128570f3e45ef",
+      "bytes": 6958
+    },
+    "docs/evidence/message-forward/favorite-repair/host-3180-contracts.json": {
+      "sha256": "16cf01da5740c58e1f04364acc4069076a5ec3a9629526a2c757e0eeb2497fcb",
+      "bytes": 19956
+    },
+    "docs/evidence/message-forward/favorite-repair/native-body-review.json": {
+      "sha256": "d65b4e8a178b39026f5d8c756951062bec3b98fb747967692b2cb612da38e576",
+      "bytes": 67352
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-batch-development.log": {
+      "sha256": "c32e01941d0cd26a127c2e1f7404c33d231a28a91bdedfb34a368dfa6f5b946d",
+      "bytes": 2543
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-batch-development2.log": {
+      "sha256": "c836a7b07dcc3a94ef7b65f1552853153ff1882cf4625a76d320cedb02d175b1",
+      "bytes": 2542
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-combo-review.log": {
+      "sha256": "7b194305820a7908de8cbf15ac102333e9836a09508f26d66913a043d3751c03",
+      "bytes": 513
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-complete-development.log": {
+      "sha256": "aac7f5e5f47929ffd778d8237b6ea9307f99aef1b56a507c1476461c7ec2d706",
+      "bytes": 26799
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-development.log": {
+      "sha256": "b99b80b605865ec164ca1ee1480813866af42d97567cf44078554f84e1d4dfac",
+      "bytes": 56177
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract-de2.log": {
+      "sha256": "1c947d9e76546bbe90c1ebc25c42d76e94b600b1f59aabf4c5b1c7e77d06e882",
+      "bytes": 426
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract-duration.log": {
+      "sha256": "7972f7ed1249e5010fe3b11ed5a3a4f57813accf26f435d713d384238fc664e8",
+      "bytes": 88
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract-rq0.log": {
+      "sha256": "6f85a8670f1362025aab064fc50dee4a5b2722167bc2f9a7a38ae8a45210a9e7",
+      "bytes": 257
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-extract.log": {
+      "sha256": "af97cac2dcf3c4e673b73f3d6345d673332098d0a81d520d57c88c286f0c4324",
+      "bytes": 1193
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-jvm.log": {
+      "sha256": "ab4cc94a39256aef96fe62ed85cd149342ee260055b0f34f98c3275bfdae4c3e",
+      "bytes": 2273
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-jvm2.log": {
+      "sha256": "8456d13871cacf796a389b1185ff5b26e11a6a7bba1fd4b6eb474d26f6259186",
+      "bytes": 3416
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-native-audit.log": {
+      "sha256": "3dfbc2cc25151818d0a762e4ef30c44e55346d82e7e3042feb89b9e670cc8856",
+      "bytes": 339
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-native-audit2.log": {
+      "sha256": "b65015b50c8f0e3f4e8e5f90d7b2eb08bdb81e0cc6f29d3cac4e74c9b27973f0",
+      "bytes": 611
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-review-development.log": {
+      "sha256": "0d0083f7dedd4a3bf92120014b2ef72aed222ef6cfae49f4fee20268c370d477",
+      "bytes": 51777
+    },
+    "docs/evidence/message-forward/favorite-repair/nice-favorite-review-jvm.log": {
+      "sha256": "aea95b18a13ba004678476655fa68c425767f806d0efda265b4e7b740669dd91",
+      "bytes": 1812
+    },
+    "docs/evidence/message-forward/favorite-repair/run-final.py": {
+      "sha256": "90458706883d85ebc682d54b94a797382ee329d53875cc2e16835d4be075b931",
+      "bytes": 2776
+    }
+  },
+  "publication_requirements": [
+    "one Chinese commit including production/tests/version/docs/evidence",
+    "normal push to origin dev without force",
+    "git show --check succeeds",
+    "actual remote refs/heads/dev equals HEAD and origin/dev",
+    "clean working tree and staged/unstaged diff check"
+  ],
+  "acceptance": {
+    "source_steps_before_publication": "3/4; fourth closes only after Git checks",
+    "favorite_device": "0/2",
+    "gradle_apk_r8": "not run",
+    "ci": "not tracked",
+    "art_real_network": "pending",
+    "long_term_memory_and_scroll": "pending"
+  }
+}
