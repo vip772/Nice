@@ -1,0 +1,12 @@
+{
+  "name": "provider",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_forward_provider.py"
+  ],
+  "started_at": "2026-11-14T08:50:16.745507+00:00",
+  "log": "provider.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T08:50:21.581914+00:00"
+}

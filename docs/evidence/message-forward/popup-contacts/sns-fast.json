@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "/tmp/nice-forward-sns-fast.py"
+  ],
+  "started_at": "2026-11-14T08:43:48.920789+00:00",
+  "environment": {
+    "NICE_FORWARD_WORK": "/tmp/nice-forward-popup-final-work"
+  },
+  "exit_code": 0,
+  "finished_at": "2026-11-14T08:44:08.682207+00:00"
+}

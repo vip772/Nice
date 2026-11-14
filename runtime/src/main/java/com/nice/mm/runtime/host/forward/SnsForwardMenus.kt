@@ -25,6 +25,13 @@ internal class SnsForwardMenus(
     private val listener = HostReflection.findField(host.targets.type("android.view.View\$ListenerInfo"), "mOnLongClickListener")
     @Volatile private var closed = false
     private val locator = SnsContextMenuLocator(host)
+    private class MenuCreation(val view: View, val parent: MenuCreation?) {
+        val depth: Int = (parent?.depth ?: 0) + 1
+        var timeline: Any? = null
+    }
+    // Native content/photo/link creators all bind through listener.c.e during h1's call.
+    // Retain no View or native timeline beyond that call, including nested link menus.
+    private val creating = ThreadLocal<MenuCreation>()
     private class FoldListener(val owner: WeakReference<SnsForwardMenus>, @Volatile var model: Any?,
         val previous: View.OnLongClickListener?, val wasLongClickable: Boolean) : View.OnLongClickListener {
         override fun onLongClick(view: View): Boolean {
@@ -47,25 +54,51 @@ internal class SnsForwardMenus(
     @Volatile private var released = false
 
     fun install() {
+        context.after(locator.bind()) { call ->
+            if (closed || !context.isActive()) return@after
+            val view = call.argument(0) as? View ?: return@after
+            var creation = creating.get()
+            while (creation != null) {
+                if (creation.view === view) creation.timeline = call.argument(2)
+                creation = creation.parent
+            }
+        }
         context.modify(locator.create()) { call ->
-            val result = call.proceed()
             val view = call.argument(1) as? View
-            if (!closed && view != null) {
-                host.observeSource(view)
-                val snapshot = resolver.resolve(call.receiver(), call.arguments())
-                if (snapshot != null) {
-                    bindings.clear()
+            val parent = creating.get()
+            if (closed || view == null || parent != null && parent.depth >= 4)
+                return@modify call.proceed()
+            val creation = MenuCreation(view, parent)
+            if (parent == null) bindings.clear()
+            creating.set(creation)
+            var completed = false
+            try {
+                val result = call.proceed()
+                completed = true
+                if (!closed && context.isActive() && host.sameAccount()) {
+                    host.observeSource(view)
                     val menu = call.argument(0) as? android.view.ContextMenu
+                    // An inner native link creator may already have added and bound this item.
                     if (menu != null && menu.findItem(ITEM_ID) == null) {
-                        bindings[menu.add(0, ITEM_ID, 0, "N转发")] = snapshot
+                        val snapshot = if (creation.timeline != null)
+                            resolver.snapshotFromBoundTimeline(creation.timeline)
+                        else resolver.resolve(null, arrayOf(view))
+                        if (snapshot != null) runtime.addIconMenuItem(menu, view, 0, ITEM_ID, "N转发")
+                            ?.let { bindings[it] = snapshot }
                     }
                 }
+                result
+            } finally {
+                creation.timeline = null
+                if (parent == null) {
+                    creating.remove()
+                    if (!completed) bindings.clear()
+                } else creating.set(parent)
             }
-            result
         }
         locator.clicks().forEach { method -> context.modify(method) { call ->
             val item = call.argument(0) as? MenuItem
-            if (!closed && item?.itemId == ITEM_ID) {
+            if (!closed && host.sameAccount() && item?.itemId == ITEM_ID) {
                 val snapshot = bindings.remove(item)
                 bindings.clear()
                 val activity = host.activity()

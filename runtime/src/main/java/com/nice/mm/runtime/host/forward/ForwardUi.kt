@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ResultReceiver
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.config.ReceiverTransport
 import java.lang.ref.WeakReference
 
@@ -39,7 +40,7 @@ internal class ForwardUi(private val context: FeatureContext, private val applic
     fun showLoading(activity: Activity, onDismiss: () -> Unit, title: String, message: String): DialogHandle =
         open(activity,Page(title,message,3,emptyList(),emptyList(),"",{},onDismiss))
     private fun open(activity: Activity, page: Page): DialogHandle {
-        check(!closed && context.isActive() && page.labels.size <= 4096)
+        check(!closed && context.isActive() && page.labels.size <= ContactDirectoryProtocol.MAX_CONTACTS)
         current?.let { release(it,true) }
         current=page
         val weak=WeakReference(this)

@@ -1,0 +1,136 @@
+METHOD Lcom/tencent/mm/plugin/sns/ui/listener/h1;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V SUPER Ljava/lang/Object;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/h1;->b(Landroid/view/View;)Z
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/h1;->a(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V
+CALL Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lcom/tencent/mm/plugin/sns/ui/listener/n;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Landroid/view/View;->getTag()Ljava/lang/Object;
+CALL Landroid/view/View;->getTag(I)Ljava/lang/Object;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Landroid/view/View;->getTag()Ljava/lang/Object;
+CALL Landroid/view/View;->getTag()Ljava/lang/Object;
+CALL Landroid/view/View;->getTag(I)Ljava/lang/Object;
+CALL Landroid/view/View;->getTag(I)Ljava/lang/Object;
+CALL Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;
+CALL Lcom/tencent/mm/plugin/sns/storage/f2;->u2(Ljava/lang/String;)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;
+CALL Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;
+CALL Lcom/tencent/mm/plugin/sns/storage/f2;->N1(Ljava/lang/String;)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;
+CALL Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->getLocalid()Ljava/lang/String;
+CALL Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->getTimeLine()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/a1;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Landroid/view/View;->getTag()Ljava/lang/Object;
+CALL Landroid/view/View;->getTag()Ljava/lang/Object;
+CALL Lkotlin/jvm/internal/o;->f(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->f(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;
+CALL Lcom/tencent/mm/plugin/sns/storage/f2;->u2(Ljava/lang/String;)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;
+CALL Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+CALL Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->getTimeLine()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/e0;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+CALL Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/g1;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/k0;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Landroid/view/View;->getTag()Ljava/lang/Object;
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/s;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/w0;->a(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Ljava/lang/Object;->getClass()Ljava/lang/Class;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Lcom/tencent/mm/plugin/sns/ui/j2;-><init>(Lcom/tencent/mm/protocal/protobuf/TimeLineObject;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Landroid/view/View;->setTag(Ljava/lang/Object;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lc96/n;->getValue()Ljava/lang/Object;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/h1;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/w0;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Landroid/view/View;->setTag(Ljava/lang/Object;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/w;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+METHOD Lgk4/y;->b(Landroid/view/View;)Z SUPER Lcom/tencent/mm/plugin/sns/ui/listener/h1;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markStartTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+CALL Lgk4/g;->c()Ljk4/p;
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+CALL Lgk4/g;->e()Lcom/tencent/mm/plugin/sns/ui/listener/c;
+CALL Ljk4/p;->V0()Ljava/lang/String;
+CALL Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+CALL Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V
+CALL Lcom/tencent/mm/plugin/sns/ui/monitor/SnsMethodCalculate;->markEndTimeMs(Ljava/lang/String;Ljava/lang/String;)V
+PASS 9 audited legacy/improved binders inherit h1 and call the one listener.c.e handoff; ImproveOtherClick delegates through h1 again

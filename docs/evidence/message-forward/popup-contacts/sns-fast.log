@@ -1,0 +1,10 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS production SNS menus: discovery native handoff, friend fallback, nested dedup/binding, native icon/setIcon/missing-resource paths, owned clicks, wrong view, stale handoff and late close
+PASS SNS handoff cross-entry conflict and host exception propagation with call-scope cleanup; all 21 install failures covered by ForwardChecks
+PASS all three shared forward targets, both install/close orders, 240 reopen cycles, fixed argument visibility/nesting, short circuit, native/pre/post exceptions and cross-entry conflict
+PASS actual PluginMenus plus forward installers, real PluginOwner/BeanShell callbacks, both enable/close orders, native menu/click once and surviving feature behavior
+PASS actual editor launch: all media handed off, disable retains, Activity terminal releases, launch/closed/capacity failures roll back atomically
+PASS fold listeners: main-thread restoration, immediate model release, dispatch/setter failure retains ownership, isolated retry, no overwrite of another owner
+PASS nine-feature production installer graph: 107 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
+PASS real share store incomplete writes, publication, restart, 24h access expiry/unlink, revocation, 32-file/256MiB reservations, invalid paths/symlinks and idempotent abort

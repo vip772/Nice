@@ -26,7 +26,7 @@ public final class ForwardSharedChecks {
         var hook=nativeHooks.get(target);check(hook!=null,"Hook installed");int[] calls={0};
         var chain=(io.github.libxposed.api.XposedInterface.Chain)Proxy.newProxyInstance(LOADER,new Class<?>[]{io.github.libxposed.api.XposedInterface.Chain.class},(self,m,a)->switch(m.getName()){
             case "getThisObject"->receiver;case "getArgs"->Arrays.asList(args);
-            case "proceed","proceedWith"->{check(++calls[0]==1,"Native once");yield body.run((Object[])a[a.length-1]);}
+            case "proceed","proceedWith"->{check(++calls[0]==1,"Native once");yield body.run(a==null||a.length==0?args:(Object[])a[a.length-1]);}
             default->throw new AssertionError(m);});return hook.intercept(chain);
     }
     static void semantics()throws Throwable{

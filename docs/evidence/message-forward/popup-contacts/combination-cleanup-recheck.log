@@ -1,0 +1,5 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS nine-feature production installer graph: 106 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
+PASS real share store incomplete writes, publication, restart, 24h access expiry/unlink, revocation, 32-file/256MiB reservations, invalid paths/symlinks and idempotent abort
+PASS retained compiled combination and file suites; initial failure evidence remains archived

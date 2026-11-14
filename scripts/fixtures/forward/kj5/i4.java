@@ -9,10 +9,17 @@ import java.util.*;
 /** Real 3180 declaration is a concrete ContextMenu; all menu storage/item bodies are JVM doubles. */
 public class i4 implements ContextMenu {
     public final List<MenuItem> d=new ArrayList<>();
+    public final Map<Integer,Integer> icons=new HashMap<>();
+    public int iconCalls;public boolean iconFails;
+    public MenuItem c(int group,int id,int order,CharSequence title,int icon){
+        iconCalls++;if(iconFails)throw new IllegalStateException("Icon fixture");
+        MenuItem item=add(group,id,order,title);icons.put(id,icon);return item;
+    }
     public i4(Context context){}
     public MenuItem add(int group,int id,int order,CharSequence title){
         var item=(MenuItem)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{MenuItem.class},(self,m,args)->switch(m.getName()){
             case "getItemId","hashCode"->id;case "getGroupId"->group;case "getOrder"->order;case "getTitle"->title;case "equals"->self==args[0];
+            case "setIcon"->{if(args[0] instanceof Integer icon)icons.put(id,icon);yield self;}
             default->m.getReturnType()==MenuItem.class?self:m.getReturnType()==boolean.class?false:null;});
         d.add(item);return item;
     }

@@ -7,14 +7,21 @@ import android.os.ResultReceiver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.ui.theme.NiceTheme
 import java.lang.ref.WeakReference
@@ -59,6 +66,8 @@ class ForwardActivity : ComponentActivity() {
         dismiss = ReceiverTransport.remote(object : ResultReceiver(main) {
             override fun onReceiveResult(code: Int, data: Bundle?) { weak.get()?.finish() }
         })
+        window.setBackgroundDrawableResource(android.R.color.transparent)
+        enableEdgeToEdge()
         request(0)
         setContent { NiceTheme { ForwardSurface() } }
     }
@@ -86,7 +95,7 @@ class ForwardActivity : ComponentActivity() {
         val titles = data.getStringArrayList("titles") ?: run { fail("联系人数据无效"); return }
         val subtitles = data.getStringArrayList("subtitles") ?: run { fail("联系人数据无效"); return }
         val groups = data.getBooleanArray("groups") ?: run { fail("联系人数据无效"); return }
-        if (ready || offset != choices.size || offset < 0 || offset > total || offset % 64 != 0 || total !in 0..4096 || nextKind !in 0..3 ||
+        if (ready || offset != choices.size || offset < 0 || offset > total || offset % 64 != 0 || total !in 0..ContactDirectoryProtocol.MAX_CONTACTS || nextKind !in 0..3 ||
             expected != -1 && total != expected || offset != 0 && nextKind != kind ||
             titles.size != minOf(64, total - offset) || titles.size != subtitles.size || groups.size != titles.size ||
             titles.any { it.length > 256 } || subtitles.any { it.length > 512 }) { fail("联系人数据无效"); return }
@@ -121,47 +130,118 @@ class ForwardActivity : ComponentActivity() {
                 (query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true)) }
         }
         BackHandler { finish() }
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineSmall)
-                if (summary.isNotEmpty()) Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodyMedium)
-                if (!ready || kind == 3) {
-                    if (!failed) CircularProgressIndicator()
-                    Spacer(Modifier.weight(1f))
-                } else {
-                    if (kind != 0 || choices.size > 12) {
-                        OutlinedTextField(query, { query = it.take(128) }, singleLine = true,
-                            modifier = Modifier.fillMaxWidth(), label = { Text("搜索") })
-                    }
-                    if (kind == 2) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("全部", "好友", "群聊").forEachIndexed { index, label ->
-                            FilterChip(selected = filter == index, onClick = { filter = index }, label = { Text(label) })
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize()
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = { finish() }
+                )
+                .safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxHeight)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    ),
+                shape = RoundedCornerShape(32.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 6.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(title, style = MaterialTheme.typography.headlineSmall)
+                    if (summary.isNotEmpty()) Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodyMedium)
+                    if (!ready || kind == 3) {
+                        if (!failed) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                    } else {
+                        if (kind != 0 || choices.size > 12) {
+                            OutlinedTextField(
+                                value = query,
+                                onValueChange = { query = it.take(128) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(24.dp),
+                                label = { Text("搜索") }
+                            )
+                        }
+                        if (kind == 2) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("全部", "好友", "群聊").forEachIndexed { index, label ->
+                                FilterChip(selected = filter == index, onClick = { filter = index }, label = { Text(label) })
+                            }
+                        }
+                        if (kind != 0) Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("已选择 ${selected.size}/256", style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = { selected = emptySet() }) { Text("清空") }
+                        }
+                        LazyColumn(
+                            modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (visible.isEmpty()) item {
+                                Text("没有匹配的结果", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            items(visible, key = { it.index }) { choice ->
+                                ChoiceCard(choice)
+                            }
                         }
                     }
-                    if (kind != 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("已选择 ${selected.size}/256", style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { selected = emptySet() }) { Text("清空") }
-                    }
-                    LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-                        items(visible, key = { it.index }) { choice ->
-                            ListItem(headlineContent = { Text(choice.title) },
-                                supportingContent = { if (choice.subtitle.isNotBlank()) Text(choice.subtitle) },
-                                trailingContent = { if (kind != 0) Checkbox(selected.contains(choice.index), onCheckedChange = null) },
-                                modifier = Modifier.clickable {
-                                    if (kind == 0) choose(setOf(choice.index))
-                                    else if (choice.index in selected) selected = selected - choice.index
-                                    else if (selected.size < 256) selected = selected + choice.index
-                                    else status = "每次最多选择 256 项"
-                                })
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = { finish() }) { Text(if (kind == 3) "取消" else "返回") }
+                        if (ready && kind in 1..2) {
+                            Button(onClick = { choose(selected) }, enabled = selected.isNotEmpty()) { Text(confirm) }
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { finish() }) { Text(if (kind == 3) "取消" else "返回") }
-                    if (ready && kind in 1..2) Button(onClick = { choose(selected) }, enabled = selected.isNotEmpty()) { Text(confirm) }
+            }
+        }
+    }
+
+    @Composable
+    private fun ChoiceCard(choice: Choice) {
+        val checked = choice.index in selected
+        Surface(
+            onClick = {
+                when {
+                    kind == 0 -> choose(setOf(choice.index))
+                    checked -> selected = selected - choice.index
+                    selected.size < 256 -> selected = selected + choice.index
+                    else -> status = "每次最多选择 256 项"
                 }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = if (checked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(choice.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (choice.subtitle.isNotBlank()) {
+                        Text(
+                            choice.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (kind != 0) Checkbox(checked = checked, onCheckedChange = null)
             }
         }
     }

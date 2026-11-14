@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_forward.py"
+  ],
+  "started_at": "2026-11-14T08:41:06.072552+00:00",
+  "environment": {
+    "NICE_FORWARD_WORK": "/tmp/nice-forward-popup-final-work"
+  },
+  "exit_code": 1,
+  "finished_at": "2026-11-14T08:42:43.571730+00:00"
+}

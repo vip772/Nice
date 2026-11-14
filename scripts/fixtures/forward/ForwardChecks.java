@@ -78,7 +78,7 @@ public final class ForwardChecks {
     static void lifecycle() throws Exception {
         try(var s=new Session(true)){s.apply();check(nativeHooks.isEmpty(),"Default-off hooks");
             for(int cycle=0;cycle<20;cycle++){for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),true);s.apply();s.healthy();
-                check(nativeHooks.size()==20,"All sources install 20 unique physical targets, got "+nativeHooks.size());
+                check(nativeHooks.size()==21,"All sources install 21 unique physical targets, got "+nativeHooks.size());
                 int installed=attempts;s.values.put(ConfigSchema.LOGGING_ENABLED.id(),cycle%2==0);s.apply();check(attempts==installed,"Unrelated config stable");
                 for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),false);s.apply();s.await();Handler.drain();
                 for(int i=0;i<200&&s.app.callbacks()!=0;i++){s.apply();Thread.sleep(2);}check(nativeHooks.isEmpty(),"All hook sources released");}
@@ -89,11 +89,11 @@ public final class ForwardChecks {
             check(nativeHooks.size()==11,"Forward 4 + swipe 8 - one shared completion");
             s.values.put(forwardCloseFirst?MessageForwardSettings.CHAT_ENABLED.id():SwipeQuoteSettings.REPEAT_ENABLED.id(),false);s.apply();
             check(nativeHooks.size()==(forwardCloseFirst?8:4),"Independent surviving feature");}
-        for(int failure=1;failure<=20;failure++)try(var s=new Session(true)){
+        for(int failure=1;failure<=21;failure++)try(var s=new Session(true)){
             for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),true);attempts=0;failAt=failure;
             try{s.apply();}finally{failAt=-1;}check(s.registry.states().get(ID).equals("FAILED"),"Failure surfaced "+failure);
             s.registry.close();s.await();check(nativeHooks.isEmpty(),"Install rollback "+failure);s.errors.clear();}
-        System.out.println("PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 20 target failures and rollback; native/Android bodies are fixtures");
+        System.out.println("PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 21 target failures and rollback; native/Android bodies are fixtures");
     }
     static void retransmitLifecycle() throws Exception {
         var pageType=com.tencent.mm.ui.transmit.MsgRetransmitUI.class;

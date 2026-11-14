@@ -1,0 +1,12 @@
+{
+  "name": "host-audit",
+  "command": [
+    "python3",
+    "-u",
+    "docs/evidence/message-forward/popup-contacts/host-3180-audit.py"
+  ],
+  "started_at": "2026-11-14T08:50:22.124829+00:00",
+  "log": "host-audit.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T08:50:29.750088+00:00"
+}

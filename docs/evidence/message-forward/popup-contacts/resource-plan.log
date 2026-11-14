@@ -1,0 +1,19 @@
+Command: rg -n forward_menu_sharing|AFTER|afterTargets|MAX_.*AFTER|observations runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java
+Exit: 0
+core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java:18:            if (java.util.Set.of("database_write_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "forward_menu_sharing")
+core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java:27:        requireTotal(FeatureBudget::observations, 4096);
+core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java:32:        requireTotal(FeatureBudget::afterTargets, 1024);
+core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java:61:        addAdapter(result, "forward_menu_sharing", 3);
+core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java:71:        result.put("chat_binding_observers", total(budget -> (long) budget.observations() + budget.afterTargets()));
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:63:    private final ResourceBudget cacheBytes, cacheEntries, observations, afterSubscriptions;
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:73:        private final java.util.Set<Executable> observations = new java.util.HashSet<>();
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:76:            if (targets.containsKey(method) || !observations.add(method)) throw new ModificationTargetConflict();
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:77:            return () -> { synchronized (ModificationTargets.this) { observations.remove(method); } };
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:85:            if (targets.containsKey(method) || observations.contains(method)) throw new ModificationTargetConflict();
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:107:        synchronized int observationSize() { return observations.size(); }
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:138:        observations = new ResourceBudget(plan.partitions(FeatureBudget::observations));
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:139:        afterSubscriptions = new ResourceBudget(plan.partitions(FeatureBudget::afterTargets));
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:150:                (method, callback) -> modifyExclusive(method, "forward_menu_sharing", callback),
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:155:        var observerPartitions = plan.partitions(budget -> (long) budget.observations() + budget.afterTargets());
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:156:        hooks = new SharedHooks<>(Math.toIntExact(plan.total(budget -> (long) budget.observations() + budget.afterTargets())),
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:220:        return subscribeObservation(method, feature, call -> callback.accept(method), observations);

@@ -1,53 +1,113 @@
 package com.nice.mm.runtime.host.forward
 
 import android.os.SystemClock
+import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.host.HostEnvironment
 
-internal data class ForwardContact(val id: String, val name: String, val group: Boolean, val official: Boolean = false,
-    val labels: List<String> = emptyList())
+internal data class ForwardContact(
+    val id: String,
+    val name: String,
+    val group: Boolean,
+    val official: Boolean = false,
+    val labels: List<String> = emptyList()
+)
 
-/** Read on explicit picker open, bounded rows/text, short-lived cache; never from row/menu hooks. */
+/** Explicit picker reads only; bounded keyset pages and a short, account-owned snapshot. */
 internal class ForwardContacts(private val host: ForwardHost) : AutoCloseable {
     private var values: List<ForwardContact>? = null
     private var expires = 0L
-    @Synchronized fun cached(friendsOnly: Boolean): List<ForwardContact>? = values
-        ?.takeIf { host.context.isActive() && SystemClock.elapsedRealtime() < expires }
+    private var labelsLoaded = false
+    @Volatile private var closed = false
+
+    @Synchronized
+    fun cached(friendsOnly: Boolean, withLabels: Boolean = false): List<ForwardContact>? = values
+        ?.takeIf { !closed && host.context.isActive() && SystemClock.elapsedRealtime() < expires && (!withLabels || labelsLoaded) }
         ?.filter { !friendsOnly || !it.group && !it.official }
-    fun load(friendsOnly: Boolean): List<ForwardContact> {
+
+    fun load(friendsOnly: Boolean, withLabels: Boolean = false): List<ForwardContact> {
         HostEnvironment.requireWorker()
-        check(host.sameAccount())
-        val labels = HashMap<String,String>()
-        host.query("SELECT labelID,substr(labelName,1,129) FROM ContactLabel LIMIT 513", emptyArray())?.use { cursor ->
-            while (cursor.moveToNext()) {
-                check(labels.size < 512) { "Forward label capacity" }
-                val name = cursor.getString(1).orEmpty()
-                check(name.length <= 128) { "Forward label text capacity" }
-                labels[cursor.getString(0)] = name
-            }
-        }
-        val list = ArrayList<ForwardContact>()
+        requireActive()
+        // A normal friend/group picker must not depend on the optional label directory.
+        val labels = if (withLabels) loadLabels() else emptyMap()
+        val contacts = ArrayList<ForwardContact>()
+        val labelColumn = if (withLabels) "substr(contactLabelIds,1,4097)" else "''"
+        val sql = "SELECT username,substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,257),$labelColumn " +
+            "FROM rcontact WHERE username>? AND ((type & 1)<>0 OR username IN (SELECT chatroomname FROM chatroom)) " +
+            "AND substr(username,1,3)<>'gh_' AND username NOT IN ('weixin','newsapp','fmessage','medianote','floatbottle') " +
+            "ORDER BY username LIMIT 128"
+        var after = ""
         var chars = 0
-        val sql = "SELECT substr(username,1,513),substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,257),substr(contactLabelIds,1,4097) FROM rcontact WHERE ((type & 1)<>0 OR username IN (SELECT chatroomname FROM chatroom)) AND username NOT IN ('weixin','newsapp','fmessage','medianote','floatbottle') ORDER BY username LIMIT 4097"
-        host.query(sql, emptyArray())?.use { cursor ->
-            while(cursor.moveToNext()) {
-                check(host.context.isActive() && list.size < 4096) { "Forward contact capacity" }
-                val id = cursor.getString(0).orEmpty()
-                val name = cursor.getString(1).orEmpty().ifBlank { id }
-                val ids = cursor.getString(2).orEmpty()
-                check(id.length <= 512 && name.length <= 256 && ids.length <= 4096)
-                if(id.isBlank()) continue
-                val tags = ids.split(',').mapNotNull(labels::get).distinct().take(32)
-                chars += id.length + name.length + tags.sumOf { it.length }
-                check(chars <= 1024*1024) { "Forward contact text capacity" }
-                list.add(ForwardContact(id,name,id.endsWith("@chatroom") || id.endsWith("@im.chatroom"),id.startsWith("gh_"),tags))
+        do {
+            requireActive()
+            var pageSize = 0
+            val cursor = checkNotNull(host.query(sql, arrayOf(after))) { "Forward contact cursor unavailable" }
+            cursor.use {
+                while (it.moveToNext()) {
+                    check(!closed && host.context.isActive() && !Thread.currentThread().isInterrupted())
+                    val id = it.getString(0).orEmpty()
+                    val name = it.getString(1).orEmpty().ifBlank { id }
+                    val labelIds = it.getString(2).orEmpty()
+                    check(id.isNotBlank() && id.length <= ContactDirectoryProtocol.MAX_ID_CHARS && id > after) {
+                        "Forward contact identity invalid"
+                    }
+                    check(name.length <= ContactDirectoryProtocol.MAX_NAME_CHARS && labelIds.length <= 4096) {
+                        "Forward contact text capacity"
+                    }
+                    check(contacts.size < ContactDirectoryProtocol.MAX_CONTACTS) { "Forward contact capacity" }
+                    val tags = if (withLabels) labelIds.split(',').mapNotNull { key -> labels[key.trim()] }.distinct().take(32)
+                        else emptyList()
+                    chars += id.length + name.length + tags.sumOf(String::length)
+                    check(chars <= ContactDirectoryProtocol.MAX_TOTAL_CHARS) { "Forward contact text capacity" }
+                    contacts.add(ForwardContact(id, name, id.endsWith("@chatroom") || id.endsWith("@im.chatroom"), labels = tags))
+                    after = id
+                    pageSize++
+                }
+            }
+        } while (pageSize == PAGE_SIZE)
+        requireActive()
+        synchronized(this) {
+            check(!closed && host.context.isActive())
+            values = contacts
+            labelsLoaded = withLabels
+            expires = SystemClock.elapsedRealtime() + CACHE_MILLIS
+        }
+        return contacts.filter { !friendsOnly || !it.group && !it.official }
+    }
+
+    private fun loadLabels(): Map<String, String> {
+        val labels = HashMap<String, String>()
+        val cursor = checkNotNull(host.query(
+            "SELECT labelID,substr(labelName,1,129) FROM ContactLabel WHERE isTemporary=0 LIMIT 513", emptyArray()
+        )) { "Forward label cursor unavailable" }
+        cursor.use {
+            while (it.moveToNext()) {
+                check(!closed && host.context.isActive() && !Thread.currentThread().isInterrupted())
+                check(labels.size < 512) { "Forward label capacity" }
+                val id = it.getString(0).orEmpty()
+                val name = it.getString(1).orEmpty()
+                check(id.length <= 32 && name.length <= 128) { "Forward label text capacity" }
+                if (id.isNotBlank() && name.isNotBlank()) labels[id] = name
             }
         }
-        check(host.sameAccount())
-        synchronized(this) {
-            check(host.context.isActive() && host.sameAccount())
-            values=list; expires=SystemClock.elapsedRealtime()+60_000
-        }
-        return list.filter { !friendsOnly || !it.group && !it.official }
+        return labels
     }
-    @Synchronized override fun close() { values=null; expires=0 }
+
+    private fun requireActive() {
+        check(!closed && host.context.isActive() && !Thread.currentThread().isInterrupted() && host.sameAccount()) {
+            "Forward contact session ended"
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        closed = true
+        values = null
+        labelsLoaded = false
+        expires = 0L
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 128
+        const val CACHE_MILLIS = 60_000L
+    }
 }

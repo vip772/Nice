@@ -114,6 +114,13 @@ internal class SnsForwardContentResolver(
     }
     private val mainHandler = ForwardHandler(context)
 
+    /** Called only with the native handoff captured during this menu creation. No database lookup. */
+    fun snapshotFromBoundTimeline(timeline: Any?): SnsForwardSnapshot? {
+        if (closed || !context.isActive() || !host.sameAccount() ||
+            timeline?.javaClass?.name != TIMELINE_OBJECT_CLASS) return null
+        return snapshotFromTimeline(timeline)
+    }
+
     fun resolve(owner: Any?, args: Array<Any?>?): SnsForwardSnapshot? {
         val visited = Collections.newSetFromMap(IdentityHashMap<Any, Boolean>())
         val view = args?.firstNotNullOfOrNull { it as? View }

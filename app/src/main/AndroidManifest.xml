@@ -9,7 +9,7 @@
         </activity>
         <activity android:name=".ForwardActivity" android:exported="true"
             android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.Nice.Choice" />
         <activity android:name=".MessageDetailsActivity" android:exported="true"
             android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".EmojiChoiceActivity" android:exported="true"

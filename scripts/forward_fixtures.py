@@ -21,6 +21,9 @@ def extend(fixtures):
     for owner, name, args in methods:
         package, simple = owner.rsplit('/',1)
         result[owner+'.java'] = 'package '+package.replace('/','.')+';public class '+simple+' {public void '+name+'('+args+') {}}'
+    result['com/tencent/mm/plugin/sns/ui/listener/c.java'] = result['com/tencent/mm/plugin/sns/ui/listener/c.java'].replace('public class c {', 'public class c {public android.view.View e;public com.tencent.mm.protocal.protobuf.TimeLineObject g;public void e(android.view.View view,String id,com.tencent.mm.protocal.protobuf.TimeLineObject timeline){e=view;g=timeline;}')
+    result['com/tencent/mm/protocal/protobuf/TimeLineObject.java'] = 'package com.tencent.mm.protocal.protobuf;public class TimeLineObject {public String Id,ContentDesc;public pc5.da0 ContentObj;}'
+    result['pc5/da0.java'] = 'package pc5;public class da0 {public int e;public java.util.LinkedList<jp4> h=new java.util.LinkedList<>();}'
     result['com/tencent/mm/ui/chatting/component/l5.java'] = 'package com.tencent.mm.ui.chatting.component;public class l5 {public b5 d;public l5(b5 value){d=value;}}'
     result['com/tencent/mm/ui/chatting/component/n5.java'] = result['com/tencent/mm/ui/chatting/component/n5.java'].replace('public class n5 {', 'public class n5 {public java.util.List d;public l5 g;')
     result['com/tencent/mm/ui/chatting/component/b5.java'] = result['com/tencent/mm/ui/chatting/component/b5.java'].replace('public class b5 {', 'public class b5 {public static int exits;public static boolean fail;').replace('public void v0() {}', 'public void v0() {if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("Exit requires UI");if(fail)throw new IllegalStateException("Exit fixture");exits++;}')
@@ -65,6 +68,7 @@ def extend(fixtures):
     result['android/content/Intent.java'] = result['android/content/Intent.java'].replace('public Intent putStringArrayListExtra', 'public java.util.ArrayList<String> getStringArrayListExtra(String key){return (java.util.ArrayList<String>)values.get(key);}public Intent putStringArrayListExtra')
     result['android/view/View.java'] = result['android/view/View.java'].replace('public void setLongClickable(boolean value){}',
         'private boolean longClickable;public boolean isLongClickable(){return longClickable;}public void setLongClickable(boolean value){longClickable=value;}')
+    result['android/content/res/Resources.java'] = result['android/content/res/Resources.java'].replace('return 0;', 'return name.equals("icons_filled_share")?shareIcon:0;').replace('public class Resources {', 'public class Resources {public static int shareIcon;')
     result['android/os/Handler.java'] = result['android/os/Handler.java'].replace('new java.util.HashSet<>()','java.util.concurrent.ConcurrentHashMap.newKeySet()')
     result['com/tencent/mm/modelbase/r1.java'] = result['com/tencent/mm/modelbase/r1.java'].replace(
         'public boolean g(m1 request){sent.add(request);return true;}', '''public static boolean throwAfterAccept;

@@ -641,11 +641,7 @@ internal class MessageForwardHooker(
                 if (!closingForTransition.get()) canceled.set(true)
             },
             title = title,
-            message = if (snapshot.isImage || snapshot.isVideo) {
-                "正在准备朋友圈媒体..."
-            } else {
-                "正在读取朋友圈..."
-            }
+            message = if (snapshot.isImage || snapshot.isVideo) "" else "正在读取朋友圈..."
         )
         loadingDialogs.add(loading)
         if (!submitPreparation {
@@ -772,7 +768,6 @@ internal class MessageForwardHooker(
         if (closed) return
         val canceled = AtomicBoolean(false)
         pendingPreparations.add(canceled)
-        toast(activity, "正在准备朋友圈媒体...")
         if (!submitPreparation {
             val result = runCatching {
                 if (closed || canceled.get()) throw InterruptedException()
@@ -1101,7 +1096,7 @@ internal class MessageForwardHooker(
     }
 
     private fun chooseLabelTargets(activity: Activity, onSelected: (List<String>) -> Unit) {
-        loadContacts(activity, friendsOnly = false, title = "转发至好友标签") { contacts ->
+        loadContacts(activity, friendsOnly = false, title = "转发至好友标签", withLabels = true) { contacts ->
             val friends = contacts.filter { !it.group && !it.official && it.labels.isNotEmpty() }
             val byLabel = sortedMapOf<String, MutableList<String>>()
             friends.forEach { friend -> friend.labels.forEach { label ->
@@ -1165,17 +1160,19 @@ internal class MessageForwardHooker(
         activity: Activity,
         friendsOnly: Boolean,
         title: String,
+        withLabels: Boolean = false,
         onLoaded: (List<ForwardContact>) -> Unit
     ) {
+        if (closed || !host.sameAccount()) return
         val deliver: (List<ForwardContact>) -> Unit = deliver@ { contacts ->
-            if (activity.isFinishing || activity.isDestroyed) return@deliver
+            if (closed || !host.sameAccount() || activity.isFinishing || activity.isDestroyed) return@deliver
             if (contacts.isEmpty()) {
                 toast(activity, "没有可用联系人")
             } else {
                 onLoaded(contacts)
             }
         }
-        contactSession.cached(friendsOnly)?.let {
+        contactSession.cached(friendsOnly, withLabels)?.let {
             deliver(it)
             return
         }
@@ -1194,7 +1191,7 @@ internal class MessageForwardHooker(
         loadingDialogs.add(loading)
         if (!submitPreparation {
             if (closed) { pendingPreparations.remove(canceled); return@submitPreparation }
-            val result = runCatching { contactSession.load(friendsOnly) }
+            val result = runCatching { contactSession.load(friendsOnly, withLabels) }
             pendingPreparations.remove(canceled)
             if (!main.post {
                 if (closed) { loadingDialogs.remove(loading); loading.close(); return@post }
@@ -1235,7 +1232,7 @@ internal class MessageForwardHooker(
         )
     }
 
-    private fun addIconMenuItem(
+    internal fun addIconMenuItem(
         menu: Any,
         view: View?,
         groupId: Int,

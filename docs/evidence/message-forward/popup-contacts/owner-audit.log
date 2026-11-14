@@ -1,0 +1,5 @@
+Command: rg -n com[./]tencent[./]mm[./]plugin[./]sns[./]ui[./]listener|Lcom/tencent/mm/plugin/sns/ui/listener|gk4/|gk4\. runtime/src/main core/src/main app/src/main
+Exit: 0
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsContextMenuLocator.kt:5:    fun create() = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/listener/h1;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu\$ContextMenuInfo;)V")
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsContextMenuLocator.kt:6:    fun bind() = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/listener/c;->e(Landroid/view/View;Ljava/lang/String;Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V")
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsContextMenuLocator.kt:7:    fun clicks() = listOf("com/tencent/mm/plugin/sns/ui/listener/c", "gk4/c", "gk4/d", "gk4/n0").map {
