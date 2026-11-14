@@ -1,3 +1,5 @@
+> 1.0.51 N转发修复没有新增Hook或扩大共享白名单／业务额度，新增Dj原消息路径为直接调用。原21物理目标及九功能107目标关系保持；语音／窗口／头像专用回归、资源边界及最终允许检查见[本轮审查](evidence/message-forward/voice-picker/REVIEW.md)。新增实机四项、ART、Android/R8和长期性能待验收。以下为历史。
+
 > 1.0.50的N转发修复只新增listener.c.e(View,String,TimeLineObject)成功后观察，限制于当前h1菜单调用作用域；未加入头像权限／评论独立创建器，未扩大白名单或预算。四入口21物理目标（18修改＋3after）、相关九功能107目标、双向启停与80次整图重开，以及21处安装故障回滚完成本地检查。六组最终检查6/6、873输入稳定及47项DEX合同证据见[本轮兼容审查](evidence/message-forward/popup-contacts/REVIEW.md)。新版五项实机0/5，Android/R8、ART、真实菜单／发送和长期性能待验收。
 
 > 1.0.49独立N转发新增SharedForwardTargets精确三目标适配，仅允许聊天菜单message_forward／script_plugins和转发完成message_forward／swipe_quote；固定转发外层，继续遵守参数只读、短路、宿主至多一次和异常传播。单开四入口20物理目标，九功能相关图106，双向启停、实际PluginMenus／BeanShell、80次整图重开及反向失败回滚通过。四组最终本地检查4/4退出0，870个输入哈希稳定；完整签名、45项DEX调用／Hook合同、资源和平台边界见[本轮审查](evidence/message-forward/REVIEW.md)。新版四入口实机0/4，Android/R8、ART、真实权限／编辑器／发送与长期性能待验收。

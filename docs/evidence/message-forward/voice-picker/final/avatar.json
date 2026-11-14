@@ -1,0 +1,12 @@
+{
+  "name": "avatar",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_forward_avatar.py"
+  ],
+  "started_at": "2026-11-14T10:47:33.411912+00:00",
+  "log": "avatar.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T10:47:43.977945+00:00"
+}

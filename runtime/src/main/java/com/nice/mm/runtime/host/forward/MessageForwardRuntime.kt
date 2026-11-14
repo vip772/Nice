@@ -1198,12 +1198,9 @@ internal class MessageForwardHooker(
                 if (canceled.get()) { loadingDialogs.remove(loading); loading.close(); return@post }
                 closingForTransition.set(true)
                 loadingDialogs.remove(loading)
-                loading.close()
-                val decor = activity.window?.decorView ?: return@post
-                decor.postOnAnimation {
-                    if (closed || canceled.get() || activity.isFinishing || activity.isDestroyed) {
-                        return@postOnAnimation
-                    }
+                // Deliver while the loading window is connected. The picker replaces its content
+                // without waiting for a frame from the now-covered host Activity.
+                loading.transition {
                     result.onSuccess(deliver).onFailure {
                         logger("转发读取联系人失败", it)
                         toast(activity, "联系人列表不可用")

@@ -1,0 +1,9 @@
+{
+  "name": "compose",
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "exit": 0,
+  "seconds": 111.29
+}

@@ -1,0 +1,12 @@
+{
+  "name": "host-audit",
+  "command": [
+    "python3",
+    "-u",
+    "docs/evidence/message-forward/voice-picker/host-3180-audit.py"
+  ],
+  "started_at": "2026-11-14T10:47:33.735620+00:00",
+  "log": "host-audit.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T10:47:39.605010+00:00"
+}

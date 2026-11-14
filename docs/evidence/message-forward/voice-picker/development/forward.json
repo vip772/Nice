@@ -1,0 +1,9 @@
+{
+  "name": "forward",
+  "command": [
+    "python3",
+    "scripts/check_forward.py"
+  ],
+  "exit": 0,
+  "seconds": 139.38
+}

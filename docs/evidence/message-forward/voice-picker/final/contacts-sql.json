@@ -1,0 +1,12 @@
+{
+  "name": "contacts-sql",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_forward_contacts_sql.py"
+  ],
+  "started_at": "2026-11-14T10:47:33.361906+00:00",
+  "log": "contacts-sql.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T10:47:33.734167+00:00"
+}

@@ -9,7 +9,8 @@ internal data class ForwardContact(
     val name: String,
     val group: Boolean,
     val official: Boolean = false,
-    val labels: List<String> = emptyList()
+    val labels: List<String> = emptyList(),
+    val avatar: String = ""
 )
 
 /** Explicit picker reads only; bounded keyset pages and a short, account-owned snapshot. */
@@ -64,6 +65,7 @@ internal class ForwardContacts(private val host: ForwardHost) : AutoCloseable {
                 }
             }
         } while (pageSize == PAGE_SIZE)
+        loadAvatars(contacts)
         requireActive()
         synchronized(this) {
             check(!closed && host.context.isActive())
@@ -72,6 +74,45 @@ internal class ForwardContacts(private val host: ForwardHost) : AutoCloseable {
             expires = SystemClock.elapsedRealtime() + CACHE_MILLIS
         }
         return contacts.filter { !friendsOnly || !it.group && !it.official }
+    }
+
+    /** Optional avatar storage cannot prevent the friend/group directory from opening. */
+    private fun loadAvatars(contacts: MutableList<ForwardContact>) {
+        var chars = 0
+        for (offset in contacts.indices step PAGE_SIZE) {
+            requireActive()
+            if (chars >= MAX_AVATAR_TOTAL_CHARS) return
+            val end = minOf(offset + PAGE_SIZE, contacts.size)
+            val ids = (offset until end).map { contacts[it].id }
+            val urls = try {
+                val sql = "SELECT username,substr(CASE WHEN reserved1<>'' THEN reserved1 ELSE reserved2 END,1,4096) " +
+                    "FROM img_flag WHERE username IN (${ids.joinToString(",") { "?" }}) LIMIT 128"
+                host.query(sql, ids.toTypedArray())?.use { cursor ->
+                    buildMap<String, String> {
+                        while (cursor.moveToNext()) {
+                            requireActive()
+                            val id = cursor.getString(0).orEmpty()
+                            val stored = cursor.getString(1).orEmpty()
+                            val url = if (stored.startsWith("http://")) "https://" + stored.removePrefix("http://") else stored
+                            if (id in ids && url.startsWith("https://") && url.length <= ContactDirectoryProtocol.MAX_AVATAR_CHARS) {
+                                check(this.size < PAGE_SIZE) { "Forward avatar page capacity" }
+                                put(id, url)
+                            }
+                        }
+                    }
+                } ?: return
+            } catch (failure: Exception) {
+                requireActive()
+                host.context.report(failure)
+                return
+            }
+            for (index in offset until end) {
+                val url = urls[contacts[index].id].orEmpty()
+                if (chars + url.length > MAX_AVATAR_TOTAL_CHARS) continue
+                chars += url.length
+                contacts[index] = contacts[index].copy(avatar = url)
+            }
+        }
     }
 
     private fun loadLabels(): Map<String, String> {
@@ -107,6 +148,7 @@ internal class ForwardContacts(private val host: ForwardHost) : AutoCloseable {
     }
 
     private companion object {
+        const val MAX_AVATAR_TOTAL_CHARS = 512 * 1024
         const val PAGE_SIZE = 128
         const val CACHE_MILLIS = 60_000L
     }

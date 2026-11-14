@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,21 +16,30 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nice.mm.runtime.config.ContactDirectoryProtocol
+import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.ui.theme.NiceTheme
 import java.lang.ref.WeakReference
 
 /** Ephemeral operation only: no contacts or selections enter saved state or settings. */
 class ForwardActivity : ComponentActivity() {
-    private data class Choice(val index: Int, val title: String, val subtitle: String, val group: Boolean)
+    private data class Choice(val index: Int, val title: String, val subtitle: String, val group: Boolean, val avatar: String)
     private val main = Handler(Looper.getMainLooper())
+    private val avatars = ForwardAvatarLoader()
+    private var revision by mutableIntStateOf(0)
+    private var contactPage by mutableStateOf(false)
     private val session = HostSession(this) { release() }
     private var remote: ResultReceiver? = null
     private var reply: ResultReceiver? = null
@@ -43,9 +53,9 @@ class ForwardActivity : ComponentActivity() {
     private var kind by mutableIntStateOf(3)
     private var ready by mutableStateOf(false)
     private var status by mutableStateOf("正在连接微信…")
-    private var choices by mutableStateOf<List<Choice>>(emptyList())
+    private val choices = mutableStateListOf<Choice>()
     private var selected by mutableStateOf<Set<Int>>(emptySet())
-    private var expected = -1
+    private var expected by mutableIntStateOf(-1)
     private val timeout = Runnable { fail("连接已超时，请关闭后重试") }
 
     @Suppress("DEPRECATION")
@@ -59,12 +69,17 @@ class ForwardActivity : ComponentActivity() {
             override fun onReceiveResult(code: Int, data: Bundle?) {
                 val page = weak.get() ?: return
                 if (page.released || page.completed || page.failed || !page.session.check()) return
-                if (code != 1 || data == null) { page.fail("转发页面已失效"); return }
+                if (code != P.PAGE || data == null) { page.fail("转发页面已失效"); return }
                 page.receive(data)
             }
         })
         dismiss = ReceiverTransport.remote(object : ResultReceiver(main) {
-            override fun onReceiveResult(code: Int, data: Bundle?) { weak.get()?.finish() }
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                val page = weak.get() ?: return
+                if (page.released || page.completed) return
+                if (code == P.REPLACE && data != null) page.replace(data.getInt("revision", -1))
+                else if (code == P.DISMISS) page.finish()
+            }
         })
         window.setBackgroundDrawableResource(android.R.color.transparent)
         enableEdgeToEdge()
@@ -74,65 +89,81 @@ class ForwardActivity : ComponentActivity() {
 
     private fun fail(message: String) {
         failed = true; ready = false; status = message
-        choices = emptyList(); selected = emptySet()
+        choices.clear(); selected = emptySet()
         main.removeCallbacks(timeout)
+    }
+
+    private fun replace(next: Int) {
+        if (next <= revision || released || completed) return
+        revision = next
+        choices.clear(); selected = emptySet(); expected = -1
+        ready = false; failed = false; status = "正在载入…"
+        request(0)
     }
 
     private fun request(offset: Int) {
         main.removeCallbacks(timeout)
         try {
-            remote?.send(1, Bundle().apply {
-                putInt("offset", offset); putParcelable("reply", reply); putParcelable("dismiss", dismiss)
+            remote?.send(P.PAGE, Bundle().apply {
+                putInt("revision", revision); putInt("offset", offset)
+                putParcelable("reply", reply); putParcelable("dismiss", dismiss)
             })
             main.postDelayed(timeout, 10_000)
         } catch (_: RuntimeException) { fail("连接微信失败") }
     }
 
     private fun receive(data: Bundle) {
+        if (data.getInt("revision", -1) != revision) return
         val offset = data.getInt("offset", -1)
         val total = data.getInt("total", -1)
         val nextKind = data.getInt("kind", -1)
         val titles = data.getStringArrayList("titles") ?: run { fail("联系人数据无效"); return }
         val subtitles = data.getStringArrayList("subtitles") ?: run { fail("联系人数据无效"); return }
         val groups = data.getBooleanArray("groups") ?: run { fail("联系人数据无效"); return }
-        if (ready || offset != choices.size || offset < 0 || offset > total || offset % 64 != 0 || total !in 0..ContactDirectoryProtocol.MAX_CONTACTS || nextKind !in 0..3 ||
+        val avatarUrls = data.getStringArrayList("avatars") ?: run { fail("联系人数据无效"); return }
+        val count = titles.size
+        if (offset != choices.size || offset < 0 || offset > total || total !in 0..ContactDirectoryProtocol.MAX_CONTACTS || nextKind !in 0..3 ||
             expected != -1 && total != expected || offset != 0 && nextKind != kind ||
-            titles.size != minOf(64, total - offset) || titles.size != subtitles.size || groups.size != titles.size ||
-            titles.any { it.length > 256 } || subtitles.any { it.length > 512 }) { fail("联系人数据无效"); return }
+            count !in 0..minOf(P.MAX_PAGE_ITEMS, total - offset) || count == 0 && offset < total ||
+            count != subtitles.size || groups.size != count || avatarUrls.size != count ||
+            titles.any { it.length > 256 } || subtitles.any { it.length > 512 } ||
+            avatarUrls.any { it.length > ContactDirectoryProtocol.MAX_AVATAR_CHARS } ||
+            P.PAGE_OVERHEAD_BYTES + titles.indices.sumOf { P.rowBytes(titles[it], subtitles[it], avatarUrls[it]) } > P.MAX_PAGE_BYTES) { fail("联系人数据无效"); return }
         if (offset == 0) {
             title = data.getString("title").orEmpty().take(256).ifBlank { "N转发" }
             summary = data.getString("summary").orEmpty().take(4096)
             confirm = data.getString("confirm").orEmpty().take(64).ifBlank { "确定" }
             kind = nextKind
+            contactPage = data.getBoolean("contacts")
             expected = total
         }
-        choices = choices + titles.indices.map { Choice(offset + it, titles[it], subtitles[it], groups[it]) }
-        if (choices.size < total) { request(choices.size); return }
-        main.removeCallbacks(timeout)
+        choices.addAll(titles.indices.map { Choice(offset + it, titles[it], subtitles[it], groups[it], avatarUrls[it]) })
         ready = true
-        status = ""
+        status = if (choices.size < total) "正在载入联系人 ${choices.size}/$total…" else ""
+        if (choices.size < total) request(choices.size) else main.removeCallbacks(timeout)
     }
 
     private fun choose(indices: Set<Int>) {
-        if (!ready || completed || !session.check() || indices.isEmpty() || indices.size > 256) return
+        if (!ready || completed || !session.check() || indices.isEmpty() || indices.size > P.MAX_SELECTION) return
         completed = true
-        try { remote?.send(2, Bundle().apply { putIntegerArrayList("selected", ArrayList(indices.sorted())) }) }
+        try { remote?.send(P.SELECT, Bundle().apply {
+            putInt("revision", revision); putIntegerArrayList("selected", ArrayList(indices.sorted()))
+        }) }
         catch (_: RuntimeException) { completed = false; status = "提交失败，请关闭后重试"; return }
         finish()
     }
 
     @Composable
     private fun ForwardSurface() {
-        var query by remember { mutableStateOf("") }
-        var filter by remember { mutableIntStateOf(0) }
-        val visible = remember(choices, query, filter) {
+        var query by remember(revision) { mutableStateOf("") }
+        var filter by remember(revision) { mutableIntStateOf(0) }
+        val visible = remember(revision, choices.size, query, filter) {
             choices.filter { (filter == 0 || if (filter == 1) !it.group else it.group) &&
                 (query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true)) }
         }
         BackHandler { finish() }
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -154,7 +185,7 @@ class ForwardActivity : ComponentActivity() {
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(title, style = MaterialTheme.typography.headlineSmall)
                     if (summary.isNotEmpty()) Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -163,18 +194,27 @@ class ForwardActivity : ComponentActivity() {
                         if (!failed) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
                     } else {
                         if (kind != 0 || choices.size > 12) {
-                            OutlinedTextField(
+                            BasicTextField(
                                 value = query,
                                 onValueChange = { query = it.take(128) },
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(24.dp),
-                                label = { Text("搜索") }
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                decorationBox = { field ->
+                                    Box(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                                        if (query.isEmpty()) Text("搜索", style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        field()
+                                    }
+                                }
                             )
                         }
-                        if (kind == 2) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (kind == 2) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("全部", "好友", "群聊").forEachIndexed { index, label ->
-                                FilterChip(selected = filter == index, onClick = { filter = index }, label = { Text(label) })
+                                FilterChip(selected = filter == index, onClick = { filter = index }, modifier = Modifier.weight(1f),
+                                    label = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Text(label) } })
                             }
                         }
                         if (kind != 0) Row(
@@ -182,12 +222,12 @@ class ForwardActivity : ComponentActivity() {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("已选择 ${selected.size}/256", style = MaterialTheme.typography.bodySmall)
+                            Text("已选 ${selected.size} 项 · 单次最多 ${P.MAX_SELECTION} 项", style = MaterialTheme.typography.bodySmall)
                             TextButton(onClick = { selected = emptySet() }) { Text("清空") }
                         }
                         LazyColumn(
                             modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             if (visible.isEmpty()) item {
                                 Text("没有匹配的结果", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -216,27 +256,30 @@ class ForwardActivity : ComponentActivity() {
                 when {
                     kind == 0 -> choose(setOf(choice.index))
                     checked -> selected = selected - choice.index
-                    selected.size < 256 -> selected = selected + choice.index
-                    else -> status = "每次最多选择 256 项"
+                    selected.size < P.MAX_SELECTION -> selected = selected + choice.index
+                    else -> status = "单次最多选择 ${P.MAX_SELECTION} 项"
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(16.dp),
             color = if (checked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(choice.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (contactPage) {
+                    ContactAvatar(choice)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(choice.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (choice.subtitle.isNotBlank()) {
                         Text(
                             choice.subtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -246,13 +289,30 @@ class ForwardActivity : ComponentActivity() {
         }
     }
 
+    @Composable
+    private fun ContactAvatar(choice: Choice) {
+        var image by remember(revision, choice.index, choice.avatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
+        DisposableEffect(revision, choice.index, choice.avatar) {
+            val cancel = avatars.load(choice.avatar) { image = it }
+            onDispose { cancel() }
+        }
+        Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center) {
+            val bitmap = image
+            if (bitmap != null) Image(bitmap.asImageBitmap(), contentDescription = null,
+                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Text(if (choice.group) "群" else choice.title.take(1), color = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+    }
+
     private fun release() {
         if (released) return
         released = true
-        if (!completed) try { remote?.send(0, null) } catch (_: RuntimeException) { }
+        if (!completed) try { remote?.send(P.DISMISS, Bundle().apply { putInt("revision", revision) }) } catch (_: RuntimeException) { }
         remote = null; reply = null; dismiss = null
-        choices = emptyList(); selected = emptySet()
+        choices.clear(); selected = emptySet()
         main.removeCallbacksAndMessages(null)
+        avatars.close()
     }
     override fun onResume() { super.onResume(); session.check() }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =

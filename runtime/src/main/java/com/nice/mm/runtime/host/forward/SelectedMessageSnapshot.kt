@@ -97,7 +97,7 @@ internal data class SelectedMessageSnapshot(
             if (message.isVoice()) {
                 val fileName = voiceFileName(message)
                 val path = fileName.takeIf { it.isNotBlank() }
-                    ?.let { host.media()?.voices()?.resolvePath(it) }
+                    ?.let { host.media()?.voices()?.resolvePath(nativeMessage, it) }
                     .orEmpty()
                 val available = File(path).isFile
                 if (!momentsOnly && (fileName.isBlank() || !available)) return null

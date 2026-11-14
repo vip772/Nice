@@ -10,81 +10,161 @@ import android.os.Looper
 import android.os.ResultReceiver
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.runtime.config.ContactDirectoryProtocol
+import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
 import java.lang.ref.WeakReference
 
-/** One ephemeral Nice-themed operation page. Contact payload is pulled in small Binder pages. */
-internal class ForwardUi(private val context: FeatureContext, private val application: Application) : AutoCloseable {
+/** One operation window. Loading transitions reuse its connection, including before the first handshake. */
+internal class ForwardUi(private val context: FeatureContext,
+    @Suppress("UNUSED_PARAMETER") application: Application) : AutoCloseable {
     private val session = Binder()
-    private var current: Page? = null
-    private var closed = false
-    internal class Page(val title: String, val summary: String, val kind: Int,
-        val labels: List<Pair<String,String>>, val groups: List<Boolean>, val confirm: String,
-        val select: (List<Int>) -> Unit, val dismiss: () -> Unit) {
+    @Volatile private var current: Connection? = null
+    @Volatile private var closed = false
+    private var replacing: Connection? = null
+
+    internal class Page(
+        val title: String, val summary: String, val kind: Int,
+        val labels: List<Pair<String, String>>, val groups: List<Boolean>, val avatars: List<String>,
+        val confirm: String, val select: (List<Int>) -> Unit, val dismiss: () -> Unit
+    ) {
+        @Volatile var connection: Connection? = null
+    }
+
+    internal class Connection(var page: Page) {
+        var revision = 0
         var remote: ResultReceiver? = null
-        var released = false
+        @Volatile var released = false
     }
+
     inner class DialogHandle internal constructor(private val page: Page) : AutoCloseable {
-        override fun close() { release(page, false) }
+        override fun close() { page.connection?.takeIf { it.page === page }?.let { release(it, false) } }
+        fun transition(action: () -> Unit) {
+            val connection = page.connection
+            if (closed || !context.isActive() || connection == null || current !== connection || connection.released) return
+            check(Looper.myLooper() == Looper.getMainLooper())
+            replacing = connection
+            try { action() } finally { replacing = null; close() }
+        }
     }
-    fun showChoices(activity: Activity, title: String, summary: String, choices: List<Pair<String,String>>,
+
+    fun showChoices(activity: Activity, title: String, summary: String, choices: List<Pair<String, String>>,
         onSelected: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
-        open(activity,Page(title,summary,0,choices,emptyList(),"",{ onSelected(it.single()) },onDismiss))
-    fun showMultiChoices(activity: Activity, title: String, summary: String, choices: List<Pair<String,String>>,
+        open(activity, Page(title, summary, 0, choices, emptyList(), emptyList(), "", { onSelected(it.single()) }, onDismiss))
+
+    fun showMultiChoices(activity: Activity, title: String, summary: String, choices: List<Pair<String, String>>,
         onConfirm: (List<Int>) -> Unit, onDismiss: () -> Unit): DialogHandle =
-        open(activity,Page(title,summary,1,choices,emptyList(),"确定",onConfirm,onDismiss))
+        open(activity, Page(title, summary, 1, choices, emptyList(), emptyList(), "确定", onConfirm, onDismiss))
+
     fun showContacts(activity: Activity, contacts: List<ForwardContact>, onConfirm: (List<ForwardContact>) -> Unit,
         onDismiss: () -> Unit, title: String, confirmText: String, showGroupFilter: Boolean): DialogHandle =
-        open(activity,Page(title,"",if(showGroupFilter) 2 else 1,contacts.map { it.name to it.id },
-            contacts.map { it.group },confirmText,{ indices -> onConfirm(indices.map(contacts::get)) },onDismiss))
+        open(activity, Page(title, "", if (showGroupFilter) 2 else 1, contacts.map { it.name to it.id },
+            contacts.map { it.group }, contacts.map { it.avatar }, confirmText,
+            { indices -> onConfirm(indices.map(contacts::get)) }, onDismiss))
+
     fun showLoading(activity: Activity, onDismiss: () -> Unit, title: String, message: String): DialogHandle =
-        open(activity,Page(title,message,3,emptyList(),emptyList(),"",{},onDismiss))
+        open(activity, Page(title, message, 3, emptyList(), emptyList(), emptyList(), "", {}, onDismiss))
+
     private fun open(activity: Activity, page: Page): DialogHandle {
         check(!closed && context.isActive() && page.labels.size <= ContactDirectoryProtocol.MAX_CONTACTS)
-        current?.let { release(it,true) }
-        current=page
-        val weak=WeakReference(this)
-        val receiver=object: ResultReceiver(Handler(Looper.getMainLooper())) {
+        val previous = current
+        if (previous != null && replacing === previous && !previous.released && previous.page.kind == 3) {
+            previous.page.connection = null
+            previous.page = page
+            page.connection = previous
+            previous.revision++
+            try { previous.remote?.let { replace(previous, it) } }
+            catch (failure: RuntimeException) { release(previous, true); context.report(failure); throw failure }
+            return DialogHandle(page)
+        }
+        previous?.let { release(it, true) }
+        val connection = Connection(page)
+        page.connection = connection
+        current = connection
+        val weak = WeakReference(this)
+        val receiver = object : ResultReceiver(Handler(Looper.getMainLooper())) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
-                val ui=weak.get() ?: return
-                if(ui.closed || !ui.context.isActive() || ui.current !== page || page.released) return
-                when(code) {
-                    0 -> ui.release(page,true)
-                    1 -> {
-                        val reply=data?.getParcelable<ResultReceiver>("reply") ?: return
-                        data.getParcelable<ResultReceiver>("dismiss")?.let { page.remote=it }
-                        val offset=data.getInt("offset").coerceAtLeast(0)
-                        if(offset>page.labels.size || offset%64!=0) return
-                        val end=(offset+64).coerceAtMost(page.labels.size)
-                        reply.send(1,Bundle().apply {
-                            putString("title",page.title);putString("summary",page.summary);putInt("kind",page.kind)
-                            putString("confirm",page.confirm);putInt("offset",offset);putInt("total",page.labels.size)
-                            putStringArrayList("titles",ArrayList(page.labels.subList(offset,end).map{it.first.take(256)}))
-                            putStringArrayList("subtitles",ArrayList(page.labels.subList(offset,end).map{it.second.take(512)}))
-                            putBooleanArray("groups",BooleanArray(end-offset){page.groups.getOrNull(offset+it)==true})
-                        })
-                    }
-                    2 -> {
-                        val chosen=data?.getIntegerArrayList("selected").orEmpty().distinct()
-                        if(page.kind==3 || chosen.isEmpty() || chosen.size>256 || chosen.any{it !in page.labels.indices} || page.kind==0 && chosen.size!=1) return
-                        ui.release(page,false)
-                        page.select(chosen)
+                val ui = weak.get()
+                if (ui == null || ui.closed || !ui.context.isActive() || ui.current !== connection || connection.released) {
+                    if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.send(P.DISMISS, null)
+                    return
+                }
+                if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.let { connection.remote = it }
+                if (code == P.DISMISS) { ui.release(connection, true); return }
+                if ((data?.getInt("revision", 0) ?: 0) != connection.revision) {
+                    if (code == P.PAGE) connection.remote?.let { ui.replace(connection, it) }
+                    return
+                }
+                when (code) {
+                    P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
+                    P.SELECT -> {
+                        val chosen = data?.getIntegerArrayList("selected").orEmpty().distinct()
+                        val active = connection.page
+                        if (active.kind == 3 || chosen.isEmpty() || chosen.size > P.MAX_SELECTION ||
+                            chosen.any { it !in active.labels.indices } || active.kind == 0 && chosen.size != 1) return
+                        ui.release(connection, false)
+                        active.select(chosen)
                     }
                 }
             }
         }
         try {
-            activity.startActivity(Intent().setClassName("com.nice.mm","com.nice.mm.ForwardActivity")
-                .putExtras(Bundle().apply {putBinder("com.nice.mm.HOST_SESSION",session)})
-                .putExtra("forward",ReceiverTransport.remote(receiver)))
-        } catch(error: RuntimeException) { release(page,true);context.report(error);throw error }
+            activity.startActivity(Intent().setClassName("com.nice.mm", "com.nice.mm.ForwardActivity")
+                .putExtras(Bundle().apply { putBinder("com.nice.mm.HOST_SESSION", session) })
+                .putExtra("forward", ReceiverTransport.remote(receiver)))
+        } catch (error: RuntimeException) {
+            release(connection, true)
+            context.report(error)
+            throw error
+        }
         return DialogHandle(page)
     }
-    private fun release(page: Page, notify: Boolean) {
-        if(page.released) return
-        page.released=true
-        if(current===page) current=null
-        try { page.remote?.send(0,null) } finally { page.remote=null; if(notify) page.dismiss() }
+
+    private fun replace(connection: Connection, remote: ResultReceiver) {
+        remote.send(P.REPLACE, Bundle().apply { putInt("revision", connection.revision) })
     }
-    override fun close() { closed=true;current?.let{release(it,true)} }
+
+    private fun page(connection: Connection, request: Bundle, reply: ResultReceiver) {
+        val page = connection.page
+        val offset = request.getInt("offset", -1)
+        if (offset !in 0..page.labels.size) return
+        var end = offset
+        var bytes = P.PAGE_OVERHEAD_BYTES
+        while (end < page.labels.size && end - offset < P.MAX_PAGE_ITEMS) {
+            val label = page.labels[end]
+            val rowBytes = P.rowBytes(label.first.take(256), label.second.take(512),
+                page.avatars.getOrNull(end).orEmpty().take(ContactDirectoryProtocol.MAX_AVATAR_CHARS))
+            if (bytes + rowBytes > P.MAX_PAGE_BYTES) break
+            bytes += rowBytes
+            end++
+        }
+        reply.send(P.PAGE, Bundle().apply {
+            putInt("revision", connection.revision)
+            putString("title", page.title); putString("summary", page.summary); putInt("kind", page.kind)
+            putBoolean("contacts", page.avatars.isNotEmpty())
+            putString("confirm", page.confirm); putInt("offset", offset); putInt("total", page.labels.size)
+            putStringArrayList("titles", ArrayList(page.labels.subList(offset, end).map { it.first.take(256) }))
+            putStringArrayList("subtitles", ArrayList(page.labels.subList(offset, end).map { it.second.take(512) }))
+            putStringArrayList("avatars", ArrayList((offset until end).map {
+                page.avatars.getOrNull(it).orEmpty().take(ContactDirectoryProtocol.MAX_AVATAR_CHARS)
+            }))
+            putBooleanArray("groups", BooleanArray(end - offset) { page.groups.getOrNull(offset + it) == true })
+        })
+    }
+
+    private fun release(connection: Connection, notify: Boolean) {
+        if (connection.released) return
+        connection.released = true
+        val page = connection.page
+        page.connection = null
+        connection.page = Page("", "", 3, emptyList(), emptyList(), emptyList(), "", {}, {})
+        if (current === connection) current = null
+        val remote = connection.remote
+        connection.remote = null
+        try { remote?.send(P.DISMISS, null) } finally { if (notify) page.dismiss() }
+    }
+
+    override fun close() {
+        closed = true
+        current?.let { release(it, true) }
+    }
 }

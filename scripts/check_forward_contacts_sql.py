@@ -18,6 +18,7 @@ connection = sqlite3.connect(':memory:')
 connection.executescript('''
     CREATE TABLE rcontact(username TEXT PRIMARY KEY, conRemark TEXT, nickname TEXT, type INTEGER, contactLabelIds TEXT);
     CREATE TABLE chatroom(chatroomname TEXT);
+    CREATE TABLE img_flag(username TEXT PRIMARY KEY, reserved1 TEXT, reserved2 TEXT);
     CREATE TABLE ContactLabel(labelID INTEGER PRIMARY KEY, labelName TEXT, isTemporary INTEGER);
 ''')
 connection.executemany('INSERT INTO rcontact VALUES(?,?,?,?,?)', [
@@ -56,3 +57,10 @@ except sqlite3.OperationalError:
 assert connection.execute(ordinary_sql, ('',)).fetchall(), 'Ordinary picker works without label storage'
 print('PASS production SQL: membership, remark/groups, official/system exclusions, permanent labels, 5005 rows/40 pages; legacy 4096 and missing-label failures reproduced')
 print('BOUNDARY SQLite schema fixtures; no live account/database or device timing')
+avatar_block = current.split('val sql = "SELECT username,substr(CASE WHEN reserved1', 1)[1].split('host.query', 1)[0]
+avatar_sql = 'SELECT username,substr(CASE WHEN reserved1' + avatar_block.split('"', 1)[0] + ' FROM img_flag WHERE username IN (?,?) LIMIT 128'
+connection.executemany('INSERT INTO img_flag VALUES(?,?,?)', [('friend', 'https://example.invalid/primary', 'https://example.invalid/secondary'), ('room@chatroom', '', 'https://example.invalid/group')])
+assert connection.execute(avatar_sql, ('friend', 'room@chatroom')).fetchall() == [('friend', 'https://example.invalid/primary'), ('room@chatroom', 'https://example.invalid/group')]
+connection.execute('DROP TABLE img_flag')
+assert connection.execute(ordinary_sql, ('',)).fetchall(), 'Optional image storage isolated from contact membership'
+print('PASS avatar SQL: primary/secondary URL choice, parameterized identity lookup and missing-avatar table isolation')

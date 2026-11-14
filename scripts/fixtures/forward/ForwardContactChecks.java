@@ -46,6 +46,11 @@ public final class ForwardContactChecks {
             source.add(new String[] {"work@im.chatroom", "企业群", ""});
             kh5.z.reader = (sql, arguments) -> {
                 check(android.os.Looper.myLooper() != android.os.Looper.getMainLooper(), "Worker-only database");
+                if (sql.contains("FROM img_flag")) {
+                    List<String[]> rows = java.util.Arrays.stream(arguments)
+                            .map(id -> new String[] {id, "https://example.invalid/" + id}).toList();
+                    return cursor(rows, new AtomicInteger(), () -> {});
+                }
                 if (sql.contains("FROM ContactLabel")) {
                     labelRequests.incrementAndGet();
                     check(sql.contains("isTemporary=0"), "Temporary labels excluded");
@@ -64,6 +69,7 @@ public final class ForwardContactChecks {
             check(all.size() == 5002 && requests.get() == 40, "5002 contacts in 40 pages without 4096 rejection");
             check(closes.get() == 40 && labelRequests.get() == 0, "All cursors close; ordinary picker does not query labels");
             check(all.get(0).getName().equals("好友0"), "Display name preserved");
+            check(all.get(0).getAvatar().equals("https://example.invalid/friend00000"), "Avatar joined by identity");
             check(loader.cached(true, false).size() == 5000, "Friend filter excludes both group kinds");
             check(loader.cached(false, true) == null, "Plain cache cannot masquerade as a label directory");
             List<ForwardContact> labeled = loader.load(false, true);
@@ -87,6 +93,7 @@ public final class ForwardContactChecks {
             var loader = new ForwardContacts(session.host);
             var closes = new AtomicInteger();
             kh5.z.reader = (sql, arguments) -> {
+                if (sql.contains("FROM img_flag")) return null;
                 if (sql.contains("FROM ContactLabel")) throw new IllegalStateException("Label fixture unavailable");
                 return cursor(List.<String[]>of(new String[] {"friend", "备注", ""}), closes, () -> {});
             };

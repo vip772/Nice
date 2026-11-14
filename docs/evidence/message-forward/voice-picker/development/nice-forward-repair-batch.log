@@ -1,0 +1,3 @@
+{"name": "forward", "command": ["python3", "scripts/check_forward.py"], "exit": 1, "seconds": 53.73}
+{"name": "compose", "command": ["python3", "scripts/check_payment_page_sdk.py"], "exit": 1, "seconds": 86.52}
+{"name": "project", "command": ["python3", "scripts/check_project.py"], "exit": 0, "seconds": 57.85}

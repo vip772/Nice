@@ -9,10 +9,14 @@ import com.nice.mm.runtime.host.payment.PaymentNetwork
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.ExecutionException
 import me.yun.silk.AacCodec
 import me.yun.silk.SilkCodec
 
-/** pl voice-copy sequence and supplied duration, on Nice's bounded shared worker. */
+/** File work stays on the owned worker; only the native timer constructor needs the UI Looper. */
 internal class ForwardVoices(private val host: ForwardHost) {
     private val context = host.context
     private val logic = host.targets.type("v61.d1")
@@ -27,6 +31,8 @@ internal class ForwardVoices(private val host: ForwardHost) {
     private val resourceKey = host.targets.type("ou5.x").getField("j").get(null)
     private val fullPath = host.targets.method("pv.p0", "ej", String::class.java,
         host.targets.type("ou5.x"), String::class.java, java.lang.Boolean.TYPE)
+    private val messagePath = host.targets.exact("Lwb0/b;->Dj(Lcom/tencent/mm/storage/e9;Ljava/lang/String;Z)Ljava/lang/String;")
+    private val messagePathContract = host.targets.type("rn3.u0")
     private val upload = host.targets.type("v61.o")
     private val normalUpload = upload.getDeclaredConstructor(String::class.java, Integer.TYPE).apply { isAccessible = true }
     private val cdnUpload = upload.getDeclaredConstructor(String::class.java, java.lang.Boolean.TYPE).apply { isAccessible = true }
@@ -38,6 +44,18 @@ internal class ForwardVoices(private val host: ForwardHost) {
         HostEnvironment.requireWorker()
         if (!host.sameAccount() || fileName.isBlank()) return ""
         return path(fileName, false)
+    }
+
+    fun resolvePath(nativeMessage: Any, fileName: String): String {
+        HostEnvironment.requireWorker()
+        if (!host.sameAccount() || fileName.isBlank()) return ""
+        val resolved = runCatching {
+            val target = HostReflection.invoke(service, null, messagePathContract)
+            if (!messagePath.declaringClass.isInstance(target) ||
+                !messagePath.parameterTypes[0].isInstance(nativeMessage)) return@runCatching ""
+            HostReflection.invoke(messagePath, target, nativeMessage, fileName, false) as? String ?: ""
+        }.getOrDefault("")
+        return if (resolved.length in 1..4096 && File(resolved).isFile) resolved else resolvePath(fileName)
     }
 
     fun storedDurationMillis(fileName: String): Int {
@@ -88,14 +106,37 @@ internal class ForwardVoices(private val host: ForwardHost) {
                     if (!valid(talker)) return false
                     val actual = durationMillis.coerceAtLeast(1)
                     if (HostReflection.invoke(finish, null, name, actual.coerceAtMost(60_000), 0, null, null) != true) return false
-                    val request = if (actual > 60_000 || source.length() >= 460_000L)
-                        cdnUpload.newInstance(name, true) else normalUpload.newInstance(name, 0)
+                    val request = uploadRequest(talker, name, actual > 60_000 || source.length() >= 460_000L)
+                        ?: return false
                     handedOff = valid(talker) && network.send(request)
                     return handedOff
                 } finally {
                     if (handedOff) rollback.commit() else rollback.close()
                 }
             }
+        }
+    }
+
+    /** Cancellation cannot send late: this callback only constructs a request and owns no files. */
+    private fun uploadRequest(talker: String, name: String, cdn: Boolean): Any? {
+        val task = FutureTask<Any?> {
+            if (!valid(talker)) null
+            else if (cdn) cdnUpload.newInstance(name, true) else normalUpload.newInstance(name, 0)
+        }
+        val callback = Runnable { task.run() }
+        if (!host.main.post(callback)) { task.cancel(false); return null }
+        return try {
+            task.get(3, TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (_: TimeoutException) {
+            null
+        } catch (failure: ExecutionException) {
+            throw failure.cause ?: failure
+        } finally {
+            task.cancel(false)
+            host.main.removeCallbacks(callback)
         }
     }
 

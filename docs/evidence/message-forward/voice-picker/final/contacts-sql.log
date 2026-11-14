@@ -1,0 +1,3 @@
+PASS production SQL: membership, remark/groups, official/system exclusions, permanent labels, 5005 rows/40 pages; legacy 4096 and missing-label failures reproduced
+BOUNDARY SQLite schema fixtures; no live account/database or device timing
+PASS avatar SQL: primary/secondary URL choice, parameterized identity lookup and missing-avatar table isolation
