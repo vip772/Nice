@@ -1,0 +1,102 @@
+[
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/model/j6;->d(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/model/j7;->o(Ljava/lang/String;Lpc5/jp4;)Ljava/lang/String;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/model/j7;->p(Lpc5/jp4;)Ljava/lang/String;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/model/j7;->q(Lpc5/jp4;)Ljava/lang/String;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/model/n0;->d(Lpc5/jp4;ILmh4/s0;Lcom/tencent/mm/storage/r7;)Z",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/model/t7;->m(Lpc5/jp4;ILjava/lang/String;ZZILjava/lang/String;)Z",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/storage/f2;->L1(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/plugin/sns/ui/listener/h1;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/ui/chatting/component/m5;->onCreateMMMenu(Lkj5/i4;)V",
+    "dex": "/tmp/wechat8078_dex/classes8.dex",
+    "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/ui/chatting/component/n5;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+    "dex": "/tmp/wechat8078_dex/classes8.dex",
+    "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/ui/chatting/viewitems/o0;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/ui/chatting/viewitems/r0;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  {
+    "descriptor": "Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->i7(Ljava/lang/String;)V",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  {
+    "descriptor": "Ldm3/g0;->onGYNetEnd(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  {
+    "descriptor": "Ldm3/z;->Z0(Ljava/lang/String;Ljava/lang/String;II)Ldm3/y;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  {
+    "descriptor": "Lfk4/u0;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lmh4/z0;->J(Lpc5/jp4;)Ljava/lang/String;",
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+  },
+  {
+    "descriptor": "Lmq5/y0;->a(Lcom/tencent/mm/storage/e9;Ll51/b0;)Lhm3/k;",
+    "dex": "/tmp/wechat8078_dex/classes4.dex",
+    "sha256": "7f35fd044aacab6eddb7cab2a0fd04a98c8af4907ec827b324ca149a139ff70d"
+  },
+  {
+    "descriptor": "Ltc2/h5;->H(J)Ltc2/m3;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  {
+    "descriptor": "Ltc2/s2;->y(Lpc5/rq0;)Ljava/lang/String;",
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  }
+]

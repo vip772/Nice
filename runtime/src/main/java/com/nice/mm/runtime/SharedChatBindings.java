@@ -42,12 +42,20 @@ final class SharedChatBindings {
     private final Installer installer;
     private final ResourceBudget handles;
     private final Consumer<Throwable> errors;
+    private final java.util.function.BiPredicate<Executable,String> contract;
+    private final int capacity;
 
     SharedChatBindings(Installer installer, ResourceBudget handles,
                          Consumer<Throwable> errors) {
+        this(installer, handles, errors, SharedChatBindings::accepts, 3);
+    }
+    SharedChatBindings(Installer installer, ResourceBudget handles, Consumer<Throwable> errors,
+                       java.util.function.BiPredicate<Executable,String> contract, int capacity) {
         this.installer = installer;
         this.handles = handles;
         this.errors = errors;
+        this.contract = contract;
+        this.capacity = capacity;
     }
 
     static boolean accepts(Executable method, String feature) {
@@ -69,7 +77,7 @@ final class SharedChatBindings {
 
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor action) throws Exception {
         Objects.requireNonNull(action);
-        if (!accepts(method, feature)) throw new IllegalArgumentException("Unsupported chat binding owner or target");
+        if (!contract.test(method, feature)) throw new IllegalArgumentException("Unsupported chat binding owner or target");
         Callback callback = new Callback(feature, action);
         AutoCloseable permit = handles.reserve(feature, 1);
         Target target = null;
@@ -80,7 +88,7 @@ final class SharedChatBindings {
             synchronized (targets) {
                 target = targets.get(method);
                 if (target == null) {
-                    if (targets.size() >= 3) throw new RejectedExecutionException("Chat binding target capacity");
+                    if (targets.size() >= capacity) throw new RejectedExecutionException("Chat binding target capacity");
                     target = new Target();
                     targets.put(method, target);
                     created = true;
@@ -96,7 +104,7 @@ final class SharedChatBindings {
                 next[next.length - 1] = callback;
                 // Message details encloses the native bind; mention scope stays inside, recall
                 // observes the native result before swipe captures its own row and details mounts its label.
-                Arrays.sort(next, java.util.Comparator.comparingInt(value -> value.feature.equals("message_details") ? 0 : value.feature.equals("swipe_quote") ? 1 : 2));
+                Arrays.sort(next, java.util.Comparator.comparingInt(value -> value.feature.equals("message_details") ? 0 : value.feature.equals("message_forward") ? 0 : value.feature.equals("swipe_quote") ? 1 : 2));
                 subscription = new Subscription(method, target, callback, permit);
                 if (!created) target.callbacks = next;
             }

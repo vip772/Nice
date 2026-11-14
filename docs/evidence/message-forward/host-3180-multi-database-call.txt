@@ -1,0 +1,111 @@
+CLASS Lcom/tencent/mm/ui/chatting/component/b5; SUPER Lcom/tencent/mm/ui/chatting/component/a; FLAGS 1 INTERFACES [Ldx0/h3;, Lak5/d0;]
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->t:Lcom/tencent/mm/sdk/platformtools/m6;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->e:Lcom/tencent/mm/ui/chatting/ChattingFooterMoreBtnBar;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->f:Lcom/tencent/mm/ui/tools/e9;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->g:Z
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->h:Lcom/tencent/mm/storage/y3;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->i:Z
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->m:Z
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->n:Landroid/view/animation/Animation;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->o:Ljava/lang/String;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->p:Ljava/util/concurrent/atomic/AtomicBoolean;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->q:Lbk5/g0;
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->r:Z
+FIELD Lcom/tencent/mm/ui/chatting/component/b5;->s:Lck5/k;
+METHOD Lcom/tencent/mm/ui/chatting/component/b5;-><init>()V
+  INVOKE_DIRECT Lcom/tencent/mm/ui/chatting/component/a;-><init>()V
+  IPUT_BOOLEAN Lcom/tencent/mm/ui/chatting/component/b5;->g:Z
+  IPUT_BOOLEAN Lcom/tencent/mm/ui/chatting/component/b5;->m:Z
+  CONST_STRING
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/component/b5;->o:Ljava/lang/String;
+  NEW_INSTANCE Ljava/util/concurrent/atomic/AtomicBoolean;
+  INVOKE_DIRECT Ljava/util/concurrent/atomic/AtomicBoolean;-><init>(Z)V
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/component/b5;->p:Ljava/util/concurrent/atomic/AtomicBoolean;
+  NEW_INSTANCE Lbk5/g0;
+  INVOKE_DIRECT Lbk5/g0;-><init>()V
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/component/b5;->q:Lbk5/g0;
+  IPUT_BOOLEAN Lcom/tencent/mm/ui/chatting/component/b5;->r:Z
+  NEW_INSTANCE Lcom/tencent/mm/ui/chatting/component/d6;
+  INVOKE_DIRECT Lcom/tencent/mm/ui/chatting/component/d6;-><init>(Lcom/tencent/mm/ui/chatting/component/b5;)V
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/component/b5;->s:Lck5/k;
+METHOD Lcom/tencent/mm/ui/chatting/component/b5;->v0()V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  INVOKE_VIRTUAL Lgk5/d;->e()Lcom/tencent/mm/ui/ha;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/b5;->f:Lcom/tencent/mm/ui/tools/e9;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/ha;->j(ZLcom/tencent/mm/ui/tools/e9;)V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/b5;->e:Lcom/tencent/mm/ui/chatting/ChattingFooterMoreBtnBar;
+  INVOKE_VIRTUAL Landroid/view/View;->setVisibility(I)V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+  CONST_CLASS Lak5/z;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+  CHECK_CAST Lak5/z;
+  CHECK_CAST Lcom/tencent/mm/ui/chatting/adapter/k;
+  IPUT_BOOLEAN Lcom/tencent/mm/ui/chatting/adapter/k;->T:Z
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/adapter/k;->i(Ljava/lang/Object;)V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->M1:Lcom/tencent/mm/ui/chatting/k6;
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->L1:Lcom/tencent/mm/ui/chatting/k6;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->O1:Lcom/tencent/mm/ui/chatting/j6;
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->N1:Lcom/tencent/mm/ui/chatting/j6;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->Q1:Lcom/tencent/mm/pluginsdk/ui/chat/jg;
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->P1:Lcom/tencent/mm/pluginsdk/ui/chat/jg;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->S1:Lcom/tencent/mm/ui/ef;
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->R1:Lcom/tencent/mm/ui/ef;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->U1:Lcom/tencent/mm/ui/chatting/w0;
+  IPUT_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->T1:Lcom/tencent/mm/ui/chatting/w0;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+  CONST_CLASS Lak5/v1;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+  CHECK_CAST Lak5/v1;
+  CHECK_CAST Lcom/tencent/mm/ui/chatting/component/fm;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/component/fm;->w0()V
+  IPUT_BOOLEAN Lcom/tencent/mm/ui/chatting/component/b5;->g:Z
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->e:Lcom/tencent/mm/ui/chatting/component/g7;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/component/g7;->c0()V
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/component/b5;->A0()V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+  CONST_CLASS Lak5/l0;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+  CHECK_CAST Lak5/l0;
+  CHECK_CAST Lcom/tencent/mm/ui/chatting/component/fb;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/component/fb;->w0()V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+  CONST_CLASS Lak5/s0;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+  CHECK_CAST Lak5/s0;
+  CHECK_CAST Lcom/tencent/mm/ui/chatting/component/xc;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/component/xc;->R0()V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+  CHECK_CAST Lak5/s0;
+  CHECK_CAST Lcom/tencent/mm/ui/chatting/component/xc;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/component/xc;->t0()V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  INVOKE_VIRTUAL Lgk5/d;->y()V
+  INVOKE_STATIC Lcom/tencent/mm/ui/chatting/a4;->a()V
+METHOD Lcom/tencent/mm/ui/chatting/component/b5;->w0()Ljava/util/List;
+  NEW_INSTANCE Ljava/util/LinkedList;
+  INVOKE_DIRECT Ljava/util/LinkedList;-><init>()V
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+  IGET_OBJECT Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+  CONST_CLASS Lak5/z;
+  INVOKE_VIRTUAL Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+  CHECK_CAST Lak5/z;
+  CHECK_CAST Lcom/tencent/mm/ui/chatting/adapter/k;
+  IGET_OBJECT Lcom/tencent/mm/ui/chatting/adapter/k;->W:Ljava/util/concurrent/CopyOnWriteArraySet;
+  INVOKE_INTERFACE Ljava/util/Set;->iterator()Ljava/util/Iterator;
+  INVOKE_INTERFACE Ljava/util/Iterator;->hasNext()Z
+  INVOKE_INTERFACE Ljava/util/Iterator;->next()Ljava/lang/Object;
+  CHECK_CAST Lcom/tencent/mm/plugin/msg/MsgIdTalker;
+  INVOKE_VIRTUAL Lcom/tencent/mm/plugin/msg/MsgIdTalker;->a()Ljava/lang/String;
+  IGET_WIDE Lcom/tencent/mm/plugin/msg/MsgIdTalker;->d:J
+  INVOKE_STATIC Lex0/k0;->yi(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;
+  INVOKE_VIRTUAL Ljava/util/LinkedList;->add(Ljava/lang/Object;)Z
+  NEW_INSTANCE Lcom/tencent/mm/ui/chatting/component/e6;
+  INVOKE_DIRECT Lcom/tencent/mm/ui/chatting/component/e6;-><init>(Lcom/tencent/mm/ui/chatting/component/b5;)V
+  INVOKE_STATIC Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V

@@ -1,3 +1,5 @@
+> 1.0.49独立N转发新增SharedForwardTargets精确三目标适配，仅允许聊天菜单message_forward／script_plugins和转发完成message_forward／swipe_quote；固定转发外层，继续遵守参数只读、短路、宿主至多一次和异常传播。单开四入口20物理目标，九功能相关图106，双向启停、实际PluginMenus／BeanShell、80次整图重开及反向失败回滚通过。四组最终本地检查4/4退出0，870个输入哈希稳定；完整签名、45项DEX调用／Hook合同、资源和平台边界见[本轮审查](evidence/message-forward/REVIEW.md)。新版四入口实机0/4，Android/R8、ART、真实权限／编辑器／发送与长期性能待验收。
+
 > 1.0.47快捷引用复读仅扩展SharedChatBindings精确full-bind，新增swipe中层，详情外层／艾特内层，关闭与故障保持独立；左划7／右划8个单开目标，同开共享一个full-bind。最终六组本地检查6/6，受影响支付／余额／插件／消息图为87个物理目标（不含资料页和四媒体），全部三消费者安装顺序、双向启停、80次全图重开及失败回滚通过。源码目标、预算、替身及实机边界见[兼容审查](evidence/swipe-quote/REVIEW.md)。语音工作线程、转发异步文件读取、ART／Android/R8和长期性能仍待验收。
 
 > 1.0.43消息详情新增三条精确聊天绑定的SharedChatBindings，只允许message_details、anti_recall与mention_extension在已审查声明上共存，固定详情外层／艾特内层／防撤回成功观察顺序，宿主至多执行一次；其他管理入口和所有者继续拒绝冲突。完整支付／余额／消息组合80物理目标，加入资料页为90；最终五组本地检查通过，覆盖双向启停、失败回滚与清理重试。目标、预算、共享状态和平台边界见[本轮兼容审查](evidence/message-details/REVIEW.md)。Android/R8、ART、实机与长期性能待验收。

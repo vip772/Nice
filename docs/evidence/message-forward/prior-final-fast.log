@@ -1,0 +1,20 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS exact item/full bindings, both enable/close orders, stable nesting, single native execution and 160 reopen cycles
+PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry
+PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation
+PASS four independent default-off activations, all 16 states, persistence/backup roundtrip and prior-schema migration
+PASS production completion gate and cross-sender/cross-generation outstanding work budget
+PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 20 target failures and rollback; native/Android bodies are fixtures
+PASS inherited host onDestroy, existing owned lifecycle fallback, unrelated/duplicate/late events and no false delivery success
+PASS production custom/selected text to friend+group, paced steps, pre-start/running cancel, rejected admission, native completion/late duplicate and no second dispatch on ambiguous failure
+PASS production disk leases/native handoff/close cleanup and ephemeral picker 64-row pagination, invalid/late selection rejection
+PASS multi-moments real hook/worker/UI chain, ordered snapshots, UI exit, exit failure, queue refusal/close and 257-selection refusal without launch or pending flags
+PASS all three shared forward targets, both install/close orders, 240 reopen cycles, fixed argument visibility/nesting, short circuit, native/pre/post exceptions and cross-entry conflict
+PASS actual PluginMenus plus forward installers, real PluginOwner/BeanShell callbacks, both enable/close orders, native menu/click once and surviving feature behavior
+PASS actual editor launch: all media handed off, disable retains, Activity terminal releases, launch/closed/capacity failures roll back atomically
+PASS fold listeners: main-thread restoration, immediate model release, dispatch/setter failure retains ownership, isolated retry, no overwrite of another owner
+PASS nine-feature production installer graph: 106 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
+PASS real share store incomplete writes, publication, restart, 24h access expiry/unlink, revocation, 32-file/256MiB reservations, invalid paths/symlinks and idempotent abort

@@ -36,6 +36,10 @@ internal object FeatureScreens {
             ProfileExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.MessageForwardSettings.ROUTE) {
+            MessageForwardPage(model)
+            return
+        }
         if (route == "swipe-quote") {
             SwipeQuotePage(model)
             return
@@ -74,6 +78,12 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.CHAT) {
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.MessageForwardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("N转发", style = MaterialTheme.typography.titleMedium)
+                        Text("聊天、收藏、朋友圈与好友标签转发", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate("swipe-quote") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("快捷引用复读", style = MaterialTheme.typography.titleMedium)

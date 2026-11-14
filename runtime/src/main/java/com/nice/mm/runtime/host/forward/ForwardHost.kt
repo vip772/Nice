@@ -1,0 +1,172 @@
+package com.nice.mm.runtime.host.forward
+import android.app.Activity
+import android.app.Application
+import android.content.ContextWrapper
+import android.os.Bundle
+import android.view.View
+import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostReflection
+import com.nice.mm.runtime.host.HostDirectory
+import com.nice.mm.runtime.host.HostDomains
+import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.platform.MessageStorage
+import java.lang.ref.WeakReference
+internal class ForwardHost(val context: FeatureContext, val application: Application) : AutoCloseable {
+    val loader: ClassLoader = application.classLoader
+    val targets = ForwardTargets(context, loader)
+    internal val directory: HostDirectory = context.capability(HostDomains.DIRECTORY).get()
+    private val account = directory.account()
+    private val storage = MessageStorage(loader)
+    private val storedMessage = targets.method("com.tencent.mm.storage.f9", "O3",
+        targets.type("com.tencent.mm.storage.e9"), String::class.java, java.lang.Long.TYPE)
+    private val partition = targets.method("com.tencent.mm.storage.f9", "Za", String::class.java, String::class.java)
+    private val databaseQuery = HostReflection.findMethod(directory.databaseIdentity().javaClass, "B",
+        String::class.java, Array<String>::class.java)
+    private val self = targets.type("b41.y1").getDeclaredMethod("u").apply { isAccessible = true }
+    private val retransmitPage = targets.type("com.tencent.mm.ui.transmit.MsgRetransmitUI")
+    private var activityRef = WeakReference<Activity>(null)
+    @Volatile private var talker = ""
+    @Volatile private var closed = false
+    val main = ForwardHandler(context)
+    val disk = ForwardDisk(context, application)
+    val payloads = WeChatRetransmitPayloadFactory(this)
+    val voices by lazy { ForwardVoices(this) }
+    val images by lazy { ForwardImages(this) }
+    val videos by lazy { ForwardVideos(this) }
+    val durations by lazy { VoiceMessageDurationResolver(this) }
+    val ui = ForwardUi(context, application)
+    val single = SingleMessageMenuLocator(this)
+    val multi = MultiSelectMessageMenuLocator(this)
+    val multiResolver = MultiSelectMessageResolver(this)
+    val multiUi = MultiSelectMessageUi(this)
+    val favoriteMenus = FavoriteMenuLocator(this)
+    val favoriteResolver = FavoriteMenuItemResolver(this)
+    val snsLocal = SnsForwardLocalMediaLocator(this)
+    val snsNative = SnsForwardNativeMediaLocator(this)
+    val livePhotoLocator = ChatLivePhotoLocator(this)
+    val mediaFiles = SelectedMessageMediaFiles(this)
+    val messageSender by lazy { ForwardMessageSender(this) }
+    val mediaSender by lazy { ForwardMedia(this) }
+    val coordinator = SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) }
+    val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, 3180, loader) }
+    fun message() = this
+    fun sender() = messageSender
+    fun messages() = messageSender
+    fun media() = mediaSender
+    fun network() = this
+    fun sendRequest(request: Any) = sameAccount() && network.send(request)
+    fun contact() = this
+    fun contacts() = this
+    fun getDisplayName(id: String) = directory.displayName(id)
+    fun messageStore() = this
+    fun getMessageById(id: Long) = messageById(id, currentTalker())
+    fun database() = this
+    fun nativeMessageById(id: Long) = nativeMessageById(id, currentTalker())
+    fun query(sql: String, args: Array<String>): android.database.Cursor? {
+        HostEnvironment.requireWorker()
+        check(sameAccount())
+        return HostReflection.invoke(databaseQuery, directory.databaseIdentity(), sql, args) as? android.database.Cursor
+    }
+    private val lifecycle = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityResumed(activity: Activity) {
+            if (closed || !context.isActive()) return
+            activityRef = WeakReference(activity)
+            activity.intent?.getStringExtra("Chat_User")?.trim()?.takeIf { it.isNotEmpty() }?.let { talker = it }
+        }
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) {
+            if (activityRef.get() === activity) { activityRef.clear(); talker = "" }
+            // 3180 inherits onDestroy from MMBaseActivity. The existing owned listener
+            // observes page termination without hooking every activity in that hierarchy.
+            if (!closed && context.isActive() && retransmitPage.isInstance(activity)) {
+                coordinator.retransmitFinished(activity)
+            }
+        }
+    }
+    init {
+        check(account.isNotBlank()) { "Forward account unavailable" }
+        context.listen {
+            application.registerActivityLifecycleCallbacks(lifecycle)
+            AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
+        }
+    }
+    fun observeSource(source: Any?) {
+        val view = source as? View ?: return
+        observeRow(view, "")
+    }
+
+    fun observeRow(row: View, boundTalker: String) {
+        var source = row.context
+        while (source is ContextWrapper && source !is Activity) {
+            val next = source.baseContext
+            if (source === next) return
+            source = next
+        }
+        (source as? Activity)?.let {
+            activityRef = WeakReference(it)
+            if (talker.isBlank() && boundTalker.isNotBlank()) talker = boundTalker
+        }
+    }
+    fun activity(): Activity? = activityRef.get()?.takeUnless { closed || it.isFinishing || it.isDestroyed }
+    fun currentTalker(): String = if (closed || !context.isActive()) "" else talker
+    fun originalAccount(): Boolean = HostReflection.invoke(self, null) == account
+    fun sameAccount(): Boolean {
+        if (closed || !context.isActive()) return false
+        if (originalAccount()) return true
+        context.requestReinstallation()
+        return false
+    }
+    fun nativeMessageById(id: Long, chat: String): Any? {
+        val message = messageById(id, chat) ?: return null
+        if (message.msgSvrId <= 0) return null
+        val result = HostReflection.invoke(storedMessage, storage.get(), chat, message.msgSvrId) ?: return null
+        return result.takeIf { (KavaReflector.readField(it, "field_msgId") as? Number)?.toLong() == id &&
+            (KavaReflector.readField(it, "field_talker") as? String) == chat }
+    }
+    fun messageById(id: Long, chat: String): WeChatMessage? {
+        HostEnvironment.requireWorker()
+        if (!sameAccount() || id <= 0 || chat.isBlank()) return null
+        val table = HostReflection.invoke(partition, storage.get(), chat) as? String ?: return null
+        check(table.matches(Regex("[A-Za-z0-9_]{1,128}")))
+        // Partitions need not expose msgSource as a column. Preserve the source lvbuffer fallback.
+        val sql = "SELECT * FROM \"$table\" WHERE msgId=? AND talker=? LIMIT 1"
+        val cursor = HostReflection.invoke(databaseQuery, directory.databaseIdentity(), sql, arrayOf(id.toString(), chat)) as? android.database.Cursor
+        return cursor?.use {
+            if (!it.moveToFirst()) return@use null
+            fun index(name: String) = it.getColumnIndex(name)
+            fun text(name: String): String = index(name).let { column ->
+                (if (column < 0) "" else it.getString(column).orEmpty()).also { value ->
+                    check(value.length <= 512 * 1024) { "Forward message text capacity" }
+                }
+            }
+            fun number(name: String): Long = index(name).let { column -> if (column < 0) 0L else it.getLong(column) }
+            if (number("msgId") != id || text("talker") != chat || !sameAccount()) return@use null
+            val content = text("content")
+            check(content.length <= 512 * 1024)
+            val buffer = index("lvbuffer").let { column -> if (column < 0) null else it.getBlob(column) }
+            check(buffer == null || buffer.size <= 512 * 1024)
+            WeChatMessage(number("msgId"), number("msgSvrId"), number("type").toInt(), number("status").toInt(),
+                number("isSend").toInt(), number("createTime"), text("talker"), content, text("imgPath"),
+                text("reserved"), text("transContent"), number("flag").toInt(),
+                com.nice.mm.runtime.host.swipe.WeChatStoredMsgSource.resolve(text("msgSource"), buffer), account)
+        }
+    }
+
+    fun message(source: Any): WeChatMessage {
+        fun text(name: String) = (KavaReflector.readField(source, name) as? String).orEmpty()
+        fun number(name: String) = (KavaReflector.readField(source, name) as? Number)?.toLong() ?: 0L
+        return WeChatMessage(number("field_msgId"), number("field_msgSvrId"), number("field_type").toInt(),
+            number("field_status").toInt(), number("field_isSend").toInt(), number("field_createTime"),
+            text("field_talker"), text("field_content"), text("field_imgPath"), "", "", 0, text("field_msgSource"), account)
+    }
+    override fun close() {
+        closed = true
+        talker = ""
+        activityRef.clear()
+        durations.clear()
+    }
+}

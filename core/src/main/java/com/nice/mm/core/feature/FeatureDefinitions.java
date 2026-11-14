@@ -11,6 +11,10 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            MessageForwardSettings.ID, "N转发", "聊天功能 N转发 消息 多选 收藏 朋友圈 分享 群发助手 标签 实况图片",
+            MessageForwardSettings.ROUTE, MessageForwardSettings.CHAT_ENABLED, MessageForwardSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 64, MessageForwardSettings.ACTIVATION_SWITCHES,
+            new FeatureBudget(24, 64, 24, 0, 4, 16, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(
             SwipeQuoteSettings.ID, "快捷引用复读", "聊天功能 滑动手势 左划引用 左滑引用 右划复读 右滑复读 指纹",
             SwipeQuoteSettings.ROUTE, SwipeQuoteSettings.QUOTE_ENABLED, SwipeQuoteSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 24, SwipeQuoteSettings.ACTIVATION_SWITCHES,

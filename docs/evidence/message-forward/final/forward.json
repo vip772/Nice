@@ -1,0 +1,12 @@
+{
+  "name": "forward",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_forward.py"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-11-14T07:02:52.852704+00:00",
+  "finished_at": "2026-11-14T07:05:07.390704+00:00",
+  "log": "forward.log"
+}

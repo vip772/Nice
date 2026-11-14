@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <queries><package android:name="com.tencent.mm" /></queries>
     <application>
+        <provider android:name="com.nice.mm.runtime.host.forward.ForwardShareProvider"
+            android:authorities="com.nice.mm.forward.share" android:exported="true"
+            android:grantUriPermissions="true" />
         <provider android:name="com.nice.mm.runtime.config.ConfigProvider"
             android:authorities="com.nice.mm.config" android:exported="true"
             android:grantUriPermissions="false">
