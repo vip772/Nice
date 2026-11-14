@@ -35,6 +35,7 @@ final class SwipeResources implements DeferredCleanup {
     boolean postDelayed(String key, long delay, Runnable action) {
         return isActive() && main.post(key, delay, action);
     }
+    void cancel(String key) { main.cancel(key); }
     void execute(Runnable action) { context.submit(action); }
     void cleanup(Runnable action) {
         if (Looper.myLooper() == Looper.getMainLooper()) action.run();
@@ -42,5 +43,5 @@ final class SwipeResources implements DeferredCleanup {
             throw new RejectedExecutionException("Swipe cleanup capacity");
     }
     @Override public void close() { closed = true; main.close(); }
-    @Override public boolean cleanupComplete() { return cleanup.outstandingCount() == 0; }
+    @Override public boolean cleanupComplete() { return main.outstandingCount() == 0 && cleanup.outstandingCount() == 0; }
 }

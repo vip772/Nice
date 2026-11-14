@@ -1,0 +1,80 @@
+{
+  "checked_at": "2026-11-14T12:14:31.870833+00:00",
+  "host": "WeChat 8.0.78 / 3180",
+  "source_boundary": "smali or Java decompilation from retained local DEX; manual call-chain review, not host execution",
+  "exact_declarations": "host-3180-contracts.json",
+  "reviews": [
+    {
+      "label": "intent_video_token",
+      "source": "/tmp/nice-forward-native/com/tencent/mm/ui/transmit/MsgRetransmitUI.smali",
+      "source_sha256": "8527f878a6ca6ed070820febe5c587cd2e5caec058682804e59d59904213f241",
+      "start_line": 7218,
+      "end_line": 7230,
+      "finding": "Retr_File_Name is stored as MsgRetransmitUI.g.",
+      "excerpt": "\n    iput v3, v0, Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->n:I\n\n    invoke-virtual/range {p0 .. p0}, Lcom/tencent/mm/ui/MMBaseActivity;->getIntent()Landroid/content/Intent;\n\n    move-result-object v3\n\n    const-string v12, \"Retr_File_Name\"\n\n    invoke-virtual {v3, v12}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;\n\n    move-result-object v3\n"
+    },
+    {
+      "label": "video_record_lookup",
+      "source": "/tmp/nice-forward-native/com/tencent/mm/ui/transmit/MsgRetransmitUI.smali",
+      "source_sha256": "8527f878a6ca6ed070820febe5c587cd2e5caec058682804e59d59904213f241",
+      "start_line": 3920,
+      "end_line": 3944,
+      "finding": "Video transfer reads g and calls s61.d3.h(g), then queries the source message from the record.",
+      "excerpt": "    invoke-static {v3}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;\n\n    move-result-object v2\n\n    check-cast v2, Lri0/x1;\n\n    iget-object v3, v10, Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->g:Ljava/lang/String;\n\n    check-cast v2, Lqi0/z1;\n\n    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;\n\n    invoke-static {v3}, Ls61/d3;->h(Ljava/lang/String;)Ls61/v2;\n\n    move-result-object v2\n\n    if-eqz v2, :cond_b68\n\n    iget-object v3, v2, Ls61/v2;->r:Ljava/lang/String;\n\n    iget-wide v4, v2, Ls61/v2;->n:J\n\n    invoke-static {v3, v4, v5}, Lex0/k0;->k2(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;\n\n    move-result-object v2"
+    },
+    {
+      "label": "video_record_missing",
+      "source": "/tmp/nice-forward-native/com/tencent/mm/ui/transmit/MsgRetransmitUI.smali",
+      "source_sha256": "8527f878a6ca6ed070820febe5c587cd2e5caec058682804e59d59904213f241",
+      "start_line": 4074,
+      "end_line": 4110,
+      "finding": "A missing source record/message logs processVideoTransfer info/msgInfo is null and calls finish.",
+      "excerpt": "    :cond_b5b\n    iget-object v0, v10, Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->g:Ljava/lang/String;\n\n    filled-new-array {v0}, [Ljava/lang/Object;\n\n    move-result-object v0\n\n    const-string/jumbo v2, \"processVideoTransfer msgInfo is null,fileName:%s\"\n\n    invoke-static {v1, v2, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V\n\n    goto :goto_b74\n\n    :cond_b68\n    iget-object v0, v10, Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->g:Ljava/lang/String;\n\n    filled-new-array {v0}, [Ljava/lang/Object;\n\n    move-result-object v0\n\n    const-string/jumbo v2, \"processVideoTransfer info is null,fileName:%s\"\n\n    invoke-static {v1, v2, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V\n\n    :cond_b74\n    :goto_b74\n    invoke-virtual/range {p0 .. p0}, Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->finish()V\n\n    goto/16 :goto_cee\n\n    :cond_b79\n    new-instance v2, Lqs5/f2;\n\n    const/4 v8, 0x0\n\n    invoke-direct {v2, v8}, Lqs5/f2;-><init>(Lqs5/p1;)V\n"
+    },
+    {
+      "label": "voice_original_message_path",
+      "source": "/tmp/nice-forward-voice-native/wb0.b.java",
+      "source_sha256": "e8cc237fc803055107f9cc72787392e95a8627439257eb5a92e206c2e1a977d7",
+      "start_line": 126,
+      "end_line": 153,
+      "finding": "Dj derives business identity from e9 and returns the host-managed new/legacy-compatible voice path.",
+      "excerpt": "    public String Dj(e9 e9Var, String str, boolean z) {\n        PString pString = new PString();\n        h1 c = n0.c(h1.class);\n        ou5.w wVar = x.i;\n        e0 e0Var = e0.u;\n        String bj = ((p0) c).bj(wVar.a(e9Var, e0Var), str, null, z, z, pString);\n        StringBuilder sb = new StringBuilder(\"[f11]getVoiceFullPath, businessType: \");\n        sb.append(e9Var != null ? v.a(e9Var) : null);\n        sb.append(\", resType: \");\n        sb.append(e0Var);\n        sb.append(\", newVoicePath: \");\n        sb.append(bj);\n        sb.append(\", oldVoicePath: \");\n        sb.append(pString.value);\n        sb.append(\", talker: \");\n        sb.append(e9Var != null ? e9Var.N0() : null);\n        sb.append(\", msgType: \");\n        sb.append(e9Var != null ? Integer.valueOf(e9Var.getType()) : null);\n        sb.append(\", msgId: \");\n        sb.append(e9Var != null ? Long.valueOf(e9Var.getMsgId()) : null);\n        sb.append(\", msgSvrId: \");\n        sb.append(e9Var != null ? Long.valueOf(e9Var.F0()) : null);\n        sb.append(\", forWrite: \");\n        sb.append(z);\n        cj(sb.toString(), z);\n        o.e(bj);\n        dj(this, null, null, e9Var, null, bj, pString.value, z, 11, null);\n        return bj;"
+    },
+    {
+      "label": "voice_boolean_constructor",
+      "source": "/tmp/nice-forward-voice-native/v61.o.java",
+      "source_sha256": "e326573336b49ec7bf6f8bee6c6c89c5e3696877ca24befc9b1d5db34db8774b",
+      "start_line": 74,
+      "end_line": 77,
+      "finding": "The boolean constructor delegates to the int constructor.",
+      "excerpt": "    public o(String str, boolean z) {\n        this(str, 0);\n        this.p = z;\n    }"
+    },
+    {
+      "label": "voice_constructor_timer",
+      "source": "/tmp/nice-forward-voice-native/v61.o.java",
+      "source_sha256": "e326573336b49ec7bf6f8bee6c6c89c5e3696877ca24befc9b1d5db34db8774b",
+      "start_line": 584,
+      "end_line": 598,
+      "finding": "The int constructor allocates e4(d4,boolean); the remainder is field/listener setup, no file operation or network submission.",
+      "excerpt": "    public o(String str, int i) {\n        this.n = 0;\n        this.o = 0;\n        this.p = false;\n        this.q = false;\n        this.r = false;\n        this.s = \"\";\n        this.t = \"\";\n        this.u = false;\n        this.v = false;\n        this.w = false;\n        this.x = 0;\n        this.y = 0L;\n        this.z = 0L;\n        this.A = new e4(new p(this), true);"
+    },
+    {
+      "label": "timer_parent_constructor",
+      "source": "/tmp/nice-forward-voice-native/com.tencent.mm.sdk.platformtools.e4.java",
+      "source_sha256": "634a4f6a6a9e705bbbe495d83a140c60419d628e560ce9872b55ee0480155c92",
+      "start_line": 8,
+      "end_line": 32,
+      "finding": "e4 extends q3 and its d4/boolean constructor invokes the default superclass constructor.",
+      "excerpt": "/* loaded from: /tmp/wechat8078_dex/classes6.dex */\npublic class e4 extends q3 {\n    public static int f;\n    public final int a;\n    public final boolean b;\n\n    /* renamed from: c, reason: collision with root package name */\n    public long f1098c;\n    public boolean d;\n    public d4 e;\n\n    public e4(d4 d4Var, boolean z) {\n        this.f1098c = 0L;\n        this.d = false;\n        this.e = d4Var;\n        this.a = b();\n        this.b = z;\n        if (Thread.currentThread().getName().equals(\"initThread\") || \"initThread\".equals(b.e())) {\n            boolean z2 = y8.a;\n            Log.e(\"MicroMsg.MTimerHandler\", \"MTimerHandler can not init handler with initThread, stack %s\", new Object[]{new c4()});\n        }\n    }\n\n    public static int b() {\n        if (f >= 8192) {"
+    },
+    {
+      "label": "looper_or_host_serial_required",
+      "source": "/tmp/nice-forward-voice-native/com.tencent.mm.sdk.platformtools.q3.java",
+      "source_sha256": "1ce2194597a44c7c99f1d78bd1a1cc2b2cce55f8281d882b5f84ceeb96fe30ed",
+      "start_line": 16,
+      "end_line": 47,
+      "finding": "q3() reads Looper.myLooper and host serial. Without either it throws looper and serial is null.",
+      "excerpt": "    private static final long SLOW_UI_DURATION = 300;\n    private static final Handler UIHandler = new Handler(Looper.getMainLooper());\n    private final Object lock;\n    private o3 mTaskWatch;\n    private final a realHandler;\n    private volatile Message runningMsg;\n\n    public q3() {\n        this.lock = new Object();\n        this.realHandler = a(Looper.myLooper(), b.d(), null);\n    }\n\n    public static Handler createFreeHandler(Looper looper) {\n        return new Handler(looper);\n    }\n\n    public final a a(Looper looper, b bVar, n3 n3Var) {\n        if (looper == Looper.getMainLooper() || bVar == b.b()) {\n            return new k36.b(new l3(this, Looper.getMainLooper(), n3Var, Looper.getMainLooper().getThread().getId(), n3Var));\n        }\n        if (bVar != null) {\n            return new m3(this, bVar, n3Var, Looper.getMainLooper().getThread().getId(), n3Var);\n        }\n        if (looper != null) {\n            return new k36.b(new l3(this, looper, n3Var, Looper.getMainLooper().getThread().getId(), n3Var));\n        }\n        throw new RuntimeException(\"looper and serial is null!\");\n    }\n\n    public void afterDispatchMessage(Message message) {\n    }\n"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: Native video lookup requires the original record token, not the readable media path
+	at com.nice.mm.runtime.SwipeQuoteChecks.check(SwipeQuoteChecks.java:23)
+	at com.nice.mm.runtime.SwipeQuoteChecks.mediaPayloads(SwipeQuoteChecks.java:255)
+	at com.nice.mm.runtime.SwipeQuoteChecks.main(SwipeQuoteChecks.java:453)

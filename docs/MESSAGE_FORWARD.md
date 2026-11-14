@@ -50,4 +50,4 @@ Nice 1.0.51（60），入口为「功能区 → 聊天功能 → N转发」。�
 
 1.0.51四项修复与兼容、资源边界见[本轮审查](evidence/message-forward/voice-picker/REVIEW.md)，最终七组检查与输入SHA256见[最终结果](evidence/message-forward/voice-picker/final/results.json)，Git交付条件见[交付核对](evidence/message-forward/voice-picker/DELIVERY.md)。生产九功能107物理目标、双向启停、80次整图重开和原有故障回滚随本轮复核；新增语音、窗口握手／分页及头像生命周期专项使用明确平台替身。
 
-上一版1.0.50五项已获用户实机确认，本版实机0/4。Android/R8、ART、真实语音发送、联系人／头像、Binder／透明窗口、布局与至少60分钟同条件内存／流畅度待验收。未运行Gradle/APK、不操作手机、不跟踪CI；旧[1.0.50证据](evidence/message-forward/popup-contacts/REVIEW.md)及[1.0.49证据](evidence/message-forward/REVIEW.md)保留历史，不代替本版结果。
+Nice 1.0.51四项修复已由用户明确确认基本实机验收成功，当前4/4，见[用户确认与范围](evidence/message-forward/voice-picker/USER_ACCEPTANCE.md)。Android/R8、ART跟踪与至少60分钟同条件内存／流畅度测量未附原始数据，仍保持独立边界。未运行Gradle/APK、不操作手机、不跟踪CI；旧[1.0.50证据](evidence/message-forward/popup-contacts/REVIEW.md)及[1.0.49证据](evidence/message-forward/REVIEW.md)保留历史。当前右划复读视频／语音修复另见[1.0.52审查](evidence/swipe-quote/media-repair/REVIEW.md)，不转记为新版已验收。

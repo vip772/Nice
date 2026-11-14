@@ -17,6 +17,7 @@ def extend(fixtures):
  public long getLongExtra(String key,long fallback){return values.containsKey(key)?(long)values.get(key):fallback;}
  public Intent putStringArrayListExtra(String key,java.util.ArrayList<String> value){values.put(key,value);return this;}
  public String getStringExtra''')
+    result['com/tencent/mm/storage/e9.java'] = result['com/tencent/mm/storage/e9.java'].replace('public class e9 {', 'public class e9 {public String field_imgPath="";')
     result['com/tencent/mm/storage/f9.java'] = result['com/tencent/mm/storage/f9.java'].replace('public class f9 {',
         'public class f9 {public e9 O3(String talker,long id){return null;}')
     result['androidx/recyclerview/widget/RecyclerView.java'] = '''package androidx.recyclerview.widget;
@@ -35,9 +36,9 @@ def extend(fixtures):
     result['l51/l0.java'] = 'package l51;public class l0 {public String C2(com.tencent.mm.storage.e9 message){return "";}}'
     result['l51/b1.java'] = 'package l51;public class b1 {public static l0 ej(){return new l0();}}'
     result['rn3/u0.java'] = 'package rn3;public interface u0 {}'
-    result['wb0/b.java'] = 'package wb0;public class b implements rn3.u0 {public String tj(String token,boolean original){return "";}}'
+    result['wb0/b.java'] = 'package wb0;public class b implements rn3.u0 {public static String voicePath="";public static boolean voicePathFails;public String Dj(com.tencent.mm.storage.e9 message,String name,boolean write){if(write)throw new AssertionError("Read only");if(voicePathFails)throw new IllegalStateException("Path fixture");return voicePath;}public String tj(String token,boolean original){return "";}}'
     result['ab5/q.java'] = 'package ab5;public interface q {}'
-    result['qi0/d.java'] = 'package qi0;public class d implements ab5.q {public String kj(String token){return "";}}'
+    result['qi0/d.java'] = 'package qi0;public class d implements ab5.q {public static String videoPath="";public String kj(String token){return videoPath;}}'
     # Preserve the payment/media fixture's real declared methods when sharing this graph.
     if 'com/tencent/mm/vfs/z6.java' not in result:
         result['com/tencent/mm/vfs/z6.java'] = '''package com.tencent.mm.vfs;public class z6 {
@@ -96,7 +97,8 @@ def extend(fixtures):
  public static boolean b(String name){if(failRemove)return false;order.add("remove");try{java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),name));}catch(Exception e){throw new AssertionError(e);}removed++;return true;}
  public static c1 k(String name){return new c1();}}"""
     result['pv/p0.java'] = 'package pv;public class p0 {public String ej(ou5.x key,String name,boolean create){v61.d1.order.add(create?"path-create":"path-read");return java.nio.file.Path.of(System.getProperty("nice.install.files"),name).toString();}}'
-    result['v61/o.java'] = 'package v61;public class o extends com.tencent.mm.modelbase.m1 {public static boolean cdn;public static String name;public o(String path,int type){cdn=false;name=path;v61.d1.order.add("normal");}public o(String path,boolean flag){cdn=true;name=path;v61.d1.order.add("cdn");}}'
-    result['ph5/n0.java'] = result['ph5/n0.java'].replace('throw new AssertionError("No host service lookup during installation");', 'if(type==qv.h1.class)return new pv.p0();throw new AssertionError("Unselected host service");')
+    result['v61/o.java'] = 'package v61;public class o extends com.tencent.mm.modelbase.m1 {public static boolean cdn;public static String name;public o(String path,int type){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new IllegalStateException("Native timer requires Looper");cdn=false;name=path;v61.d1.order.add("normal");}public o(String path,boolean flag){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new IllegalStateException("Native timer requires Looper");cdn=true;name=path;v61.d1.order.add("cdn");}}'
+    result['ph5/n0.java'] = result['ph5/n0.java'].replace('throw new AssertionError("No host service lookup during installation");', 'if(type==rn3.u0.class)return new wb0.b();if(type==ab5.q.class)return new qi0.d();if(type==qv.h1.class)return new pv.p0();throw new AssertionError("Unselected host service");')
+    result['android/os/Handler.java'] = result['android/os/Handler.java'].replace('new java.util.HashSet<>()', 'java.util.concurrent.ConcurrentHashMap.newKeySet()')
     result['android/media/MediaMetadataRetriever.java'] = 'package android.media;public class MediaMetadataRetriever {public static final int METADATA_KEY_DURATION=9;public void setDataSource(String p){}public String extractMetadata(int key){return null;}public void release(){}}'
     return result

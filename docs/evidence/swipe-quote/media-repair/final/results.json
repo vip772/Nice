@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "name": "swipe",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_swipe_quote.py"
+      ],
+      "started_at": "2026-11-14T12:08:01.670125+00:00",
+      "log": "swipe.log",
+      "exit_code": 0,
+      "finished_at": "2026-11-14T12:11:00.649306+00:00"
+    },
+    {
+      "name": "forward",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_forward.py"
+      ],
+      "started_at": "2026-11-14T12:08:01.673360+00:00",
+      "log": "forward.log",
+      "exit_code": 0,
+      "finished_at": "2026-11-14T12:11:10.313323+00:00"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "started_at": "2026-11-14T12:11:00.659625+00:00",
+      "log": "project.log",
+      "exit_code": 0,
+      "finished_at": "2026-11-14T12:11:37.715909+00:00"
+    },
+    {
+      "name": "host-audit",
+      "command": [
+        "python3",
+        "-u",
+        "docs/evidence/swipe-quote/media-repair/host-3180-audit.py"
+      ],
+      "started_at": "2026-11-14T12:11:10.316851+00:00",
+      "log": "host-audit.log",
+      "exit_code": 0,
+      "finished_at": "2026-11-14T12:11:14.622873+00:00"
+    }
+  ],
+  "inputs_count": 881,
+  "inputs_unchanged": true,
+  "all_passed": true,
+  "platform": "SDK/API102 and JVM fixtures, source guardrails and read-only host DEX; no Gradle/APK/R8/ART/device/performance acceptance"
+}

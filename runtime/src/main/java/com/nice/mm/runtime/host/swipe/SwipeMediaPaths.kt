@@ -40,21 +40,6 @@ internal class SwipeImages(private val host: SwipeHost) {
     }
 }
 
-internal class SwipeVideos(private val host: SwipeHost) {
-    private val paths = SwipePathFiles(host, "video", 100L * 1024 * 1024)
-    private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
-    private val contract = host.targets.type("ab5.q")
-    private val path = host.targets.method("qi0.d", "kj", String::class.java, String::class.java)
-    fun resolvePathToken(token: String): String {
-        HostEnvironment.requireWorker()
-        if (token.isBlank()) return ""
-        paths.materialize(token).takeIf { it.isNotBlank() }?.let { return it }
-        val target = HostReflection.invoke(service, null, contract) ?: return ""
-        if (!path.declaringClass.isInstance(target)) return ""
-        return paths.materialize(HostReflection.invoke(path, target, token) as? String ?: "")
-    }
-}
-
 /** The shared feature disk owner retains handed-off files through the native Activity lifetime. */
 private class SwipePathFiles(private val host: SwipeHost, private val kind: String, private val maximum: Long) {
     private val open: Method = host.targets.type("com.tencent.mm.vfs.z6").getDeclaredMethod("E", String::class.java).apply {

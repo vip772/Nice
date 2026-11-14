@@ -24,7 +24,8 @@ internal class WeChatRetransmitPayloadFactory(private val host: SwipeHost) {
         val content = retransmitContent(message, appMessage)
         val fileName = when {
             message.isImage() -> resolveImagePath(message, nativeMessage).orEmpty()
-            message.isVideo() || normalizedType == 62 -> resolveVideoPath(message).orEmpty()
+            // MsgRetransmitUI queries the native video record by this token, not by a full path.
+            message.isVideo() || normalizedType == 62 -> message.imagePath.trim()
             else -> message.imagePath.orEmpty()
         }
         val retrType = when {
@@ -93,15 +94,6 @@ internal class WeChatRetransmitPayloadFactory(private val host: SwipeHost) {
         }
         return availablePaths.maxByOrNull { File(it).length() }
             ?: tokens.firstOrNull()?.takeIf { allowRawImageTokenFallback() }
-    }
-
-    private fun resolveVideoPath(message: WeChatMessage): String? {
-        val token = message.imagePath.trim()
-        if (token.isBlank()) return null
-        val direct = File(token)
-        if (direct.isFile) return direct.absolutePath
-        return host.videos?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
-            ?: token
     }
 
     private fun imageNativeMessageCandidates(msgId: Long, source: Any?): List<Any> {

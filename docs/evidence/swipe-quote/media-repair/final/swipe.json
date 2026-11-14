@@ -1,0 +1,12 @@
+{
+  "name": "swipe",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_swipe_quote.py"
+  ],
+  "started_at": "2026-11-14T12:08:01.670125+00:00",
+  "log": "swipe.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T12:11:00.649306+00:00"
+}

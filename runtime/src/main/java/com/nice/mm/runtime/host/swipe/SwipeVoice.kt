@@ -9,10 +9,14 @@ import com.nice.mm.runtime.host.payment.PaymentNetwork
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import me.yun.silk.AacCodec
 import me.yun.silk.SilkCodec
 
-/** pl voice-copy sequence and supplied duration, on Nice's bounded shared worker. */
+/** Owned file work and networking stay on workers; the native upload timer needs the UI Looper. */
 internal class SwipeVoice(private val host: SwipeHost) {
     private val context = host.context
     private val logic = host.targets.type("v61.d1")
@@ -27,6 +31,9 @@ internal class SwipeVoice(private val host: SwipeHost) {
     private val resourceKey = host.targets.type("ou5.x").getField("j").get(null)
     private val fullPath = host.targets.method("pv.p0", "ej", String::class.java,
         host.targets.type("ou5.x"), String::class.java, java.lang.Boolean.TYPE)
+    private val messagePath = host.targets.method("wb0.b", "Dj", String::class.java,
+        host.targets.type("com.tencent.mm.storage.e9"), String::class.java, java.lang.Boolean.TYPE)
+    private val messagePathContract = host.targets.type("rn3.u0")
     private val upload = host.targets.type("v61.o")
     private val normalUpload = upload.getDeclaredConstructor(String::class.java, Integer.TYPE).apply { isAccessible = true }
     private val cdnUpload = upload.getDeclaredConstructor(String::class.java, java.lang.Boolean.TYPE).apply { isAccessible = true }
@@ -38,6 +45,20 @@ internal class SwipeVoice(private val host: SwipeHost) {
         HostEnvironment.requireWorker()
         if (!host.sameAccount() || fileName.isBlank()) return ""
         return path(fileName, false)
+    }
+
+    /** New storage paths depend on the original message business identity, not just its file name. */
+    fun resolvePath(nativeMessage: Any?, fileName: String): String {
+        HostEnvironment.requireWorker()
+        if (!host.sameAccount() || fileName.isBlank()) return ""
+        val resolved = runCatching {
+            if (!messagePath.parameterTypes[0].isInstance(nativeMessage)) return@runCatching ""
+            val target = HostReflection.invoke(service, null, messagePathContract)
+            if (!messagePath.declaringClass.isInstance(target)) return@runCatching ""
+            HostReflection.invoke(messagePath, target, nativeMessage, fileName, false) as? String ?: ""
+        }.getOrDefault("")
+        return if (resolved.length in 1..4096 && File(resolved).isFile && File(resolved).canRead()) resolved
+            else resolvePath(fileName)
     }
 
     fun storedDurationMillis(fileName: String): Int {
@@ -88,14 +109,39 @@ internal class SwipeVoice(private val host: SwipeHost) {
                     if (!valid(talker)) return false
                     val actual = durationMillis.coerceAtLeast(1)
                     if (HostReflection.invoke(finish, null, name, actual.coerceAtMost(60_000), 0, null, null) != true) return false
-                    val request = if (actual > 60_000 || source.length() >= 460_000L)
-                        cdnUpload.newInstance(name, true) else normalUpload.newInstance(name, 0)
+                    val request = uploadRequest(talker, name, actual > 60_000 || source.length() >= 460_000L)
+                        ?: return false
                     handedOff = valid(talker) && network.send(request)
                     return handedOff
                 } finally {
                     if (handedOff) rollback.commit() else rollback.close()
                 }
             }
+        }
+    }
+
+    /** Only the worker waits. A late/canceled constructor cannot send or access temporary files. */
+    private fun uploadRequest(talker: String, name: String, cdn: Boolean): Any? {
+        val task = FutureTask<Any?> {
+            if (!valid(talker)) null
+            else if (cdn) cdnUpload.newInstance(name, true) else normalUpload.newInstance(name, 0)
+        }
+        if (!host.resources.post(UPLOAD_CALLBACK, Runnable { task.run() })) {
+            task.cancel(false)
+            return null
+        }
+        return try {
+            task.get(3, TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (_: TimeoutException) {
+            null
+        } catch (failure: ExecutionException) {
+            throw failure.cause ?: failure
+        } finally {
+            task.cancel(false)
+            host.resources.cancel(UPLOAD_CALLBACK)
         }
     }
 
@@ -142,6 +188,7 @@ internal class SwipeVoice(private val host: SwipeHost) {
     }.getOrDefault(false)
 
     private companion object {
+        const val UPLOAD_CALLBACK = "swipe-voice-upload"
         const val MAX_BYTES = 10L * 1024 * 1024
         val CONVERSIONS = ResourceBudget(1, 1, 1)
         var loaded = false

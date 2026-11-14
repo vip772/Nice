@@ -41,9 +41,7 @@ public final class SwipeQuoteChecks {
                     var hostType=Class.forName("com.nice.mm.runtime.host.swipe.SwipeHost");
                     var host=hostType.getDeclaredConstructor(FeatureContext.class,Application.class).newInstance(c,APP);
                     c.own((AutoCloseable)host);
-                    var resourcesType=Class.forName("com.nice.mm.runtime.host.swipe.SwipeResources");
-                    var resourcesCtor=resourcesType.getDeclaredConstructor(FeatureContext.class);resourcesCtor.setAccessible(true);
-                    var resources=resourcesCtor.newInstance(c);
+                    var resources=hostType.getMethod("getResources").invoke(host);
                     var type=Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime");
                     kotlin.jvm.functions.Function2<String,Throwable,kotlin.Unit> logger=(stage,error)->{if(error!=null)c.report(error);return kotlin.Unit.INSTANCE;};
                     runtime=type.getDeclaredConstructors()[0].newInstance(c,host,resources,logger);c.own((AutoCloseable)runtime);
@@ -217,6 +215,105 @@ public final class SwipeQuoteChecks {
         System.out.println("PASS original text/card/location/emoji/app payloads, native Intent flags, owned-only completion, payment exclusions, quote XML escaping/time and transfer-file deferred cleanup");
     }
     private static void click(android.view.View view) {check(view.mListenerInfo.mOnClickListener!=null,"Clickable fixture view");view.mListenerInfo.mOnClickListener.onClick(view);}
+    /** File/queue work runs on a worker while the test drives the Android main-loop boundary. */
+    private static boolean sendVoice(Object voice, Method method, String source, int duration) throws Exception {
+        var result = new java.util.concurrent.atomic.AtomicBoolean();
+        var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+        var worker = new Thread(() -> {
+            try { result.set((boolean) method.invoke(voice, "room@chatroom", source, duration)); }
+            catch (Throwable error) { failure.set(error); }
+        });
+        worker.start();
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+        while (worker.isAlive() && System.nanoTime() < end) { Handler.drain(); worker.join(2); }
+        if (worker.isAlive()) { worker.interrupt(); worker.join(2000); throw new AssertionError("Voice worker timed out"); }
+        if (failure.get() != null) throw new AssertionError("Voice worker failed", failure.get());
+        return result.get();
+    }
+
+    private static void mediaPayloads() throws Exception {
+        try (var s = new Session()) {
+            s.captureRuntime = true; s.set(ID, true); s.healthy();
+            var host = field(s.runtime, s.runtime.getClass(), "host");
+            var fragment = new com.tencent.mm.ui.chatting.ChattingUIFragment();
+            mainThread(() -> invoke(fragment.getClass().getMethod("a1"), fragment, new Object[0], () -> null));
+            var factory = host.getClass().getMethod("getPayloads").invoke(host);
+            var build = factory.getClass().getDeclaredMethod("build", com.nice.mm.runtime.host.swipe.WeChatMessage.class, Object.class);
+            build.setAccessible(true);
+            var source = java.nio.file.Path.of(System.getProperty("nice.install.files"), "original-video.mp4");
+            java.nio.file.Files.write(source, new byte[] {0, 0, 0, 24, 102, 116, 121, 112});
+            qi0.d.videoPath = source.toString();
+            try {
+                for (int type : new int[] {43, 62}) {
+                    String token = "video-record-" + type;
+                    var message = new com.nice.mm.runtime.host.swipe.WeChatMessage(91, 103, type, 0, 0, 0,
+                            "room@chatroom", "<msg><videomsg playlength=\"7\"/></msg>", token, "", "", 0);
+                    var payload = (com.nice.mm.runtime.host.swipe.WeChatRetransmitPayload) build.invoke(factory, message, null);
+                    check(payload != null && payload.getRetrType() == (type == 62 ? 11 : 1), "Both native video type mappings");
+                    check(payload.getFileName().equals(token), "Native video lookup requires the original record token, not the readable media path");
+                    mainThread(() -> call(s.runtime, "startQuickRetransmit", new Class<?>[] {String.class, payload.getClass()}, "room@chatroom", payload));
+                    check(android.content.Context.launched.getStringExtra("Retr_File_Name").equals(token), "Video record token survives the native Intent handoff");
+                    check(android.content.Context.launched.getLongExtra("Retr_Msg_Id", 0) == 91, "Native video identity retained");
+                    var nativeMessage = new com.tencent.mm.storage.e9();
+                    nativeMessage.field_msgId = 91; nativeMessage.field_type = type;
+                    nativeMessage.field_talker = "room@chatroom"; nativeMessage.field_imgPath = token;
+                    nativeMessage.field_content = message.content;
+                    var targetType = Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget");
+                    var ctor = targetType.getDeclaredConstructor(String.class, long.class, Object.class); ctor.setAccessible(true);
+                    var repeat = s.runtime.getClass().getDeclaredMethod("repeatNativeMessage", targetType); repeat.setAccessible(true);
+                    var target = ctor.newInstance("room@chatroom", 91L, nativeMessage);
+                    android.content.Context.launched = null;
+                    mainThread(() -> { check((boolean) repeat.invoke(s.runtime, target), "Native video repeat admitted"); return null; });
+                    long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+                    while (((java.util.concurrent.atomic.AtomicBoolean) field(s.runtime, s.runtime.getClass(), "repeatPending")).get() && System.nanoTime() < end) {
+                        Handler.drain(); Thread.sleep(2);
+                    }
+                    check(android.content.Context.launched != null && android.content.Context.launched.getStringExtra("Retr_File_Name").equals(token), "Complete video repeat retains native record lookup identity");
+                }
+                var image = new com.nice.mm.runtime.host.swipe.WeChatMessage(91, 103, 3, 0, 0, 0,
+                        "room@chatroom", "", source.toString(), "", "", 0);
+                var payload = (com.nice.mm.runtime.host.swipe.WeChatRetransmitPayload) build.invoke(factory, image, null);
+                check(payload != null && payload.getRetrType() == 0 && payload.getFileName().equals(source.toString()), "Images still hand off a readable path");
+                check(java.nio.file.Files.isRegularFile(source), "Original media is never removed");
+                s.healthy();
+            } finally { qi0.d.videoPath = ""; java.nio.file.Files.deleteIfExists(source); }
+        }
+        System.out.println("PASS production image path and both complete video repeat record-token/Intent handoffs; native sender bodies remain fixtures");
+    }
+
+    private static void voiceOriginalPath() throws Exception {
+        try (var s = new Session()) {
+            s.captureRuntime = true; s.set(ID, true); s.healthy();
+            var host = field(s.runtime, s.runtime.getClass(), "host");
+            var fragment = new com.tencent.mm.ui.chatting.ChattingUIFragment();
+            mainThread(() -> invoke(fragment.getClass().getMethod("a1"), fragment, new Object[0], () -> null));
+            var message = new com.tencent.mm.storage.e9();
+            message.field_msgId = 91; message.field_type = 34; message.field_talker = "room@chatroom";
+            message.field_imgPath = "new-store-voice"; message.field_content = "new-store-voice:1234:1";
+            var source = java.nio.file.Path.of(System.getProperty("nice.install.files"), "original-voice.amr");
+            java.nio.file.Files.write(source, new byte[] {35, 33, 65, 77, 82, 10});
+            wb0.b.voicePath = source.toString();
+            try {
+                var targetType = Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget");
+                var ctor = targetType.getDeclaredConstructor(String.class, long.class, Object.class); ctor.setAccessible(true);
+                var target = ctor.newInstance("room@chatroom", 91L, message);
+                var repeat = s.runtime.getClass().getDeclaredMethod("repeatNativeMessage", targetType); repeat.setAccessible(true);
+                v61.o.name = null; android.content.Context.launched = null;
+                mainThread(() -> { check((boolean) repeat.invoke(s.runtime, target), "Voice repeat is admitted"); return null; });
+                long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+                while ((boolean) ((java.util.concurrent.atomic.AtomicBoolean) field(s.runtime, s.runtime.getClass(), "repeatPending")).get() && System.nanoTime() < end) {
+                    Handler.drain(); Thread.sleep(2);
+                }
+                check(v61.o.name != null, "Production right-repeat reaches native voice upload through the original-message path");
+                check(android.content.Context.launched == null, "Voice stays on its direct upload route");
+                check(v61.d1.duration == 1234, "Native voice metadata duration retained");
+                java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"), v61.o.name));
+                s.healthy();
+            } finally { wb0.b.voicePath = ""; java.nio.file.Files.deleteIfExists(source); }
+        }
+        System.out.println("PASS complete production voice repeat from original message to Looper-bound request and worker network; Android/host bodies are fixtures");
+    }
+
     private static void confirmationAndVoice() throws Exception {
         try(var s=new Session()) {
             s.captureRuntime=true;s.set(ID,true);s.healthy();
@@ -250,25 +347,76 @@ public final class SwipeQuoteChecks {
             var voiceSend=voice.getClass().getDeclaredMethod("send",String.class,String.class,int.class);voiceSend.setAccessible(true);
             var source=java.nio.file.Path.of(System.getProperty("nice.install.files"),"source.amr");java.nio.file.Files.write(source,new byte[]{35,33,65,77,82,10});
             for(int duration:new int[]{1,60000,60001}) {
-                v61.d1.order.clear();var sent=(boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),duration);check(sent,"Voice accepted on worker");
+                v61.d1.order.clear();var sent=sendVoice(voice,voiceSend,source.toString(),duration);check(sent,"Voice accepted on worker");
                 check(v61.d1.duration==Math.min(duration,60000)&&v61.o.cdn==(duration>60000),"Source display/CDN duration boundary");
                 check(v61.d1.order.equals(List.of("start","path-create","finish",duration>60000?"cdn":"normal")),"Source voice call order");
                 check(java.util.Arrays.equals(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name)),java.nio.file.Files.readAllBytes(source)),"Voice bytes copied unchanged");
                 java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name));
             }
-            java.nio.file.Files.write(source,new byte[460000]);check((boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),1000)&&v61.o.cdn,"Source 460000-byte CDN boundary");java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name));
+            java.nio.file.Files.write(source,new byte[460000]);check(sendVoice(voice,voiceSend,source.toString(),1000)&&v61.o.cdn,"Source 460000-byte CDN boundary");java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name));
             int removed=v61.d1.removed;v61.d1.failFinish=true;
-            try{check(!(boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),1000),"Failed voice finish does not upload");}finally{v61.d1.failFinish=false;}
+            try{check(!sendVoice(voice,voiceSend,source.toString(),1000),"Failed voice finish does not upload");}finally{v61.d1.failFinish=false;}
             for(int retry=0;retry<100&&v61.d1.removed<removed+1;retry++)Thread.sleep(2);
             check(v61.d1.removed==removed+1&&!java.nio.file.Files.exists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.d1.lastName)),"Failed voice record rolled back");
             com.tencent.mm.modelbase.r1.failing=true;
-            try{check(!(boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),1000),"Queue refusal remains failure");}finally{com.tencent.mm.modelbase.r1.failing=false;}
+            try{check(!sendVoice(voice,voiceSend,source.toString(),1000),"Queue refusal remains failure");}finally{com.tencent.mm.modelbase.r1.failing=false;}
             for(int retry=0;retry<100&&v61.d1.removed<removed+2;retry++)Thread.sleep(2);
             check(v61.d1.removed==removed+2,"Queue refusal rolls back only new voice");
             java.nio.file.Files.delete(source);s.healthy();
         }
         System.out.println("PASS right threshold, fingerprint cancel/single confirmation/conversation guard and source voice order/bytes/60000ms/460000-byte CDN boundaries/finish and queue rollback; host/JNI bodies are fixtures");
     }
+    private static void voiceCancellation() throws Exception {
+        try (var s = new Session()) {
+            s.captureRuntime = true; s.set(ID, true); s.healthy();
+            var host = field(s.runtime, s.runtime.getClass(), "host");
+            var fragment = new com.tencent.mm.ui.chatting.ChattingUIFragment();
+            mainThread(() -> invoke(fragment.getClass().getMethod("a1"), fragment, new Object[0], () -> null));
+            var voice = host.getClass().getMethod("getVoices").invoke(host);
+            var send = voice.getClass().getDeclaredMethod("send", String.class, String.class, int.class); send.setAccessible(true);
+            var path = voice.getClass().getDeclaredMethod("resolvePath", Object.class, String.class); path.setAccessible(true);
+            var source = java.nio.file.Path.of(System.getProperty("nice.install.files"), "cancel-voice.amr");
+            java.nio.file.Files.write(source, new byte[] {35, 33, 65, 77, 82, 10});
+            try {
+                wb0.b.voicePathFails = true;
+                check(path.invoke(voice, new com.tencent.mm.storage.e9(), source.getFileName().toString()).equals(source.toString()), "Unavailable new path falls back to the legacy file name");
+                wb0.b.voicePathFails = false;
+                int removed = v61.d1.removed;
+                Handler.rejecting = true;
+                try { check(!sendVoice(voice, send, source.toString(), 1000), "Rejected UI constructor does not send"); }
+                finally { Handler.rejecting = false; }
+                s.errors.clear();
+                for (int attempt = 0; attempt < 200 && v61.d1.removed != removed + 1; attempt++) Thread.sleep(2);
+                check(v61.d1.removed == removed + 1, "UI rejection rolls back the new record");
+                for (String mode : List.of("timeout", "interrupt", "close")) {
+                    Handler.drain();
+                    v61.o.name = null;
+                    var result = new java.util.concurrent.atomic.AtomicBoolean(true);
+                    var failure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+                    var worker = new Thread(() -> {
+                        try { result.set((boolean) send.invoke(voice, "room@chatroom", source.toString(), 1000)); }
+                        catch (Throwable error) { failure.set(error); }
+                    });
+                    worker.start();
+                    for (int attempt = 0; attempt < 500 && Handler.pending() == 0 && worker.isAlive(); attempt++) Thread.sleep(2);
+                    check(Handler.pending() != 0 && worker.isAlive(), "Owned constructor is queued before " + mode);
+                    if (mode.equals("interrupt")) worker.interrupt();
+                    if (mode.equals("close")) call(host.getClass().getMethod("getResources").invoke(host), "close", new Class<?>[0]);
+                    worker.join(4500);
+                    check(!worker.isAlive() && !result.get() && failure.get() == null, "Bounded worker exits after " + mode);
+                    Handler.drain();
+                    check(v61.o.name == null, "Late constructor cannot run after " + mode);
+                    for (int attempt = 0; attempt < 200 && v61.d1.removed != removed + 2; attempt++) Thread.sleep(2);
+                    check(v61.d1.removed == removed + 2, "Canceled record is removed exactly once after " + mode);
+                    removed++;
+                    check(Handler.pending() == 0, "No stale main work after " + mode);
+                }
+                s.healthy();
+            } finally { Handler.rejecting = false; wb0.b.voicePathFails = false; java.nio.file.Files.deleteIfExists(source); }
+        }
+        System.out.println("PASS production voice fallback/UI rejection/timeout/interruption/close cleanup; late constructors never upload and record rollback remains owned");
+    }
+
     private static android.database.Cursor cursor(Object[] row,boolean[] closed) {
         return (android.database.Cursor)Proxy.newProxyInstance(SwipeQuoteChecks.class.getClassLoader(),new Class<?>[]{android.database.Cursor.class},(self,method,args)->switch(method.getName()) {
             case "getColumnIndex" -> List.of("msgId","msgSvrId","type","status","isSend","createTime","talker","content","imgPath","lvbuffer").indexOf((String)args[0]);case "getBlob" -> row[(int)args[0]];
@@ -321,7 +469,7 @@ public final class SwipeQuoteChecks {
             var source=java.nio.file.Path.of(System.getProperty("nice.install.files"),"failure-source.amr");java.nio.file.Files.write(source,new byte[]{35,33,65,77,82,10});
             try {
                 v61.d1.failFinish=true;v61.d1.failRemove=true;
-                check(!(boolean)send.invoke(voice,"room@chatroom",source.toString(),1000),"Voice failure remains failure");
+                check(!sendVoice(voice,send,source.toString(),1000),"Voice failure remains failure");
                 var failedFile=java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.d1.lastName);
                 var cleanup=(com.nice.mm.core.lifecycle.TaskOwner)field(files,owner,"cleanupOwner");
                 for(int retry=0;retry<100&&cleanup.size()!=0;retry++)Thread.sleep(2);
@@ -339,7 +487,7 @@ public final class SwipeQuoteChecks {
             var source=java.nio.file.Path.of(System.getProperty("nice.install.files"),"account-source.amr");java.nio.file.Files.write(source,new byte[]{35,33,65,77,82,10});
             try {
                 int removed=v61.d1.removed;v61.d1.switchBeforeFinish=true;
-                check(!(boolean)send.invoke(voice,"room@chatroom",source.toString(),1000),"Account change during finish never uploads");
+                check(!sendVoice(voice,send,source.toString(),1000),"Account change during finish never uploads");
                 check(s.recovery>0,"Account change requests production control recovery");
                 var failedFile=java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.d1.lastName);
                 var cleanup=(com.nice.mm.core.lifecycle.TaskOwner)field(files,owner,"cleanupOwner");
@@ -364,5 +512,11 @@ public final class SwipeQuoteChecks {
         }
         System.out.println("PASS failed voice remove retains retryable owner, account-switch rollback isolation, platform unregister failure retention and explicit cleanup retries");
     }
-    public static void main(String[] args) throws Throwable { lifecycle();rollback();gestures();messagesAndFiles();confirmationAndVoice();boundaries();deferredResourceFailures(); }
+    public static void main(String[] args) throws Throwable {
+        if (args.length == 1) {
+            switch (args[0]) { case "video" -> mediaPayloads(); case "voice-path" -> voiceOriginalPath(); case "voice-looper" -> confirmationAndVoice(); default -> throw new AssertionError(args[0]); }
+            return;
+        }
+        lifecycle(); rollback(); gestures(); messagesAndFiles(); mediaPayloads(); confirmationAndVoice(); voiceOriginalPath(); voiceCancellation(); boundaries(); deferredResourceFailures();
+    }
 }

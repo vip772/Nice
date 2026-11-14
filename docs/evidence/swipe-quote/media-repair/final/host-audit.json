@@ -1,0 +1,12 @@
+{
+  "name": "host-audit",
+  "command": [
+    "python3",
+    "-u",
+    "docs/evidence/swipe-quote/media-repair/host-3180-audit.py"
+  ],
+  "started_at": "2026-11-14T12:11:10.316851+00:00",
+  "log": "host-audit.log",
+  "exit_code": 0,
+  "finished_at": "2026-11-14T12:11:14.622873+00:00"
+}

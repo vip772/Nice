@@ -29,11 +29,11 @@ internal class SwipeHost(val context: FeatureContext, val application: Applicati
     private var activityRef = WeakReference<Activity>(null)
     @Volatile private var talker = ""
     @Volatile private var closed = false
+    val resources = SwipeResources(context)
     val files = SwipeFiles(context, application)
     val payloads = WeChatRetransmitPayloadFactory(this)
     val voices = SwipeVoice(this)
     val images = SwipeImages(this)
-    val videos = SwipeVideos(this)
     val durations = VoiceMessageDurationResolver(this)
     private val quote = SwipeQuoteSender(this, directory)
     private val lifecycle = object : Application.ActivityLifecycleCallbacks {
@@ -148,10 +148,9 @@ object SwipeQuoteInstaller {
         HostEnvironment.requireWorker()
         check(application.packageName == "com.tencent.mm" &&
             application.packageManager.getPackageInfo(application.packageName, 0).versionName == "8.0.78")
-        val resources = SwipeResources(context)
         val host = SwipeHost(context, application)
         context.own(host)
-        val runtime = SwipeQuoteRuntime(context, host, resources) { _, failure ->
+        val runtime = SwipeQuoteRuntime(context, host, host.resources) { _, failure ->
             if (failure != null) context.report(failure)
         }
         context.own(runtime)

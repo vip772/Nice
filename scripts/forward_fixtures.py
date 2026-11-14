@@ -73,8 +73,4 @@ def extend(fixtures):
     result['com/tencent/mm/modelbase/r1.java'] = result['com/tencent/mm/modelbase/r1.java'].replace(
         'public boolean g(m1 request){sent.add(request);return true;}', '''public static boolean throwAfterAccept;
         public boolean g(m1 request){if(failing)return false;sent.add(request);if(throwAfterAccept)throw new IllegalStateException("native entered");return true;}''')
-    result['wb0/b.java'] = result['wb0/b.java'].replace('public String tj',
-        'public static String voicePath="";public static boolean voicePathFails;public String Dj(com.tencent.mm.storage.e9 message,String name,boolean write){if(write)throw new AssertionError("Read only");if(voicePathFails)throw new IllegalStateException("Path fixture");return voicePath;}public String tj')
-    result['ph5/n0.java'] = result['ph5/n0.java'].replace('if(type==qv.h1.class)', 'if(type==rn3.u0.class)return new wb0.b();if(type==qv.h1.class)')
-    result['v61/o.java'] = result['v61/o.java'].replace('cdn=false;', 'if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new IllegalStateException("Native timer requires Looper");cdn=false;').replace('cdn=true;', 'if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new IllegalStateException("Native timer requires Looper");cdn=true;')
     return result

@@ -1,0 +1,127 @@
+{
+  "checked_at": "2026-11-14T12:18:39.729589+00:00",
+  "source_base": "78f939807204e8d37eccc757720503ab5f23c350",
+  "version_name": "1.0.52",
+  "version_code": 61,
+  "final_inputs_count": 881,
+  "inputs_match_final": true,
+  "mismatches": [],
+  "git_checks": {
+    "head": {
+      "exit_code": 0,
+      "output": "78f939807204e8d37eccc757720503ab5f23c350\n"
+    },
+    "branch": {
+      "exit_code": 0,
+      "output": "dev\n"
+    },
+    "working_diff": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "index_diff": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "index_changes": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "remote_dev": {
+      "exit_code": 0,
+      "output": "78f939807204e8d37eccc757720503ab5f23c350\trefs/heads/dev\n"
+    },
+    "pl_status": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "pl_head": {
+      "exit_code": 0,
+      "output": "678d1bf887926c077eceacdd17f0989f3bd402dc\n"
+    }
+  },
+  "changed_paths": [
+    "AGENTS.md",
+    "README.md",
+    "app/build.gradle.kts",
+    "docs/HOOK_COMPATIBILITY.md",
+    "docs/MESSAGE_FORWARD.md",
+    "docs/ROADMAP.md",
+    "docs/SWIPE_QUOTE.md",
+    "docs/evidence/message-forward/voice-picker/DELIVERY.md",
+    "docs/evidence/message-forward/voice-picker/REVIEW.md",
+    "docs/evidence/message-forward/voice-picker/USER_ACCEPTANCE.md",
+    "docs/evidence/swipe-quote/DELIVERY.md",
+    "docs/evidence/swipe-quote/REVIEW.md",
+    "docs/evidence/swipe-quote/media-repair/DELIVERY.md",
+    "docs/evidence/swipe-quote/media-repair/REVIEW.md",
+    "docs/evidence/swipe-quote/media-repair/baseline-compile.log",
+    "docs/evidence/swipe-quote/media-repair/baseline-results.json",
+    "docs/evidence/swipe-quote/media-repair/baseline-video.log",
+    "docs/evidence/swipe-quote/media-repair/baseline-voice-looper.log",
+    "docs/evidence/swipe-quote/media-repair/baseline-voice-path.log",
+    "docs/evidence/swipe-quote/media-repair/development-swipe.json",
+    "docs/evidence/swipe-quote/media-repair/development-swipe.log",
+    "docs/evidence/swipe-quote/media-repair/final/forward.json",
+    "docs/evidence/swipe-quote/media-repair/final/forward.log",
+    "docs/evidence/swipe-quote/media-repair/final/host-audit.json",
+    "docs/evidence/swipe-quote/media-repair/final/host-audit.log",
+    "docs/evidence/swipe-quote/media-repair/final/inputs-after.json",
+    "docs/evidence/swipe-quote/media-repair/final/inputs-before.json",
+    "docs/evidence/swipe-quote/media-repair/final/project.json",
+    "docs/evidence/swipe-quote/media-repair/final/project.log",
+    "docs/evidence/swipe-quote/media-repair/final/results.json",
+    "docs/evidence/swipe-quote/media-repair/final/swipe.json",
+    "docs/evidence/swipe-quote/media-repair/final/swipe.log",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-compile.log",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-results.json",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-video.log",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-voice-looper.log",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-voice-path.log",
+    "docs/evidence/swipe-quote/media-repair/host-3180-audit.py",
+    "docs/evidence/swipe-quote/media-repair/host-3180-contracts.json",
+    "docs/evidence/swipe-quote/media-repair/native-body-review.json",
+    "docs/evidence/swipe-quote/media-repair/run-final.py",
+    "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeHost.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeMediaPaths.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeResources.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeVoice.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt",
+    "scripts/fixtures/swipe/SwipeQuoteChecks.java",
+    "scripts/forward_fixtures.py",
+    "scripts/swipe_quote_fixtures.py"
+  ],
+  "evidence_sha256": {
+    "docs/evidence/swipe-quote/media-repair/baseline-compile.log": "f55efefaf9dadb7b55c2197f61b26239f6b7d77f696fb4f9f024e853be66d1de",
+    "docs/evidence/swipe-quote/media-repair/baseline-video.log": "ba2d1e196b66ee93ae2e4acd6cf2ca3391f6322bb4c19609b00ccce0cfd7f892",
+    "docs/evidence/swipe-quote/media-repair/baseline-voice-looper.log": "1a2c78b0a823a85106af8d2fefe4d3f4ec86b88034ab5908334eca8a2a516dd1",
+    "docs/evidence/swipe-quote/media-repair/baseline-voice-path.log": "037a47d40b7de2437bf882505008d2ed0e26ee9b8f99f79c4095fba12f2ceddc",
+    "docs/evidence/swipe-quote/media-repair/baseline-results.json": "fb516be0b5e6d536a6c70f6e0d87b761198aad55a7955a41fabb7ddb5c9323f4",
+    "docs/evidence/swipe-quote/media-repair/development-swipe.log": "8dce86d84d3a352ae0d6e00b05a681cfd10aedd2fac12524c26b6e02e0e7a7ab",
+    "docs/evidence/swipe-quote/media-repair/development-swipe.json": "21ff2bf11f64c2545c751fd8f7d107e46e8f3343ca1ba90733f4b851e4f91829",
+    "docs/evidence/swipe-quote/media-repair/host-3180-audit.py": "731fe02e4e716a6102e2354f27816ba6f5380aaf8dc5a15292241473f25b434a",
+    "docs/evidence/swipe-quote/media-repair/run-final.py": "d925e8673e67517e916173cef65c01aa119eb1caaac6dec0ce1df671d84d720c",
+    "docs/evidence/swipe-quote/media-repair/host-3180-contracts.json": "066aa28479312f02e99beaa899b89b62400996ac2d88b9641758bdef5cc08f19",
+    "docs/evidence/swipe-quote/media-repair/REVIEW.md": "5404588942cc521b6f2173971ee14e9110037a640be8fb18341e90b648036677",
+    "docs/evidence/swipe-quote/media-repair/native-body-review.json": "a64be24505bc3338d5069eda7cf0dc2e60e251a8eec85052209cae792567b936",
+    "docs/evidence/swipe-quote/media-repair/DELIVERY.md": "763d9d92ea8db4a7a644f3c9eb7472d0d4113b4c375aa5e2c7a49fe1ad96ab07",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-compile.log": "9edfd2e2d7f9b8abed59f9d5e67410de38bf70d165b8f84b64f7e21ca741bfb4",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-video.log": "b47051138e58341474e4f11640e1bed26d40162d511ae52456b97e65b77a77dd",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-voice-looper.log": "b47051138e58341474e4f11640e1bed26d40162d511ae52456b97e65b77a77dd",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-voice-path.log": "b47051138e58341474e4f11640e1bed26d40162d511ae52456b97e65b77a77dd",
+    "docs/evidence/swipe-quote/media-repair/fixture-compile-attempt/baseline-results.json": "2c219ee86aece056b3e036762187eea82bb70a2c876f578c12c8fd07e8dea058",
+    "docs/evidence/swipe-quote/media-repair/final/inputs-before.json": "cf48b0105d33c2a81c63b5568190e56ffdf5da6355124228fc43f16d35cb1475",
+    "docs/evidence/swipe-quote/media-repair/final/swipe.log": "d6fe7e2ec4ef96e7c33a24159b05e9bc626e877b738e851b47eeccf29287ef51",
+    "docs/evidence/swipe-quote/media-repair/final/forward.log": "3480d35307b45bd746b086373b5af8d0273566e28690266aefeeaf8e504ca4e0",
+    "docs/evidence/swipe-quote/media-repair/final/swipe.json": "ba7749a1f46bb25b4d6207cf30e50119a4de3bf3651bb1013d1a9be4e7de3539",
+    "docs/evidence/swipe-quote/media-repair/final/project.log": "d7aabd84ece1651faf544f246542d78ba5bf824b44e37bce78b50d51bb7e58fb",
+    "docs/evidence/swipe-quote/media-repair/final/forward.json": "f4ffdccaeb8f3e6ef70323f13a3c436f889c71dc69bc0a7c3d02def817d73b1e",
+    "docs/evidence/swipe-quote/media-repair/final/host-audit.log": "d5ef3013459bd27fc1bdde2985e88d5091f757eb198026f4d9b2b2e86867c2be",
+    "docs/evidence/swipe-quote/media-repair/final/host-audit.json": "bbd45ed1c388a4d8d8dcfd2116e24cdf0783f2a5298eaa97a2c8e2f04a22575a",
+    "docs/evidence/swipe-quote/media-repair/final/project.json": "d4499100f38370c8f0578b597630ab27d71498882c023bd607eda8e85741b705",
+    "docs/evidence/swipe-quote/media-repair/final/inputs-after.json": "cf48b0105d33c2a81c63b5568190e56ffdf5da6355124228fc43f16d35cb1475",
+    "docs/evidence/swipe-quote/media-repair/final/results.json": "e6770c152f47a6265d37a41ea566b0c3619da7419a525b068361f395d2a716e3"
+  },
+  "boundaries": "Allowed local SDK/JVM/static checks complete; source delivery awaits this commit and remote/clean checks; device media acceptance 0/2, no Gradle/APK/CI/device operations"
+}

@@ -1,0 +1,2 @@
+Error: Could not find or load main class com.nice.mm.runtime.SwipeQuoteChecks
+Caused by: java.lang.ClassNotFoundException: com.nice.mm.runtime.SwipeQuoteChecks

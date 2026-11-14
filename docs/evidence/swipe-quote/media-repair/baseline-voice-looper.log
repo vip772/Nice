@@ -1,0 +1,20 @@
+Exception in thread "main" java.lang.AssertionError: Voice worker failed
+	at com.nice.mm.runtime.SwipeQuoteChecks.sendVoice(SwipeQuoteChecks.java:232)
+	at com.nice.mm.runtime.SwipeQuoteChecks.confirmationAndVoice(SwipeQuoteChecks.java:337)
+	at com.nice.mm.runtime.SwipeQuoteChecks.main(SwipeQuoteChecks.java:453)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:118)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.nice.mm.runtime.SwipeQuoteChecks.lambda$sendVoice$34(SwipeQuoteChecks.java:225)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:74)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at com.nice.mm.runtime.host.swipe.SwipeVoice.send(SwipeVoice.kt:92)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	... 3 more
+Caused by: java.lang.IllegalStateException: Native timer requires Looper
+	at v61.o.<init>(o.java:1)
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	... 7 more

@@ -411,7 +411,9 @@ internal class SwipeQuoteRuntime(
                     host.files.discardUnclaimed(payload.fileName)
                     posted = resources.post("swipe-retransmit") {
                         try {
-                            if (host.currentTalker() == talker && host.sameAccount()) startQuickRetransmit(talker, payload)
+                            if (host.currentTalker() == talker && host.sameAccount() && !startQuickRetransmit(talker, payload)) {
+                                showToast("复读启动失败，请重试")
+                            }
                         } finally { host.files.discardUnclaimed(); repeatPending.set(false) }
                     }
                 } catch (failure: Throwable) {
@@ -473,7 +475,7 @@ internal class SwipeQuoteRuntime(
             val candidates = voiceMessageCandidates(message, durationCandidates)
             val fileName = candidates.asSequence().map { voiceFileName(it) }.firstOrNull { it.isNotBlank() }
                 ?: return false
-            val path = voices.resolvePath(fileName).takeIf { it.isNotBlank() } ?: return false
+            val path = voices.resolvePath(nativeSource, fileName).takeIf { it.isNotBlank() } ?: return false
             val duration = resolveVoiceDuration(candidates, nativeSource, fileName)
             if (!resources.isActive() || host.currentTalker() != talker || !host.sameAccount()) return false
             voices.send(talker, path, duration)

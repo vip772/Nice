@@ -1,0 +1,121 @@
+{
+  "host": "WeChat 8.0.78 / 3180",
+  "expected_count": 8,
+  "declared_count": 8,
+  "missing": [],
+  "classes": [
+    {
+      "owner": "Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;",
+      "superclass": "Lcom/tencent/mm/ui/MMBaseActivity;",
+      "dex": "/tmp/wechat8078_dex/classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "declarations": [
+        {
+          "descriptor": "Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->onCreate(Landroid/os/Bundle;)V",
+          "dex": "/tmp/wechat8078_dex/classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 5221700
+        }
+      ]
+    },
+    {
+      "owner": "Lpv/p0;",
+      "superclass": "Lph5/w;",
+      "dex": "/tmp/wechat8078_dex/classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "declarations": [
+        {
+          "descriptor": "Lpv/p0;->ej(Lou5/x;Ljava/lang/String;Z)Ljava/lang/String;",
+          "dex": "/tmp/wechat8078_dex/classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 17,
+          "code_offset": 8096844
+        }
+      ]
+    },
+    {
+      "owner": "Ls61/d3;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "/tmp/wechat8078_dex/classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "declarations": [
+        {
+          "descriptor": "Ls61/d3;->h(Ljava/lang/String;)Ls61/v2;",
+          "dex": "/tmp/wechat8078_dex/classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 9,
+          "code_offset": 8475132
+        }
+      ]
+    },
+    {
+      "owner": "Lv61/o;",
+      "superclass": "Lcom/tencent/mm/modelbase/m1;",
+      "dex": "/tmp/wechat8078_dex/classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "declarations": [
+        {
+          "descriptor": "Lv61/o;-><init>(Ljava/lang/String;I)V",
+          "dex": "/tmp/wechat8078_dex/classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 65537,
+          "code_offset": 9205468
+        },
+        {
+          "descriptor": "Lv61/o;-><init>(Ljava/lang/String;Z)V",
+          "dex": "/tmp/wechat8078_dex/classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 65537,
+          "code_offset": 9205436
+        }
+      ]
+    },
+    {
+      "owner": "Lwb0/b;",
+      "superclass": "Lph5/w;",
+      "dex": "/tmp/wechat8078_dex/classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "declarations": [
+        {
+          "descriptor": "Lwb0/b;->Dj(Lcom/tencent/mm/storage/e9;Ljava/lang/String;Z)Ljava/lang/String;",
+          "dex": "/tmp/wechat8078_dex/classes12.dex",
+          "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+          "flags": 1,
+          "code_offset": 9331448
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/sdk/platformtools/q3;",
+      "superclass": "Ljava/lang/Object;",
+      "dex": "/tmp/wechat8078_dex/classes16.dex",
+      "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+      "declarations": [
+        {
+          "descriptor": "Lcom/tencent/mm/sdk/platformtools/q3;-><init>()V",
+          "dex": "/tmp/wechat8078_dex/classes16.dex",
+          "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+          "flags": 65537,
+          "code_offset": 4707212
+        }
+      ]
+    },
+    {
+      "owner": "Lcom/tencent/mm/sdk/platformtools/e4;",
+      "superclass": "Lcom/tencent/mm/sdk/platformtools/q3;",
+      "dex": "/tmp/wechat8078_dex/classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "declarations": [
+        {
+          "descriptor": "Lcom/tencent/mm/sdk/platformtools/e4;-><init>(Lcom/tencent/mm/sdk/platformtools/d4;Z)V",
+          "dex": "/tmp/wechat8078_dex/classes6.dex",
+          "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+          "flags": 65537,
+          "code_offset": 6013640
+        }
+      ]
+    }
+  ],
+  "boundary": "Read-only exact declaration/flag/superclass audit; method body review documented separately; no ART/native sending acceptance"
+}

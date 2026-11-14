@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: Production right-repeat reaches native voice upload through the original-message path
+	at com.nice.mm.runtime.SwipeQuoteChecks.check(SwipeQuoteChecks.java:23)
+	at com.nice.mm.runtime.SwipeQuoteChecks.voiceOriginalPath(SwipeQuoteChecks.java:294)
+	at com.nice.mm.runtime.SwipeQuoteChecks.main(SwipeQuoteChecks.java:453)
