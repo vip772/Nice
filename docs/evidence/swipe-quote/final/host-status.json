@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_host_runtime_status.py"
+  ],
+  "env": {},
+  "exit_code": 0,
+  "seconds": 10.12,
+  "log": "host-status.log"
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_swipe_quote.py"
+  ],
+  "env": {
+    "NICE_SWIPE_WORK": "/tmp/nice-swipe-check"
+  },
+  "exit_code": 0,
+  "seconds": 89.33,
+  "log": "swipe.log"
+}

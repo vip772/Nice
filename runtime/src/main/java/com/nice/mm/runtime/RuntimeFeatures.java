@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.SwipeQuoteSettings.ID,
+                        context -> com.nice.mm.runtime.features.swipe.SwipeQuoteFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MentionExtensionSettings.ID,
                         context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.AntiRecallSettings.ID,

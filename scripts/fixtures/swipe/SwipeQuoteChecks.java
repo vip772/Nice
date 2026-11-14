@@ -1,0 +1,368 @@
+package com.nice.mm.runtime;
+
+import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
+import android.app.Application;
+import android.os.Handler;
+import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.runtime.features.swipe.SwipeQuoteFeature;
+import com.nice.mm.runtime.features.message.MessageDetailsFeature;
+import com.nice.mm.runtime.features.mention.MentionExtensionFeature;
+import com.nice.mm.runtime.features.antirecall.AntiRecallFeature;
+import com.nice.mm.runtime.host.HostDirectory;
+import com.nice.mm.runtime.host.HostDomains;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** Real installers/registry/managers. Host execution, ART and Android geometry are test boundaries. */
+public final class SwipeQuoteChecks {
+    private static final Application APP = new Application();
+    private static final String ID = SwipeQuoteSettings.ID;
+    private static void check(boolean value, String label) { if (!value) throw new AssertionError(label); }
+    private static final class Session implements AutoCloseable {
+        final List<Throwable> errors = new CopyOnWriteArrayList<>();
+        final RuntimeServices services = new RuntimeServices(api(), errors::add);
+        final ConfigSchema schema = ConfigSchema.standard();
+        final Map<String,Object> values = new HashMap<>(schema.defaults());
+        final FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+        FeatureContext context;
+        Object runtime;
+        boolean captureRuntime;
+        int recovery;
+        Session() throws Exception {
+            services.setRecovery(() -> recovery++);
+            var capabilities = (HostCapabilities)field(services, RuntimeServices.class, "capabilities");
+            capabilities.register(HostDomains.DIRECTORY, () -> new HostDirectory());
+            for (var definition : FeatureDefinitions.all()) switch (definition.id()) {
+                case "swipe_quote" -> registry.register(definition, c -> { context=c;
+                    if(!captureRuntime){SwipeQuoteFeature.install(c,APP);return;}
+                    var hostType=Class.forName("com.nice.mm.runtime.host.swipe.SwipeHost");
+                    var host=hostType.getDeclaredConstructor(FeatureContext.class,Application.class).newInstance(c,APP);
+                    c.own((AutoCloseable)host);
+                    var resourcesType=Class.forName("com.nice.mm.runtime.host.swipe.SwipeResources");
+                    var resourcesCtor=resourcesType.getDeclaredConstructor(FeatureContext.class);resourcesCtor.setAccessible(true);
+                    var resources=resourcesCtor.newInstance(c);
+                    var type=Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime");
+                    kotlin.jvm.functions.Function2<String,Throwable,kotlin.Unit> logger=(stage,error)->{if(error!=null)c.report(error);return kotlin.Unit.INSTANCE;};
+                    runtime=type.getDeclaredConstructors()[0].newInstance(c,host,resources,logger);c.own((AutoCloseable)runtime);
+                    check((boolean)type.getMethod("install").invoke(runtime),"Production runtime install"); });
+                case "message_details" -> registry.register(definition, c -> MessageDetailsFeature.install(c, APP));
+                case "mention_extension" -> registry.register(definition, c -> MentionExtensionFeature.install(c, APP));
+                case "anti_recall" -> registry.register(definition, c -> AntiRecallFeature.install(c, APP));
+            }
+        }
+        void set(String id, boolean enabled) throws Exception {
+            if (id.equals(ID)) { values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),enabled); values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),enabled); }
+            if (id.equals("message_details")) values.put(MessageDetailsSettings.ENABLED.id(),enabled);
+            if (id.equals("mention_extension")) { values.put(MentionExtensionSettings.ENABLED.id(),enabled); values.put(MentionExtensionSettings.HIGHLIGHT.id(),enabled); }
+            if (id.equals("anti_recall")) values.put(AntiRecallSettings.ENABLED.id(),enabled);
+            apply();
+        }
+        void await() throws Exception {
+            var tasks = (com.nice.mm.core.lifecycle.SharedTasks)field(services,RuntimeServices.class,"tasks");
+            long end = System.nanoTime()+TimeUnit.SECONDS.toNanos(8);
+            while (true) {
+                List<com.nice.mm.core.lifecycle.TaskOwner> owners;
+                synchronized(tasks) { owners=((Map<?,?>)field(tasks,tasks.getClass(),"owners")).values().stream().map(v->(com.nice.mm.core.lifecycle.TaskOwner)v).toList(); }
+                if (owners.stream().allMatch(v->v.size()==0)) return;
+                check(System.nanoTime()<end,"Managed worker completes");Thread.sleep(1);
+            }
+        }
+        void apply() throws Exception {
+            for (int pass=0;pass<3;pass++) { registry.apply(values,3180);await();Handler.drain();Thread.sleep(2); }
+        }
+        void healthy() {
+            for(var error:errors)error.printStackTrace();
+            check(errors.isEmpty(),"Unexpected errors "+errors+" states="+registry.states());
+            for(var definition:FeatureDefinitions.all()) if(registry.states().containsKey(definition.id()))
+                check(registry.states().get(definition.id()).equals(definition.enabledIn(values)?"ENABLED":"DISABLED"),"State "+definition.id()+registry.states());
+        }
+        public void close() throws Exception {
+            registry.close();await();Handler.drain();
+            for(int retry=0;retry<100;retry++) {registry.close();Handler.drain();if(APP.callbacks()==0 && budget(services,RuntimeServices.class,"handles")==0)break;Thread.sleep(2);}
+            services.close();released(services);
+            check(APP.callbacks()==0,"All lifecycle listeners released");check(Handler.pending()==0,"No queued main callbacks");
+        }
+    }
+    private static void lifecycle() throws Exception {
+        for(String related:List.of("message_details","mention_extension","anti_recall"))
+            for(boolean first: new boolean[]{false,true}) for(boolean closeFirst:new boolean[]{false,true}) try(var s=new Session()) {
+                s.apply();s.healthy();check(nativeHooks.isEmpty(),"Default off");
+                s.set(first?ID:related,true);s.healthy();var old=new HashMap<>(nativeHooks);
+                s.set(first?related:ID,true);s.healthy();old.forEach((method,hook)->check(nativeHooks.get(method)==hook,"Existing physical hook retained"));
+                int installed=attempts;s.values.put(ConfigSchema.LOGGING_ENABLED.id(),true);s.apply();s.healthy();check(attempts==installed,"Unrelated config does not reinstall");
+                s.set(closeFirst?ID:related,false);s.healthy();check(!nativeHooks.isEmpty(),"Survivor active");
+                s.set(closeFirst?related:ID,false);s.healthy();check(nativeHooks.isEmpty(),"Both independently released");
+            }
+        try(var s=new Session()) {
+            for(int cycle=0;cycle<20;cycle++){s.set(ID,true);s.healthy();check(nativeHooks.size()==8,"Eight selected swipe hook targets");s.set(ID,false);s.healthy();check(nativeHooks.isEmpty(),"No native residue");}
+            s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.apply();s.healthy();check(nativeHooks.size()==7,"Quote-only skips completion hook");
+            s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),false);s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),true);s.apply();s.healthy();check(nativeHooks.size()==8,"Repeat independent activation");
+            s.set("message_details",true);s.set("mention_extension",true);s.set("anti_recall",true);s.healthy();
+        }
+        System.out.println("PASS production swipe and message/mention/recall installers, both enable/close orders, 20 reopen cycles, two independent activation switches and full combined capacity");
+    }
+    private static void rollback() throws Exception {
+        for(int position=1;position<=8;position++)try(var s=new Session()) {
+            s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),true);
+            attempts=0;failAt=position;
+            try{s.registry.apply(s.values,3180);s.await();Handler.drain();}finally{failAt=-1;}
+            check(s.registry.states().get(ID).equals("FAILED"),"Selected install failure surfaced "+position);
+            s.registry.close();Handler.drain();s.registry.close();check(nativeHooks.isEmpty(),"Failed install atomic rollback");
+            s.errors.clear();s.apply();s.healthy();
+        }
+        for(String related:List.of("message_details","mention_extension","anti_recall"))try(var s=new Session()) {
+            s.set(related,true);s.healthy();var old=new HashMap<>(nativeHooks);
+            failTarget=androidx.recyclerview.widget.RecyclerView.class.getMethod("onTouchEvent",android.view.MotionEvent.class);
+            s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);
+            try{s.registry.apply(s.values,3180);s.await();Handler.drain();}finally{failTarget=null;}
+            check(s.registry.states().get(ID).equals("FAILED"),"Failure visible");check(nativeHooks.equals(old),"Related feature survives swipe rollback");
+            s.errors.clear();s.apply();s.healthy();
+        }
+        System.out.println("PASS all eight selected physical install failures, related-owner rollback and explicit recovery");
+    }
+    private interface Native {Object run() throws Throwable;}
+    private static Object invoke(Method method,Object receiver,Object[] args,Native nativeBody) throws Throwable {
+        var hook=nativeHooks.get(method);check(hook!=null,"Installed method "+method);int[] calls={0};
+        var chain=(io.github.libxposed.api.XposedInterface.Chain)Proxy.newProxyInstance(SwipeQuoteChecks.class.getClassLoader(),new Class<?>[]{io.github.libxposed.api.XposedInterface.Chain.class},(self,event,values)->switch(event.getName()){
+            case "getThisObject"->receiver;case "getArgs"->Arrays.asList(args);
+            case "proceed","proceedWith"->{check(++calls[0]==1,"Host executes at most once");yield nativeBody.run();}
+            default->throw new AssertionError(event);
+        });return hook.intercept(chain);
+    }
+    private static void mainThread(Native work){android.os.Looper.onMain(()->{try{work.run();}catch(Throwable error){throw new AssertionError(error);}});}
+    private static void gestures() throws Exception {
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.apply();s.healthy();
+            var activity=new android.app.Activity();activity.setIntent(new android.content.Intent().putExtra("Chat_User","room@chatroom"));
+            var row=new android.view.View(activity);var holder=new vv5.s0();holder.itemView=row;
+            var message=new com.tencent.mm.storage.e9();message.field_msgId=91;message.field_talker="room@chatroom";message.field_type=1;message.field_content="hello";
+            var item=new am5.d();item.d=new hn5.a();item.d.b=message;
+            var adapter=new com.tencent.mm.ui.chatting.adapter.k();adapter.data.add(item);
+            Method bind=adapter.getClass().getMethod("E0",vv5.s0.class,int.class);
+            mainThread(()->invoke(bind,adapter,new Object[]{holder,0},()->null));
+            var recycler=new androidx.recyclerview.widget.RecyclerView(activity);recycler.addView(row);
+            var footer=new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(activity);
+            Method attach=footer.getClass().getMethod("onAttachedToWindow");mainThread(()->invoke(attach,footer,new Object[0],()->null));
+            Method intercept=recycler.getClass().getMethod("onInterceptTouchEvent",android.view.MotionEvent.class);
+            Method touch=recycler.getClass().getMethod("onTouchEvent",android.view.MotionEvent.class);
+            var down=new android.view.MotionEvent(0,1,200,10);var move=new android.view.MotionEvent(2,2,140,10);var up=new android.view.MotionEvent(1,3,140,10);
+            mainThread(()->{check(!(boolean)invoke(intercept,recycler,new Object[]{down},()->false),"Down passes through");return null;});
+            mainThread(()->{check((boolean)invoke(intercept,recycler,new Object[]{move},()->false),"Left swipe takes over");return null;});
+            check(row.getTranslationX()<0&&row.getTranslationX()>=-132,"Original visual bound");
+            mainThread(()->{check((boolean)invoke(touch,recycler,new Object[]{move},()->false),"Duplicate entry preserves gesture");return null;});
+            mainThread(()->invoke(intercept,recycler,new Object[]{up},()->false));
+            mainThread(()->invoke(touch,recycler,new Object[]{up},()->false));check(footer.quote==91,"52dp left swipe invokes native quote");s.healthy();
+            check(row.getTranslationX()==0&&row.getAlpha()==1,"Original 96ms reset endpoint");
+            footer.quote=0;var verticalDown=new android.view.MotionEvent(0,4,200,10);var verticalMove=new android.view.MotionEvent(2,5,190,55);
+            mainThread(()->invoke(intercept,recycler,new Object[]{verticalDown},()->false));
+            mainThread(()->{check(!(boolean)invoke(intercept,recycler,new Object[]{verticalMove},()->false),"Vertical scrolling escapes");return null;});
+            check(footer.quote==0,"Vertical movement never quotes");
+            var belowDown=new android.view.MotionEvent(0,6,200,10);var belowMove=new android.view.MotionEvent(2,7,170,10);var belowUp=new android.view.MotionEvent(1,8,170,10);
+            mainThread(()->invoke(intercept,recycler,new Object[]{belowDown},()->false));mainThread(()->invoke(touch,recycler,new Object[]{belowMove},()->false));mainThread(()->invoke(touch,recycler,new Object[]{belowUp},()->false));
+            check(footer.quote==0,"Below trigger does not quote");
+            var host=field(s.runtime,s.runtime.getClass(),"host");host.getClass().getMethod("close").invoke(host);
+            var show=s.runtime.getClass().getDeclaredMethod("showNativeQuote",android.view.View.class,Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget"));show.setAccessible(true);
+            var targetType=show.getParameterTypes()[1];var ctor=targetType.getDeclaredConstructor(String.class,long.class,Object.class);ctor.setAccessible(true);
+            check(!(boolean)show.invoke(s.runtime,row,ctor.newInstance("room@chatroom",91L,message)),"Late quote after host close is inert");
+        }
+        System.out.println("PASS production bound-row touch flow: left threshold, visual reset, vertical escape, below threshold, intercept/touch dedup, terminal ownership and closed-host rejection; Android geometry/animation explicit fixtures");
+    }
+    private static Object call(Object target,String name,Class<?>[] types,Object... args) throws Exception {
+        var method=target.getClass().getDeclaredMethod(name,types);method.setAccessible(true);return method.invoke(target,args);
+    }
+    private static void messagesAndFiles() throws Exception {
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.set(ID,true);s.healthy();
+            var host=field(s.runtime,s.runtime.getClass(),"host");
+            var fragment=new com.tencent.mm.ui.chatting.ChattingUIFragment();
+            Method enter=fragment.getClass().getMethod("a1");mainThread(()->invoke(enter,fragment,new Object[0],()->null));
+            var factory=host.getClass().getMethod("getPayloads").invoke(host);
+            var messageType=com.nice.mm.runtime.host.swipe.WeChatMessage.class;
+            var build=factory.getClass().getDeclaredMethod("build",messageType,Object.class);build.setAccessible(true);
+            for(var spec:List.of(new Object[]{1,"plain",4},new Object[]{42,"card",8},new Object[]{48,"location",9},new Object[]{47,"emoji",5},new Object[]{49,"<appmsg><type>5</type><title>link</title></appmsg>",2})) {
+                var message=new com.nice.mm.runtime.host.swipe.WeChatMessage(91,103,(int)spec[0],0,0,1700000000123L,"room@chatroom",(String)spec[1],"","","",0,"","fixture-account");
+                var payload=(com.nice.mm.runtime.host.swipe.WeChatRetransmitPayload)build.invoke(factory,message,null);
+                check(payload!=null&&payload.getRetrType()==(int)spec[2],"Original retransmit branch "+spec[0]);
+                check(payload.getMsgId()==91&&payload.getSourceTalker().equals("room@chatroom"),"Original identity");
+            }
+            var payload=new com.nice.mm.runtime.host.swipe.WeChatRetransmitPayload(91,"room@chatroom","plain",4,2,"",0);
+            var start=s.runtime.getClass().getDeclaredMethod("startQuickRetransmit",String.class,payload.getClass());start.setAccessible(true);
+            mainThread(()->{boolean launched=(boolean)start.invoke(s.runtime,"room@chatroom",payload);s.healthy();check(launched,"Launch native retransmit");return null;});
+            var intent=android.content.Context.launched;check(intent.className.equals("com.tencent.mm.ui.transmit.MsgRetransmitUI"),"Native UI target");
+            check(intent.getBooleanExtra("Retr_MsgQuickShare",false)&&intent.getLongExtra("Retr_Msg_Id",0)==91&&intent.getIntExtra("Retr_Msg_Type",0)==4,"Original quick-share parameters");
+            check(intent.getBooleanExtra("Edit_Mode_Sigle_Msg",false)&&intent.getBooleanExtra("Retr_start_where_you_are",false)&&!intent.getBooleanExtra("Retr_go_to_chattingUI",true),"Original navigation flags");
+            check(intent.getIntExtra("scene_from",0)==17&&intent.getBooleanExtra("com.nice.mm.swipe_silent_repeat",false),"Original scene, Nice-owned marker");
+            var done=com.tencent.mm.ui.transmit.MsgRetransmitUI.class.getMethod("i7",String.class);var ui=new com.tencent.mm.ui.transmit.MsgRetransmitUI();ui.setIntent(intent);int[] called={0};
+            mainThread(()->invoke(done,ui,new Object[]{""},()->{called[0]++;return null;}));check(ui.finished&&called[0]==0,"Only owned silent completion intercepted");
+            var ordinary=new com.tencent.mm.ui.transmit.MsgRetransmitUI();mainThread(()->invoke(done,ordinary,new Object[]{""},()->{called[0]++;return null;}));check(!ordinary.finished&&called[0]==1,"Ordinary forwards untouched");
+            var unsupported=s.runtime.getClass().getDeclaredMethod("isUnsupportedRepeatMessage",messageType);unsupported.setAccessible(true);
+            for(int appType:new int[]{2001,2000,2011})check((boolean)unsupported.invoke(s.runtime,new com.nice.mm.runtime.host.swipe.WeChatMessage(91,0,49,0,0,0,"room@chatroom","<appmsg><type>"+appType+"</type></appmsg>","","","",0)),"Redpacket/transfer excluded");
+            var quote=host.getClass().getDeclaredField("quote");quote.setAccessible(true);var sender=quote.get(host);
+            var xmlMethod=sender.getClass().getDeclaredMethod("buildQuoteXml",String.class,messageType,String.class);xmlMethod.setAccessible(true);
+            var original=new com.nice.mm.runtime.host.swipe.WeChatMessage(91,103,1,0,0,1700000000123L,"room@chatroom","wxid_a:\nhello <&>","","","",0,"","fixture-account");
+            var xml=(String)xmlMethod.invoke(sender,"room@chatroom",original,"repeat <&>");
+            check(xml.contains("<type>57</type>")&&xml.contains("<svrid>103</svrid>")&&xml.contains("repeat &lt;&amp;&gt;")&&xml.contains("<createtime>1700000000</createtime>"),"Source quote XML identity/time/escaping");
+            var files=host.getClass().getMethod("getFiles").invoke(host);
+            var temporary=call(files,"temporary",new Class<?>[]{String.class,long.class,String.class},"image",1024L,"");
+            var file=(java.io.File)temporary.getClass().getMethod("getFile").invoke(temporary);java.nio.file.Files.writeString(file.toPath(),"media");temporary.getClass().getMethod("keep").invoke(temporary);
+            var transfer=new android.content.Intent();var token=(String)call(files,"handoff",new Class<?>[]{String.class,android.content.Intent.class},file.getPath(),transfer);
+            check(token!=null,"Transfer file has lease");((AutoCloseable)files).close();Thread.sleep(20);check(file.isFile(),"Feature close retains file during native transfer");
+            var transferUi=new android.app.Activity();transferUi.setIntent(transfer);files.getClass().getMethod("onActivityDestroyed",android.app.Activity.class).invoke(files,transferUi);
+            for(int retry=0;retry<100&&file.exists();retry++){((AutoCloseable)files).close();Thread.sleep(2);}check(!file.exists(),"Native Activity destruction releases file on worker");
+            s.healthy();
+        }
+        System.out.println("PASS original text/card/location/emoji/app payloads, native Intent flags, owned-only completion, payment exclusions, quote XML escaping/time and transfer-file deferred cleanup");
+    }
+    private static void click(android.view.View view) {check(view.mListenerInfo.mOnClickListener!=null,"Clickable fixture view");view.mListenerInfo.mOnClickListener.onClick(view);}
+    private static void confirmationAndVoice() throws Exception {
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.set(ID,true);s.healthy();
+            var host=field(s.runtime,s.runtime.getClass(),"host");
+            var activity=new android.app.Activity();var row=new android.view.View(activity);
+            var nativeMessage=new com.tencent.mm.storage.e9();nativeMessage.field_msgId=91;nativeMessage.field_talker="room@chatroom";nativeMessage.field_type=1;nativeMessage.field_content="hello";
+            var holder=new vv5.s0();holder.itemView=row;var item=new am5.d();item.d=new hn5.a();item.d.b=nativeMessage;
+            var adapter=new com.tencent.mm.ui.chatting.adapter.k();adapter.data.add(item);
+            mainThread(()->invoke(adapter.getClass().getMethod("E0",vv5.s0.class,int.class),adapter,new Object[]{holder,0},()->null));
+            var recycler=new androidx.recyclerview.widget.RecyclerView(activity);recycler.addView(row);
+            var intercept=recycler.getClass().getMethod("onInterceptTouchEvent",android.view.MotionEvent.class);var touch=recycler.getClass().getMethod("onTouchEvent",android.view.MotionEvent.class);
+            mainThread(()->invoke(intercept,recycler,new Object[]{new android.view.MotionEvent(0,11,100,10)},()->false));
+            mainThread(()->invoke(intercept,recycler,new Object[]{new android.view.MotionEvent(2,12,200,10)},()->false));
+            mainThread(()->invoke(touch,recycler,new Object[]{new android.view.MotionEvent(1,13,200,10)},()->false));s.healthy();
+            var dialog=(android.app.AlertDialog)field(s.runtime,s.runtime.getClass(),"repeatConfirmation");
+            check(dialog!=null&&dialog.isShowing(),"92dp right swipe displays fingerprint");
+            android.content.Context.launched=null;mainThread(()->{click(dialog.content);return null;});s.await();Handler.drain();
+            check(!dialog.isShowing()&&android.content.Context.launched==null&&row.attaches.isEmpty(),"Blank overlay cancels without sending or retaining row");
+            var type=Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget");var ctor=type.getDeclaredConstructor(String.class,long.class,Object.class);ctor.setAccessible(true);var target=ctor.newInstance("room@chatroom",91L,nativeMessage);
+            var confirm=s.runtime.getClass().getDeclaredMethod("confirmSwipeRepeat",android.view.View.class,type);confirm.setAccessible(true);
+            mainThread(()->confirm.invoke(s.runtime,row,target));var stale=(android.app.AlertDialog)field(s.runtime,s.runtime.getClass(),"repeatConfirmation");
+            var fragment=new com.tencent.mm.ui.chatting.ChattingUIFragment();fragment.talker="other";
+            mainThread(()->invoke(fragment.getClass().getMethod("a1"),fragment,new Object[0],()->null));
+            mainThread(()->{click(((android.view.ViewGroup)stale.content).getChildAt(0));return null;});s.await();Handler.drain();
+            check(android.content.Context.launched==null,"Confirmation after conversation change cannot send");
+            fragment.talker="room@chatroom";mainThread(()->invoke(fragment.getClass().getMethod("a1"),fragment,new Object[0],()->null));
+            mainThread(()->confirm.invoke(s.runtime,row,target));var send=(android.app.AlertDialog)field(s.runtime,s.runtime.getClass(),"repeatConfirmation");
+            mainThread(()->{var button=((android.view.ViewGroup)send.content).getChildAt(0);click(button);click(button);return null;});s.await();Handler.drain();s.healthy();
+            check(android.content.Context.launched!=null&&row.attaches.isEmpty(),"Fingerprint confirms once and starts native forwarding");
+            var voice=host.getClass().getMethod("getVoices").invoke(host);
+            var voiceSend=voice.getClass().getDeclaredMethod("send",String.class,String.class,int.class);voiceSend.setAccessible(true);
+            var source=java.nio.file.Path.of(System.getProperty("nice.install.files"),"source.amr");java.nio.file.Files.write(source,new byte[]{35,33,65,77,82,10});
+            for(int duration:new int[]{1,60000,60001}) {
+                v61.d1.order.clear();var sent=(boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),duration);check(sent,"Voice accepted on worker");
+                check(v61.d1.duration==Math.min(duration,60000)&&v61.o.cdn==(duration>60000),"Source display/CDN duration boundary");
+                check(v61.d1.order.equals(List.of("start","path-create","finish",duration>60000?"cdn":"normal")),"Source voice call order");
+                check(java.util.Arrays.equals(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name)),java.nio.file.Files.readAllBytes(source)),"Voice bytes copied unchanged");
+                java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name));
+            }
+            java.nio.file.Files.write(source,new byte[460000]);check((boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),1000)&&v61.o.cdn,"Source 460000-byte CDN boundary");java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.o.name));
+            int removed=v61.d1.removed;v61.d1.failFinish=true;
+            try{check(!(boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),1000),"Failed voice finish does not upload");}finally{v61.d1.failFinish=false;}
+            for(int retry=0;retry<100&&v61.d1.removed<removed+1;retry++)Thread.sleep(2);
+            check(v61.d1.removed==removed+1&&!java.nio.file.Files.exists(java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.d1.lastName)),"Failed voice record rolled back");
+            com.tencent.mm.modelbase.r1.failing=true;
+            try{check(!(boolean)voiceSend.invoke(voice,"room@chatroom",source.toString(),1000),"Queue refusal remains failure");}finally{com.tencent.mm.modelbase.r1.failing=false;}
+            for(int retry=0;retry<100&&v61.d1.removed<removed+2;retry++)Thread.sleep(2);
+            check(v61.d1.removed==removed+2,"Queue refusal rolls back only new voice");
+            java.nio.file.Files.delete(source);s.healthy();
+        }
+        System.out.println("PASS right threshold, fingerprint cancel/single confirmation/conversation guard and source voice order/bytes/60000ms/460000-byte CDN boundaries/finish and queue rollback; host/JNI bodies are fixtures");
+    }
+    private static android.database.Cursor cursor(Object[] row,boolean[] closed) {
+        return (android.database.Cursor)Proxy.newProxyInstance(SwipeQuoteChecks.class.getClassLoader(),new Class<?>[]{android.database.Cursor.class},(self,method,args)->switch(method.getName()) {
+            case "getColumnIndex" -> List.of("msgId","msgSvrId","type","status","isSend","createTime","talker","content","imgPath","lvbuffer").indexOf((String)args[0]);case "getBlob" -> row[(int)args[0]];
+            case "moveToFirst" -> true;case "getLong" -> ((Number)row[(int)args[0]]).longValue();case "getInt" -> ((Number)row[(int)args[0]]).intValue();case "getString" -> (String)row[(int)args[0]];
+            case "close" -> {closed[0]=true;yield null;}default -> throw new AssertionError(method);
+        });
+    }
+    private static void boundaries() throws Exception {
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.set(ID,true);s.healthy();var host=field(s.runtime,s.runtime.getClass(),"host");
+            var read=host.getClass().getMethod("messageById",long.class,String.class);boolean[] closed={false};
+            Object[] row={91L,103L,1,0,0,1700000000123L,"room@chatroom","stored","","binary<msgsource><atuserlist>wxid_a</atuserlist></msgsource>tail".getBytes(java.nio.charset.StandardCharsets.UTF_8)};
+            kh5.z.reader=(sql,args)->{check(sql.contains("FROM \"message\"")&&sql.contains("msgId=? AND talker=?")&&Arrays.equals(args,new String[]{"91","room@chatroom"}),"Source local-id partition query");return cursor(row,closed);};
+            try {
+                var value=(com.nice.mm.runtime.host.swipe.WeChatMessage)read.invoke(host,91L,"room@chatroom");check(value!=null&&value.msgId==91&&closed[0]&&value.getMsgSource().contains("<atuserlist>wxid_a</atuserlist>"),"Partition read and cursor ownership, source lvbuffer fallback without msgSource column");
+                row[6]="other";closed[0]=false;check(read.invoke(host,91L,"room@chatroom")==null&&closed[0],"Talker mismatch rejected and cursor closed");row[6]="room@chatroom";
+            } finally {kh5.z.reader=null;}
+            var files=host.getClass().getMethod("getFiles").invoke(host);
+            var owner=files.getClass();var temp=owner.getDeclaredMethod("temporary",String.class,long.class,String.class);temp.setAccessible(true);
+            var retained=new ArrayList<AutoCloseable>();
+            try {
+                for(int i=0;i<4;i++)retained.add((AutoCloseable)temp.invoke(files,"image",1024L,""));
+                boolean rejected=false;try{temp.invoke(files,"image",1024L,"");}catch(InvocationTargetException expected){rejected=expected.getCause() instanceof RejectedExecutionException || expected.getCause() instanceof IllegalStateException;}
+                check(rejected,"Per-kind disk capacity refuses fifth file");
+            }finally{for(var entry:retained)entry.close();}
+            java.util.function.BooleanSupplier empty=()->{try{return ((List<?>)field(files,owner,"entries")).isEmpty();}catch(Exception error){throw new AssertionError(error);}};
+            for(int retry=0;retry<100&&!empty.getAsBoolean();retry++)Thread.sleep(2);check(empty.getAsBoolean(),"Capacity files deleted");
+            var item=temp.invoke(files,"video",100L*1024*1024,"");boolean diskRejected=false;
+            try{temp.invoke(files,"image",32L*1024*1024,"");}catch(InvocationTargetException expected){diskRejected=expected.getCause() instanceof RejectedExecutionException;}
+            check(diskRejected,"Cross-kind 128MiB disk envelope enforced");((AutoCloseable)item).close();
+            Handler.rejecting=true;try{check(!(boolean)call(field(s.runtime,s.runtime.getClass(),"resources"),"post",new Class<?>[]{String.class,Runnable.class},"rejected",(Runnable)()->{throw new AssertionError();}),"Rejected main queue returns false");}finally{Handler.rejecting=false;}
+            var attached=new android.app.Activity();var view=new android.view.View(attached);
+            var targetType=Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget");var ctor=targetType.getDeclaredConstructor(String.class,long.class,Object.class);ctor.setAccessible(true);
+            var fragment=new com.tencent.mm.ui.chatting.ChattingUIFragment();mainThread(()->invoke(fragment.getClass().getMethod("a1"),fragment,new Object[0],()->null));
+            var message=new com.tencent.mm.storage.e9();message.field_type=1;message.field_content="late";message.field_msgId=91;message.field_talker="room@chatroom";
+            var confirm=s.runtime.getClass().getDeclaredMethod("confirmSwipeRepeat",android.view.View.class,targetType);confirm.setAccessible(true);
+            mainThread(()->confirm.invoke(s.runtime,view,ctor.newInstance("room@chatroom",91L,message)));var dialog=(android.app.AlertDialog)field(s.runtime,s.runtime.getClass(),"repeatConfirmation");
+            view.failDetach=true;s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),false);s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),false);
+            s.registry.apply(s.values,3180);Handler.drain();check(s.registry.states().get(ID).equals("FAILED"),"Failed UI detach remains owned");view.failDetach=false;s.errors.clear();s.apply();s.healthy();
+            check(view.attaches.isEmpty()&&!dialog.isShowing(),"Explicit cleanup retry releases fingerprint row");
+        }
+        System.out.println("PASS partition msgId/talker identity and cursor close, file-kind/global disk refusal, main-queue refusal and failed fingerprint detach cleanup retry");
+    }
+    private static void deferredResourceFailures() throws Exception {
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.set(ID,true);s.healthy();var host=field(s.runtime,s.runtime.getClass(),"host");
+            var files=host.getClass().getMethod("getFiles").invoke(host);var owner=files.getClass();
+            var fragment=new com.tencent.mm.ui.chatting.ChattingUIFragment();mainThread(()->invoke(fragment.getClass().getMethod("a1"),fragment,new Object[0],()->null));
+            var voice=host.getClass().getMethod("getVoices").invoke(host);var send=voice.getClass().getDeclaredMethod("send",String.class,String.class,int.class);send.setAccessible(true);
+            var source=java.nio.file.Path.of(System.getProperty("nice.install.files"),"failure-source.amr");java.nio.file.Files.write(source,new byte[]{35,33,65,77,82,10});
+            try {
+                v61.d1.failFinish=true;v61.d1.failRemove=true;
+                check(!(boolean)send.invoke(voice,"room@chatroom",source.toString(),1000),"Voice failure remains failure");
+                var failedFile=java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.d1.lastName);
+                var cleanup=(com.nice.mm.core.lifecycle.TaskOwner)field(files,owner,"cleanupOwner");
+                for(int retry=0;retry<100&&cleanup.size()!=0;retry++)Thread.sleep(2);
+                check(java.nio.file.Files.exists(failedFile)&&((List<?>)field(files,owner,"rollbacks")).size()==1,"Host remove refusal retains rollback owner and bytes");
+                v61.d1.failRemove=false;((AutoCloseable)files).close();
+                for(int retry=0;retry<100&&java.nio.file.Files.exists(failedFile);retry++)Thread.sleep(2);
+                check(!java.nio.file.Files.exists(failedFile),"Explicit close retries failed host removal");
+            } finally {v61.d1.failFinish=false;v61.d1.failRemove=false;java.nio.file.Files.deleteIfExists(source);s.errors.clear();}
+        }
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.set(ID,true);s.healthy();var host=field(s.runtime,s.runtime.getClass(),"host");
+            var files=host.getClass().getMethod("getFiles").invoke(host);var owner=files.getClass();
+            var fragment=new com.tencent.mm.ui.chatting.ChattingUIFragment();mainThread(()->invoke(fragment.getClass().getMethod("a1"),fragment,new Object[0],()->null));
+            var voice=host.getClass().getMethod("getVoices").invoke(host);var send=voice.getClass().getDeclaredMethod("send",String.class,String.class,int.class);send.setAccessible(true);
+            var source=java.nio.file.Path.of(System.getProperty("nice.install.files"),"account-source.amr");java.nio.file.Files.write(source,new byte[]{35,33,65,77,82,10});
+            try {
+                int removed=v61.d1.removed;v61.d1.switchBeforeFinish=true;
+                check(!(boolean)send.invoke(voice,"room@chatroom",source.toString(),1000),"Account change during finish never uploads");
+                check(s.recovery>0,"Account change requests production control recovery");
+                var failedFile=java.nio.file.Path.of(System.getProperty("nice.install.files"),v61.d1.lastName);
+                var cleanup=(com.nice.mm.core.lifecycle.TaskOwner)field(files,owner,"cleanupOwner");
+                for(int retry=0;retry<100&&cleanup.size()!=0;retry++)Thread.sleep(2);
+                check(v61.d1.removed==removed&&java.nio.file.Files.exists(failedFile)&&((List<?>)field(files,owner,"rollbacks")).size()==1,"Rollback cannot delete another account's host record");
+                b41.y1.current="fixture-account";v61.d1.switchBeforeFinish=false;((AutoCloseable)files).close();
+                for(int retry=0;retry<100&&java.nio.file.Files.exists(failedFile);retry++)Thread.sleep(2);
+                check(!java.nio.file.Files.exists(failedFile)&&v61.d1.removed==removed+1,"Returning original account allows explicit cleanup retry");
+            } finally {b41.y1.current="fixture-account";v61.d1.switchBeforeFinish=false;java.nio.file.Files.deleteIfExists(source);s.errors.clear();}
+        }
+        try(var s=new Session()) {
+            s.captureRuntime=true;s.set(ID,true);s.healthy();var host=field(s.runtime,s.runtime.getClass(),"host");
+            var files=host.getClass().getMethod("getFiles").invoke(host);var owner=files.getClass();APP.failUnregister=true;
+            try {
+                ((AutoCloseable)files).close();var cleanup=(com.nice.mm.core.lifecycle.TaskOwner)field(files,owner,"cleanupOwner");
+                for(int retry=0;retry<100&&cleanup.size()!=0;retry++)Thread.sleep(2);
+                check(!(boolean)owner.getMethod("cleanupComplete").invoke(files)&&APP.lifecycle.contains(files),"Failed platform unregister remains owned");
+                APP.failUnregister=false;((AutoCloseable)files).close();
+                for(int retry=0;retry<100&&!(boolean)owner.getMethod("cleanupComplete").invoke(files);retry++)Thread.sleep(2);
+                check((boolean)owner.getMethod("cleanupComplete").invoke(files)&&!APP.lifecycle.contains(files),"Explicit retry releases listener and cleanup owner");
+            } finally {APP.failUnregister=false;s.errors.clear();}
+        }
+        System.out.println("PASS failed voice remove retains retryable owner, account-switch rollback isolation, platform unregister failure retention and explicit cleanup retries");
+    }
+    public static void main(String[] args) throws Throwable { lifecycle();rollback();gestures();messagesAndFiles();confirmationAndVoice();boundaries();deferredResourceFailures(); }
+}

@@ -10,6 +10,7 @@ import tempfile
 from balance_coexistence_fixtures import extend
 from profile_extension_fixtures import extend as profile_extend
 from message_details_fixtures import extend as message_extend
+from swipe_quote_fixtures import extend as swipe_extend
 
 root = Path(__file__).resolve().parents[1]
 source = root / 'scripts/check_custom_balance.py'
@@ -21,7 +22,7 @@ for node in ast.parse(source.read_text()).body:
 namespace = {'__file__': str(source)}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
 fixtures = extend(namespace['fixtures'], root)
-complete = message_extend(profile_extend(fixtures), worker_sender=False)
+complete = swipe_extend(message_extend(profile_extend(fixtures), worker_sender=False))
 # Preserve both payment guards. No network or business send is allowed on installation.
 for name in ('gp0/j1.java', 'com/tencent/mm/modelbase/r1.java'):
     complete[name] = fixtures[name]

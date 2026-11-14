@@ -36,6 +36,10 @@ internal object FeatureScreens {
             ProfileExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == "swipe-quote" || route.startsWith("swipe-quote/")) {
+            SwipeQuotePage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == "message-details" || route.startsWith("message-details/")) {
             MessageDetailsPage(model, route.substringAfter('/', ""), navigate)
             return
@@ -70,6 +74,12 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.CHAT) {
+                OutlinedCard(onClick = { navigate("swipe-quote") }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("快捷引用复读", style = MaterialTheme.typography.titleMedium)
+                        Text("左划引用、右划指纹确认复读", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate("message-details") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("消息详情", style = MaterialTheme.typography.titleMedium)

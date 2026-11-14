@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "env": {},
+  "exit_code": 0,
+  "seconds": 82.65,
+  "log": "compose.log"
+}

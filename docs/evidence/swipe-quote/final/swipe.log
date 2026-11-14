@@ -1,0 +1,116 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 DEX digests and exact gesture/chat/message/media declarations
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:813:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1038:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1061:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1520:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:42:74: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                        if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:765:39: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                java.util.List::class.java.isAssignableFrom(it.type) &&
+                                      ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:834:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:933:97: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+            (quoteField.type == java.lang.Long.TYPE || quoteField.type == java.lang.Long::class.java)
+                                                                                                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:953:53: warning: unnecessary safe call on a non-null receiver of type 'Method'.
+                    KavaReflector.accessible(method)?.let { result.add(it) }
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1027:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteVisibilityMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1075:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[1] == java.lang.Long.TYPE || types[1] == java.lang.Long::class.java) &&
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1081:25: warning: condition is always 'true'.
+                    if (accessible != null) newQuoteMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1100:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+            (method.parameterTypes[1] == java.lang.Long.TYPE || method.parameterTypes[1] == java.lang.Long::class.java)
+                                                                                                                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1145:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteInfoMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1171:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[0] == java.lang.Long.TYPE || types[0] == java.lang.Long::class.java)
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1174:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteIdMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVoice'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:81:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:87:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:103:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVideos'.
+        return host.videos?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                          ^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS declared physical-owner partitions at exact limits; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup
+PASS in-flight duplicate reservation, install failure rollback, general-handle refusal rollback, failed unhook retains target/quota until explicit retry
+PASS exact item/full bindings, both enable/close orders, stable nesting, single native execution and 160 reopen cycles
+PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry
+PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation
+PASS real message/mention/recall installers, single and combined, both enable/close orders, config reinstall, 160 message reopen cycles and zero managed residue
+PASS all five physical installation failures roll back, preserve pre-existing owners and recover on explicit retry
+PASS production nested full/item/payload binding, original time/type/content click, recycled rows, record enum/placement, disable and failed UI cleanup retry; Android geometry is a fixture
+PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary
+PASS production swipe and message/mention/recall installers, both enable/close orders, 20 reopen cycles, two independent activation switches and full combined capacity
+PASS all eight selected physical install failures, related-owner rollback and explicit recovery
+PASS production bound-row touch flow: left threshold, visual reset, vertical escape, below threshold, intercept/touch dedup, terminal ownership and closed-host rejection; Android geometry/animation explicit fixtures
+PASS original text/card/location/emoji/app payloads, native Intent flags, owned-only completion, payment exclusions, quote XML escaping/time and transfer-file deferred cleanup
+PASS right threshold, fingerprint cancel/single confirmation/conversation guard and source voice order/bytes/60000ms/460000-byte CDN boundaries/finish and queue rollback; host/JNI bodies are fixtures
+PASS partition msgId/talker identity and cursor close, file-kind/global disk refusal, main-queue refusal and failed fingerprint detach cleanup retry
+PASS failed voice remove retains retryable owner, account-switch rollback isolation, platform unregister failure retention and explicit cleanup retries
+PASS production swipe and shared owners; explicit JVM host/platform boundaries; no device/performance acceptance

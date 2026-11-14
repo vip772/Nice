@@ -1,0 +1,10 @@
+{
+  "expected_count": 806,
+  "current_count": 806,
+  "inputs_unchanged": true,
+  "changed": [],
+  "nice_baseline": "9a37851e7ac5616de836b22cc4b4a06eacbc4b32",
+  "pl_source": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "checks_all_passed": true,
+  "scope": "non-Markdown source/config/test inputs excluding docs/evidence; before commit"
+}

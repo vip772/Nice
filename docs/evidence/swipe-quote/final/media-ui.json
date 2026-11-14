@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_media_ui.py"
+  ],
+  "env": {},
+  "exit_code": 0,
+  "seconds": 20.21,
+  "log": "media-ui.log"
+}

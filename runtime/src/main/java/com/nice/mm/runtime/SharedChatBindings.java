@@ -63,7 +63,8 @@ final class SharedChatBindings {
                 && Arrays.equals(args, new String[]{"vv5.s0", "int", "java.util.List"});
         return feature.equals("message_details") && (item || full || payload)
                 || feature.equals("anti_recall") && item
-                || feature.equals("mention_extension") && full;
+                || feature.equals("mention_extension") && full
+                || feature.equals("swipe_quote") && full;
     }
 
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor action) throws Exception {
@@ -94,8 +95,8 @@ final class SharedChatBindings {
                 next = Arrays.copyOf(target.callbacks, target.callbacks.length + 1);
                 next[next.length - 1] = callback;
                 // Message details encloses the native bind; mention scope stays inside, recall
-                // observes the native result before message details mounts its independent label.
-                Arrays.sort(next, java.util.Comparator.comparingInt(value -> value.feature.equals("message_details") ? 0 : 1));
+                // observes the native result before swipe captures its own row and details mounts its label.
+                Arrays.sort(next, java.util.Comparator.comparingInt(value -> value.feature.equals("message_details") ? 0 : value.feature.equals("swipe_quote") ? 1 : 2));
                 subscription = new Subscription(method, target, callback, permit);
                 if (!created) target.callbacks = next;
             }

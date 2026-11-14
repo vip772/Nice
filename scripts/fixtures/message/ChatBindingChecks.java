@@ -145,5 +145,25 @@ public final class ChatBindingChecks {
         }
         System.out.println("PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry");
     }
-    public static void main(String[] args) throws Throwable {orders();semantics();failures();}
+    private static List<String> reverse(List<String> order){var result=new ArrayList<>(order);Collections.reverse(result);return result;}
+    private static void threeOwners() throws Throwable {
+        for(var order:List.of(List.of("message_details","swipe_quote","mention_extension"), List.of("mention_extension","swipe_quote","message_details"),
+                List.of("swipe_quote","message_details","mention_extension"),List.of("swipe_quote","mention_extension","message_details"),
+                List.of("message_details","mention_extension","swipe_quote"),List.of("mention_extension","message_details","swipe_quote"))) {
+            for(var closing:List.of(order,reverse(order))) try(var s=new RuntimeServices(api(),ignored->{})) {
+                var handles=new HashMap<String,AutoCloseable>();var events=new ArrayList<String>();Method target=full();
+                for(String owner:order)handles.put(owner,s.modify(target,owner,call->{events.add(owner+"-before");var result=call.proceed();events.add(owner+"-after");return result;}));
+                check(nativeHooks.size()==1,"Three consumers use one native hook");
+                invoke(nativeHooks.get(target),new Object[]{3},args->{events.add("host");return null;});
+                check(events.equals(List.of("message_details-before","swipe_quote-before","mention_extension-before","host","mention_extension-after","swipe_quote-after","message_details-after")),"Deterministic three-owner nesting");
+                for(String owner:closing){handles.get(owner).close();events.clear();if(nativeHooks.containsKey(target)){
+                    invoke(nativeHooks.get(target),new Object[]{3},args->{events.add("host");return null;});
+                    check(events.stream().noneMatch(value->value.startsWith(owner+"-")),"Closed owner is inert");
+                    check(events.stream().filter("host"::equals).count()==1,"Survivors execute host once");
+                }}released(s);
+            }
+        }
+        System.out.println("PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation");
+    }
+    public static void main(String[] args) throws Throwable {orders();semantics();failures();threeOwners();}
 }

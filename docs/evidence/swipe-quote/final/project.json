@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "env": {},
+  "exit_code": 0,
+  "seconds": 32.11,
+  "log": "project.log"
+}

@@ -27,9 +27,9 @@ fun main() {
     val matches = FeatureCatalog.search("自动类扩展")
     check(matches.map { it.id() }.toSet() == featureIds)
     check(matches.map { it.route() }.toSet() == routes)
-    check(FeatureCatalog.all().size == 12)
+    check(FeatureCatalog.all().size == 13)
     for (feature in matches) {
         check(FeatureCatalog.search(feature.title()).any { it.route() == feature.route() })
     }
-    println("PASS production media navigation: group and all four legacy catalog routes share one settings page; chat picker returns directly to group; unrelated routes, searches and 12 independent feature definitions remain compatible")
+    println("PASS production media navigation: group and all four legacy catalog routes share one settings page; chat picker returns directly to group; unrelated routes, searches and 13 independent feature definitions remain compatible")
 }

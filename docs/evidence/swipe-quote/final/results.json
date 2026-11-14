@@ -1,0 +1,69 @@
+{
+  "checks": {
+    "swipe": {
+      "command": [
+        "python3",
+        "scripts/check_swipe_quote.py"
+      ],
+      "env": {
+        "NICE_SWIPE_WORK": "/tmp/nice-swipe-check"
+      },
+      "exit_code": 0,
+      "seconds": 89.33,
+      "log": "swipe.log"
+    },
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "seconds": 32.11,
+      "log": "project.log"
+    },
+    "compose": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "seconds": 82.65,
+      "log": "compose.log"
+    },
+    "host-status": {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "seconds": 10.12,
+      "log": "host-status.log"
+    },
+    "coexistence": {
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "seconds": 105.48,
+      "log": "coexistence.log"
+    },
+    "media-ui": {
+      "command": [
+        "python3",
+        "scripts/check_media_ui.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "seconds": 20.21,
+      "log": "media-ui.log"
+    }
+  },
+  "non_document_input_count": 806,
+  "inputs_unchanged": true,
+  "all_passed": true
+}
