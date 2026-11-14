@@ -1,0 +1,112 @@
+[
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_ui_business.py"
+    ],
+    "exit_code": 0,
+    "seconds": 3.4,
+    "log": "docs/evidence/source-review-1048/final/check_payment_ui_business.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_source_review.py"
+    ],
+    "exit_code": 1,
+    "seconds": 27.14,
+    "log": "docs/evidence/source-review-1048/final/check_source_review.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 36.99,
+    "log": "docs/evidence/source-review-1048/final/check_project.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "exit_code": 0,
+    "seconds": 102.65,
+    "log": "docs/evidence/source-review-1048/final/check_payment_page_sdk.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_swipe_quote.py"
+    ],
+    "exit_code": 0,
+    "seconds": 112.26,
+    "log": "docs/evidence/source-review-1048/final/check_swipe_quote.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_transfer_behavior.py"
+    ],
+    "exit_code": 0,
+    "seconds": 28.68,
+    "log": "docs/evidence/source-review-1048/final/check_transfer_behavior.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_detection_joint.py"
+    ],
+    "exit_code": 0,
+    "seconds": 22.03,
+    "log": "docs/evidence/source-review-1048/final/check_payment_detection_joint.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_plugin_script.py"
+    ],
+    "exit_code": 0,
+    "seconds": 12.01,
+    "log": "docs/evidence/source-review-1048/final/check_plugin_script.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_logging.py",
+      "--json-jar",
+      "/tmp/join-json-20240303.jar"
+    ],
+    "exit_code": 0,
+    "seconds": 9.44,
+    "log": "docs/evidence/source-review-1048/final/check_logging.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_reply_runtime.py"
+    ],
+    "exit_code": 0,
+    "seconds": 3.02,
+    "log": "docs/evidence/source-review-1048/final/check_payment_reply_runtime.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_notifications.py"
+    ],
+    "exit_code": 0,
+    "seconds": 2.41,
+    "log": "docs/evidence/source-review-1048/final/check_payment_notifications.log"
+  },
+  {
+    "command": [
+      "python3",
+      "scripts/check_payment_runtime_sdk.py"
+    ],
+    "exit_code": 1,
+    "seconds": 69.56,
+    "log": "docs/evidence/source-review-1048/final/check_payment_runtime_sdk.log"
+  }
+]

@@ -120,7 +120,7 @@ public final class ClassGenerator {
 
             // Define the new class in the classloader
             genClass = bcm.defineClass(fqClassName, code);
-            Interpreter.debug("Define ", fqClassName, " as ", genClass);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Define ", fqClassName, " as ", genClass);
         }
         // import the unqualified class name into parent namespace
         enclosingNameSpace.importClass(fqClassName.replace('$', '.'));
@@ -129,7 +129,7 @@ public final class ClassGenerator {
         // important to do this after all classes are defined
         classStaticNameSpace.setClassStatic(genClass);
 
-        Interpreter.debug(classStaticNameSpace);
+        if (Interpreter.DEBUG.get()) Interpreter.debug(classStaticNameSpace);
 
         if (interpreter.getStrictJava())
             ClassGeneratorUtil.checkAbstractMethodImplementation(genClass);

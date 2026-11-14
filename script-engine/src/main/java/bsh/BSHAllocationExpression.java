@@ -160,8 +160,7 @@ class BSHAllocationExpression extends SimpleNode
             throw new EvalException(
                 "Constructor error: " + e.getMessage(), this, callstack, e);
         } catch (InvocationTargetException | CompletionException e) {
-            // No need to wrap this debug
-            Interpreter.debug("The constructor threw an exception:\n\t"
+            if (Interpreter.DEBUG.get()) Interpreter.debug("The constructor threw an exception:\n\t"
                     + e.getCause());
             throw new TargetError("Object constructor", e.getCause(),
                     this, callstack, true);

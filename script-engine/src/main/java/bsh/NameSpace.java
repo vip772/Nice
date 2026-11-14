@@ -646,7 +646,7 @@ public class NameSpace
     public Object getVariable(final String name, final boolean recurse)
             throws UtilEvalError {
         final Variable var = this.getVariableImpl(name, recurse);
-        Interpreter.debug("Get variable: ", name, " = ", var);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Get variable: ", name, " = ", var);
         return this.unwrapVariable(var);
     }
 
@@ -807,7 +807,7 @@ public class NameSpace
             final boolean declaredOnly, final boolean includeExtensions)
             throws UtilEvalError {
         BshMethod method = null;
-        Interpreter.debug("Get method: ", name, " ", this );
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Get method: ", name, " ", this );
         // Change import precedence if we are a class body/instance
         // Get import first. Enum blocks may override class methods.
         if (this.isClass && !this.isEnum && !declaredOnly)
@@ -931,7 +931,7 @@ public class NameSpace
      *         errors loading a script that was found */
     public Object getCommand(final String name, final Class<?>[] argTypes,
             final Interpreter interpreter) throws UtilEvalError {
-        Interpreter.debug("Get command: ", name);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Get command: ", name);
         final BshClassManager bcm = interpreter.getClassManager();
         // loop backwards for precedence
         for (final String path : this.importedCommands) {
@@ -940,7 +940,7 @@ public class NameSpace
                 scriptPath = path + name + ".bsh";
             else
                 scriptPath = path + "/" + name + ".bsh";
-            Interpreter.debug("searching for script: " + scriptPath);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("searching for script: " + scriptPath);
             URL url = bcm.getResource(scriptPath);
             if (null != url) try {
                 return this.loadScriptedCommand((InputStream) url.getContent(),
@@ -953,7 +953,7 @@ public class NameSpace
             else
                 className = path.substring(1).replace('/', '.') + "."
                         + name;
-            Interpreter.debug("searching for class: " + className);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("searching for class: " + className);
             final Class<?> clas = bcm.classForName(className);
             if (clas != null)
                 return clas;
@@ -1050,7 +1050,7 @@ public class NameSpace
             /* Here we catch any EvalError from the interpreter because we are
              * using it as a tool to load the command, not as part of the
              * execution path. */
-            Interpreter.debug(e.toString());
+            if (Interpreter.DEBUG.get()) Interpreter.debug(e.toString());
             throw new UtilEvalError("Error loading script: " + e.getMessage(), e);
         }
         // Look for the loaded command
@@ -1123,7 +1123,7 @@ public class NameSpace
         if (c != null)
             return c;
         // Not found
-        Interpreter.debug("getClass(): ", name, " not found in ", this);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("getClass(): ", name, " not found in ", this);
         return null;
     }
 
@@ -1154,7 +1154,7 @@ public class NameSpace
                 try {
                     clas = this.getNameResolver(fullname).toClass();
                 } catch (final ClassNotFoundException e) { /* not a class */ }
-            Interpreter.debug(
+            if (Interpreter.DEBUG.get()) Interpreter.debug(
                         "imported unpackaged name not found:", fullname);
             // If found cache the full name in the BshClassManager
             if (clas != null) {

@@ -1,0 +1,14 @@
+{
+  "baseline": "ddbe1ddbb4bde2d86d6307fe0569bb9022605164",
+  "directory": "/tmp/nice-1048-baseline-ysbvxevl",
+  "pid": 12222,
+  "command": [
+    "python3",
+    "scripts/check_payment_runtime_sdk.py"
+  ],
+  "status": "completed",
+  "exit_code": 1,
+  "failed_check": "RuntimeHookChecks.sharedResumeChecks:219",
+  "cause": "Accepted catalog added swipe_quote before fixed positional IDs; same unchanged-baseline failure reproduced",
+  "baseline_scope": "Production sources and original tests archived read-only from accepted commit; no baseline source edits"
+}

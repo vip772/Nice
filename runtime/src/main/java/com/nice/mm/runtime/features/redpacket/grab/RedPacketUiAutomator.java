@@ -31,6 +31,9 @@ import java.util.regex.Pattern;
  * 负责在红包领取页自动点击、在详情页识别成功金额，并按配置自动关闭页面。
  */
 public class RedPacketUiAutomator {
+    private static final Pattern AMOUNT_WITH_UNIT = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*元");
+    private static final Pattern AMOUNT_NUMBER = Pattern.compile("(\\d+(?:\\.\\d+)?)");
+    private static final Pattern SUCCESS_AMOUNT = Pattern.compile(".*\\d+\\.\\d+元.*");
     private final PaymentResources resources;
     private final PaymentUiResources uiResources;
     public void destroy() {
@@ -103,30 +106,28 @@ public class RedPacketUiAutomator {
         for (String className : activityClasses) {
             try {
                 Class<?> clazz = PaymentReflection.loadClass(className, classLoader);
-                hookReceiveLifecycle(clazz, className);
+                hookReceiveLifecycle(clazz);
             } catch (Throwable e) {
-                log("查找领取页类失败: " + className + " | " + e.getMessage());
+                log("查找领取页类失败");
             }
         }
     }
 
-    private void hookReceiveLifecycle(Class<?> clazz, String className) {
+    private void hookReceiveLifecycle(Class<?> clazz) {
         if (clazz == null) return;
-        if (hookDeclaredAfter(clazz, "initView", null, param -> {
+        hookDeclaredAfter(clazz, "initView", null, param -> {
                         if (resources.isClosed()) return;
-                handleReceivePage(param.receiver(), "initView", true);
-            })) {
-            log("Hook领取页: " + className + ".initView");
-        }
+                handleReceivePage(param.receiver(), true);
+            });
 
         hookDeclaredAfter(clazz, "onCreate", new Class<?>[]{Bundle.class}, param -> {
                         if (resources.isClosed()) return;
-                handleReceivePage(param.receiver(), "onCreate", false);
+                handleReceivePage(param.receiver(), false);
             });
 
         hookDeclaredAfter(clazz, "onResume", null, param -> {
                         if (resources.isClosed()) return;
-                handleReceivePage(param.receiver(), "onResume", true);
+                handleReceivePage(param.receiver(), true);
             });
 
         try {
@@ -135,9 +136,8 @@ public class RedPacketUiAutomator {
                 if (method.getParameterTypes().length != 4) continue;
                 resources.after(method, param -> {
                         if (resources.isClosed()) return;
-                        handleReceivePage(param.receiver(), "onSceneEnd", true);
+                        handleReceivePage(param.receiver(), true);
                     });
-                log("Hook领取页: " + className + ".onSceneEnd");
                 break;
             }
         } catch (Throwable e) {
@@ -155,7 +155,7 @@ public class RedPacketUiAutomator {
         } catch (Throwable ignored) {}
     }
 
-    private void handleReceivePage(Object thisObject, String source, boolean click) {
+    private void handleReceivePage(Object thisObject, boolean click) {
         if (!(thisObject instanceof Activity)) return;
         if (resources.isClosed() || !settings.isEnabled()) return;
         Activity activity = (Activity) thisObject;
@@ -164,7 +164,6 @@ public class RedPacketUiAutomator {
                 ? settings.getInt(RedPacketSettings.KEY_GRAB_MODE, RedPacketSettings.DEFAULT_GRAB_MODE)
                 : grabMode.applyAsInt(nativeUrl);
         if (mode == 1) return;
-        log("领取页" + source + ": nativeurl=" + nativeUrl);
         if (shouldSkip(nativeUrl)) return;
         if (click && !isActivityClicked(activity)) {
             tryClickButton(activity, thisObject);
@@ -181,31 +180,27 @@ public class RedPacketUiAutomator {
         for (String className : detailClasses) {
             try {
                 Class<?> clazz = PaymentReflection.loadClass(className, classLoader);
-                hookDetailLifecycle(clazz, className);
+                hookDetailLifecycle(clazz);
             } catch (Throwable e) {
-                log("查找详情页类失败: " + className + " | " + e.getMessage());
+                log("查找详情页类失败");
             }
         }
     }
 
-    private void hookDetailLifecycle(Class<?> clazz, String className) {
+    private void hookDetailLifecycle(Class<?> clazz) {
         if (clazz == null) return;
-        if (hookDeclaredAfter(clazz, "onCreate", new Class<?>[]{Bundle.class}, param -> {
+        hookDeclaredAfter(clazz, "onCreate", new Class<?>[]{Bundle.class}, param -> {
                         if (resources.isClosed()) return;
                 if (param.receiver() instanceof Activity) {
                     scheduleDetailSuccessCheck((Activity) param.receiver());
                 }
-            })) {
-            log("Hook详情页: " + className + ".onCreate");
-        }
-        if (hookDeclaredAfter(clazz, "onResume", null, param -> {
+            });
+        hookDeclaredAfter(clazz, "onResume", null, param -> {
                         if (resources.isClosed()) return;
                 if (param.receiver() instanceof Activity) {
                     scheduleDetailSuccessCheck((Activity) param.receiver());
                 }
-            })) {
-            log("Hook详情页: " + className + ".onResume");
-        }
+            });
     }
 
     private boolean hookDeclaredAfter(Class<?> clazz, String methodName, Class<?>[] parameterTypes, java.util.function.Consumer<FeatureInvocation> callback) {
@@ -217,7 +212,7 @@ public class RedPacketUiAutomator {
             resources.after(method, callback);
             return true;
         } catch (Throwable e) {
-            log("Hook红包页面方法失败: " + clazz.getName() + "." + methodName + " | " + e.getMessage());
+            log("Hook红包页面方法失败");
             return false;
         }
     }
@@ -286,7 +281,7 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
                 return true;
             }
         } catch (Throwable e) {
-            log("检测红包失败状态异常: " + e.getMessage());
+            log("检测红包失败状态异常");
         }
         return false;
     }
@@ -296,12 +291,11 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
             View root = activity.getWindow().getDecorView();
             if (!checkSuccessStatus(root)) return false;
             String amount = extractAmountFromView(root);
-            log("检测到红包领取成功: amount=" + amount);
             if (successCallback != null) successCallback.onSuccess(nativeUrl, amount, selfSent);
             if (settings.getBoolean(RedPacketSettings.KEY_AUTO_CLOSE, false)) activity.finish();
             return true;
         } catch (Throwable e) {
-            log("检测红包成功状态异常: " + e.getMessage());
+            log("检测红包成功状态异常");
         }
         return false;
     }
@@ -317,7 +311,6 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
                     clickButton((Button) value);
                     markViewClicked((View) value);
                     markActivityClicked(activity);
-                    log("通过字段点击红包按钮: " + fieldName);
                     return;
                 }
             } catch (Throwable ignored) {}
@@ -333,7 +326,6 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
                     clickButton(button);
                     markViewClicked(button);
                     markActivityClicked(activity);
-                    log("遍历字段点击红包按钮: " + field.getName());
                     return;
                 }
             }
@@ -394,9 +386,9 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
         if (view == null) return null;
         if (view instanceof TextView) {
             String text = getViewText((TextView) view);
-            Matcher matcher = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*元").matcher(text);
+            Matcher matcher = AMOUNT_WITH_UNIT.matcher(text);
             if (matcher.find()) return matcher.group(0);
-            Matcher number = Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(text);
+            Matcher number = AMOUNT_NUMBER.matcher(text);
             if (number.find()) {
                 String value = number.group(1);
                 if (value.length() <= 6 && value.contains(".")) return value + "元";
@@ -437,7 +429,7 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
         if (view == null) return false;
         if (view instanceof TextView) {
             String text = getViewText((TextView) view);
-            if (text.contains("已存入") || text.matches(".*\\d+\\.\\d+元.*")) return true;
+            if (text.contains("已存入") || SUCCESS_AMOUNT.matcher(text).matches()) return true;
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
@@ -484,8 +476,8 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
                     if (stopped || target.isEnabled() && target.getVisibility() == View.VISIBLE) {
                         uiResources.remove(target);
                         if (!stopped) {
-                            try { target.performClick(); log("红包按钮已点击"); }
-                            catch (Throwable error) { log("红包按钮点击失败: " + error.getMessage()); }
+                            try { target.performClick(); }
+                            catch (Throwable error) { log("红包按钮点击失败"); }
                         }
                     }
                 }

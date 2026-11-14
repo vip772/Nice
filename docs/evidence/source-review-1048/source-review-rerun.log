@@ -1,0 +1,247 @@
+PASS baseline/current parser equivalence: 12240 XML/tag pairs, 1448 transfer/fallback pairs, keyword/scene cases and 400 concurrent transfer reads; no mutable matcher or message cache
+// Debug: Get variable: bsh = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setSystem NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get method: toString NameSpace: bsh.system (bsh.NameSpace@46ee7fe8)
+// Debug: Get variable: system = Variable:  Object system;, value:'this' reference to Bsh object: NameSpace: bsh.system (bsh.NameSpace@46ee7fe8), lhs = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setShared NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get method: toString NameSpace: bsh.system (bsh.NameSpace@46ee7fe8)
+// Debug: Get variable: shared = Variable:  Object shared;, value:'this' reference to Bsh object: NameSpace: bsh.system (bsh.NameSpace@46ee7fe8), lhs = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setHelp NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get method: toString NameSpace: Bsh Command Help Text (bsh.NameSpace@4ee285c6)
+// Debug: Get variable: help = Variable:  Object help;, value:'this' reference to Bsh object: NameSpace: Bsh Command Help Text (bsh.NameSpace@4ee285c6), lhs = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setCwd NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: cwd = Variable:  Object cwd;, value:/root/Nice, lhs = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setInteractive NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: interactive = Variable:  Object interactive;, value:false, lhs = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setEvalOnly NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: evalOnly = Variable:  Object evalOnly;, value:false, lhs = null
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get method: setVersion NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: version = Variable:  Object version;, value:3.0.0.beta12, lhs = null
+// Debug: Time to initialize interpreter: interactive=false 45226667 nanoseconds.
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: found This reference evaluating LHS
+// Debug: Get variable: evalOnly = Variable:  Object evalOnly;, value:true, lhs = null
+// Debug: eval(String): String select(String s){return "string";} String select(Object o){return "object";} String gather(String... parts){return String.join(":",parts);} String String.niceMarker(){return "extension";}
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 406093 nanoseconds.
+// Debug: Trying to load class: java.lang.String
+// Debug: Trying to load class: java.lang.Object
+// Debug: End of File!
+// Debug: eval(String): select("x");
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 152396 nanoseconds.
+// Debug: invokeLocalMethod: select
+// Debug: Get variable: _bshExtensionMethodReceiver = null
+// Debug: Get method: select NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: find most specific BshMethod for: [class java.lang.String]
+// Debug:   0:Method:  String select(Object o) {} bsh.BshMethod
+// Debug:   1:Method:  String select(String s) {} bsh.BshMethod
+// Debug:  remap: [0, 1]
+// Debug:  match:1
+// Debug: Bsh method invoke: select overrideNameSpace: false
+// Debug: End of File!
+// Debug: eval(String): select(new Object());
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 154584 nanoseconds.
+// Debug: trying class: Object
+// Debug: Looking for most specific constructor: class java.lang.Object
+// Debug: Invoking method (entry): public java.lang.Object() with args:
+// Debug: Invoking method (after): public java.lang.Object() with args:
+// Debug: invokeLocalMethod: select
+// Debug: Get variable: _bshExtensionMethodReceiver = null
+// Debug: Get method: select NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: find most specific BshMethod for: [class java.lang.Object]
+// Debug:   0:Method:  String select(Object o) {} bsh.BshMethod
+// Debug:   1:Method:  String select(String s) {} bsh.BshMethod
+// Debug:  remap: [0, 1]
+// Debug:  match:0
+// Debug: Bsh method invoke: select overrideNameSpace: false
+// Debug: End of File!
+// Debug: eval(String): gather("a","b");
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 82136 nanoseconds.
+// Debug: invokeLocalMethod: gather
+// Debug: Get variable: _bshExtensionMethodReceiver = null
+// Debug: Get method: gather NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: find most specific BshMethod for: [class java.lang.String, class java.lang.String]
+// Debug:   0:Method:  String gather(String[] parts) {} bsh.BshMethod
+// Debug:  remap (varargs): [0]
+// Debug:  match (varargs):0
+// Debug: Bsh method invoke: gather overrideNameSpace: false
+// Debug: Get variable: parts = Variable:  String[] parts;, value:[Ljava.lang.String;@4c98385c, lhs = null
+// Debug: Get variable: String = null
+// Debug: Get variable: String = null
+// Debug: trying class: String
+// Debug: Trying to load class: String
+// Debug: absoluteNonClass list hit: String
+// Debug: getClass(): String not found in NameSpace: gather (bsh.NameSpace@5fcfe4b2) (method)
+// Debug: invokeMethod: trying static - String
+// Debug: invoke static Method
+// Debug: find most specific Invocable for: [class java.lang.String, class [Ljava.lang.String;]
+// Debug:   0=public static java.lang.String java.lang.String.join(java.lang.CharSequence,java.lang.Iterable)
+// Debug:   1=public static java.lang.String java.lang.String.join(java.lang.CharSequence,java.lang.CharSequence[])
+// Debug:  remap=[0, 1]
+// Debug:  match=1
+// Debug: resolved java method: public static java.lang.String java.lang.String.join(java.lang.CharSequence,java.lang.CharSequence[]) on class: class java.lang.String
+// Debug: Invoking method (entry): public static java.lang.String java.lang.String.join(java.lang.CharSequence,java.lang.CharSequence[]) with args:
+// Debug: args[0] = : type = class java.lang.String
+// Debug: args[1] = [Ljava.lang.String;@4c98385c type = class [Ljava.lang.String;
+// Debug: Invoking method (after): public static java.lang.String java.lang.String.join(java.lang.CharSequence,java.lang.CharSequence[]) with args:
+// Debug: args[0] = : type = class java.lang.String
+// Debug: args[1] = [Ljava.lang.String;@4c98385c type = class [Ljava.lang.String;
+// Debug: End of File!
+// Debug: eval(String): "x".niceMarker();
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 140157 nanoseconds.
+// Debug: resolved java method: null on class: class java.lang.String
+// Debug: find most specific extension method for: receiver: class java.lang.String args: []
+// Debug: Bsh method invoke: niceMarker overrideNameSpace: false
+// Debug: End of File!
+// Debug: eval(String): target.pick("x");
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 96406 nanoseconds.
+// Debug: Get variable: target = Variable:  Object target;, value:bsh.ReflectBehaviorChecks$Target@58d25a40, lhs = null
+// Debug: find most specific Invocable for: [class java.lang.String]
+// Debug:   0=public java.lang.String bsh.ReflectBehaviorChecks$Target.pick(java.lang.Object)
+// Debug:   1=public java.lang.String bsh.ReflectBehaviorChecks$Target.pick(java.lang.String)
+// Debug:  remap=[0, 1]
+// Debug:  match=1
+// Debug: resolved java method: public java.lang.String bsh.ReflectBehaviorChecks$Target.pick(java.lang.String) on class: class bsh.ReflectBehaviorChecks$Target
+// Debug: Invoking method (entry): public java.lang.String bsh.ReflectBehaviorChecks$Target.pick(java.lang.String) with args:
+// Debug: args[0] = x type = class java.lang.String
+// Debug: Invoking method (after): public java.lang.String bsh.ReflectBehaviorChecks$Target.pick(java.lang.String) with args:
+// Debug: args[0] = bsh.ReflectBehaviorChecks$Target@58d25a40 type = class bsh.ReflectBehaviorChecks$Target
+// Debug: args[1] = x type = class java.lang.String
+// Debug: End of File!
+// Debug: eval(String): target.join("a","b");
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 79791 nanoseconds.
+// Debug: Get variable: target = Variable:  Object target;, value:bsh.ReflectBehaviorChecks$Target@58d25a40, lhs = null
+// Debug: resolved java method: public java.lang.String bsh.ReflectBehaviorChecks$Target.join(java.lang.String[]) on class: class bsh.ReflectBehaviorChecks$Target
+// Debug: Invoking method (entry): public java.lang.String bsh.ReflectBehaviorChecks$Target.join(java.lang.String[]) with args:
+// Debug: args[0] = a type = class java.lang.String
+// Debug: args[1] = b type = class java.lang.String
+// Debug: Invoking method (after): public java.lang.String bsh.ReflectBehaviorChecks$Target.join(java.lang.String[]) with args:
+// Debug: args[0] = bsh.ReflectBehaviorChecks$Target@58d25a40 type = class bsh.ReflectBehaviorChecks$Target
+// Debug: args[1] = [Ljava.lang.String;@726f3b58 type = class [Ljava.lang.String;
+// Debug: End of File!
+// Debug: eval(String): target.value;
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 91510 nanoseconds.
+// Debug: Get variable: target = Variable:  Object target;, value:bsh.ReflectBehaviorChecks$Target@58d25a40, lhs = null
+// Debug: Invoking method (entry): public java.lang.String bsh.ReflectBehaviorChecks$Target.getValue() with args:
+// Debug: Invoking method (after): public java.lang.String bsh.ReflectBehaviorChecks$Target.getValue() with args:
+// Debug: args[0] = bsh.ReflectBehaviorChecks$Target@58d25a40 type = class bsh.ReflectBehaviorChecks$Target
+// Debug: End of File!
+// Debug: eval(String): new String("ok");
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 102500 nanoseconds.
+// Debug: trying class: String
+// Debug: Looking for most specific constructor: class java.lang.String
+// Debug: find most specific Invocable for: [class java.lang.String]
+// Debug:   0=public java.lang.String(java.lang.StringBuilder)
+// Debug:   1=private java.lang.String(char[],int,int,java.lang.Void)
+// Debug:   2=java.lang.String(java.lang.AbstractStringBuilder,java.lang.Void)
+// Debug:   3=private java.lang.String(java.nio.charset.Charset,byte[],int,int)
+// Debug:   4=public java.lang.String(byte[],int,int,java.nio.charset.Charset)
+// Debug:   5=public java.lang.String(byte[],java.lang.String) throws java.io.UnsupportedEncodingException
+// Debug:   6=public java.lang.String(byte[],java.nio.charset.Charset)
+// Debug:   7=public java.lang.String(byte[],int,int)
+// Debug:   8=public java.lang.String(byte[])
+// Debug:   9=public java.lang.String(java.lang.StringBuffer)
+// Debug:   10=java.lang.String(byte[],byte)
+// Debug:   11=public java.lang.String(char[],int,int)
+// Debug:   12=public java.lang.String(char[])
+// Debug:   13=public java.lang.String(java.lang.String)
+// Debug:   14=public java.lang.String()
+// Debug:   15=public java.lang.String(byte[],int,int,java.lang.String) throws java.io.UnsupportedEncodingException
+// Debug:   16=public java.lang.String(byte[],int)
+// Debug:   17=public java.lang.String(byte[],int,int,int)
+// Debug:   18=public java.lang.String(int[],int,int)
+// Debug:  remap=[0, 8, 9, 12, 13]
+// Debug:  match=13
+// Debug: Invoking method (entry): public java.lang.String(java.lang.String) with args:
+// Debug: args[0] = ok type = class java.lang.String
+// Debug: Invoking method (after): public java.lang.String(java.lang.String) with args:
+// Debug: args[0] = ok type = class java.lang.String
+// Debug: End of File!
+// Debug: eval(String): Math.max(3,7);
+// Debug: eval: nameSpace = NameSpace: global (bsh.NameSpace@573fd745)
+// Debug: Get method: toString NameSpace: Bsh Object (bsh.NameSpace@4534b60d)
+// Debug: Get variable: bsh = Variable:  Object bsh;, value:'this' reference to Bsh object: NameSpace: Bsh Object (bsh.NameSpace@4534b60d), lhs = null
+// Debug: Time to initialize interpreter: interactive=false 139375 nanoseconds.
+// Debug: Get variable: Math = null
+// Debug: Get variable: Math = null
+// Debug: trying class: Math
+// Debug: Trying to load class: java.lang.Math
+// Debug: invokeMethod: trying static - Math
+// Debug: invoke static Method
+// Debug: find most specific Invocable for: [int, int]
+// Debug:   0=public static double java.lang.Math.max(double,double)
+// Debug:   1=public static float java.lang.Math.max(float,float)
+// Debug:   2=public static long java.lang.Math.max(long,long)
+// Debug:   3=public static int java.lang.Math.max(int,int)
+// Debug:  remap=[0, 1, 2, 3]
+// Debug:  match=3
+// Debug: resolved java method: public static int java.lang.Math.max(int,int) on class: class java.lang.Math
+// Debug: Invoking method (entry): public static int java.lang.Math.max(int,int) with args:
+// Debug: args[0] = 3 type = class bsh.Primitive
+// Debug: args[1] = 7 type = class bsh.Primitive
+// Debug: Invoking method (after): public static int java.lang.Math.max(int,int) with args:
+// Debug: args[0] = 3 type = class java.lang.Integer
+// Debug: args[1] = 7 type = class java.lang.Integer
+// Debug: End of File!
+// Debug:   0:probe bsh.ReflectBehaviorChecks$RenderProbe
+// Debug:  remap: [0]
+// Debug:  match:0
+Exception in thread "main" java.lang.AssertionError
+	at bsh.ReflectBehaviorChecks.check(ReflectBehaviorChecks.java:21)
+	at bsh.ReflectBehaviorChecks.main(ReflectBehaviorChecks.java:56)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_source_review.py", line 43, in <module>
+    run(['java', '-Xmx128m', '-cp', current, 'bsh.ReflectBehaviorChecks'])
+  File "/root/Nice/scripts/check_source_review.py", line 18, in run
+    subprocess.run(list(map(str, command)), cwd=root, check=True, timeout=120)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx128m', '-cp', '/tmp/nice-source-review-rgvkim2o/current-engine', 'bsh.ReflectBehaviorChecks']' returned non-zero exit status 1.

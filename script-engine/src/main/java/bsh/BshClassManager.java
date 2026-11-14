@@ -393,7 +393,7 @@ public class BshClassManager {
             return null;
         try (FileReader reader
                 = new FileReader((InputStream) url.getContent())) {
-            Interpreter.debug("Loading class from source file: " + fileName);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Loading class from source file: " + fileName);
             declaringInterpreter.eval( reader );
         } catch ( IOException | EvalError e ) {
             if (Interpreter.DEBUG.get())
@@ -402,7 +402,7 @@ public class BshClassManager {
         try {
             return plainClassForName( name );
         } catch ( final ClassNotFoundException e ) {
-            Interpreter.debug("Class not found in source file: " + name);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Class not found in source file: " + name);
             return null;
         }
     }

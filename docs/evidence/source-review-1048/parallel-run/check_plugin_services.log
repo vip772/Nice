@@ -1,0 +1,21 @@
+PASS automatic startup without legacy flag, 20 rapid off/on generations, status push/dedup/unsubscribe/client death, selected removal and delete holds until worker death (Android/IPC doubles)
+PASS management ownership: single initial snapshot, old unsubscribe/death cannot cancel replacement, close releases client, full-inbox configuration/unsubscribe and deletion timeout preserve files after later worker death (IPC/time doubles)
+PASS mixed host/isolated registry: broker bind failure and binder death preserve trusted host state and real interpreter event; isolated old workers billed until death and reconnected session awaits fresh drained acknowledgement; IPC doubles only
+PASS production host/registry/catalog/task lifecycle: automatic selected start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_plugin_services.py", line 18, in <module>
+    subprocess.run(['java','-Xmx96m','-cp',':'.join([tmp,*deps]),'com.nice.mm.runtime.plugin.HostScriptChecks'],check=True,timeout=30)
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2141, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2045, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['java', '-Xmx96m', '-cp', '/tmp/nice-plugin-service-mwbrpwoa:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.plugin.HostScriptChecks']' timed out after 29.999860260024434 seconds

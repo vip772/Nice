@@ -1,0 +1,57 @@
+{
+  "baseline": "ddbe1ddbb4bde2d86d6307fe0569bb9022605164",
+  "search_scope": "465 production source files including string literals; private declaration plus SDK/JVM behavior review",
+  "definitions_without_callers": {
+    "isRecyclerViewHolder": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt",
+        "line": 679,
+        "text": "private fun isRecyclerViewHolder(clazz: Class<*>): Boolean {"
+      }
+    ],
+    "isNewQuoteCandidate": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt",
+        "line": 1095,
+        "text": "private fun isNewQuoteCandidate(method: Method): Boolean {"
+      }
+    ],
+    "isLikelyViewHolderClass": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt",
+        "line": 364,
+        "text": "private fun isLikelyViewHolderClass(clazz: Class<*>?): Boolean {"
+      }
+    ],
+    "hasContentValuesArg": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java",
+        "line": 525,
+        "text": "private boolean hasContentValuesArg(Method method) {"
+      }
+    ],
+    "findTableNameArg": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java",
+        "line": 544,
+        "text": "private String findTableNameArg(Object[] args) {"
+      }
+    ],
+    "getDelayValue": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java",
+        "line": 355,
+        "text": "private long getDelayValue() {"
+      }
+    ],
+    "replyModeName": [
+      {
+        "file": "runtime/src/main/java/com/nice/mm/runtime/features/redpacket/reply/RedPacketAutoReply.java",
+        "line": 340,
+        "text": "private String replyModeName(int replyMode) {"
+      }
+    ]
+  },
+  "log_only_wrapper": "RedPacketHooker.getNativeUrlParam removed after its only normal-log call was removed; all direct RedPacketParser callers retained",
+  "fields": "RedPacketHooker.TAG had only declaration; sFastListMode had declaration+assignment and zero readers"
+}

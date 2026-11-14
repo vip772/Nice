@@ -25,14 +25,33 @@ public final class RedPacketParser {
             "wording"
     };
 
+    private record TagPatterns(Pattern cdata, Pattern plain) {
+        TagPatterns(String tag) {
+            this(Pattern.compile("<" + tag + "><!\\[CDATA\\[(.*?)\\]></" + tag + ">"),
+                    Pattern.compile("<" + tag + ">(.*?)</" + tag + ">"));
+        }
+    }
+    // Loaded only by XML parsing; fixed rules never retain message data.
+    private static final class XmlRules {
+        static final java.util.Map<String, TagPatterns> TAGS = java.util.stream.Stream.of(
+                "description", "des", "exclusive_recv_username", "fromusername",
+                "headimgurl", "memo", "nativeurl", "remark",
+                "scene_id", "sceneid", "sendertitle", "wishing", "wording"
+        ).collect(java.util.stream.Collectors.toUnmodifiableMap(tag -> tag, TagPatterns::new));
+    }
+
     public static String getXmlParamByTag(String xml, String tag) {
         if (TextUtils.isEmpty(xml) || TextUtils.isEmpty(tag)) return "";
         try {
-            Matcher cdata = Pattern.compile("<" + tag + "><!\\[CDATA\\[(.*?)\\]></" + tag + ">")
+            TagPatterns rule = XmlRules.TAGS.get(tag);
+            Matcher cdata = (rule != null ? rule.cdata()
+                    : Pattern.compile("<" + tag + "><!\\[CDATA\\[(.*?)\\]></" + tag + ">"))
                     .matcher(xml);
             if (cdata.find()) return cdata.group(1);
 
-            Matcher plain = Pattern.compile("<" + tag + ">(.*?)</" + tag + ">").matcher(xml);
+            Matcher plain = (rule != null ? rule.plain()
+                    : Pattern.compile("<" + tag + ">(.*?)</" + tag + ">"))
+                    .matcher(xml);
             if (plain.find()) return plain.group(1);
         } catch (Throwable ignored) {}
         return "";

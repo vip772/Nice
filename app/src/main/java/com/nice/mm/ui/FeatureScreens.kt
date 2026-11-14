@@ -36,8 +36,8 @@ internal object FeatureScreens {
             ProfileExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
-        if (route == "swipe-quote" || route.startsWith("swipe-quote/")) {
-            SwipeQuotePage(model, route.substringAfter('/', ""), navigate)
+        if (route == "swipe-quote") {
+            SwipeQuotePage(model)
             return
         }
         if (route == "message-details" || route.startsWith("message-details/")) {

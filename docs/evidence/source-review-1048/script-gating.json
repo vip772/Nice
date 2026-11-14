@@ -1,0 +1,18 @@
+{
+  "script-engine/src/main/java/bsh/BSHAllocationExpression.java": 1,
+  "script-engine/src/main/java/bsh/BSHArrayDimensions.java": 1,
+  "script-engine/src/main/java/bsh/BSHArrayInitializer.java": 1,
+  "script-engine/src/main/java/bsh/BSHPrimarySuffix.java": 1,
+  "script-engine/src/main/java/bsh/BSHTryStatement.java": 5,
+  "script-engine/src/main/java/bsh/BSHUnaryExpression.java": 1,
+  "script-engine/src/main/java/bsh/BshArray.java": 1,
+  "script-engine/src/main/java/bsh/BshClassManager.java": 2,
+  "script-engine/src/main/java/bsh/BshMethod.java": 1,
+  "script-engine/src/main/java/bsh/ClassGenerator.java": 2,
+  "script-engine/src/main/java/bsh/ClassGeneratorUtil.java": 1,
+  "script-engine/src/main/java/bsh/Interpreter.java": 6,
+  "script-engine/src/main/java/bsh/LHS.java": 2,
+  "script-engine/src/main/java/bsh/Name.java": 7,
+  "script-engine/src/main/java/bsh/NameSpace.java": 8,
+  "script-engine/src/main/java/bsh/classpath/ClassManagerImpl.java": 4
+}

@@ -87,7 +87,7 @@ class BSHTryStatement extends SimpleNode
         */
         int callstackDepth = callstack.depth();
         try {
-            Interpreter.debug("Evaluate try block");
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Evaluate try block");
             try {
                 ret = tryBlock.eval(callstack, interpreter);
             } catch ( OutOfMemoryError ome ) {
@@ -95,14 +95,14 @@ class BSHTryStatement extends SimpleNode
             }
         }
         catch( TargetError e ) {
-            Interpreter.debug("TargetError from try block: ", e);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("TargetError from try block: ", e);
             thrown = e.getTarget();
             // clean up call stack grown due to exception interruption
             while ( callstack.depth() > callstackDepth )
                 callstack.pop();
         }
         catch( EvalException e ) {
-            Interpreter.debug("EvalException from try block: ", e);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("EvalException from try block: ", e);
             thrown = e;
             // clean up call stack grown due to exception interruption
             while ( callstack.depth() > callstackDepth )
@@ -114,7 +114,7 @@ class BSHTryStatement extends SimpleNode
 
             // try block finished auto close try-with-resources
             if (null != this.tryWithResources) {
-                Interpreter.debug("Try with resources: autoClose");
+                if (Interpreter.DEBUG.get()) Interpreter.debug("Try with resources: autoClose");
                 List<Throwable> tlist = this.tryWithResources.autoClose();
                 for (Throwable t: tlist) // Java 9/10 treats this differently from 8
                     if (null != thrown && thrown != t)
@@ -127,7 +127,7 @@ class BSHTryStatement extends SimpleNode
         try {
             if (thrown != null)
             {
-                Interpreter.debug("Try catch thrown: ", thrown);
+                if (Interpreter.DEBUG.get()) Interpreter.debug("Try catch thrown: ", thrown);
                 Class<?> thrownType = thrown.getClass();
                 int n = catchParams.size();
                 for(i=0; i<n; i++)

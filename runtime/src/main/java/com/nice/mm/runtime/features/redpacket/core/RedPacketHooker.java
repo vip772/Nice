@@ -7,7 +7,6 @@ import android.text.TextUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-
 import com.nice.mm.runtime.features.redpacket.detect.RedPacketDatabaseHook;
 import com.nice.mm.runtime.features.redpacket.detect.RedPacketFilter;
 import com.nice.mm.runtime.features.redpacket.detect.RedPacketMessageHook;
@@ -29,7 +28,6 @@ public class RedPacketHooker {
     private final com.nice.mm.runtime.host.payment.PaymentResources resources;
     private final com.nice.mm.core.feature.FeatureContext featureContext;
     private RedPacketNotifier notifier;
-    private static final String TAG = "[Hchat:RedPacket]";
 
     // ---- 全局状态 ----
     private final Context hostContext;
@@ -49,7 +47,6 @@ public class RedPacketHooker {
 
     // ---- 快速设置缓存 ----
     private boolean sFastSkipSelf = false;
-    private int sFastListMode = 0;
     private int sFastKwMode = 0;
     private String sFastKeywords = "";
     private String sFastMyWxid = "";
@@ -167,7 +164,6 @@ public class RedPacketHooker {
         uiAutomator.install();
         requireHookInstallation();
 
-
         // Hook 收红包响应回调 (onGYNetEnd) - 收到响应后自动构造拆红包请求
         silentHandler.hookReceiveCallback();
         requireHookInstallation();
@@ -180,7 +176,6 @@ public class RedPacketHooker {
             sFastMyWxid = getLoginWxid();
         }
 
-        logx("hookAll 完成");
         synchronized (this) {
             if (isDestroyed()) throw new IllegalStateException("Payment installation closed");
             installed = true;
@@ -227,15 +222,10 @@ public class RedPacketHooker {
     private void refreshFastSettingsCache() {
         try {
             sFastSkipSelf = getBoolean(RedPacketSettings.KEY_SKIP_SELF, false);
-            sFastListMode = getInt(RedPacketSettings.KEY_MODE, 0);
             sFastKwMode = getInt(RedPacketSettings.KEY_KW_MODE, 0);
             sFastKeywords = getString(RedPacketSettings.KEY_KEYWORDS, "");
             sFastMyWxid = "";
         } catch (Throwable ignored) {}
-    }
-
-    private String getNativeUrlParam(String url, String key) {
-        return RedPacketParser.getNativeUrlParam(url, key);
     }
 
     // ==================== 过滤逻辑 ====================
@@ -270,7 +260,6 @@ public class RedPacketHooker {
                     : null;
             String rejectReason = getRedBagRejectReason(sender, talker, content, exclusiveRecvUser, nativeUrl);
             if (rejectReason != null) {
-                logx("实时检查忽略: " + rejectReason);
                 return true;
             }
             return false;
@@ -352,12 +341,6 @@ public class RedPacketHooker {
         return RedPacketRuleResolver.legacyRule(settings);
     }
 
-    private long getDelayValue() {
-        int v = getInt(RedPacketSettings.KEY_DELAY_VALUE, 0);
-        int u = getInt(RedPacketSettings.KEY_DELAY_UNIT, 0);
-        return u == 1 ? v * 1000L : v;
-    }
-
     // ==================== 红包处理 ====================
 
     private void processDetectedRedBag(String source, String xml, String sender,
@@ -365,25 +348,19 @@ public class RedPacketHooker {
         if (resources.isClosed() || !settings.isEnabled()) return;
         refreshFastSettingsCache();
         if (!state.markDetected(nu, sender, xml, talker)) {
-            logx(source + " 跳过: nu=" + (TextUtils.isEmpty(nu) ? "empty" : "dup"));
             return;
         }
 
         RedPacketEffectiveRule rule = resolveRule(sender, talker, nu);
         String rej = getRedBagRejectReason(sender, talker, xml, exUser, nu);
         if (rej != null) {
-            logx(source + " 忽略: " + rej);
             return;
         }
         long delay = rule.nextDelayMillis();
         int grabMode = rule.getGrabMode();
-        logx(source + " 红包: " + nu.substring(0, Math.min(30, nu.length()))
-                + " mode=" + grabMode + " delay=" + delay
-                + " rule=" + rule.getSourceName());
 
         if (grabMode == 1) {
             // 静默模式
-            logx("进入静默模式, sendid=" + getNativeUrlParam(nu, "sendid"));
             if (delay <= 0) {
                 silentHandler.tryReceive(xml, talker, nu);
             } else {
@@ -393,7 +370,6 @@ public class RedPacketHooker {
             }
         } else {
             // UI 模式
-            logx("进入UI模式");
             // 通知用户有红包来了
             notificationCenter.notifyIncoming(talker, nu, rule);
             final String ft = talker, fn = nu, fs = sender;
@@ -413,8 +389,8 @@ public class RedPacketHooker {
         boolean accepted = resources.post(key, delay, () -> {
             if (!isDestroyed() && settings.isEnabled()) runnable.run();
         });
-        if (!accepted) {
-            logx("ERROR 红包任务投递被拒绝: " + key);
+        if (!accepted && mLogEnabled) {
+            resources.reportStage();
         }
     }
     private void requireHookInstallation() {
@@ -452,7 +428,6 @@ public class RedPacketHooker {
                         PaymentReflection.invokeStaticMethod(
                                 PaymentReflection.loadClass(cn, classLoader),
                                 mn, hostContext, "luckymoney", a, intent);
-                        logx("启动: " + a);
                         return;
                     } catch (Throwable ignored) {}
                 }

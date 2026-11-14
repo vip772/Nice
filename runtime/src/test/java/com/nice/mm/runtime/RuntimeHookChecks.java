@@ -8,6 +8,10 @@ import java.util.concurrent.atomic.*;
 
 public class RuntimeHookChecks {
     static final Map<Executable, XposedInterface.Hooker> hooks = new HashMap<>();
+    static com.nice.mm.core.feature.FeatureDefinition definition(String id) {
+        return com.nice.mm.core.feature.FeatureDefinitions.all().stream()
+                .filter(feature -> feature.id().equals(id)).findFirst().orElseThrow();
+    }
     static boolean failInstall;
     static boolean failUnhook;
     static int errors;
@@ -66,7 +70,7 @@ public class RuntimeHookChecks {
         config.put(com.nice.mm.core.feature.AntiRecallSettings.KEEP_SELF.id(), true);
         try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
             var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
-            registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1),
+            registry.register(definition(com.nice.mm.core.feature.AntiRecallSettings.ID),
                     context -> {
                         com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.run(context);
                         com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.persistent(context);
@@ -81,7 +85,7 @@ public class RuntimeHookChecks {
         config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), true);
         config.put(com.nice.mm.core.feature.AntiRecallSettings.NOTICE.id(), false);
         config.put(com.nice.mm.core.feature.AntiRecallSettings.KEEP_SELF.id(), true);
-        var definition = com.nice.mm.core.feature.FeatureDefinitions.all().get(1);
+        var definition = definition(com.nice.mm.core.feature.AntiRecallSettings.ID);
         try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
             var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
             registry.register(definition, context -> {
@@ -132,7 +136,7 @@ public class RuntimeHookChecks {
         var current = new com.nice.mm.runtime.platform.RecallRecords[1];
         try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
             var registry = new com.nice.mm.core.feature.FeatureRegistry(schema,services,"com.tencent.mm",failure -> { throw new AssertionError(failure); });
-            registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1), context ->
+            registry.register(definition(com.nice.mm.core.feature.AntiRecallSettings.ID), context ->
                     current[0] = new com.nice.mm.runtime.platform.RecallRecords(context,() -> directory));
             registry.apply(config,3180); current[0].account("fixture_account");
             current[0].mark("room",1,10); current[0].mark("room",1,10);
@@ -154,7 +158,7 @@ public class RuntimeHookChecks {
                 for (int i = 1; i <= 8192; i++) { out.writeLong(roomFirst); out.writeLong(roomSecond); out.writeLong(i); out.writeLong(i + 10000); }
             }
             var reopened = new com.nice.mm.core.feature.FeatureRegistry(schema,services,"com.tencent.mm",failure -> { throw new AssertionError(failure); });
-            reopened.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(1), context -> current[0] = new com.nice.mm.runtime.platform.RecallRecords(context,() -> directory));
+            reopened.register(definition(com.nice.mm.core.feature.AntiRecallSettings.ID), context -> current[0] = new com.nice.mm.runtime.platform.RecallRecords(context,() -> directory));
             reopened.apply(config,3180); current[0].account("full_account");
             check(current[0].contains("room",1,0) && current[0].contains("room",8192,0));
             current[0].mark("room",8193,18193);
@@ -208,7 +212,7 @@ public class RuntimeHookChecks {
                 var observed = new AtomicInteger[]{new AtomicInteger(), new AtomicInteger()};
                 for (int i = 0; i < 2; i++) {
                     final int owner = i;
-                    registry.register(com.nice.mm.core.feature.FeatureDefinitions.all().get(i), context ->
+                    registry.register(definition(owner == 0 ? com.nice.mm.core.feature.MentionExtensionSettings.ID : com.nice.mm.core.feature.AntiRecallSettings.ID), context ->
                         com.nice.mm.runtime.platform.FeatureUi.observeResumes(context, call -> observed[owner].incrementAndGet()));
                 }
                 config.put(mention.id(), true); config.put(recall.id(), true);

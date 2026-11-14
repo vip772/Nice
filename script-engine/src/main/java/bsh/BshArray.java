@@ -48,7 +48,7 @@ public class BshArray {
      * @throws UtilTargetError wrapped Index out of bounds */
     public static Object getIndex(Object array, int index)
             throws UtilTargetError {
-        Interpreter.debug("getIndex: ", array, ", index=", index);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("getIndex: ", array, ", index=", index);
         try {
             if ( array instanceof List )
                 return ((List<?>) array).get(index);

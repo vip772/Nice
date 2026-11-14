@@ -61,7 +61,7 @@ class BSHUnaryExpression extends SimpleNode implements ParserConstants
     private Object lhsUnaryOperation( LHS lhs, boolean strictJava )
         throws UtilEvalError
     {
-        Interpreter.debug("lhsUnaryOperation");
+        if (Interpreter.DEBUG.get()) Interpreter.debug("lhsUnaryOperation");
         Object prevalue, postvalue;
         prevalue = lhs.getValue();
         postvalue = unaryOperation(prevalue, kind);

@@ -272,7 +272,7 @@ class Name implements java.io.Serializable
         */
         if ( evalBaseObject == null )
         {
-            Interpreter.debug( "trying class: ", evalName);
+            if (Interpreter.DEBUG.get()) Interpreter.debug( "trying class: ", evalName);
 
             /*
                 Keep adding parts until we have a class
@@ -295,7 +295,7 @@ class Name implements java.io.Serializable
                 );
             }
             // not a class (or variable per above)
-            Interpreter.debug( "not a class, trying var prefix ", evalName );
+            if (Interpreter.DEBUG.get()) Interpreter.debug( "not a class, trying var prefix ", evalName );
         }
 
         // No variable or class found in 'this' type ref.
@@ -388,11 +388,11 @@ class Name implements java.io.Serializable
 
             // static field?
             try {
-                Interpreter.debug("Name call to getStaticFieldValue, class: ",
+                if (Interpreter.DEBUG.get()) Interpreter.debug("Name call to getStaticFieldValue, class: ",
                         clas, ", field:", field);
                 obj = Reflect.getStaticFieldValue(clas, field);
             } catch( ReflectError e ) {
-                Interpreter.debug("field reflect error: ", e);
+                if (Interpreter.DEBUG.get()) Interpreter.debug("field reflect error: ", e);
             }
 
             // inner class?
@@ -721,7 +721,7 @@ class Name implements java.io.Serializable
                 throw new UtilEvalError(
                     "Can't assign to special variable: "+evalName );
 
-            Interpreter.debug("found This reference evaluating LHS");
+            if (Interpreter.DEBUG.get()) Interpreter.debug("found This reference evaluating LHS");
             /*
                 If this was a literal "super" reference then we allow recursion
                 in setting the variable to get the normal effect of finding the
@@ -869,7 +869,7 @@ class Name implements java.io.Serializable
         // It's a class
 
         // try static method
-        Interpreter.debug("invokeMethod: trying static - ", targetName);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("invokeMethod: trying static - ", targetName);
 
         Class<?> clas = ((ClassIdentifier)obj).getTargetClass();
 
@@ -897,7 +897,7 @@ class Name implements java.io.Serializable
         Interpreter interpreter, Object[] args, CallStack callstack, Node callerInfo)
         throws EvalError
     {
-        Interpreter.debug( "invokeLocalMethod: ", value );
+        if (Interpreter.DEBUG.get()) Interpreter.debug( "invokeLocalMethod: ", value );
         if ( interpreter == null )
             throw new InterpreterError(
                 "invokeLocalMethod: interpreter = null");

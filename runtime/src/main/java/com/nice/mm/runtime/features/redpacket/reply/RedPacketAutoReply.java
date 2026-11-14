@@ -3,7 +3,6 @@ package com.nice.mm.runtime.features.redpacket.reply;
 import android.text.TextUtils;
 
 
-
 import com.nice.mm.runtime.host.payment.PaymentTextSender;
 import com.nice.mm.runtime.host.payment.PaymentXmlSender;
 import com.nice.mm.runtime.features.redpacket.core.RedPacketEffectiveRule;
@@ -335,27 +334,6 @@ public final class RedPacketAutoReply {
                 || replyMode == RedPacketRuleConfig.REPLY_FILE
                 || replyMode == RedPacketRuleConfig.REPLY_XML
                 || replyMode == RedPacketRuleConfig.REPLY_FAVORITE;
-    }
-
-    private String replyModeName(int replyMode) {
-        switch (replyMode) {
-            case RedPacketRuleConfig.REPLY_IMAGE:
-                return "图片";
-            case RedPacketRuleConfig.REPLY_VOICE:
-                return "语音";
-            case RedPacketRuleConfig.REPLY_VIDEO:
-                return "视频";
-            case RedPacketRuleConfig.REPLY_EMOJI:
-                return "表情";
-            case RedPacketRuleConfig.REPLY_FILE:
-                return "文件";
-            case RedPacketRuleConfig.REPLY_XML:
-                return "XML";
-            case RedPacketRuleConfig.REPLY_FAVORITE:
-                return "收藏";
-            default:
-                return "文本";
-        }
     }
 
     private static final class ReplyPayload {

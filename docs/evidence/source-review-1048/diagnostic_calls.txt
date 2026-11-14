@@ -1,0 +1,8 @@
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:199:    private void logx(Object msg) {
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:200:        if (mLogEnabled && isImportantLog(msg)) resources.reportStage();
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:203:    private boolean isImportantLog(Object msg) {
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:403:            resources.reportStage();
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:53:        void log(String message);
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:142:            resources.reportStage();
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:486:                try { current.performClick(); } catch (Throwable error) { resources.reportStage(); }
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:532:    private void log(String message) {

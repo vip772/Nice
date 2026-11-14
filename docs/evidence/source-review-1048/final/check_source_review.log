@@ -1,0 +1,4 @@
+PASS baseline/current parser equivalence: 12240 XML/tag pairs, 1448 transfer/fallback pairs, keyword/scene cases and 400 concurrent transfer reads; no mutable matcher or message cache
+PASS current real BeanShell overload/varargs/extension/Java methods/property/constructor/static call; debug output retained; disabled-debug candidate rendering=0
+PASS baseline real BeanShell overload/varargs/extension/Java methods/property/constructor/static call; debug output retained; disabled-debug candidate rendering=1
+PASS accepted/current behavior comparisons; no Android Hook or performance acceptance

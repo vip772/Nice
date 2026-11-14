@@ -1,0 +1,13 @@
+{
+  "result": {
+    "command": [
+      "python3",
+      "scripts/check_plugin_services.py"
+    ],
+    "exit_code": 0,
+    "seconds": 21.42,
+    "log": "docs/evidence/source-review-1048/final/check_plugin_services.log"
+  },
+  "inputs_unchanged": true,
+  "input_count": 808
+}

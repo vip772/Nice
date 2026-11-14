@@ -1,0 +1,117 @@
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:791:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1027:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1050:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1509:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:42:74: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                        if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:758:39: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                java.util.List::class.java.isAssignableFrom(it.type) &&
+                                      ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:827:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:926:97: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+            (quoteField.type == java.lang.Long.TYPE || quoteField.type == java.lang.Long::class.java)
+                                                                                                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:946:53: warning: unnecessary safe call on a non-null receiver of type 'Method'.
+                    KavaReflector.accessible(method)?.let { result.add(it) }
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1020:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteVisibilityMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1068:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[1] == java.lang.Long.TYPE || types[1] == java.lang.Long::class.java) &&
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1074:25: warning: condition is always 'true'.
+                    if (accessible != null) newQuoteMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1131:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteInfoMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1157:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[0] == java.lang.Long.TYPE || types[0] == java.lang.Long::class.java)
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1160:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteIdMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVoice'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:81:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:87:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:103:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVideos'.
+        return host.videos?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                          ^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: payment reflection inherited/private access, primitive dispatch, null ambiguity rejection, host and constructor failure execute once
+PASS real RuntimeServices payment/anti-recall shared database write: both install/close orders, guard before observation, native once, argument rollback, host/module failures, late callbacks, failed-unhook retry, budgets, 20 reopen cycles, all three backends
+PASS script/redpacket/transfer production message adapter: six install orders, independent plugin close, 20 cycles each, one physical target and host-once
+PASS script/redpacket/transfer production message adapter: six install orders, independent plugin close, 20 cycles each, one physical target and host-once
+PASS production RuntimeServices payment message sharing: both exact 3180 targets, both install/close orders, independent subscriptions, host once, host/module failures, argument restoration, duplicate/unreviewed refusal, install rollback, late callbacks, unhook failure/retry, budget rejection and 20 reopen cycles per target; API102 proxy/host fixtures, not Android acceptance
+PASS real payment rule dependencies: default/template/custom/disabled bindings, white/black lists consumed by filter, group identity, per-rule mode overrides global, statistics-only cache reuse, changed-source invalidation, immutable templates, group inheritance/explicit empty, four-slot bound, full-budget fallback/recovery, immutable nested steps and closed-generation byte release, no storage writes
+PASS: payment handles cross-runtime 64-owner budget, rejection cleanup, release/reopen, cleanup Error retry, failed physical unhook retains target until successful retry
+PASS observe/after shared read-only physical Hook, host-once/failure propagation, both close orders, 20 cycles, bidirectional modify/scoped conflicts and failed after/scoped unhook retry
+PASS: message service interface key, fresh lookup, unavailable/wrong service and null storage
+Exception in thread "main" java.lang.AssertionError
+	at com.nice.mm.runtime.RuntimeHookChecks.check(RuntimeHookChecks.java:16)
+	at com.nice.mm.runtime.RuntimeHookChecks.sharedResumeChecks(RuntimeHookChecks.java:219)
+	at com.nice.mm.runtime.RuntimeHookChecks.main(RuntimeHookChecks.java:329)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_joint_sdk.py", line 27, in <module>
+    subprocess.run(["java","-cp",str(json_jar)+":"+cp,"com.nice.mm.runtime.RuntimeHookChecks"],check=True,timeout=60)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/join-json-20240303.jar:/tmp/nice-payment-joint-3aj3addo:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.RuntimeHookChecks']' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_runtime_sdk.py", line 9, in <module>
+    subprocess.run([sys.executable, str(root / "scripts/check_payment_joint_sdk.py")],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/root/Nice/scripts/check_payment_joint_sdk.py']' returned non-zero exit status 1.

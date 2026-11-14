@@ -214,7 +214,7 @@ public final class Reflect {
             Object [] args, Node callerInfo )
                     throws ReflectError, UtilEvalError,
                            InvocationTargetException {
-        Interpreter.debug("invoke static Method");
+        if (Interpreter.DEBUG.get()) Interpreter.debug("invoke static Method");
         NameSpace ns = getThisNS(clas);
         if (null != ns)
             ns.setNode(callerInfo);
@@ -451,7 +451,7 @@ public final class Reflect {
 
         Invocable method = BshClassManager.memberCache
                 .get(clas).findMethod(name, types);
-        Interpreter.debug("resolved java method: ", method, " on class: ", clas);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("resolved java method: ", method, " on class: ", clas);
         checkFoundStaticMethod( method, staticOnly, clas );
         return method;
     }
@@ -494,7 +494,7 @@ public final class Reflect {
         if (clas.isMemberClass() && !isStatic(clas) && null != object)
             types = Stream.concat(Stream.of(object.getClass()),
                     Stream.of(types)).toArray(Class[]::new);
-        Interpreter.debug("Looking for most specific constructor: ", clas);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Looking for most specific constructor: ", clas);
         Invocable con = BshClassManager.memberCache.get(clas)
                 .findMethod(clas.getName(), types);
         if ( con == null || (args.length != con.getParameterCount()
@@ -527,7 +527,7 @@ public final class Reflect {
      */
     public static BshMethod findMostSpecificBshMethod(
             Class<?>[] idealMatch, List<BshMethod> methods ) {
-        Interpreter.debug("find most specific BshMethod for: "+
+        if (Interpreter.DEBUG.get()) Interpreter.debug("find most specific BshMethod for: "+
                           Arrays.toString(idealMatch));
         int match = findMostSpecificBshMethodIndex( idealMatch, methods );
         return match == -1 ? null : methods.get(match);
@@ -535,7 +535,7 @@ public final class Reflect {
 
     public static BshMethod findMostSpecificExtensionMethod(
             Class<?> receiverType, Class<?>[] idealMatch, List<BshMethod> methods ) {
-        Interpreter.debug("find most specific extension method for:" +
+        if (Interpreter.DEBUG.get()) Interpreter.debug("find most specific extension method for:" +
             " receiver: "+ receiverType + " args: " + Arrays.toString(idealMatch));
         int match = findMostSpecificExtensionMethodIndex( receiverType, idealMatch, methods );
         return match == -1 ? null : methods.get(match);
@@ -596,8 +596,9 @@ public final class Reflect {
      */
     public static int findMostSpecificBshMethodIndex(Class<?>[] idealMatch,
                                                       List<BshMethod> methods) {
-        for (int i=0; i<methods.size(); i++)
-            Interpreter.debug("  "+i+":"+methods.get(i).toString()+" "+methods.get(i).getClass().getName());
+        if (Interpreter.DEBUG.get())
+            for (int i=0; i<methods.size(); i++)
+                Interpreter.debug("  "+i+":"+methods.get(i).toString()+" "+methods.get(i).getClass().getName());
 
         /*
          * Filter for non-varArgs method signatures of the same arity
@@ -621,8 +622,8 @@ public final class Reflect {
         int match = findMostSpecificSignature( idealMatch, sigs );
         if (match >= 0) {
             match = remap.get(match);
-            Interpreter.debug(" remap: "+remap);
-            Interpreter.debug(" match:"+match);
+            if (Interpreter.DEBUG.get()) Interpreter.debug(" remap: "+remap);
+            if (Interpreter.DEBUG.get()) Interpreter.debug(" match:"+match);
             return match;
         }
 
@@ -654,8 +655,8 @@ public final class Reflect {
         match = findMostSpecificSignature( idealMatch, sigs);
         if (match >= 0) {
             match = remap.get(match);
-            Interpreter.debug(" remap (varargs): "+Arrays.toString(remap.toArray(new Integer[0])));
-            Interpreter.debug(" match (varargs):"+match);
+            if (Interpreter.DEBUG.get()) Interpreter.debug(" remap (varargs): "+Arrays.toString(remap.toArray(new Integer[0])));
+            if (Interpreter.DEBUG.get()) Interpreter.debug(" match (varargs):"+match);
         }
 
         return match;
@@ -673,7 +674,7 @@ public final class Reflect {
      */
     public static Invocable findMostSpecificInvocable(
             Class<?>[] idealMatch, List<Invocable> methods ) {
-        Interpreter.debug("find most specific Invocable for: "+
+        if (Interpreter.DEBUG.get()) Interpreter.debug("find most specific Invocable for: "+
                           Arrays.toString(idealMatch));
 
         int match = findMostSpecificInvocableIndex( idealMatch, methods );
@@ -700,8 +701,9 @@ public final class Reflect {
      */
     public static int findMostSpecificInvocableIndex(Class<?>[] idealMatch,
                                                       List<Invocable> methods) {
-        for (int i=0; i<methods.size(); i++)
-            Interpreter.debug("  "+i+"="+methods.get(i).toString());
+        if (Interpreter.DEBUG.get())
+            for (int i=0; i<methods.size(); i++)
+                Interpreter.debug("  "+i+"="+methods.get(i).toString());
 
         /*
          * Filter for non-varArgs method signatures of the same arity
@@ -723,8 +725,8 @@ public final class Reflect {
         int match = findMostSpecificSignature( idealMatch, sigs );
         if (match >= 0) {
             match = remap.get(match);
-            Interpreter.debug(" remap="+Arrays.toString(remap.toArray(new Integer[0])));
-            Interpreter.debug(" match="+match);
+            if (Interpreter.DEBUG.get()) Interpreter.debug(" remap="+Arrays.toString(remap.toArray(new Integer[0])));
+            if (Interpreter.DEBUG.get()) Interpreter.debug(" match="+match);
             return match;
         }
 
@@ -760,8 +762,8 @@ public final class Reflect {
          */
         if (match >= 0)
             match = remap.get(match);
-        Interpreter.debug(" remap (varargs) ="+Arrays.toString(remap.toArray(new Integer[0])));
-        Interpreter.debug(" match (varargs) ="+match);
+        if (Interpreter.DEBUG.get()) Interpreter.debug(" remap (varargs) ="+Arrays.toString(remap.toArray(new Integer[0])));
+        if (Interpreter.DEBUG.get()) Interpreter.debug(" match (varargs) ="+match);
         return match;
     }
 
@@ -889,13 +891,13 @@ public final class Reflect {
         Invocable getter = BshClassManager.memberCache.get(cls)
                 .findGetter(propName.toString());
         if ( null == getter ) {
-            Interpreter.debug("property getter not found");
+            if (Interpreter.DEBUG.get()) Interpreter.debug("property getter not found");
             return Primitive.VOID;
         }
         try {
             return getter.invoke(obj);
         } catch(InvocationTargetException e) {
-            Interpreter.debug("Property accessor threw exception");
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Property accessor threw exception");
             return Primitive.VOID;
         }
     }

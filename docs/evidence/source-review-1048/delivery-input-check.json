@@ -1,0 +1,17 @@
+{
+  "baseline": "ddbe1ddbb4bde2d86d6307fe0569bb9022605164",
+  "branch": "dev",
+  "version_name": "1.0.48",
+  "version_code": 57,
+  "source_inventory_baseline_files_verified": 465,
+  "non_document_input_count": 808,
+  "matches_final_before": true,
+  "matches_final_after": true,
+  "changed_inputs": [],
+  "local_checks_passed": 15,
+  "local_checks_total": 15,
+  "final_report_sha256": "e1695f413575c2d140e2d530402818bfd59539545fa483d4af8b2f3d2867d12d",
+  "documentation_links_ok": true,
+  "git_delivery_condition": "This record is prepared before the unified Chinese commit; delivery completes only after actual remote dev hash equals the commit and the worktree is clean.",
+  "boundary": "Static/SDK/JVM only; no Gradle/APK/R8/ART/device/performance acceptance"
+}

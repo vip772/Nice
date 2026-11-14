@@ -1,0 +1,20 @@
+runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt:27:    private val TAG_PATTERNS by lazy {
+runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt:67:        val amount = explicitFee?.let { it / 100.0 } ?: parseAmount(xml)
+runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt:112:            val pattern = TAG_PATTERNS.getValue(tag)
+runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt:121:    private fun parseAmount(xml: String): Double {
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:41:    public static String getXmlParamByTag(String xml, String tag) {
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:96:            appendKeywordPart(text, getXmlParamByTag(source, tag), false);
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:99:            appendKeywordPart(text, getXmlParamByTag(source, tag), true);
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:171:            if (TextUtils.isEmpty(scene)) scene = getXmlParamByTag(xmlContent, "sceneid");
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:172:            if (TextUtils.isEmpty(scene)) scene = getXmlParamByTag(xmlContent, "scene_id");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java:94:            String nativeUrl = RedPacketParser.getXmlParamByTag(xml, "nativeurl");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java:96:                String altNativeUrl = RedPacketParser.getXmlParamByTag(content, "nativeurl");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java:122:            String sender = RedPacketParser.getXmlParamByTag(xml, "fromusername");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketMessageHook.java:130:            String exclusiveRecvUser = RedPacketParser.getXmlParamByTag(xml, "exclusive_recv_username");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/notify/RedPacketTemplateFormatter.kt:74:            val xmlSender = RedPacketParser.getXmlParamByTag(content, "fromusername")
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java:552:            String nativeUrl = RedPacketParser.getXmlParamByTag(xml, "nativeurl");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java:553:            if (TextUtils.isEmpty(nativeUrl)) nativeUrl = RedPacketParser.getXmlParamByTag(content, "nativeurl");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java:578:            String exclusiveRecvUser = RedPacketParser.getXmlParamByTag(xml, "exclusive_recv_username");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketSilentHandler.java:128:            String headImg = RedPacketParser.getXmlParamByTag(content, "headimgurl");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketSilentHandler.java:129:            String nickName = RedPacketParser.getXmlParamByTag(content, "sendertitle");
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketHooker.java:268:                    ? RedPacketParser.getXmlParamByTag(content, "exclusive_recv_username")

@@ -1,0 +1,41 @@
+PASS baseline/current parser equivalence: 12240 XML/tag pairs, 1448 transfer/fallback pairs, keyword/scene cases and 400 concurrent transfer reads; no mutable matcher or message cache
+Exception in thread "main" bsh.EvalError: Sourced file: eval string unknown error: Unable to make field private final byte[] java.lang.String.value accessible: module java.base does not "opens java.lang" to unnamed module @52cc8049
+	at String select(String s){ (eval string:1)
+	at bsh.Interpreter.eval(Interpreter.java:782)
+	at bsh.Interpreter.eval(Interpreter.java:837)
+	at bsh.Interpreter.eval(Interpreter.java:820)
+	at bsh.ReflectBehaviorChecks.main(ReflectBehaviorChecks.java:33)
+Caused by: java.lang.reflect.InaccessibleObjectException: Unable to make field private final byte[] java.lang.String.value accessible: module java.base does not "opens java.lang" to unnamed module @52cc8049
+	at java.base/java.lang.reflect.AccessibleObject.throwInaccessibleObjectException(AccessibleObject.java:391)
+	at java.base/java.lang.reflect.AccessibleObject.checkCanSetAccessible(AccessibleObject.java:367)
+	at java.base/java.lang.reflect.AccessibleObject.checkCanSetAccessible(AccessibleObject.java:315)
+	at java.base/java.lang.reflect.Field.checkCanSetAccessible(Field.java:183)
+	at java.base/java.lang.reflect.Field.setAccessible(Field.java:177)
+	at bsh.Invocable.<init>(Invocable.java:80)
+	at bsh.FieldAccess.<init>(Invocable.java:544)
+	at bsh.Invocable.get(Invocable.java:54)
+	at bsh.BshClassManager$MemberCache.<init>(BshClassManager.java:122)
+	at bsh.BshClassManager.lambda$static$0(BshClassManager.java:94)
+	at bsh.util.ValueReferenceMap.get(ValueReferenceMap.java:101)
+	at bsh.BshClassManager.cacheClassInfo(BshClassManager.java:478)
+	at bsh.classpath.ClassManagerImpl.classForName(ClassManagerImpl.java:296)
+	at bsh.NameSpace.classForName(NameSpace.java:1193)
+	at bsh.NameSpace.getImportedClassImpl(NameSpace.java:1172)
+	at bsh.NameSpace.getClassImpl(NameSpace.java:1112)
+	at bsh.NameSpace.getClass(NameSpace.java:1077)
+	at bsh.Name.toClass(Name.java:641)
+	at bsh.BSHAmbiguousName.toClass(BSHAmbiguousName.java:66)
+	at bsh.BSHType.getType(BSHType.java:140)
+	at bsh.BSHReturnType.evalReturnType(BSHReturnType.java:59)
+	at bsh.BSHMethodDeclaration.evalReturnType(BSHMethodDeclaration.java:128)
+	at bsh.BSHMethodDeclaration.eval(BSHMethodDeclaration.java:203)
+	at bsh.Interpreter.eval(Interpreter.java:737)
+	... 3 more
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_source_review.py", line 43, in <module>
+    run(['java', '-Xmx128m', '-cp', current, 'bsh.ReflectBehaviorChecks'])
+  File "/root/Nice/scripts/check_source_review.py", line 18, in run
+    subprocess.run(list(map(str, command)), cwd=root, check=True, timeout=120)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx128m', '-cp', '/tmp/nice-source-review-sv3gvtje/current-engine', 'bsh.ReflectBehaviorChecks']' returned non-zero exit status 1.

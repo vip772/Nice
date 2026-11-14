@@ -612,7 +612,7 @@ public class Interpreter
      * @throws IOException if a file read error occurred. */
     public Object source(URL url, NameSpace namespace)
             throws EvalError, IOException {
-        Interpreter.debug("Sourcing file: ", url.toString());
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Sourcing file: ", url.toString());
         try (Reader fileRead = new FileReader(url.openStream());
              Reader sourceIn = new BufferedReader(fileRead)) {
             return eval(sourceIn, namespace, url.toString());
@@ -628,7 +628,7 @@ public class Interpreter
     public Object source(File file, NameSpace namespace)
             throws EvalError, IOException {
 
-        Interpreter.debug("Sourcing file: ", file);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Sourcing file: ", file);
         Reader sourceIn = new BufferedReader( new FileReader(file) );
         try {
            return eval( sourceIn, namespace, file.getName() );
@@ -706,7 +706,7 @@ public class Interpreter
         String source = readSource(in, sourceFileInfo);
         String statements = preprocessScript(source);
         Object retVal = null;
-        Interpreter.debug("eval: nameSpace = ", nameSpace);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("eval: nameSpace = ", nameSpace);
 
         /*
             Create non-interactive local interpreter for this namespace
@@ -816,7 +816,7 @@ public class Interpreter
         Evaluate the string in this interpreter's global namespace.
     */
     public Object eval( String statements ) throws EvalError {
-        Interpreter.debug("eval(String): ", statements);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("eval(String): ", statements);
         return eval(statements, globalNameSpace, "eval string");
     }
 
@@ -824,7 +824,7 @@ public class Interpreter
      Evaluate the string in this interpreter's global namespace.
      */
     public Object eval( String statements, String sourceName ) throws EvalError {
-        Interpreter.debug("eval(String,String): ", statements, sourceName);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("eval(String,String): ", statements, sourceName);
         return eval(statements, globalNameSpace, sourceName);
     }
 
@@ -1314,7 +1314,7 @@ public class Interpreter
             source( rcfile, globalNameSpace );
         } catch ( Exception e ) {
             // squeltch security exception, filenotfoundexception
-            Interpreter.debug("Could not find rc file: ", e);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Could not find rc file: ", e);
         }
     }
 

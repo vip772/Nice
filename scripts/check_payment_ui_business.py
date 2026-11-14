@@ -25,14 +25,20 @@ f={
 public class UiBusinessChecks {static int successes,failures;static void check(boolean b){if(!b)throw new AssertionError();}static Object invoke(RedPacketUiAutomator a,String n,Class<?>[] types,Object... values)throws Exception{var m=a.getClass().getDeclaredMethod(n,types);m.setAccessible(true);return m.invoke(a,values);}public static void main(String[] args)throws Exception{
 var a=new RedPacketUiAutomator(new com.nice.mm.core.feature.FeatureContext(),UiBusinessChecks.class.getClassLoader(),new com.nice.mm.runtime.features.redpacket.core.RedPacketSettings(),u->false,(u,m,s)->{check(m.equals("1.23元"));successes++;},(u,r)->failures++,null);
 var modePage=new Activity();var modeButton=new Button();modeButton.text="领取";((ViewGroup)modePage.window.root).add(modeButton);
-invoke(a,"handleReceivePage",new Class<?>[]{Object.class,String.class,boolean.class},modePage,"test",true);PaymentResources.last.drain();check(modeButton.clicks==0);
-a.grabMode(u->0);invoke(a,"handleReceivePage",new Class<?>[]{Object.class,String.class,boolean.class},modePage,"test",true);PaymentResources.last.drain();check(modeButton.clicks==1);PaymentResources.last.jobs.clear();
-a.grabMode(u->1);modePage=new Activity();modeButton=new Button();modeButton.text="领取";((ViewGroup)modePage.window.root).add(modeButton);invoke(a,"handleReceivePage",new Class<?>[]{Object.class,String.class,boolean.class},modePage,"test",true);PaymentResources.last.drain();check(modeButton.clicks==0);
+invoke(a,"handleReceivePage",new Class<?>[]{Object.class,boolean.class},modePage,true);PaymentResources.last.drain();check(modeButton.clicks==0);
+a.grabMode(u->0);invoke(a,"handleReceivePage",new Class<?>[]{Object.class,boolean.class},modePage,true);PaymentResources.last.drain();check(modeButton.clicks==1);PaymentResources.last.jobs.clear();
+a.grabMode(u->1);modePage=new Activity();modeButton=new Button();modeButton.text="领取";((ViewGroup)modePage.window.root).add(modeButton);invoke(a,"handleReceivePage",new Class<?>[]{Object.class,boolean.class},modePage,true);PaymentResources.last.drain();check(modeButton.clicks==0);
 var b=new Button();b.text="领取";invoke(a,"clickView",new Class<?>[]{View.class},b);PaymentResources.last.drain();check(b.clicks==1&&PaymentUiResources.last.listener==null);
 b=new Button();b.visibility=1;invoke(a,"clickView",new Class<?>[]{View.class},b);PaymentResources.last.drain();check(b.clicks==0&&PaymentUiResources.last.listener!=null);b.visibility=0;PaymentUiResources.last.listener.onGlobalLayout();check(b.clicks==1&&PaymentUiResources.last.listener==null);
 var activity=new Activity();var group=(ViewGroup)activity.window.root;var deposit=new TextView();deposit.text="已存入零钱";var amount=new TextView();amount.text="1.23元";group.add(deposit);group.add(amount);check((boolean)invoke(a,"checkAndCloseIfSuccess",new Class<?>[]{Activity.class,String.class,boolean.class},activity,"packet",false));check(activity.finished&&successes==1);
 activity=new Activity();var fail=new TextView();fail.text="手慢了";((ViewGroup)activity.window.root).add(fail);check((boolean)invoke(a,"checkAndCloseIfFailed",new Class<?>[]{Activity.class,String.class},activity,"packet"));check(activity.finished&&failures==1);
 activity=new Activity();invoke(a,"startContinuousCheck",new Class<?>[]{Activity.class,String.class},activity,"packet");var callback=PaymentResources.last.jobs.values().iterator().next();for(var field:callback.getClass().getDeclaredFields())check(!Activity.class.isAssignableFrom(field.getType()));
+for(String text:new String[]{"","0.01元","123456.78 元","已存入","nothing","1.23","1234567.89","1.23元\\nextra","amount 3.45元"}) {
+var amountView=new TextView();amountView.text=text;String expected=null;var unit=java.util.regex.Pattern.compile("(\\\\d+(?:\\\\.\\\\d+)?)\\\\s*元").matcher(text);
+if(unit.find())expected=unit.group(0);else {var number=java.util.regex.Pattern.compile("(\\\\d+(?:\\\\.\\\\d+)?)").matcher(text);if(number.find()&&number.group(1).length()<=6&&number.group(1).contains("."))expected=number.group(1)+"元";}
+check(java.util.Objects.equals(expected,invoke(a,"findAmountInSubtree",new Class<?>[]{View.class},amountView)));
+check((boolean)invoke(a,"checkSuccessStatus",new Class<?>[]{View.class},amountView)==(text.contains("已存入")||text.matches(".*\\\\d+\\\\.\\\\d+元.*")));
+}
 a.destroy();PaymentResources.last.drain();check(PaymentResources.last.jobs.isEmpty());System.out.println("PASS: real UI business ready button immediate click, deferred layout click once, success amount/receipt callback and exit, failure callback and exit, weak page polling and close; Android/settings/resource doubles");}}
 '''
 }

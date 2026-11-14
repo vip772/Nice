@@ -1,0 +1,71 @@
+script-engine/src/main/java/bsh/BshClassManager.java:396:            Interpreter.debug("Loading class from source file: " + fileName);
+script-engine/src/main/java/bsh/BshClassManager.java:405:            Interpreter.debug("Class not found in source file: " + name);
+script-engine/src/main/java/bsh/BSHPrimarySuffix.java:227:            Interpreter.debug("doIndex: "+e);
+script-engine/src/main/java/bsh/BshArray.java:51:        Interpreter.debug("getIndex: ", array, ", index=", index);
+script-engine/src/main/java/bsh/Reflect.java:217:        if (Interpreter.DEBUG.get()) Interpreter.debug("invoke static Method");
+script-engine/src/main/java/bsh/Reflect.java:454:        if (Interpreter.DEBUG.get()) Interpreter.debug("resolved java method: ", method, " on class: ", clas);
+script-engine/src/main/java/bsh/Reflect.java:497:        if (Interpreter.DEBUG.get()) Interpreter.debug("Looking for most specific constructor: ", clas);
+script-engine/src/main/java/bsh/Reflect.java:530:        if (Interpreter.DEBUG.get()) Interpreter.debug("find most specific BshMethod for: "+
+script-engine/src/main/java/bsh/Reflect.java:538:        if (Interpreter.DEBUG.get()) Interpreter.debug("find most specific extension method for:" +
+script-engine/src/main/java/bsh/Reflect.java:601:                Interpreter.debug("  "+i+":"+methods.get(i).toString()+" "+methods.get(i).getClass().getName());
+script-engine/src/main/java/bsh/Reflect.java:625:            if (Interpreter.DEBUG.get()) Interpreter.debug(" remap: "+remap);
+script-engine/src/main/java/bsh/Reflect.java:626:            if (Interpreter.DEBUG.get()) Interpreter.debug(" match:"+match);
+script-engine/src/main/java/bsh/Reflect.java:658:            if (Interpreter.DEBUG.get()) Interpreter.debug(" remap (varargs): "+Arrays.toString(remap.toArray(new Integer[0])));
+script-engine/src/main/java/bsh/Reflect.java:659:            if (Interpreter.DEBUG.get()) Interpreter.debug(" match (varargs):"+match);
+script-engine/src/main/java/bsh/Reflect.java:677:        if (Interpreter.DEBUG.get()) Interpreter.debug("find most specific Invocable for: "+
+script-engine/src/main/java/bsh/Reflect.java:706:                Interpreter.debug("  "+i+"="+methods.get(i).toString());
+script-engine/src/main/java/bsh/Reflect.java:728:            if (Interpreter.DEBUG.get()) Interpreter.debug(" remap="+Arrays.toString(remap.toArray(new Integer[0])));
+script-engine/src/main/java/bsh/Reflect.java:729:            if (Interpreter.DEBUG.get()) Interpreter.debug(" match="+match);
+script-engine/src/main/java/bsh/Reflect.java:765:        if (Interpreter.DEBUG.get()) Interpreter.debug(" remap (varargs) ="+Arrays.toString(remap.toArray(new Integer[0])));
+script-engine/src/main/java/bsh/Reflect.java:766:        if (Interpreter.DEBUG.get()) Interpreter.debug(" match (varargs) ="+match);
+script-engine/src/main/java/bsh/Reflect.java:894:            if (Interpreter.DEBUG.get()) Interpreter.debug("property getter not found");
+script-engine/src/main/java/bsh/Reflect.java:900:            if (Interpreter.DEBUG.get()) Interpreter.debug("Property accessor threw exception");
+script-engine/src/main/java/bsh/Reflect.java:995:            Interpreter.debug(msg, method, " with args:");
+script-engine/src/main/java/bsh/Reflect.java:998:                Interpreter.debug("args[", i, "] = ", arg, " type = ", (arg == null ? "<unknown>" : arg.getClass()));
+script-engine/src/main/java/bsh/Parser.java:321:Interpreter.debug("End of File!");
+script-engine/src/main/java/bsh/ClassGeneratorUtil.java:161:        Interpreter.debug("Generate class ", type, " ", fqClassName, " cons:",
+script-engine/src/main/java/bsh/ClassGenerator.java:123:            Interpreter.debug("Define ", fqClassName, " as ", genClass);
+script-engine/src/main/java/bsh/ClassGenerator.java:132:        Interpreter.debug(classStaticNameSpace);
+script-engine/src/main/java/bsh/BSHUnaryExpression.java:64:        Interpreter.debug("lhsUnaryOperation");
+script-engine/src/main/java/bsh/NameSpace.java:576:        // Interpreter.debug("No class manager namespace:" +this);
+script-engine/src/main/java/bsh/NameSpace.java:649:        Interpreter.debug("Get variable: ", name, " = ", var);
+script-engine/src/main/java/bsh/NameSpace.java:810:        Interpreter.debug("Get method: ", name, " ", this );
+script-engine/src/main/java/bsh/NameSpace.java:934:        Interpreter.debug("Get command: ", name);
+script-engine/src/main/java/bsh/NameSpace.java:943:            Interpreter.debug("searching for script: " + scriptPath);
+script-engine/src/main/java/bsh/NameSpace.java:956:            Interpreter.debug("searching for class: " + className);
+script-engine/src/main/java/bsh/NameSpace.java:1053:            Interpreter.debug(e.toString());
+script-engine/src/main/java/bsh/NameSpace.java:1126:        Interpreter.debug("getClass(): ", name, " not found in ", this);
+script-engine/src/main/java/bsh/NameSpace.java:1157:            Interpreter.debug(
+script-engine/src/main/java/bsh/Name.java:275:            Interpreter.debug( "trying class: ", evalName);
+script-engine/src/main/java/bsh/Name.java:298:            Interpreter.debug( "not a class, trying var prefix ", evalName );
+script-engine/src/main/java/bsh/Name.java:391:                Interpreter.debug("Name call to getStaticFieldValue, class: ",
+script-engine/src/main/java/bsh/Name.java:395:                Interpreter.debug("field reflect error: ", e);
+script-engine/src/main/java/bsh/Name.java:724:            Interpreter.debug("found This reference evaluating LHS");
+script-engine/src/main/java/bsh/Name.java:872:        Interpreter.debug("invokeMethod: trying static - ", targetName);
+script-engine/src/main/java/bsh/Name.java:900:        Interpreter.debug( "invokeLocalMethod: ", value );
+script-engine/src/main/java/bsh/BshMethod.java:306:        Interpreter.debug("Bsh method invoke: ", this.name, " overrideNameSpace: ", overrideNameSpace);
+script-engine/src/main/java/bsh/BshMethod.java:485:            // Interpreter.debug("varArgs= "+name+" "+varArgs.getClass().getName());
+script-engine/src/main/java/bsh/BshMethod.java:486:            // Interpreter.debug("Varargs processing for "+name+" "+Arrays.toString(argValues));
+script-engine/src/main/java/bsh/BshMethod.java:487:            // Interpreter.debug(" parameter types "+Arrays.toString(paramTypes));
+script-engine/src/main/java/bsh/BshMethod.java:488:            // Interpreter.debug(" varArg comp type="+lastP.getComponentType());
+script-engine/src/main/java/bsh/LHS.java:185:            Interpreter.debug(e.getMessage());
+script-engine/src/main/java/bsh/LHS.java:295:            Interpreter.debug("Assignment: " + e.getMessage());
+script-engine/src/main/java/bsh/BSHTryStatement.java:90:            Interpreter.debug("Evaluate try block");
+script-engine/src/main/java/bsh/BSHTryStatement.java:98:            Interpreter.debug("TargetError from try block: ", e);
+script-engine/src/main/java/bsh/BSHTryStatement.java:105:            Interpreter.debug("EvalException from try block: ", e);
+script-engine/src/main/java/bsh/BSHTryStatement.java:117:                Interpreter.debug("Try with resources: autoClose");
+script-engine/src/main/java/bsh/BSHTryStatement.java:130:                Interpreter.debug("Try catch thrown: ", thrown);
+script-engine/src/main/java/bsh/Interpreter.java:227:            Interpreter.debug("Time to initialize interpreter: interactive=",
+script-engine/src/main/java/bsh/Interpreter.java:615:        Interpreter.debug("Sourcing file: ", url.toString());
+script-engine/src/main/java/bsh/Interpreter.java:631:        Interpreter.debug("Sourcing file: ", file);
+script-engine/src/main/java/bsh/Interpreter.java:709:        Interpreter.debug("eval: nameSpace = ", nameSpace);
+script-engine/src/main/java/bsh/Interpreter.java:819:        Interpreter.debug("eval(String): ", statements);
+script-engine/src/main/java/bsh/Interpreter.java:827:        Interpreter.debug("eval(String,String): ", statements, sourceName);
+script-engine/src/main/java/bsh/Interpreter.java:1317:            Interpreter.debug("Could not find rc file: ", e);
+script-engine/src/main/java/bsh/classpath/ClassManagerImpl.java:163:            Interpreter.debug("absoluteNonClass list hit: ", name);
+script-engine/src/main/java/bsh/classpath/ClassManagerImpl.java:167:        Interpreter.debug("Trying to load class: ", name);
+script-engine/src/main/java/bsh/classpath/ClassManagerImpl.java:175:                Interpreter.debug("overlay loader failed for '", "' - ", e);
+script-engine/src/main/java/bsh/classpath/ClassManagerImpl.java:574:                Interpreter.debug("tried to remove non-existent weak ref: ", deadref);
+script-engine/src/main/java/bsh/BSHArrayDimensions.java:57:        Interpreter.debug("array base type = ", type);
+script-engine/src/main/java/bsh/BSHAllocationExpression.java:164:            Interpreter.debug("The constructor threw an exception:\n\t"
+script-engine/src/main/java/bsh/BSHArrayInitializer.java:189:                Interpreter.debug("illegal arg", e);

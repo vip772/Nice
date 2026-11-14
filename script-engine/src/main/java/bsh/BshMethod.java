@@ -303,7 +303,7 @@ public class BshMethod implements Serializable, Cloneable, BshClassManager.Liste
             Node callerInfo, boolean overrideNameSpace, Object extensionReceiver )
         throws EvalError
     {
-        Interpreter.debug("Bsh method invoke: ", this.name, " overrideNameSpace: ", overrideNameSpace);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Bsh method invoke: ", this.name, " overrideNameSpace: ", overrideNameSpace);
         if ( argValues != null )
             for (int i=0; i<argValues.length; i++)
                 if ( argValues[i] == null )

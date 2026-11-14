@@ -160,11 +160,11 @@ public class ClassManagerImpl extends BshClassManager
 
         // check negative cache
         if ( absoluteNonClasses.contains(name) ) {
-            Interpreter.debug("absoluteNonClass list hit: ", name);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("absoluteNonClass list hit: ", name);
             return null;
         }
 
-        Interpreter.debug("Trying to load class: ", name);
+        if (Interpreter.DEBUG.get()) Interpreter.debug("Trying to load class: ", name);
 
         // Check explicitly mapped (reloaded) class...
         final ClassLoader overlayLoader = getLoaderForClass( name );
@@ -172,7 +172,7 @@ public class ClassManagerImpl extends BshClassManager
             try {
                 c = overlayLoader.loadClass(name);
             } catch ( Exception e ) {
-                Interpreter.debug("overlay loader failed for '", "' - ", e);
+                if (Interpreter.DEBUG.get()) Interpreter.debug("overlay loader failed for '", "' - ", e);
             }
             // Should be there since it was explicitly mapped
             // throw an error?
@@ -571,7 +571,7 @@ public class ClassManagerImpl extends BshClassManager
         Reference<? extends Listener> deadref;
         while ((deadref = refQueue.poll()) != null) {
             if (!listeners.remove(deadref))
-                Interpreter.debug("tried to remove non-existent weak ref: ", deadref);
+                if (Interpreter.DEBUG.get()) Interpreter.debug("tried to remove non-existent weak ref: ", deadref);
         }
     }
 

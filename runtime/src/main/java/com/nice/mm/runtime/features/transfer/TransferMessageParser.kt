@@ -23,6 +23,23 @@ data class TransferMessageInfo(
 private val PENDING_PAY_SUBTYPES = setOf("1", "7", "21", "27")
 
 object TransferMessageParser {
+    // Fixed parsing rules retain no message data.
+    private val TAG_PATTERNS by lazy {
+        listOf(
+            "feederval", "feedesc", "fromusername", "invalidtime",
+            "payer_username", "payerusername", "paysubtype", "receiver_username",
+            "receiverusername", "total_fee", "tousername", "trans_id",
+            "transaction_id", "transactionid", "transcationid", "transfer_attach",
+            "transfer_id", "transferattach", "transferid"
+        ).associateWith { tag ->
+            Pattern.compile(
+                "<$tag\\b[^>]*>\\s*(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?\\s*</$tag>",
+                Pattern.CASE_INSENSITIVE or Pattern.DOTALL
+            )
+        }
+    }
+    private val NON_AMOUNT = Regex("[^0-9.]")
+
     fun isLikelyTransferText(content: String?): Boolean {
         val xml = extractXml(content)
         return xml.isNotBlank() && looksLikeTransfer(xml)
@@ -46,9 +63,9 @@ object TransferMessageParser {
             .ifBlank { tag(xml, "receiverusername") }
             .ifBlank { tag(xml, "tousername") }
         val invalidTime = tag(xml, "invalidtime").toIntOrNull() ?: 0
-        val totalFee = tag(xml, "total_fee").toIntOrNull()
-            ?: tag(xml, "feederval").toIntOrNull()
-            ?: amountToFen(parseAmount(xml))
+        val explicitFee = tag(xml, "total_fee").toIntOrNull() ?: tag(xml, "feederval").toIntOrNull()
+        val amount = explicitFee?.let { it / 100.0 } ?: parseAmount(xml)
+        val totalFee = explicitFee ?: amountToFen(amount)
         val paySubtype = tag(xml, "paysubtype")
         return TransferMessageInfo(
             transactionId = transactionId,
@@ -57,7 +74,7 @@ object TransferMessageParser {
             receiverUsername = receiver,
             invalidTime = invalidTime,
             totalFee = totalFee,
-            amount = parseAmount(xml),
+            amount = amount,
             paySubtype = paySubtype,
             transferAttach = tag(xml, "transfer_attach").ifBlank { tag(xml, "transferattach") },
             rawXml = xml
@@ -92,10 +109,7 @@ object TransferMessageParser {
     private fun tag(xml: String, tag: String): String {
         if (xml.isBlank() || tag.isBlank()) return ""
         return try {
-            val pattern = Pattern.compile(
-                "<$tag\\b[^>]*>\\s*(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?\\s*</$tag>",
-                Pattern.CASE_INSENSITIVE or Pattern.DOTALL
-            )
+            val pattern = TAG_PATTERNS.getValue(tag)
             pattern.matcher(xml).let { matcher ->
                 if (matcher.find()) matcher.group(1)?.trim().orEmpty() else ""
             }
@@ -105,10 +119,8 @@ object TransferMessageParser {
     }
 
     private fun parseAmount(xml: String): Double {
-        val fen = tag(xml, "total_fee").toIntOrNull() ?: tag(xml, "feederval").toIntOrNull()
-        if (fen != null) return fen / 100.0
         val desc = tag(xml, "feedesc")
-        val numeric = desc.replace(Regex("[^0-9.]"), "")
+        val numeric = desc.replace(NON_AMOUNT, "")
         return numeric.toDoubleOrNull() ?: 0.0
     }
 

@@ -361,17 +361,6 @@ internal class MessageDetailsRuntime(
         return state
     }
 
-    private fun isLikelyViewHolderClass(clazz: Class<*>?): Boolean {
-        if (clazz == null) return false
-        if (findRootField(clazz) != null) return true
-        var current: Class<*>? = clazz
-        while (current != null && current != Any::class.java) {
-            if (declaredFields(current).any { it.type == View::class.java }) return true
-            current = current.superclass
-        }
-        return false
-    }
-
     private fun bindBottomMessageDetails(
         bindObject: Any?,
         args: Array<Any?>?,
@@ -2114,7 +2103,6 @@ internal class MessageDetailsRuntime(
         return view
     }
 
-
     private fun holderCardContainer(holder: Any, row: ViewGroup): View? {
         MessageDetailsCardHierarchy.templateHolderClass(holder.javaClass)?.let { declaringClass ->
             val field = declaredFields(declaringClass).firstOrNull {
@@ -2266,7 +2254,6 @@ internal class MessageDetailsRuntime(
         }
         return true
     }
-
 
     private fun timeLabelDetailsAnchor(label: TextView): BottomDetailsAnchor? {
         val parent = label.parent as? ViewGroup ?: return null

@@ -186,7 +186,7 @@ class BSHArrayInitializer extends SimpleNode {
                 Array.set(array, i,
                         normalizeEntry(entry, entryType, dimensions, callstack));
             } catch( IllegalArgumentException e ) {
-                Interpreter.debug("illegal arg", e);
+                if (Interpreter.DEBUG.get()) Interpreter.debug("illegal arg", e);
                 throwTypeError( baseType, entry, i, callstack );
             }
         }

@@ -1,0 +1,146 @@
+{
+  "results": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_logging.py",
+        "--json-jar",
+        "/tmp/join-json-20240303.jar"
+      ],
+      "exit_code": 0,
+      "seconds": 8.73,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_logging.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_detection_joint.py"
+      ],
+      "exit_code": 0,
+      "seconds": 32.08,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_detection_joint.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_notifications.py"
+      ],
+      "exit_code": 0,
+      "seconds": 3.05,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_notifications.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 104.22,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_page_sdk.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_reply_runtime.py"
+      ],
+      "exit_code": 0,
+      "seconds": 3.38,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_reply_runtime.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_root_lifecycle.py"
+      ],
+      "exit_code": 0,
+      "seconds": 28.61,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_root_lifecycle.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 93.34,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_runtime_sdk.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_payment_ui_business.py"
+      ],
+      "exit_code": 0,
+      "seconds": 3.46,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_payment_ui_business.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_plugin_examples.py"
+      ],
+      "exit_code": 0,
+      "seconds": 17.01,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_plugin_examples.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "exit_code": 0,
+      "seconds": 12.5,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_plugin_script.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "exit_code": 1,
+      "seconds": 50.79,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_plugin_services.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 45.61,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_project.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_source_review.py"
+      ],
+      "exit_code": 0,
+      "seconds": 50.05,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_source_review.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_swipe_quote.py"
+      ],
+      "exit_code": 0,
+      "seconds": 118.24,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_swipe_quote.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_transfer_behavior.py"
+      ],
+      "exit_code": 0,
+      "seconds": 34.48,
+      "log": "docs/evidence/source-review-1048/parallel-run/check_transfer_behavior.log"
+    }
+  ],
+  "input_count": 808,
+  "inputs_unchanged": true,
+  "changed_inputs": [],
+  "boundary": "SDK/static/JVM only; no Gradle/APK/R8/ART/device or performance acceptance",
+  "archive_note": "Copied before sequential retry; only log paths adjusted to the archived directory. Original return codes and input hashes preserved."
+}

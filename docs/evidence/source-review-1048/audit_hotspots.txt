@@ -1,0 +1,102 @@
+app/src/main/java/com/nice/mm/MessageDetailsActivity.kt:79:            main.postDelayed(timeout, 10_000)
+app/src/main/java/com/nice/mm/MessageDetailsActivity.kt:124:    private fun payload() = if (value.text == initial) original else value.text.replace(Regex(">\\s+<"), "><")
+app/src/main/java/com/nice/mm/MessageDetailsActivity.kt:163:            main.postDelayed(timeout, 15_000)
+app/src/main/java/com/nice/mm/contacts/ContactSnapshotStore.kt:117:        private val FILE_NAME = Regex("[0-9a-f]{64}\\.bin")
+app/src/main/java/com/nice/mm/SettingsModel.kt:55:            main.postDelayed(commitEdits, 400)
+app/src/main/java/com/nice/mm/SettingsModel.kt:172:        main.postDelayed(timeout, if (action == PluginProtocol.LIST) 5000 else 30000)
+app/src/main/java/com/nice/mm/SettingsModel.kt:272:            if (observing && !cleared) main.postDelayed(storageChanged, 120)
+app/src/main/java/com/nice/mm/SettingsModel.kt:422:        main.postDelayed(transferAccountsTimeout, 10000)
+app/src/main/java/com/nice/mm/SettingsModel.kt:436:                ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "bin"
+app/src/main/java/com/nice/mm/SettingsModel.kt:446:                ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "audio"
+app/src/main/java/com/nice/mm/SettingsModel.kt:473:                contactTimeout = Runnable { action() }.also { main.postDelayed(it, 10000) }
+app/src/main/java/com/nice/mm/ui/GradientEditor.kt:70:                val valid = hex.matches(Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"))
+runtime/src/main/java/com/nice/mm/runtime/plugin/PluginOwner.java:42:        worker = new ThreadPoolExecutor(1, 1, 15, TimeUnit.SECONDS, new ArrayBlockingQueue<>(16), task -> {
+runtime/src/main/java/com/nice/mm/runtime/plugin/PluginOwner.java:43:            Thread thread = new Thread(() -> {
+runtime/src/main/java/com/nice/mm/runtime/plugin/PluginOwner.java:51:        }, new ThreadPoolExecutor.AbortPolicy()) {
+runtime/src/main/java/com/nice/mm/runtime/plugin/PluginOwner.java:188:        if (!main.postDelayed(work, millis)) {
+runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:349:        final ThreadLocal<com.nice.mm.core.feature.FeatureInterceptor> current = new ThreadLocal<>();
+runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java:241:        for (StackTraceElement frame : failure.getStackTrace()) {
+runtime/src/main/java/com/nice/mm/runtime/plugin/HostPluginRuntime.java:287:                            runtime.main.postDelayed(runtime.deleteTimeout, 10000);
+runtime/src/main/java/com/nice/mm/runtime/plugin/HostPluginRuntime.java:482:            if (bound) main.postDelayed(bindTimeout, 5000);
+runtime/src/main/java/com/nice/mm/runtime/plugin/PluginBrokerService.java:189:            main.postDelayed(timeout, 5000);
+runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java:77:        var pattern = java.util.regex.Pattern.compile("nice-media:([a-f0-9]{64}(?:\\.[a-z0-9]{1,10})?)(?![a-zA-Z0-9.])");
+core/src/main/java/com/nice/mm/core/feature/CustomBalanceSettings.java:19:    private static final Pattern AMOUNT = Pattern.compile("[+-]?\\d+(?:\\.\\d+)?");
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeHost.kt:104:        check(table.matches(Regex("[A-Za-z0-9_]{1,128}")))
+runtime/src/main/java/com/nice/mm/runtime/plugin/IsolatedPluginService.java:19:            new ThreadPoolExecutor(
+runtime/src/main/java/com/nice/mm/runtime/plugin/IsolatedPluginService.java:25:                    task -> new Thread(task, "NiceScript"),
+runtime/src/main/java/com/nice/mm/runtime/plugin/IsolatedPluginService.java:26:                    new ThreadPoolExecutor.AbortPolicy());
+runtime/src/main/java/com/nice/mm/runtime/plugin/IsolatedPluginService.java:89:                main.postDelayed(expired, 1000);
+runtime/src/main/java/com/nice/mm/runtime/plugin/IsolatedPluginService.java:121:                        main.postDelayed(expired, 2000);
+core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java:11:    private static final java.util.regex.Pattern TOKENS = java.util.regex.Pattern.compile("\\{(name|content|sendTime|recallTime)\\}");
+core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java:13:    private static final Pattern AT = Pattern.compile("<atuserlist(?:\\s[^>]*)?>([\\s\\S]*?)</atuserlist>");
+core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java:14:    private static final Pattern AT_ALL = Pattern.compile(
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeResources.java:24:            public boolean enqueue(Runnable action, long delay) { return handler.postDelayed(action, delay); }
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeResources.java:34:    boolean post(String key, Runnable action) { return postDelayed(key, 0, action); }
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeResources.java:35:    boolean postDelayed(String key, long delay, Runnable action) {
+runtime/src/main/java/com/nice/mm/runtime/features/balance/CustomBalanceFeature.kt:416:        for (frame in BalanceTargets.currentStack()) {
+runtime/src/main/java/com/nice/mm/runtime/features/balance/CustomBalanceFeature.kt:491:        private val WHITESPACE = Regex("\\s+")
+core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java:17:        executor = new ThreadPoolExecutor(threads, threads, 15, TimeUnit.SECONDS,
+core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java:19:                    Thread thread = new Thread(work, "Nice-work"); thread.setDaemon(true); return thread;
+core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java:20:                }, new ThreadPoolExecutor.AbortPolicy());
+runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt:35:            Pattern.compile(
+runtime/src/main/java/com/nice/mm/runtime/features/transfer/TransferMessageParser.kt:41:    private val NON_AMOUNT = Regex("[^0-9.]")
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:75:        if (!resources.postDelayed(expireKey, 10_000) {
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:222:        return Regex("<(?:length|voicelength)>(\\d+)</(?:length|voicelength)>", RegexOption.IGNORE_CASE)
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:731:                if (!resources.postDelayed("message-tail-" + System.identityHashCode(list), 1550L) { timeout.run() }) finish()
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:2594:        private val MESSAGE_DETAILS_TOKEN_PATTERN = Regex("\\$\\{([A-Za-z][A-Za-z0-9]*)\\}|\\$([A-Za-z][A-Za-z0-9]*)")
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:2595:        private val AT_USER_LIST_PATTERN = Regex(
+core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java:27:        executor = new ThreadPoolExecutor(1, 1, 15, TimeUnit.SECONDS,
+core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java:29:                    Thread thread = new Thread(work, "Nice-control");
+core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java:31:                }, new ThreadPoolExecutor.AbortPolicy());
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:389:            Matcher matcher = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*元").matcher(text);
+runtime/src/main/java/com/nice/mm/runtime/features/redpacket/grab/RedPacketUiAutomator.java:391:            Matcher number = Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(text);
+runtime/src/main/java/com/nice/mm/runtime/host/profile/ProfileRealNameQuery.kt:188:    private val HEX_IDENTIFIER = Regex("[0-9a-fA-F]{24,64}")
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:403:        private val quoteTokens by lazy { Regex("<!\\[CDATA\\[.*?]]>|<!--.*?-->|</?([A-Za-z_][A-Za-z0-9_:.-]*)\\b[^>]*>",
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:407:                Regex("<$tag>\\s*<!\\[CDATA\\[(.*?)]]>\\s*</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:410:                Regex("<$tag>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:704:            val cdata = (rules?.cdata ?: Regex("<$tag>\\s*<!\\[CDATA\\[(.*?)]]>\\s*</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)))
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:707:            val plain = (rules?.plain ?: Regex("<$tag>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)))
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:715:            val section = Regex("<$tag\\b[^>]*>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:723:            val pattern = Regex("\\b$attr\\s*=\\s*(['\"])(.*?)\\1", RegexOption.IGNORE_CASE)
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:732:            val match1 = Regex("$escaped\\s*=\\s*(['\"])(.*?)\\1", RegexOption.IGNORE_CASE).find(raw)
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:734:            val match2 = Regex("$escaped\\s*=\\s*<!\\[CDATA\\[(.*?)]]>", RegexOption.IGNORE_CASE).find(raw)
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:736:            val match3 = Regex("$escaped\\s*=\\s*([^,;\\s}]+)", RegexOption.IGNORE_CASE).find(raw)
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatMessage.kt:778:            return Regex("&#(x[0-9a-fA-F]+|[0-9]+);").replace(value) { match ->
+runtime/src/main/java/com/nice/mm/runtime/features/antirecall/SelfRecallProtection.java:11:    private final ThreadLocal<Target> active = new ThreadLocal<>();
+runtime/src/main/java/com/nice/mm/runtime/host/profile/ProfileResources.java:44:                                return handler.postDelayed(action, delay);
+runtime/src/main/java/com/nice/mm/runtime/host/profile/ProfileResources.java:60:                                return handler.postDelayed(action, delay);
+runtime/src/main/java/com/nice/mm/runtime/host/profile/WeChatIdRules.kt:4:    private val HEX_REGEX = Regex("[0-9a-fA-F]{24,64}")
+runtime/src/main/java/com/nice/mm/runtime/host/profile/WeChatIdRules.kt:5:    private val LONG_DIGIT_REGEX = Regex("[0-9]{12,}")
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:973:        resources.postDelayed("swipe-keyboard", delay) {
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:974:            val input = findNativeQuoteInput(footer) ?: return@postDelayed
+runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionRendering.java:58:    private final ThreadLocal<BindFrame> binding = new ThreadLocal<>();
+runtime/src/main/java/com/nice/mm/runtime/host/balance/BalanceTargets.kt:32:    fun currentStack(): Array<StackTraceElement> = Thread.currentThread().stackTrace
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentFavoriteSender.java:134:        if (!main.postDelayed(() -> {
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentFavoriteSender.java:250:        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("<" + tag + "(?:\\s[^>]*)?>(.*?)</" + tag + ">",
+runtime/src/main/java/com/nice/mm/runtime/features/mention/EmojiMentions.java:23:    private final ThreadLocal<Send> scope = new ThreadLocal<>();
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentXmlSender.java:15:    private static final Pattern APPID = Pattern.compile("<appmsg\\b[^>]*\\bappid\\s*=\\s*([\"'])(.*?)\\1", Pattern.CASE_INSENSITIVE);
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentXmlSender.java:16:    private static final Pattern SOURCE = Pattern.compile("<sourcedisplayname>\\s*(?:<!\\[CDATA\\[)?(.*?)(?:]]>)?\\s*</sourcedisplayname>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentXmlSender.java:17:    private static final Pattern MSGSOURCE = Pattern.compile("<msgsource\\b[^>]*>.*?</msgsource>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionExtensionFeature.java:24:    private final ThreadLocal<Replacement> replacement = new ThreadLocal<>();
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:88:            if (!root.postDelayed(poll, 32L)) {
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageResources.java:21:            public boolean enqueue(Runnable action, long delay) { return handler.postDelayed(action, delay); }
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageResources.java:31:    public boolean postDelayed(String key, long delay, Runnable action) { return isActive() && main.post(key, delay, action); }
+runtime/src/main/java/com/nice/mm/runtime/host/media/AutoCacheRuntime.java:67:            public boolean enqueue(Runnable callback, long delay) { return handler.postDelayed(callback, delay); }
+runtime/src/main/java/com/nice/mm/runtime/host/media/MediaPageResources.java:23:            public boolean enqueue(Runnable action, long delay) { return handler.postDelayed(action, delay); }
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMainQueue.java:18:                return handler.postDelayed(callback, delayMillis);
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketReflector.java:143:            Pattern pattern = Pattern.compile("\"" + Pattern.quote(key)
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:15:    private static final Pattern KEYWORD_SPLIT = Pattern.compile("[|,，\\n\\r]+");
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:30:            this(Pattern.compile("<" + tag + "><!\\[CDATA\\[(.*?)\\]></" + tag + ">"),
+runtime/src/main/java/com/nice/mm/runtime/host/payment/RedPacketParser.java:31:                    Pattern.compile("<" + tag + ">(.*?)</" + tag + ">"));
+runtime/src/main/java/com/nice/mm/runtime/host/media/CacheMessage.java:11:            this(Pattern.compile("<" + name + ">\\s*<!\\[CDATA\\[(.*?)]]>\\s*</" + name + ">", Pattern.CASE_INSENSITIVE | Pattern.DOTALL),
+runtime/src/main/java/com/nice/mm/runtime/host/media/CacheMessage.java:12:                    Pattern.compile("<" + name + ">(.*?)</" + name + ">", Pattern.CASE_INSENSITIVE | Pattern.DOTALL));
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentComponentQueue.java:11:    public boolean post(Runnable work) { return postDelayed(work, 0); }
+runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentComponentQueue.java:12:    public boolean postDelayed(Runnable work, long delay) {
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:11:        private val quoteTokens by lazy { Regex("<!\\[CDATA\\[.*?]]>|<!--.*?-->|</?([A-Za-z_][A-Za-z0-9_:.-]*)\\b[^>]*>",
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:15:                Regex("<$tag>\\s*<!\\[CDATA\\[(.*?)]]>\\s*</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:18:                Regex("<$tag>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:134:            val cdata = (rules?.cdata ?: Regex("<$tag>\\s*<!\\[CDATA\\[(.*?)]]>\\s*</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)))
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:137:            val plain = (rules?.plain ?: Regex("<$tag>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)))
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:145:            val match1 = Regex("$escaped\\s*=\\s*(['\"])(.*?)\\1", RegexOption.IGNORE_CASE).find(raw)
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:147:            val match2 = Regex("$escaped\\s*=\\s*<!\\[CDATA\\[(.*?)]]>", RegexOption.IGNORE_CASE).find(raw)
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageMentions.kt:149:            val match3 = Regex("$escaped\\s*=\\s*([^,;\\s}]+)", RegexOption.IGNORE_CASE).find(raw)

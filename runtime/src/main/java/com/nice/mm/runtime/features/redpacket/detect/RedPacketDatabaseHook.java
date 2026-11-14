@@ -11,7 +11,6 @@ import com.nice.mm.runtime.host.payment.PaymentReflection;
 
 import java.lang.reflect.Method;
 
-
 /**
  * 数据库插入兜底监听。
  * AddMsg Hook 失效或错过时，从 message 表写入的 ContentValues 中再次识别红包。
@@ -332,7 +331,6 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
         });
     }
 
-
     public RedPacketDatabaseHook(
             FeatureContext featureContext,
             ClassLoader classLoader,
@@ -522,36 +520,12 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
             }
         }
     }
-    private boolean hasContentValuesArg(Method method) {
-        try {
-            Class<?>[] types = method.getParameterTypes();
-            if (types == null || types.length < 2) return false;
-            for (Class<?> type : types) {
-                if (ContentValues.class.isAssignableFrom(type)) return true;
-            }
-        } catch (Throwable ignored) {}
-        return false;
-    }
 
     private ContentValues findContentValuesArg(Object[] args) {
         if (args == null) return null;
         for (Object arg : args) {
             if (arg instanceof ContentValues) return (ContentValues) arg;
         }
-        return null;
-    }
-
-    private String findTableNameArg(Object[] args) {
-        if (args == null) return null;
-        try {
-            if (args.length > 0 && args[0] instanceof String) return String.valueOf(args[0]);
-            for (Object arg : args) {
-                if (!(arg instanceof String)) continue;
-                String value = String.valueOf(arg);
-                String lower = value.toLowerCase();
-                if ("message".equals(lower) || lower.contains("message")) return value;
-            }
-        } catch (Throwable ignored) {}
         return null;
     }
 

@@ -224,7 +224,7 @@ class BSHPrimarySuffix extends SimpleNode
                     indexVal, Integer.TYPE, Types.ASSIGNMENT );
             index = (int) Primitive.castWrapper(Integer.TYPE, indexVal);
         } catch( Exception e ) {
-            Interpreter.debug("doIndex: "+e);
+            if (Interpreter.DEBUG.get()) Interpreter.debug("doIndex: "+e);
             throw new EvalError(
                 "Array index does not evaluate to an integer.",
                 callerInfo, callstack, e);

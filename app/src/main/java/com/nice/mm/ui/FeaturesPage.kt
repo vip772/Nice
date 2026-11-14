@@ -1,6 +1,5 @@
 package com.nice.mm.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -65,7 +64,7 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
             onClick = { navigate(ENABLED_FEATURES_ROUTE) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Text("已开启功能（$enabledCount）", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text("总功能（${com.nice.mm.core.feature.FeatureCatalog.all().size}） · 已开启（$enabledCount）", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),

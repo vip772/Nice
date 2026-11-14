@@ -182,7 +182,7 @@ class LHS implements ParserConstants, Serializable {
         if ( type == PROPERTY ) try {
             return Reflect.getObjectProperty(object, this.propName);
         } catch(ReflectError e) {
-            Interpreter.debug(e.getMessage());
+            if (Interpreter.DEBUG.get()) Interpreter.debug(e.getMessage());
             throw new UtilEvalError("No such property: " + propName, e);
         }
 
@@ -292,7 +292,7 @@ class LHS implements ParserConstants, Serializable {
                 return  Reflect.setObjectProperty(object, (String) propName, val);
             return  Reflect.setObjectProperty(object, propName, val);
         } catch(ReflectError e) {
-            Interpreter.debug("Assignment: " + e.getMessage());
+            if (Interpreter.DEBUG.get()) Interpreter.debug("Assignment: " + e.getMessage());
             throw new UtilEvalError("No such property: " + propName, e);
         }
         else if ( type == INDEX ) try {

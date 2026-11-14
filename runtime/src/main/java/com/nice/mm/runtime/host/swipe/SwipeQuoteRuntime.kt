@@ -676,13 +676,6 @@ internal class SwipeQuoteRuntime(
         return null
     }
 
-    private fun isRecyclerViewHolder(clazz: Class<*>): Boolean {
-        return runCatching {
-            val rvHolder = host.loader.loadClass("androidx.recyclerview.widget.RecyclerView\$ViewHolder")
-            rvHolder.isAssignableFrom(clazz)
-        }.getOrDefault(false)
-    }
-
     private fun findRootView(holder: Any): View? {
         (KavaReflector.readField(holder, "itemView") as? View)?.let { return it }
         return KavaReflector.readField(findRootField(holder.javaClass), holder) as? View
@@ -1091,13 +1084,6 @@ internal class SwipeQuoteRuntime(
         dexQuoteMethod?.let { return it }
         dexQuoteMethod = host.targets.quoteMethod
         return dexQuoteMethod
-    }
-    private fun isNewQuoteCandidate(method: Method): Boolean {
-        return method.declaringClass.name == CHAT_FOOTER &&
-            method.returnType == Void.TYPE &&
-            method.parameterTypes.size == 3 &&
-            method.parameterTypes[0] == String::class.java &&
-            (method.parameterTypes[1] == java.lang.Long.TYPE || method.parameterTypes[1] == java.lang.Long::class.java)
     }
 
     private fun invokeQuoteInfoMethod(footer: Any, nativeMessage: Any?): Boolean {
