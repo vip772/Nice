@@ -1,0 +1,22 @@
+PASS private weather resource: real isolated JAR loading, missing-input fallback, complete/partial/invalid/oversize rejection; synthetic credentials only
+PASS real attachment disk: 80 swaps, live-player lease, retired-file reclaim, digest/partial/cancel/path/slot/256MiB selected/512MiB total/32-reader rejection and actual-exit cleanup
+PASS production weather unit/seven-day/fallback validation, district selection, lyric boundaries/source change, favorite navigation/shuffle and shared backup reference collection
+PASS real homepage default-off, three shared observations, live settings, late generation and 20 full reopen/zero-residual cycles
+PASS inherited ListView hook identity, one header/observer, ordinary rows unchanged, host once, header removal failure charged and retried
+Exception in thread "main" java.lang.AssertionError: Native homepage attachment failed
+	at com.nice.mm.runtime.HomeExtensionChecks.nativeHomepageAdapter(HomeExtensionChecks.java:104)
+	at com.nice.mm.runtime.HomeExtensionChecks.main(HomeExtensionChecks.java:259)
+Caused by: java.lang.NullPointerException: Cannot read field "width" because "<parameter1>" is null
+	at android.view.ViewGroup$LayoutParams.<init>(ViewGroup.java:2)
+	at android.widget.AbsListView$LayoutParams.<init>(AbsListView.java:346)
+	at com.nice.mm.runtime.host.home.HomeExtensionRuntime$Session.render(HomeExtensionRuntime.kt:388)
+	at com.nice.mm.runtime.host.home.HomeExtensionRuntime$Session.safeRender$lambda$0(HomeExtensionRuntime.kt:356)
+	at com.nice.mm.runtime.host.home.HomeHandler.post$lambda$0(HomeHandler.kt:21)
+	at com.nice.mm.runtime.host.home.HomeHandler.postDelayed$lambda$2(HomeHandler.kt:28)
+	at com.nice.mm.core.lifecycle.KeyedCallbacks$Posting.run(KeyedCallbacks.java:113)
+	at android.os.Looper.onMain(Looper.java:7)
+	at android.os.Handler.drain(Handler.java:14)
+	at com.nice.mm.runtime.HomeExtensionChecks.nativeHomepageAdapter(HomeExtensionChecks.java:103)
+	... 1 more
+
+EXIT_CODE=1

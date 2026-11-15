@@ -1,0 +1,311 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 DEX hashes, exact hierarchy, show/click/render/dismiss/constructors and menu/adapter fields
+PASS Nice advanced page, immediate switch, generated catalog/binding and category return wiring
+PASS retained 3180 DEX hashes, ListView inheritance, attach and native conversation adapter declarations
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt:42:31: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ChatLivePhotoMethods'.
+        val located = methods ?: return null
+                              ^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt:54:45: warning: unnecessary safe call on a non-null receiver of type 'ForwardHost'.
+            ?: runCatching { host.database()?.nativeMessageById(snapshot.msgId) }
+                                            ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/FavoriteMenuItemResolver.kt:52:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:101:47: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.send(P.DISMISS, null)
+                                              ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:104:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.let { connection.remote = it }
+                                          ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:113:37: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
+                                    ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:132:38: warning: elvis operator (?:) always returns the left operand of non-nullable type 'Array<Any?>'.
+        val args = param.arguments() ?: return
+                                     ^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:147:37: warning: unnecessary safe call on a non-null receiver of type 'Array<Any?>'.
+        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+                                    ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:179:37: warning: unnecessary safe call on a non-null receiver of type 'Array<Any?>'.
+        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+                                    ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:487:47: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                val favoriteApi = host.media()?.favorites()
+                                              ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:840:41: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                val thumb = host.media()?.videos()?.ensureThumbPath(video, "").orEmpty()
+                                        ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1303:44: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                if (!java.util.List::class.java.isAssignableFrom(field.type)) continue
+                                           ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1399:111: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                (candidate.returnType == java.lang.Long.TYPE || candidate.returnType == java.lang.Long::class.java)
+                                                                                                              ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1423:33: warning: no cast needed.
+        return (host.activity() as? Activity)
+                                ^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:36:40: warning: elvis operator (?:) always returns the left operand of non-nullable type 'OfficialMassSendSender.MassSendRuntime'.
+        val resolved = locateRuntime() ?: return false
+                                       ^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:436:29: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                host.media()?.voices()?.canPrepareMassSend() == true
+                            ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:499:28: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        return host.media()?.emojis()?.prepareMassSendPayload(source)
+                           ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:504:34: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val voices = host.media()?.voices() ?: return null
+                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:534:34: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val videos = host.media()?.videos()
+                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageMediaFiles.kt:16:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val api = host.media()?.images() ?: return ""
+                              ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageMediaFiles.kt:25:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val api = host.media()?.videos() ?: return ""
+                              ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:236:40: warning: no cast needed.
+        val activity = host.activity() as? Activity
+                                       ^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:286:26: warning: no cast needed.
+        (host.activity() as? Activity)
+                         ^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:299:50: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ForwardMessageSender'.
+        val messageApi = host.message().sender() ?: host.messages()
+                                                 ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:310:26: warning: condition is always 'true'.
+            1, 42, 48 -> messageApi != null && !payload?.content.isNullOrBlank()
+                         ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:311:41: warning: condition is always 'true'.
+            49 -> !snapshot.isFile() && messageApi != null && !payload?.content.isNullOrBlank()
+                                        ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:312:26: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+            3 -> mediaApi?.images()?.canSendSilently() == true && source.isNotBlank() && File(source).isFile
+                         ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:313:31: warning: condition is always 'true'.
+            34, 43, 47, 62 -> mediaApi != null && source.isNotBlank() &&
+                              ^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:331:54: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ForwardMessageSender'.
+            val messageApi = host.message().sender() ?: host.messages()
+                                                     ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:335:32: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                1 -> messageApi?.sendText(target, content) == true
+                               ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:336:30: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                3 -> mediaApi?.images()?.send(target, plan.source) == true
+                             ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:337:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                34 -> mediaApi?.voices()?.send(target, plan.source, snapshot.voiceDurationMillis) == true
+                              ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:338:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                42 -> messageApi?.sendRaw(target, content, 42) == true
+                                ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:339:35: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                43, 62 -> mediaApi?.videos()?.send(target, plan.source) == true
+                                  ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:340:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                47 -> mediaApi?.sendEmoji(target, plan.source) == true
+                              ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:341:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                48 -> messageApi?.sendRaw(target, content, 48) == true
+                                ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:342:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                49 -> messageApi?.sendXml(target, content) == true
+                                ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageSnapshot.kt:91:59: warning: unnecessary safe call on a non-null receiver of type 'ForwardHost'.
+            val stored = runCatching { host.messageStore()?.getMessageById(msgId) }.getOrNull()
+                                                          ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageSnapshot.kt:100:41: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                    ?.let { host.media()?.voices()?.resolvePath(nativeMessage, it) }
+                                        ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsForwardContentResolver.kt:365:79: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+            fields.any { it.type == Integer.TYPE || it.type == Integer::class.java }
+                                                                              ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'ForwardVoices'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:81:21: warning: unnecessary safe call on a non-null receiver of type 'ForwardImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:87:21: warning: unnecessary safe call on a non-null receiver of type 'ForwardImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:103:27: warning: unnecessary safe call on a non-null receiver of type 'ForwardVideos'.
+        return host.videos?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                          ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:527:71: warning: no cast needed.
+                            val activity = services.currentActivity() as? Activity
+                                                                      ^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:617:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'HomeContacts.Contact'.
+                            Contact(id, item!!.displayName().ifBlank { id },
+                                            ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:94:24: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+            var movie: Movie? = null
+                       ^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:107:27: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+                    movie=Movie.decodeFile(file.path)
+                          ^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:107:33: warning: 'static fun decodeFile(p0: String!): Movie!' is deprecated. Deprecated in Java.
+                    movie=Movie.decodeFile(file.path)
+                                ^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:123:52: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Movie'.
+                    movieView=GifView(context,movie!!).also { addView(it,LayoutParams(-1,-1)) }
+                                                   ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:127:35: warning: no cast needed.
+                        (drawable as android.graphics.drawable.AnimatedImageDrawable).repeatCount=android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:202:61: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+    private class GifView(context:Context,private val movie:Movie):View(context) {
+                                                            ^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:210:22: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            if(movie.width()<=0 || movie.height()<=0) return
+                     ^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:210:42: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            if(movie.width()<=0 || movie.height()<=0) return
+                                         ^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:213:19: warning: 'fun setTime(p0: Int): Boolean' is deprecated. Deprecated in Java.
+            movie.setTime(((now-start)%movie.duration().coerceAtLeast(100)).toInt())
+                  ^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:213:46: warning: 'fun duration(): Int' is deprecated. Deprecated in Java.
+            movie.setTime(((now-start)%movie.duration().coerceAtLeast(100)).toInt())
+                                             ^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:214:51: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            val scale=maxOf(width.toFloat()/movie.width(),height.toFloat()/movie.height())
+                                                  ^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:214:82: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            val scale=maxOf(width.toFloat()/movie.width(),height.toFloat()/movie.height())
+                                                                                 ^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:216:43: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            canvas.translate((width-movie.width()*scale)/2f,(height-movie.height()*scale)/2f)
+                                          ^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:216:75: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            canvas.translate((width-movie.width()*scale)/2f,(height-movie.height()*scale)/2f)
+                                                                          ^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:217:45: warning: 'fun draw(p0: Canvas!, p1: Float, p2: Float): Unit' is deprecated. Deprecated in Java.
+            canvas.scale(scale,scale);movie.draw(canvas,0f,0f);canvas.restoreToCount(save)
+                                            ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:361:54: warning: 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+        val display=android.graphics.Point().also{wm.defaultDisplay.getSize(it)}
+                                                     ^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:361:69: warning: 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+        val display=android.graphics.Point().also{wm.defaultDisplay.getSize(it)}
+                                                                    ^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:370:16: warning: 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+            wm.defaultDisplay.getSize(display)
+               ^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:370:31: warning: 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+            wm.defaultDisplay.getSize(display)
+                              ^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/home/HomeWeather.kt:399:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+                    check(previous==null || date==previous!!.plusDays(1)); previous=date
+                                                          ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:791:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1027:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1050:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1509:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:42:74: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                        if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                         ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:760:39: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                java.util.List::class.java.isAssignableFrom(it.type) &&
+                                      ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:829:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:928:97: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+            (quoteField.type == java.lang.Long.TYPE || quoteField.type == java.lang.Long::class.java)
+                                                                                                ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:948:53: warning: unnecessary safe call on a non-null receiver of type 'Method'.
+                    KavaReflector.accessible(method)?.let { result.add(it) }
+                                                    ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1022:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteVisibilityMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1070:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[1] == java.lang.Long.TYPE || types[1] == java.lang.Long::class.java) &&
+                                                                                          ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1076:25: warning: condition is always 'true'.
+                    if (accessible != null) newQuoteMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1133:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteInfoMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1159:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[0] == java.lang.Long.TYPE || types[0] == java.lang.Long::class.java)
+                                                                                          ^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1162:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteIdMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVoice'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:82:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+Nice/runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:88:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS all current production core/runtime/script SDK/API102 compilation; no production substitutions
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS private weather resource: real isolated JAR loading, missing-input fallback, complete/partial/invalid/oversize rejection; synthetic credentials only
+PASS real attachment disk: 80 swaps, live-player lease, retired-file reclaim, digest/partial/cancel/path/slot/256MiB selected/512MiB total/32-reader rejection and actual-exit cleanup
+PASS production weather unit/seven-day/fallback validation, district selection, lyric boundaries/source change, favorite navigation/shuffle and shared backup reference collection
+PASS real homepage default-off, three shared observations, live settings, late generation and 20 full reopen/zero-residual cycles
+PASS inherited ListView hook identity, one header/observer, ordinary rows unchanged, host once, header removal failure charged and retried
+Exception in thread "main" java.lang.AssertionError: Real 3180 MainUI jo5.y0.Y(ListView) path mounts homepage header: [java.lang.IllegalStateException: Unsupported homepage adapter]
+	at com.nice.mm.runtime.HomeExtensionChecks.check(HomeExtensionChecks.java:24)
+	at com.nice.mm.runtime.HomeExtensionChecks.nativeHomepageAdapter(HomeExtensionChecks.java:104)
+	at com.nice.mm.runtime.HomeExtensionChecks.main(HomeExtensionChecks.java:243)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_home_extension.py", line 63, in <module>
+    run(work)
+  File "/root/Nice/scripts/check_home_extension.py", line 56, in run
+    subprocess.run(['java', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-home-header-repair-before/host-files', '-Dnice.profile.files=/tmp/nice-home-header-repair-before/profile-files', '-cp', '/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-home-header-repair-before:/tmp/nice-home-header-repair-before/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.HomeExtensionChecks']' returned non-zero exit status 1.

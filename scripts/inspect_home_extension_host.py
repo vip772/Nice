@@ -5,7 +5,7 @@ import json
 import struct
 import sys
 
-wanted = {"Lcom/tencent/mm/ui/conversation/ConversationListView;", "Lcom/tencent/mm/ui/LauncherUI;"}
+wanted = {"Lcom/tencent/mm/ui/conversation/ConversationListView;", "Lcom/tencent/mm/ui/LauncherUI;", "Lcom/tencent/mm/ui/conversation/MainUI;", "Ljo5/y0;"}
 result = []
 for path in sorted(Path('/tmp/wechat8078_dex').glob('*.dex')):
     data = path.read_bytes()
@@ -74,7 +74,7 @@ for path in sorted(Path('/tmp/wechat8078_dex').glob('*.dex')):
         result.append({'class': types[owner], 'super': None if parent == 0xffffffff else types[parent],
                        'flags': flags, 'dex': str(path), 'sha256': hashlib.sha256(data).hexdigest(),
                        'fields': declared_fields, 'methods': declared_methods})
-assert {"Lcom/tencent/mm/ui/conversation/ConversationListView;", "Lcom/tencent/mm/ui/LauncherUI;"}.issubset({e["class"] for e in result})
+assert {"Lcom/tencent/mm/ui/conversation/ConversationListView;", "Lcom/tencent/mm/ui/LauncherUI;", "Lcom/tencent/mm/ui/conversation/MainUI;", "Ljo5/y0;"}.issubset({e["class"] for e in result})
 result = [entry for entry in result if entry['class'] in wanted or any(m['name'] == 'getView' and m['signature'] == '(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;' for m in entry['methods'])]
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'docs/evidence/home-extension/host-3180-inventory.json'
 output.parent.mkdir(parents=True, exist_ok=True)

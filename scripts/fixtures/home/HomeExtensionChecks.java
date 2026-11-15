@@ -92,6 +92,80 @@ public final class HomeExtensionChecks {
         }
         System.out.println("PASS inherited ListView hook identity, one header/observer, ordinary rows unchanged, host once, header removal failure charged and retried");
     }
+    static void nativeHomepageAdapter()throws Exception{
+        try(var s=new Session()){
+            s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);var adapter=new jo5.y0();
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            Method attached=list.getClass().getDeclaredMethod("onAttachedToWindow");
+            Method render=jo5.y0.class.getDeclaredMethod("getView",int.class,View.class,android.view.ViewGroup.class);
+            Looper.onMain(()->adapter.Y(list));
+            QuickTerminateChecks.onMain(attached,list);Handler.drain();
+            if (!s.errors.isEmpty()) throw new AssertionError("Native homepage attachment failed", s.errors.get(0));
+            check(list.headers==1&&adapter.observers.size()==1&&nativeHooks.size()==4&&s.errors.isEmpty(),
+                    "Real 3180 MainUI jo5.y0.Y(ListView) path mounts homepage header: "+s.errors);
+            var root=list.owned.get(0);
+            QuickTerminateChecks.onMain(set,list,new android.widget.HeaderViewListAdapter(adapter));Handler.drain();
+            check(list.headers==1&&list.owned.get(0)==root&&adapter.observers.size()==1&&nativeHooks.size()==4,
+                    "Already wrapped native adapter reuses exact header, observer and physical hook");
+            QuickTerminateChecks.onMain(render,adapter,0,root,null);
+            check(adapter.received==null&&adapter.calls==1,"Native adapter rejects only own recycled header; host once");
+            var ordinary=new View(activity);QuickTerminateChecks.onMain(render,adapter,0,ordinary,null);
+            check(adapter.received==ordinary&&adapter.calls==2,"Native ordinary row and return identity preserved");
+            var expected=new IllegalStateException("native getView failure");adapter.failure=expected;
+            try{QuickTerminateChecks.onMain(render,adapter,0,ordinary,null);throw new AssertionError("Host exception expected");}
+            catch(IllegalStateException actual){check(actual==expected&&adapter.calls==3,"Native getView exception identity preserved; no retry");}
+            adapter.failure=null;
+            for(int i=0;i<20;i++){
+                s.enable(false);check(list.headers==0&&adapter.observers.isEmpty()&&nativeHooks.isEmpty(),"Native close removes own resources");
+                s.enable(true);QuickTerminateChecks.onMain(attached,list);Handler.drain();
+                check(list.headers==1&&adapter.observers.size()==1&&nativeHooks.size()==4,"Native 20 reopens stay bounded");
+            }
+            s.enable(false);check(s.errors.isEmpty(),"Native lifecycle has no feature failures "+s.errors);
+        }
+        try(var s=new Session()){
+            s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            QuickTerminateChecks.onMain(set,list,new jo5.UnreviewedAdapter());Handler.drain();
+            check(list.headers==0&&s.errors.stream().anyMatch(e->e instanceof IllegalStateException),"Unreviewed adapter still rejected before header attachment");
+            s.enable(false);check(nativeHooks.isEmpty(),"Rejected adapter rolls back all homepage resources");s.errors.clear();
+        }
+        try(var s=new Session()){
+            s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);var adapter=new jo5.y0();
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            Method render=jo5.y0.class.getDeclaredMethod("getView",int.class,View.class,android.view.ViewGroup.class);
+            failTarget=render;
+            try{QuickTerminateChecks.onMain(set,list,adapter);Handler.drain();}finally{failTarget=null;}
+            check(list.headers==0&&adapter.observers.isEmpty()&&!s.errors.isEmpty(),"Native getView install failure does not attach unguarded header");
+            s.enable(false);check(nativeHooks.isEmpty(),"Native dynamic failure fully rolls back");s.errors.clear();
+            s.enable(true);QuickTerminateChecks.onMain(set,list,adapter);Handler.drain();
+            check(list.headers==1&&adapter.observers.size()==1&&s.errors.isEmpty(),"Native dynamic failure recovers on next enable");
+        }
+        System.out.println("PASS real 3180 jo5.y0 native binding, HeaderViewListAdapter unwrap/idempotence, own-header isolation, ordinary rows/exception identity, 20 reopens, unknown adapter rejection and dynamic installation failure/recovery");
+    }
+    static void photoCard()throws Exception{
+        try(var s=new Session()){
+            s.values.put(HomeExtensionSettings.PHOTO.id(),true);s.enable(true);
+            var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);var adapter=new jo5.y0();
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            QuickTerminateChecks.onMain(set,list,adapter);Handler.drain();
+            if(!s.errors.isEmpty())throw new AssertionError("Photo card render failed",s.errors.get(0));
+            check(list.headers==1,"Photo card uses native list header");
+            var root=(android.widget.LinearLayout)list.owned.get(0);
+            check(root.getVisibility()==View.VISIBLE&&root.getChildCount()==1&&root.getChildAt(0) instanceof android.widget.TextView,
+                    "Enabled photo card renders a visible placeholder without an attachment");
+            check(((android.widget.TextView)root.getChildAt(0)).getText().toString().equals("请在首页扩展中添加照片或视频"),"Photo placeholder content");
+            s.values.put(HomeExtensionSettings.PHOTO.id(),false);HomeServices.configure(s.values);Handler.drain();
+            check(root.getVisibility()==View.GONE&&root.getChildCount()==0,"Disabled photo card hides the empty header");
+            s.values.put(HomeExtensionSettings.PHOTO.id(),true);HomeServices.configure(s.values);Handler.drain();
+            if(!s.errors.isEmpty())throw new AssertionError("Photo card re-render failed",s.errors.get(0));
+            check(root.getVisibility()==View.VISIBLE&&root.getChildCount()==1,"Re-enabled photo card renders again");
+        }
+        System.out.println("PASS enabled photo card visible placeholder, live disable/hide and re-enable/render on the mounted native header");
+    }
     static void persistence()throws Exception{
         try(var s=new Session()){
             s.enable(true);var prefs=(SharedPreferences)call(active(),"getPreferences");
@@ -162,18 +236,21 @@ public final class HomeExtensionChecks {
             CheckedAction oldOn=()->{prior.old(true);prior.forward(true);prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);prior.values.put(QuickTerminateSettings.ENABLED.id(),true);associated.apply(prior.values,3180);Handler.drain();};
             CheckedAction oldOff=()->{prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);prior.values.put(QuickTerminateSettings.ENABLED.id(),false);associated.apply(prior.values,3180);Handler.drain();associated.apply(prior.values,3180);prior.forward(false);prior.old(false);};
             prior.old(false);prior.forward(false);prior.values.put(HomeExtensionSettings.CALENDAR.id(),false);prior.values.put(HomeExtensionSettings.RECENT.id(),false);
-            Runnable on=()->{prior.values.put(HomeExtensionSettings.ENABLED.id(),true);registry.apply(prior.values,3180);Handler.drain();};
+            var activity=new android.app.Activity();activity.application=prior.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);var adapter=new jo5.y0();
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            Runnable on=()->{prior.values.put(HomeExtensionSettings.ENABLED.id(),true);registry.apply(prior.values,3180);Handler.drain();QuickTerminateChecks.onMain(set,list,adapter);Handler.drain();};
             Runnable off=()->{prior.values.put(HomeExtensionSettings.ENABLED.id(),false);registry.apply(prior.values,3180);Handler.drain();registry.apply(prior.values,3180);};
             if(homeFirst)on.run();else oldOn.run();var previous=new HashMap<>(nativeHooks);
             if(homeFirst)oldOn.run();else on.run();ForwardCombinationChecks.retain(previous);
-            check(prior.errors.isEmpty()&&nativeHooks.size()==120,"Existing118 + list2 + shared Activity resume "+prior.errors);
+            check(prior.errors.isEmpty()&&nativeHooks.size()==121&&list.headers==1&&adapter.observers.size()==1,"Existing118 + list2 + native jo5.y0 row guard + shared Activity resume "+prior.errors);
             if(homeClosesFirst)off.run();else oldOff.run();
-            check(nativeHooks.size()==(homeClosesFirst?118:3),"First close leaves other graph");
+            check(nativeHooks.size()==(homeClosesFirst?118:4),"First close leaves other graph");
             if(homeClosesFirst)oldOff.run();else off.run();check(nativeHooks.isEmpty(),"Both sides close to zero");
-            for(int i=0;i<20;i++){on.run();oldOn.run();check(nativeHooks.size()==120,"Full graph opens");off.run();oldOff.run();check(nativeHooks.isEmpty(),"Full graph closes");}
+            for(int i=0;i<20;i++){on.run();oldOn.run();check(nativeHooks.size()==121,"Full graph opens");off.run();oldOff.run();check(nativeHooks.isEmpty()&&list.headers==0&&adapter.observers.isEmpty(),"Full mounted graph closes");}
             registry.close();associated.close();Handler.drain();registry.close();associated.close();
         }
-        System.out.println("PASS homepage plus eleven related consumers including game/termination: 120 physical targets, both enable/close orders and 80 full graph reopens with zero residual resources");
+        System.out.println("PASS homepage plus eleven related consumers including game/termination: 121 physical targets with native jo5.y0 header mounted, both enable/close orders and 80 full graph reopens with zero residual resources");
     }
     static void reverseFailures()throws Exception{
         try(var prior=new ForwardCombinationChecks.Session()){
@@ -200,5 +277,5 @@ public final class HomeExtensionChecks {
         }finally{failTarget=null;failAt=-1;}
         System.out.println("PASS homepage/existing reverse installation failure, retained physical handle identities and independent recovery/cleanup");
     }
-    public static void main(String[]args)throws Exception{com.nice.mm.runtime.host.home.HomeWeatherCredentialChecks.run();HomeAttachmentChecks.run();HomeDataChecks.run();lifecycle();headers();persistence();failures();musicTicks();locations();combinations();reverseFailures();}
+    public static void main(String[]args)throws Exception{com.nice.mm.runtime.host.home.HomeWeatherCredentialChecks.run();HomeAttachmentChecks.run();HomeDataChecks.run();lifecycle();headers();nativeHomepageAdapter();photoCard();persistence();failures();musicTicks();locations();combinations();reverseFailures();}
 }

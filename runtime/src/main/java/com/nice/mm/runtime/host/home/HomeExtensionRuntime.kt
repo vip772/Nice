@@ -108,7 +108,9 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         val adapterClass = adapter.javaClass
         if (adapterClass in adapterClasses && (adapter !is BaseAdapter || adapter in observedAdapters)) return
         val method = com.nice.mm.core.host.HostReflection.findMethod(adapterClass, "getView", Integer.TYPE, View::class.java, android.view.ViewGroup::class.java)
-        check(method.declaringClass.name.startsWith("com.tencent.mm.ui.conversation.") &&
+        // 3180 MainUI creates jo5.y0 for its native ListView path.
+        val ownerName = method.declaringClass.name
+        check((ownerName == "jo5.y0" || ownerName.startsWith("com.tencent.mm.ui.conversation.")) &&
             method.returnType == View::class.java && !java.lang.reflect.Modifier.isStatic(method.modifiers) &&
             !java.lang.reflect.Modifier.isAbstract(method.modifiers)) { "Unsupported homepage adapter" }
         if (method !in guardedAdapters) {

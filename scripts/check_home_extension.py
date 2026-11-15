@@ -27,6 +27,18 @@ assert not any(m['name'] == 'setAdapter' for m in contracts['Lcom/tencent/mm/ui/
 assert any(m['name'] == 'onAttachedToWindow' and m['signature'] == '()V' for m in contracts['Lcom/tencent/mm/ui/conversation/ConversationListView;']['methods'])
 assert any(m['name'] == 'getView' and m['signature'] == '(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;' for m in contracts['Lcom/tencent/mm/ui/conversation/o2;']['methods'])
 print('PASS retained 3180 DEX hashes, ListView inheritance, attach and native conversation adapter declarations', flush=True)
+repair_inventory = root / 'docs/evidence/home-extension/header-repair/host-3180-inventory.json'
+repair_contracts = json.loads(repair_inventory.read_text())
+for item in repair_contracts:
+    assert hashlib.sha256(Path(item['dex']).read_bytes()).hexdigest() == item['sha256']
+actual = next(item for item in repair_contracts if item['class'] == 'Ljo5/y0;')
+assert actual['super'] == 'Landroid/widget/BaseAdapter;'
+for name, signature in (
+        ('Y', '(Landroid/widget/ListView;)V'),
+        ('getView', '(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;')):
+    assert any(m['name'] == name and m['signature'] == signature and m['flags'] & 1 and not m['flags'] & (8 | 1024)
+               for m in actual['methods'])
+print('PASS retained 3180 actual MainUI adapter jo5.y0, native Y(ListView) binding and concrete getView signature', flush=True)
 
 def run(work):
     sdk = work / 'sdk'

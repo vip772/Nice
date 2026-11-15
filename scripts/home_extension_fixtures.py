@@ -10,10 +10,17 @@ public interface SharedPreferences {
  Editor edit();interface Editor{Editor putString(String k,String v);Editor putStringSet(String k,java.util.Set<String>v);Editor putInt(String k,int v);Editor putLong(String k,long v);Editor putFloat(String k,float v);Editor putBoolean(String k,boolean v);Editor remove(String k);Editor clear();boolean commit();void apply();}
 }'''
     result['android/widget/ListAdapter.java'] = 'package android.widget;public interface ListAdapter {}'
+    result['android/graphics/Color.java'] = result['android/graphics/Color.java'].replace('public static int parseColor', 'public static int rgb(int r,int g,int b){return 0xff000000|(r<<16)|(g<<8)|b;}public static int parseColor')
+    result['android/view/ViewGroup.java'] = result['android/view/ViewGroup.java'].replace('public void setMarginStart(int value)', 'public void setMargins(int l,int t,int r,int b){leftMargin=l;topMargin=t;rightMargin=r;bottomMargin=b;}public void setMarginStart(int value)')
+    result['android/widget/LinearLayout.java'] = result['android/widget/LinearLayout.java'].replace('public int getOrientation()', 'public void setGravity(int gravity){}public int getOrientation()').replace('public LayoutParams(int width, int height) {', 'public LayoutParams(int width,int height,float weight){this(width,height);this.weight=weight;}public LayoutParams(int width, int height) {')
     result['android/widget/BaseAdapter.java'] = result['android/widget/BaseAdapter.java'].replace('class BaseAdapter {','class BaseAdapter implements ListAdapter {public final java.util.Set<android.database.DataSetObserver> observers=new java.util.HashSet<>();public void registerDataSetObserver(android.database.DataSetObserver o){observers.add(o);}public void unregisterDataSetObserver(android.database.DataSetObserver o){observers.remove(o);}')
     result['android/database/DataSetObserver.java'] = 'package android.database;public abstract class DataSetObserver {public void onChanged(){}public void onInvalidated(){}}'
     result['android/widget/HeaderViewListAdapter.java'] = 'package android.widget;public class HeaderViewListAdapter implements ListAdapter {private ListAdapter wrapped;public HeaderViewListAdapter(ListAdapter a){wrapped=a;}public ListAdapter getWrappedAdapter(){return wrapped;}}'
-    result['android/widget/ListView.java'] = '''package android.widget;public class ListView extends AdapterView<Object> {
+    result['android/widget/AbsListView.java'] = '''package android.widget;public abstract class AbsListView extends AdapterView<Object> {
+ public AbsListView(android.content.Context c){super(c);}
+ public static class LayoutParams extends android.view.ViewGroup.LayoutParams {public LayoutParams(int width,int height){super(width,height);}}
+}'''
+    result['android/widget/ListView.java'] = '''package android.widget;public class ListView extends AbsListView {
  public int headers,sets;public boolean failRemove;private ListAdapter adapter;public final java.util.List<android.view.View> owned=new java.util.ArrayList<>();
  public ListView(android.content.Context c){super(c);}public int getHeaderViewsCount(){return headers;}
  public void setAdapter(ListAdapter a){sets++;adapter=a;}public ListAdapter getAdapter(){return adapter;}
@@ -24,6 +31,16 @@ public interface SharedPreferences {
     result['com/tencent/mm/ui/conversation/o2.java'] = '''package com.tencent.mm.ui.conversation;public class o2 extends android.widget.BaseAdapter {
  public android.view.View received;public int calls;public boolean failing;public android.view.View getView(int p,android.view.View v,android.view.ViewGroup parent){calls++;received=v;if(failing)throw new IllegalStateException("host view failure");return v;}}
 '''
+    result['jo5/y0.java'] = '''package jo5;
+public final class y0 extends android.widget.BaseAdapter {
+ public android.view.View received;public int calls;public RuntimeException failure;
+ public void Y(android.widget.ListView list){list.setAdapter(this);}
+ public android.view.View getView(int p,android.view.View v,android.view.ViewGroup parent){calls++;received=v;if(failure!=null)throw failure;return v;}
+}'''
+    result['jo5/UnreviewedAdapter.java'] = '''package jo5;
+public final class UnreviewedAdapter extends android.widget.BaseAdapter {
+ public android.view.View getView(int p,android.view.View v,android.view.ViewGroup parent){return v;}
+}'''
     result['android/view/View.java'] = result['android/view/View.java'].replace('public ViewPropertyAnimator animate()', '''protected void onAttachedToWindow(){}protected void onDetachedFromWindow(){}
  public boolean hasWindowFocus(){return true;}public void onWindowVisibilityChanged(int v){}public void onWindowFocusChanged(boolean v){}
  public void setImportantForAccessibility(int v){}public void setContentDescription(CharSequence v){description=v;}
