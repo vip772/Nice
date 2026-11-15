@@ -1,0 +1,41 @@
+{
+  "state": "failed",
+  "results": {
+    "choice": {
+      "command": [
+        "python3",
+        "scripts/check_choice_ui.py"
+      ],
+      "returncode": 0,
+      "seconds": 16.65,
+      "log": "choice.log"
+    },
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 33.97,
+      "log": "project.log"
+    },
+    "compose": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "returncode": 1,
+      "seconds": 62.79,
+      "log": "compose.log"
+    },
+    "game": {
+      "command": [
+        "python3",
+        "scripts/check_game_emoji.py"
+      ],
+      "returncode": 0,
+      "seconds": 110.35,
+      "log": "game.log"
+    }
+  }
+}

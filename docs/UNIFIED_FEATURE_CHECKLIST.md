@@ -6,6 +6,8 @@
 
 ## 1. 定义与架构
 
+- [ ] 所有新增或修改的选项选择复用[统一选择样式](CHOICE_UI.md)：设置使用 `PaymentChoiceRow`，聊天即时选择使用 `CapsuleChoiceOverlay`；核查窄屏／大字体、间距、透明外围、取消与一次性回执，不为同类选择另建样式。
+
 - [ ] 在 FeatureDefinitions 登记唯一 FeatureDefinition：ID、名称、检索词、真实路由、默认关闭开关、全部设置、进程、支持版本及资源容量。
 - [ ] 在 FeatureBudget 声明全部资源额度，核对正常及备用安装路径；由 FeatureResourcePlan 生成分区，未声明/重复/保留所有者/超总量明确拒绝。
 - [ ] 配置 Schema、功能目录和已开启数量从统一定义生成；RuntimeFeatures 仅按 ID 绑定安装器，缺少或多余绑定必须失败关闭。

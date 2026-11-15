@@ -1,0 +1,9 @@
+{
+  "before_count": 908,
+  "after_count": 908,
+  "identical": false,
+  "changed": [
+    "app/src/main/java/com/nice/mm/ui/GameEmojiPage.kt",
+    "app/src/main/java/com/nice/mm/ui/choice/CapsuleChoiceOverlay.kt"
+  ]
+}

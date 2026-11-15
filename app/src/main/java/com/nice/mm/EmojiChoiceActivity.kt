@@ -5,16 +5,8 @@ import android.os.ResultReceiver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import com.nice.mm.ui.choice.CapsuleChoiceOverlay
+import com.nice.mm.ui.choice.CapsuleChoices
 import com.nice.mm.ui.theme.NiceTheme
 
 /** Translucent Compose surface; no host theme or framework AlertDialog is involved. */
@@ -46,24 +38,11 @@ class EmojiChoiceActivity : ComponentActivity() {
         setContent {
             NiceTheme {
                 BackHandler { finishChoice(-1) }
-                Box(
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { finishChoice(-1) }
-                    ), contentAlignment = Alignment.Center
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Button(onClick = { finishChoice(0) }, shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD8E8), contentColor = Color(0xFF651C40))) {
-                            Text("普通")
-                        }
-                        Button(onClick = { finishChoice(1) }, shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFDDB6), contentColor = Color(0xFF4A2800))) {
-                            Text("艾特")
-                        }
-                    }
-                }
+                CapsuleChoiceOverlay(
+                    choices = CapsuleChoices.mention,
+                    onSelect = ::finishChoice,
+                    onDismiss = { finishChoice(-1) }
+                )
             }
         }
     }

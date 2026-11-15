@@ -6,31 +6,26 @@ import android.os.ResultReceiver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import com.nice.mm.core.feature.GameEmojiResults
 import com.nice.mm.runtime.config.ReceiverTransport
+import com.nice.mm.ui.choice.CapsuleChoiceOverlay
+import com.nice.mm.ui.choice.CapsuleChoices
 import com.nice.mm.ui.theme.NiceTheme
 
-/** Independent Nice result card. Close it before replying so later send choices never overlap it. */
+/** Transparent shared capsules. Close before replying so later send choices never overlap. */
 class GameEmojiActivity : ComponentActivity() {
     private var delivered = false
-    private var dialogVisible by mutableStateOf(true)
-    private val session = HostSession(this) { delivered = true; dialogVisible = false }
+    private var choicesVisible by mutableStateOf(true)
+    private val session = HostSession(this) { delivered = true; choicesVisible = false }
     private var target: ResultReceiver? = null
     private val dispatch = Handler(android.os.Looper.getMainLooper())
 
     private fun complete(value: Int) {
         if (delivered) return
         delivered = true
-        dialogVisible = false
+        choicesVisible = false
         val reply = target.takeIf { session.check() }
         target = null
         finish()
@@ -44,6 +39,7 @@ class GameEmojiActivity : ComponentActivity() {
         val receiver = intent.getParcelableExtra<ResultReceiver>("game_reply")
         val type = intent.getIntExtra("game_type", 0)
         if (receiver == null || type !in 1..2) { delivered = true; finish(); return }
+        val choices = CapsuleChoices.game(type)
         target = receiver
         window.setBackgroundDrawableResource(android.R.color.transparent)
         val page = java.lang.ref.WeakReference(this)
@@ -54,20 +50,10 @@ class GameEmojiActivity : ComponentActivity() {
         setContent {
             NiceTheme {
                 BackHandler { complete(-1) }
-                if (dialogVisible) AlertDialog(
-                    onDismissRequest = { complete(-1) },
-                    title = { Text(if (type == 2) "选择骰子点数" else "选择猜拳结果") },
-                    text = {
-                        Column {
-                            GameEmojiResults.forType(type).forEach { result ->
-                                TextButton(onClick = { complete(result.value()) }, modifier = Modifier.fillMaxWidth()) {
-                                    Text(result.label())
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {},
-                    dismissButton = { TextButton(onClick = { complete(-1) }) { Text("取消") } }
+                if (choicesVisible) CapsuleChoiceOverlay(
+                    choices = choices,
+                    onSelect = ::complete,
+                    onDismiss = { complete(-1) }
                 )
             }
         }

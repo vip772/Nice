@@ -1,3 +1,5 @@
+> 当前 Nice 1.0.57（66）：筛子猜拳固定结果改用项目现有下拉；聊天选择与表情艾特共用透明胶囊组件，骰子1～6六色、猜拳三色、横纵16dp间距与自适应换行，只绘制按钮。已将后续选择复用要求写入项目规范。最终四组允许检查4/4退出0，908个生产／验证及说明输入在最终测试期间SHA256一致；交付前仅README版本摘要更新，生产／验证源码再次核对。固定源码①核查②改造③验证完成3/4，④以统一中文提交、实际origin/dev同哈希、干净工作区及提交输入核对闭环后计4/4。上一版1.0.56已获用户验收，本轮新UI实机0/1；真实绘制／横竖屏／大字体／触摸、Android/R8与长期性能待验收。未运行Gradle/APK、不操作手机、不追踪CI，pl只读。见[选择规范](docs/CHOICE_UI.md)及[本轮证据](docs/evidence/game-emoji/choice-ui/REVIEW.md)。以下保留历史时点。
+
 > 当前 Nice 1.0.56（65）：独立移植「筛子猜拳」至功能→黑科技，保留固定／发送时选择、九种结果及12字段原规则，二／三级页面与发送窗口采用Nice主题；精确游戏／艾特发送共享与弱身份异步重发、单请求／弱页面及独立清理已接入。最终五组允许检查5/5退出0，905个生产／验证输入前后SHA256一致，相关10消费者115目标及80轮整图重开通过。固定源码①调查②移植③验证完成3/4，④以统一中文提交、实际origin/dev同哈希、干净工作区和交付前输入核对闭环后计4/4；新版实机0/1，Android/R8、ART／Binder／真实送达及长期性能待验收。未运行Gradle/APK、不操作手机、不追踪CI，pl只读。见[功能说明](docs/GAME_EMOJI.md)、[兼容审查](docs/evidence/game-emoji/REVIEW.md)及[统一交付](docs/evidence/game-emoji/DELIVERY.md)。以下保留历史时点。
 
 > 当前 Nice 1.0.55（64）：收藏语音播放框缩小，移除顶部播放键与取消按钮，使用横向无竖滑块进度、后退／播放暂停／快进矢量图标，底部预览与发送居中留间距；N转发各级菜单先移除当前卡片再提交选择，复用同一窗口与连接，补齐旧页和切换在途关闭隔离。最终五组允许检查5/5退出0，886个生产／验证输入前后SHA256一致；20轮多级菜单、29处安装失败、九功能115目标及80次全图重开通过。两项实现与本地检查2/2，以统一中文提交、实际origin/dev同哈希、干净工作区和交付前输入核对计源码交付2/2；新版实机0/2，真实绘制帧／窗口合成、拖动手感、Android/R8及长期性能待验收。未运行Gradle/APK、不操作手机、不追踪CI，pl只读。见[本轮审查](docs/evidence/message-forward/presentation-repair/REVIEW.md)及[统一交付](docs/evidence/message-forward/presentation-repair/DELIVERY.md)。以下保留历史时点。
@@ -66,6 +68,8 @@
 > 红包第三项历史状态：第1、2项已完成，清单2/3。依赖链修复与41项本地检查证据见 docs/evidence/auto-redpacket/dependency-audit/REVIEW.md；该次交付曾获用户授权统一提交推送，实机及Android/R8仍待验收。下文旧编号仅作历史。
 
 # Nice 开发约定
+
+- 新增或修改选项选择时必须复用[统一选择样式](docs/CHOICE_UI.md)：设置选项用现有 `PaymentChoiceRow` 下拉；聊天即时选择用共享 `CapsuleChoiceOverlay` 透明彩色胶囊，按钮间距16dp、不绘制外围背景。不得为同类选择另建样式，业务回执、会话及资源归属仍各自独立。
 
 - 应用名 Nice，应用 ID `com.nice.mm`，旧项目仅作功能参考，不修改旧仓库。
 - Material 3 和 Compose 只在 app；runtime 的项目依赖仅为 core 与纯Java script-engine，禁止引用设置 UI。基础isolated模式解释器只在隔离服务执行；api=2/runtime=host按插件平台方案在宿主执行，资源必须经审核的PluginOwner适配器管理。

@@ -1,0 +1,6 @@
+Command: python3 scripts/check_choice_ui.py
+PASS source guards: shared overlay consumers, spaced/wrapping capsules, transparent day/night themes and existing settings dropdown
+PASS real option model: six numeric colors/three RPS colors/mention codes; both production Activities retain distinct protocols
+PASS all nine selected values once, blank/back/remote/destroy cancellation, dead token, invalid type, recreation and dispatch-refusal fallback
+PASS existing mention 0/1 values, handshake 2, duplicate suppression and blank/back/remote cancellation
+PASS choice Activity/model JVM checks; Android, Compose rendering, layout, Binder and task scheduling remain device boundaries
