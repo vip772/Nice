@@ -29,26 +29,27 @@ public final class QuickTerminateCombinationChecks {
             var initial=new HashMap<>(nativeHooks);
             if(terminateFirst){prior.old(true);prior.forward(true);prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);games.apply(prior.values,3180);}
             else termination(registry,prior.values,true);
-            ForwardCombinationChecks.retain(initial);check(prior.errors.isEmpty()&&nativeHooks.size()==117,"Eleven consumers: existing 115 plus independent two");
+            ForwardCombinationChecks.retain(initial);check(prior.errors.isEmpty()&&nativeHooks.size()==118,"Eleven consumers: existing 115 plus independent two modify and one after");
             var menu=new com.tencent.mm.ui.wg(QuickTerminateChecks.original());QuickTerminateChecks.show(menu);QuickTerminateChecks.click(menu,0);
             check(menu.clicks==1&&menu.s.size()==3,"Menu still works while all related features enabled");
+            check(QuickTerminateChecks.icon(QuickTerminateChecks.render(menu.r,2,null)).filter==-1,"White icon while related graph enabled");
             int installed=attempts;prior.values.put(ConfigSchema.LOGGING_ENABLED.id(),true);registry.apply(prior.values,3180);games.apply(prior.values,3180);
             check(attempts==installed,"Unrelated config preserves new and old hooks");
             if(terminateClosesFirst)termination(registry,prior.values,false);
             else{prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);games.apply(prior.values,3180);prior.forward(false);prior.old(false);}
-            check(nativeHooks.size()==(terminateClosesFirst?115:2),"First close preserves the other graph");
+            check(nativeHooks.size()==(terminateClosesFirst?115:3),"First close preserves the other graph");
             if(terminateClosesFirst){prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);games.apply(prior.values,3180);prior.forward(false);prior.old(false);}
             else termination(registry,prior.values,false);
             check(nativeHooks.isEmpty(),"Combined closes to zero");
             for(int cycle=0;cycle<20;cycle++){
                 termination(registry,prior.values,true);prior.old(true);prior.forward(true);prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);games.apply(prior.values,3180);
-                check(nativeHooks.size()==117&&prior.errors.isEmpty(),"Full eleven-owner reopen");
+                check(nativeHooks.size()==118&&prior.errors.isEmpty(),"Full eleven-owner reopen");
                 prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);games.apply(prior.values,3180);prior.forward(false);prior.old(false);termination(registry,prior.values,false);
                 check(nativeHooks.isEmpty(),"Reopened graph releases");
             }
             registry.close();games.close();Handler.drain();registry.close();games.close();
         }
-        System.out.println("PASS eleven-consumer graph 117 targets, both enable/close orders, 80 full reopens and independent menu/handles");
+        System.out.println("PASS eleven-consumer graph 118 targets, both enable/close orders, 80 full reopens and independent menu/handles");
     }
     static void failures()throws Exception{
         try(var prior=new ForwardCombinationChecks.Session()){

@@ -1,0 +1,32 @@
+{
+  "state": "failed",
+  "results": {
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 36.57,
+      "log": "project.log"
+    },
+    "terminate": {
+      "command": [
+        "python3",
+        "scripts/check_quick_terminate.py"
+      ],
+      "returncode": 0,
+      "seconds": 118.9,
+      "log": "terminate.log"
+    },
+    "compose": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": 95.95,
+      "log": "compose.log"
+    }
+  }
+}

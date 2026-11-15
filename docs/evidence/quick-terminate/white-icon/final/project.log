@@ -1,0 +1,14 @@
+Command: python3 scripts/check_project.py
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS one-key termination default-off, activation/count, local/backup roundtrip and previous schema migration
+PASS game result default-off activation/count/search, all 72 mode/result combinations, full persistence/backup and previous Nice schema migration
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+Exception in thread "main" java.lang.AssertionError
+	at com.nice.mm.core.FrameworkChecks.check(FrameworkChecks.java:12)
+	at com.nice.mm.core.FrameworkChecks.main(FrameworkChecks.java:119)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 32, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-fuqc4rg9', 'com.nice.mm.core.FrameworkChecks']' returned non-zero exit status 1.

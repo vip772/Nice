@@ -1,13 +1,19 @@
 package com.nice.mm.runtime.host.terminate;
 
 import android.app.Application;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 import android.util.SparseArray;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.ImageView;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.QuickTerminateSettings;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
@@ -28,11 +34,14 @@ public final class QuickTerminateMenu implements DeferredCleanup {
     private static final int MENU_ID = -0x4e494345;
     private static final int MAX_MENUS = 4;
     private static final int MAX_ITEMS = 32;
+    // Exact icon ID in the verified 3180 rg.getView layout; no row traversal or view retention.
+    private static final int ICON_VIEW_ID = 0x7f0a38f8;
+    private static final ColorStateList WHITE_ICON = ColorStateList.valueOf(Color.WHITE);
     // One queued or running main-thread detach across generations; no worker or polling.
     private static final ResourceBudget CLEANUP = new ResourceBudget(Map.of(QuickTerminateSettings.ID, 1L));
     private final FeatureContext context;
     private final Class<?> helperType, wrapperType;
-    private final Field items, adapter, wrappedItem, itemId;
+    private final Field items, adapter, adapterHelper, wrappedItem, itemId;
     private final Constructor<?> itemConstructor, wrapperConstructor;
     private final Method dismiss;
     private final KeyedCallbacks cleanup;
@@ -60,6 +69,7 @@ public final class QuickTerminateMenu implements DeferredCleanup {
             throw new NoSuchMethodException("Unsupported plus-menu hierarchy");
         items = field(helperType, "s", SparseArray.class);
         adapter = field(helperType, "r", adapterType);
+        adapterHelper = field(adapterType, "d", helperType);
         wrappedItem = field(wrapperType, "b", item);
         itemId = field(item, "c", int.class);
         itemConstructor = item.getDeclaredConstructor(int.class, String.class, String.class, int.class, int.class);
@@ -78,6 +88,8 @@ public final class QuickTerminateMenu implements DeferredCleanup {
         Method show = method(menu.helperType.getSuperclass(), "d", boolean.class, int.class);
         Method click = method(menu.helperType, "onItemClick", void.class,
                 AdapterView.class, View.class, int.class, long.class);
+        Method render = method(menu.adapter.getType(), "getView", View.class,
+                int.class, View.class, ViewGroup.class);
         context.own(menu);
         context.modify(show, call -> {
             if (menu.helperType.isInstance(call.receiver()) && menu.activeOnMain()) {
@@ -103,7 +115,28 @@ public final class QuickTerminateMenu implements DeferredCleanup {
             } catch (Exception failure) { menu.report(failure); }
             return null;
         });
+        context.after(render, call -> {
+            if (!menu.activeOnMain() || !(call.result() instanceof View row)) return;
+            try {
+                Object helper = menu.adapterHelper.get(call.receiver());
+                if (helper != null && menu.adapter.get(helper) == call.receiver()
+                        && menu.isOwned(helper, (Integer) call.argument(0))) menu.tintIcon(row);
+            } catch (Exception failure) { menu.report(failure); }
+        });
         menu.ready = context.isActive();
+    }
+
+    private void tintIcon(View row) {
+        if (!(row.findViewById(ICON_VIEW_ID) instanceof ImageView icon)) return;
+        Drawable drawable = icon.getDrawable();
+        if (drawable == null) return;
+        // Isolate the shared Android power resource before changing its color state.
+        drawable = drawable.mutate();
+        drawable.setTint(Color.WHITE);
+        icon.setImageDrawable(drawable);
+        icon.setImageTintMode(PorterDuff.Mode.SRC_IN);
+        icon.setImageTintList(WHITE_ICON);
+        icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
     }
 
     private static Field field(Class<?> owner, String name, Class<?> type) throws Exception {

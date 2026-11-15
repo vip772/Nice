@@ -31,7 +31,19 @@ public class ug {public final String a,e;public final int b,c,d;
     result['com/tencent/mm/ui/tg.java'] = '''package com.tencent.mm.ui;
 public class tg {public boolean a;public final ug b;public tg(ug item){b=item;}}
 '''
-    result['com/tencent/mm/ui/rg.java'] = 'package com.tencent.mm.ui;public class rg extends android.widget.BaseAdapter {}'
+    result['com/tencent/mm/ui/rg.java'] = """package com.tencent.mm.ui;
+public class rg extends android.widget.BaseAdapter {
+ public final wg d;public int renders;public boolean failRender,omitIcon,wrongIcon,nullDrawable,failTint;
+ public rg(wg helper){d=helper;}
+ public android.view.View getView(int position,android.view.View unused,android.view.ViewGroup parent){
+  renders++;if(failRender)throw new IllegalStateException("render fixture");
+  var context=new android.content.Context();var row=new android.widget.FrameLayout(context);
+  var label=new android.widget.TextView(context);label.setId(0x7f0a6b08);label.setText(d.s.get(position).b.a);row.addView(label);
+  if(!omitIcon){android.view.View icon=wrongIcon?new android.view.View(context):new android.widget.ImageView(context);icon.setId(0x7f0a38f8);
+   if(icon instanceof android.widget.ImageView image){image.failTint=failTint;if(!nullDrawable)image.setImageResource(d.s.get(position).b.b);}row.addView(icon);}
+  return row;
+ }
+}"""
     result['com/tencent/mm/ui/tools/hd.java'] = '''package com.tencent.mm.ui.tools;
 public class hd {public int shows,dismisses;public boolean failShow,failDismiss;
  public boolean d(int offset){shows++;if(failShow)throw new IllegalStateException("show fixture");return true;}
@@ -39,8 +51,31 @@ public class hd {public int shows,dismisses;public boolean failShow,failDismiss;
 '''
     result['com/tencent/mm/ui/wg.java'] = '''package com.tencent.mm.ui;
 public class wg extends com.tencent.mm.ui.tools.hd {
- public android.util.SparseArray<tg> s;public rg r=new rg();public int clicks,lastId;
+ public android.util.SparseArray<tg> s;public rg r=new rg(this);public int clicks,lastId;
  public wg(android.util.SparseArray<tg> items){s=items;}
  public void onItemClick(android.widget.AdapterView<?> parent,android.view.View view,int position,long id){clicks++;lastId=s.get(position).b.c;}}
 '''
+    result['android/graphics/PorterDuff.java'] = 'package android.graphics;public class PorterDuff {public enum Mode {SRC_IN}}'
+    result['android/graphics/drawable/Drawable.java'] = result['android/graphics/drawable/Drawable.java'].replace('public class Drawable {', """public class Drawable {
+ public static class State {public int tint=0xff222222;}
+ private State state=new State();public boolean mutated;public int tintWrites;
+ public Drawable(){}public Drawable(State shared){state=shared;}
+ public Drawable mutate(){if(!mutated){State copy=new State();copy.tint=state.tint;state=copy;mutated=true;}return this;}
+ public void setTint(int color){state.tint=color;tintWrites++;}public int tint(){return state.tint;}
+""")
+    result['android/widget/ImageView.java'] = """package android.widget;
+public class ImageView extends android.view.View {
+ public static final android.graphics.drawable.Drawable.State SHARED=new android.graphics.drawable.Drawable.State();
+ private android.graphics.drawable.Drawable drawable;private android.content.res.ColorStateList tint;
+ public android.graphics.PorterDuff.Mode mode,filterMode;public int filter,tintWrites;public boolean failTint;
+ public ImageView(android.content.Context context){super(context);}
+ public void setImageResource(int resource){drawable=new android.graphics.drawable.Drawable(SHARED);}
+ public void setImageDrawable(android.graphics.drawable.Drawable value){drawable=value;}
+ public android.graphics.drawable.Drawable getDrawable(){return drawable;}
+ public void setImageTintList(android.content.res.ColorStateList value){if(failTint)throw new IllegalStateException("tint fixture");tint=value;tintWrites++;}
+ public android.content.res.ColorStateList getImageTintList(){return tint;}
+ public void setImageTintMode(android.graphics.PorterDuff.Mode value){mode=value;}
+ public void setColorFilter(int color,android.graphics.PorterDuff.Mode value){filter=color;filterMode=value;}
+}
+"""
     return result

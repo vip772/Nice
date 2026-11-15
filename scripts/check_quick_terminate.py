@@ -40,14 +40,16 @@ def has_method(owner, name, signature):
                for m in contracts[owner]['methods']), (owner, name, signature)
 has_method('Lcom/tencent/mm/ui/tools/hd;', 'd', '(I)Z')
 has_method('Lcom/tencent/mm/ui/tools/hd;', 'a', '()V')
+has_method('Lcom/tencent/mm/ui/rg;', 'getView', '(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;')
 has_method('Lcom/tencent/mm/ui/wg;', 'onItemClick', '(Landroid/widget/AdapterView;Landroid/view/View;IJ)V')
 has_method('Lcom/tencent/mm/ui/ug;', '<init>', '(ILjava/lang/String;Ljava/lang/String;II)V')
 has_method('Lcom/tencent/mm/ui/tg;', '<init>', '(Lcom/tencent/mm/ui/ug;)V')
 for owner,name,kind in [('Lcom/tencent/mm/ui/wg;','s','Landroid/util/SparseArray;'),
                         ('Lcom/tencent/mm/ui/wg;','r','Lcom/tencent/mm/ui/rg;'),
+                        ('Lcom/tencent/mm/ui/rg;','d','Lcom/tencent/mm/ui/wg;'),
                         ('Lcom/tencent/mm/ui/tg;','b','Lcom/tencent/mm/ui/ug;'),('Lcom/tencent/mm/ui/ug;','c','I')]:
     assert any(f['name']==name and f['type']==kind and not f['flags']&8 for f in contracts[owner]['fields'])
-print('PASS retained 3180 DEX hashes, exact hierarchy, show/click/dismiss/constructors and menu fields', flush=True)
+print('PASS retained 3180 DEX hashes, exact hierarchy, show/click/render/dismiss/constructors and menu/adapter fields', flush=True)
 ui = root / 'app/src/main/java/com/nice/mm/ui'
 screens, app, page = ((ui / name).read_text() for name in ('FeatureScreens.kt', 'NiceApp.kt', 'QuickTerminatePage.kt'))
 advanced = screens.split('category == Categories.ADVANCED', 1)[1].split('category == Categories.CHAT', 1)[0]
