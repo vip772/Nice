@@ -1,5 +1,7 @@
 package com.nice.mm
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.os.Bundle
 import android.content.Intent
 import android.os.Handler
@@ -15,14 +17,16 @@ import com.nice.mm.ui.NiceApp
 import com.nice.mm.ui.theme.NiceTheme
 
 class MainActivity : ComponentActivity() {
+    private var requestedRoute by androidx.compose.runtime.mutableStateOf<String?>(null)
     private val model: SettingsModel by viewModels()
     private val session = HostSession(this) { model.detachHost() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!session.attach(intent)) return
         connectHost(intent)
+        requestedRoute = intent?.getStringExtra("com.nice.mm.ROUTE")
         enableEdgeToEdge()
-        setContent { NiceTheme { NiceApp(model) } }
+        setContent { NiceTheme { NiceApp(model, requestedRoute) } }
     }
     @Suppress("DEPRECATION")
     private fun connectHost(source: Intent?) {
@@ -50,6 +54,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        requestedRoute = intent.getStringExtra("com.nice.mm.ROUTE")
         model.detachHost()
         if (session.attach(intent)) connectHost(intent)
     }

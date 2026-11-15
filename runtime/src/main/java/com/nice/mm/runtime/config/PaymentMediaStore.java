@@ -75,7 +75,7 @@ public final class PaymentMediaStore {
     static Set<String> referenceIds(Map<String,?> configuration) throws IOException {
         Set<String> result = new TreeSet<>();
         var pattern = java.util.regex.Pattern.compile("nice-media:([a-f0-9]{64}(?:\\.[a-z0-9]{1,10})?)(?![a-zA-Z0-9.])");
-        for (var entry : configuration.entrySet()) if ((entry.getKey().startsWith("auto_redpacket.") || entry.getKey().startsWith("auto_transfer.") || entry.getKey().startsWith("home_extension.home_")) && entry.getValue() instanceof String text) {
+        for (var entry : configuration.entrySet()) if ((entry.getKey().startsWith("auto_redpacket.") || entry.getKey().startsWith("auto_transfer.") || entry.getKey().startsWith("home_extension.home_") || entry.getKey().startsWith("home_side_panel.") || entry.getKey().startsWith("four_page_immersive.")) && entry.getValue() instanceof String text) {
             var matcher = pattern.matcher(text);
             while (matcher.find()) {
                 result.add(matcher.group(1));

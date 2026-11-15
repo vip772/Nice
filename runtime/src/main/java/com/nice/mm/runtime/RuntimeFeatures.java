@@ -12,6 +12,10 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.HomeSidePanelSettings.ID,
+                        context -> com.nice.mm.runtime.features.home.HomeSidePanelFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.ImmersiveSettings.ID,
+                        context -> com.nice.mm.runtime.features.home.ImmersiveFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.HomeExtensionSettings.ID,
                         context -> com.nice.mm.runtime.features.home.HomeExtensionFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.QuickTerminateSettings.ID,

@@ -451,7 +451,9 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             com.nice.mm.core.feature.HomeExtensionSettings.HOME_CALENDAR_BACKGROUND,
             com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_AVATAR,
             com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_THREE_AVATAR,
-            com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_STYLE2_BACKGROUND))
+            com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_STYLE2_BACKGROUND) ||
+            key.featureId() == com.nice.mm.core.feature.HomeSidePanelSettings.ID ||
+            key.featureId() == com.nice.mm.core.feature.ImmersiveSettings.ID)
         var reference = ""
         operate("媒体已选择", status = false, completed = { update(key, reference) }) {
             val app = getApplication<Application>()

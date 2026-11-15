@@ -1,0 +1,59 @@
+{
+  "nice_base": "5581e35ede9f234f3192cb4d5376419d7f0222b9",
+  "pl_base": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "inputs": 963,
+  "inputs_unchanged": false,
+  "changed_inputs": [
+    "scripts/fixtures/home/SideOwnerChecks.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/ImmersiveServices.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMarkRead.kt"
+  ],
+  "results": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 52.26
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 135.03
+    },
+    {
+      "name": "home-side-sdk",
+      "command": "python3 scripts/check_home_extension.py",
+      "environment": {
+        "NICE_HOME_WORK": "/tmp/nice-side-release-final"
+      },
+      "returncode": 1,
+      "seconds": 144.39
+    },
+    {
+      "name": "source",
+      "command": "python3 scripts/check_home_side.py",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 0.87
+    },
+    {
+      "name": "logging",
+      "command": "python3 scripts/check_logging.py --json-jar /tmp/join-json-20240303.jar",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 14.44
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 2.28
+    }
+  ],
+  "gradle_apk_run": false,
+  "new_device_acceptance": "0/2"
+}

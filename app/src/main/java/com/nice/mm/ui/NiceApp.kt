@@ -17,10 +17,11 @@ private enum class Destination(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-fun NiceApp(model: SettingsModel) {
-    var selected by rememberSaveable { mutableStateOf(Destination.HOME) }
+fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
+    var selected by rememberSaveable { mutableStateOf(if(initialRoute==null) Destination.HOME else Destination.FEATURES) }
     var showLogs by rememberSaveable { mutableStateOf(false) }
-    var featureRoute by rememberSaveable { mutableStateOf<String?>(null) }
+    var featureRoute by rememberSaveable { mutableStateOf<String?>(initialRoute) }
+    LaunchedEffect(initialRoute) { if(initialRoute!=null){ selected=Destination.FEATURES;featureRoute=initialRoute } }
     var showEnabledFeatures by rememberSaveable { mutableStateOf(false) }
     BackHandler(showLogs || featureRoute != null || showEnabledFeatures) {
         showLogs = false
@@ -28,7 +29,7 @@ fun NiceApp(model: SettingsModel) {
         featureRoute = when {
             mediaParent != null -> mediaParent
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
-            featureRoute == "home-extension" -> Categories.APPEARANCE.route
+            featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive") -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route

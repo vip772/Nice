@@ -80,6 +80,10 @@ public final class ConfigProvider extends ContentProvider {
                         transaction.putBoolean("conflict", true);
                     }
                     return transaction;
+                case "side-update":
+                    if (extras == null || extras.size() > 64) throw new IllegalArgumentException("Home update capacity");
+                    new ConfigStore(context).updateSide(extras);
+                    Bundle side = new Bundle(); side.putBoolean("ok", true); return side;
                 case "home-update":
                     if (extras == null || extras.size() > 64) throw new IllegalArgumentException("Home update capacity");
                     new ConfigStore(context).updateHome(extras);

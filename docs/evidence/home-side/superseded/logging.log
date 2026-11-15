@@ -1,0 +1,2 @@
+usage: check_logging.py [-h] --json-jar JSON_JAR
+check_logging.py: error: the following arguments are required: --json-jar

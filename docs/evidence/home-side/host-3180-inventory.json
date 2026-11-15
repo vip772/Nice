@@ -1,0 +1,6047 @@
+[
+  {
+    "class": "Lcom/tencent/mm/sdk/platformtools/x3;",
+    "super": "Ljava/lang/Object;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "d",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 9
+      },
+      {
+        "name": "a",
+        "type": "Landroid/os/HandlerThread;",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/os/HandlerThread;)V",
+        "flags": 65537
+      },
+      {
+        "name": "b",
+        "signature": "()Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 9
+      },
+      {
+        "name": "e",
+        "signature": "()Z",
+        "flags": 9
+      },
+      {
+        "name": "h",
+        "signature": "(Ljava/lang/Runnable;)V",
+        "flags": 9
+      },
+      {
+        "name": "i",
+        "signature": "(Ljava/lang/Runnable;J)V",
+        "flags": 9
+      },
+      {
+        "name": "l",
+        "signature": "(Ljava/lang/Runnable;)V",
+        "flags": 9
+      },
+      {
+        "name": "m",
+        "signature": "(I)V",
+        "flags": 9
+      },
+      {
+        "name": "a",
+        "signature": "()Landroid/os/Looper;",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "signature": "()Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/Runnable;)I",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "signature": "(Lcom/tencent/mm/sdk/platformtools/v3;)I",
+        "flags": 1
+      },
+      {
+        "name": "j",
+        "signature": "(Ljava/lang/Runnable;)I",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "(Ljava/lang/Runnable;J)I",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "signature": "()V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;",
+    "super": "Lcom/tencent/mm/ui/contact/address/BaseAddressUIFragment;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "Y",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "A",
+        "type": "Lcom/tencent/mm/ui/contact/t3;",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Ljava/util/Set;",
+        "flags": 17
+      },
+      {
+        "name": "H",
+        "type": "Lcom/tencent/mm/ui/base/AlphabetScrollBar;",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "Leu5/s0;",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "L",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "M",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "N",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "P",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "Q",
+        "type": "Landroidx/recyclerview/widget/y2;",
+        "flags": 17
+      },
+      {
+        "name": "R",
+        "type": "Lcom/tencent/mm/view/recyclerview/WxLinearLayoutManager;",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "T",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "U",
+        "type": "Landroid/view/animation/Animation;",
+        "flags": 1
+      },
+      {
+        "name": "V",
+        "type": "Landroid/view/animation/Animation;",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "X",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 17
+      },
+      {
+        "name": "d2",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Lcom/tencent/mm/view/recyclerview/WxRecyclerView;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "Lcom/tencent/mm/ui/contact/d4;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Lcom/tencent/mm/ui/contact/BizContactEntranceView;",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Lcom/tencent/mm/ui/contact/BizContactEntranceView;",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "Lcom/tencent/mm/ui/contact/g0;",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "Lcom/tencent/mm/ui/contact/g0;",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "Lcom/tencent/mm/ui/contact/g0;",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Lcom/tencent/mm/ui/contact/g0;",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Lcom/tencent/mm/ui/contact/ContactCountView;",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Lcom/tencent/mm/ui/contact/j8;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "M0",
+        "signature": "(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;Ljava/lang/String;)V",
+        "flags": 25
+      },
+      {
+        "name": "A0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "B0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "E0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "F0",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "J0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "K0",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "O0",
+        "signature": "()Lzs3/z1;",
+        "flags": 17
+      },
+      {
+        "name": "P0",
+        "signature": "()Lcom/tencent/mm/ui/contact/address/AddressLiveList;",
+        "flags": 17
+      },
+      {
+        "name": "R0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "U0",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "getLayoutId",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getLayoutView",
+        "signature": "()Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "m0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "w0",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "y0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "signature": "()V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/c4;",
+    "super": "Lcom/tencent/mm/ui/aa;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "D",
+        "type": "J",
+        "flags": 9
+      },
+      {
+        "name": "E",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "A",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "B",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Lcom/tencent/mm/sdk/platformtools/e4;",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "q",
+        "type": "[Landroid/content/res/ColorStateList;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Ljava/util/HashMap;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Lkj5/e6;",
+        "flags": 17
+      },
+      {
+        "name": "t",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "I",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Lcom/tencent/mm/ui/z9;)V",
+        "flags": 65537
+      },
+      {
+        "name": "d",
+        "signature": "(Ljava/lang/Object;Landroid/database/Cursor;)Ljava/lang/Object;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(ILqf5/a1;Ljava/lang/Object;)V",
+        "flags": 1
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "signature": "()Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onNotifyChange",
+        "signature": "(Ljava/lang/String;Lqf5/w0;)V",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "signature": "(Lcom/tencent/mm/storage/k4;)Ljava/lang/CharSequence;",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "signature": "(Lcom/tencent/mm/storage/k4;)I",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/o2;",
+    "super": "Lcom/tencent/mm/ui/aa;",
+    "flags": 1025,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "H",
+        "type": "J",
+        "flags": 9
+      },
+      {
+        "name": "I",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "A",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Lcom/tencent/mm/ui/conversation/m2;",
+        "flags": 17
+      },
+      {
+        "name": "C",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "D",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "E",
+        "type": "Lcom/tencent/mm/ui/conversation/k2;",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Lcom/tencent/mm/sdk/platformtools/e4;",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "type": "[Landroid/content/res/ColorStateList;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Ljava/util/HashMap;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Z",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Lkj5/e6;",
+        "flags": 17
+      },
+      {
+        "name": "s",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "t",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Landroid/graphics/drawable/Drawable;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Lkj5/x8;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Lcom/tencent/mm/ui/z9;)V",
+        "flags": 65537
+      },
+      {
+        "name": "A",
+        "signature": "(Lcom/tencent/mm/ui/conversation/l2;Lcom/tencent/mm/storage/k4;Lcom/tencent/mm/ui/conversation/n2;Landroid/view/View;)V",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "signature": "(Lcom/tencent/mm/storage/k4;)Ljava/lang/CharSequence;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "signature": "(Lcom/tencent/mm/storage/k4;)Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "D",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "signature": "(Lcom/tencent/mm/storage/k4;ILcom/tencent/mm/ui/conversation/m2;Z)Ljava/lang/CharSequence;",
+        "flags": 17
+      },
+      {
+        "name": "d",
+        "signature": "(Ljava/lang/Object;Landroid/database/Cursor;)Ljava/lang/Object;",
+        "flags": 4161
+      },
+      {
+        "name": "f",
+        "signature": "(ILqf5/a1;Ljava/lang/Object;)V",
+        "flags": 1
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onNotifyChange",
+        "signature": "(Ljava/lang/String;Lqf5/w0;)V",
+        "flags": 1
+      },
+      {
+        "name": "onPause",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onResume",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "signature": "(Lcom/tencent/mm/storage/k4;Landroid/database/Cursor;)Lcom/tencent/mm/storage/k4;",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "signature": "(Ljava/lang/String;Lcom/tencent/mm/ui/conversation/n2;)V",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "signature": "(Lcom/tencent/mm/storage/k4;ZIZLandroid/view/View;)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/tb;",
+    "super": "Landroid/widget/BaseAdapter;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "d",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "[Landroid/content/res/ColorStateList;",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "i",
+        "type": "F",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Ljava/util/HashMap;",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Lcom/tencent/mm/ui/conversation/SettingCheckUnProcessWalletConvUI;",
+        "flags": 4113
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/mm/ui/conversation/SettingCheckUnProcessWalletConvUI;)V",
+        "flags": 65537
+      },
+      {
+        "name": "a",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "c",
+        "signature": "(Lcom/tencent/mm/storage/k4;)Ljava/lang/CharSequence;",
+        "flags": 17
+      },
+      {
+        "name": "d",
+        "signature": "(I)Lcom/tencent/mm/storage/k4;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 17
+      },
+      {
+        "name": "getCount",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Ljava/lang/Object;",
+        "flags": 4161
+      },
+      {
+        "name": "getItemId",
+        "signature": "(I)J",
+        "flags": 1
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/x7;",
+    "super": "Lcom/tencent/mm/ui/aa;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "o",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Lcom/tencent/mm/ui/conversation/f8;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Lcom/tencent/mm/ui/conversation/c4;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Loj5/m;",
+        "flags": 17
+      },
+      {
+        "name": "s",
+        "type": "Landroid/database/DataSetObserver;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Lcom/tencent/mm/ui/z9;)V",
+        "flags": 65537
+      },
+      {
+        "name": "d",
+        "signature": "(Ljava/lang/Object;Landroid/database/Cursor;)Ljava/lang/Object;",
+        "flags": 1
+      },
+      {
+        "name": "getCount",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Ljava/lang/Object;",
+        "flags": 4161
+      },
+      {
+        "name": "getItemViewType",
+        "signature": "(I)I",
+        "flags": 1
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "getViewTypeCount",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "signature": "(I)Lcom/tencent/mm/ui/conversation/w7;",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/storage/f9;",
+    "super": "Lqf5/s0;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "A",
+        "type": "[Ljava/lang/String;",
+        "flags": 25
+      },
+      {
+        "name": "z",
+        "type": "Ljava/util/List;",
+        "flags": 25
+      },
+      {
+        "name": "d",
+        "type": "Lcom/tencent/mm/storage/k8;",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/storage/d8;",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "Lvn3/k0;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Lpk/j;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Lpk/j;",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Lpk/j;",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "type": "Lpk/j;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Lpk/j;",
+        "flags": 17
+      },
+      {
+        "name": "q",
+        "type": "Lpk/j;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Lqf5/k0;",
+        "flags": 17
+      },
+      {
+        "name": "s",
+        "type": "Lcom/tencent/mm/storage/v4;",
+        "flags": 17
+      },
+      {
+        "name": "t",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "Lqf5/v0;",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Ljava/util/Map;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "J",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545
+      },
+      {
+        "name": "<init>",
+        "signature": "(Lqf5/k0;Lcom/tencent/mm/storage/d8;Lcom/tencent/mm/storage/k8;)V",
+        "flags": 65537
+      },
+      {
+        "name": "A9",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Aa",
+        "signature": "()[Ljava/lang/Integer;",
+        "flags": 1
+      },
+      {
+        "name": "Ac",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "Bb",
+        "signature": "(Lcom/tencent/mm/storage/e9;Z)J",
+        "flags": 1
+      },
+      {
+        "name": "C2",
+        "signature": "(Ljava/lang/String;II)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Ca",
+        "signature": "(Ljava/lang/String;)Lvn3/k0;",
+        "flags": 17
+      },
+      {
+        "name": "Cd",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "D3",
+        "signature": "(Ljava/lang/String;JJ)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "D4",
+        "signature": "(Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Db",
+        "signature": "(Lcom/tencent/mm/storage/e9;)J",
+        "flags": 1
+      },
+      {
+        "name": "Dd",
+        "signature": "(Lvn3/k0;)V",
+        "flags": 1
+      },
+      {
+        "name": "E7",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "E8",
+        "signature": "(I)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "E9",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Ec",
+        "signature": "(Lqf5/k0;Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "F3",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Ljava/util/LinkedList;",
+        "flags": 1
+      },
+      {
+        "name": "F5",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "F6",
+        "signature": "(Ljava/lang/String;IJ)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "F8",
+        "signature": "(ILjava/util/List;)Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "G2",
+        "signature": "(Ljava/lang/String;)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "G7",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "H2",
+        "signature": "(Ljava/lang/String;JI)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "H4",
+        "signature": "()Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Hb",
+        "signature": "(Lcom/tencent/mm/storage/e9;)J",
+        "flags": 1
+      },
+      {
+        "name": "Hc",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "I7",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "I9",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "Ic",
+        "signature": "(JLcom/tencent/mm/storage/e9;)I",
+        "flags": 1
+      },
+      {
+        "name": "Id",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "J2",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;[IJJ)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "J3",
+        "signature": "(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "J9",
+        "signature": "(Ljava/lang/String;I)I",
+        "flags": 1
+      },
+      {
+        "name": "K1",
+        "signature": "(J)Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "K9",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "L1",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "L8",
+        "signature": "(Ljava/util/List;)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "M4",
+        "signature": "(Ljava/lang/String;JI)J",
+        "flags": 1
+      },
+      {
+        "name": "M7",
+        "signature": "(Ljava/lang/String;I)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "N1",
+        "signature": "(Ljava/lang/String;II)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "N3",
+        "signature": "(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "Nb",
+        "signature": "(J)Z",
+        "flags": 1
+      },
+      {
+        "name": "O3",
+        "signature": "(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "P8",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "Q1",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Qb",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "Qc",
+        "signature": "(JLcom/tencent/mm/storage/e9;Z)I",
+        "flags": 1
+      },
+      {
+        "name": "R5",
+        "signature": "()Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "R8",
+        "signature": "(Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "R9",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "S6",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "S7",
+        "signature": "(Ljava/lang/String;ZI)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "S9",
+        "signature": "(Ljava/lang/String;JJI)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Sa",
+        "signature": "(Ljava/lang/String;)Lvn3/k0;",
+        "flags": 17
+      },
+      {
+        "name": "T3",
+        "signature": "(Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "T8",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/a9;",
+        "flags": 1
+      },
+      {
+        "name": "Tb",
+        "signature": "(Ljava/lang/String;J)V",
+        "flags": 1
+      },
+      {
+        "name": "U7",
+        "signature": "(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "Ud",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 17
+      },
+      {
+        "name": "V1",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;[I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "V3",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "W5",
+        "signature": "()Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "Wb",
+        "signature": "(Lvn3/h0;)V",
+        "flags": 1
+      },
+      {
+        "name": "Wc",
+        "signature": "(JLcom/tencent/mm/storage/e9;)I",
+        "flags": 1
+      },
+      {
+        "name": "X1",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;II)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "X8",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/b9;",
+        "flags": 1
+      },
+      {
+        "name": "Y4",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "Y5",
+        "signature": "()Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "Y6",
+        "signature": "(Ljava/lang/String;I)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "Ya",
+        "signature": "(JLjava/lang/String;)Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "Z0",
+        "signature": "(Lvn3/l0;)V",
+        "flags": 1
+      },
+      {
+        "name": "Za",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "b1",
+        "signature": "(Lvn3/h0;Landroid/os/Looper;)V",
+        "flags": 1
+      },
+      {
+        "name": "bd",
+        "signature": "(JLcom/tencent/mm/storage/e9;)V",
+        "flags": 1
+      },
+      {
+        "name": "d5",
+        "signature": "()[Ljava/lang/Integer;",
+        "flags": 17
+      },
+      {
+        "name": "db",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "e3",
+        "signature": "(Ljava/lang/String;J)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "e4",
+        "signature": "(Ljava/lang/String;JJ)I",
+        "flags": 1
+      },
+      {
+        "name": "e7",
+        "signature": "(Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "fa",
+        "signature": "(Ljava/lang/String;II)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "fb",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "g1",
+        "signature": "(Ljava/lang/String;I)Z",
+        "flags": 1
+      },
+      {
+        "name": "g5",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/x8;",
+        "flags": 1
+      },
+      {
+        "name": "g9",
+        "signature": "(Ljava/lang/String;JJLjava/util/Collection;IZ)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "h4",
+        "signature": "(Ljava/lang/String;J)J",
+        "flags": 1
+      },
+      {
+        "name": "h8",
+        "signature": "(Ljava/lang/String;I)[Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "hb",
+        "signature": "()[Ljava/lang/Integer;",
+        "flags": 17
+      },
+      {
+        "name": "hc",
+        "signature": "(Lcom/tencent/mm/storage/e9;)V",
+        "flags": 1
+      },
+      {
+        "name": "ia",
+        "signature": "(Ljava/lang/String;J)J",
+        "flags": 1
+      },
+      {
+        "name": "j1",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "j9",
+        "signature": "(Ljava/lang/String;IJJ)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "k4",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "k5",
+        "signature": "(Ljava/lang/String;J)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "l3",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "l6",
+        "signature": "()Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "l9",
+        "signature": "(Ljava/lang/String;IJJ)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "lock",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "m7",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "ma",
+        "signature": "(J)Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "mb",
+        "signature": "(Ljava/lang/String;J)I",
+        "flags": 1
+      },
+      {
+        "name": "n1",
+        "signature": "(Ljava/lang/String;J)I",
+        "flags": 1
+      },
+      {
+        "name": "na",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "o8",
+        "signature": "(Ljava/lang/String;)J",
+        "flags": 1
+      },
+      {
+        "name": "p2",
+        "signature": "(Ljava/lang/String;II)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "pa",
+        "signature": "(Lcom/tencent/mm/storage/e9;)I",
+        "flags": 1
+      },
+      {
+        "name": "pb",
+        "signature": "(Ljava/lang/String;JI)J",
+        "flags": 1
+      },
+      {
+        "name": "q5",
+        "signature": "(Ljava/lang/String;JI)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "qa",
+        "signature": "(Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "r5",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "rb",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/d9;",
+        "flags": 1
+      },
+      {
+        "name": "s4",
+        "signature": "(Ljava/lang/String;JJ)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "s5",
+        "signature": "()[Ljava/lang/Integer;",
+        "flags": 17
+      },
+      {
+        "name": "sa",
+        "signature": "(Lcom/tencent/mm/storage/e9;)J",
+        "flags": 1
+      },
+      {
+        "name": "t1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "t8",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "u1",
+        "signature": "(Ljava/lang/String;J)I",
+        "flags": 1
+      },
+      {
+        "name": "u2",
+        "signature": "()Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "u8",
+        "signature": "(Ljava/lang/String;I)Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "uc",
+        "signature": "(Ljava/lang/String;)Z",
+        "flags": 17
+      },
+      {
+        "name": "unlock",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "v5",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "va",
+        "signature": "(Ljava/lang/String;JJZI)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "w3",
+        "signature": "(JJ[ILcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "w4",
+        "signature": "(Ljava/lang/String;IJ)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "w9",
+        "signature": "(Ljava/lang/String;I)Lcom/tencent/mm/storage/e9;",
+        "flags": 1
+      },
+      {
+        "name": "x1",
+        "signature": "(Ljava/lang/String;)I",
+        "flags": 1
+      },
+      {
+        "name": "x3",
+        "signature": "(Ljava/lang/String;[I)I",
+        "flags": 1
+      },
+      {
+        "name": "x4",
+        "signature": "(Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "y1",
+        "signature": "(Ljava/lang/String;J)I",
+        "flags": 1
+      },
+      {
+        "name": "yb",
+        "signature": "(Lcom/tencent/mm/storage/e9;)J",
+        "flags": 1
+      },
+      {
+        "name": "z2",
+        "signature": "(Ljava/lang/String;)Landroid/database/Cursor;",
+        "flags": 1
+      },
+      {
+        "name": "z5",
+        "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/HomeUI;",
+    "super": "Ljava/lang/Object;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "a0",
+        "type": "Ljava/lang/Boolean;",
+        "flags": 9
+      },
+      {
+        "name": "b0",
+        "type": "Ljava/lang/Boolean;",
+        "flags": 9
+      },
+      {
+        "name": "c0",
+        "type": "Z",
+        "flags": 9
+      },
+      {
+        "name": "A",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Landroid/widget/ImageView;",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Landroid/widget/ImageView;",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Landroid/view/MenuItem;",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Landroid/view/MenuItem;",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "L",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "M",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "N",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "O",
+        "type": "Landroid/os/MessageQueue$IdleHandler;",
+        "flags": 17
+      },
+      {
+        "name": "P",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "Q",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 17
+      },
+      {
+        "name": "R",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "T",
+        "type": "Ljava/util/LinkedList;",
+        "flags": 17
+      },
+      {
+        "name": "U",
+        "type": "Ltn3/i4;",
+        "flags": 17
+      },
+      {
+        "name": "V",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "X",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "Y",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "Z",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "a",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "type": "Landroidx/appcompat/app/b;",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Landroid/widget/TextView;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Lcom/tencent/mm/ui/widget/imageview/WeImageView;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "j",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "type": "Lcom/tencent/mm/ui/wg;",
+        "flags": 1
+      },
+      {
+        "name": "l",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Lcom/tencent/mm/ui/HomeUI$ActivityStatus;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Lcom/tencent/mm/ui/MMFragmentActivity;",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "Lcom/tencent/mm/ui/m8;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Lcom/tencent/mm/ui/n7;",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Lcom/tencent/mm/ui/MainTabUI;",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "Landroid/view/View$OnLayoutChangeListener;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 17
+      },
+      {
+        "name": "x",
+        "type": "Lcom/tencent/mm/ui/HomeUI$PlusActionView;",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Landroid/widget/ImageView;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "d",
+        "signature": "(Lcom/tencent/mm/ui/HomeUI;Ljava/lang/String;ILandroid/os/Bundle;)V",
+        "flags": 9
+      },
+      {
+        "name": "e",
+        "signature": "(Lcom/tencent/mm/ui/HomeUI;Ljava/lang/String;ILjava/lang/String;)V",
+        "flags": 9
+      },
+      {
+        "name": "f",
+        "signature": "(Landroid/app/Activity;)V",
+        "flags": 9
+      },
+      {
+        "name": "s",
+        "signature": "(Landroid/app/Activity;Landroid/view/View;)V",
+        "flags": 9
+      },
+      {
+        "name": "a",
+        "signature": "(FII)V",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "(FII)V",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "getMainTabUI",
+        "signature": "()Lcom/tencent/mm/ui/MainTabUI;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "i",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "j",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "(Landroid/view/View;Z)V",
+        "flags": 17
+      },
+      {
+        "name": "l",
+        "signature": "(I)Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "signature": "(Ljava/lang/Boolean;Ljava/lang/Boolean;)V",
+        "flags": 17
+      },
+      {
+        "name": "q",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "t",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "signature": "(Z)V",
+        "flags": 17
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/ib;",
+    "super": "Lcom/tencent/mm/ui/conversation/o2;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "J",
+        "type": "Ljava/util/Set;",
+        "flags": 17
+      },
+      {
+        "name": "K",
+        "type": "Z",
+        "flags": 17
+      },
+      {
+        "name": "L",
+        "type": "Ln51/g;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Ljava/lang/String;Lcom/tencent/mm/ui/z9;)V",
+        "flags": 65537
+      },
+      {
+        "name": "d",
+        "signature": "(Ljava/lang/Object;Landroid/database/Cursor;)Ljava/lang/Object;",
+        "flags": 4161
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "signature": "(Lcom/tencent/mm/storage/k4;Landroid/database/Cursor;)Lcom/tencent/mm/storage/k4;",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "signature": "(Lcom/tencent/mm/storage/k4;ZIZLandroid/view/View;)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/o8;",
+    "super": "Lcom/tencent/mm/ui/conversation/o2;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "J",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "K",
+        "type": "Ljava/util/HashSet;",
+        "flags": 17
+      },
+      {
+        "name": "P",
+        "type": "Lc96/g;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Ljava/lang/String;Landroid/content/Context;Lcom/tencent/mm/ui/z9;)V",
+        "flags": 65537
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "signature": "(Ljava/lang/String;Lcom/tencent/mm/ui/conversation/n2;)V",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "signature": "()V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Ljo5/y0;",
+    "super": "Landroid/widget/BaseAdapter;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "A",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Ljo5/j0;",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Landroidx/fragment/app/FragmentActivity;",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/ui/conversation/v5;",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "Ljo5/k0;",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "Landroid/widget/ListView;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Ljo5/i0;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Lcom/tencent/mm/plugin/mvvmlist/MvvmList;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Ljo5/f;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "s",
+        "type": "Lcom/tencent/mm/pluginsdk/ui/b0;",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Lcom/tencent/mm/ui/conversation/b3;",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "Ljava/util/concurrent/ConcurrentHashMap;",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Lc96/g;",
+        "flags": 17
+      },
+      {
+        "name": "y",
+        "type": "Ljo5/i;",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroidx/fragment/app/FragmentActivity;Lcom/tencent/mm/ui/conversation/v5;Ljo5/k0;)V",
+        "flags": 65537
+      },
+      {
+        "name": "C3",
+        "signature": "(Ljava/lang/String;)Lcom/tencent/mm/storage/k4;",
+        "flags": 1
+      },
+      {
+        "name": "E6",
+        "signature": "()Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "signature": "(Landroid/view/View;ILjava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "O5",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "S2",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "T0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "T6",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "X6",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "Y",
+        "signature": "(Landroid/widget/ListView;)V",
+        "flags": 1
+      },
+      {
+        "name": "a",
+        "signature": "()Ljo5/r;",
+        "flags": 17
+      },
+      {
+        "name": "a5",
+        "signature": "()Landroid/util/SparseArray;",
+        "flags": 1
+      },
+      {
+        "name": "b0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "()Ljo5/y;",
+        "flags": 17
+      },
+      {
+        "name": "c3",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "clearCache",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "e0",
+        "signature": "(Lcom/tencent/mm/pluginsdk/ui/b0;)V",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(ILqf5/a1;Ljava/lang/Object;)V",
+        "flags": 1
+      },
+      {
+        "name": "f0",
+        "signature": "(Lcom/tencent/mm/storage/k4;)Z",
+        "flags": 1
+      },
+      {
+        "name": "getCount",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Lcom/tencent/mm/storage/k4;",
+        "flags": 1
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Ljava/lang/Object;",
+        "flags": 4161
+      },
+      {
+        "name": "getItemId",
+        "signature": "(I)J",
+        "flags": 1
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "j6",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "k0",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "m2",
+        "signature": "(IZ)I",
+        "flags": 1
+      },
+      {
+        "name": "n2",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "notifyDataSetChanged",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onCreate",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onPause",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onResume",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "s3",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "u7",
+        "signature": "(Ljo5/j0;)V",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "signature": "()Ljava/util/List;",
+        "flags": 1
+      },
+      {
+        "name": "y6",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "z0",
+        "signature": "()Ljava/util/HashMap;",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/LauncherUI;",
+    "super": "Lcom/tencent/mm/plugin/secdata/ui/MMSecDataFragmentActivity;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "A",
+        "type": "Z",
+        "flags": 9
+      },
+      {
+        "name": "B",
+        "type": "Z",
+        "flags": 9
+      },
+      {
+        "name": "C",
+        "type": "Ljava/lang/Boolean;",
+        "flags": 9
+      },
+      {
+        "name": "y",
+        "type": "Ljava/util/ArrayList;",
+        "flags": 25
+      },
+      {
+        "name": "z",
+        "type": "Ljava/util/ArrayList;",
+        "flags": 25
+      },
+      {
+        "name": "chattingTabUI",
+        "type": "Lcom/tencent/mm/ui/NewChattingTabUI;",
+        "flags": 2
+      },
+      {
+        "name": "h",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "i",
+        "type": "Lcom/tencent/mm/ui/HomeUI;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Lcom/tencent/mm/ui/z8;",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Landroid/content/Intent;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "Lmj0/y;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Lma5/o2;",
+        "flags": 17
+      },
+      {
+        "name": "t",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "E7",
+        "signature": "(Landroid/content/Context;)V",
+        "flags": 9
+      },
+      {
+        "name": "getCurrentTabIndex",
+        "signature": "()I",
+        "flags": 9
+      },
+      {
+        "name": "getInstance",
+        "signature": "()Lcom/tencent/mm/ui/LauncherUI;",
+        "flags": 9
+      },
+      {
+        "name": "B7",
+        "signature": "(Landroid/content/Intent;)V",
+        "flags": 17
+      },
+      {
+        "name": "C7",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "D7",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "closeChatting",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "dispatchKeyEvent",
+        "signature": "(Landroid/view/KeyEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "enableEdge2Edge",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "finish",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "forceRemoveNoMatchOnPath",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "getCurrentFragmet",
+        "signature": "()Lcom/tencent/mm/ui/MMFragment;",
+        "flags": 1
+      },
+      {
+        "name": "getHomeUI",
+        "signature": "()Lcom/tencent/mm/ui/HomeUI;",
+        "flags": 1
+      },
+      {
+        "name": "i7",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "j7",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "k7",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "l7",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "m7",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "moveTaskToBack",
+        "signature": "(Z)Z",
+        "flags": 1
+      },
+      {
+        "name": "n7",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "o7",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "onActivityResult",
+        "signature": "(IILandroid/content/Intent;)V",
+        "flags": 1
+      },
+      {
+        "name": "onAttachedToWindow",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onBackPressed",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onConfigurationChanged",
+        "signature": "(Landroid/content/res/Configuration;)V",
+        "flags": 1
+      },
+      {
+        "name": "onCreate",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onCreateOptionsMenu",
+        "signature": "(Landroid/view/Menu;)Z",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onMultiWindowModeChanged",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "onNewIntent",
+        "signature": "(Landroid/content/Intent;)V",
+        "flags": 1
+      },
+      {
+        "name": "onOptionsItemSelected",
+        "signature": "(Landroid/view/MenuItem;)Z",
+        "flags": 1
+      },
+      {
+        "name": "onPause",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onRequestPermissionsResult",
+        "signature": "(I[Ljava/lang/String;[I)V",
+        "flags": 1
+      },
+      {
+        "name": "onRestoreInstanceState",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onResume",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onSaveInstanceState",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onSettle",
+        "signature": "(ZIZ)V",
+        "flags": 1
+      },
+      {
+        "name": "onStart",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onStop",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onSwipe",
+        "signature": "(F)V",
+        "flags": 1
+      },
+      {
+        "name": "onWindowStartingActionMode",
+        "signature": "(Landroid/view/ActionMode$Callback;)Landroid/view/ActionMode;",
+        "flags": 1
+      },
+      {
+        "name": "r7",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "s7",
+        "signature": "()Lcom/tencent/mm/ui/l8;",
+        "flags": 1
+      },
+      {
+        "name": "startActivityForResult",
+        "signature": "(Landroid/content/Intent;ILandroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "startChatting",
+        "signature": "(Ljava/lang/String;Landroid/os/Bundle;Z)V",
+        "flags": 1
+      },
+      {
+        "name": "superImportUIComponents",
+        "signature": "(Ljava/util/HashSet;)V",
+        "flags": 1
+      },
+      {
+        "name": "t7",
+        "signature": "()Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "v7",
+        "signature": "()Lcom/tencent/mm/ui/MainTabUI;",
+        "flags": 1
+      },
+      {
+        "name": "w7",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "x7",
+        "signature": "(Landroid/content/Intent;)V",
+        "flags": 17
+      },
+      {
+        "name": "y7",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "z7",
+        "signature": "(Landroid/content/Intent;Lcom/tencent/mm/ui/LauncherUI;Ljava/lang/String;)V",
+        "flags": 17
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/ChattingUI;",
+    "super": "Lcom/tencent/mm/plugin/secdata/ui/MMSecDataFragmentActivity;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "fields": [
+      {
+        "name": "t",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "h",
+        "type": "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "Lnt5/r;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Lnt5/q;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "Lis5/l;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Lm3/i;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "s7",
+        "signature": "(Lcom/tencent/mm/storage/y3;Lgk5/d;)I",
+        "flags": 9
+      },
+      {
+        "name": "t7",
+        "signature": "(ILgk5/d;)I",
+        "flags": 9
+      },
+      {
+        "name": "dispatchKeyEvent",
+        "signature": "(Landroid/view/KeyEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "finish",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "importUIComponents",
+        "signature": "()Ljava/util/Set;",
+        "flags": 1
+      },
+      {
+        "name": "isCallSuperOnSaveInstanceState",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "o7",
+        "signature": "()Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+        "flags": 1
+      },
+      {
+        "name": "onActivityResult",
+        "signature": "(IILandroid/content/Intent;)V",
+        "flags": 1
+      },
+      {
+        "name": "onConfigurationChanged",
+        "signature": "(Landroid/content/res/Configuration;)V",
+        "flags": 1
+      },
+      {
+        "name": "onCreate",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onKeyDown",
+        "signature": "(ILandroid/view/KeyEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "onKeyUp",
+        "signature": "(ILandroid/view/KeyEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "onPause",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onRequestPermissionsResult",
+        "signature": "(I[Ljava/lang/String;[I)V",
+        "flags": 1
+      },
+      {
+        "name": "onResume",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "r7",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "setRequestedOrientation",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "startActivityForResult",
+        "signature": "(Landroid/content/Intent;ILandroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "supportNavigationSwipeBack",
+        "signature": "()Z",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+    "super": "Landroid/view/View;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes14.dex",
+    "sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "fields": [
+      {
+        "name": "d",
+        "type": "Landroid/graphics/Paint;",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537
+      },
+      {
+        "name": "a",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "b",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "onDraw",
+        "signature": "(Landroid/graphics/Canvas;)V",
+        "flags": 1
+      },
+      {
+        "name": "setUpdateMode",
+        "signature": "(I)V",
+        "flags": 17
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/multitask/ui/bg/DynamicBgContainer;",
+    "super": "Landroid/widget/FrameLayout;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes16.dex",
+    "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+    "fields": [
+      {
+        "name": "h",
+        "type": "Z",
+        "flags": 9
+      },
+      {
+        "name": "d",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/dynamicbackground/view/DynamicBackgroundGLSurfaceView;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/i;)V",
+        "flags": 69633
+      },
+      {
+        "name": "setIsInMultiWindowMode",
+        "signature": "(Z)V",
+        "flags": 25
+      },
+      {
+        "name": "a",
+        "signature": "()V",
+        "flags": 131089
+      },
+      {
+        "name": "b",
+        "signature": "(Z)V",
+        "flags": 131089
+      },
+      {
+        "name": "c",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "getBottomGradientBgView",
+        "signature": "()Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+        "flags": 17
+      },
+      {
+        "name": "getDynamicBgSurfaceView",
+        "signature": "()Lcom/tencent/mm/dynamicbackground/view/DynamicBackgroundGLSurfaceView;",
+        "flags": 17
+      },
+      {
+        "name": "getGradientBgView",
+        "signature": "()Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+        "flags": 1
+      },
+      {
+        "name": "getReleased",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "setDynamicBgSurfaceView",
+        "signature": "(Lcom/tencent/mm/dynamicbackground/view/DynamicBackgroundGLSurfaceView;)V",
+        "flags": 17
+      },
+      {
+        "name": "setGradientBgView",
+        "signature": "(Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;)V",
+        "flags": 1
+      },
+      {
+        "name": "setGradientBgViewVisibility",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "setReleased",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "setVisibility",
+        "signature": "(I)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/banner/f;",
+    "super": "Lcom/tencent/mm/ui/aa;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes16.dex",
+    "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+    "fields": [
+      {
+        "name": "o",
+        "type": "Ljava/util/ArrayList;",
+        "flags": 17
+      },
+      {
+        "name": "p",
+        "type": "Lnb5/b;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;)V",
+        "flags": 65537
+      },
+      {
+        "name": "d",
+        "signature": "(Ljava/lang/Object;Landroid/database/Cursor;)Ljava/lang/Object;",
+        "flags": 4161
+      },
+      {
+        "name": "getCount",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Ljava/lang/Object;",
+        "flags": 1
+      },
+      {
+        "name": "getView",
+        "signature": "(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "signature": "()V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/dynamicbackground/view/DynamicBackgroundGLSurfaceView;",
+    "super": "Lcom/tencent/mm/dynamicbackground/view/GameGLSurfaceView;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes16.dex",
+    "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+    "fields": [
+      {
+        "name": "t",
+        "type": "Luq/f;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537
+      },
+      {
+        "name": "c",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onAttachedToWindow",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onDetachedFromWindow",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onVisibilityChanged",
+        "signature": "(Landroid/view/View;I)V",
+        "flags": 1
+      },
+      {
+        "name": "setGradientBackgroundView",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 17
+      },
+      {
+        "name": "setShowGradientView",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "surfaceCreated",
+        "signature": "(Landroid/view/SurfaceHolder;)V",
+        "flags": 1
+      },
+      {
+        "name": "surfaceDestroyed",
+        "signature": "(Landroid/view/SurfaceHolder;)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+    "super": "Landroid/widget/ListView;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes16.dex",
+    "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+    "fields": [
+      {
+        "name": "x0",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "A",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Lhu5/k;",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "I",
+        "flags": 17
+      },
+      {
+        "name": "H",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "Landroid/graphics/Rect;",
+        "flags": 17
+      },
+      {
+        "name": "L",
+        "type": "Landroid/graphics/Paint;",
+        "flags": 1
+      },
+      {
+        "name": "M",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "N",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "P",
+        "type": "Landroid/view/View$OnLayoutChangeListener;",
+        "flags": 17
+      },
+      {
+        "name": "Q",
+        "type": "Landroid/view/View$OnTouchListener;",
+        "flags": 1
+      },
+      {
+        "name": "R",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "T",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "U",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "V",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "Landroid/widget/AdapterView$OnItemLongClickListener;",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Ljava/util/LinkedList;",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "type": "Landroid/widget/AbsListView$OnScrollListener;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Landroid/view/View$OnTouchListener;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Lcom/tencent/mm/plugin/taskbar/ui/s;",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "Lcom/tencent/mm/plugin/taskbar/ui/r;",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "Lcom/tencent/mm/ui/conversation/v5;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Landroid/graphics/Paint;",
+        "flags": 17
+      },
+      {
+        "name": "p0",
+        "type": "Landroid/widget/AdapterView$OnItemClickListener;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Landroid/graphics/Paint;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "Lcom/tencent/mm/ui/MMFragmentActivity;",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Luo4/a;",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Ljava/lang/Runnable;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537
+      },
+      {
+        "name": "getEmptyFooter",
+        "signature": "()Landroid/view/View;",
+        "flags": 2
+      },
+      {
+        "name": "getHeaderViewList",
+        "signature": "()Ljava/util/ArrayList;",
+        "flags": 2
+      },
+      {
+        "name": "getRealCount",
+        "signature": "()I",
+        "flags": 2
+      },
+      {
+        "name": "A",
+        "signature": "(FII)V",
+        "flags": 17
+      },
+      {
+        "name": "B",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "C",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "addHeaderView",
+        "signature": "(Landroid/view/View;Ljava/lang/Object;Z)V",
+        "flags": 1
+      },
+      {
+        "name": "attachViewToParent",
+        "signature": "(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "canScrollHorizontally",
+        "signature": "(I)Z",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "dispatchDraw",
+        "signature": "(Landroid/graphics/Canvas;)V",
+        "flags": 1
+      },
+      {
+        "name": "dispatchNestedPreScroll",
+        "signature": "(II[I[I)Z",
+        "flags": 1
+      },
+      {
+        "name": "dispatchTouchEvent",
+        "signature": "(Landroid/view/MotionEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "signature": "(IIZ)F",
+        "flags": 1
+      },
+      {
+        "name": "getBannerHeaderHeight",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getEmptyFooterHeight",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getFirstHeaderVisible",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getShowHeaderContainer",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "getTaskBarView",
+        "signature": "()Lcom/tencent/mm/plugin/taskbar/ui/u;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "i",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "l",
+        "signature": "(JIZ)V",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "signature": "(II)V",
+        "flags": 17
+      },
+      {
+        "name": "o",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onAttachedToWindow",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onConfigurationChanged",
+        "signature": "(Landroid/content/res/Configuration;)V",
+        "flags": 1
+      },
+      {
+        "name": "onDetachedFromWindow",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onDraw",
+        "signature": "(Landroid/graphics/Canvas;)V",
+        "flags": 1
+      },
+      {
+        "name": "onLayout",
+        "signature": "(ZIIII)V",
+        "flags": 1
+      },
+      {
+        "name": "onNestedScroll",
+        "signature": "(Landroid/view/View;IIII)V",
+        "flags": 1
+      },
+      {
+        "name": "onScroll",
+        "signature": "(Landroid/widget/AbsListView;III)V",
+        "flags": 1
+      },
+      {
+        "name": "onScrollStateChanged",
+        "signature": "(Landroid/widget/AbsListView;I)V",
+        "flags": 1
+      },
+      {
+        "name": "onSizeChanged",
+        "signature": "(IIII)V",
+        "flags": 1
+      },
+      {
+        "name": "onTouch",
+        "signature": "(Landroid/view/View;Landroid/view/MotionEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "signature": "(III)V",
+        "flags": 17
+      },
+      {
+        "name": "q",
+        "signature": "(II)V",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "signature": "(Landroid/content/Context;)V",
+        "flags": 17
+      },
+      {
+        "name": "removeHeaderView",
+        "signature": "(Landroid/view/View;)Z",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "setActionBarUpdateCallback",
+        "signature": "(Luo4/a;)V",
+        "flags": 1
+      },
+      {
+        "name": "setActivity",
+        "signature": "(Lcom/tencent/mm/ui/MMFragmentActivity;)V",
+        "flags": 1
+      },
+      {
+        "name": "setFoldBanner",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 1
+      },
+      {
+        "name": "setFoldHelper",
+        "signature": "(Lcom/tencent/mm/ui/conversation/v5;)V",
+        "flags": 1
+      },
+      {
+        "name": "setHighLightChildNew",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "setIsCurrentMainUI",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "setOnItemClickListener",
+        "signature": "(Landroid/widget/AdapterView$OnItemClickListener;)V",
+        "flags": 1
+      },
+      {
+        "name": "setOnItemLongClickListener",
+        "signature": "(Landroid/widget/AdapterView$OnItemLongClickListener;)V",
+        "flags": 1
+      },
+      {
+        "name": "setOnScrollListener",
+        "signature": "(Landroid/widget/AbsListView$OnScrollListener;)V",
+        "flags": 1
+      },
+      {
+        "name": "setOnTouchListener",
+        "signature": "(Landroid/view/View$OnTouchListener;)V",
+        "flags": 1
+      },
+      {
+        "name": "setSelection",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "setSelectionFromTop",
+        "signature": "(II)V",
+        "flags": 1
+      },
+      {
+        "name": "setStatusBarMaskView",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 1
+      },
+      {
+        "name": "setonDispatchTouchEventListener",
+        "signature": "(Landroid/view/View$OnTouchListener;)V",
+        "flags": 1
+      },
+      {
+        "name": "smoothScrollToPosition",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "smoothScrollToPositionFromTop",
+        "signature": "(II)V",
+        "flags": 1
+      },
+      {
+        "name": "smoothScrollToPositionFromTop",
+        "signature": "(III)V",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "signature": "(I)Z",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "signature": "(IZ)V",
+        "flags": 17
+      },
+      {
+        "name": "x",
+        "signature": "(II)V",
+        "flags": 17
+      },
+      {
+        "name": "y",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "z",
+        "signature": "(I)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;",
+    "super": "Landroid/view/View;",
+    "flags": 17,
+    "dex": "/tmp/wechat8078_dex/classes6.dex",
+    "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+    "fields": [
+      {
+        "name": "d",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Landroid/graphics/Paint;",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "type": "Landroid/graphics/Path;",
+        "flags": 17
+      },
+      {
+        "name": "g",
+        "type": "[F",
+        "flags": 17
+      },
+      {
+        "name": "h",
+        "type": "F",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Landroid/graphics/RectF;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Landroid/graphics/RectF;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537
+      },
+      {
+        "name": "a",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "onDraw",
+        "signature": "(Landroid/graphics/Canvas;)V",
+        "flags": 1
+      },
+      {
+        "name": "setDrawColor",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "setTopRoundRadius",
+        "signature": "(I)V",
+        "flags": 17
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/MainTabUI;",
+    "super": "Ljava/lang/Object;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes9.dex",
+    "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "fields": [
+      {
+        "name": "p",
+        "type": "Ljava/util/HashMap;",
+        "flags": 25
+      },
+      {
+        "name": "a",
+        "type": "Lcom/tencent/mm/ui/MMFragmentActivity;",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "type": "Lcom/tencent/mm/ui/ie;",
+        "flags": 17
+      },
+      {
+        "name": "c",
+        "type": "Lcom/tencent/mm/ui/p8;",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Lcom/tencent/mm/ui/ge;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Luo4/a;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Ljava/lang/Boolean;",
+        "flags": 1
+      },
+      {
+        "name": "j",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "k",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "l",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "m",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "mTabsAdapter",
+        "type": "Lcom/tencent/mm/ui/MainTabUI$TabsAdapter;",
+        "flags": 2
+      },
+      {
+        "name": "mViewPager",
+        "type": "Lcom/tencent/mm/ui/base/CustomViewPager;",
+        "flags": 2
+      },
+      {
+        "name": "n",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Ljava/util/HashMap;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "a",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "b",
+        "signature": "(II)V",
+        "flags": 1
+      },
+      {
+        "name": "c",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "signature": "()Lcom/tencent/mm/ui/MMFragment;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "signature": "(I)Lcom/tencent/mm/ui/MMFragment;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "j",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "(II)V",
+        "flags": 1
+      },
+      {
+        "name": "l",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/v5;",
+    "super": "Ljava/lang/Object;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes9.dex",
+    "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "fields": [
+      {
+        "name": "d",
+        "type": "Lcom/tencent/mm/ui/FindMoreFriendsUI;",
+        "flags": 4113
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/mm/ui/FindMoreFriendsUI;)V",
+        "flags": 65537
+      },
+      {
+        "name": "run",
+        "signature": "()V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/LauncherUIBottomTabView;",
+    "super": "Landroid/widget/RelativeLayout;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes9.dex",
+    "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "fields": [
+      {
+        "name": "L",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "M",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "N",
+        "type": "Ljava/lang/Long;",
+        "flags": 25
+      },
+      {
+        "name": "A",
+        "type": "Landroid/content/Context;",
+        "flags": 17
+      },
+      {
+        "name": "B",
+        "type": "Landroid/view/View$OnClickListener;",
+        "flags": 17
+      },
+      {
+        "name": "C",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 17
+      },
+      {
+        "name": "D",
+        "type": "Landroid/view/View$OnLongClickListener;",
+        "flags": 17
+      },
+      {
+        "name": "E",
+        "type": "Landroid/widget/LinearLayout;",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/ui/s1;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Lcom/tencent/mm/ui/t8;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Lcom/tencent/mm/ui/t8;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Lcom/tencent/mm/ui/t8;",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Lcom/tencent/mm/ui/t8;",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "I",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+        "flags": 65537
+      },
+      {
+        "name": "<init>",
+        "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+        "flags": 65537
+      },
+      {
+        "name": "setFriendUnreadMargin",
+        "signature": "(I)V",
+        "flags": 2
+      },
+      {
+        "name": "setTextBold",
+        "signature": "(Z)V",
+        "flags": 2
+      },
+      {
+        "name": "a",
+        "signature": "(Landroid/view/View;I)V",
+        "flags": 17
+      },
+      {
+        "name": "b",
+        "signature": "(ILandroid/view/ViewGroup;)Lcom/tencent/mm/ui/t8;",
+        "flags": 17
+      },
+      {
+        "name": "c",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "d",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "e",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "signature": "(ZLjava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "getContactTabUnread",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getCurIdx",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getFriendTabUnread",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getFriendUnreadCountView",
+        "signature": "()Landroid/widget/TextView;",
+        "flags": 1
+      },
+      {
+        "name": "getMainTabUnread",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getSettingsPoint",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "getSettingsPointView",
+        "signature": "()Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "getSettingsTabUnread",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getShowFriendPoint",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "j",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "l",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "onLayout",
+        "signature": "(ZIIII)V",
+        "flags": 1
+      },
+      {
+        "name": "setOnTabClickListener",
+        "signature": "(Lcom/tencent/mm/ui/s1;)V",
+        "flags": 1
+      },
+      {
+        "name": "setTo",
+        "signature": "(I)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/MainTabUI$TabsAdapter;",
+    "super": "Landroidx/fragment/app/e2;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes9.dex",
+    "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "fields": [
+      {
+        "name": "_hellAccFlag_",
+        "type": "B",
+        "flags": 2
+      },
+      {
+        "name": "addressFragment",
+        "type": "Lcom/tencent/mm/ui/contact/address/BaseAddressUIFragment;",
+        "flags": 2
+      },
+      {
+        "name": "clickCount",
+        "type": "I",
+        "flags": 2
+      },
+      {
+        "name": "isTabClicked",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "isUserSwiping",
+        "type": "Z",
+        "flags": 2
+      },
+      {
+        "name": "mFragmentResumedFlags",
+        "type": "[Z",
+        "flags": 0
+      },
+      {
+        "name": "mViewPager",
+        "type": "Lcom/tencent/mm/ui/mogic/WxViewPager;",
+        "flags": 18
+      },
+      {
+        "name": "this$0",
+        "type": "Lcom/tencent/mm/ui/MainTabUI;",
+        "flags": 4112
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "(Lcom/tencent/mm/ui/MainTabUI;Landroidx/fragment/app/FragmentActivity;Lcom/tencent/mm/ui/mogic/WxViewPager;)V",
+        "flags": 65537
+      },
+      {
+        "name": "fixAndroidOProgressBarOutScreenFlashProblem",
+        "signature": "(IFI)V",
+        "flags": 2
+      },
+      {
+        "name": "reportSwitch",
+        "signature": "(I)V",
+        "flags": 2
+      },
+      {
+        "name": "setFragmentLoadingIconVisibility",
+        "signature": "(II)V",
+        "flags": 2
+      },
+      {
+        "name": "getCount",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "getItem",
+        "signature": "(I)Landroidx/fragment/app/Fragment;",
+        "flags": 1
+      },
+      {
+        "name": "onPageScrollStateChanged",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "onPageScrolled",
+        "signature": "(IFI)V",
+        "flags": 1
+      },
+      {
+        "name": "onPageSelected",
+        "signature": "(I)V",
+        "flags": 1
+      },
+      {
+        "name": "onTabClick",
+        "signature": "(I)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/FindMoreFriendsUI;",
+    "super": "Lcom/tencent/mm/ui/AbstractTabChildPreference;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes9.dex",
+    "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "fields": [
+      {
+        "name": "c2",
+        "type": "Ljava/util/List;",
+        "flags": 25
+      },
+      {
+        "name": "A",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "J1",
+        "type": "Lou5/o1;",
+        "flags": 17
+      },
+      {
+        "name": "K",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "K1",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "L",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "L1",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "M",
+        "type": "Landroid/widget/AbsListView$OnScrollListener;",
+        "flags": 1
+      },
+      {
+        "name": "M1",
+        "type": "Lw90/f0;",
+        "flags": 17
+      },
+      {
+        "name": "N",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "N1",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "O1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "P",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "P1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "Q",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "Q1",
+        "type": "Lhp5/a0;",
+        "flags": 1
+      },
+      {
+        "name": "R",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "R1",
+        "type": "Lhp5/g0;",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "S1",
+        "type": "Lhp5/v;",
+        "flags": 1
+      },
+      {
+        "name": "T",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "T1",
+        "type": "Landroidx/lifecycle/k0;",
+        "flags": 1
+      },
+      {
+        "name": "U",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 17
+      },
+      {
+        "name": "U1",
+        "type": "Landroidx/lifecycle/k0;",
+        "flags": 1
+      },
+      {
+        "name": "V",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "V1",
+        "type": "Landroidx/lifecycle/k0;",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "Lqf5/q0;",
+        "flags": 17
+      },
+      {
+        "name": "W1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "X",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "X1",
+        "type": "Lhp5/s;",
+        "flags": 1
+      },
+      {
+        "name": "Y",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "Y1",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "Z",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "Z1",
+        "type": "Ljava/util/Random;",
+        "flags": 17
+      },
+      {
+        "name": "a2",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "b2",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "l1",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "p0",
+        "type": "Lcom/tencent/mm/pluginsdk/event/IListenerMStorage;",
+        "flags": 17
+      },
+      {
+        "name": "p1",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Ltp0/e;",
+        "flags": 17
+      },
+      {
+        "name": "u",
+        "type": "Lcom/tencent/mm/ui/j6;",
+        "flags": 17
+      },
+      {
+        "name": "v",
+        "type": "Lcom/tencent/mm/ui/f6;",
+        "flags": 17
+      },
+      {
+        "name": "w",
+        "type": "Lcom/tencent/mm/ui/base/preference/g0;",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "type": "Lcom/tencent/mm/pluginsdk/event/IListenerMStorage;",
+        "flags": 17
+      },
+      {
+        "name": "x1",
+        "type": "Lcom/tencent/mm/ui/d6;",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "y0",
+        "type": "Lcom/tencent/mm/pluginsdk/event/IListenerMStorage;",
+        "flags": 17
+      },
+      {
+        "name": "y1",
+        "type": "Ltn3/i4;",
+        "flags": 17
+      },
+      {
+        "name": "z",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      }
+    ],
+    "methods": [
+      {
+        "name": "<clinit>",
+        "signature": "()V",
+        "flags": 65545
+      },
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "K0",
+        "signature": "(Lcom/tencent/mm/ui/FindMoreFriendsUI;ZZ)V",
+        "flags": 9
+      },
+      {
+        "name": "A0",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/q;Lcom/tencent/mm/ui/base/preference/Preference;Lcom/tencent/mm/ui/base/preference/m0;)Z",
+        "flags": 1
+      },
+      {
+        "name": "A1",
+        "signature": "(Landroid/content/Intent;Ljava/lang/String;Ljava/util/HashMap;)I",
+        "flags": 17
+      },
+      {
+        "name": "B0",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/q;Lcom/tencent/mm/ui/base/preference/Preference;Landroid/view/View;)Z",
+        "flags": 1
+      },
+      {
+        "name": "B1",
+        "signature": "(ZLcom/tencent/mm/ui/FinderIconViewTipPreference;Lpc5/w43;)V",
+        "flags": 17
+      },
+      {
+        "name": "C0",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "C1",
+        "signature": "(JILjava/lang/String;Z)V",
+        "flags": 17
+      },
+      {
+        "name": "D0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "D1",
+        "signature": "(Ljava/lang/String;Ljava/lang/Boolean;)V",
+        "flags": 1
+      },
+      {
+        "name": "E0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "E1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "F0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "F1",
+        "signature": "(Lcom/tencent/mm/ui/GameIconViewTipPreference;IIIZIII)V",
+        "flags": 17
+      },
+      {
+        "name": "G1",
+        "signature": "(Lcom/tencent/mm/ui/GameIconViewTipPreference;IIIZIIILcom/tencent/mm/autogen/events/QueryGameMessageEvent;)V",
+        "flags": 17
+      },
+      {
+        "name": "H1",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/IconPreference;IIZIII)V",
+        "flags": 17
+      },
+      {
+        "name": "I0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "I1",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "J0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "K1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "L0",
+        "signature": "(Lpc5/vu6;Lpc5/rb;)V",
+        "flags": 17
+      },
+      {
+        "name": "L1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "M0",
+        "signature": "(Landroid/content/Intent;Ljava/lang/String;)V",
+        "flags": 17
+      },
+      {
+        "name": "M1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "N1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "O0",
+        "signature": "(Lpc5/w43;Lcom/tencent/mm/ui/FinderIconViewTipPreference;ZZZLpc5/w43;)V",
+        "flags": 1
+      },
+      {
+        "name": "O1",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;)Z",
+        "flags": 17
+      },
+      {
+        "name": "P0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "P1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "Q1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "R0",
+        "signature": "(Lcom/tencent/mm/ui/websearch/WebSearchTipPreference;Ljava/lang/String;ZLcom/tencent/mm/plugin/finder/extension/reddot/lc;Lpc5/w43;ZLcom/tencent/mm/plugin/finder/extension/reddot/lc;Lpc5/w43;)V",
+        "flags": 17
+      },
+      {
+        "name": "R1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "T1",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "U0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "U1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "V0",
+        "signature": "(Lcom/tencent/mm/autogen/events/QueryGameMessageEvent;Lcom/tencent/mm/ui/GameIconViewTipPreference;Lcom/tencent/mm/autogen/events/QueryGameMessageEvent;Ljava/lang/String;Ljava/lang/String;Z)V",
+        "flags": 131089
+      },
+      {
+        "name": "V1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "W",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "W0",
+        "signature": "(Lcom/tencent/mm/ui/FinderIconViewTipPreference;)La53/kb;",
+        "flags": 17
+      },
+      {
+        "name": "X0",
+        "signature": "()I",
+        "flags": 17
+      },
+      {
+        "name": "Y0",
+        "signature": "()Lcom/tencent/mm/protocal/protobuf/FinderJumpInfo;",
+        "flags": 17
+      },
+      {
+        "name": "Z0",
+        "signature": "()I",
+        "flags": 17
+      },
+      {
+        "name": "a0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "a1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "b1",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "c1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "d0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "d1",
+        "signature": "(J)Z",
+        "flags": 1
+      },
+      {
+        "name": "e1",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "signature": "(ILqf5/a1;Ljava/lang/Object;)V",
+        "flags": 1
+      },
+      {
+        "name": "f1",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "g1",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "h1",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "i1",
+        "signature": "(ZZ)V",
+        "flags": 17
+      },
+      {
+        "name": "k",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "k1",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "l1",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "m0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "m1",
+        "signature": "(Lcom/tencent/mm/ui/FinderIconViewTipPreference;IZJ)V",
+        "flags": 17
+      },
+      {
+        "name": "n1",
+        "signature": "(Lpc5/vu6;)V",
+        "flags": 17
+      },
+      {
+        "name": "noActionBar",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "o1",
+        "signature": "(Ljava/lang/String;Z)V",
+        "flags": 1
+      },
+      {
+        "name": "onActivityCreated",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onConfigurationChanged",
+        "signature": "(Landroid/content/res/Configuration;)V",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onNotifyChange",
+        "signature": "(Ljava/lang/String;Lqf5/w0;)V",
+        "flags": 1
+      },
+      {
+        "name": "p1",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "q1",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/IconPreference;)V",
+        "flags": 17
+      },
+      {
+        "name": "r1",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/Preference;)Z",
+        "flags": 17
+      },
+      {
+        "name": "s1",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 17
+      },
+      {
+        "name": "supportNavigationSwipeBack",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "t1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "u1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "x1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "y0",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "y1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "z",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "z1",
+        "signature": "(Z)V",
+        "flags": 17
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/MoreTabUI;",
+    "super": "Lcom/tencent/mm/ui/AbstractTabChildPreference;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes9.dex",
+    "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "fields": [
+      {
+        "name": "K1",
+        "type": "I",
+        "flags": 4121
+      },
+      {
+        "name": "A",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Lcom/tencent/mm/pluginsdk/ui/preference/AccountInfoPreference;",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "J1",
+        "type": "Lcom/tencent/mm/ui/MoreTabUI$StoryCgiWatch;",
+        "flags": 17
+      },
+      {
+        "name": "K",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "L",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "M",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "N",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "P",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "Q",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "R",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "Lcom/tencent/mm/sdk/platformtools/q3;",
+        "flags": 17
+      },
+      {
+        "name": "T",
+        "type": "Lp90/j;",
+        "flags": 17
+      },
+      {
+        "name": "U",
+        "type": "Lcom/tencent/mm/plugin/setting/ui/setting/b;",
+        "flags": 1
+      },
+      {
+        "name": "V",
+        "type": "Lbc0/i;",
+        "flags": 17
+      },
+      {
+        "name": "W",
+        "type": "Lb20/s4;",
+        "flags": 17
+      },
+      {
+        "name": "X",
+        "type": "Landroidx/lifecycle/k0;",
+        "flags": 1
+      },
+      {
+        "name": "Y",
+        "type": "Landroidx/lifecycle/k0;",
+        "flags": 1
+      },
+      {
+        "name": "Z",
+        "type": "Landroidx/lifecycle/k0;",
+        "flags": 1
+      },
+      {
+        "name": "l1",
+        "type": "Landroid/view/View$OnLayoutChangeListener;",
+        "flags": 17
+      },
+      {
+        "name": "mPullDownCallback",
+        "type": "Lcom/tencent/mm/ui/widget/listview/PullDownListView$IPullDownCallback;",
+        "flags": 1
+      },
+      {
+        "name": "p0",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "p1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Lcom/tencent/mm/ui/base/preference/q;",
+        "flags": 1
+      },
+      {
+        "name": "storyGallery",
+        "type": "Lcom/tencent/mm/plugin/story/api/AbsStoryGallery;",
+        "flags": 2
+      },
+      {
+        "name": "t",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "Lcom/tencent/mm/ui/widget/listview/PullDownListView;",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "Lcom/tencent/mm/plugin/story/api/AbsStoryMuteView;",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "Landroid/widget/RelativeLayout;",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "type": "Lcom/tencent/mm/sdk/event/IListener;",
+        "flags": 17
+      },
+      {
+        "name": "x1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "y0",
+        "type": "Lcom/tencent/mm/ui/MoreTabUI$NewTipsXmlListener;",
+        "flags": 1
+      },
+      {
+        "name": "y1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Lcom/tencent/mm/ui/MoreTabUI$StoryStatusMachine;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "<init>",
+        "signature": "()V",
+        "flags": 65537
+      },
+      {
+        "name": "K0",
+        "signature": "(Lcom/tencent/mm/ui/MoreTabUI;)Lcom/tencent/mm/plugin/story/api/AbsStoryGallery;",
+        "flags": 4105
+      },
+      {
+        "name": "L0",
+        "signature": "(Lcom/tencent/mm/ui/MoreTabUI;Z)V",
+        "flags": 9
+      },
+      {
+        "name": "A0",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/q;Lcom/tencent/mm/ui/base/preference/Preference;Lcom/tencent/mm/ui/base/preference/m0;)Z",
+        "flags": 1
+      },
+      {
+        "name": "B0",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/q;Lcom/tencent/mm/ui/base/preference/Preference;Landroid/view/View;)Z",
+        "flags": 1
+      },
+      {
+        "name": "C0",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "D0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "E0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "F0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "I0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "J0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "M0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "O0",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "P0",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "R0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "U0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "U2",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "V0",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "V5",
+        "signature": "(Z)V",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "W0",
+        "signature": "()Lcom/tencent/mm/pluginsdk/ui/preference/AccountInfoPreference;",
+        "flags": 17
+      },
+      {
+        "name": "W2",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "X0",
+        "signature": "()Lop4/i0;",
+        "flags": 1
+      },
+      {
+        "name": "Y0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "Z0",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "a0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "a1",
+        "signature": "(Lcom/tencent/mm/ui/base/preference/IconPreference;)Z",
+        "flags": 17
+      },
+      {
+        "name": "b1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "c1",
+        "signature": "(Landroid/view/View;)V",
+        "flags": 17
+      },
+      {
+        "name": "d1",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "e1",
+        "signature": "(I)V",
+        "flags": 17
+      },
+      {
+        "name": "f",
+        "signature": "(ILqf5/a1;Ljava/lang/Object;)V",
+        "flags": 1
+      },
+      {
+        "name": "f1",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "g1",
+        "signature": "(Lcom/tencent/mm/plugin/newtips/NormalIconNewTipPreference;)V",
+        "flags": 17
+      },
+      {
+        "name": "getLayoutView",
+        "signature": "()Landroid/view/View;",
+        "flags": 1
+      },
+      {
+        "name": "h1",
+        "signature": "(Z)V",
+        "flags": 17
+      },
+      {
+        "name": "i1",
+        "signature": "()Z",
+        "flags": 17
+      },
+      {
+        "name": "j1",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "k",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "k1",
+        "signature": "(Z)Z",
+        "flags": 17
+      },
+      {
+        "name": "k6",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "l1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "m0",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "m1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "n1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "noActionBar",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "o1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "onActivityCreated",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onConfigurationChanged",
+        "signature": "(Landroid/content/res/Configuration;)V",
+        "flags": 1
+      },
+      {
+        "name": "onCreate",
+        "signature": "(Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "onDestroy",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onKeyDown",
+        "signature": "(ILandroid/view/KeyEvent;)Z",
+        "flags": 1
+      },
+      {
+        "name": "onPause",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onResume",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "onViewCreated",
+        "signature": "(Landroid/view/View;Landroid/os/Bundle;)V",
+        "flags": 1
+      },
+      {
+        "name": "p1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "q1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "r1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "s1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "s2",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "s6",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "supportNavigationSwipeBack",
+        "signature": "()Z",
+        "flags": 1
+      },
+      {
+        "name": "t1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "u1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "v1",
+        "signature": "()V",
+        "flags": 1
+      },
+      {
+        "name": "x1",
+        "signature": "()V",
+        "flags": 17
+      },
+      {
+        "name": "y0",
+        "signature": "()I",
+        "flags": 1
+      },
+      {
+        "name": "y4",
+        "signature": "(Ljava/lang/String;)V",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "signature": "()V",
+        "flags": 1
+      }
+    ]
+  }
+]

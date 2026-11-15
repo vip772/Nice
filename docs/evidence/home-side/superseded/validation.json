@@ -1,0 +1,58 @@
+{
+  "nice_base": "5581e35ede9f234f3192cb4d5376419d7f0222b9",
+  "pl_base": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "inputs": 963,
+  "inputs_unchanged": false,
+  "changed_inputs": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/ImmersiveServices.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt"
+  ],
+  "results": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 52.96
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 134.03
+    },
+    {
+      "name": "home-side-sdk",
+      "command": "python3 scripts/check_home_extension.py",
+      "environment": {
+        "NICE_HOME_WORK": "/tmp/nice-side-release-final"
+      },
+      "returncode": 0,
+      "seconds": 151.57
+    },
+    {
+      "name": "source",
+      "command": "python3 scripts/check_home_side.py",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 0.96
+    },
+    {
+      "name": "logging",
+      "command": "python3 scripts/check_logging.py",
+      "environment": {},
+      "returncode": 2,
+      "seconds": 0.22
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check",
+      "environment": {},
+      "returncode": 0,
+      "seconds": 1.71
+    }
+  ],
+  "gradle_apk_run": false,
+  "new_device_acceptance": "0/2"
+}

@@ -12,6 +12,14 @@ import com.nice.mm.core.feature.MentionExtensionSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == "home-side-panel" || route.startsWith("home-side-panel/")) {
+            HomeSidePanelPage(model,route.substringAfter('/',""),navigate)
+            return
+        }
+        if (route == "four-page-immersive" || route.startsWith("four-page-immersive/")) {
+            ImmersivePage(model,route.substringAfter('/',""),navigate)
+            return
+        }
         if (route == "home-extension" || route.startsWith("home-extension/")) {
             HomeExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
@@ -103,6 +111,11 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.APPEARANCE) {
+                listOf("home-side-panel" to "首页侧屏", "four-page-immersive" to "四页沉浸").forEach { (route,title) ->
+                    OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate("home-extension") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("首页扩展", style = MaterialTheme.typography.titleMedium)
