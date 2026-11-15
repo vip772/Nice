@@ -1,0 +1,109 @@
+"""SDK/API102 compile plus production one-key termination and related-owner regressions.
+Android scheduling/Binder, native interception and host bodies are explicit JVM fixtures; no APK/ART.
+"""
+from pathlib import Path
+import ast
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+from balance_coexistence_fixtures import extend as balance_extend
+from profile_extension_fixtures import extend as profile_extend
+from message_details_fixtures import extend as message_extend
+from swipe_quote_fixtures import extend as swipe_extend
+from forward_fixtures import extend as forward_extend
+from game_emoji_fixtures import extend as game_extend
+from quick_terminate_fixtures import extend as terminate_extend
+
+root = Path(__file__).resolve().parents[1]
+source = root / 'scripts/check_custom_balance.py'
+nodes = []
+for node in ast.parse(source.read_text()).body:
+    if isinstance(node, ast.With):
+        break
+    nodes.append(node)
+namespace = {'__file__': str(source)}
+exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
+fixtures = game_extend(forward_extend(swipe_extend(message_extend(profile_extend(balance_extend(namespace['fixtures'], root))))))
+fixtures = terminate_extend(fixtures)
+java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
+
+
+inventory = json.loads((root / 'docs/evidence/quick-terminate/host-3180-inventory.json').read_text())
+for item in inventory:
+    assert hashlib.sha256(Path(item['dex']).read_bytes()).hexdigest() == item['sha256']
+contracts = {item['class']: item for item in inventory}
+assert contracts['Lcom/tencent/mm/ui/wg;']['super'] == 'Lcom/tencent/mm/ui/tools/hd;'
+def has_method(owner, name, signature):
+    assert any(m['name'] == name and m['signature'] == signature and not m['flags'] & (8 | 1024)
+               for m in contracts[owner]['methods']), (owner, name, signature)
+has_method('Lcom/tencent/mm/ui/tools/hd;', 'd', '(I)Z')
+has_method('Lcom/tencent/mm/ui/tools/hd;', 'a', '()V')
+has_method('Lcom/tencent/mm/ui/wg;', 'onItemClick', '(Landroid/widget/AdapterView;Landroid/view/View;IJ)V')
+has_method('Lcom/tencent/mm/ui/ug;', '<init>', '(ILjava/lang/String;Ljava/lang/String;II)V')
+has_method('Lcom/tencent/mm/ui/tg;', '<init>', '(Lcom/tencent/mm/ui/ug;)V')
+for owner,name,kind in [('Lcom/tencent/mm/ui/wg;','s','Landroid/util/SparseArray;'),
+                        ('Lcom/tencent/mm/ui/wg;','r','Lcom/tencent/mm/ui/rg;'),
+                        ('Lcom/tencent/mm/ui/tg;','b','Lcom/tencent/mm/ui/ug;'),('Lcom/tencent/mm/ui/ug;','c','I')]:
+    assert any(f['name']==name and f['type']==kind and not f['flags']&8 for f in contracts[owner]['fields'])
+print('PASS retained 3180 DEX hashes, exact hierarchy, show/click/dismiss/constructors and menu fields', flush=True)
+ui = root / 'app/src/main/java/com/nice/mm/ui'
+screens, app, page = ((ui / name).read_text() for name in ('FeatureScreens.kt', 'NiceApp.kt', 'QuickTerminatePage.kt'))
+advanced = screens.split('category == Categories.ADVANCED', 1)[1].split('category == Categories.CHAT', 1)[0]
+assert 'QuickTerminateSettings.ROUTE' in advanced and 'QuickTerminateSettings.TITLE' in advanced
+assert 'QuickTerminatePage(model)' in screens
+assert 'QuickTerminateSettings.ROUTE -> Categories.ADVANCED.route' in app
+assert 'PaymentSwitchRow(S.TITLE, model.value(S.ENABLED)' in page and 'model.update(S.ENABLED, it)' in page
+assert 'QuickTerminateSettings.ID' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()
+print('PASS Nice advanced page, immediate switch, generated catalog/binding and category return wiring', flush=True)
+
+
+
+def run(work):
+    sdk = work / 'sdk'
+    sdk.mkdir(exist_ok=True)
+    cp = ':'.join(map(str, [sdk, *deps]))
+    subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+                    'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
+                    '-jvm-target', '17', '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
+    print('PASS current production core/runtime/script SDK/API102 compile', flush=True)
+    cp = ':'.join(map(str, [work, sdk, *deps]))
+    paths = []
+    for name, text in fixtures.items():
+        path = work / 'fixtures' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        paths.append(path)
+    paths.extend(root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
+        'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
+    paths.extend((root / 'scripts/fixtures/balance').glob('*.java'))
+    paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
+    paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
+    paths.extend((root / 'scripts/fixtures/gameemoji').glob('*.java'))
+    paths.extend((root / 'scripts/fixtures/terminate').glob('*.java'))
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
+    alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
+    alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
+    xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
+    runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
+    for suite in ('QuickTerminateChecks', 'QuickTerminateCombinationChecks', 'ModificationBudgetChecks'):
+        subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
+                        '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
+                        'com.nice.mm.runtime.' + suite], check=True, timeout=120)
+
+    result = subprocess.run(['java', '-cp', runtime_cp, 'com.nice.mm.runtime.QuickTerminateChecks', 'exit-fallback'],
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0 and 'FALLBACK_KILL_RETURNED' in result.stdout, result.stdout + result.stderr
+    print('PASS original System.exit(0) fallback in isolated JVM after current-pid kill returns', flush=True)
+
+
+if os.environ.get('NICE_TERMINATE_WORK'):
+    work = Path(os.environ['NICE_TERMINATE_WORK'])
+    work.mkdir(parents=True, exist_ok=True)
+    run(work)
+else:
+    with tempfile.TemporaryDirectory(prefix='nice-quick-terminate-') as temporary:
+        run(Path(temporary))
+print('PASS one-key termination and related owners; explicit platform/process doubles, no device/performance acceptance')

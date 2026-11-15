@@ -1,0 +1,14 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 DEX hashes, exact hierarchy, show/click/dismiss/constructors and menu fields
+PASS current production core/runtime/script SDK/API102 compile
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS native menu copy/rebuild/idempotence, real identity click, ordinary passthrough, dismiss/current pid, independent close and measured 3/3 handles
+PASS identity spoof refusal, dismiss/kill failures, 4-menu/32-item limits and 20 enable/disable cycles
+PASS both installation failures/retry, deferred-close charged permits, re-enable gating, refresh failure and platform refusal retry
+PASS eleven-consumer graph 117 targets, both enable/close orders, 80 full reopens and independent menu/handles
+PASS new/existing reverse failure rollback preserves other native handles and retry
+PASS declared physical-owner partitions at exact limits; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup
+PASS in-flight duplicate reservation, install failure rollback, general-handle refusal rollback, failed unhook retains target/quota until explicit retry
+PASS original System.exit(0) fallback in isolated JVM after current-pid kill returns
+PASS one-key termination and related owners; explicit platform/process doubles, no device/performance acceptance

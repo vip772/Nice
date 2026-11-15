@@ -1,0 +1,558 @@
+[
+  {
+    "smali": "/tmp/nice-stop-smali/com/tencent/mm/ui/HomeUI.smali",
+    "sha256": "cb31440a67cb691bfc7038512d404d513dec247abdcdaca9e03071d2e67f9923",
+    "methods": "o",
+    "selected_lines": [
+      {
+        "line": 3047,
+        "text": ".end method"
+      },
+      {
+        "line": 3048,
+        "text": ""
+      },
+      {
+        "line": 3049,
+        "text": ".method public final o()V"
+      },
+      {
+        "line": 3050,
+        "text": "    .registers 11"
+      },
+      {
+        "line": 3051,
+        "text": ""
+      },
+      {
+        "line": 3098,
+        "text": "    if-eqz v3, :cond_32"
+      },
+      {
+        "line": 3099,
+        "text": ""
+      },
+      {
+        "line": 3100,
+        "text": "    iput-object v1, v0, Lcom/tencent/mm/ui/wg;->s:Landroid/util/SparseArray;"
+      },
+      {
+        "line": 3101,
+        "text": ""
+      },
+      {
+        "line": 3102,
+        "text": "    goto :goto_78"
+      },
+      {
+        "line": 3120,
+        "text": "    invoke-direct {v1}, Landroid/util/SparseArray;-><init>()V"
+      },
+      {
+        "line": 3121,
+        "text": ""
+      },
+      {
+        "line": 3122,
+        "text": "    iput-object v1, v0, Lcom/tencent/mm/ui/wg;->s:Landroid/util/SparseArray;"
+      },
+      {
+        "line": 3123,
+        "text": ""
+      },
+      {
+        "line": 3124,
+        "text": "    :goto_46"
+      },
+      {
+        "line": 3536,
+        "text": "    if-eqz v1, :cond_1c2"
+      },
+      {
+        "line": 3537,
+        "text": ""
+      },
+      {
+        "line": 3538,
+        "text": "    invoke-virtual {v1}, Landroid/widget/BaseAdapter;->notifyDataSetChanged()V"
+      },
+      {
+        "line": 3539,
+        "text": ""
+      },
+      {
+        "line": 3540,
+        "text": "    :cond_1c2"
+      },
+      {
+        "line": 3545,
+        "text": "    move-result v1"
+      },
+      {
+        "line": 3546,
+        "text": ""
+      },
+      {
+        "line": 3547,
+        "text": "    invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/tools/hd;->d(I)Z"
+      },
+      {
+        "line": 3548,
+        "text": ""
+      },
+      {
+        "line": 3549,
+        "text": "    :cond_1cc"
+      }
+    ]
+  },
+  {
+    "smali": "/tmp/nice-stop-smali/com/tencent/mm/ui/tools/hd.smali",
+    "sha256": "8f53ccf5613dec16a987d1e0331a7eafa4ceb3650028351322a74a8e2d1fe5c0",
+    "methods": "a/d",
+    "selected_lines": [
+      {
+        "line": 133,
+        "text": "    move-result-object p1"
+      },
+      {
+        "line": 134,
+        "text": ""
+      },
+      {
+        "line": 135,
+        "text": "    iput-object p1, p0, Lcom/tencent/mm/ui/tools/hd;->h:Landroid/widget/BaseAdapter;"
+      },
+      {
+        "line": 136,
+        "text": ""
+      },
+      {
+        "line": 137,
+        "text": "    return-void"
+      },
+      {
+        "line": 140,
+        "text": ""
+      },
+      {
+        "line": 141,
+        "text": "# virtual methods"
+      },
+      {
+        "line": 142,
+        "text": ".method public a()V"
+      },
+      {
+        "line": 143,
+        "text": "    .registers 2"
+      },
+      {
+        "line": 144,
+        "text": ""
+      },
+      {
+        "line": 151,
+        "text": "    iget-object v0, p0, Lcom/tencent/mm/ui/tools/hd;->d:Lcom/tencent/mm/ui/base/MMListPopupWindow;"
+      },
+      {
+        "line": 152,
+        "text": ""
+      },
+      {
+        "line": 153,
+        "text": "    invoke-virtual {v0}, Lcom/tencent/mm/ui/base/MMListPopupWindow;->a()V"
+      },
+      {
+        "line": 154,
+        "text": ""
+      },
+      {
+        "line": 155,
+        "text": "    :cond_b"
+      },
+      {
+        "line": 186,
+        "text": ".end method"
+      },
+      {
+        "line": 187,
+        "text": ""
+      },
+      {
+        "line": 188,
+        "text": ".method public d(I)Z"
+      },
+      {
+        "line": 189,
+        "text": "    .registers 16"
+      },
+      {
+        "line": 190,
+        "text": ""
+      },
+      {
+        "line": 370,
+        "text": "    iput-object p0, v0, Lcom/tencent/mm/ui/base/MMListPopupWindow;->r:Landroid/widget/AdapterView$OnItemClickListener;"
+      },
+      {
+        "line": 371,
+        "text": ""
+      },
+      {
+        "line": 372,
+        "text": "    iget-object v7, p0, Lcom/tencent/mm/ui/tools/hd;->h:Landroid/widget/BaseAdapter;"
+      },
+      {
+        "line": 373,
+        "text": ""
+      },
+      {
+        "line": 374,
+        "text": "    invoke-virtual {v0, v7}, Lcom/tencent/mm/ui/base/MMListPopupWindow;->b(Landroid/widget/ListAdapter;)V"
+      },
+      {
+        "line": 457,
+        "text": "    move-result v2"
+      },
+      {
+        "line": 458,
+        "text": ""
+      },
+      {
+        "line": 459,
+        "text": "    invoke-interface {v7}, Landroid/widget/Adapter;->getCount()I"
+      },
+      {
+        "line": 460,
+        "text": ""
+      },
+      {
+        "line": 461,
+        "text": "    move-result v8"
+      },
+      {
+        "line": 676,
+        "text": "    iget-object v0, p0, Lcom/tencent/mm/ui/tools/hd;->d:Lcom/tencent/mm/ui/base/MMListPopupWindow;"
+      },
+      {
+        "line": 677,
+        "text": ""
+      },
+      {
+        "line": 678,
+        "text": "    invoke-virtual {v0}, Lcom/tencent/mm/ui/base/MMListPopupWindow;->a()V"
+      },
+      {
+        "line": 679,
+        "text": ""
+      },
+      {
+        "line": 680,
+        "text": "    :cond_3a"
+      }
+    ]
+  },
+  {
+    "smali": "/tmp/nice-stop-smali/com/tencent/mm/ui/rg.smali",
+    "sha256": "3157d8c8eaaa2d922ff8931a3bff06094b1af679d2f3f346f317ea048730e91d",
+    "methods": "getCount/getView",
+    "selected_lines": [
+      {
+        "line": 21,
+        "text": ""
+      },
+      {
+        "line": 22,
+        "text": "# virtual methods"
+      },
+      {
+        "line": 23,
+        "text": ".method public getCount()I"
+      },
+      {
+        "line": 24,
+        "text": "    .registers 2"
+      },
+      {
+        "line": 25,
+        "text": ""
+      },
+      {
+        "line": 51,
+        "text": ".end method"
+      },
+      {
+        "line": 52,
+        "text": ""
+      },
+      {
+        "line": 53,
+        "text": ".method public getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;"
+      },
+      {
+        "line": 54,
+        "text": "    .registers 21"
+      },
+      {
+        "line": 55,
+        "text": ""
+      },
+      {
+        "line": 62,
+        "text": "    iget-object v3, v2, Lcom/tencent/mm/ui/wg;->s:Landroid/util/SparseArray;"
+      },
+      {
+        "line": 63,
+        "text": ""
+      },
+      {
+        "line": 64,
+        "text": "    invoke-virtual {v3, v0}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;"
+      },
+      {
+        "line": 65,
+        "text": ""
+      },
+      {
+        "line": 66,
+        "text": "    move-result-object v3"
+      },
+      {
+        "line": 164,
+        "text": "    iget-object v2, v3, Lcom/tencent/mm/ui/tg;->b:Lcom/tencent/mm/ui/ug;"
+      },
+      {
+        "line": 165,
+        "text": ""
+      },
+      {
+        "line": 166,
+        "text": "    iget-object v2, v2, Lcom/tencent/mm/ui/ug;->a:Ljava/lang/String;"
+      },
+      {
+        "line": 167,
+        "text": ""
+      },
+      {
+        "line": 168,
+        "text": "    invoke-static {v2}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z"
+      },
+      {
+        "line": 176,
+        "text": "    iget-object v2, v4, Lcom/tencent/mm/ui/vg;->g:Landroid/widget/TextView;"
+      },
+      {
+        "line": 177,
+        "text": ""
+      },
+      {
+        "line": 178,
+        "text": "    iget-object v9, v6, Lcom/tencent/mm/ui/ug;->a:Ljava/lang/String;"
+      },
+      {
+        "line": 179,
+        "text": ""
+      },
+      {
+        "line": 180,
+        "text": "    invoke-virtual {v2, v9}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"
+      },
+      {
+        "line": 181,
+        "text": ""
+      },
+      {
+        "line": 182,
+        "text": "    :cond_7e"
+      },
+      {
+        "line": 193,
+        "text": "    move-result v2"
+      },
+      {
+        "line": 194,
+        "text": ""
+      },
+      {
+        "line": 195,
+        "text": "    invoke-virtual {v9, v2}, Landroid/widget/TextView;->setTextColor(I)V"
+      },
+      {
+        "line": 196,
+        "text": ""
+      },
+      {
+        "line": 197,
+        "text": "    :cond_8d"
+      },
+      {
+        "line": 198,
+        "text": "    iget v2, v6, Lcom/tencent/mm/ui/ug;->b:I"
+      },
+      {
+        "line": 199,
+        "text": ""
+      },
+      {
+        "line": 200,
+        "text": "    const/16 v6, 0x8"
+      },
+      {
+        "line": 208,
+        "text": "    iget-object v9, v4, Lcom/tencent/mm/ui/vg;->h:Landroid/widget/ImageView;"
+      },
+      {
+        "line": 209,
+        "text": ""
+      },
+      {
+        "line": 210,
+        "text": "    invoke-virtual {v9, v2}, Landroid/widget/ImageView;->setImageResource(I)V"
+      },
+      {
+        "line": 211,
+        "text": ""
+      },
+      {
+        "line": 212,
+        "text": "    goto :goto_a3"
+      },
+      {
+        "line": 267,
+        "text": "    int-to-float v2, v2"
+      },
+      {
+        "line": 268,
+        "text": ""
+      },
+      {
+        "line": 269,
+        "text": "    invoke-virtual {v0, v8, v2}, Landroid/widget/TextView;->setTextSize(IF)V"
+      },
+      {
+        "line": 270,
+        "text": ""
+      },
+      {
+        "line": 271,
+        "text": "    iget-boolean v0, v3, Lcom/tencent/mm/ui/tg;->a:Z"
+      }
+    ]
+  },
+  {
+    "smali": "/tmp/nice-stop-smali/com/tencent/mm/ui/wg.smali",
+    "sha256": "5e82f6d43cf87276ce90a239a48933b471da8602b8fef4fcbf2219cffcf67d86",
+    "methods": "onItemClick",
+    "selected_lines": [
+      {
+        "line": 968,
+        "text": ".end method"
+      },
+      {
+        "line": 969,
+        "text": ""
+      },
+      {
+        "line": 970,
+        "text": ".method public onItemClick(Landroid/widget/AdapterView;Landroid/view/View;IJ)V"
+      },
+      {
+        "line": 971,
+        "text": "    .registers 15"
+      },
+      {
+        "line": 972,
+        "text": ""
+      },
+      {
+        "line": 986,
+        "text": "    iget-object p2, p0, Lcom/tencent/mm/ui/wg;->s:Landroid/util/SparseArray;"
+      },
+      {
+        "line": 987,
+        "text": ""
+      },
+      {
+        "line": 988,
+        "text": "    invoke-virtual {p2, p3}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;"
+      },
+      {
+        "line": 989,
+        "text": ""
+      },
+      {
+        "line": 990,
+        "text": "    move-result-object p2"
+      },
+      {
+        "line": 992,
+        "text": "    check-cast p2, Lcom/tencent/mm/ui/tg;"
+      },
+      {
+        "line": 993,
+        "text": ""
+      },
+      {
+        "line": 994,
+        "text": "    iget-object p3, p2, Lcom/tencent/mm/ui/tg;->b:Lcom/tencent/mm/ui/ug;"
+      },
+      {
+        "line": 995,
+        "text": ""
+      },
+      {
+        "line": 996,
+        "text": "    iget p3, p3, Lcom/tencent/mm/ui/ug;->c:I"
+      },
+      {
+        "line": 997,
+        "text": ""
+      },
+      {
+        "line": 998,
+        "text": "    sget-object p4, Lcom/tencent/mm/plugin/report/service/g0;->r:Lcom/tencent/mm/plugin/report/service/g0;"
+      },
+      {
+        "line": 2656,
+        "text": "    if-eqz p4, :cond_753"
+      },
+      {
+        "line": 2657,
+        "text": ""
+      },
+      {
+        "line": 2658,
+        "text": "    invoke-virtual {p2, p3}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;"
+      },
+      {
+        "line": 2659,
+        "text": ""
+      },
+      {
+        "line": 2660,
+        "text": "    move-result-object p2"
+      },
+      {
+        "line": 2747,
+        "text": "    :cond_753"
+      },
+      {
+        "line": 2748,
+        "text": "    :goto_753"
+      },
+      {
+        "line": 2749,
+        "text": "    invoke-virtual {p0}, Lcom/tencent/mm/ui/tools/hd;->a()V"
+      },
+      {
+        "line": 2750,
+        "text": ""
+      },
+      {
+        "line": 2751,
+        "text": "    return-void"
+      }
+    ]
+  }
+]

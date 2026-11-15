@@ -1,0 +1,29 @@
+# 一键强停
+
+Nice 1.0.58（67）。入口：**功能 → 黑科技 → 一键强停**，功能ID `quick_terminate`，路由 `quick-terminate`，默认关闭。页面、功能搜索、已开启目录和微信菜单均使用“一键强停”；保留“快捷终止”搜索词。Nice Material 3 开关即时保存，无额外保存按钮。功能目录当前由16个定义生成。
+
+启用后，在微信首页右上角「＋」菜单末尾加入电源图标与“一键强停”。点击先调用微信原生菜单关闭方法，再按参考源码依次执行 `Process.killProcess(Process.myPid())` 和 `System.exit(0)`。目标仅为当前微信主进程，不调用系统整包 force-stop，不申请 root、Shizuku 或额外系统权限；系统仍可能按自身策略重建微信。终止进程必然同时停止该进程内其他业务，这是用户主动点击的原行为。
+
+## 源码与安装链
+
+只读来源：pl/dev `678d1bf887926c077eceacdd17f0989f3bd402dc` 的 QuickTerminateFeature、QuickTerminateSettings、QuickTerminateSettingsProvider 和 SettingsInjector。原 Feature 安装方法为空，真正菜单逻辑位于 SettingsInjector；本次将该生效链独立移植，未复用或改写 Nice 的 nice vip 设置入口。
+
+统一配置 `quick_terminate.enabled` → ConfigStore/宿主通知 → HostRuntime.refresh → FeatureRegistry.apply → RuntimeFeatures真实绑定 → QuickTerminateFeature → QuickTerminateMenu。仅支持微信8.0.78／versionCode3180主进程与当前应用加载器；固定签名不存在或结构不符时安装失败并回滚，不做宽泛扫描或未核实版本回退。开关启停不要求重启；打开中的旧菜单不补插，下一次打开即显示；关闭按主线程有界清理移除已有项目。
+
+写页面前核对真实DEX：`HomeUI.o()`重建`wg.s`，随后调用`hd.d(int):boolean`显示；`wg.onItemClick(AdapterView,View,int,long)`和`rg.getView`按`SparseArray.get(position)`读取，wrapper为`tg.b:ug`、ID为`ug.c:int`。`hd.a():void`关闭菜单。详情见[宿主清单](evidence/quick-terminate/host-3180-inventory.json)与[审查](evidence/quick-terminate/REVIEW.md)。
+
+## 所有权与失败
+
+- 两个独占修改目标全部安装完成才让菜单动作就绪；显示前仅对`wg`附加本功能行，点击前仅认本代 helper＋数组＋row对象身份和ID。普通点击／其他hd子类原样执行一次，宿主异常原样传播。
+- 动态菜单可能直接引用微信共享配置数组，因此先复制最多31个原行后追加，保持原项对象与顺序；不向共享配置写入。重复显示不重复添加，HomeUI重建后重新附加。
+- 通用句柄3（两个Hook＋一个适配器）、转交句柄1，无观察订阅、工作任务、缓存或能力租约。最多4个弱菜单记录、32行；超限、稀疏位置或ID冲突只拒绝本功能插入，保留原生菜单并最多报告一次脱敏错误。
+- 适配器不强持有Activity、View、helper或原始菜单。关闭先让旧代失效，再卸载Hook并在主线程移除本功能对象、刷新现有adapter。清理队列跨代最多1个排队／运行项；不创建线程、无轮询或定时唤醒。
+- DeferredCleanup保留未完成／失败释放的额度，清理完成前不能重装新代；刷新失败、平台post拒绝或卸载失败在后续控制事件重试。关闭菜单失败时不终止；终止拒绝时不把私有ID交给微信业务。
+
+开关完整进入本地配置及备份，旧Nice配置导入默认为关闭。这里不读取旧pl私有偏好，避免跨项目状态依赖。
+
+## 验证与实机范围
+
+允许的检查见[本轮审查](evidence/quick-terminate/REVIEW.md)。平台队列、API102安装和微信方法体为显式JVM替身；独立JVM验证kill返回后进入原`System.exit(0)`兜底，未操作设备。新功能真实菜单、进程退出／系统重启行为、Android/R8及至少60分钟同条件内存／流畅度尚待验收。
+
+实机统一检查：默认关闭时无菜单项；启用后重复开「＋」仅一项；普通菜单与nice vip正常；点“一键强停”退出当前微信；重新打开微信后开关保留；关闭后菜单项移除；备份导入恢复开关。启停与真实点击验收单独记录，不把源码交付当成实机完成。

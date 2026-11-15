@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/vip772/pl",
+  "branch": "dev",
+  "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "working_tree": "clean",
+  "access": "read-only reference; no source repository mutation",
+  "files": {
+    "app/src/main/java/t/mma/hooks/items/quickterminate/QuickTerminateFeature.kt": "5843318bda907245810c0c5a168dd88eb8607532544ed280daa539ed98be7e7d",
+    "app/src/main/java/t/mma/hooks/items/quickterminate/QuickTerminateSettings.kt": "c34af909de24f7ba01648494c28b28e878458fc5615fcbc71bf9e4fab692b08e",
+    "app/src/main/java/t/mma/hooks/items/quickterminate/QuickTerminateSettingsProvider.kt": "0c5cb7acf403876415ea0644d0bf8deeddbf8acf5745576aebacb156a4bff742",
+    "app/src/main/java/t/mma/hooks/api/ui/SettingsInjector.java": "9428046e09b0bd7fd678f3d61ec116851bb1f1cf7578a1e35fd7066a2291f69e"
+  },
+  "behavior": {
+    "entry": "launcher top-right plus menu, independent persisted default-off setting",
+    "click": "suppress owned row host action, dismiss menu, Process.killProcess(Process.myPid()), System.exit(0)",
+    "new_contract": "Nice title/category/theme/config, precise 3180 methods and FeatureContext-owned resources",
+    "failure_adaptation": "Nice refuses termination if dismiss throws; failed installation/cleanup keeps bounded ownership and retries on later control events",
+    "icon_adaptation": "Use same Android power drawable through host native row; legacy pl row traversal/tint hook not carried over; actual tint/readability pending device acceptance"
+  },
+  "reference_lines": {
+    "QuickTerminateFeature.kt": "18, 25-37",
+    "SettingsInjector.java": "928-1080, 1464-1485, 1517-1523"
+  }
+}

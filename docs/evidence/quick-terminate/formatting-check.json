@@ -1,0 +1,22 @@
+{
+  "reason": "Append missing final LF to two new verification scripts; no executable or AST change",
+  "checks": [
+    {
+      "path": "scripts/check_quick_terminate.py",
+      "tested_sha256": "1d6266f85ad452d0d0d25310eaa80ec98d40eb63cb8410a9b8fb0454685dcd2a",
+      "delivery_sha256": "0997250d3269badfba5cf6bbd5f800c6e0a514e13d7ce0a7370d67a107c24261",
+      "only_final_newline": true,
+      "ast_equal": true,
+      "ast_sha256": "f866a9e6c626800735703fc4126e7b2b1fbe5f1e3baf7da0bb55660e3de24094"
+    },
+    {
+      "path": "scripts/inspect_quick_terminate_host.py",
+      "tested_sha256": "ef193a974141e566d92be5f7a35864c72d763c0c5bb9cf5d8258b5f49a9e7403",
+      "delivery_sha256": "a56f4472b79a504e1cb18521cef6dc52c7e39f5142761dd97f17b2b71b2f70cf",
+      "only_final_newline": true,
+      "ast_equal": true,
+      "ast_sha256": "66b5bb0d565709c79b8b74857150564e6bcaa13c8f94995dc37e91c0390abbb3"
+    }
+  ],
+  "compiled_syntax": true
+}

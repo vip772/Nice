@@ -1,0 +1,9 @@
+{
+  "name": "terminate",
+  "command": [
+    "python3",
+    "scripts/check_quick_terminate.py"
+  ],
+  "exit_code": 1,
+  "seconds": 94.7
+}

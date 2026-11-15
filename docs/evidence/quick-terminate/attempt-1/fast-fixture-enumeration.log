@@ -1,0 +1,27 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 DEX hashes, exact hierarchy, show/click/dismiss/constructors and menu fields
+PASS current production core/runtime/script SDK/API102 compile
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS native menu copy/rebuild/idempotence, real identity click, ordinary passthrough, dismiss/current pid, independent close and measured 3/3 handles
+PASS identity spoof refusal, dismiss/kill failures, 4-menu/32-item limits and 20 enable/disable cycles
+PASS both installation failures/retry, deferred-close charged permits, re-enable gating, refresh failure and platform refusal retry
+Exception in thread "main" java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:74)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at com.nice.mm.runtime.ForwardCombinationChecks$Session.<init>(ForwardCombinationChecks.java:25)
+	at com.nice.mm.runtime.QuickTerminateCombinationChecks.orders(QuickTerminateCombinationChecks.java:19)
+	at com.nice.mm.runtime.QuickTerminateCombinationChecks.main(QuickTerminateCombinationChecks.java:75)
+Caused by: java.lang.AssertionError: quick_terminate
+	at com.nice.mm.runtime.BalanceCoexistenceChecks$Session.<init>(BalanceCoexistenceChecks.java:82)
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	... 5 more
+Traceback (most recent call last):
+  File "/tmp/nice_stop_fast.py", line 93, in <module>
+    run(work)
+  File "/tmp/nice_stop_fast.py", line 80, in run
+    subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-terminate-work/host-files', '-Dnice.profile.files=/tmp/nice-terminate-work/profile-files', '-cp', '/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-terminate-work:/tmp/nice-terminate-work/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.QuickTerminateCombinationChecks']' returned non-zero exit status 1.

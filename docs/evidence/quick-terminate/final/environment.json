@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-11-15T06:35:48.413746+00:00",
+  "nice_head": "e24bf571ddc77193c9f88695ffc7e6f4c19f08ca",
+  "pl_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "allowed_commands": "Python, javac, java, Kotlin/Compose compiler; no Gradle/APK/R8/device/CI",
+  "production_compile": "Fresh temporary output; no reuse of earlier compilation",
+  "input_scope": "All tracked/untracked non-doc files except AGENTS.md; evidence logs excluded from their own input"
+}

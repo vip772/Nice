@@ -12,6 +12,10 @@ import com.nice.mm.core.feature.MentionExtensionSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) {
+            QuickTerminatePage(model)
+            return
+        }
         if (route == "game-emoji" || route.startsWith("game-emoji/")) {
             GameEmojiPage(model, route.substringAfter('/', ""), navigate)
             return
@@ -62,6 +66,13 @@ internal object FeatureScreens {
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(category.title, style = MaterialTheme.typography.headlineSmall)
             if (category == Categories.ADVANCED) {
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) },
+                    modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(com.nice.mm.core.feature.QuickTerminateSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                        Text("从微信首页「＋」菜单结束当前微信进程", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate("game-emoji") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("筛子猜拳", style = MaterialTheme.typography.titleMedium)

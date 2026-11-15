@@ -31,7 +31,8 @@ fun NiceApp(model: SettingsModel) {
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
-            featureRoute == "profile-extension" || featureRoute == "game-emoji" -> Categories.ADVANCED.route
+            featureRoute == "profile-extension" || featureRoute == "game-emoji" ||
+                    featureRoute == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE -> Categories.ADVANCED.route
             else -> null
         }
         showEnabledFeatures = false

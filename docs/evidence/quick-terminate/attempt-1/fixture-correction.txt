@@ -1,0 +1,2 @@
+SDK/API102 and project check passed; process fixture Error is caught by production RuntimeServices as designed, so expecting propagation was invalid. Main-JVM click uses an explicit kill refusal; success and System.exit are tested in a forked JVM. Production source unchanged by this correction.
+Fast behavior rerun passed menu lifecycle; retained balance fixture enumerated new ID despite fixed installer switch. Exclude quick_terminate from the historical eight-owner subgraph; new installer is tested explicitly in eleven-owner graph. No production changes.
