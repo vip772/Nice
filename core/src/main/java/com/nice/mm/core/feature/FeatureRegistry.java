@@ -83,6 +83,8 @@ public final class FeatureRegistry implements AutoCloseable {
     private static boolean sameInstallation(FeatureDefinition definition, Map<String,Object> next,
                                             Map<String,Object> previous) {
         if (previous == null) return false;
+        if (HomeExtensionSettings.ID.equals(definition.id()))
+            return Objects.equals(next.get(HomeExtensionSettings.ENABLED.id()), previous.get(HomeExtensionSettings.ENABLED.id()));
         if (ScriptPluginSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(ScriptPluginSettings.ENABLED.id()), previous.get(ScriptPluginSettings.ENABLED.id()));
         if (!AutoRedPacketSettings.ID.equals(definition.id())) return next.equals(previous);

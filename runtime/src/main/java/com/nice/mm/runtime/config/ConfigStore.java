@@ -31,6 +31,20 @@ public final class ConfigStore {
         if (Looper.myLooper() == Looper.getMainLooper())
             throw new RejectedExecutionException("Configuration storage requires worker");
     }
+    public void updateHome(android.os.Bundle changes) throws IOException {
+        requireWorker();
+        synchronized (LOCK) {
+            var values = new TreeMap<>(readLocked());
+            for (String name : changes.keySet()) {
+                var key = com.nice.mm.core.feature.HomeExtensionSettings.BY_SOURCE_KEY.get(name);
+                @SuppressWarnings("deprecation") Object value = changes.get(name);
+                if (key == null || !key.accepts(value)) throw new IllegalArgumentException("Invalid home setting");
+                values.put(key.id(), value);
+            }
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+        }
+        notifyCommitted();
+    }
     public Map<String,Object> read() throws IOException {
         requireWorker();
         synchronized (LOCK) { return readLocked(); }

@@ -28,6 +28,7 @@ fun NiceApp(model: SettingsModel) {
         featureRoute = when {
             mediaParent != null -> mediaParent
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
+            featureRoute == "home-extension" -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route

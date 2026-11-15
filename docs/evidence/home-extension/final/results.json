@@ -1,0 +1,50 @@
+[
+  {
+    "name": "home",
+    "command": "python3 -u scripts/check_home_extension.py",
+    "returncode": 0,
+    "started": "2026-11-15T10:53:05.251215+00:00",
+    "finished": "2026-11-15T10:54:43.561158+00:00",
+    "log": "home.log"
+  },
+  {
+    "name": "project",
+    "command": "python3 -u scripts/check_project.py",
+    "returncode": 0,
+    "started": "2026-11-15T10:54:43.562492+00:00",
+    "finished": "2026-11-15T10:55:16.414341+00:00",
+    "log": "project.log"
+  },
+  {
+    "name": "status",
+    "command": "python3 -u scripts/check_host_runtime_status.py",
+    "returncode": 0,
+    "started": "2026-11-15T10:55:16.415665+00:00",
+    "finished": "2026-11-15T10:55:22.186183+00:00",
+    "log": "status.log"
+  },
+  {
+    "name": "related",
+    "command": "python3 -u scripts/check_quick_terminate.py",
+    "returncode": 0,
+    "started": "2026-11-15T10:55:22.187499+00:00",
+    "finished": "2026-11-15T10:57:05.152872+00:00",
+    "log": "related.log"
+  },
+  {
+    "name": "compose",
+    "command": "python3 -u scripts/check_payment_page_sdk.py",
+    "returncode": 0,
+    "started": "2026-11-15T10:57:05.154810+00:00",
+    "finished": "2026-11-15T10:58:32.327429+00:00",
+    "log": "compose.log"
+  },
+  {
+    "name": "archive",
+    "command": "python3 -u scripts/check_payment_backup_archive.py",
+    "returncode": 0,
+    "started": "2026-11-15T10:58:32.338173+00:00",
+    "finished": "2026-11-15T10:58:38.270766+00:00",
+    "log": "archive.log"
+  }
+]

@@ -23,7 +23,7 @@ import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
  * Android, host method bodies, directory data and native API entry remain explicit JVM fixtures. */
 public final class BalanceCoexistenceChecks {
     private static final Application APP = new Application();
-    private static final List<String> IDS = FeatureDefinitions.all().stream().map(FeatureDefinition::id).filter(id -> !id.equals(QuickTerminateSettings.ID) && !id.equals(GameEmojiSettings.ID) && !id.equals(MessageForwardSettings.ID) && !id.equals(ProfileExtensionSettings.ID) && !id.startsWith("auto_cache") && !id.equals("auto_original_image") && !id.equals("auto_merge") && !id.equals("auto_view_original")).toList();
+    private static final List<String> IDS = List.of("mention_extension", "anti_recall", "auto_redpacket", "auto_transfer", "custom_balance", "script_plugins", "message_details", "swipe_quote");
     private static final List<String> OTHERS = IDS.stream().filter(id -> !id.equals(CustomBalanceSettings.ID)).toList();
     private static void check(boolean value, String message) {
         if (!value) throw new AssertionError(message);

@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-11-15T11:21:43.196479+00:00",
+  "files": [
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt",
+      "before_sha256": "011c3d93fb1881a6f886ad562d05b61c6b7424ba35c04ada7729e88f9bfd9ed0",
+      "after_sha256": "ae84341ebfd29cdca9d01a076dae0a284978642b35b1a0cb334d86ffce0483e6",
+      "change": "strip trailing whitespace and excess blank EOF only"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionSettings.kt",
+      "before_sha256": "cb4d016ad0c186a73e97dc40a2b85d1bc570b90d4b71d78f1dbdee257bcfefec",
+      "after_sha256": "c26fd2b0e8620f642c494869de0905006db6ce268954a8faace69349da668a32",
+      "change": "strip trailing whitespace and excess blank EOF only"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/home/HomePreferences.kt",
+      "before_sha256": "c0e02b8de9953bf9001d788c2adb73f0052910d2437043cf564d1ccd5c8166b2",
+      "after_sha256": "01c5f91a78e170a028f303977786908e960b942bd1208dabc32e5f5ade865d1e",
+      "change": "strip trailing whitespace and excess blank EOF only"
+    },
+    {
+      "path": "docs/evidence/home-extension/attempts/combination-compile.log",
+      "before_sha256": "13af25e9e3263d4bb62e46d79b4ae9e8ff6c6e860e5013436a5b57abd766ddc8",
+      "after_sha256": "2db7bdbe4dda47a8132f1d17b14b2d135ed92b617248cf35f65a581fe1e391aa",
+      "change": "strip trailing whitespace and excess blank EOF only"
+    },
+    {
+      "path": "docs/evidence/home-extension/attempts/combination-failure-order.log",
+      "before_sha256": "a68041502707a8cdb63c759193ca33cff373a07b8ffa9792e8d2f769c19eddb1",
+      "after_sha256": "35b884b87d8f4a8e545dd3b27012fe5f2eaa21b548ebaa647aeb8dba913356ed",
+      "change": "strip trailing whitespace and excess blank EOF only"
+    }
+  ],
+  "production_logic_changed": false
+}

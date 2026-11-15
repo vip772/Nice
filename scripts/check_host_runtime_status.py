@@ -22,6 +22,7 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
+ 'com/nice/mm/runtime/host/home/HomeServices.java': 'package com.nice.mm.runtime.host.home;public final class HomeServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/plugin/HostPluginRuntime.java': 'package com.nice.mm.runtime.plugin;public final class HostPluginRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'android/os/SystemClock.java': 'package android.os;public class SystemClock {public static long elapsedRealtimeNanos(){return System.nanoTime();}}',
  'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static int SDK_INT=36;public static String RELEASE="test";}}',

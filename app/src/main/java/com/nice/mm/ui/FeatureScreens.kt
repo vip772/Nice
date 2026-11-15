@@ -12,6 +12,10 @@ import com.nice.mm.core.feature.MentionExtensionSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == "home-extension" || route.startsWith("home-extension/")) {
+            HomeExtensionPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) {
             QuickTerminatePage(model)
             return
@@ -96,6 +100,13 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("资料页扩展", style = MaterialTheme.typography.titleMedium)
                         Text("微信 ID、添加时间、实名尾字、进群时间及邀请人", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            } else if (category == Categories.APPEARANCE) {
+                OutlinedCard(onClick = { navigate("home-extension") }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("首页扩展", style = MaterialTheme.typography.titleMedium)
+                        Text("日历、快捷联系人、照片视频、天气与音乐", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             } else if (category == Categories.CHAT) {

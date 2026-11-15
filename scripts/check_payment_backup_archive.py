@@ -20,6 +20,19 @@ public class PaymentArchiveChecks {
    File stage=Files.createDirectory(root.resolve("stage")).toFile();
    var restored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(bytes.toByteArray()),stage);
    if(!restored.configuration().equals(schema.defaults()) || !Arrays.equals(Files.readAllBytes(restored.attachments().get(id).toPath()),new byte[]{1,2,3,4}))throw new AssertionError("roundtrip");
+   var home = new TreeMap<String,Object>(schema.defaults());
+   home.put(com.nice.mm.core.feature.HomeExtensionSettings.ENABLED.id(),true);
+   home.put(com.nice.mm.core.feature.HomeExtensionSettings.FAVORITE_IDS.id(),"wxid_one,wxid_two");
+   home.put(com.nice.mm.core.feature.HomeExtensionSettings.CALENDAR_EFFECT_STYLE.id(),2);
+   for(var slot:List.of(com.nice.mm.core.feature.HomeExtensionSettings.HOME_CALENDAR_BACKGROUND,
+       com.nice.mm.core.feature.HomeExtensionSettings.HOME_EXTENSION_PHOTO,
+       com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_AVATAR,
+       com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_THREE_AVATAR,
+       com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_STYLE2_BACKGROUND))home.put(slot.id(),"nice-media:"+id);
+   var homeBytes=new ByteArrayOutputStream();PaymentBackupArchive.write(schema,home,Map.of(id,media),homeBytes);
+   var homeRestored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(homeBytes.toByteArray()),Files.createTempDirectory(root,"home").toFile());
+   if(!home.equals(homeRestored.configuration())||!Arrays.equals(Files.readAllBytes(homeRestored.attachments().get(id).toPath()),new byte[]{1,2,3,4}))throw new AssertionError("home settings/media archive lost");
+   System.out.println("PASS homepage enabled/contact/effect/five attachment slots and binary media archive roundtrip");
    for(String name:List.of("../escape","media/../../escape","unknown")){
     var bad=new ByteArrayOutputStream();
     try(var zip=new ZipOutputStream(bad)){zip.putNextEntry(new ZipEntry(name));zip.write(1);zip.closeEntry();}

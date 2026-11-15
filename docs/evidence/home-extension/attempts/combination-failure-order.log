@@ -1,0 +1,37 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 DEX hashes, exact hierarchy, show/click/render/dismiss/constructors and menu/adapter fields
+PASS Nice advanced page, immediate switch, generated catalog/binding and category return wiring
+PASS retained 3180 DEX hashes, ListView inheritance, attach and native conversation adapter declarations
+DIAGNOSTIC ONLY: reuse previously compiled SDK classes
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS real attachment disk: 80 swaps, live-player lease, retired-file reclaim, digest/partial/cancel/path/slot/256MiB selected/512MiB total/32-reader rejection and actual-exit cleanup
+PASS production weather unit/seven-day/fallback validation, district selection, lyric boundaries/source change, favorite navigation/shuffle and shared backup reference collection
+PASS real homepage default-off, three shared observations, live settings, late generation and 20 full reopen/zero-residual cycles
+PASS inherited ListView hook identity, one header/observer, ordinary rows unchanged, host once, header removal failure charged and retried
+PASS production serial persistence retains failed batches, latest edit wins, complete batch and no idle write loop
+PASS all three physical observation install failures rollback/recovery and platform unregister failure retained/retried
+PASS production classic music progress: no paused/hidden/unfocused polling, visible/focus resume, one tick and detach observer cleanup
+PASS location unregister failure retains generation, retry releases the original listener
+PASS homepage plus eleven related consumers including game/termination: 120 physical targets, both enable/close orders and 80 full graph reopens with zero residual resources
+Exception in thread "main" java.lang.AssertionError: Home install failure explicit with existing graph
+	at com.nice.mm.runtime.HomeExtensionChecks.check(HomeExtensionChecks.java:24)
+	at com.nice.mm.runtime.HomeExtensionChecks.reverseFailures(HomeExtensionChecks.java:187)
+	at com.nice.mm.runtime.HomeExtensionChecks.main(HomeExtensionChecks.java:203)
+	Suppressed: java.lang.AssertionError: General handles released
+		at com.nice.mm.runtime.PaymentInstallationBudgetChecks.check(PaymentInstallationBudgetChecks.java:178)
+		at com.nice.mm.runtime.PaymentInstallationBudgetChecks.released(PaymentInstallationBudgetChecks.java:111)
+		at com.nice.mm.runtime.BalanceCoexistenceChecks$Session.close(BalanceCoexistenceChecks.java:114)
+		at com.nice.mm.runtime.ForwardCombinationChecks$Session.close(ForwardCombinationChecks.java:58)
+		at com.nice.mm.runtime.HomeExtensionChecks.reverseFailures(HomeExtensionChecks.java:179)
+		... 1 more
+Traceback (most recent call last):
+  File "/tmp/home_behavior_release_fast.py", line 9, in <module>
+    exec(compile(s,str(p),'exec'),{'__file__':str(p)})
+  File "/root/Nice/scripts/check_home_extension.py", line 59, in <module>
+
+  File "/root/Nice/scripts/check_home_extension.py", line 52, in run
+    alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-home-release-home/host-files', '-Dnice.profile.files=/tmp/nice-home-release-home/profile-files', '-cp', '/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-home-release-home:/tmp/nice-home-release-home/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.HomeExtensionChecks']' returned non-zero exit status 1.

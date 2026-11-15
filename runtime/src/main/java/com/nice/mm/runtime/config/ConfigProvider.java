@@ -80,6 +80,10 @@ public final class ConfigProvider extends ContentProvider {
                         transaction.putBoolean("conflict", true);
                     }
                     return transaction;
+                case "home-update":
+                    if (extras == null || extras.size() > 64) throw new IllegalArgumentException("Home update capacity");
+                    new ConfigStore(context).updateHome(extras);
+                    Bundle home = new Bundle(); home.putBoolean("ok", true); return home;
                 case "snapshot":
                     return new ConfigStore(context).hostSnapshot();
                 default: throw new IllegalArgumentException("Unsupported method");

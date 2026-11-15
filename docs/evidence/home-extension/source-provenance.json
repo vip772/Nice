@@ -1,0 +1,36 @@
+{
+  "nice_branch": "dev",
+  "nice_base": "53d7ce5da28a1c163a07bbf64dbac27a8b3ae2db",
+  "reference_branch": "dev",
+  "reference_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "reference_worktree": "",
+  "reference_files": {
+    "app/src/main/java/t/mma/hooks/items/homeextension/AdjustableCalendarPanel.kt": "f585b1e8e10ae29055cf6bfb843f960b0eacb4919b7ee8c10e9ca4b32564d316",
+    "app/src/main/java/t/mma/hooks/items/homeextension/AdjustablePhotoView.kt": "c1ab0171cd7dc66dbedcb9f2d2496417557a7ad0f0abb20f9f18066e4275062d",
+    "app/src/main/java/t/mma/hooks/items/homeextension/CalendarBackground.kt": "56a3fa37a046652790cf471aedd7090a8d1b2d265938626eeb0bb47b686c21ce",
+    "app/src/main/java/t/mma/hooks/items/homeextension/CalendarTodayView.kt": "c7bf5d1211d0eda24bee5fff52037b6884f8e302875521525cf6e21713768052",
+    "app/src/main/java/t/mma/hooks/items/homeextension/ContactOrbitRow.kt": "895d2215622623da5bc96bba3b0914ba9c07aa57c6426a33741622cfc7ae79c4",
+    "app/src/main/java/t/mma/hooks/items/homeextension/FloatingMusicLyricView.kt": "1e59c4ce0a30c6184fe90cb8fe46f05f62cebfc5c9cfa09d46694d668b8f775c",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeCardLayout.kt": "306a6ac9f3d397d75dcd28ea28171f590bd234eae9c6aa3042785a5977c27c2d",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeExtensionFeature.kt": "15508c223a2504bedc59e151a7e9068bf56d07a5107fc7defcd5c16370df34d8",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeExtensionRuntime.kt": "ed4e72713b604f4993c981a421753bf5573ecce9f55a82b7b9f8121b33ea32ce",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeExtensionSurface.kt": "33334bfaed5344c70d50be4eaf48703b136476ad2b85bd89ab3f6c6f9bf654b9",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusic.kt": "1bad3a69458b34149dac00440b882098d8cb3b54437f5fa60e190dde1c31337d",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicAggregate.kt": "1c3c7019a21f5d03164868af2826afd45099b998af2936dc18c961cc6beab52e",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicFavoriteNavigation.kt": "58db5d8ed7d705aa01d1be45c6669f39f6dfaf96c6acb971162aee03cbbc1649",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicLyricTimeline.kt": "d2e0effbe45ba093e5365badc8a2cb8e0fcb78fae9321f44988cdae19647f3b5",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicLyrics.kt": "def00fc34bdab95f31a1a76f110ed52fb0b669d020f6f314a10e9a2ee83e5490",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicPaintedView.kt": "2509db0ff76e06cba947fbfd6ca1cb2f1679b453f0b0586012ed80301715260c",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicSources.kt": "7670619a940957daaf01113a72e67c9decccdfc56e14647fc49ff23dffe4b628",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeMusicStyleTwoBackground.kt": "3fd7250838e8d2d4c21a777188a7250f21531f97f34a68f4c6a589ae1000d6cd",
+    "app/src/main/java/t/mma/hooks/items/homeextension/HomeWeather.kt": "50098087ae091a302990e2ea6cbed84a8165d2606385541b6a42a1c88a8176ea",
+    "app/src/main/java/t/mma/hooks/items/homeextension/PhotoTransformController.kt": "9fff10e1119c9d67dbfee1ca6ebd08773d9db08ac9d4977019fe397c56e1f580",
+    "app/src/main/java/t/mma/hooks/items/homesidepanel/GradientOrbitStroke.kt": "ca321a3bab4954dff6e5690f83e66f55e775685056e1c5b34c94e89a4af739c6",
+    "app/src/main/java/t/mma/hooks/items/musicorder/QQMusicClient.kt": "912092ae1ee8f2f697a1529657fcf98de7d50ef92e2875e9f6141474e6a92191"
+  },
+  "weather_private_inputs_match_reference": {
+    "HOST": true,
+    "API_KEY": true
+  },
+  "private_input_git_ignored": true
+}

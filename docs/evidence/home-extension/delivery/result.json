@@ -1,0 +1,11 @@
+{
+  "name": "home-after-whitespace-normalization",
+  "command": "python3 -u scripts/check_home_extension.py",
+  "returncode": 0,
+  "started": "2026-11-15T11:22:32.252275+00:00",
+  "finished": "2026-11-15T11:24:17.060873+00:00",
+  "log": "home.log",
+  "input_files": 961,
+  "changed": [],
+  "inputs_match_delivery_snapshot": true
+}

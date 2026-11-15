@@ -1,3 +1,5 @@
+> 当前 Nice 1.0.60（69）：独立「功能 → 美化功能 → 首页扩展」接入会话列表原生顶部Header，保留日历／快捷联系人／照片视频／天气／音乐与纵向排序，重绘三种日历效果并使用Nice主题；47项设置与五槽附件完整备份，独立有界任务／缓存及失败清理重试已接入。最终六组允许检查6/6退出0，961个非文档输入SHA256一致，首页与11个关联消费者120目标／80轮重开通过。①核查②移植③验证完成3/4；④以统一中文提交、实际origin/dev同哈希、干净工作区及提交输入核对闭环后计源码交付4/4。新版实机0/1，Android/R8、ART／真实媒体网络及长期性能待验收；未运行Gradle/APK、不操作手机、不追踪CI，pl只读。见[功能说明](docs/HOME_EXTENSION.md)、[审查](docs/evidence/home-extension/REVIEW.md)及[交付核对](docs/evidence/home-extension/DELIVERY.md)。以下保留历史时点。
+
 > 当前 Nice 1.0.59（68）：微信「＋」菜单的“一键强停”电源图标改为白色，其他菜单图标不着色。用户已确认1.0.58一键强停验收成功，本版白色图标待实机确认；详见[功能说明](docs/QUICK_TERMINATE.md)和[本轮审查](docs/evidence/quick-terminate/white-icon/REVIEW.md)。以下保留历史时点。
 
 > 当前 Nice 1.0.58（67）：独立“一键强停”已移植至功能→黑科技，保留微信首页「＋」菜单关闭后结束当前主进程的原行为；配置备份、原生菜单副本与身份隔离、受管理双Hook和主线程有界清理接入。源码与本地验证交付以[功能说明](docs/QUICK_TERMINATE.md)和[本轮审查](docs/evidence/quick-terminate/REVIEW.md)为准；真实菜单／进程与Android/R8、长期性能待验收。以下保留历史时点。

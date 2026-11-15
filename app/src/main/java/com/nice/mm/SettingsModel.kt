@@ -424,6 +424,45 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(reply))
         }) } catch (_: RuntimeException) { cancelTransferAccounts() }
     }
+    var homeCities by mutableStateOf<List<com.nice.mm.runtime.host.home.HomeCitySearch.City>>(emptyList())
+        private set
+    var homeCitiesLoading by mutableStateOf(false)
+        private set
+    private var homeCitiesGeneration = 0L
+    fun cancelHomeCities() { homeCitiesGeneration++; homeCitiesLoading = false }
+    fun searchHomeCities(query: String) {
+        if (cleared || homeCitiesLoading || query.isBlank()) return
+        val ticket = ++homeCitiesGeneration
+        homeCitiesLoading = true
+        homeCities = emptyList()
+        try { contactWorker.execute {
+            val result = runCatching { com.nice.mm.runtime.host.home.HomeCitySearch.search(query.take(80)) }
+            main.post {
+                if (!cleared && ticket == homeCitiesGeneration) {
+                    homeCitiesLoading = false
+                    homeCities = result.getOrDefault(emptyList())
+                    if (homeCities.isEmpty()) message = if (result.isFailure) "城市查询暂不可用，请稍后重试。" else "未找到城市，可尝试拼音或英文名称。"
+                }
+            }
+        } } catch (_: RejectedExecutionException) { homeCitiesLoading = false; message = "查询繁忙，请稍后重试。" }
+    }
+    fun importHomeMedia(key: com.nice.mm.core.config.SettingKey<String>, uri: Uri, allowVideo: Boolean) {
+        require(key in listOf(com.nice.mm.core.feature.HomeExtensionSettings.HOME_EXTENSION_PHOTO,
+            com.nice.mm.core.feature.HomeExtensionSettings.HOME_CALENDAR_BACKGROUND,
+            com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_AVATAR,
+            com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_THREE_AVATAR,
+            com.nice.mm.core.feature.HomeExtensionSettings.HOME_MUSIC_STYLE2_BACKGROUND))
+        var reference = ""
+        operate("媒体已选择", status = false, completed = { update(key, reference) }) {
+            val app = getApplication<Application>()
+            val mime = app.contentResolver.getType(uri).orEmpty()
+            require(mime.startsWith("image/") || allowVideo && mime.startsWith("video/"))
+            val extension = if (mime.startsWith("video/")) "video" else
+                android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+                    ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "image"
+            reference = com.nice.mm.runtime.config.PaymentMediaStore(app).importDocument(app, uri, extension)
+        }
+    }
     fun importReplyMedia(uri: Uri, mode: Int, save: (String) -> Unit) {
         var reference = ""
         operate("媒体已选择", status = false, completed = { save(reference) }) {
@@ -552,6 +591,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         stopObserving()
         contactDirectory.close()
         cancelTransferAccounts()
+        cancelHomeCities()
         avatarWorker.shutdownNow()
         // Preserve the final edit even if the Activity closes before the debounce or
         // while an older write is running. The worker only retains Application data.

@@ -11,6 +11,10 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            HomeExtensionSettings.ID, HomeExtensionSettings.TITLE, "美化功能 首页扩展 日历 动态特效 快捷联系人 天气 照片 视频 音乐",
+            HomeExtensionSettings.ROUTE, HomeExtensionSettings.ENABLED, HomeExtensionSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 24,
+            new FeatureBudget(2, 24, 10, 0, 0, 64, 8 * 1024 * 1024, 1, 3, 0)), new FeatureDefinition(
             QuickTerminateSettings.ID, QuickTerminateSettings.TITLE, "黑科技 一键强停 快捷终止 结束微信 加号菜单",
             QuickTerminateSettings.ROUTE, QuickTerminateSettings.ENABLED, QuickTerminateSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 4,

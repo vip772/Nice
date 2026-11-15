@@ -154,6 +154,7 @@ public final class HostRuntime implements AutoCloseable {
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             features.apply(configuration, version);
+            com.nice.mm.runtime.host.home.HomeServices.configure(configuration);
             com.nice.mm.runtime.plugin.HostPluginRuntime.configure(configuration);
             paymentEpoch = nextPaymentEpoch;
             configurationUnavailable = false;

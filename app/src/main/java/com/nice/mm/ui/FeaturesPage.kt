@@ -32,6 +32,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    if (route == "home-extension/contacts/select") {
+        HomeContactSelection(model, navigate, modifier)
+        return
+    }
     if (route == MediaFeatureNavigation.CACHE_CHATS_ROUTE) {
         AutoCacheChatSelectionPage(model, navigate, modifier)
         return

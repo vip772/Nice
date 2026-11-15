@@ -45,7 +45,18 @@ jobs:
           keytool -exportcert -keystore "$RUNNER_TEMP/nice-release.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" -file "$RUNNER_TEMP/nice-release.der"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/nice-release.jks" >> "$GITHUB_ENV"
           echo "EXPECTED_SIGNER_SHA256=$(sha256sum "$RUNNER_TEMP/nice-release.der" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
+      - name: Restore private homepage weather configuration
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        env:
+          NICE_WEATHER_CONFIGURATION: ${{ secrets.NICE_WEATHER_CONFIGURATION }}
+        shell: bash
+        run: |
+          umask 077
+          test -n "$NICE_WEATHER_CONFIGURATION"
+          mkdir -p runtime/src/main/resources
+          printf '%s' "$NICE_WEATHER_CONFIGURATION" | base64 --decode > runtime/src/main/resources/nice-weather.properties
       - name: Lint and Release build
+
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -70,4 +81,4 @@ jobs:
       - name: Remove signing material
         if: always()
         shell: bash
-        run: rm -f "$RUNNER_TEMP/nice-release.jks" "$RUNNER_TEMP/nice-release.der"
+        run: rm -f "$RUNNER_TEMP/nice-release.jks" "$RUNNER_TEMP/nice-release.der" runtime/src/main/resources/nice-weather.properties
