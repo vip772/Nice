@@ -1,0 +1,11 @@
+{
+  "reference_repository": "https://github.com/vip772/pl",
+  "branch": "dev",
+  "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "files": {
+    "app/src/main/java/t/mma/hooks/items/gameemoji/GameEmojiFeature.kt": "4c14c59d9e475b924b8f0fa55b9b6e080402fd9534ddf662d68c83910ef7ea8a",
+    "app/src/main/java/t/mma/hooks/items/gameemoji/GameEmojiSettings.kt": "6c4ad767fb197d8ce1faf395741c1a887f50e1e34de4b178da6ed0e6909a16fd"
+  },
+  "target_baseline": "9fc2d5d4b4b80b45c556a5f4ce1ad3361e3c1d73",
+  "target_version": "1.0.56 (65)"
+}

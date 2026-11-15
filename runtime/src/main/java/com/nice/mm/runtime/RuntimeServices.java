@@ -121,6 +121,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedPaymentMessages paymentMessages;
     private final SharedChatBindings chatBindings;
     private final SharedChatBindings forwardTargets;
+    private final SharedChatBindings gameEmojiTargets;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this(api, errors, FeatureDefinitions.all());
@@ -149,6 +150,9 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         forwardTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "forward_menu_sharing", callback),
                 handles, errors, SharedForwardTargets::accepts, 3);
+        gameEmojiTargets = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "game_emoji_send_sharing", callback),
+                handles, errors, SharedGameEmojiTargets::accepts, 1);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
@@ -222,6 +226,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     /** Only exact reviewed database, payment and chat binding targets share owners. */
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);

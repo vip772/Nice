@@ -1,4 +1,5 @@
 -keep class com.nice.mm.runtime.NiceEntry { *; }
+-keep class com.nice.mm.GameEmojiActivity { *; }
 -adaptresourcefilecontents META-INF/xposed/java_init.list
 
 -keep class com.nice.mm.runtime.config.ConfigConnectionReceiver { *; }

@@ -12,6 +12,10 @@ import com.nice.mm.core.feature.MentionExtensionSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == "game-emoji" || route.startsWith("game-emoji/")) {
+            GameEmojiPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == MentionExtensionSettings.ROUTE) {
             MentionExtensionPage(model)
             return
@@ -58,6 +62,12 @@ internal object FeatureScreens {
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(category.title, style = MaterialTheme.typography.headlineSmall)
             if (category == Categories.ADVANCED) {
+                OutlinedCard(onClick = { navigate("game-emoji") }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("筛子猜拳", style = MaterialTheme.typography.titleMedium)
+                        Text("固定骰子点数、猜拳结果或发送时选择", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(MentionExtensionSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("艾特扩展", style = MaterialTheme.typography.titleMedium)

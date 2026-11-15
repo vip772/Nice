@@ -1,0 +1,50 @@
+{
+  "state": "passed",
+  "results": {
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 34.53,
+      "log": "project.log"
+    },
+    "compose": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": 101.99,
+      "log": "compose.log"
+    },
+    "game": {
+      "command": [
+        "python3",
+        "scripts/check_game_emoji.py"
+      ],
+      "returncode": 0,
+      "seconds": 117.4,
+      "log": "game.log"
+    },
+    "status": {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "returncode": 0,
+      "seconds": 6.72,
+      "log": "status.log"
+    },
+    "balance": {
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "returncode": 0,
+      "seconds": 116.84,
+      "log": "balance.log"
+    }
+  }
+}

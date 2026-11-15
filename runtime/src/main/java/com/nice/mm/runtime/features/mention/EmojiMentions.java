@@ -6,6 +6,7 @@ import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.MentionPolicy;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.runtime.platform.FeatureUi;
+import com.nice.mm.runtime.host.gameemoji.GameEmojiReplay;
 import java.lang.reflect.Method;
 import java.util.List;
 
@@ -117,18 +118,19 @@ final class EmojiMentions {
         context.modify(sender, call -> {
             if (scope.get() != null || !(call.argument(0) instanceof String talker) || !talker.endsWith("@chatroom"))
                 return call.proceed();
+            var gameReplay = GameEmojiReplay.capture();
             Object receiver = call.receiver();
             Object[] arguments = new Object[call.argumentCount()];
             for (int i = 0; i < arguments.length; i++) arguments[i] = call.argument(i);
             boolean accepted = ui.post(() -> {
                 boolean shown = ui.choices("发送表情", new String[]{"普通发送", "艾特发送（最多499位其他成员）"}, index -> {
-                    if (index == 0) resume(receiver, arguments, talker, List.of());
+                    if (index == 0) resume(receiver, arguments, talker, List.of(), gameReplay);
                     else {
                         try { context.submit(() -> {
                             try {
                                 List<String> members = api.members(talker);
                                 if (members.isEmpty()) { ui.notice("未取得当前账号或群成员，未发送"); return; }
-                                if (!ui.post(() -> resume(receiver, arguments, talker, members)))
+                                if (!ui.post(() -> resume(receiver, arguments, talker, members, gameReplay)))
                                     ui.notice("发送队列已满，未发送，请重试");
                             } catch (Exception failure) { context.report(failure); ui.notice("读取群成员失败，未发送"); }
                         }); } catch (java.util.concurrent.RejectedExecutionException full) { ui.notice("发送队列已满，未发送，请重试"); }
@@ -140,10 +142,11 @@ final class EmojiMentions {
             return null;
         });
     }
-    private void resume(Object receiver, Object[] args, String talker, List<String> users) {
+    private void resume(Object receiver, Object[] args, String talker, List<String> users,
+                        GameEmojiReplay.Token gameReplay) {
         if (!context.isActive()) return;
         scope.set(new Send(talker, users));
-        try { HostReflection.invoke(sender, receiver, args); }
+        try { GameEmojiReplay.invoke(gameReplay, sender, receiver, args); }
         catch (Exception failure) { context.report(failure); ui.notice("表情发送失败，请重试"); }
         finally { scope.remove(); }
     }

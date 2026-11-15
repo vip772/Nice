@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.GameEmojiSettings.ID,
+                        context -> com.nice.mm.runtime.features.gameemoji.GameEmojiFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageForwardSettings.ID,
                         context -> com.nice.mm.runtime.features.forward.MessageForwardFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.SwipeQuoteSettings.ID,

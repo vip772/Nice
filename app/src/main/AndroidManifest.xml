@@ -12,6 +12,9 @@
             android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.Nice.Choice" />
         <activity android:name=".MessageDetailsActivity" android:exported="true"
             android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".GameEmojiActivity" android:exported="true"
+            android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.Nice.Choice" />
         <activity android:name=".EmojiChoiceActivity" android:exported="true"
             android:excludeFromRecents="true" android:theme="@style/Theme.Nice.Choice" />
     </application>

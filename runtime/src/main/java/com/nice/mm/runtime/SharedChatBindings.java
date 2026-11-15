@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Exact 3180 chat binding chain; separate owners, one host execution, native failures preserved. */
+/** Reviewed exact-target chains; separate owners, one host execution, native failures preserved. */
 final class SharedChatBindings {
     @FunctionalInterface
     interface Installer {
@@ -75,6 +75,14 @@ final class SharedChatBindings {
                 || feature.equals("swipe_quote") && full;
     }
 
+    private static int order(String feature) {
+        return switch (feature) {
+            case "game_emoji_result", "message_details", "message_forward" -> 0;
+            case "swipe_quote" -> 1;
+            default -> 2;
+        };
+    }
+
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor action) throws Exception {
         Objects.requireNonNull(action);
         if (!contract.test(method, feature)) throw new IllegalArgumentException("Unsupported chat binding owner or target");
@@ -102,9 +110,9 @@ final class SharedChatBindings {
                 // Allocate before native installation. No fallible registration work follows a new hook.
                 next = Arrays.copyOf(target.callbacks, target.callbacks.length + 1);
                 next[next.length - 1] = callback;
-                // Message details encloses the native bind; mention scope stays inside, recall
-                // observes the native result before swipe captures its own row and details mounts its label.
-                Arrays.sort(next, java.util.Comparator.comparingInt(value -> value.feature.equals("message_details") ? 0 : value.feature.equals("message_forward") ? 0 : value.feature.equals("swipe_quote") ? 1 : 2));
+                // Reviewed outer owners run first regardless of installation order. Game results
+                // precede mention selection; chat details enclose swipe and mention row binding.
+                Arrays.sort(next, java.util.Comparator.comparingInt(value -> order(value.feature)));
                 subscription = new Subscription(method, target, callback, permit);
                 if (!created) target.callbacks = next;
             }

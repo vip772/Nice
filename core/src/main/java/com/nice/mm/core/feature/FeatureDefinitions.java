@@ -11,6 +11,10 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            GameEmojiSettings.ID, "筛子猜拳", "黑科技 筛子 骰子 猜拳 点数 剪刀 石头 布 固定结果 发送时选择",
+            GameEmojiSettings.ROUTE, GameEmojiSettings.FIXED_RESULT, GameEmojiSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 8, GameEmojiSettings.ACTIVATION_SWITCHES,
+            new FeatureBudget(1, 8, 4, 0, 0, 0, 0, 1, 1, 0)), new FeatureDefinition(
             MessageForwardSettings.ID, "N转发", "聊天功能 N转发 消息 多选 收藏 朋友圈 分享 群发助手 标签 实况图片",
             MessageForwardSettings.ROUTE, MessageForwardSettings.CHAT_ENABLED, MessageForwardSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 64, MessageForwardSettings.ACTIVATION_SWITCHES,

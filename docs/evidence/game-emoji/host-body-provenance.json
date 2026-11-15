@@ -1,0 +1,10 @@
+{
+  "dex": "/tmp/wechat8078_dex/classes12.dex",
+  "dex_sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+  "extract": "host-3180-body.txt",
+  "extract_sha256": "85e7066050a3a97e8cbb882149c34a6fca8f71cab9f14d31a25448094ef1ac30",
+  "method_body": true,
+  "format": "Selected DEX class, field, method and reference instructions; <empty> denotes an empty string; not full control-flow disassembly",
+  "producer": "GameEmojiDexDump.java, dexlib2 reference instruction enumeration",
+  "caller_direction": "b72.h.Y -> com.tencent.mm.feature.emoji.b0.sj -> message insertion and c72.y scene"
+}

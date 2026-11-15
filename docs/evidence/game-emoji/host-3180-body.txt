@@ -1,0 +1,131 @@
+CLASS Lb72/h; SUPER Ljava/lang/Object; FLAGS 1 INTERFACES [Lqa5/a;]
+METHOD Lb72/h;->Y(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lp95/d;I)V
+  CONST_CLASS Lcom/tencent/mm/feature/emoji/b0;
+  INVOKE_STATIC Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+  CHECK_CAST Lcom/tencent/mm/feature/emoji/b0;
+  INVOKE_VIRTUAL Ljava/lang/Object;->getClass()Ljava/lang/Class;
+  INVOKE_STATIC Lcom/tencent/mm/storage/m5;->f()Lcom/tencent/mm/storage/m5;
+  INVOKE_VIRTUAL Lcom/tencent/mm/storage/m5;->c()Lgh5/l;
+  INVOKE_VIRTUAL Lcom/tencent/mm/storage/e9;->x0()Ljava/lang/String;
+  INVOKE_VIRTUAL Lgh5/l;->G2(Ljava/lang/String;)Lcom/tencent/mm/storage/emotion/EmojiInfo;
+  INVOKE_STATIC Lcom/tencent/mm/storage/y3;->I3(Ljava/lang/String;)Z
+  SGET_OBJECT Lcom/tencent/mm/plugin/msg/MsgIdTalker;->g:Lcom/tencent/mm/plugin/msg/MsgIdTalker;
+  CONST_CLASS Lu50/e;
+  INVOKE_STATIC Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+  CHECK_CAST Lu50/e;
+  INVOKE_VIRTUAL Lu50/e;->cj(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/plugin/msg/MsgIdTalker;)V
+  INVOKE_STATIC Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+  CHECK_CAST Lcom/tencent/mm/feature/emoji/b0;
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/feature/emoji/b0;->sj(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/plugin/msg/MsgIdTalker;Lp95/d;I)V
+CLASS Lcom/tencent/mm/feature/emoji/b0; SUPER Lph5/w; FLAGS 1 INTERFACES [Lcom/tencent/mm/feature/emoji/api/s5;, Lcom/tencent/mm/feature/emoji/api/o5;]
+FIELD Lcom/tencent/mm/feature/emoji/b0;->d:Ljava/lang/String;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->e:Lcom/tencent/mm/storage/y4;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->f:Lb72/h;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->g:Lcom/tencent/mm/plugin/emoji/model/r;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->h:Ljava/util/HashMap;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->i:Z
+FIELD Lcom/tencent/mm/feature/emoji/b0;->m:Ljava/util/List;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->n:Lcom/tencent/mm/autogen/events/SucceedUploadEmotionEvent;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->o:Lcom/tencent/mm/feature/emoji/api/q5;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->p:Lcom/tencent/wechat/aff/emoticon/s;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->q:Lou5/o1;
+FIELD Lcom/tencent/mm/feature/emoji/b0;->r:Lou5/o1;
+METHOD Lcom/tencent/mm/feature/emoji/b0;->sj(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/plugin/msg/MsgIdTalker;Lp95/d;I)V
+  INVOKE_STATIC_RANGE Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+  INVOKE_STATIC Ljava/lang/System;->currentTimeMillis()J
+  CONST_STRING MicroMsg.EmojiFeatureService
+  NEW_INSTANCE Lcom/tencent/mm/storage/e9;
+  INVOKE_DIRECT Lcom/tencent/mm/storage/e9;-><init>()V
+  INVOKE_VIRTUAL Lim/c8;->setType(I)V
+  INVOKE_VIRTUAL Lim/c8;->u1(Ljava/lang/String;)V
+  INVOKE_VIRTUAL Lim/c8;->k1(I)V
+  INVOKE_STATIC Lb41/y1;->u()Ljava/lang/String;
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->k()Z
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->J1()Z
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->getMd5()Ljava/lang/String;
+  CONST_STRING msg
+  INVOKE_VIRTUAL Lv84/k;->toXml(ZLjava/lang/String;)Ljava/lang/String;
+  INVOKE_STATIC_RANGE Lcom/tencent/mm/storage/x4;->e(Ljava/lang/String;JZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/String;
+  INVOKE_STATIC Lb41/y1;->u()Ljava/lang/String;
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->k()Z
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->J1()Z
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->getMd5()Ljava/lang/String;
+  CONST_STRING <empty>
+  INVOKE_STATIC_RANGE Lcom/tencent/mm/storage/x4;->e(Ljava/lang/String;JZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/String;
+  NEW_ARRAY [Ljava/lang/Object;
+  INVOKE_STATIC Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+  CONST_STRING insert emoji msg, extCommonInfo null? :%b
+  INVOKE_STATIC Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+  INVOKE_VIRTUAL Lcom/tencent/mm/storage/e9;->b1(Ljava/lang/String;)V
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->getMd5()Ljava/lang/String;
+  INVOKE_VIRTUAL Lcom/tencent/mm/feature/emoji/b0;->pj(Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V
+  INVOKE_VIRTUAL Lim/c8;->N0()Ljava/lang/String;
+  INVOKE_STATIC Lb41/aa;->p(Ljava/lang/String;)J
+  INVOKE_VIRTUAL Lim/c8;->e1(J)V
+  IGET_WIDE Lcom/tencent/mm/plugin/msg/MsgIdTalker;->d:J
+  SGET_OBJECT Lbo3/c;->a:Lbo3/c;
+  INVOKE_VIRTUAL Lbo3/c;->g(Lcom/tencent/mm/plugin/msg/MsgIdTalker;Ljava/lang/String;)Ljava/lang/String;
+  IPUT_OBJECT Lcom/tencent/mm/storage/e9;->x2:Ljava/lang/String;
+  CONST_CLASS Ltn3/c4;
+  INVOKE_STATIC Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;
+  CHECK_CAST Ltn3/c4;
+  CHECK_CAST Lcom/tencent/mm/plugin/messenger/foundation/h2;
+  INVOKE_VIRTUAL Lcom/tencent/mm/plugin/messenger/foundation/h2;->lj()Lcom/tencent/mm/storage/f9;
+  INVOKE_VIRTUAL Lcom/tencent/mm/storage/f9;->yb(Lcom/tencent/mm/storage/e9;)J
+  INVOKE_VIRTUAL_RANGE Lim/c8;->getMsgId()J
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/e9;->j()Ljava/lang/String;
+  NEW_INSTANCE Lcom/tencent/mm/storage/x4;
+  INVOKE_DIRECT Lcom/tencent/mm/storage/x4;-><init>(Ljava/lang/String;)V
+  IGET_WIDE Lcom/tencent/mm/storage/x4;->b:J
+  INVOKE_STATIC Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+  INVOKE_VIRTUAL_RANGE Lcom/tencent/mm/storage/emotion/EmojiInfo;->getMd5()Ljava/lang/String;
+  IGET Lim/w2;->field_size:I
+  INVOKE_STATIC Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  FILLED_NEW_ARRAY [Ljava/lang/Object;
+  CONST_STRING NetSceneUploadEmoji: msgId = %s, md5 %s, len %s
+  INVOKE_STATIC Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+  IGET_OBJECT Lcom/tencent/mm/feature/emoji/b0;->m:Ljava/util/List;
+  NEW_INSTANCE Lcom/tencent/mm/feature/emoji/i0;
+  NEW_INSTANCE Ljava/lang/StringBuilder;
+  CONST_STRING <empty>
+  INVOKE_DIRECT Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  INVOKE_VIRTUAL Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  INVOKE_VIRTUAL Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  INVOKE_DIRECT_RANGE Lcom/tencent/mm/feature/emoji/i0;-><init>(Lcom/tencent/mm/feature/emoji/b0;JLjava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Ljava/lang/String;)V
+  CHECK_CAST Ljava/util/LinkedList;
+  INVOKE_VIRTUAL Ljava/util/LinkedList;->add(Ljava/lang/Object;)Z
+  IGET_WIDE Lcom/tencent/mm/plugin/msg/MsgIdTalker;->d:J
+  INVOKE_STATIC Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+  NEW_INSTANCE Lcom/tencent/mm/autogen/events/UpdateForwardMsgIdEvent;
+  INVOKE_DIRECT Lcom/tencent/mm/autogen/events/UpdateForwardMsgIdEvent;-><init>()V
+  INVOKE_VIRTUAL Ljava/lang/Long;->longValue()J
+  IGET_OBJECT Lcom/tencent/mm/autogen/events/UpdateForwardMsgIdEvent;->g:Lfm/h00;
+  IPUT_WIDE Lfm/h00;->a:J
+  IPUT Lfm/h00;->b:I
+  IPUT_OBJECT Lfm/h00;->c:Ljava/lang/String;
+  INVOKE_VIRTUAL Lcom/tencent/mm/sdk/event/IEvent;->e()Z
+  IGET_BOOLEAN Lcom/tencent/mm/feature/emoji/b0;->i:Z
+  INVOKE_VIRTUAL Ljava/util/LinkedList;->size()I
+  IPUT_BOOLEAN Lcom/tencent/mm/feature/emoji/b0;->i:Z
+  NEW_INSTANCE Lc72/y;
+  NEW_INSTANCE Ljava/lang/StringBuilder;
+  INVOKE_DIRECT Ljava/lang/StringBuilder;-><init>()V
+  INVOKE_VIRTUAL Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  INVOKE_VIRTUAL Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  INVOKE_VIRTUAL Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  INVOKE_DIRECT_RANGE Lc72/y;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;JII)V
+  INVOKE_STATIC Lgp0/j1;->q()Lgp0/y;
+  IGET_OBJECT Lgp0/y;->b:Lcom/tencent/mm/modelbase/r1;
+  INVOKE_VIRTUAL Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z
+CLASS Lcom/tencent/mm/storage/emotion/EmojiInfo; SUPER Lim/w2; FLAGS 1 INTERFACES [Lcom/tencent/mm/api/IEmojiInfo;, Landroid/os/Parcelable;]
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->CREATOR:Landroid/os/Parcelable$Creator;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->V2:Lqf5/e0;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->M2:Ljava/lang/String;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->N2:Ljava/lang/String;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->O2:Ljava/lang/String;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->P2:I
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->Q2:I
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->R2:Ljava/lang/String;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->S2:Ljava/lang/String;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->T2:Lcom/tencent/mm/api/EmotionStrategyInfo;
+FIELD Lcom/tencent/mm/storage/emotion/EmojiInfo;->U2:Lvk/e7;

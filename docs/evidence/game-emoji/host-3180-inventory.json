@@ -1,0 +1,958 @@
+[
+  {
+    "class": "Lb72/h;",
+    "super": "Ljava/lang/Object;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [],
+    "methods": [
+      {
+        "name": "Y",
+        "signature": "(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lp95/d;I)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/emoji/b0;",
+    "super": "Lph5/w;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "d",
+        "type": "Ljava/lang/String;",
+        "flags": 65
+      },
+      {
+        "name": "e",
+        "type": "Lcom/tencent/mm/storage/y4;",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Lb72/h;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Lcom/tencent/mm/plugin/emoji/model/r;",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Ljava/util/HashMap;",
+        "flags": 17
+      },
+      {
+        "name": "i",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "Ljava/util/List;",
+        "flags": 17
+      },
+      {
+        "name": "n",
+        "type": "Lcom/tencent/mm/autogen/events/SucceedUploadEmotionEvent;",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Lcom/tencent/mm/feature/emoji/api/q5;",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Lcom/tencent/wechat/aff/emoticon/s;",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Lou5/o1;",
+        "flags": 17
+      },
+      {
+        "name": "r",
+        "type": "Lou5/o1;",
+        "flags": 17
+      }
+    ],
+    "methods": [
+      {
+        "name": "sj",
+        "signature": "(Ljava/lang/String;Lcom/tencent/mm/storage/emotion/EmojiInfo;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/plugin/msg/MsgIdTalker;Lp95/d;I)V",
+        "flags": 1
+      }
+    ]
+  },
+  {
+    "class": "Lim/w2;",
+    "super": "Lqf5/f0;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "A2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "B2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "C2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "D2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "E2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "F2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "G2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "H2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "I2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "J1",
+        "type": "[Ljava/lang/String;",
+        "flags": 25
+      },
+      {
+        "name": "J2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "K1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "K2",
+        "type": "Lqf5/e0;",
+        "flags": 25
+      },
+      {
+        "name": "L1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "L2",
+        "type": "Ltf5/e;",
+        "flags": 25
+      },
+      {
+        "name": "M1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "N1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "O1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "P1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "Q1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "R1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "S1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "T1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "U1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "V1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "W1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "X1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "Y1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "Z1",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "a2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "b2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "c2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "d2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "e2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "f2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "g2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "h2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "i2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "j2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "k2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "l2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "m2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "n2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "o2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "p2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "q2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "r2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "s2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "t2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "u2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "v2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "w2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "x2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "y1",
+        "type": "Luf5/n0;",
+        "flags": 25
+      },
+      {
+        "name": "y2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "z2",
+        "type": "I",
+        "flags": 25
+      },
+      {
+        "name": "A",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "B",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "C",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "D",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "E",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "F",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "G",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "H",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "I",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "J",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "K",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "L",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "M",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "N",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "P",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "Q",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "R",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "S",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "T",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "U",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "V",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "W",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "X",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "Y",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "Z",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "d",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "e",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "f",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "field_activityid",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_aeskey",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_app_id",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_attachTextColor",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_attachedEmojiMD5",
+        "type": "[B",
+        "flags": 1
+      },
+      {
+        "name": "field_attachedText",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_attr",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_captureEnterTime",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "field_captureScene",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_captureStatus",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_captureUploadCounter",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_captureUploadErrCode",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_catalog",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_cdnUrl",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_content",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_custom_meaning",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_designerID",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_emojiFlag",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "field_encrypturl",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_externMd5",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_externUrl",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_framesInfo",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_groupId",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_height",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_idx",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_imitateMd5",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_isOcrProcessed",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_lastUseTime",
+        "type": "J",
+        "flags": 1
+      },
+      {
+        "name": "field_lensId",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_linkId",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_md5",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_meanings",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_name",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_needupload",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_reserved1",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_reserved2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_reserved3",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_reserved4",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_size",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_source",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_start",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_state",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_storeUnique",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_svrid",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_temp",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_thumbUrl",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_tpauthkey",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_tpurl",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "field_type",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_width",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "field_wxamMd5",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "g",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "h",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "i",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "l1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "m",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "n",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "o",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p0",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "p1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "q",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "r",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "s",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "t",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "u",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "v",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "w",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x0",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "x1",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "y0",
+        "type": "Z",
+        "flags": 1
+      },
+      {
+        "name": "z",
+        "type": "Z",
+        "flags": 1
+      }
+    ],
+    "methods": []
+  },
+  {
+    "class": "Lcom/tencent/mm/storage/emotion/EmojiInfo;",
+    "super": "Lim/w2;",
+    "flags": 1,
+    "dex": "/tmp/wechat8078_dex/classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+    "fields": [
+      {
+        "name": "CREATOR",
+        "type": "Landroid/os/Parcelable$Creator;",
+        "flags": 25
+      },
+      {
+        "name": "V2",
+        "type": "Lqf5/e0;",
+        "flags": 25
+      },
+      {
+        "name": "M2",
+        "type": "Ljava/lang/String;",
+        "flags": 17
+      },
+      {
+        "name": "N2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "O2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "P2",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "Q2",
+        "type": "I",
+        "flags": 1
+      },
+      {
+        "name": "R2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "S2",
+        "type": "Ljava/lang/String;",
+        "flags": 1
+      },
+      {
+        "name": "T2",
+        "type": "Lcom/tencent/mm/api/EmotionStrategyInfo;",
+        "flags": 1
+      },
+      {
+        "name": "U2",
+        "type": "Lvk/e7;",
+        "flags": 1
+      }
+    ],
+    "methods": []
+  }
+]
