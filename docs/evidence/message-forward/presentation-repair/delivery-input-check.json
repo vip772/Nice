@@ -1,0 +1,42 @@
+{
+  "baseline": "9aec9f92005ad079a34b78dba2e380aaefebd2ec",
+  "branch": "dev",
+  "versionName": "1.0.55",
+  "versionCode": 64,
+  "checks": {
+    "provider": 0,
+    "avatar": 0,
+    "project": 0,
+    "compose": 0,
+    "forward": 0
+  },
+  "inputs": 886,
+  "current_equals_before_and_after": true,
+  "pl_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "pl_clean": true,
+  "diff_check": true,
+  "credential_pattern_candidates": 0,
+  "edited_doc_local_links_valid": true,
+  "non_document_change_paths": [
+    "app/build.gradle.kts",
+    "app/src/main/java/com/nice/mm/ForwardActivity.kt",
+    "app/src/main/java/com/nice/mm/ForwardVoiceControls.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt",
+    "scripts/fixtures/forward/ForwardPickerChecks.java"
+  ],
+  "source_items": {
+    "implemented_and_locally_checked": 2,
+    "total": 2
+  },
+  "device_acceptance": {
+    "confirmed": 0,
+    "total": 2
+  },
+  "post_commit_requires": [
+    "git show --check",
+    "local HEAD equals actual remote dev and origin/dev",
+    "clean worktree",
+    "unchanged tested inputs"
+  ]
+}

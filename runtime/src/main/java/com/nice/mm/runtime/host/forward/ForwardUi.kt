@@ -14,7 +14,7 @@ import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
 import java.lang.ref.WeakReference
 
-/** One operation window. Loading transitions reuse its connection, including before the first handshake. */
+/** One operation window. All child pages replace its content after the client hides the previous card. */
 internal class ForwardUi(private val context: FeatureContext,
     @Suppress("UNUSED_PARAMETER") application: Application) : AutoCloseable {
     private val session = Binder()
@@ -52,9 +52,7 @@ internal class ForwardUi(private val context: FeatureContext,
         fun transition(action: () -> Unit) {
             val connection = page.connection
             if (closed || !context.isActive() || connection == null || current !== connection || connection.released) return
-            check(Looper.myLooper() == Looper.getMainLooper())
-            replacing = connection
-            try { action() } finally { replacing = null; close() }
+            transition(connection, page, action)
         }
     }
 
@@ -82,7 +80,7 @@ internal class ForwardUi(private val context: FeatureContext,
     private fun open(activity: Activity, page: Page): DialogHandle {
         check(!closed && context.isActive() && page.labels.size <= ContactDirectoryProtocol.MAX_CONTACTS)
         val previous = current
-        if (previous != null && replacing === previous && !previous.released && previous.page.kind == 3) {
+        if (previous != null && replacing === previous && !previous.released) {
             previous.page.connection = null
             previous.page = page
             page.connection = previous
@@ -104,6 +102,8 @@ internal class ForwardUi(private val context: FeatureContext,
                     return
                 }
                 if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.let { connection.remote = it }
+                // Dismiss belongs to this window, including a close while REPLACE is in flight.
+                // A retired window has a different connection and was rejected above.
                 if (code == P.DISMISS) { ui.release(connection, true); return }
                 if ((data?.getInt("revision", 0) ?: 0) != connection.revision) {
                     if (code == P.PAGE) connection.remote?.let { ui.replace(connection, it) }
@@ -120,8 +120,7 @@ internal class ForwardUi(private val context: FeatureContext,
                         val active = connection.page
                         if (active.kind >= 3 || chosen.isEmpty() || chosen.size > P.MAX_SELECTION ||
                             chosen.any { it !in active.labels.indices } || active.kind == 0 && chosen.size != 1) return
-                        ui.release(connection, false)
-                        active.select(chosen)
+                        ui.transition(connection, active) { active.select(chosen) }
                     }
                 }
             }
@@ -136,6 +135,19 @@ internal class ForwardUi(private val context: FeatureContext,
             throw error
         }
         return DialogHandle(page)
+    }
+
+    /** A synchronous child open takes this connection; terminal actions retire it exactly once. */
+    private fun transition(connection: Connection, page: Page, action: () -> Unit) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        check(replacing == null)
+        replacing = connection
+        try {
+            action()
+        } finally {
+            replacing = null
+            if (connection.page === page) release(connection, false)
+        }
     }
 
     private fun replace(connection: Connection, remote: ResultReceiver) {

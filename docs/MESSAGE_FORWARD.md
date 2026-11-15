@@ -1,6 +1,6 @@
 # N转发
 
-Nice 1.0.54（63），入口为「功能区 → 聊天功能 → N转发」。功能 ID `message_forward`，路由 `message-forward`。适配微信 8.0.78 / 3180 主进程，原生使用 libxposed API 102。参考 pl/dev `678d1bf887926c077eceacdd17f0989f3bd402dc`，来源仓库保持只读。
+Nice 1.0.55（64），入口为「功能区 → 聊天功能 → N转发」。功能 ID `message_forward`，路由 `message-forward`。适配微信 8.0.78 / 3180 主进程，原生使用 libxposed API 102。参考 pl/dev `678d1bf887926c077eceacdd17f0989f3bd402dc`，来源仓库保持只读。
 
 ## 设置与使用范围
 
@@ -56,6 +56,14 @@ Nice 1.0.54（63），入口为「功能区 → 聊天功能 → N转发」。�
 
 新增2条SNS-only独占Hook，不改4开关或备份；安装测量独占修改23/24，另3目标由原共享适配器计费。HTTP最多2请求，取消断连有独立worker，完成文件按实际字节计费以支持9图。完整生产链、资源、兼容、18项原生合同及验收边界见[本轮审查](evidence/message-forward/voice-sns-repair/REVIEW.md)和[交付核对](evidence/message-forward/voice-sns-repair/DELIVERY.md)。
 
+## 1.0.55 播放框与菜单顺序
+
+收藏语音播放框缩小，上方只保留状态和时间；进度为可拖动的横向细轨道，不绘制竖形滑块。控制改为后退、播放／暂停、快进三枚矢量图标，左右仍跳5秒；移除取消按钮，预览／重载与发送同排居中、间距16dp。系统返回和外围点击继续关闭并释放资源。
+
+点击N转发子项目后，先从Compose树移除当前卡片，再经Nice可见窗口两次帧回调向宿主提交选择。聊天／收藏／普通及折叠朋友圈、群发通道、联系人和标签等子页复用同一个Activity与连接；新revision分页到达后显示。旧页句柄／选择不能误关或改写子页，切换通知在途时返回仍取消当前子页。SNS媒体准备完成后的发送进度也保持同窗；终端分享／原生页面沿各自链路完成并关闭菜单。
+
+没有新增Hook、设置、共享白名单或资源额度。完整调用者、取消和资源依据见[本轮审查](evidence/message-forward/presentation-repair/REVIEW.md)；本地生产桥接器回归与SDK／Compose编译不等于Android真实窗口合成或像素验收，新版实机0/2。
+
 ## 本轮头像与页面资源
 
 联系人头像URL通过可选img_flag查询按128身份读取，总URL最多512Ki字符；缺表、超预算或URL不可用时保留文字和占位图。窗口拥有2MiB图片cache与可取消回调；进程级2个按需线程、32个等待槽位限制跨窗口任务，10秒空闲退出。只为已组合的可见行加载，HTTPS复用ContactAvatarDecoder的1MiB响应、128px解码和超时限制；条目离开取消，窗口关闭清空。
@@ -63,6 +71,8 @@ Nice 1.0.54（63），入口为「功能区 → 聊天功能 → N转发」。�
 加载完成在同一弹窗内替换内容，页面revision隔离旧分页与旧选择，避免等待被遮住的宿主下一帧；已释放连接的迟到首握手关闭旧Activity。256是单次勾选上限，目录总数保持独立预算。
 
 ## 检查与验收
+
+当前1.0.55[最终五组检查](evidence/message-forward/presentation-repair/final/results.json)全部退出0，886个生产／验证输入前后SHA256一致；20轮多级菜单、四入口29目标／安装失败、九功能115目标／80次整图重开和反向回滚通过。源码交付条件见[统一交付](evidence/message-forward/presentation-repair/DELIVERY.md)，新版实机0/2。未运行Gradle/APK、不操作手机、不跟踪CI。以下1.0.54及更早记录保留历史时点。
 
 当前1.0.54[最终五组检查](evidence/message-forward/voice-sns-repair/final/results.json)全部退出0，885个输入前后SHA256一致；四入口29物理目标、九功能115目标，双向启停、80次整图重开和失败回滚通过。源码交付条件见[统一交付](evidence/message-forward/voice-sns-repair/DELIVERY.md)，新版实机0/2。未运行Gradle/APK、不操作手机、不跟踪CI。以下1.0.53及更早记录保留历史时点。
 

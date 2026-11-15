@@ -1,3 +1,5 @@
+> 1.0.55 N转发语音排版与菜单切换在现有完整生效链上修改，无新增Hook／开关／白名单／预算。私有UI桥全部直接消费者已核查，菜单选择先隐藏旧卡片、同窗换页，REPLACE在途关闭按连接取消当前页；SNS准备至发送进度继续复用。最终五组检查5/5、886输入稳定、20轮菜单与九功能115目标／80次重开通过，详见[本轮审查](evidence/message-forward/presentation-repair/REVIEW.md)。新版实机0/2，真实帧／窗口、Android/R8与长期性能待验收。
+
 > 1.0.54 N转发新增两条SNS-only精确修改目标，先核查3180真实签名／发表回调字段、完整页面／媒体／文件／下载／失败链后接入，未扩原FeatureBudget。异步准备与HTTP清理采用转交FeatureContext的专用有界SharedTasks适配器；最终四入口29目标、独占23/24、转交17/24、通用46/64，详见[资源与兼容审查](evidence/message-forward/voice-sns-repair/REVIEW.md)。最终五组本地检查通过，新版实机0/2，不用本地先开页证据承诺所有媒体无缓存秒显。
 
 > 1.0.49独立N转发已完成配置→真实安装器→3180声明／字段→正常及失败预算→Nice页面接入；四默认关闭开关完整备份，24修改／64句柄／24转交／4任务／4MiB缓存／2能力／4after，精确共享目标按forward_menu_sharing三目标分区管理。临时文件交接、Provider分享和折叠监听有独立容量、关闭及失败重试。四组最终本地检查通过，相关九功能106目标及实机边界见[功能说明](MESSAGE_FORWARD.md)与[审查](evidence/message-forward/REVIEW.md)；下文早期数量保留历史时点。

@@ -657,11 +657,11 @@ internal class MessageForwardHooker(
                 if (canceled.get()) { loadingDialogs.remove(loading); loading.close(); return@post }
                 closingForTransition.set(true)
                 loadingDialogs.remove(loading)
-                loading.close()
-                val decor = activity.window?.decorView ?: return@post
-                decor.postOnAnimation {
+                // A send-progress child keeps this window; terminal share/editor work retires it.
+                // Do not schedule from the WeChat decor that the Nice window currently covers.
+                loading.transition {
                     if (closed || canceled.get() || activity.isFinishing || activity.isDestroyed) {
-                        return@postOnAnimation
+                        return@transition
                     }
                     result.onSuccess(onPrepared).onFailure {
                         if (it !is InterruptedException) {
