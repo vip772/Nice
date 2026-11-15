@@ -34,14 +34,6 @@ internal object PanelAvatarSettings {
     const val KEY_AVATAR_SPEED = "avatar_effect_speed"
 }
 
-internal object PanelApis {
-    fun currentActivityValue(): Activity? = PanelServices.require().currentActivity()
-
-    fun account() = this
-
-    fun selfName() = PanelServices.require().profileName
-}
-
 internal object PanelNavigation {
     private val SESSION = android.os.Binder()
 
@@ -83,8 +75,8 @@ internal enum class SidePanelPickResult {
 }
 
 internal object SidePanelImages {
-    fun load(context: Context, key: String): Bitmap? {
-        val owner = PanelServices.of(context)
+    fun load(owner: PanelServices, key: String): Bitmap? {
+        if (!owner.isActive()) return null
         val file = owner.mediaFiles[key] ?: return null
         val lease = owner.attachments.acquire(file) ?: return null
         return lease.use {
@@ -104,11 +96,7 @@ internal object SidePanelImages {
         }
     }
 
-    fun photoFile(context: Context, key: String) = PanelServices.of(context).mediaFiles[key]
-
-    fun clear(context: Context, key: String) {
-        PanelServices.of(context).preferences.edit().putString(key, "").apply()
-    }
+    fun photoFile(owner: PanelServices, key: String) = owner.mediaFiles[key]
 }
 
 internal object PanelDownloads {

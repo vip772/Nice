@@ -73,6 +73,15 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
     internal fun hostClassLoader(): ClassLoader = application.classLoader
 
+    internal fun rememberLauncher(value: Activity) {
+        if (
+            isActive() &&
+                value.application === application &&
+                value.javaClass.name == "com.tencent.mm.ui.LauncherUI"
+        )
+            activity = WeakReference(value)
+    }
+
     internal fun currentActivity() = activity.get()?.takeUnless { it.isFinishing || it.isDestroyed }
 
     internal fun track(connection: HttpURLConnection): HttpURLConnection {
@@ -263,6 +272,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                 override fun onActivitySaveInstanceState(a: Activity, s: Bundle) = Unit
 
                 override fun onActivityDestroyed(a: Activity) {
+                    next.activityDestroyed(a)
                     if (activity.get() === a) activity.clear()
                 }
             }
@@ -307,6 +317,8 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
     override fun close() {
         closed.set(true)
+        runtime?.invalidate()
+        main.close()
         configurationRevision.incrementAndGet()
         persistence.close()
         worker.close()
@@ -380,7 +392,12 @@ private constructor(internal val feature: FeatureContext, internal val applicati
             val owner = PanelServices(context, application)
             context.own(owner)
             active = owner
-            owner.start()
+            try {
+                owner.start()
+            } catch (failure: Throwable) {
+                owner.close()
+                throw failure
+            }
         }
 
         internal fun of(@Suppress("UNUSED_PARAMETER") context: Context) =
@@ -411,13 +428,18 @@ internal class PanelExecutor(private val owner: PanelServices) : DeferredCleanup
     }
 
     fun execute(action: () -> Unit) {
-        tasks.submit {
-            PanelServices.currentWork.set(owner)
-            try {
-                if (owner.isActive()) action()
-            } finally {
-                PanelServices.currentWork.remove()
+        if (!owner.isActive()) return
+        try {
+            tasks.submit {
+                PanelServices.currentWork.set(owner)
+                try {
+                    if (owner.isActive()) action()
+                } finally {
+                    PanelServices.currentWork.remove()
+                }
             }
+        } catch (failure: java.util.concurrent.RejectedExecutionException) {
+            if (owner.isActive()) owner.feature.report(failure)
         }
     }
 

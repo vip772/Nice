@@ -1,6 +1,5 @@
 package com.nice.mm.runtime.host.sidepanel
 
-import android.content.Context
 import android.content.SharedPreferences
 
 /** Settings for the Nice-native home side drawer. */
@@ -38,40 +37,35 @@ object HomeSidePanelSettings {
         }
     }
 
-    fun preferences(context: Context): SharedPreferences = PanelServices.of(context).preferences
+    fun enabled(prefs: SharedPreferences): Boolean = prefs.getBoolean(KEY_ENABLE, DEFAULT_ENABLE)
 
-    fun enabled(context: Context): Boolean =
-        preferences(context).getBoolean(KEY_ENABLE, DEFAULT_ENABLE)
+    fun signature(prefs: SharedPreferences): String =
+        prefs.getString(KEY_SIGNATURE, DEFAULT_SIGNATURE)?.trim()?.takeIf { it.isNotEmpty() }
+            ?: DEFAULT_SIGNATURE
 
-    fun signature(context: Context): String =
-        preferences(context).getString(KEY_SIGNATURE, DEFAULT_SIGNATURE)?.trim()?.takeIf {
-            it.isNotEmpty()
-        } ?: DEFAULT_SIGNATURE
-
-    fun shortcuts(context: Context): List<Shortcut> {
-        val raw =
-            preferences(context).getString(KEY_SHORTCUTS, null) ?: return Shortcut.defaultOrder
+    fun shortcuts(prefs: SharedPreferences): List<Shortcut> {
+        val raw = prefs.getString(KEY_SHORTCUTS, null) ?: return Shortcut.defaultOrder
         val parsed = raw.split(',').mapNotNull(Shortcut::fromId).distinct().take(MAX_SHORTCUTS)
         return parsed
     }
 
-    fun saveSignature(context: Context, value: String) {
-        preferences(context)
+    fun saveSignature(prefs: SharedPreferences, value: String) {
+        prefs
             .edit()
             .putString(KEY_SIGNATURE, value.trim().ifEmpty { DEFAULT_SIGNATURE })
             .putBoolean(KEY_SIGNATURE_TIP_SHOWN, true)
             .apply()
     }
 
-    fun signatureTipShown(context: Context): Boolean =
-        preferences(context).getBoolean(KEY_SIGNATURE_TIP_SHOWN, false)
+    fun signatureTipShown(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(KEY_SIGNATURE_TIP_SHOWN, false)
 
-    fun markSignatureTipShown(context: Context) {
-        preferences(context).edit().putBoolean(KEY_SIGNATURE_TIP_SHOWN, true).apply()
+    fun markSignatureTipShown(prefs: SharedPreferences) {
+        prefs.edit().putBoolean(KEY_SIGNATURE_TIP_SHOWN, true).apply()
     }
 
-    fun saveShortcuts(context: Context, values: List<Shortcut>) {
-        preferences(context)
+    fun saveShortcuts(prefs: SharedPreferences, values: List<Shortcut>) {
+        prefs
             .edit()
             .putString(
                 KEY_SHORTCUTS,

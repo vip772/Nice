@@ -8,10 +8,14 @@ import android.net.Uri
 internal object HomeSidePanelPageLauncher {
     private val clearing = java.util.concurrent.atomic.AtomicBoolean(false)
 
-    fun openShortcut(activity: Activity, shortcut: HomeSidePanelSettings.Shortcut): Boolean {
+    fun openShortcut(
+        activity: Activity,
+        shortcut: HomeSidePanelSettings.Shortcut,
+        owner: PanelServices,
+    ): Boolean {
+        if (!owner.isActive()) return false
         if (shortcut == HomeSidePanelSettings.Shortcut.CLEAR_UNREAD) {
             if (!clearing.compareAndSet(false, true)) return true
-            val owner = PanelServices.of(activity)
             try {
                 owner.worker.execute {
                     try {
@@ -34,7 +38,10 @@ internal object HomeSidePanelPageLauncher {
                 HomeSidePanelSettings.Shortcut.SCAN ->
                     listOf("com.tencent.mm.plugin.scanner.ui.BaseScanUI")
                 HomeSidePanelSettings.Shortcut.SETTINGS ->
-                    listOf("com.tencent.mm.plugin.setting.ui.setting.SettingsUI")
+                    listOf(
+                        "com.tencent.mm.plugin.setting.ui.setting_new.MainSettingsUI",
+                        "com.tencent.mm.plugin.setting.ui.setting.SettingsUI",
+                    )
                 HomeSidePanelSettings.Shortcut.WALLET ->
                     listOf("com.tencent.mm.plugin.mall.ui.MallWalletUI")
                 HomeSidePanelSettings.Shortcut.QR_CODE ->

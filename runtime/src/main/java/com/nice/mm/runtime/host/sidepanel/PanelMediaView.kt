@@ -19,10 +19,10 @@ import java.io.File
  */
 internal class PanelMediaView(
     context: Context,
+    private val services: PanelServices,
     private val recoverPlayback: Boolean = false,
     private val adjustablePhoto: Boolean = false,
 ) : FrameLayout(context) {
-    private val services = PanelServices.of(context)
     private val loader = services.worker
     private var generation = 0
     private var currentPath: String? = null
@@ -83,7 +83,12 @@ internal class PanelMediaView(
     }
 
     fun load(file: File?, revision: Long) {
-        if (disposed || (currentPath == file?.path && currentRevision == revision)) return
+        if (
+            !services.isActive() ||
+                disposed ||
+                (currentPath == file?.path && currentRevision == revision)
+        )
+            return
         generation++
         removeCallbacks(recovery)
         recoveryQueued = false
@@ -199,7 +204,7 @@ internal class PanelMediaView(
                 decodeLease?.close()
             }
             services.main.post {
-                if (disposed || generation != request) return@post
+                if (!services.isActive() || disposed || generation != request) return@post
                 decodePending = false
                 if (movie != null) {
                     movieView = GifView(context, movie!!).also { addView(it, LayoutParams(-1, -1)) }

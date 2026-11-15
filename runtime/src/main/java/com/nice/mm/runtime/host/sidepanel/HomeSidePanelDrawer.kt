@@ -21,7 +21,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import com.nice.mm.runtime.host.sidepanel.PanelApis as WeChatApis
 
 /** Native native drawer. Keeps the view tree cached to avoid reopen jank. */
 internal class HomeSidePanelDrawer(
@@ -47,7 +46,7 @@ internal class HomeSidePanelDrawer(
     private var lastX = 0f
     private var profileAvatar: ImageView? = null
     private var avatarBitmap: Bitmap? = null
-    private val prefs = HomeSidePanelSettings.preferences(activity)
+    private val prefs = services.preferences
     private var lunarLabel: TextView? = null
     private var lunarReceiverRegistered = false
     private val lunarReceiver =
@@ -78,11 +77,13 @@ internal class HomeSidePanelDrawer(
     private var effects: SidePanelEffects? = null
     private var avatarEffects: AvatarHeaderEffect? = null
     private var active = true
+    private var disposed = false
     private var dragCard: View? = null
     private var renderedNight: Boolean? = null
     private val screen = FrameLayout(activity)
 
     fun setActive(value: Boolean) {
+        if (disposed || !services.isActive()) return
         active = value
         if (value && opened) refreshLunar()
         if (value && renderedNight != night()) renderPage()
@@ -143,6 +144,8 @@ internal class HomeSidePanelDrawer(
     }
 
     fun detach() {
+        disposed = true
+        active = false
         if (lunarReceiverRegistered) {
             activity.unregisterReceiver(lunarReceiver)
             lunarReceiverRegistered = false
@@ -176,6 +179,7 @@ internal class HomeSidePanelDrawer(
     }
 
     fun refreshAll() {
+        if (disposed || !services.isActive()) return
         loadImages()
         if (opened) renderPage() else renderedShortcuts = null
     }
@@ -204,16 +208,13 @@ internal class HomeSidePanelDrawer(
     }
 
     fun show(animated: Boolean) {
-        if (!enabled || opened) return
+        if (disposed || !services.isActive() || !enabled || opened) return
         prepareMainPage()
         panel.animate().withEndAction(null).cancel()
         scrim.animate().cancel()
         opened = true
         refreshLunar()
-        if (
-            renderedNight != night() ||
-                renderedShortcuts != HomeSidePanelSettings.shortcuts(activity)
-        )
+        if (renderedNight != night() || renderedShortcuts != HomeSidePanelSettings.shortcuts(prefs))
             renderPage()
         updateEffects()
         resizeRoot(open = true)
@@ -312,9 +313,15 @@ internal class HomeSidePanelDrawer(
     private fun loadImages() {
         val generation = ++imageGeneration
         imageLoader.execute {
-            val backdrop = SidePanelImages.load(activity.applicationContext, "background")
+            val backdrop = SidePanelImages.load(services, "background")
             activity.runOnUiThread {
-                if (generation != imageGeneration || host == null) return@runOnUiThread
+                if (
+                    disposed ||
+                        !services.isActive() ||
+                        generation != imageGeneration ||
+                        host == null
+                )
+                    return@runOnUiThread
                 backgroundBitmap = backdrop
                 loadPhotoMedia()
                 applyPanelBackground()
@@ -325,7 +332,7 @@ internal class HomeSidePanelDrawer(
     private fun loadPhotoMedia() {
         photoViews.forEach { (id, view) ->
             view.load(
-                SidePanelImages.photoFile(activity, id),
+                SidePanelImages.photoFile(services, id),
                 prefs.getString(id, "").orEmpty().hashCode().toLong(),
             )
             view.setPlayback(opened && active && !settingsPage, restart = true)
@@ -374,6 +381,7 @@ internal class HomeSidePanelDrawer(
     }
 
     private fun renderPage() {
+        if (disposed || !services.isActive()) return
         settingsCleanup?.invoke()
         settingsCleanup = null
         effects?.running = false
@@ -437,7 +445,7 @@ internal class HomeSidePanelDrawer(
             refreshLunar()
             timeCard.addView(
                 TextView(activity).apply {
-                    text = HomeSidePanelSettings.signature(activity)
+                    text = HomeSidePanelSettings.signature(prefs)
                     textSize = 13f
                     setTextColor(themeSub())
                     gravity = Gravity.CENTER
@@ -447,9 +455,9 @@ internal class HomeSidePanelDrawer(
                 LinearLayout.LayoutParams(-1, -2),
             )
             cardViews["clock"] = timeCard
-            (listOf("photo") + SidePanelAppearance.extraPhotos(activity)).forEach { id ->
+            (listOf("photo") + SidePanelAppearance.extraPhotos(prefs)).forEach { id ->
                 if (!prefs.getBoolean(SidePanelAppearance.cardEnabled(id), true)) return@forEach
-                val height = dp(SidePanelAppearance.photoHeight(activity, id))
+                val height = dp(SidePanelAppearance.photoHeight(prefs, id))
                 val photoCard =
                     FrameLayout(activity).apply {
                         background = rounded(if (night()) "#1B211E" else "#FFFFFF", 16)
@@ -464,7 +472,7 @@ internal class HomeSidePanelDrawer(
                     },
                     FrameLayout.LayoutParams(-1, height),
                 )
-                val media = PanelMediaView(activity)
+                val media = PanelMediaView(activity, services)
                 photoViews[id] = media
                 photoCard.addView(media, FrameLayout.LayoutParams(-1, height))
                 photoCard.setOnClickListener { pickImage(id) }
@@ -478,7 +486,7 @@ internal class HomeSidePanelDrawer(
                 cardViews["weather"] =
                     services.weather.card(activity, settings = prefs, locateOnRefresh = false)
             }
-            SidePanelAppearance.order(activity)
+            SidePanelAppearance.order(prefs)
                 .filter { prefs.getBoolean(SidePanelAppearance.cardEnabled(it), it != "weather") }
                 .forEach { id ->
                     val card = cardViews.getValue(id)
@@ -496,7 +504,7 @@ internal class HomeSidePanelDrawer(
         }
         scroll.addView(body)
         column.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        effects = SidePanelEffects(activity)
+        effects = SidePanelEffects(activity, services)
         screen.addView(effects, FrameLayout.LayoutParams(-1, -1))
         applyPanelBackground()
         updateEffects()
@@ -636,7 +644,8 @@ internal class HomeSidePanelDrawer(
             avatar,
             FrameLayout.LayoutParams(-1, -1).apply { setMargins(dp(7), dp(7), dp(7), dp(7)) },
         )
-        avatarEffects = AvatarHeaderEffect(avatarWrap)
+        avatarEffects =
+            AvatarHeaderEffect(avatarWrap, active = { !disposed && services.isActive() })
         avatarWrap.foreground = avatarEffects
         avatarWrap.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateEffects() }
         card.addView(avatarWrap, LinearLayout.LayoutParams(dp(68), dp(68)))
@@ -680,7 +689,7 @@ internal class HomeSidePanelDrawer(
         get() = 0x7f0f6e11
 
     private fun shortcutCard(body: LinearLayout) {
-        val values = HomeSidePanelSettings.shortcuts(activity)
+        val values = HomeSidePanelSettings.shortcuts(prefs)
         renderedShortcuts = values
         values.chunked(4).forEachIndexed { rowIndex, items ->
             val row = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
@@ -693,7 +702,7 @@ internal class HomeSidePanelDrawer(
                         background = ripple(if (night()) "#1B211E" else "#FFFFFF")
                         setTag(SHORTCUT_TAG, item.id)
                         setOnClickListener {
-                            if (!HomeSidePanelPageLauncher.openShortcut(activity, item))
+                            if (!HomeSidePanelPageLauncher.openShortcut(activity, item, services))
                                 toast("无法打开「${item.title}」")
                             else {
                                 close(false)
@@ -723,11 +732,10 @@ internal class HomeSidePanelDrawer(
                                 android.view.DragEvent.ACTION_DROP -> {
                                     if (moving != null && moving != item) {
                                         val order =
-                                            HomeSidePanelSettings.shortcuts(activity)
-                                                .toMutableList()
+                                            HomeSidePanelSettings.shortcuts(prefs).toMutableList()
                                         order.remove(moving)
                                         order.add(order.indexOf(item).coerceAtLeast(0), moving)
-                                        HomeSidePanelSettings.saveShortcuts(activity, order)
+                                        HomeSidePanelSettings.saveShortcuts(prefs, order)
                                     }
                                     true
                                 }
@@ -871,16 +879,12 @@ internal class HomeSidePanelDrawer(
         return false
     }
 
-    private fun accountName(): String =
-        WeChatApis.account()?.selfName()?.takeIf { it.isNotBlank() } ?: "我"
+    private fun accountName(): String = services.profileName.takeIf { it.isNotBlank() } ?: "我"
 
     private fun settleOpen() {
         opened = true
         refreshLunar()
-        if (
-            renderedNight != night() ||
-                renderedShortcuts != HomeSidePanelSettings.shortcuts(activity)
-        )
+        if (renderedNight != night() || renderedShortcuts != HomeSidePanelSettings.shortcuts(prefs))
             renderPage()
         updateEffects()
         scrim.visibility = View.VISIBLE

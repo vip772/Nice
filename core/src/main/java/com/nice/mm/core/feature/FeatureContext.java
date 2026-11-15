@@ -91,6 +91,11 @@ public final class FeatureContext {
         requireActive();
         session.acquire(() -> resources.after(method, id(), guard(callback)));
     }
+    /** Individually releasable success observer for a feature's phase-aware native adapter. */
+    public AutoCloseable successfulObservation(Executable method, Consumer<FeatureInvocation> callback) throws Exception {
+        requireActive();
+        return session.lease(() -> resources.after(method, id(), guard(callback)));
+    }
     /** Shared native hook, with an override confined to one synchronous worker call. */
     public ScopedHook scoped(Executable method) throws Exception {
         requireActive();

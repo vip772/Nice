@@ -1,6 +1,6 @@
 package com.nice.mm.runtime.host.sidepanel
 
-import android.content.Context
+import android.content.SharedPreferences
 
 internal object SidePanelAppearance {
     const val OPACITY = "panel_opacity"
@@ -22,63 +22,51 @@ internal object SidePanelAppearance {
 
     fun photoRevision(id: String) = if (id == "photo") PHOTO else "${id}_revision"
 
-    fun photoHeight(context: Context, id: String) =
-        HomeSidePanelSettings.preferences(context).getInt("${id}_height", 170).coerceIn(80, 500)
+    fun photoHeight(prefs: SharedPreferences, id: String) =
+        prefs.getInt("${id}_height", 170).coerceIn(80, 500)
 
-    fun extraPhotos(context: Context): List<String> =
-        HomeSidePanelSettings.preferences(context)
+    fun extraPhotos(prefs: SharedPreferences): List<String> =
+        prefs
             .getString("extra_photos", "")
             .orEmpty()
             .split(',')
             .filter { it.startsWith("photo_") && isPhoto(it) }
             .distinct()
 
-    fun addPhoto(context: Context): String {
+    fun addPhoto(prefs: SharedPreferences): String {
         val id =
             (1..8)
                 .map { "photo_" + it.toString(16).padStart(8, '0') }
-                .firstOrNull { it !in extraPhotos(context) } ?: return ""
-        HomeSidePanelSettings.preferences(context)
-            .edit()
-            .putString("extra_photos", (extraPhotos(context) + id).joinToString(","))
-            .apply()
+                .firstOrNull { it !in extraPhotos(prefs) } ?: return ""
+        prefs.edit().putString("extra_photos", (extraPhotos(prefs) + id).joinToString(",")).apply()
         return id
     }
 
-    fun removePhoto(context: Context, id: String) {
-        if (id !in extraPhotos(context)) return
-        val prefs = HomeSidePanelSettings.preferences(context)
+    fun removePhoto(prefs: SharedPreferences, id: String) {
+        if (id !in extraPhotos(prefs)) return
+        val prefs = prefs
         prefs
             .edit()
-            .putString("extra_photos", extraPhotos(context).filter { it != id }.joinToString(","))
-            .putString(ORDER, order(context).filter { it != id }.joinToString(","))
+            .putString("extra_photos", extraPhotos(prefs).filter { it != id }.joinToString(","))
+            .putString(ORDER, order(prefs).filter { it != id }.joinToString(","))
             .remove(cardOpacity(id))
             .remove(cardEnabled(id))
             .remove("${id}_height")
             .apply()
-        SidePanelImages.clear(context, id)
+        prefs.edit().putString(id, "").apply()
     }
 
     val cards = listOf("clock", "photo", "shortcuts", "weather")
 
-    fun order(context: Context): List<String> {
-        val available = cards + extraPhotos(context)
+    fun order(prefs: SharedPreferences): List<String> {
+        val available = cards + extraPhotos(prefs)
         val saved =
-            HomeSidePanelSettings.preferences(context)
-                .getString(ORDER, "")
-                .orEmpty()
-                .split(',')
-                .filter { it in available }
-                .distinct()
+            prefs.getString(ORDER, "").orEmpty().split(',').filter { it in available }.distinct()
         return saved + available.filter { it !in saved }
     }
 
-    fun colors(context: Context): IntArray =
-        PanelPalette.parts(
-                HomeSidePanelSettings.preferences(context)
-                    .getString(COLORS, PanelPalette.DEFAULT)
-                    .orEmpty()
-            )
+    fun colors(prefs: SharedPreferences): IntArray =
+        PanelPalette.parts(prefs.getString(COLORS, PanelPalette.DEFAULT).orEmpty())
             .map(android.graphics.Color::parseColor)
             .toIntArray()
 }

@@ -133,6 +133,8 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
     override fun close() {
         closed = true
+        runtime?.invalidate()
+        main.removeCallbacksAndMessages(null)
         worker.close()
         if (cleaned) return
         if (Looper.myLooper() == Looper.getMainLooper()) cleanup() else CLEANUP.post { cleanup() }
@@ -162,7 +164,12 @@ private constructor(internal val feature: FeatureContext, internal val applicati
             val owner = ImmersiveServices(context, application)
             context.own(owner)
             active = owner
-            owner.start()
+            try {
+                owner.start()
+            } catch (failure: Throwable) {
+                owner.close()
+                throw failure
+            }
         }
 
         internal fun require() = currentWork.get() ?: requireNotNull(active)
@@ -177,13 +184,22 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
     }
 
     fun execute(action: Runnable) {
-        tasks.submit {
-            ImmersiveServices.currentWork.set(owner)
-            try {
-                if (owner.isActive()) action.run()
-            } finally {
-                ImmersiveServices.currentWork.remove()
+        if (!owner.isActive()) {
+            (action as? java.util.concurrent.Future<*>)?.cancel(false)
+            return
+        }
+        try {
+            tasks.submit {
+                ImmersiveServices.currentWork.set(owner)
+                try {
+                    if (owner.isActive()) action.run()
+                } finally {
+                    ImmersiveServices.currentWork.remove()
+                }
             }
+        } catch (failure: java.util.concurrent.RejectedExecutionException) {
+            (action as? java.util.concurrent.Future<*>)?.cancel(false)
+            if (owner.isActive()) owner.feature.report(failure)
         }
     }
 

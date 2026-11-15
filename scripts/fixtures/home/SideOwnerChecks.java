@@ -35,10 +35,22 @@ public final class SideOwnerChecks {
         public void exit() {}
 
         public void background() {}
+
+        public int calls;
+
+        public int value(int value) {
+            calls++;
+            if (value == -1) throw FAILURE;
+            return value;
+        }
+
+        public static final RuntimeException FAILURE = new IllegalStateException("host fixture");
     }
 
-    private static final class Session implements AutoCloseable {
+    static final class Session implements AutoCloseable {
         final String id;
+        FeatureContext context;
+        Object owner;
         final Application app = new Application();
         final List<Throwable> errors = new CopyOnWriteArrayList<>();
         final RuntimeServices services = new RuntimeServices(api(), errors::add);
@@ -87,8 +99,18 @@ public final class SideOwnerChecks {
             registry.register(
                     definition(id),
                     ctx -> {
+                        context = ctx;
                         if (id.equals("home_side_panel")) HomeSidePanelFeature.install(ctx, app);
                         else com.nice.mm.runtime.features.home.ImmersiveFeature.install(ctx, app);
+                        owner =
+                                field(
+                                        null,
+                                        Class.forName(
+                                                "com.nice.mm.runtime.host."
+                                                        + (id.equals("home_side_panel")
+                                                                ? "sidepanel.PanelServices"
+                                                                : "immersive.ImmersiveServices")),
+                                        "active");
                     });
         }
 
@@ -145,6 +167,7 @@ public final class SideOwnerChecks {
                 session.enable(false);
                 check(nativeHooks.isEmpty(), "Immersive owner closes independently");
             }
+        HomeSideRepairChecks.run();
         System.out.println(
                 "PASS actual side installer/owner: default off, native visibility + seven"
                     + " observations, asynchronous empty media prepare, 20 full reopen cycles and"

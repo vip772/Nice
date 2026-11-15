@@ -118,10 +118,3 @@ internal class PanelPreferences(private val owner: PanelServices, initial: Map<S
         values = emptyMap()
     }
 }
-
-internal object PanelStorage {
-    fun preferences(
-        context: android.content.Context,
-        @Suppress("UNUSED_PARAMETER") name: String,
-    ): SharedPreferences = PanelServices.of(context).weatherCache
-}

@@ -31,3 +31,12 @@ assert 'HomeSidePanelSettings.ID' in (root / 'runtime/src/main/java/com/nice/mm/
 assert 'ImmersiveSettings.ID' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()
 print('PASS retained native DEX hashes/signatures, independent owner/media mapping, source chat anchors, API102-only boundaries and Nice page wiring')
 print('Platform boundary: static contracts do not establish ART/real rendering, media/network or performance acceptance')
+# Repair contracts: stale native listeners may never resolve the current generation's singleton.
+for name in ('HomeSidePanelRuntime.kt','HomeSidePanelDrawer.kt','SidePanelEffects.kt','PanelMediaView.kt','PanelWeather.kt'):
+    text=(root/'runtime/src/main/java/com/nice/mm/runtime/host/sidepanel'/name).read_text()
+    assert 'PanelServices.of(' not in text and 'PanelServices.require(' not in text,name
+route=(root/'runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/HomeSidePanelPageLauncher.kt').read_text()
+assert 'com.tencent.mm.plugin.setting.ui.setting_new.MainSettingsUI' in route
+effect=(root/'runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/AvatarHeaderEffect.kt').read_text()
+assert 'drawOval' in effect and 'contour.close()' in effect and 'drawArc' not in effect
+print('PASS repair owner binding, verified settings route and closed full-ring effect')

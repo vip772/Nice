@@ -13,7 +13,8 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** Two bounded vector scenes. Hidden, unfocused and detached surfaces stop scheduling frames. */
-internal class SidePanelEffects(context: Context) : View(context) {
+internal class SidePanelEffects(context: Context, private val services: PanelServices) :
+    View(context) {
     var running = false
         set(value) {
             if (field == value) return
@@ -43,11 +44,10 @@ internal class SidePanelEffects(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (!running || !isShown || !hasWindowFocus()) return
+        if (!services.isActive() || !running || !isShown || !hasWindowFocus()) return
         val time = android.os.SystemClock.uptimeMillis() / 1000f
         val orbit =
-            HomeSidePanelSettings.preferences(context)
-                .getString(SidePanelAppearance.EFFECT_KIND, "aurora") == "orbit"
+            services.preferences.getString(SidePanelAppearance.EFFECT_KIND, "aurora") == "orbit"
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
         if (!orbit) {

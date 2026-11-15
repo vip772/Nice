@@ -418,8 +418,16 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     @Volatile private var preloadedHome: LoadedBitmap? = null
     @Volatile private var destroyed = false
+    @Volatile private var invalidated = false
+
+    private fun alive() = !destroyed && !invalidated && context.isActive()
+
+    fun invalidate() {
+        invalidated = true
+    }
 
     fun install(): Boolean {
+        check(alive())
         // Decode concurrently with hook installation, before the first page refresh.
         if (
             prefs.getBoolean(
@@ -448,6 +456,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
         updateBackgroundHooks()
         main.post(::refreshAll)
+        check(alive()) { "Background installation aborted" }
         return true
     }
 
@@ -482,10 +491,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     @Synchronized
     fun destroy() {
-        if (destroyed) {
-            hookResources.close()
-            return
-        }
+        invalidate()
         destroyed = true
         var cleanupFailure: Throwable? = null
         fun release(block: () -> Unit) {
@@ -510,6 +516,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         wechatGradientControllers.clear()
         wechatTaskControllers.clear()
         hookedMembers.clear()
+        installedPhases.clear()
         suppressedDynamicContainers.keys.toList().forEach { view ->
             release {
                 if (view.isAttachedToWindow) {
@@ -565,6 +572,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 ->
                 installed =
                     hookOnce(
+                        "source-01",
                         method,
                         after = { param ->
                             (param.thisObject as? Activity)?.let {
@@ -576,6 +584,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             KavaReflector.findMethodRecursive(clazz, "onResume")?.let { method ->
                 installed =
                     hookOnce(
+                        "source-02",
                         method,
                         after = { param ->
                             (param.thisObject as? Activity)?.let {
@@ -592,6 +601,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 ?.let { method ->
                     installed =
                         hookOnce(
+                            "source-03",
                             method,
                             after = { param ->
                                 if (param.args.firstOrNull() == true) {
@@ -603,6 +613,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             KavaReflector.findMethodRecursive(clazz, "onDestroy")?.let { method ->
                 installed =
                     hookOnce(
+                        "source-04",
                         method,
                         after = { param -> (param.thisObject as? Activity)?.let(::forgetActivity) },
                     ) || installed
@@ -620,6 +631,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             .forEach { method ->
                 installed =
                     hookOnce(
+                        "source-05",
                         method,
                         after = { param ->
                             val activity = findActivity(param.thisObject) ?: return@hookOnce
@@ -655,6 +667,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             ?.let { method ->
                 installed =
                     hookOnce(
+                        "source-06",
                         method,
                         after = { param ->
                             val index = param.args.firstOrNull() as? Int ?: return@hookOnce
@@ -677,6 +690,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             .forEach { method ->
                 installed =
                     hookOnce(
+                        "source-07",
                         method,
                         after = { param ->
                             val index = param.args.firstOrNull() as? Int ?: return@hookOnce
@@ -699,6 +713,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             ?.let { method ->
                 installed =
                     hookOnce(
+                        "source-08",
                         method,
                         after = { param ->
                             val index = param.args.firstOrNull() as? Int ?: return@hookOnce
@@ -742,6 +757,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 java.lang.reflect.Modifier.isStatic(it.modifiers) && it.returnType == Void.TYPE
             } ?: return false
         return hookOnce(
+            "source-09",
             enqueue,
             before = { param ->
                 if (Looper.myLooper() != Looper.getMainLooper()) return@hookOnce
@@ -764,6 +780,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             findWechatVerifiedMethod(clazz, "C0", Bundle::class.java)?.let { method ->
                 installed =
                     hookOnce(
+                        "source-10",
                         method,
                         after = { param ->
                             if (destroyed) return@hookOnce
@@ -799,6 +816,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             findWechatVerifiedMethod(clazz, "B0")?.let { method ->
                 installed =
                     hookOnce(
+                        "source-11",
                         method,
                         after = { param ->
                             val activity = findActivity(param.thisObject) ?: return@hookOnce
@@ -814,6 +832,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 ?.let { method ->
                     installed =
                         hookOnce(
+                            "source-12",
                             method,
                             after = { param ->
                                 val activity = findActivity(param.thisObject) ?: return@hookOnce
@@ -833,6 +852,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             KavaReflector.findMethodRecursive(clazz, "getLayoutView")?.let { method ->
                 installed =
                     hookOnce(
+                        "source-13",
                         method,
                         after = { param ->
                             rememberFragmentRoot(param.thisObject, param.result as? View)
@@ -849,6 +869,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 ?.let { method ->
                     installed =
                         hookOnce(
+                            "source-14",
                             method,
                             after = { param ->
                                 rememberFragmentRoot(
@@ -864,6 +885,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 KavaReflector.findMethodRecursive(clazz, name, *parameters)?.let { method ->
                     installed =
                         hookOnce(
+                            "source-15",
                             method,
                             after = { param -> rememberFragmentRoot(param.thisObject, null) },
                         ) || installed
@@ -884,14 +906,14 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             KavaReflector.findDeclaredField(clazz, "o")?.takeIf {
                 it.type == Int::class.javaPrimitiveType
             } ?: return false
-        if (!hookedMembers.add(draw)) return true
+        hookedMembers.add(draw)
         return runCatching {
                 ownHook(
                     context.hooks.hook(
                         draw,
                         object : ImmersiveHook() {
                             override fun beforeHookedMethod(param: ImmersiveCall) {
-                                if (destroyed || !backgroundRenderingEnabled) return
+                                if (!alive() || !backgroundRenderingEnabled) return
                                 val list = param.thisObject as? View ?: return
                                 if (homeLists[list] != BackgroundBeautySettings.Slot.WECHAT) return
                                 val activity = findActivity(list) ?: return
@@ -1122,6 +1144,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             findWechatVerifiedMethod(clazz, "b", Boolean::class.javaPrimitiveType!!) ?: return false
         if (activate.returnType != Void.TYPE || stop.returnType != Void.TYPE) return false
         return hookOnce(
+            "source-16",
             activate,
             before = { param ->
                 val container = param.thisObject as? View ?: return@hookOnce
@@ -1163,6 +1186,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         KavaReflector.declaredConstructors(controllerClass).forEach { constructor ->
             installed =
                 hookOnce(
+                    "source-17",
                     constructor,
                     after = { param -> rememberWechatTaskController(param.thisObject) },
                 ) || installed
@@ -1171,6 +1195,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             method ->
             installed =
                 hookOnce(
+                    "source-18",
                     method,
                     after = { param ->
                         rememberWechatTaskController(param.thisObject)
@@ -1190,6 +1215,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 findWechatVerifiedMethod(controllerClass, name, *types)?.let { method ->
                     installed =
                         hookOnce(
+                            "source-19",
                             method,
                             after = { param ->
                                 rememberWechatTaskController(param.thisObject)
@@ -1233,7 +1259,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         method,
                         object : ImmersiveHook() {
                             override fun beforeHookedMethod(param: ImmersiveCall) {
-                                if (destroyed || !backgroundRenderingEnabled) return
+                                if (!alive() || !backgroundRenderingEnabled) return
                                 val view = param.thisObject as? View ?: return
                                 val owner = wechatControllerForGradient(view)
                                 var ancestor = view.parent as? View
@@ -1268,6 +1294,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         findWechatVerifiedMethod(conversationClass, "y")?.let { method ->
             installed =
                 hookOnce(
+                    "source-20",
                     method,
                     after = { param ->
                         val list = param.thisObject as? View ?: return@hookOnce
@@ -1299,7 +1326,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         method,
                         object : ImmersiveHook() {
                             override fun beforeHookedMethod(param: ImmersiveCall) {
-                                if (destroyed || !backgroundRenderingEnabled || wechatGlMutation)
+                                if (!alive() || !backgroundRenderingEnabled || wechatGlMutation)
                                     return
                                 val view = param.thisObject as? View ?: return
                                 if (
@@ -1329,7 +1356,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             }
 
                             override fun afterHookedMethod(param: ImmersiveCall) {
-                                if (destroyed || !backgroundRenderingEnabled || wechatGlMutation)
+                                if (!alive() || !backgroundRenderingEnabled || wechatGlMutation)
                                     return
                                 val view = param.thisObject as? View ?: return
                                 if (
@@ -1362,6 +1389,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             method ->
             installed =
                 hookOnce(
+                    "source-21",
                     method,
                     before = { param ->
                         val view = param.thisObject as? View ?: return@hookOnce
@@ -1396,6 +1424,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 if (method != null) {
                     val hooked =
                         hookOnce(
+                            "source-22",
                             method,
                             after = { param ->
                                 val owner = param.thisObject
@@ -1426,6 +1455,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             ?.let { method ->
                 installed =
                     hookOnce(
+                        "source-23",
                         method,
                         after = { param ->
                             val chatUi = readNativeField(param.thisObject, "d")
@@ -1455,6 +1485,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         KavaReflector.declaredConstructors(chatImageClass).forEach { constructor ->
             installed =
                 hookOnce(
+                    "source-24",
                     constructor,
                     after = { param ->
                         (param.thisObject as? ImageView)?.let(::rememberNativeChatImage)
@@ -1467,6 +1498,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     ->
                     installed =
                         hookOnce(
+                            "source-25",
                             method,
                             after = { param ->
                                 if (destroyed || surfaceMutationDepth != 0) return@hookOnce
@@ -1499,6 +1531,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             KavaReflector.declaredConstructors(clazz).forEach { constructor ->
                 installed =
                     hookOnce(
+                        "source-26",
                         constructor,
                         after = { param ->
                             (param.thisObject as? View)?.let { view ->
@@ -1530,6 +1563,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         ?.let { method ->
                             installed =
                                 hookOnce(
+                                    "source-27",
                                     method,
                                     before = { param ->
                                         val view = param.thisObject as? View ?: return@hookOnce
@@ -1560,6 +1594,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         ?.let { method ->
                             installed =
                                 hookOnce(
+                                    "source-28",
                                     method,
                                     before = { param ->
                                         val view = param.thisObject as? View ?: return@hookOnce
@@ -1715,6 +1750,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 }
                 val hooked =
                     hookOnce(
+                        "source-29",
                         method,
                         before = { param ->
                             val view = param.thisObject as? View ?: return@hookOnce
@@ -1798,6 +1834,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     ->
                     installed =
                         hookOnce(
+                            "source-30",
                             method,
                             after = { param ->
                                 if (
@@ -1893,6 +1930,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 )
             KavaReflector.findMethodRecursive(windowClass, name, Integer.TYPE)?.let { method ->
                 hookOnce(
+                    "source-31",
                     method,
                     before = { param ->
                         if (surfaceMutationDepth != 0 || restoringBounce) return@hookOnce
@@ -2221,6 +2259,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
                 return@forEach
             hookOnce(
+                "source-32",
                 method,
                 after = { param ->
                     val list = param.thisObject as? View ?: return@hookOnce
@@ -2243,6 +2282,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
             ?.let { method ->
                 hookOnce(
+                    "source-33",
                     method,
                     before = { param ->
                         val list = param.thisObject as? ViewGroup ?: return@hookOnce
@@ -2327,6 +2367,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 )
                 ?.let { method ->
                     hookOnce(
+                        "source-34",
                         method,
                         after = { param ->
                             val list = param.args.getOrNull(2) as? View ?: return@hookOnce
@@ -2358,6 +2399,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 }
                 .forEach { method ->
                     hookOnce(
+                        "source-35",
                         method,
                         after = { param ->
                             val list = param.thisObject as? View ?: return@hookOnce
@@ -2382,6 +2424,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 }
                 .forEach { method ->
                     hookOnce(
+                        "source-36",
                         method,
                         after = { param ->
                             val holder = param.args.firstOrNull() ?: return@hookOnce
@@ -2450,7 +2493,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     fun installChatBackgroundComponentHook(allowDexSearch: Boolean): Boolean {
         if (!backgroundRenderingEnabled || destroyed || !allowDexSearch) return false
         val method = context.chatBackgroundMethod ?: return false
-        return hookOnce(method, after = { param -> bindNativeChatBackground(param.thisObject) })
+        return hookOnce(
+            "source-37",
+            method,
+            after = { param -> bindNativeChatBackground(param.thisObject) },
+        )
     }
 
     private fun bindNativeChatBackground(component: Any?) {
@@ -2521,31 +2568,36 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         }
     }
 
+    private data class PhaseKey(val member: Member, val phase: String)
+
+    private val installedPhases = HashSet<PhaseKey>()
+
     private fun hookOnce(
+        phaseId: String,
         member: Member,
         before: ((ImmersiveCall) -> Unit)? = null,
         after: ((ImmersiveCall) -> Unit)? = null,
     ): Boolean {
-        if (destroyed) return false
-        if (!hookedMembers.add(member)) return true
+        if (!alive()) return false
+        val phase = PhaseKey(member, phaseId)
+        if (!installedPhases.add(phase)) return true
+        hookedMembers.add(member)
         return runCatching {
                 val handle =
                     if (before == null)
                         context.hooks.after(member) { param ->
-                            if (!destroyed && backgroundRenderingEnabled) after?.invoke(param)
+                            if (alive() && backgroundRenderingEnabled) after?.invoke(param)
                         }
                     else
                         context.hooks.hook(
                             member,
                             object : ImmersiveHook() {
                                 override fun beforeHookedMethod(param: ImmersiveCall) {
-                                    if (!destroyed && backgroundRenderingEnabled)
-                                        before.invoke(param)
+                                    if (alive() && backgroundRenderingEnabled) before.invoke(param)
                                 }
 
                                 override fun afterHookedMethod(param: ImmersiveCall) {
-                                    if (!destroyed && backgroundRenderingEnabled)
-                                        after?.invoke(param)
+                                    if (alive() && backgroundRenderingEnabled) after?.invoke(param)
                                 }
                             },
                         )
@@ -2554,6 +2606,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             }
             .getOrElse {
                 hookedMembers.remove(member)
+                installedPhases.remove(phase)
+                invalidate()
                 context.feature.abortInstallation()
                 HLog.e("$TAG Hook 安装失败: $member", it)
                 false
@@ -2563,7 +2617,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private val framePageSlots = WeakHashMap<Activity, BackgroundBeautySettings.Slot>()
 
     private fun scheduleRefresh(activity: Activity, retries: Int = 0) {
-        if (destroyed || activity.isFinishing || activity.isDestroyed) return
+        if (!alive() || activity.isFinishing || activity.isDestroyed) return
         synchronized(observedActivities) { observedActivities[activity] = true }
         val activityRef = WeakReference(activity)
         lateinit var refreshTask: Runnable
@@ -2580,7 +2634,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                     true
                                 }
                             }
-                        if (!current || destroyed || activity.isFinishing || activity.isDestroyed)
+                        if (!current || !alive() || activity.isFinishing || activity.isDestroyed)
                             return@Runnable
                         // Resume/focus refreshes revisit prepared header rows once, including
                         // preference descendants replaced without an adapter bind.
@@ -2618,6 +2672,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun refreshAll() {
+        if (!alive()) return
         restoreHomepageDynamicBackgrounds()
         if (
             !prefs.getBoolean(
@@ -2651,8 +2706,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     fun onChatPageChanged(entered: Boolean) {
-        if (!backgroundRenderingEnabled) return
+        if (!alive() || !backgroundRenderingEnabled) return
         main.post {
+            if (!alive()) return@post
             val launchers =
                 synchronized(observedActivities) {
                     observedActivities.keys.filter { it.javaClass.name == LAUNCHER_ACTIVITY }
@@ -2670,7 +2726,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun applyForActivity(activity: Activity) {
-        if (destroyed || activity.isFinishing || activity.isDestroyed) return
+        if (!alive() || activity.isFinishing || activity.isDestroyed) return
         if (
             !prefs.getBoolean(
                 BackgroundBeautySettings.KEY_ENABLE,
@@ -2738,7 +2794,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     activityRef.get()?.let { host ->
                         synchronized(pendingLoads) { pendingLoads[host] === request }
                     } == true
-                if (!active || destroyed) return@FutureTask Unit
+                if (!active || !alive()) return@FutureTask Unit
                 val bitmap =
                     runCatching { BackgroundBeautyStore.loadBitmap(context.hostContext(), slot) }
                         .onFailure { HLog.e("$TAG 背景加载失败: $slot", it) }
@@ -2756,7 +2812,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     if (
                         !current ||
                             bitmap == null ||
-                            destroyed ||
+                            !alive() ||
                             host.isFinishing ||
                             host.isDestroyed
                     )
@@ -3171,6 +3227,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
             ?.let { method ->
                 hookOnce(
+                    "source-38",
                     method,
                     after = { param ->
                         val grid = param.args.getOrNull(2) as? View ?: return@hookOnce
@@ -3260,6 +3317,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 else emptyArray()
             KavaReflector.findMethodRecursive(noticeClass, name, *types)?.let { method ->
                 hookOnce(
+                    "source-39",
                     method,
                     after = { param ->
                         val group = param.thisObject as? View ?: return@hookOnce
@@ -3303,6 +3361,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             .forEach { (name, types) ->
                 KavaReflector.findMethodRecursive(emojiClass, name, *types)?.let { method ->
                     hookOnce(
+                        "source-40",
                         method,
                         after = { param ->
                             val panel = param.thisObject as? View ?: return@hookOnce
@@ -3325,7 +3384,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     method,
                     object : ImmersiveHook() {
                         override fun beforeHookedMethod(param: ImmersiveCall) {
-                            if (destroyed || !backgroundRenderingEnabled) return
+                            if (!alive() || !backgroundRenderingEnabled) return
                             val view = param.thisObject as? View ?: return
                             val activity = findActivity(view) ?: return
                             val owner = states[activity] ?: return
@@ -3364,6 +3423,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
             ?.let { method ->
                 hookOnce(
+                    "source-41",
                     method,
                     after = { param ->
                         (param.thisObject as? Activity)?.let { activity ->
@@ -3388,6 +3448,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
             ?.let { method ->
                 hookOnce(
+                    "source-42",
                     method,
                     after = { param ->
                         val content = param.thisObject as? View ?: return@hookOnce
@@ -3410,6 +3471,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
             ?.let { method ->
                 hookOnce(
+                    "source-43",
                     method,
                     before = { param ->
                         val scroll = param.thisObject as? ViewGroup ?: return@hookOnce
@@ -3447,6 +3509,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             )
             ?.let { method ->
                 hookOnce(
+                    "source-44",
                     method,
                     before = { param ->
                         val scroll = param.thisObject as? ViewGroup ?: return@hookOnce
@@ -3498,7 +3561,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     }
                 }
                 KavaReflector.findMethodRecursive(clazz, "onAttachedToWindow")?.let { method ->
-                    hookOnce(method, after = apply)
+                    hookOnce("source-45", method, after = apply)
                 }
                 KavaReflector.findMethodRecursive(
                         clazz,
@@ -3509,7 +3572,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         Int::class.javaPrimitiveType!!,
                         Int::class.javaPrimitiveType!!,
                     )
-                    ?.let { method -> hookOnce(method, after = apply) }
+                    ?.let { method -> hookOnce("source-46", method, after = apply) }
             }
     }
 
@@ -4008,6 +4071,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 )
                 ?.let { draw ->
                     hookOnce(
+                        "source-47",
                         draw,
                         before = { param ->
                             val target = param.thisObject as? View ?: return@hookOnce
@@ -4031,6 +4095,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     )
                 }
             hookOnce(
+                "source-48",
                 setter,
                 before = { param ->
                     val target = param.thisObject as? View ?: return@hookOnce
@@ -4070,6 +4135,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         }
                     }
                     hookOnce(
+                        "source-49",
                         setter,
                         before = { param ->
                             val target = param.thisObject as? View ?: return@hookOnce

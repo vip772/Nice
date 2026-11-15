@@ -1,0 +1,37 @@
+{
+  "source": "Read-only existing Android logcat crash buffer, retrieved during repair; no reproduction or phone UI automation",
+  "host": {"package": "com.tencent.mm", "version": "8.0.78", "versionCode": 3180},
+  "module": "Nice 1.0.62 (71)",
+  "scope": "Only module-related exception type and frames retained; unrelated applications and user data omitted",
+  "events": [
+    {
+      "deviceTime": "11-15 22:59:45.419",
+      "thread": "main",
+      "type": "java.lang.IllegalArgumentException",
+      "frames": [
+        "PanelServices.Companion.of",
+        "HomeSidePanelSettings.preferences",
+        "HomeSidePanelSettings.enabled",
+        "HomeSidePanelRuntime.Session.refresh",
+        "HomeSidePanelRuntime.Session.layoutListener",
+        "ViewTreeObserver.dispatchOnGlobalLayout"
+      ]
+    },
+    {
+      "deviceTimes": ["11-15 23:10:46.379", "11-15 23:14:34.062", "11-15 23:15:18.650", "11-15 23:16:32.246"],
+      "thread": "main",
+      "type": "java.util.concurrent.RejectedExecutionException",
+      "frames": [
+        "ImmersiveExecutor.execute",
+        "BackgroundBeautyRuntime.applyForActivity",
+        "BackgroundBeautyRuntime.scheduleRefresh",
+        "Choreographer.doCallbacks"
+      ]
+    }
+  ],
+  "attachmentLog": {
+    "type": "Nice exported runtime log, user-provided",
+    "confirmedTypes": ["ModificationTargetConflict at ModificationTargets.observe", "ModificationTargetConflict at ModificationTargets.reserve"],
+    "limit": "No target identity or complete fatal stack in that export; use source/adapter regression plus existing system crash records"
+  }
+}

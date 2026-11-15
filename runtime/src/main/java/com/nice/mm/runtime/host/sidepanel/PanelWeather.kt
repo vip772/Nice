@@ -70,7 +70,7 @@ internal class PanelWeather(private val services: PanelServices) {
             return JSONObject(data)
         } finally {
             connection.disconnect()
-            PanelServices.require().untrack(connection)
+            services.untrack(connection)
         }
     }
 
@@ -310,8 +310,8 @@ internal class PanelWeather(private val services: PanelServices) {
         settings: android.content.SharedPreferences? = null,
         locateOnRefresh: Boolean = true,
     ): LinearLayout {
-        val prefs = settings ?: PanelServices.of(context).preferences
-        val storage = PanelStorage.preferences(context, "Nice_home_qweather_v1_cache")
+        val prefs = settings ?: services.preferences
+        val storage = services.weatherCache
         var name = prefs.getString("weather_city", "").orEmpty()
         var lat = prefs.getString("weather_lat", "").orEmpty()
         var lon = prefs.getString("weather_lon", "").orEmpty()

@@ -17,7 +17,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
-import com.nice.mm.runtime.host.sidepanel.PanelApis as WeChatApis
 import com.nice.mm.runtime.host.sidepanel.PanelLog as HLog
 import com.nice.mm.runtime.host.sidepanel.PanelReflection as KavaReflector
 import com.nice.mm.runtime.host.sidepanel.PanelServices as FeatureContext
@@ -28,8 +27,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     private val active = AtomicBoolean(true)
 
+    private fun isActive() = active.get() && context.isActive()
+
     private fun postActive(action: () -> Unit) {
-        if (active.get()) handler.post { if (active.get()) action() }
+        if (isActive()) handler.post { if (isActive()) action() }
     }
 
     private val HOME_TITLE = Regex("""微信(?:[（(]\d+\+?[）)])?""")
@@ -39,7 +40,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
 
     private val scrollTitleSessions = WeakHashMap<View, Session>()
     private var restoringScrollTitles = false
-    private val prefs = HomeSidePanelSettings.preferences(context.hostContext())
+    private val prefs = context.preferences
     private val listener =
         android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (
@@ -66,7 +67,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
     fun install() {
-        if (!active.get()) return
+        if (!isActive()) return
         effectPrefs.registerOnSharedPreferenceChangeListener(effectListener)
         prefs.registerOnSharedPreferenceChangeListener(listener)
         val launcher =
@@ -75,9 +76,11 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         context.feature.modify(
             View::class.java.getDeclaredMethod("setVisibility", Int::class.javaPrimitiveType!!)
         ) { call ->
+            if (!isActive() || Looper.myLooper() != Looper.getMainLooper())
+                return@modify call.proceed()
             val view = call.receiver() as? View
             val session =
-                if (active.get() && !restoringScrollTitles) scrollTitleSessions[view] else null
+                if (isActive() && !restoringScrollTitles) scrollTitleSessions[view] else null
             if (session != null && view != null) {
                 session.recordScrollTitleVisibility(view, call.argument(0) as Int)
                 if (session.hideScrollTitle()) call.argument(0, View.GONE)
@@ -117,19 +120,19 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                 private var attempts = 0
 
                 override fun run() {
-                    if (!active.get() || sessions.isNotEmpty()) return
+                    if (!isActive() || sessions.isNotEmpty()) return
                     attempts++
                     fun usable(activity: Activity): Boolean =
                         isLauncher(activity) && !activity.isFinishing && !activity.isDestroyed
                     val current =
-                        WeChatApis.currentActivityValue()?.takeIf(::usable)
+                        context.currentActivity()?.takeIf(::usable)
                             ?: (KavaReflector.invoke(getInstance, null) as? Activity)?.takeIf(
                                 ::usable
                             )
                     current?.let(::attachNow)
                     // Installation-only, at most 40 attempts / 9.75 seconds. destroy()
                     // clears this Handler; the active gate also rejects raced callbacks.
-                    if (active.get() && sessions.isEmpty() && attempts < 40) {
+                    if (isActive() && sessions.isEmpty() && attempts < 40) {
                         handler.postDelayed(this, 250L)
                     }
                 }
@@ -145,7 +148,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     ) {
         val method = requireNotNull(KavaReflector.findMethodRecursive(owner, name, *params))
         context.feature.after(method) { call ->
-            if (active.get())
+            if (isActive() && Looper.myLooper() == Looper.getMainLooper())
                 action(
                     PanelActivityCall(
                         call.receiver(),
@@ -160,14 +163,15 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     }
 
     fun attach(activity: Activity) {
-        if (!active.get() || !isLauncher(activity)) return
+        if (!isActive() || !isLauncher(activity)) return
         if (Looper.myLooper() == Looper.getMainLooper()) attachNow(activity)
         else postActive { attachNow(activity) }
     }
 
     private fun attachNow(activity: Activity) {
-        if (!active.get() || !isLauncher(activity) || activity.isFinishing || activity.isDestroyed)
+        if (!isActive() || !isLauncher(activity) || activity.isFinishing || activity.isDestroyed)
             return
+        context.rememberLauncher(activity)
         sessions[activity]?.let {
             it.recoverFromResume()
             return
@@ -179,18 +183,42 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                     sessions.remove(previous.key)
                 }
                 val session = Session(activity)
-                session.attach()
                 sessions[activity] = session
+                try {
+                    session.attach()
+                } catch (failure: Throwable) {
+                    runCatching { session.detach() }.onSuccess { sessions.remove(activity) }
+                    throw failure
+                }
             }
             .onFailure { HLog.e("[Nice:HomeSidePanel] attach failed", it) }
     }
 
     private fun detach(activity: Activity) {
-        postActive { sessions.remove(activity)?.detach() }
+        postActive {
+            sessions[activity]?.let {
+                it.detach()
+                sessions.remove(activity)
+            }
+        }
+    }
+
+    fun invalidate() {
+        active.set(false)
+    }
+
+    fun activityDestroyed(activity: Activity) {
+        sessions[activity]?.let { session ->
+            runCatching {
+                    session.detach()
+                    sessions.remove(activity)
+                }
+                .onFailure(context.feature::report)
+        }
     }
 
     fun destroy() {
-        active.set(false)
+        invalidate()
         prefs.unregisterOnSharedPreferenceChangeListener(effectListener)
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
         handler.removeCallbacksAndMessages(null)
@@ -306,7 +334,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                     root.hasWindowFocus() &&
                     (!chatVisible || retainsHomeTitle()) &&
                     isWechatTab() &&
-                    HomeSidePanelSettings.enabled(activity) &&
+                    HomeSidePanelSettings.enabled(prefs) &&
                     (effectPrefs.getBoolean(keys.KEY_AVATAR_EFFECT, false) ||
                         effectPrefs.getBoolean(keys.KEY_AVATAR_LIGHTNING, false))
             if (!show) {
@@ -316,9 +344,12 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             }
             val effect =
                 avatarEffect
-                    ?: AvatarHeaderEffect(root, if (showProfile()) avatar else effectContent).also {
-                        avatarEffect = it
-                    }
+                    ?: AvatarHeaderEffect(
+                            root,
+                            if (showProfile()) avatar else effectContent,
+                            ::isActive,
+                        )
+                        .also { avatarEffect = it }
             if (root.foreground !== effect) root.foreground = effect
             effect.update(
                 effectPrefs.getString(keys.KEY_AVATAR_COLOR, PanelPalette.DEFAULT).orEmpty(),
@@ -332,7 +363,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         private val scrollTitles = WeakHashMap<View, Int>()
 
         fun hideScrollTitle(): Boolean =
-            attached && isWechatTab() && HomeSidePanelSettings.enabled(activity)
+            attached && isWechatTab() && HomeSidePanelSettings.enabled(prefs)
 
         fun recordScrollTitleVisibility(view: View, requested: Int) {
             scrollTitles[view] = requested
@@ -400,7 +431,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         private fun updateScrollableTitle(visible: Boolean) {
-            if (!HomeSidePanelSettings.enabled(activity)) {
+            if (!HomeSidePanelSettings.enabled(prefs)) {
                 restoreScrollTitles()
                 return
             }
@@ -517,7 +548,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         private var profileRefreshAt = 0L
         private var titleScanAt = 0L
         private val layoutListener =
-            ViewTreeObserver.OnGlobalLayoutListener { if (attached) refresh() }
+            ViewTreeObserver.OnGlobalLayoutListener { if (attached && isActive()) refresh() }
 
         private val titleHandoffListener =
             ViewTreeObserver.OnPreDrawListener {
@@ -541,11 +572,11 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         fun recoverFromResume() {
-            if (!attached) return
+            if (!attached || !isActive()) return
             resumeEffect()
             refresh()
             decor.postOnAnimation {
-                if (attached) {
+                if (attached && isActive()) {
                     refresh()
                     refreshEffect()
                 }
@@ -553,8 +584,8 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         fun refresh() {
-            if (!attached) return
-            val enabled = HomeSidePanelSettings.enabled(activity)
+            if (!attached || !isActive()) return
+            val enabled = HomeSidePanelSettings.enabled(prefs)
             // LauncherUI 的首页标题在不同微信版本中可能由自定义 View/Compose 渲染，
             // 不能依赖查找文本“微信”来决定边缘触摸层是否显示。
             val homeVisible = enabled && !chatVisible
@@ -645,7 +676,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                     headerRetryPending = true
                     decor.postOnAnimation {
                         headerRetryPending = false
-                        if (attached) refresh()
+                        if (attached && isActive()) refresh()
                     }
                 }
                 return
@@ -739,7 +770,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             status = st
 
             root.post {
-                if (attached && header === root) {
+                if (attached && isActive() && header === root) {
                     val rect = Rect()
                     val visible = root.getGlobalVisibleRect(rect)
                 }
@@ -756,7 +787,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
 
         private fun loadAvatar() {
             context.loadProfile { bitmap ->
-                if (active.get() && attached && bitmap != null) {
+                if (isActive() && attached && bitmap != null) {
                     retainedAvatar = bitmap
                     avatar?.setImageBitmap(bitmap)
                     drawer.setAvatar(bitmap)

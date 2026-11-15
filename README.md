@@ -1,3 +1,5 @@
+> Nice 1.0.63（72）修复侧屏/沉浸旧回调引起的主线程闪退与同目标Hook冲突，设置快捷适配新版微信，头像改闭合光圈。原生证据与本地验证见[修复审查](docs/evidence/home-side/repair/REVIEW.md)，新版实机待验收。
+
 > Nice 1.0.62（71）：美化功能新增「首页侧屏」与「四页沉浸」，独立配置／资源和附件备份，Nice二／三级页面及重绘特效。原首页扩展已获用户验收；新增两项仍待实机。功能、验证及边界见[说明](docs/HOME_SIDE.md)与[审查](docs/evidence/home-side/REVIEW.md)。
 
 > 当前 Nice 1.0.60（69）：独立「功能 → 美化功能 → 首页扩展」接入会话列表原生顶部Header，保留日历／快捷联系人／照片视频／天气／音乐与纵向排序，重绘三种日历效果并使用Nice主题；47项设置与五槽附件完整备份，独立有界任务／缓存及失败清理重试已接入。最终六组允许检查6/6退出0，961个非文档输入SHA256一致，首页与11个关联消费者120目标／80轮重开通过。①核查②移植③验证完成3/4；④以统一中文提交、实际origin/dev同哈希、干净工作区及提交输入核对闭环后计源码交付4/4。新版实机0/1，Android/R8、ART／真实媒体网络及长期性能待验收；未运行Gradle/APK、不操作手机、不追踪CI，pl只读。见[功能说明](docs/HOME_EXTENSION.md)、[审查](docs/evidence/home-extension/REVIEW.md)及[交付核对](docs/evidence/home-extension/DELIVERY.md)。以下保留历史时点。

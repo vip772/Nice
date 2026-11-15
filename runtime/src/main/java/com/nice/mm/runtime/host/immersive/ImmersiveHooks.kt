@@ -54,45 +54,112 @@ internal open class ImmersiveHook {
     open fun afterHookedMethod(param: ImmersiveCall) = Unit
 }
 
+/** One physical target per generation; preserve every source before/after phase on that target. */
 internal class ImmersiveHooks(private val owner: FeatureContext) {
-    fun hook(member: Member, hook: ImmersiveHook): AutoCloseable =
-        owner.exclusiveModification(member as Executable) { call ->
-            if (
-                member.declaringClass == android.view.View::class.java &&
-                    member.name == "setVisibility"
-            ) {
-                val type = call.receiver()?.javaClass?.name
-                if (
-                    type !=
-                        "com.tencent.mm.dynamicbackground.view.DynamicBackgroundGLSurfaceView" &&
-                        type != "com.tencent.mm.plugin.story.ui.view.StoryMuteView"
-                )
-                    return@exclusiveModification call.proceed()
-            }
-            val param = ImmersiveCall(call)
-            hook.beforeHookedMethod(param)
-            param.arguments()
-            if (param.shortCircuited) param.result
-            else {
-                var failure: Throwable? = null
-                try {
-                    param.hostResult(call.proceed())
-                } catch (error: Throwable) {
-                    failure = error
-                }
-                try {
-                    hook.afterHookedMethod(param)
-                } catch (error: Throwable) {
-                    owner.report(error)
-                }
-                failure?.let { throw it }
-                param.result
+    private data class Observer(
+        val callback: (ImmersiveCall) -> Unit,
+        @Volatile var active: Boolean = true,
+    )
+
+    private data class Modifier(val callback: ImmersiveHook, @Volatile var active: Boolean = true)
+
+    private class Target(val member: Executable) {
+        var native: AutoCloseable? = null
+        var modifying = false
+        @Volatile var observers: List<Observer> = emptyList()
+        @Volatile var modifiers: List<Modifier> = emptyList()
+    }
+
+    private val targets = LinkedHashMap<Executable, Target>()
+
+    private fun invocation(target: Target, call: FeatureInvocation): Any? {
+        if (!owner.isActive) return call.proceed()
+        val parameter = ImmersiveCall(call)
+        val modifiers = target.modifiers
+        modifiers.forEach { if (it.active) it.callback.beforeHookedMethod(parameter) }
+        parameter.arguments()
+        var failure: Throwable? = null
+        if (!parameter.shortCircuited) {
+            try {
+                parameter.hostResult(call.proceed())
+            } catch (error: Throwable) {
+                failure = error
             }
         }
+        // Restoration phases run even when the host throws, exactly as in the source.
+        modifiers.asReversed().forEach {
+            if (it.active)
+                runCatching { it.callback.afterHookedMethod(parameter) }.onFailure(owner::report)
+        }
+        failure?.let { throw it }
+        target.observers.forEach {
+            if (it.active) runCatching { it.callback(parameter) }.onFailure(owner::report)
+        }
+        return parameter.result
+    }
 
+    @Synchronized
+    fun hook(member: Member, hook: ImmersiveHook): AutoCloseable {
+        check(owner.isActive)
+        val executable = member as Executable
+        val target =
+            targets.getOrPut(executable) {
+                check(targets.size < 128)
+                Target(executable)
+            }
+        val modifier = Modifier(hook)
+        if (!target.modifying) {
+            // Remove only this adapter's prior observation before promoting its target.
+            target.native?.close()
+            target.native = null
+            target.native = owner.exclusiveModification(executable) { invocation(target, it) }
+            target.modifying = true
+        }
+        target.modifiers = target.modifiers + modifier
+        return AutoCloseable { release(target, modifier, null) }
+    }
+
+    @Synchronized
     fun after(member: Member, action: (ImmersiveCall) -> Unit): AutoCloseable {
-        owner.after(member as Executable) { call -> action(ImmersiveCall(call, call.result())) }
-        return AutoCloseable {}
+        check(owner.isActive)
+        val executable = member as Executable
+        val target =
+            targets.getOrPut(executable) {
+                check(targets.size < 128)
+                Target(executable)
+            }
+        val observer = Observer(action)
+        if (target.native == null) {
+            target.native =
+                owner.successfulObservation(executable) { call ->
+                    if (owner.isActive) {
+                        val parameter = ImmersiveCall(call, call.result())
+                        target.observers.forEach {
+                            if (it.active)
+                                runCatching { it.callback(parameter) }.onFailure(owner::report)
+                        }
+                    }
+                }
+        }
+        target.observers = target.observers + observer
+        return AutoCloseable { release(target, null, observer) }
+    }
+
+    @Synchronized
+    private fun release(target: Target, modifier: Modifier?, observer: Observer?) {
+        modifier?.let {
+            it.active = false
+            target.modifiers = target.modifiers - it
+        }
+        observer?.let {
+            it.active = false
+            target.observers = target.observers - it
+        }
+        if (target.modifiers.isEmpty() && target.observers.isEmpty()) {
+            target.native?.close()
+            target.native = null
+            targets.remove(target.member)
+        }
     }
 }
 
