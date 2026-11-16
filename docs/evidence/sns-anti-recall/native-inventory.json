@@ -1,0 +1,3051 @@
+{
+  "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "source": "https://dldir1v6.qq.com/weixin/android/weixin8078android3180_0x28004e32_arm64.apk",
+  "classes": [
+    {
+      "class": "Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+      "super": "Ljava/lang/Object;",
+      "dex": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "fields": [
+        {
+          "name": "CONFLICT_ABORT",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_FAIL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_IGNORE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_NONE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_REPLACE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_ROLLBACK",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_VALUES",
+          "type": "[Ljava/lang/String;",
+          "flags": 26
+        },
+        {
+          "name": "kCipherVersionMapping",
+          "type": "[Lcom/tencent/wcdb/core/Database$CipherVersion;",
+          "flags": 26
+        },
+        {
+          "name": "sDefaultErrorHandler",
+          "type": "Lcom/tencent/wcdb/compat/DatabaseErrorHandler;",
+          "flags": 26
+        },
+        {
+          "name": "mDB",
+          "type": "Lcom/tencent/wcdb/core/Database;",
+          "flags": 18
+        },
+        {
+          "name": "mTransactionStack",
+          "type": "Ljava/lang/ThreadLocal;",
+          "flags": 18
+        }
+      ],
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "flags": 65545,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(Lcom/tencent/wcdb/core/Database;)V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "access$100",
+          "signature": "()Lcom/tencent/wcdb/compat/DatabaseErrorHandler;",
+          "flags": 4105,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;)Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/compat/DatabaseErrorHandler;)Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/compat/SQLiteCipherSpec;)Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/compat/SQLiteCipherSpec;Lcom/tencent/wcdb/compat/DatabaseErrorHandler;)Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "releaseMemory",
+          "signature": "()I",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "throwIfNoTransaction",
+          "signature": "(Lcom/tencent/wcdb/compat/SQLiteDatabase$Transaction;)V",
+          "flags": 10,
+          "anchors": []
+        },
+        {
+          "name": "throwIfTransactionMarkedSuccessful",
+          "signature": "(Lcom/tencent/wcdb/compat/SQLiteDatabase$Transaction;)V",
+          "flags": 10,
+          "anchors": []
+        },
+        {
+          "name": "wrap",
+          "signature": "(Lcom/tencent/wcdb/core/Database;)Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "beginTransaction",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransactionNonExclusive",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransactionWithListener",
+          "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransactionWithListenerNonExclusive",
+          "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "close",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "compileStatement",
+          "signature": "(Ljava/lang/String;)Lcom/tencent/wcdb/compat/SQLiteStatement;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "delete",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "endTransaction",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "execSQL",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "execSQL",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;Landroid/os/CancellationSignal;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "execSQL",
+          "signature": "(Ljava/lang/String;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getInnerDB",
+          "signature": "()Lcom/tencent/wcdb/core/Database;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getMaximumSize",
+          "signature": "()J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPageSize",
+          "signature": "()J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPath",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getVersion",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "inTransaction",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "insert",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "insertOrThrow",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "insertWithOnConflict",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isOpen",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "rawQuery",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;)Landroid/database/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "rawQuery",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;Landroid/os/CancellationSignal;)Landroid/database/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "replace",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "replaceOrThrow",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setMaximumSize",
+          "signature": "(J)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPageSize",
+          "signature": "(J)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setTransactionSuccessful",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setVersion",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "toString",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "update",
+          "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "updateWithOnConflict",
+          "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I",
+          "flags": 1,
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/wcdb/database/SQLiteDatabase;",
+      "super": "Lcom/tencent/wcdb/database/SQLiteClosable;",
+      "dex": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "fields": [
+        {
+          "name": "$assertionsDisabled",
+          "type": "Z",
+          "flags": 4120
+        },
+        {
+          "name": "AUTO_VACUUM_FULL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "AUTO_VACUUM_INCREMENTAL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "AUTO_VACUUM_OFF",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CHECKPOINT_FULL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CHECKPOINT_PASSIVE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CHECKPOINT_RESTART",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CHECKPOINT_TRUNCATE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_ABORT",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_FAIL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_IGNORE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_NONE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_REPLACE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_ROLLBACK",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "CONFLICT_VALUES",
+          "type": "[Ljava/lang/String;",
+          "flags": 26
+        },
+        {
+          "name": "CREATE_IF_NECESSARY",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "ENABLE_INCREMENTAL_VACUUM",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "ENABLE_IO_TRACE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "ENABLE_WRITE_AHEAD_LOGGING",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "MAX_SQL_CACHE_SIZE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "NO_LOCALIZED_COLLATORS",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "OPEN_READONLY",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "OPEN_READWRITE",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "OPEN_READ_MASK",
+          "type": "I",
+          "flags": 26
+        },
+        {
+          "name": "SQLITE_MAX_LIKE_PATTERN_LENGTH",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "SYNCHRONOUS_EXTRA",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "SYNCHRONOUS_FULL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "SYNCHRONOUS_NORMAL",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "SYNCHRONOUS_OFF",
+          "type": "I",
+          "flags": 25
+        },
+        {
+          "name": "TAG",
+          "type": "Ljava/lang/String;",
+          "flags": 26
+        },
+        {
+          "name": "sActiveDatabases",
+          "type": "Ljava/util/WeakHashMap;",
+          "flags": 26
+        },
+        {
+          "name": "mConfigurationLocked",
+          "type": "Lcom/tencent/wcdb/database/SQLiteDatabaseConfiguration;",
+          "flags": 18
+        },
+        {
+          "name": "mConnectionPoolLocked",
+          "type": "Lcom/tencent/wcdb/database/SQLiteConnectionPool;",
+          "flags": 2
+        },
+        {
+          "name": "mCursorFactory",
+          "type": "Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;",
+          "flags": 18
+        },
+        {
+          "name": "mErrorHandler",
+          "type": "Lcom/tencent/wcdb/DatabaseErrorHandler;",
+          "flags": 18
+        },
+        {
+          "name": "mHasAttachedDbsLocked",
+          "type": "Z",
+          "flags": 2
+        },
+        {
+          "name": "mLock",
+          "type": "Ljava/lang/Object;",
+          "flags": 18
+        },
+        {
+          "name": "mThreadSession",
+          "type": "Ljava/lang/ThreadLocal;",
+          "flags": 18
+        }
+      ],
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "flags": 65545,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(Ljava/lang/String;ILcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;)V",
+          "flags": 65538,
+          "anchors": []
+        },
+        {
+          "name": "beginTransaction",
+          "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;Z)V",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "collectDbStats",
+          "signature": "(Ljava/util/ArrayList;)V",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "create",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "deleteDatabase",
+          "signature": "(Ljava/io/File;)Z",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "dispose",
+          "signature": "(Z)V",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "dumpAll",
+          "signature": "(Landroid/util/Printer;Z)V",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "dumpAllJSON",
+          "signature": "(Z)Lorg/json/JSONArray;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "executeSql",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)I",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "findEditTable",
+          "signature": "(Ljava/lang/String;)Ljava/lang/String;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "getActiveDatabases",
+          "signature": "()Ljava/util/ArrayList;",
+          "flags": 10,
+          "anchors": []
+        },
+        {
+          "name": "getDbStats",
+          "signature": "()Ljava/util/ArrayList;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "isMainThread",
+          "signature": "()Z",
+          "flags": 10,
+          "anchors": []
+        },
+        {
+          "name": "isReadOnlyLocked",
+          "signature": "()Z",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "keySet",
+          "signature": "(Landroid/content/ContentValues;)Ljava/util/Set;",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "open",
+          "signature": "([BLcom/tencent/wcdb/database/SQLiteCipherSpec;I)V",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;ILcom/tencent/wcdb/DatabaseErrorHandler;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;ILcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;ILcom/tencent/wcdb/DatabaseErrorHandler;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;ILcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openInner",
+          "signature": "([BLcom/tencent/wcdb/database/SQLiteCipherSpec;I)V",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/io/File;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/io/File;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/io/File;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/io/File;[BLcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/io/File;[BLcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Z)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabase",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabaseInWalMode",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabaseInWalMode",
+          "signature": "(Ljava/lang/String;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabaseInWalMode",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateDatabaseInWalMode",
+          "signature": "(Ljava/lang/String;[BLcom/tencent/wcdb/database/SQLiteCipherSpec;Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Lcom/tencent/wcdb/DatabaseErrorHandler;I)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "openOrCreateMemoryDatabaseInWalMode",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;)Lcom/tencent/wcdb/database/SQLiteDatabase;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "releaseMemory",
+          "signature": "()I",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "throwIfNotOpenLocked",
+          "signature": "()V",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "yieldIfContendedHelper",
+          "signature": "(ZJ)Z",
+          "flags": 2,
+          "anchors": []
+        },
+        {
+          "name": "acquireNativeConnectionHandle",
+          "signature": "(Ljava/lang/String;ZZ)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "addExtension",
+          "signature": "(Lcom/tencent/wcdb/extension/SQLiteExtension;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransaction",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransactionNonExclusive",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransactionWithListener",
+          "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "beginTransactionWithListenerNonExclusive",
+          "signature": "(Landroid/database/sqlite/SQLiteTransactionListener;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "compileStatement",
+          "signature": "(Ljava/lang/String;)Lcom/tencent/wcdb/database/SQLiteStatement;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "createSession",
+          "signature": "()Lcom/tencent/wcdb/database/SQLiteSession;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "delete",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "disableWriteAheadLogging",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "dump",
+          "signature": "(Landroid/util/Printer;Z)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "dumpJSON",
+          "signature": "(Z)Lorg/json/JSONObject;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "enableWriteAheadLogging",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "endTransaction",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "execSQL",
+          "signature": "(Ljava/lang/String;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "execSQL",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "execSQL",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "finalize",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAsyncCheckpointEnabled",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAttachedDbs",
+          "signature": "()Ljava/util/List;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getChangeListener",
+          "signature": "()Lcom/tencent/wcdb/database/SQLiteChangeListener;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getCheckpointCallback",
+          "signature": "()Lcom/tencent/wcdb/database/SQLiteCheckpointListener;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getLabel",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getMaximumSize",
+          "signature": "()J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPageSize",
+          "signature": "()J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPath",
+          "signature": "()Ljava/lang/String;",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "getSyncedTables",
+          "signature": "()Ljava/util/Map;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getSynchronousMode",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getThreadDefaultConnectionFlags",
+          "signature": "(Z)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getThreadSession",
+          "signature": "()Lcom/tencent/wcdb/database/SQLiteSession;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getTraceCallback",
+          "signature": "()Lcom/tencent/wcdb/database/SQLiteTrace;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getVersion",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "inTransaction",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "insert",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "insertOrThrow",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "insertWithOnConflict",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDatabaseIntegrityOk",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDbLockedByCurrentThread",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDbLockedByOtherThreads",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isInMemoryDatabase",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isOpen",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isReadOnly",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isWriteAheadLoggingEnabled",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "markTableSyncable",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "markTableSyncable",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "needUpgrade",
+          "signature": "(I)Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "onAllReferencesReleased",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "onCorruption",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "query",
+          "signature": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "queryWithFactory",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "queryWithFactory",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "rawQuery",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "rawQuery",
+          "signature": "(Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "rawQueryWithFactory",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "rawQueryWithFactory",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/Object;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/Cursor;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "releaseNativeConnection",
+          "signature": "(JLjava/lang/Exception;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "reopenReadWrite",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "replace",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "replaceOrThrow",
+          "signature": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setAsyncCheckpointEnabled",
+          "signature": "(Z)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setChangeListener",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteChangeListener;Z)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setCheckpointCallback",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteCheckpointListener;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setForeignKeyConstraintsEnabled",
+          "signature": "(Z)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLocale",
+          "signature": "(Ljava/util/Locale;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLockingEnabled",
+          "signature": "(Z)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setMaxSqlCacheSize",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setMaximumSize",
+          "signature": "(J)J",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPageSize",
+          "signature": "(J)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setSynchronousMode",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setTraceCallback",
+          "signature": "(Lcom/tencent/wcdb/database/SQLiteTrace;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setTransactionSuccessful",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setVersion",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "toString",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "update",
+          "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "updateWithOnConflict",
+          "signature": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "walCheckpoint",
+          "signature": "(Ljava/lang/String;I)Landroid/util/Pair;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "yieldIfContended",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "yieldIfContendedSafely",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "yieldIfContendedSafely",
+          "signature": "(J)Z",
+          "flags": 1,
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/sns/model/f3;",
+      "super": "Lcom/tencent/mm/modelbase/m1;",
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "fields": [
+        {
+          "name": "h",
+          "type": "Ljava/util/List;",
+          "flags": 25
+        },
+        {
+          "name": "i",
+          "type": "Lii4/i;",
+          "flags": 9
+        },
+        {
+          "name": "m",
+          "type": "Z",
+          "flags": 9
+        },
+        {
+          "name": "d",
+          "type": "Ljava/lang/String;",
+          "flags": 17
+        },
+        {
+          "name": "e",
+          "type": "Lcom/tencent/mm/modelbase/o;",
+          "flags": 17
+        },
+        {
+          "name": "f",
+          "type": "Lcom/tencent/mm/modelbase/u0;",
+          "flags": 1
+        },
+        {
+          "name": "g",
+          "type": "Lcom/tencent/mm/plugin/sns/model/e3;",
+          "flags": 17
+        }
+      ],
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "flags": 65545,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(I)V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "H",
+          "signature": "(Lcom/tencent/mm/plugin/sns/model/f3;Lcom/tencent/mm/protocal/protobuf/SnsObject;)V",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "I",
+          "signature": "()V",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "O",
+          "signature": "(Lpc5/bf6;)Z",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "J",
+          "signature": "(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "K",
+          "signature": "(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "L",
+          "signature": "(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+          "flags": 17,
+          "anchors": [
+            "commentUsername:%s, actionUsername:%s, markDeleteFlag:%s",
+            "processCommentDelAction"
+          ]
+        },
+        {
+          "name": "M",
+          "signature": "(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "N",
+          "signature": "(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "P",
+          "signature": "(JLpc5/vv5;Lpc5/bf6;)V",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "Q",
+          "signature": "(J)V",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "R",
+          "signature": "(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "doScene",
+          "signature": "(Lcom/tencent/mm/network/s;Lcom/tencent/mm/modelbase/u0;)I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getType",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "onGYNetEnd",
+          "signature": "(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "securityLimitCount",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "securityVerificationChecked",
+          "signature": "(Lcom/tencent/mm/network/y0;)Lcom/tencent/mm/modelbase/o1;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "uniqueInNetsceneQueue",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/sns/model/r2;",
+      "super": "Lcom/tencent/mm/modelbase/m1;",
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "fields": [
+        {
+          "name": "d",
+          "type": "Lcom/tencent/mm/modelbase/u0;",
+          "flags": 1
+        },
+        {
+          "name": "e",
+          "type": "Lcom/tencent/mm/modelbase/o;",
+          "flags": 17
+        },
+        {
+          "name": "f",
+          "type": "I",
+          "flags": 17
+        },
+        {
+          "name": "g",
+          "type": "J",
+          "flags": 17
+        },
+        {
+          "name": "h",
+          "type": "I",
+          "flags": 17
+        },
+        {
+          "name": "i",
+          "type": "Lpc5/uf6;",
+          "flags": 17
+        },
+        {
+          "name": "m",
+          "type": "Ljava/lang/Object;",
+          "flags": 17
+        },
+        {
+          "name": "n",
+          "type": "Lpc5/ih6;",
+          "flags": 17
+        },
+        {
+          "name": "o",
+          "type": "I",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "(JI)V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(JIILjava/lang/String;)V",
+          "flags": 65537,
+          "anchors": [
+            "MicroMsg.NetSceneSnsObjectOp",
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "<init>",
+          "signature": "(JILjava/lang/Object;)V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(JILpc5/uf6;)V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(JILpc5/uf6;Ljava/lang/Object;)V",
+          "flags": 65537,
+          "anchors": [
+            "MicroMsg.NetSceneSnsObjectOp",
+            "NetSceneSnsObjectOpticket ",
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "<init>",
+          "signature": "(JLpc5/ih6;)V",
+          "flags": 65537,
+          "anchors": [
+            "MicroMsg.NetSceneSnsObjectOp",
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "H",
+          "signature": "(Lcom/tencent/mm/protocal/protobuf/SnsObject;)V",
+          "flags": 17,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "I",
+          "signature": "(Lcom/tencent/mm/protocal/protobuf/SnsObject;)V",
+          "flags": 17,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "J",
+          "signature": "()J",
+          "flags": 1,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "K",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "L",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "M",
+          "signature": "()J",
+          "flags": 1,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "N",
+          "signature": "(Ljava/lang/Long;)V",
+          "flags": 17,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "doScene",
+          "signature": "(Lcom/tencent/mm/network/s;Lcom/tencent/mm/modelbase/u0;)I",
+          "flags": 17,
+          "anchors": [
+            "MicroMsg.NetSceneSnsObjectOp",
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "getType",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": [
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        },
+        {
+          "name": "onGYNetEnd",
+          "signature": "(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V",
+          "flags": 1,
+          "anchors": [
+            "MicroMsg.NetSceneSnsObjectOp",
+            "com.tencent.mm.plugin.sns.model.NetSceneSnsObjectOp"
+          ]
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/protocal/protobuf/SnsObject;",
+      "super": "Lcom/tencent/mm/protobuf/f;",
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "fields": [
+        {
+          "name": "d",
+          "type": "I",
+          "flags": 4121
+        },
+        {
+          "name": "BlackContactTagIdList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "BlackContactTagIdListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "BlackList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "BlackListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "CommentCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "CommentUserList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "CommentUserListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "CreateTime",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "DeleteFlag",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "ExtFlag",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "FlowerFlag",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "FlowerUserList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "FlowerUserListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "GroupContactTagIdList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "GroupContactTagIdListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "GroupCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "GroupList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "GroupUser",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "GroupUserCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "GuideFinder",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "GuideQW",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "GuideTop",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "Id",
+          "type": "J",
+          "flags": 1
+        },
+        {
+          "name": "InTopList",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "IsNotRichText",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "LikeCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "LikeFlag",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "LikeUserList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "LikeUserListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "NewWithTaList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "NewWithTaListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "Nickname",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "NoChange",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "ObjectDesc",
+          "type": "Lpc5/p16;",
+          "flags": 1
+        },
+        {
+          "name": "ObjectOperations",
+          "type": "Lpc5/p16;",
+          "flags": 1
+        },
+        {
+          "name": "ObjectType",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "PreDownloadInfo",
+          "type": "Lpc5/bi5;",
+          "flags": 1
+        },
+        {
+          "name": "RecentInteractUserCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "RecentInteractUserList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "ReferId",
+          "type": "J",
+          "flags": 1
+        },
+        {
+          "name": "ReferUsername",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "SnsRedEnvelops",
+          "type": "Lpc5/wh6;",
+          "flags": 1
+        },
+        {
+          "name": "Username",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "VisibilityType",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WeAppInfo",
+          "type": "Lpc5/ef6;",
+          "flags": 1
+        },
+        {
+          "name": "WeiShangFeedType",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WeiShangSellerType",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WeiShangVideoSourceType",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WithChatroomListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WithTaHasOther",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WithTaList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "WithTaListCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WithUserCount",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "WithUserList",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 1
+        },
+        {
+          "name": "WithUserListCount",
+          "type": "I",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "signature": "()V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "compareContent",
+          "signature": "(Lcom/tencent/mm/protobuf/f;)Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "op",
+          "signature": "(I[Ljava/lang/Object;)I",
+          "flags": 145,
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "class": "Lhi4/b;",
+      "super": "Ljava/lang/Object;",
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "fields": [
+        {
+          "name": "a",
+          "type": "Lhi4/b;",
+          "flags": 25
+        }
+      ],
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "flags": 65545,
+          "anchors": []
+        },
+        {
+          "name": "a",
+          "signature": "()Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "b",
+          "signature": "()Z",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "c",
+          "signature": "()Z",
+          "flags": 17,
+          "anchors": [
+            "enableFlutterSNSPage"
+          ]
+        },
+        {
+          "name": "d",
+          "signature": "(Landroid/content/Context;J)V",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "e",
+          "signature": "(Landroid/content/Context;Ljk4/p;ZZ)V",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "f",
+          "signature": "(Landroid/content/Context;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+          "flags": 17,
+          "anchors": []
+        },
+        {
+          "name": "g",
+          "signature": "(Landroid/content/Context;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+          "flags": 17,
+          "anchors": []
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/plugin/sns/storage/SnsInfo;",
+      "super": "Lim/ua;",
+      "dex": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "fields": [
+        {
+          "name": "COL_ID",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "SECONDS_OF_DAY",
+          "type": "J",
+          "flags": 25
+        },
+        {
+          "name": "SECONDS_OF_HOUR",
+          "type": "J",
+          "flags": 25
+        },
+        {
+          "name": "SECONDS_OF_MINUTE",
+          "type": "J",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXHEAD",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXLOCALFLAG",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXMULTI1",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXMULTI2",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXMULTI3",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXSOURCE",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXTIME",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TABLEINDEXUSERNAME",
+          "type": "Ljava/lang/String;",
+          "flags": 25
+        },
+        {
+          "name": "TAG",
+          "type": "Ljava/lang/String;",
+          "flags": 26
+        },
+        {
+          "name": "cacheMediaPost",
+          "type": "Ljava/util/Map;",
+          "flags": 12
+        },
+        {
+          "name": "cacheTimeLine",
+          "type": "Ljava/util/Map;",
+          "flags": 12
+        },
+        {
+          "name": "info",
+          "type": "Lqf5/e0;",
+          "flags": 12
+        },
+        {
+          "name": "ExtFlag",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "adsnsinfo",
+          "type": "Lcom/tencent/mm/plugin/sns/storage/AdSnsInfo;",
+          "flags": 2
+        },
+        {
+          "name": "contentByteMd5",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "isAd",
+          "type": "Z",
+          "flags": 2
+        },
+        {
+          "name": "localid",
+          "type": "I",
+          "flags": 1
+        },
+        {
+          "name": "postInfo",
+          "type": "Lpc5/kp4;",
+          "flags": 2
+        },
+        {
+          "name": "postinfoMd5",
+          "type": "Ljava/lang/String;",
+          "flags": 1
+        },
+        {
+          "name": "withTaUsername",
+          "type": "Ljava/lang/CharSequence;",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "<clinit>",
+          "signature": "()V",
+          "flags": 65545,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "()V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "<init>",
+          "signature": "(J)V",
+          "flags": 65537,
+          "anchors": []
+        },
+        {
+          "name": "formatUnixTime",
+          "signature": "(J)I",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "getNewSnsInfo",
+          "signature": "(Lcom/tencent/mm/plugin/sns/storage/SnsInfo;)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "getSnsId",
+          "signature": "(ZJ)Ljava/lang/String;",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "isPhotoType",
+          "signature": "(I)Z",
+          "flags": 9,
+          "anchors": []
+        },
+        {
+          "name": "release",
+          "signature": "()V",
+          "flags": 131081,
+          "anchors": []
+        },
+        {
+          "name": "addSourceFlag",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "canDeal",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "cleanPostHolding",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "cleanWsFoldFlag",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "clearItemDie",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "clearWsFeedTypeFlag",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "convertFrom",
+          "signature": "(Landroid/content/ContentValues;)Landroid/content/ContentValues;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "convertFrom",
+          "signature": "(Landroid/database/Cursor;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "dumpAd",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdInfo",
+          "signature": "()Lcom/tencent/mm/plugin/sns/storage/ADInfo;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdInfo",
+          "signature": "(I)Lcom/tencent/mm/plugin/sns/storage/ADInfo;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdInfoLink",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdLink",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdRecSrc",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdSnsInfo",
+          "signature": "()Lcom/tencent/mm/plugin/sns/storage/AdSnsInfo;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdTitle",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdType",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAdXml",
+          "signature": "()Lcom/tencent/mm/plugin/sns/storage/ADXml;",
+          "flags": 131073,
+          "anchors": []
+        },
+        {
+          "name": "getAid",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getAtAdInfo",
+          "signature": "()Lcom/tencent/mm/plugin/sns/storage/ADInfo;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getCreateTime",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getDBInfo",
+          "signature": "()Lqf5/e0;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getDynamicInfoId",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getHead",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getLikeFlag",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getLocalFlag",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getLocalPrivate",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getLocalid",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPostBuf",
+          "signature": "()[B",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPostInfo",
+          "signature": "()Lpc5/kp4;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getPravited",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getSnsId",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getSnsInfo",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getSourceType",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getStringSeq",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getTimeLine",
+          "signature": "()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getTraceid",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getTypeFlag",
+          "signature": "()I",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getUserName",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "getUxinfo",
+          "signature": "()Ljava/lang/String;",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "hasAdDynamicInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isAdForbidAutoPlay",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isAdIpInteractVideo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isBreakFrameAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isBreakFrameGestureAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isCollectedAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isCombinedGridAD",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isCoverPostFailed",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDeadSource",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDieItem",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDragAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isDynamicAD",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isExposures",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isExtFlag",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isFinderAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isFinderTopicCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isFireworkCheerAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isFlipCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isFullCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isGestureAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isInValid",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isLocalInvisible",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isLongPressGestureAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isLookbookCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isNoCopy",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isOmittedFailResend",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isPatAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isPhoto",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isRecExpAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSecurityNeedVerifyDieItem",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSecurityPassDieItem",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isShakeAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSlideCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSlideFullCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSocialAttitudeAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSolidBreakFrameAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSourceExist",
+          "signature": "(I)Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isSphereCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isTimeLimit",
+          "signature": "(IJ)Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isTurnCardAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isTwistAd",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValid",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdBrandTopicInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdHeadStateInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdHighLightInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdHotDiscussedBarInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdRandomSelectCardInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdRockPaperScissorsInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdStateSettingBarInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidAdWorldCupAvatarInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidGeneralPAGInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isValidSingleProductInfo",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isWaitPost",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isWithMe",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isWsFeedType",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isWsFold",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "isWxWork",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "needDynamicViewUpdate",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "printInfo",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "readFromBundle",
+          "signature": "(Landroid/os/Bundle;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "removeSourceFlag",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setAdSnsInfo",
+          "signature": "(Lcom/tencent/mm/plugin/sns/storage/AdSnsInfo;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setAttrBuf",
+          "signature": "([B)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setContent",
+          "signature": "(Ljava/lang/String;)Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setCoverPostFailed",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setCreateTime",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setExposures",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setExtFlag",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setHead",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setItemDie",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLikeFlag",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLocalFlag",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLocalInvisible",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLocalPrivate",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLocalVisible",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setLocalid",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setOmittedFailResend",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPostBuf",
+          "signature": "([B)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPostFinish",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPostHolding",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPostInfo",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPostWaiting",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setPravited",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setSecurityVerifyPass",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setSnsId",
+          "signature": "(J)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setStringSeq",
+          "signature": "(J)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setStringSeq",
+          "signature": "(Ljava/lang/String;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setSubTypeFlag",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setTimeLine",
+          "signature": "(Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setTypeFlag",
+          "signature": "(I)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setUserName",
+          "signature": "(Ljava/lang/String;)V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setWithMe",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setWsFeedTypeFlag",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "setWsFoldFlag",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "unLocalPrivate",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "unSetExtFlag",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "unSetWithMe",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "unsetOmittedFailResend",
+          "signature": "()V",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "useNewAdSocialLogic",
+          "signature": "()Z",
+          "flags": 1,
+          "anchors": []
+        },
+        {
+          "name": "writeToBundle",
+          "signature": "()Landroid/os/Bundle;",
+          "flags": 1,
+          "anchors": []
+        }
+      ]
+    }
+  ]
+}

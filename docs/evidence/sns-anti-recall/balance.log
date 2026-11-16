@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/var/minis/shared/projects/Nice/scripts/check_balance_coexistence.py", line 23, in <module>
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
+  File "/var/minis/shared/projects/Nice/scripts/check_custom_balance.py", line 33, in <module>
+    assert dex.is_file() and hashlib.sha256(dex.read_bytes()).hexdigest() == entry['dex_sha256'], dex
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: /tmp/wechat8078_dex/classes13.dex

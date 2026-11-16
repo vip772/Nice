@@ -1,0 +1,24 @@
+# SNS production regression
+
+Command (must use JDK 17):
+
+```sh
+cd /var/minis/shared/projects/Nice
+PATH=/usr/lib/jvm/java-17-openjdk/bin:$PATH python3 scripts/check_sns_recall.py
+```
+
+Optional retained outputs:
+
+```sh
+PATH=/usr/lib/jvm/java-17-openjdk/bin:$PATH NICE_SNS_WORK=/tmp/nice-sns-regression python3 scripts/check_sns_recall.py
+```
+
+`NICE_SNS_SKIP_SDK=1` explicitly reuses an existing `NICE_SNS_WORK/sdk`; it is only for fixture iteration and is never evidence of a fresh full production compile.
+
+Scope: all production Java/Kotlin compile with SDK/API102 first. Runtime behavior uses actual FeatureRegistry, FeatureContext, RuntimeServices, SharedDatabaseWrites/Queries, SnsAntiRecallFeature, SnsSnapshotCodec, SnsDeletedPosts, SnsWire. API102 native installation/body execution and Android/host classes are explicit JVM doubles from the existing pinned fixtures plus local 3180 overrides. SnsObject uses deterministic test serialization with the real named fields and uf6 d/h/g/i/m/r/s mapping; this does not validate native protobuf serialization itself.
+
+Assertions: absent comments/count reductions/renumbering never prove deletion; s=1 and h=9/p matching deletion do mark, local/negative IDs do not; input bytes/nodes/ContentValues remain isolated; both comment counters update; f3.L nested/exception scope and r2 successful operation4; moments-only/comments-only/both each twenty reopen cycles, closed-generation callback, fourth-hook installation rollback/recovery; f3.R action11 successful result triggers async content marking; sourceType0 preserves only; four database owners across three backends with both installation and shutdown orders twenty rounds each; ten exact rawQuery/rawQueryWithFactory descriptors including WCDB Object[] versus platform String[], wrong-array/owner rejection; module/native exceptions, quota rejection, installation failure, failed-cleanup quarantine and retry.
+
+Final storage boundary: `f2.d:p2` → `p2.q(String,ContentValues,String,String[]):int`, with only `content` in values and `snsId=? AND hex(content)=?` guarding the original bytes. The regression confirms that a concurrent native refresh wins, an unsuccessful comparison does not notify success, and storage replacement/close prevents a late write. Official 3180 has no `field_contentDesc`; fixtures intentionally omit it. No tests infer deletion from `SnsObject.DeleteFlag`.
+
+Acceptance boundary: no Gradle, APK build, Android/ART execution, real database/protobuf execution or device performance result. The test bodies are production paths with explicit platform/native boundaries. This suite does not claim that full anti_recall, auto_redpacket and pinned-group installers have been co-installed: their actual shared adapters are exercised with owner callbacks, while the SNS installer itself is real.

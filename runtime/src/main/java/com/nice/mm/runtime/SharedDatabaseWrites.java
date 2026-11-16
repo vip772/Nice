@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Exact three-backend writes: recall outside payment, then read-only pinned-group observation. */
+/** Exact writes: chat recall, SNS table transform, payment, then read-only group observation. */
 final class SharedDatabaseWrites {
     @FunctionalInterface
     interface Installer {
@@ -57,7 +57,8 @@ final class SharedDatabaseWrites {
     static boolean accepts(Executable method, String feature) {
         int operation = operation(method);
         return operation != 0 && (feature.equals("auto_redpacket")
-                || operation == 2 && feature.equals("anti_recall"));
+                || operation == 2 && feature.equals("anti_recall")
+                || operation == 2 && feature.equals("sns_anti_recall"));
     }
 
     static boolean acceptsAfter(Executable method, String feature) {
@@ -111,8 +112,9 @@ final class SharedDatabaseWrites {
     private static int order(String feature) {
         return switch (feature) {
             case "anti_recall" -> 0;
-            case "auto_redpacket" -> 1;
-            case "pinned_groups" -> 2;
+            case "sns_anti_recall" -> 1;
+            case "auto_redpacket" -> 2;
+            case "pinned_groups" -> 3;
             default -> throw new IllegalArgumentException("Unsupported database owner");
         };
     }

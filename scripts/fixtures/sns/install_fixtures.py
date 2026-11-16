@@ -1,0 +1,105 @@
+"""3180 declaration doubles only; production SNS classes, registry and RuntimeServices stay real.
+SnsObject's deterministic binary transport is a test boundary, not the native protobuf engine.
+"""
+from pinned_group_install_fixtures import extend as pinned
+
+def extend(root):
+    f = pinned(root)
+    f['android/content/ContentValues.java'] = '''package android.content;
+public class ContentValues extends java.util.HashMap<String,Object> {
+ public ContentValues(){}public ContentValues(int capacity){super(capacity);}public ContentValues(ContentValues other){super(other);}
+ public void put(String k,String v){super.put(k,v);}public void put(String k,Integer v){super.put(k,v);}
+ public void put(String k,Long v){super.put(k,v);}public void put(String k,Boolean v){super.put(k,v);}
+ public void put(String k,byte[] v){super.put(k,v);}public void putNull(String k){super.put(k,null);}
+ public boolean containsKey(String k){return super.containsKey(k);}public Object get(String k){return super.get(k);}
+ public void remove(String k){super.remove(k);}public void putAll(ContentValues v){super.putAll(v);}
+ public String getAsString(String k){Object v=get(k);return v==null?null:v.toString();}
+ public Integer getAsInteger(String k){Object v=get(k);return v==null?null:Integer.valueOf(v.toString());}
+ public Long getAsLong(String k){Object v=get(k);return v==null?null:Long.valueOf(v.toString());}
+ public byte[] getAsByteArray(String k){return (byte[])get(k);}public java.util.Set<java.util.Map.Entry<String,Object>> valueSet(){return entrySet();}
+}'''
+    for owner in ('android/database/sqlite', 'com/tencent/wcdb/database', 'com/tencent/wcdb/compat'):
+        name = owner + '/SQLiteDatabase.java'
+        t = f[name].replace('public android.database.Cursor rawQuery(String sql,String[] args){return null;}', '')
+        platform = owner.startswith('android/')
+        cancel = 'com.tencent.wcdb.support.CancellationSignal' if owner == 'com/tencent/wcdb/database' else 'android.os.CancellationSignal'
+        array = 'String[]' if platform else 'Object[]'
+        queries = 'public interface CursorFactory {}'
+        queries += 'public android.database.Cursor rawQuery(String sql,'+array+' args){return null;}'
+        queries += 'public android.database.Cursor rawQuery(String sql,'+array+' args,'+cancel+' cancel){return null;}'
+        if not owner.endswith('/compat'):
+            queries += 'public android.database.Cursor rawQueryWithFactory(CursorFactory factory,String sql,'+array+' args,String table){return null;}'
+            queries += 'public android.database.Cursor rawQueryWithFactory(CursorFactory factory,String sql,'+array+' args,String table,'+cancel+' cancel){return null;}'
+        # Decoys intentionally present: the admission tests must reject the wrong array descriptor.
+        wrong = 'Object[]' if platform else 'String[]'
+        queries += 'public android.database.Cursor rawQuery(String sql,'+wrong+' args){return null;}'
+        f[name] = t[:t.rfind('}')] + queries + t[t.rfind('}'):]
+    for name in ('android/os/CancellationSignal', 'com/tencent/wcdb/support/CancellationSignal', 'com/tencent/mm/sdk/platformtools/q3'):
+        package, simple = name.rsplit('/', 1)
+        f[name+'.java'] = 'package '+package.replace('/', '.')+';public class '+simple+' {}'
+    f['pc5/af6.java'] = 'package pc5;public class af6 {public int h,p;}'
+    f['pc5/bf6.java'] = 'package pc5;public class bf6 {public af6 f;}'
+    f['pc5/uf6.java'] = 'package pc5;public class uf6 {public String d,h;public int g,i,m,s;public long r;}'
+    f['com/tencent/mm/protocal/protobuf/SnsObject.java'] = '''package com.tencent.mm.protocal.protobuf;
+public class SnsObject {
+ public long Id;public String Username="fixture-author";public int CommentCount,CommentUserListCount,DeleteFlag;
+ public java.util.LinkedList<pc5.uf6> CommentUserList=new java.util.LinkedList<>();
+ public SnsObject parseFrom(byte[] bytes)throws java.io.IOException {
+  var in=new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes));
+  Id=in.readLong();Username=in.readUTF();CommentCount=in.readInt();CommentUserListCount=in.readInt();DeleteFlag=in.readInt();
+  int n=in.readInt();if(n<0||n>1024)throw new java.io.IOException("fixture size");CommentUserList.clear();
+  for(int j=0;j<n;j++){var c=new pc5.uf6();c.d=in.readUTF();c.h=in.readUTF();c.g=in.readInt();c.i=in.readInt();c.m=in.readInt();c.r=in.readLong();c.s=in.readInt();CommentUserList.add(c);}return this;
+ }
+ public byte[] toByteArray()throws java.io.IOException {
+  var bytes=new java.io.ByteArrayOutputStream();var out=new java.io.DataOutputStream(bytes);
+  out.writeLong(Id);out.writeUTF(Username);out.writeInt(CommentCount);out.writeInt(CommentUserListCount);out.writeInt(DeleteFlag);out.writeInt(CommentUserList.size());
+  for(var c:CommentUserList){out.writeUTF(c.d);out.writeUTF(c.h);out.writeInt(c.g);out.writeInt(c.i);out.writeInt(c.m);out.writeLong(c.r);out.writeInt(c.s);}return bytes.toByteArray();
+ }
+}'''
+    f['com/tencent/mm/protocal/protobuf/TimeLineObject.java'] = '''package com.tencent.mm.protocal.protobuf;
+public class TimeLineObject {public byte[] bytes;public TimeLineObject parseFrom(byte[] b){bytes=b.clone();return this;}public byte[] toByteArray(){return bytes.clone();}}'''
+    f['com/tencent/mm/plugin/sns/storage/SnsInfo.java'] = '''package com.tencent.mm.plugin.sns.storage;
+public class SnsInfo {
+ public volatile byte[] field_attrBuf,field_content;public volatile int field_type=1,field_sourceType=1;public long field_snsId;
+ public int setterCalls,timelineCalls;public void setAttrBuf(byte[] value){setterCalls++;field_attrBuf=value;}
+ public void setTimeLine(com.tencent.mm.protocal.protobuf.TimeLineObject timeline){timelineCalls++;field_content=timeline.toByteArray();}
+ public android.content.ContentValues convertTo(){var v=new android.content.ContentValues();v.put("sourceType",field_sourceType);v.put("type",field_type);v.put("content",field_content);return v;}
+}'''
+    f['com/tencent/mm/plugin/sns/model/f3.java'] = '''package com.tencent.mm.plugin.sns.model;
+public class f3 {
+ public boolean L(pc5.bf6 bundle,pc5.af6 action,long id,long other,String user,com.tencent.mm.sdk.platformtools.q3 q){return true;}
+ public boolean R(pc5.bf6 bundle,pc5.af6 action,long id,long other,String user,com.tencent.mm.sdk.platformtools.q3 q){return true;}
+}'''
+    f['com/tencent/mm/plugin/sns/model/r2.java'] = '''package com.tencent.mm.plugin.sns.model;
+public class r2 {public int f;public long g;public pc5.uf6 i;public void onGYNetEnd(int a,int b,int c,String d,com.tencent.mm.network.y0 e,byte[] data){}}'''
+    f['com/tencent/mm/plugin/sns/ui/improve/component/data/ImproveDataUIC.java'] = '''package com.tencent.mm.plugin.sns.ui.improve.component.data;
+public class ImproveDataUIC {public static java.util.ArrayList<Long> u=new java.util.ArrayList<>();}'''
+    f['com/tencent/mm/plugin/sns/storage/f2.java'] = '''package com.tencent.mm.plugin.sns.storage;
+public class f2 {
+ public final java.util.Map<Long,SnsInfo> rows=new java.util.concurrent.ConcurrentHashMap<>();
+ public final java.util.concurrent.atomic.AtomicInteger writes=new java.util.concurrent.atomic.AtomicInteger(),notifications=new java.util.concurrent.atomic.AtomicInteger();
+ public final p2 d=new p2(this);public volatile String worker;public volatile Runnable beforeRead;
+ public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();return rows.get(id);}
+ public void doNotify(){notifications.incrementAndGet();}
+}'''
+    f['com/tencent/mm/plugin/sns/storage/p2.java'] = '''package com.tencent.mm.plugin.sns.storage;
+public class p2 {
+ public final java.util.Map<Long,byte[]> contents=new java.util.concurrent.ConcurrentHashMap<>();
+ public final java.util.concurrent.atomic.AtomicInteger attempts=new java.util.concurrent.atomic.AtomicInteger(),completed=new java.util.concurrent.atomic.AtomicInteger();
+ public volatile String lastTable,lastWhere;public volatile String[] lastArgs;public volatile android.content.ContentValues lastValues;
+ public volatile Runnable beforeCompare,afterWrite;private final f2 owner;public p2(f2 store){owner=store;}
+ public static String hex(byte[] bytes){return java.util.HexFormat.of().withUpperCase().formatHex(bytes);}
+ public int q(String table,android.content.ContentValues values,String where,String[] args){
+  attempts.incrementAndGet();lastTable=table;lastWhere=where;lastArgs=args.clone();lastValues=new android.content.ContentValues(values);
+  try {
+   if(!"SnsInfo".equals(table)||!"snsId=? AND hex(content)=?".equals(where)||args.length!=2||values.size()!=1||!values.containsKey("content"))throw new AssertionError("content-only exact CAS descriptor");
+   if(beforeCompare!=null)beforeCompare.run();long id=Long.parseLong(args[0]);
+   synchronized(contents){byte[] current=contents.get(id);if(current==null||!hex(current).equals(args[1]))return 0;contents.put(id,values.getAsByteArray("content").clone());}
+   owner.writes.incrementAndGet();if(afterWrite!=null)afterWrite.run();return 1;
+  }finally{completed.incrementAndGet();}
+ }
+}'''
+    f['com/tencent/mm/plugin/sns/model/p4.java'] = '''package com.tencent.mm.plugin.sns.model;
+public class p4 {public static volatile com.tencent.mm.plugin.sns.storage.f2 store=new com.tencent.mm.plugin.sns.storage.f2();public static com.tencent.mm.plugin.sns.storage.f2 Jj(){return store;}}'''
+    f['hi4/b.java'] = 'package hi4;public class b {public boolean c(){return true;}}'
+    return f

@@ -9,10 +9,15 @@ import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
+import com.nice.mm.core.feature.SnsAntiRecallSettings
 
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == SnsAntiRecallSettings.ROUTE || route.startsWith(SnsAntiRecallSettings.ROUTE + "/")) {
+            SnsAntiRecallPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == PinnedGroupSettings.ROUTE || route == PinnedGroupNavigation.manageRoute) {
             PinnedGroupPage(model, route.substringAfter('/', ""), navigate)
             return
@@ -145,6 +150,11 @@ internal object FeatureScreens {
                 OutlinedCard(onClick = { navigate(MediaFeatureNavigation.GROUP_ROUTE) },
                     modifier = Modifier.fillMaxWidth()) {
                     Text(MediaFeatureNavigation.GROUP_TITLE, modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium)
+                }
+            } else if (category == Categories.MOMENTS) {
+                OutlinedCard(onClick = { navigate(SnsAntiRecallSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(SnsAntiRecallSettings.TITLE, modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium)
                 }
             } else if (category == Categories.TRANSFER) {

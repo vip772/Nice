@@ -118,6 +118,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
     private final SharedDatabaseWrites databaseWrites;
+    private final SharedChatBindings databaseQueries;
     private final SharedPaymentMessages paymentMessages;
     private final SharedChatBindings chatBindings;
     private final SharedChatBindings forwardTargets;
@@ -147,6 +148,9 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         databaseWrites = new SharedDatabaseWrites(
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
                 handles, paymentTargets, errors);
+        databaseQueries = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "database_query_sharing", callback),
+                handles, errors, SharedDatabaseQueries::accepts, 12);
         chatBindings = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "chat_message_binding", callback), handles, errors);
         forwardTargets = new SharedChatBindings(
@@ -243,6 +247,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
             throw new IllegalArgumentException("Pinned-group database writes are observation only");
         if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
+        if (SharedDatabaseQueries.accepts(method, feature)) return databaseQueries.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
     }
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,

@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.SnsAntiRecallSettings.ID,
+                        context -> com.nice.mm.runtime.features.sns.SnsAntiRecallFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.PinnedGroupSettings.ID,
                         context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.HomeSidePanelSettings.ID,

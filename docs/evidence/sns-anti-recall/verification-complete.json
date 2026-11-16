@@ -1,0 +1,7 @@
+{
+  "all_passed": true,
+  "inputs_unchanged": true,
+  "groups": 9,
+  "input_count": 1057,
+  "initial_run": "8/9; missing original DEX fixture path restored, balance-retry exit0; original failure kept."
+}
