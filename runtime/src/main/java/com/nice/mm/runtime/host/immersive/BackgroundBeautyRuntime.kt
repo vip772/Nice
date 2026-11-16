@@ -180,9 +180,9 @@ private class ScreenAlignedBitmapDrawable(
         val rootHeight = root.height.takeIf { it > 0 } ?: bounds.height()
         if (rootWidth <= 0 || rootHeight <= 0) return
         runCatching {
-                root.getLocationOnScreen(rootLocation)
-                anchor.getLocationOnScreen(anchorLocation)
-            }
+            root.getLocationOnScreen(rootLocation)
+            anchor.getLocationOnScreen(anchorLocation)
+        }
             .getOrElse {
                 rootLocation[0] = 0
                 rootLocation[1] = 0
@@ -398,22 +398,24 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private val nativeFieldCache = NativeFieldAccessors()
     private val homeLists = WeakHashMap<View, BackgroundBeautySettings.Slot>()
     private val configurationRefresh = Runnable { if (alive()) refreshAll() }
-    private val preferenceListener =
-        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (
-                key == null ||
-                    key == BackgroundBeautySettings.KEY_ENABLE ||
-                    key == BackgroundBeautySettings.KEY_REVISION ||
-                    BackgroundBeautySettings.Slot.values().any { slot ->
-                        key == BackgroundBeautySettings.opacityKey(slot)
-                    }
-            ) {
-                main.removeCallbacks(configurationRefresh)
-                main.post(configurationRefresh)
-            }
+    private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (
+            key == null ||
+                key == BackgroundBeautySettings.KEY_ENABLE ||
+                key == BackgroundBeautySettings.KEY_REVISION ||
+                BackgroundBeautySettings.Slot.values().any { slot ->
+                    key == BackgroundBeautySettings.opacityKey(slot)
+                }
+        ) {
+            main.removeCallbacks(configurationRefresh)
+            main.post(configurationRefresh)
         }
+    }
 
-    @Volatile private var preloadedHome: LoadedBitmap? = null
+    private val warmupLock = Any()
+    private var warmupSelection = emptyList<Pair<BackgroundBeautySettings.Slot, String>>()
+    private var pendingWarmup: List<Pair<BackgroundBeautySettings.Slot, String>>? = null
+    private var warmupScheduled = false
     @Volatile private var destroyed = false
     @Volatile private var invalidated = false
 
@@ -424,6 +426,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     @Volatile private var installationThread: Thread? = null
+
     fun install(): Boolean {
         check(alive())
         installationThread = Thread.currentThread()
@@ -433,32 +436,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             installationThread = null
         }
     }
-    private fun installBackgrounds(): Boolean {
-        // Decode concurrently with hook installation, before the first page refresh.
-        if (
-            prefs.getBoolean(
-                BackgroundBeautySettings.KEY_ENABLE,
-                BackgroundBeautySettings.DEFAULT_ENABLE,
-            )
-        ) {
-            loader.execute {
-                val revision = prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
-                val bitmap =
-                    BackgroundBeautyStore.loadBitmap(
-                        context.hostContext(),
-                        BackgroundBeautySettings.Slot.WECHAT,
-                    )
-                if (
-                    bitmap != null &&
-                        alive() &&
-                        revision == prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
-                ) {
-                    preloadedHome = LoadedBitmap(revision, bitmap)
-                }
 
-                main.post { if (alive()) refreshAll() }
-            }
-        }
+    private fun installBackgrounds(): Boolean {
+        // Prepare both entry images while native hooks install. No Activity escapes to the worker.
+        prepareEntryBitmaps()
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
         updateBackgroundHooks()
         main.post(::refreshAll)
@@ -472,10 +453,80 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         installationThread = Thread.currentThread()
         try {
             updateBackgroundHooks()
+            prepareEntryBitmaps()
         } finally {
             installationThread = null
         }
     }
+
+    /** One coalesced task for the two entry slots; opacity-only edits never reread media. */
+    private fun prepareEntryBitmaps() {
+        val selection =
+            if (prefs.getBoolean(BackgroundBeautySettings.KEY_ENABLE, false))
+                listOf(BackgroundBeautySettings.Slot.WECHAT, BackgroundBeautySettings.Slot.CHAT)
+                    .mapNotNull { slot ->
+                        prefs.getString(slot.key, "").orEmpty().takeIf(String::isNotBlank)?.let {
+                            slot to it
+                        }
+                    }
+            else emptyList()
+        synchronized(warmupLock) {
+            if (!alive() || selection == warmupSelection) return
+            warmupSelection = selection
+            pendingWarmup = selection
+            if (warmupScheduled) return
+            warmupScheduled = true
+        }
+        val task =
+            FutureTask<Unit> {
+                while (alive()) {
+                    val next =
+                        synchronized(warmupLock) {
+                            val pending = pendingWarmup
+                            pendingWarmup = null
+                            if (pending == null) warmupScheduled = false
+                            pending
+                        } ?: return@FutureTask Unit
+                    for ((slot, reference) in next) {
+                        if (!alive() || prefs.getString(slot.key, "") != reference) continue
+                        val bitmap = runCatching {
+                            BackgroundBeautyStore.loadBitmap(context.hostContext(), slot)
+                        }.onFailure { context.feature.report(it) }.getOrNull()
+                        if (
+                            bitmap != null && alive() && prefs.getString(slot.key, "") == reference
+                        ) {
+                            main.post {
+                                if (alive() && prefs.getString(slot.key, "") == reference) {
+                                    val activities =
+                                        synchronized(observedActivities) {
+                                            observedActivities.keys.toList()
+                                        }
+                                    activities.forEach { activity ->
+                                        if (
+                                            slot != BackgroundBeautySettings.Slot.CHAT ||
+                                                !applyReadyChat(activity)
+                                        )
+                                            scheduleRefresh(activity)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                synchronized(warmupLock) {
+                    warmupScheduled = false
+                    pendingWarmup = null
+                }
+                Unit
+            }
+        loader.execute(task)
+        if (task.isCancelled)
+            synchronized(warmupLock) {
+                warmupScheduled = false
+                warmupSelection = emptyList()
+            }
+    }
+
     private fun updateBackgroundHooks() {
         configuredBackgroundSlots =
             BackgroundBeautySettings.Slot.values().filterTo(LinkedHashSet()) {
@@ -522,7 +573,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         release { prefs.unregisterOnSharedPreferenceChangeListener(preferenceListener) }
         release { main.removeCallbacksAndMessages(null) }
         release { Unit }
-        preloadedHome = null
+        synchronized(warmupLock) {
+            pendingWarmup = null
+            warmupSelection = emptyList()
+        }
         decorUpdateDepth.clear()
         wechatTitleBackdrops.keys.toList().forEach { release { it.invalidate() } }
         wechatTitleBackdrops.clear()
@@ -920,56 +974,54 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             } ?: return false
         hookedMembers.add(draw)
         return runCatching {
-                ownHook(
-                    context.hooks.hook(
-                        draw,
-                        object : ImmersiveHook() {
-                            override fun beforeHookedMethod(param: ImmersiveCall) {
-                                if (!alive() || !backgroundRenderingEnabled) return
-                                val list = param.thisObject as? View ?: return
-                                if (homeLists[list] != BackgroundBeautySettings.Slot.WECHAT) return
-                                val activity = findActivity(list) ?: return
-                                if (
-                                    !wechatHomepageBackdropEnabled(activity) ||
-                                        resolveTarget(activity) !=
-                                            BackgroundBeautySettings.Slot.WECHAT
+            ownHook(
+                context.hooks.hook(
+                    draw,
+                    object : ImmersiveHook() {
+                        override fun beforeHookedMethod(param: ImmersiveCall) {
+                            if (!alive() || !backgroundRenderingEnabled) return
+                            val list = param.thisObject as? View ?: return
+                            if (homeLists[list] != BackgroundBeautySettings.Slot.WECHAT) return
+                            val activity = findActivity(list) ?: return
+                            if (
+                                !wechatHomepageBackdropEnabled(activity) ||
+                                    resolveTarget(activity) != BackgroundBeautySettings.Slot.WECHAT
+                            )
+                                return
+                            val state = states[activity] ?: return
+                            if (
+                                state.loadedBitmaps[BackgroundBeautySettings.Slot.WECHAT]
+                                    ?.bitmap
+                                    ?.isRecycled != false
+                            )
+                                return
+                            val original = KavaReflector.readField(strength, list) as? Int ?: return
+                            if (original < 30) return
+                            // p.alpha is rewritten inside onDraw; changing Paint on entry is
+                            // ineffective.
+                            // Only skip that rectangle's branch; execute the original method
+                            // and superclass.
+                            if (KavaReflector.writeField(strength, list, 0)) {
+                                param.setObjectExtra(
+                                    "Nice:conversationPullDownStrength",
+                                    original,
                                 )
-                                    return
-                                val state = states[activity] ?: return
-                                if (
-                                    state.loadedBitmaps[BackgroundBeautySettings.Slot.WECHAT]
-                                        ?.bitmap
-                                        ?.isRecycled != false
-                                )
-                                    return
-                                val original =
-                                    KavaReflector.readField(strength, list) as? Int ?: return
-                                if (original < 30) return
-                                // p.alpha is rewritten inside onDraw; changing Paint on entry is
-                                // ineffective.
-                                // Only skip that rectangle's branch; execute the original method
-                                // and superclass.
-                                if (KavaReflector.writeField(strength, list, 0)) {
-                                    param.setObjectExtra(
-                                        "Nice:conversationPullDownStrength",
-                                        original,
-                                    )
-                                }
                             }
+                        }
 
-                            override fun afterHookedMethod(param: ImmersiveCall) {
-                                val original =
-                                    param.getObjectExtra("Nice:conversationPullDownStrength")
-                                        as? Int ?: return
-                                // Always restore, including host exceptions or a render gate
-                                // changing mid-call.
-                                KavaReflector.writeField(strength, param.thisObject, original)
-                            }
-                        },
-                    )
+                        override fun afterHookedMethod(param: ImmersiveCall) {
+                            val original =
+                                param.getObjectExtra("Nice:conversationPullDownStrength") as? Int
+                                    ?: return
+                            // Always restore, including host exceptions or a render gate
+                            // changing mid-call.
+                            KavaReflector.writeField(strength, param.thisObject, original)
+                        }
+                    },
                 )
-                true
-            }
+            )
+            true
+        }
             .getOrElse {
                 hookedMembers.remove(draw)
                 HLog.e("$TAG 下拉遮层 Hook 安装失败: $draw", it)
@@ -1644,14 +1696,13 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 "setBgColor" -> listOf("MStart2EndBg", "MEnd2StartBg")
                 else -> emptyList()
             }
-        val setters =
-            properties.mapNotNull { property ->
-                KavaReflector.findMethodRecursive(
-                    view.javaClass,
-                    "set$property",
-                    Drawable::class.java,
-                )
-            }
+        val setters = properties.mapNotNull { property ->
+            KavaReflector.findMethodRecursive(
+                view.javaClass,
+                "set$property",
+                Drawable::class.java,
+            )
+        }
         val values = bounceColors.getOrPut(view) { LinkedHashMap() }
         if (setters.size == properties.size && setters.isNotEmpty()) {
             setters.forEach { setter ->
@@ -1703,13 +1754,14 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private val actualViewBackgroundField by lazy {
         runCatching {
-                View::class.java.getDeclaredField("mBackground").apply { isAccessible = true }
-            }
+            View::class.java.getDeclaredField("mBackground").apply { isAccessible = true }
+        }
             .getOrNull()
     }
 
-    private fun actualViewBackground(view: View): Drawable? =
-        runCatching { actualViewBackgroundField?.get(view) as? Drawable }.getOrNull()
+    private fun actualViewBackground(view: View): Drawable? = runCatching {
+        actualViewBackgroundField?.get(view) as? Drawable
+    }.getOrNull()
 
     private fun backgroundContains(
         actual: Drawable?,
@@ -2307,49 +2359,46 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 )
             }
         if (view is ViewGroup && !listPreDraws.containsKey(view)) {
-            val listener =
-                ViewTreeObserver.OnPreDrawListener {
-                    if (!destroyed && view.isShown) {
-                        if (view.childCount > 0) {
-                            val ready =
-                                pendingPageRoots.keys.firstOrNull { isDescendantOf(view, it) }
-                            if (ready != null) {
-                                pendingPageRoots.remove(ready)
-                                preparedRoots.remove(ready)
-                                findActivity(view)?.let { activity ->
-                                    val state = states[activity]
-                                    val slot = homeLists[view]
-                                    if (state != null && slot != null)
-                                        preparePage(state, ready, slot)
-                                }
-                            }
-                        }
-                        val slot = homeLists[view]
-                        val owner = findActivity(view)?.let { states[it] }
-                        if (
-                            slot != null &&
-                                owner?.loadedBitmaps?.get(slot)?.bitmap?.isRecycled == false &&
-                                prefs.getBoolean(
-                                    BackgroundBeautySettings.KEY_ENABLE,
-                                    BackgroundBeautySettings.DEFAULT_ENABLE,
-                                )
-                        ) {
-                            for (index in 0 until view.childCount) {
-                                val row = view.getChildAt(index)
-                                val snapshot = owner.surfaces[row]
-                                if (
-                                    dirtyBoundRows.remove(row) == true ||
-                                        snapshot == null ||
-                                        (slot == BackgroundBeautySettings.Slot.CONTACTS &&
-                                            row.background !== snapshot.appliedBackground)
-                                ) {
-                                    applyHomeRow(owner, row, slot)
-                                }
+            val listener = ViewTreeObserver.OnPreDrawListener {
+                if (!destroyed && view.isShown) {
+                    if (view.childCount > 0) {
+                        val ready = pendingPageRoots.keys.firstOrNull { isDescendantOf(view, it) }
+                        if (ready != null) {
+                            pendingPageRoots.remove(ready)
+                            preparedRoots.remove(ready)
+                            findActivity(view)?.let { activity ->
+                                val state = states[activity]
+                                val slot = homeLists[view]
+                                if (state != null && slot != null) preparePage(state, ready, slot)
                             }
                         }
                     }
-                    true
+                    val slot = homeLists[view]
+                    val owner = findActivity(view)?.let { states[it] }
+                    if (
+                        slot != null &&
+                            owner?.loadedBitmaps?.get(slot)?.bitmap?.isRecycled == false &&
+                            prefs.getBoolean(
+                                BackgroundBeautySettings.KEY_ENABLE,
+                                BackgroundBeautySettings.DEFAULT_ENABLE,
+                            )
+                    ) {
+                        for (index in 0 until view.childCount) {
+                            val row = view.getChildAt(index)
+                            val snapshot = owner.surfaces[row]
+                            if (
+                                dirtyBoundRows.remove(row) == true ||
+                                    snapshot == null ||
+                                    (slot == BackgroundBeautySettings.Slot.CONTACTS &&
+                                        row.background !== snapshot.appliedBackground)
+                            ) {
+                                applyHomeRow(owner, row, slot)
+                            }
+                        }
+                    }
                 }
+                true
+            }
             listPreDraws[view] = listener
             view.viewTreeObserver.addOnPreDrawListener(listener)
         }
@@ -2524,12 +2573,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private fun resolveComponentChatImage(component: Any, backgroundId: Int): ImageView? {
         if (backgroundId != 0) {
             val viewOwner = KavaReflector.readField(component, "d")
-            val lookup =
-                viewOwner?.let { owner ->
-                    KavaReflector.findMethodRecursive(owner.javaClass, "c", Integer.TYPE)?.takeIf {
-                        View::class.java.isAssignableFrom(it.returnType)
-                    }
+            val lookup = viewOwner?.let { owner ->
+                KavaReflector.findMethodRecursive(owner.javaClass, "c", Integer.TYPE)?.takeIf {
+                    View::class.java.isAssignableFrom(it.returnType)
                 }
+            }
             val resolved =
                 if (viewOwner != null && lookup != null) {
                     KavaReflector.invoke(lookup, viewOwner, backgroundId) as? View
@@ -2553,7 +2601,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private fun rememberNativeChatImage(imageView: ImageView) {
         val activity = findActivity(imageView) ?: return
         synchronized(nativeChatImages) { nativeChatImages[activity] = WeakReference(imageView) }
-        imageView.post { scheduleRefresh(activity, MAX_INITIAL_REFRESHES) }
+        if (!applyReadyChat(activity)) {
+            observeLayout(imageView)
+            scheduleRefresh(activity, MAX_INITIAL_REFRESHES)
+        }
     }
 
     private fun rememberFragmentRoot(fragment: Any?, supplied: View?) {
@@ -2570,13 +2621,13 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         if (view.isLaidOut && view.width > 0 && view.height > 0) return
         synchronized(layoutListeners) {
             if (layoutListeners.containsKey(view)) return
-            val listener =
-                View.OnLayoutChangeListener { target, _, _, _, _, _, _, _, _ ->
-                    synchronized(layoutListeners) {
-                        layoutListeners.remove(target)?.let(target::removeOnLayoutChangeListener)
-                    }
-                    if (!destroyed) findActivity(target)?.let { scheduleRefresh(it) }
+            val listener = View.OnLayoutChangeListener { target, _, _, _, _, _, _, _, _ ->
+                synchronized(layoutListeners) {
+                    layoutListeners.remove(target)?.let(target::removeOnLayoutChangeListener)
                 }
+                if (alive())
+                    findActivity(target)?.let { if (!applyReadyChat(it)) scheduleRefresh(it) }
+            }
             layoutListeners[view] = listener
             view.addOnLayoutChangeListener(listener)
         }
@@ -2597,27 +2648,27 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         if (!installedPhases.add(phase)) return true
         hookedMembers.add(member)
         return runCatching {
-                val handle =
-                    if (before == null)
-                        context.hooks.after(member) { param ->
-                            if (alive() && backgroundRenderingEnabled) after?.invoke(param)
-                        }
-                    else
-                        context.hooks.hook(
-                            member,
-                            object : ImmersiveHook() {
-                                override fun beforeHookedMethod(param: ImmersiveCall) {
-                                    if (alive() && backgroundRenderingEnabled) before.invoke(param)
-                                }
+            val handle =
+                if (before == null)
+                    context.hooks.after(member) { param ->
+                        if (alive() && backgroundRenderingEnabled) after?.invoke(param)
+                    }
+                else
+                    context.hooks.hook(
+                        member,
+                        object : ImmersiveHook() {
+                            override fun beforeHookedMethod(param: ImmersiveCall) {
+                                if (alive() && backgroundRenderingEnabled) before.invoke(param)
+                            }
 
-                                override fun afterHookedMethod(param: ImmersiveCall) {
-                                    if (alive() && backgroundRenderingEnabled) after?.invoke(param)
-                                }
-                            },
-                        )
-                hookResources.register { handle.close() }
-                true
-            }
+                            override fun afterHookedMethod(param: ImmersiveCall) {
+                                if (alive() && backgroundRenderingEnabled) after?.invoke(param)
+                            }
+                        },
+                    )
+            hookResources.register { handle.close() }
+            true
+        }
             .getOrElse {
                 hookedMembers.remove(member)
                 installedPhases.remove(phase)
@@ -2644,38 +2695,38 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             synchronized(pendingRefreshes) {
                 if (pendingRefreshes.containsKey(activity)) return@synchronized null
                 Runnable {
-                        val activity = activityRef.get() ?: return@Runnable
-                        val current =
-                            synchronized(pendingRefreshes) {
-                                if (pendingRefreshes[activity] !== refreshTask) false
-                                else {
-                                    pendingRefreshes.remove(activity)
-                                    true
-                                }
-                            }
-                        if (!current || !alive() || activity.isFinishing || activity.isDestroyed)
-                            return@Runnable
-                        // Resume/focus refreshes revisit prepared header rows once, including
-                        // preference descendants replaced without an adapter bind.
-                        homeLists.entries.toList().forEach { (list, slot) ->
-                            if (
-                                slot == BackgroundBeautySettings.Slot.CONTACTS &&
-                                    findActivity(list) === activity &&
-                                    list is ViewGroup
-                            ) {
-                                for (i in 0 until list.childCount) dirtyBoundRows[
-                                    list.getChildAt(i)] = true
+                    val activity = activityRef.get() ?: return@Runnable
+                    val current =
+                        synchronized(pendingRefreshes) {
+                            if (pendingRefreshes[activity] !== refreshTask) false
+                            else {
+                                pendingRefreshes.remove(activity)
+                                true
                             }
                         }
-                        applyForActivity(activity)
-
-                        if (retries > 0 && !destroyed) {
-                            main.postDelayed(
-                                { activityRef.get()?.let { scheduleRefresh(it, retries - 1) } },
-                                120L,
-                            )
+                    if (!current || !alive() || activity.isFinishing || activity.isDestroyed)
+                        return@Runnable
+                    // Resume/focus refreshes revisit prepared header rows once, including
+                    // preference descendants replaced without an adapter bind.
+                    homeLists.entries.toList().forEach { (list, slot) ->
+                        if (
+                            slot == BackgroundBeautySettings.Slot.CONTACTS &&
+                                findActivity(list) === activity &&
+                                list is ViewGroup
+                        ) {
+                            for (i in 0 until list.childCount) dirtyBoundRows[list.getChildAt(i)] =
+                                true
                         }
                     }
+                    applyForActivity(activity)
+
+                    if (retries > 0 && !destroyed) {
+                        main.postDelayed(
+                            { activityRef.get()?.let { scheduleRefresh(it, retries - 1) } },
+                            120L,
+                        )
+                    }
+                }
                     .also {
                         refreshTask = it
                         pendingRefreshes[activity] = it
@@ -2687,6 +2738,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     fun activityDestroyed(activity: Activity) {
         if (!destroyed) forgetActivity(activity)
     }
+
     fun resumed(activity: Activity) {
         if (!alive()) return
         // WeChat may rebuild opaque page surfaces while stopped without rebinding rows.
@@ -2732,21 +2784,83 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     fun onChatPageChanged(entered: Boolean) {
         if (!alive() || !backgroundRenderingEnabled) return
-        main.post {
-            if (!alive()) return@post
-            val launchers =
+        val update = Runnable {
+            if (!alive()) return@Runnable
+            val hosts =
                 synchronized(observedActivities) {
-                    observedActivities.keys.filter { it.javaClass.name == LAUNCHER_ACTIVITY }
+                    observedActivities.keys
+                        .filter {
+                            it.javaClass.name == LAUNCHER_ACTIVITY ||
+                                hasClassName(it, CHAT_ACTIVITY)
+                        }
+                        .toMutableSet()
                 }
-            launchers.forEach { activity ->
-                scheduleRefresh(activity, 1)
+            context.currentActivity()?.let(hosts::add)
+            hosts.forEach { activity ->
+                if (!entered || !applyReadyChat(activity)) scheduleRefresh(activity, 1)
                 invalidateWechatBackdrops(activity)
-
                 if (!entered) {
                     preparedRoots.entries.removeAll { it.value.first.get()?.activity === activity }
                     scheduleRefresh(activity, 1)
                 }
             }
+        }
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) update.run()
+        else main.post(update)
+    }
+
+    private var applyingReadyChat = false
+
+    /** First-entry fast path: only current in-memory pixels, on an attached native chat host. */
+    private fun applyReadyChat(activity: Activity): Boolean {
+        if (
+            applyingReadyChat ||
+                !alive() ||
+                activity.isFinishing ||
+                activity.isDestroyed ||
+                android.os.Looper.myLooper() != android.os.Looper.getMainLooper() ||
+                !prefs.getBoolean(BackgroundBeautySettings.KEY_ENABLE, false) ||
+                !hasBackgroundImage(BackgroundBeautySettings.Slot.CHAT)
+        )
+            return false
+        val revision = prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
+        val bitmap = context.cachedBitmap(BackgroundBeautySettings.Slot.CHAT) ?: return false
+        val host =
+            chatBackgroundHost(activity)?.takeIf { it.isAttachedToWindow && it.isShown }
+                ?: return false
+        if (revision != prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)) return false
+        val state = ensureState(activity)
+        val moving = chatMovingContent(host)
+        val opacity =
+            BackgroundBeautySettings.opacity(
+                prefs.getFloat(
+                    BackgroundBeautySettings.opacityKey(BackgroundBeautySettings.Slot.CHAT),
+                    BackgroundBeautySettings.DEFAULT_OPACITY,
+                )
+            )
+        val image =
+            synchronized(nativeChatImages) { nativeChatImages[activity]?.get() }
+                ?.takeIf { it.isAttachedToWindow && isDescendantOf(it, host) }
+        val surface = state.surfaces[moving]
+        val nativeImage = image?.let { state.nativeImages[it] }
+        if (
+            surface?.slot == BackgroundBeautySettings.Slot.CHAT &&
+                surface.appliedBitmap === bitmap &&
+                surface.appliedOpacity == opacity &&
+                moving.background === surface.appliedBackground &&
+                (image == null ||
+                    nativeImage?.appliedBitmap === bitmap &&
+                        image.drawable === nativeImage.appliedDrawable)
+        )
+            return true
+        applyingReadyChat = true
+        try {
+            synchronized(pendingLoads) { pendingLoads.remove(activity) }?.let(::cancelLoad)
+            state.loadedBitmaps[BackgroundBeautySettings.Slot.CHAT] = LoadedBitmap(revision, bitmap)
+            applyBitmap(state, BackgroundBeautySettings.Slot.CHAT, bitmap)
+            return state.surfaces[chatMovingContent(host)]?.appliedBitmap === bitmap
+        } finally {
+            applyingReadyChat = false
         }
     }
 
@@ -2786,6 +2900,35 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             synchronized(states) { states[activity] }
                 ?.let { state ->
                     restoreSlot(state, slot)
+                    if (slot != BackgroundBeautySettings.Slot.CHAT) {
+                        state.surfaces.entries
+                            .toList()
+                            .filter {
+                                it.value.slot == BackgroundBeautySettings.Slot.CHAT &&
+                                    !hasRunningChatAnimation(it.key)
+                            }
+                            .forEach { (view, snapshot) ->
+                                restoreSurface(view, snapshot)
+                                state.surfaces.remove(view)
+                            }
+                        state.nativeImages.entries
+                            .toList()
+                            .filter {
+                                it.value.slot == BackgroundBeautySettings.Slot.CHAT &&
+                                    !hasRunningChatAnimation(it.key)
+                            }
+                            .forEach { (view, snapshot) ->
+                                restoreNativeImage(view, snapshot)
+                                state.nativeImages.remove(view)
+                            }
+                        if (
+                            state.surfaces.any {
+                                it.value.slot == BackgroundBeautySettings.Slot.CHAT &&
+                                    hasRunningChatAnimation(it.key)
+                            }
+                        )
+                            scheduleRefresh(activity)
+                    }
                     restoreSharedSurfaces(state)
                     restoreSystemBars(state)
                 }
@@ -2799,16 +2942,16 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 applyBitmap(state, slot, loaded.bitmap)
                 return
             }
-        if (slot == BackgroundBeautySettings.Slot.WECHAT) {
-            preloadedHome
-                ?.takeIf { it.revision == revision && !it.bitmap.isRecycled }
-                ?.let { loaded ->
-                    preloadedHome = null
-                    state.loadedBitmaps[slot] = loaded
-                    applyBitmap(state, slot, loaded.bitmap)
-                    return
-                }
-        }
+        context
+            .cachedBitmap(slot)
+            ?.takeIf { revision == prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0) }
+            ?.let { bitmap ->
+                synchronized(pendingLoads) { pendingLoads.remove(activity) }?.let(::cancelLoad)
+                state.loadedBitmaps[slot] = LoadedBitmap(revision, bitmap)
+                trimLauncherBitmaps(state, slot)
+                applyBitmap(state, slot, bitmap)
+                return
+            }
         val existing = synchronized(pendingLoads) { pendingLoads[activity] }
         if (existing?.slot == slot && existing.revision == revision) return
         val request = LoadRequest(slot, revision)
@@ -2820,10 +2963,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         synchronized(pendingLoads) { pendingLoads[host] === request }
                     } == true
                 if (!active || !alive()) return@FutureTask Unit
-                val bitmap =
-                    runCatching { BackgroundBeautyStore.loadBitmap(context.hostContext(), slot) }
-                        .onFailure { HLog.e("$TAG 背景加载失败: $slot", it) }
-                        .getOrNull()
+                val bitmap = runCatching {
+                    BackgroundBeautyStore.loadBitmap(context.hostContext(), slot)
+                }.onFailure { HLog.e("$TAG 背景加载失败: $slot", it) }.getOrNull()
                 main.post {
                     val host = activityRef.get() ?: return@post
                     val current =
@@ -2851,7 +2993,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             BackgroundBeautySettings.KEY_ENABLE,
                             BackgroundBeautySettings.DEFAULT_ENABLE,
                         ) || !hasBackgroundImage(slot)
-                    ) return@post
+                    )
+                        return@post
                     if (resolveTarget(host) != slot) {
                         scheduleRefresh(host)
                         return@post
@@ -3573,6 +3716,25 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     if (view != null && hasClassName(view, className)) {
                         val activity = findActivity(view)
                         val state = activity?.let { states[it] ?: ensureState(it) }
+                        if (activity != null && state != null) {
+                            val revision = prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
+                            val loaded = state.loadedBitmaps[BackgroundBeautySettings.Slot.CHAT]
+                            var ancestor: View? = view
+                            var mounted = false
+                            if (loaded?.revision == revision && !loaded.bitmap.isRecycled) {
+                                repeat(32) {
+                                    val node = ancestor ?: return@repeat
+                                    val snapshot = state.surfaces[node]
+                                    if (
+                                        snapshot?.appliedBitmap === loaded.bitmap &&
+                                            node.background === snapshot.appliedBackground
+                                    )
+                                        mounted = true
+                                    ancestor = if (mounted) null else node.parent as? View
+                                }
+                            }
+                            if (!mounted) applyReadyChat(activity)
+                        }
 
                         if (
                             activity != null &&

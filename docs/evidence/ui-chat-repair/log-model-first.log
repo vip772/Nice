@@ -1,0 +1,27 @@
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:136:33: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                ^^^^^^
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:136:40: error: unresolved reference 'ScriptPluginSettings'.
+                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                       ^^^^^^^^^^^^^^^^^^^^
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:136:70: error: unresolved reference 'ScriptPluginSettings'.
+                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                                                     ^^^^^^^^^^^^^^^^^^^^
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:136:101: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                                                                                    ^^^
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:136:105: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                                                                                        ^
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:137:55: error: unresolved reference 'id'.
+                                this.configuration[it.id()] != configuration[it.id()]
+                                                      ^^
+/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt:137:81: error: unresolved reference 'id'.
+                                this.configuration[it.id()] != configuration[it.id()]
+                                                                                ^^
+Traceback (most recent call last):
+  File "/var/minis/shared/projects/Nice/scripts/check_log_clear_model.py", line 23, in <module>
+    subprocess.run(['java', '-Xmx256m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx256m', '-cp', '/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-build-tools-api-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-1.6.10.jar:/tmp/pl-kotlin-libs/annotations-13.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar:/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar', 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-classpath', '/tmp/nice-log-clear-r85thm8p:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar', '-d', '/tmp/nice-log-clear-r85thm8p', '/tmp/nice-log-clear-r85thm8p/LogClearModelChecks.kt']' returned non-zero exit status 1.

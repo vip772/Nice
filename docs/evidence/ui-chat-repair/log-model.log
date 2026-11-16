@@ -1,0 +1,2 @@
+PASS 20 production clear/operate cycles: busy never pulses, real snapshot read, in-flight dedup, status/clear failure recovery, queued host refresh preserves new logs, task refusal and late-page guard
+PASS extracted production model timing; queued provider/platform bodies are explicit doubles, UI/device flash remains acceptance

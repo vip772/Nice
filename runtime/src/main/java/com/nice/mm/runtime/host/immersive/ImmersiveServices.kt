@@ -43,6 +43,14 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
     internal fun isActive() = !closed && feature.isActive
 
+    /** Main-thread fast path: reference lookup only, never opens media or decodes. */
+    internal fun cachedBitmap(slot: BackgroundBeautySettings.Slot): Bitmap? {
+        if (!isActive()) return null
+        val reference = preferences.getString(slot.key, "").orEmpty()
+        if (reference.isBlank()) return null
+        return bitmaps.get(reference)?.takeUnless { it.isRecycled }
+    }
+
     private fun start() {
         val next = BackgroundBeautyRuntime(this)
         runtime = next
@@ -221,16 +229,15 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
         }
         try {
             synchronized(queued) {
-                val submitted =
-                    tasks.submit {
-                        ImmersiveServices.currentWork.set(owner)
-                        try {
-                            if (owner.isActive()) action.run()
-                        } finally {
-                            ImmersiveServices.currentWork.remove()
-                            synchronized(queued) { queued.remove(action) }
-                        }
+                val submitted = tasks.submit {
+                    ImmersiveServices.currentWork.set(owner)
+                    try {
+                        if (owner.isActive()) action.run()
+                    } finally {
+                        ImmersiveServices.currentWork.remove()
+                        synchronized(queued) { queued.remove(action) }
                     }
+                }
                 queued[action] = submitted
             }
         } catch (failure: java.util.concurrent.RejectedExecutionException) {
@@ -243,10 +250,12 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
         (action as? java.util.concurrent.Future<*>)?.cancel(false)
         synchronized(queued) { queued.remove(action) }?.cancel(false)
     }
+
     override fun close() {
         tasks.close()
         synchronized(queued) { queued.clear() }
     }
+
     override fun cleanupComplete() = tasks.size() == 0
 
     companion object {
@@ -256,8 +265,11 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
 
 internal class ImmersivePreferences(initial: Map<String, Any>) : SharedPreferences {
     private data class Snapshot(val values: Map<String, Any>, val revision: Int)
+
     @Volatile private var snapshot = Snapshot(initial.toMap(), 0)
-    private val values get() = snapshot.values
+    private val values
+        get() = snapshot.values
+
     private val listeners =
         java.util.concurrent.CopyOnWriteArraySet<
             SharedPreferences.OnSharedPreferenceChangeListener

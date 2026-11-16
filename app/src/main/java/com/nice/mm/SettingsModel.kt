@@ -587,7 +587,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun updateLoggingEnabled(enabled: Boolean) = operate(if (enabled) "日志已开启" else "日志已关闭") {
         store.update(ConfigSchema.LOGGING_ENABLED.id(), enabled)
     }
-    fun clearLogs() = operate("日志已清空") {
+    fun clearLogs() = operate("日志已清空", blocking = false, status = true) {
         val result = getApplication<Application>().contentResolver
             .call(ConfigStore.URI, "clear-logs", null, null) ?: error("日志清空失败")
         check(result.getBoolean("ok")) { "日志清空失败" }

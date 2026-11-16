@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "name": "immersive",
+      "command": "NICE_CHAT_WORK=/var/minis/workspace/first-chat-final python3 scripts/check_immersive_first_chat.py",
+      "returncode": 0,
+      "log": "immersive.log",
+      "scope": "Successful final production inputs, before evidence snapshot; raw host DEX not revalidated."
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "compose.log",
+      "scope": "Successful final production inputs, before evidence snapshot; raw host DEX not revalidated."
+    },
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "seconds": 33.47,
+      "log": "project.log"
+    },
+    {
+      "name": "log-model",
+      "command": "python3 scripts/check_log_clear_model.py",
+      "returncode": 0,
+      "seconds": 18.71,
+      "log": "log-model.log"
+    },
+    {
+      "name": "host-status",
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "returncode": 0,
+      "seconds": 7.17,
+      "log": "host-status.log"
+    }
+  ],
+  "input_count": 1042,
+  "unchanged_since_evidence_snapshot": true,
+  "changed": [],
+  "previous_attempt": "validation-first.json",
+  "test_only_correction": "Add required import after formatting removed it from the unexpanded template; production unchanged.",
+  "note": "Production SDK/Compose success logs precede hash snapshot; hashes bind final source, not a claim of precompile hash capture."
+}
