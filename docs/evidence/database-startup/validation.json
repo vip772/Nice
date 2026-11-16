@@ -1,0 +1,73 @@
+{
+  "base": "1743daa8c45533b0f5672cc9a3b11eebc8b6883f",
+  "results": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "project.log"
+    },
+    {
+      "name": "sdk",
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "returncode": 0,
+      "log": "sdk.log"
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "compose.log"
+    },
+    {
+      "name": "startup",
+      "command": "python3 scripts/check_host_database_startup.py",
+      "returncode": 0,
+      "log": "startup.log"
+    },
+    {
+      "name": "directory",
+      "command": "python3 scripts/check_payment_host_directory.py",
+      "returncode": 0,
+      "log": "directory.log"
+    },
+    {
+      "name": "payment-directory",
+      "command": "python3 scripts/check_payment_directory_runtime.py",
+      "returncode": 0,
+      "log": "payment-directory.log"
+    },
+    {
+      "name": "recovery",
+      "command": "python3 scripts/check_host_recovery_signals.py",
+      "returncode": 0,
+      "log": "recovery.log"
+    },
+    {
+      "name": "status",
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "returncode": 0,
+      "log": "status.log"
+    },
+    {
+      "name": "contacts",
+      "command": "python3 scripts/check_contact_transport.py",
+      "returncode": 0,
+      "log": "contacts.log"
+    },
+    {
+      "name": "pinned",
+      "command": "NICE_PINNED_WORK=/var/minis/workspace/db-startup-pinned python3 scripts/check_pinned_groups.py",
+      "returncode": 0,
+      "log": "pinned.log"
+    }
+  ],
+  "baseline": {
+    "command": "python3 scripts/check_host_database_startup.py --source-ref 1743daa",
+    "returncode": 1,
+    "expected": "Behavioral AssertionError after successful compilation; actual FAILED instead of WAITING.",
+    "log": "baseline-before.log"
+  },
+  "input_count": 1049,
+  "note": "SHA256 manifest captured at evidence collection after successful runs, not claimed as a precompile snapshot. Targeted startup check snapshots its production source inputs during execution. All production changes complete before final SDK/Compose and pinned runs; only added test coverage later. No Gradle/APK/ART/device/CI run."
+}

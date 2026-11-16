@@ -64,6 +64,31 @@ public final class PinnedGroupInstallChecks {
         try { registry.apply(config,3180); check(registry.states().get("pinned_groups").equals("FAILED")); }
         finally { RuntimeHookChecks.failInstall = false; }
         drain(registry); services.close();
+        for (String stage : List.of("database", "account", "write")) {
+            for (int round = 0; round < 20; round++) {
+                var startupErrors = new ArrayList<Throwable>();
+                var startupServices = new RuntimeServices(RuntimeHookChecks.api(), startupErrors::add);
+                Field capability = RuntimeServices.class.getDeclaredField("capabilities"); capability.setAccessible(true);
+                ((HostCapabilities)capability.get(startupServices)).register(HostDomains.DIRECTORY, HostDirectory::new);
+                var startup = new FeatureRegistry(ConfigSchema.standard(), startupServices, "com.tencent.mm", startupErrors::add);
+                startup.register(definition, context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, new Application()));
+                HostDirectory.ready = !stage.equals("database"); HostDirectory.accountReady = !stage.equals("account"); HostDirectory.writeReady = !stage.equals("write");
+                try {
+                    startup.apply(config, 3180);
+                    check(startup.states().get("pinned_groups").equals("WAITING") && startup.waitingForHost());
+                    check(active() == null && RuntimeHookChecks.hooks.isEmpty() && startupErrors.isEmpty());
+                    HostDirectory.ready = true; HostDirectory.accountReady = true; HostDirectory.writeReady = true;
+                    startup.apply(config, 3180);
+                    check(startup.states().get("pinned_groups").equals("ENABLED") && !startup.waitingForHost());
+                    check(active() != null && !RuntimeHookChecks.hooks.isEmpty());
+                } finally {
+                    HostDirectory.ready = true; HostDirectory.accountReady = true; HostDirectory.writeReady = true;
+                    drain(startup); startupServices.close();
+                }
+                check(startupErrors.isEmpty());
+            }
+        }
+        System.out.println("PASS real pinned installer: 20 database-null, 20 empty-account and 20 missing-write cold waits; no owner/hook leaks; explicit ready retry installs normally");
         System.out.println("PASS production pinned-group installer: default off, 25 full enable/close cycles, live config keeps owner/targets, native-install failure rollback, no active owner or hooks after cleanup (explicit platform/host doubles)");
     }
 }

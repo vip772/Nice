@@ -22,6 +22,7 @@ public final class HostRuntime implements AutoCloseable {
     private final ResourceScope resources;
     private final FeatureRegistry features;
     private final RuntimeServices services;
+    private com.nice.mm.runtime.platform.HostRecoverySignals recoverySignals;
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
@@ -56,13 +57,14 @@ public final class HostRuntime implements AutoCloseable {
         services = new RuntimeServices(api, error -> enqueueError("shared.callback", error));
         services.setRecovery(this::requestRefresh);
         resources.own(services);
-        features = new FeatureRegistry(ConfigStore.SCHEMA, services, "com.tencent.mm",
-                error -> enqueueError("feature.lifecycle", error));
+        features = FeatureRegistry.withFeatureErrors(ConfigStore.SCHEMA, services, "com.tencent.mm",
+                (feature, error) -> enqueueError("feature.lifecycle." + feature, error));
     }
     /** Runtime-owned recovery survives a failed feature generation and has no idle wakeups. */
     private void installRecoverySignals() throws Exception {
-        resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
-                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery() || reportPending), this::requestRefresh));
+        recoverySignals = resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
+                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery() || reportPending),
+                features::waitingForHost, this::requestRefresh));
     }
 
     public void start() {
@@ -171,6 +173,8 @@ public final class HostRuntime implements AutoCloseable {
             features.close();
             reportError("config.connect", failure);
             return false;
+        } finally {
+            if (recoverySignals != null) recoverySignals.dependenciesChanged();
         }
     }
     private static long elapsedMillis(long start) {
@@ -178,7 +182,8 @@ public final class HostRuntime implements AutoCloseable {
     }
     private String currentHealth(java.util.Map<String, String> states) {
         if (closed.get() || configurationUnavailable) return "加载或功能异常";
-        return states.containsValue("FAILED") ? "部分功能异常" : "已加载";
+        if (states.containsValue("FAILED")) return "部分功能异常";
+        return states.containsValue("WAITING") ? "等待微信初始化" : "已加载";
     }
     /** State is current registry/config health. Error history cannot overwrite a recovered generation. */
     private void publishStatus() {

@@ -59,6 +59,7 @@ internal fun LogPage(model: SettingsModel, modifier: Modifier) {
                     "ENABLED" -> "已安装"
                     "DISABLED" -> "已停用"
                     "FAILED" -> "安装或清理失败"
+                    "WAITING" -> "等待微信账户或数据库就绪"
                     "UNSUPPORTED" -> "当前微信版本或进程不支持"
                     "STARTING" -> "正在安装"
                     "STOPPING" -> "正在关闭"

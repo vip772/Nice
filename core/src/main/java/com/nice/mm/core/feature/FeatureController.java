@@ -7,21 +7,24 @@ import java.util.function.Consumer;
 
 /** Lifecycle operations are serialized; invalidation precedes resource cleanup. */
 public final class FeatureController implements AutoCloseable {
-    public enum State { DISABLED, STARTING, ENABLED, STOPPING, FAILED }
+    public enum State { DISABLED, STARTING, WAITING, ENABLED, STOPPING, FAILED }
     @FunctionalInterface public interface Installer { void install(Session session) throws Exception; }
     public static final class Session {
         private final ResourceScope resources;
         private final AtomicLong generation;
         private final long ticket;
-        private Session(ResourceScope resources, AtomicLong generation, long ticket) {
+        private final Runnable invalidated;
+        private Session(ResourceScope resources, AtomicLong generation, long ticket, Runnable invalidated) {
             this.resources = resources; this.generation = generation; this.ticket = ticket;
+            this.invalidated = invalidated;
         }
         public boolean isActive() { return generation.get() == ticket && !resources.isClosed(); }
         /** Installation failure invalidates callbacks before best-effort resource rollback. */
         boolean abortInstallation() {
-            boolean invalidated = generation.compareAndSet(ticket, ticket + 1);
+            boolean changed = generation.compareAndSet(ticket, ticket + 1);
+            if (changed) invalidated.run();
             resources.close();
-            return invalidated;
+            return changed;
         }
         public <T extends AutoCloseable> T acquire(ResourceScope.Acquisition<T> acquisition) throws Exception {
             return resources.acquire(acquisition);
@@ -34,6 +37,7 @@ public final class FeatureController implements AutoCloseable {
     private final String id;
     private final int capacity;
     private final Consumer<Throwable> errors;
+    private final Runnable invalidated;
     private final AtomicLong generation = new AtomicLong();
     private volatile State state = State.DISABLED;
     private volatile Session activeSession;
@@ -41,9 +45,13 @@ public final class FeatureController implements AutoCloseable {
     private boolean transitioning;
 
     public FeatureController(String id, int capacity, Consumer<Throwable> errors) {
+        this(id, capacity, errors, () -> { });
+    }
+    FeatureController(String id, int capacity, Consumer<Throwable> errors, Runnable invalidated) {
         if (!Objects.requireNonNull(id).matches("[a-z][a-z0-9_.]{0,79}") || capacity < 1)
             throw new IllegalArgumentException("Invalid feature metadata");
         this.id=id; this.capacity=capacity; this.errors=Objects.requireNonNull(errors);
+        this.invalidated=Objects.requireNonNull(invalidated);
     }
     public String id() { return id; }
     public State state() {
@@ -65,15 +73,22 @@ public final class FeatureController implements AutoCloseable {
         scope=next;
         long ticket=generation.incrementAndGet();
         try {
-            Session session = new Session(next,generation,ticket);
+            Session session = new Session(next,generation,ticket,invalidated);
             activeSession = session;
             installer.install(session);
             if (!session.isActive()) throw new IllegalStateException("Feature installation aborted");
             state=State.ENABLED;
             return true;
         } catch (Throwable failure) {
-            generation.incrementAndGet(); next.close(); scope=next.size()==0?null:next; activeSession=null; state=State.FAILED;
-            report(failure);
+            generation.incrementAndGet();
+            next.close();
+            scope = next.size() == 0 ? null : next;
+            activeSession = null;
+            // Only the exact readiness signal, with fully released resources, may wait quietly.
+            // A cleanup failure still reports FAILED and keeps its ownership for explicit retry.
+            boolean waiting = failure instanceof com.nice.mm.core.host.HostNotReadyException && scope == null;
+            state = waiting ? State.WAITING : State.FAILED;
+            if (!waiting) report(failure);
             return false;
         } finally { transitioning=false; }
     }

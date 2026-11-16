@@ -115,6 +115,12 @@ internal class GroupBarContacts(private val owner: GroupBarServices) {
         )
     private val snapshots = owner.feature.cache<String, Pair<Set<String>, Set<String>>>()
 
+    init {
+        if (account.isBlank() || writes.get() == null || core.get() == null)
+            throw com.nice.mm.core.host.HostNotReadyException()
+        if (!sameAccount()) throw IllegalStateException("Pinned group account changed during installation")
+    }
+
     fun observes(value: Any?) =
         owner.isActive() && value != null && (value === writes.get() || value === core.get())
 

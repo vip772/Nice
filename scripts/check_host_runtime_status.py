@@ -86,9 +86,10 @@ public final class ContentResolver {
  'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
  public static void install(android.app.Application app,io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){}
 }''',
- 'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals {
- public static java.util.function.BooleanSupplier needed;public static Runnable refresh;
- public static AutoCloseable open(android.app.Application app,java.util.function.BooleanSupplier needed,Runnable refresh){HostRecoverySignals.needed=needed;HostRecoverySignals.refresh=refresh;return ()->{};}
+ 'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals implements AutoCloseable {
+ public static java.util.function.BooleanSupplier needed,waiting;public static Runnable refresh;
+ public static HostRecoverySignals open(android.app.Application app,java.util.function.BooleanSupplier needed,java.util.function.BooleanSupplier waiting,Runnable refresh){HostRecoverySignals.needed=needed;HostRecoverySignals.waiting=waiting;HostRecoverySignals.refresh=refresh;return new HostRecoverySignals();}
+ public void dependenciesChanged(){}public void close(){}
 }''',
  'com/nice/mm/runtime/RuntimeServices.java': '''package com.nice.mm.runtime;
 public class RuntimeServices implements com.nice.mm.core.feature.FeatureResources,AutoCloseable {
@@ -160,6 +161,15 @@ public class HostStatusChecks {
    check(status().getString("feature."+feature.id()).equals("ENABLED"));
    java.nio.file.Files.deleteIfExists(new java.io.File(android.content.Context.directory, "runtime-status.json").toPath());
   }
+  long waitingAt=System.currentTimeMillis()+500;
+  var waiting=report("44444444-4444-4444-4444-444444444444",waitingAt,1,"loaded","等待微信初始化");
+  waiting.putString("feature.auto_transfer","WAITING");accept.invoke(diagnostics,waiting,true);
+  check(status().getString("state").equals("等待微信初始化")&&status().getString("feature.auto_transfer").equals("WAITING"));
+  var waitingLogs=status().getStringArrayList("logs");check(waitingLogs.size()==1&&waitingLogs.get(0).contains("模块已加载 | 等待微信初始化")&&!waitingLogs.get(0).contains("模块加载成功"));
+  var ready=report("44444444-4444-4444-4444-444444444444",waitingAt,2,"state","已加载");
+  ready.putString("feature.auto_transfer","ENABLED");accept.invoke(diagnostics,ready,true);
+  check(status().getString("feature.auto_transfer").equals("ENABLED")&&status().getStringArrayList("logs").equals(waitingLogs));
+  java.nio.file.Files.deleteIfExists(new java.io.File(android.content.Context.directory,"runtime-status.json").toPath());
   long now=System.currentTimeMillis()+1000;String session="11111111-1111-1111-1111-111111111111";
   accept.invoke(diagnostics,report(session,now,1,"loaded","已加载"),true);
   accept.invoke(diagnostics,report(session,now,3,"state","已加载"),true);

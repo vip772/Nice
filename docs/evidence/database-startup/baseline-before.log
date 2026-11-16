@@ -1,0 +1,13 @@
+Production sources=1743daa; SHA256=eee88f8bb397f35e761d1956afe991f5eac6eab9b4f82502e9b750915556c65a
+Exception in thread "main" java.lang.AssertionError: regression: cold null database must be WAITING; actual=FAILED
+	at com.nice.mm.runtime.DatabaseStartupChecks.check(DatabaseStartupChecks.java:23)
+	at com.nice.mm.runtime.DatabaseStartupChecks.baselineBehavior(DatabaseStartupChecks.java:61)
+	at com.nice.mm.runtime.DatabaseStartupChecks.main(DatabaseStartupChecks.java:259)
+Traceback (most recent call last):
+  File "/var/minis/shared/projects/Nice/scripts/check_host_database_startup.py", line 96, in <module>
+    main()
+  File "/var/minis/shared/projects/Nice/scripts/check_host_database_startup.py", line 85, in main
+    subprocess.run(['java', '-ea', '-cp', str(classes), 'com.nice.mm.runtime.DatabaseStartupChecks',
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-cp', '/tmp/nice-database-startup-zjvssqsk/classes', 'com.nice.mm.runtime.DatabaseStartupChecks', '20', '/tmp/nice-database-startup-zjvssqsk/bad-signature']' returned non-zero exit status 1.

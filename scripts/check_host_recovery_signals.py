@@ -7,6 +7,8 @@ root = Path(__file__).resolve().parents[1]
 fixtures = {
     'android/app/Activity.java': 'package android.app; public class Activity {}',
     'android/os/Bundle.java': 'package android.os; public class Bundle {}',
+    'android/os/Looper.java': 'package android.os;public class Looper {public static Looper getMainLooper(){return new Looper();}}',
+    'android/os/Handler.java': 'package android.os;public class Handler {public Handler(Looper looper){}public boolean postDelayed(Runnable action,long delay){throw new AssertionError("Legacy event-only adapter must not arm timers");}public void removeCallbacks(Runnable action){}}',
     'android/app/Application.java': '''package android.app;
 import android.os.Bundle;
 public class Application {

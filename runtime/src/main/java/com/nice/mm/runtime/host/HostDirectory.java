@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host;
 import android.database.Cursor;
 import com.nice.mm.runtime.config.ContactDirectoryProtocol;
 import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.host.HostNotReadyException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -28,8 +29,7 @@ public final class HostDirectory implements AutoCloseable {
         HostEnvironment.requireWorker();
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
         if (argument == null || argument.length() > 512) throw new IllegalArgumentException("Directory argument budget");
-        Object db = database.get(HostReflection.invoke(storage, null));
-        if (db == null) throw new IllegalStateException("Host database unavailable");
+        Object db = databaseIdentity();
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{argument})) {
             if (cursor == null || !cursor.moveToFirst() || cursor.isNull(0)) return "";
             String value = cursor.getString(0);
@@ -42,21 +42,28 @@ public final class HostDirectory implements AutoCloseable {
     public Object databaseIdentity() throws Exception {
         HostEnvironment.requireWorker();
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
-        Object wrapper = database.get(HostReflection.invoke(storage, null));
-        if (wrapper == null) throw new IllegalStateException("Host database unavailable");
+        Object accountStorage = HostReflection.invoke(storage, null);
+        if (accountStorage == null) throw new HostNotReadyException();
+        Object wrapper = database.get(accountStorage);
+        if (wrapper == null) throw new HostNotReadyException();
         return wrapper;
     }
     /** Verified 3180 wrapper ownership, never invoked by a high-frequency hook. */
     public Object writeDatabaseIdentity() throws Exception {
         Object wrapper = databaseIdentity();
         String name = wrapper.getClass().getName();
-        if (name.equals("kh5.z") || name.equals("b83.l"))
-            return HostReflection.findField(wrapper.getClass(), "a").get(wrapper);
+        if (name.equals("kh5.z") || name.equals("b83.l")) {
+            Object writable = HostReflection.findField(wrapper.getClass(), "a").get(wrapper);
+            if (writable == null) throw new HostNotReadyException();
+            return writable;
+        }
         if (name.equals("kh5.b0")) {
             Object holder = HostReflection.findField(wrapper.getClass(), "b").get(wrapper);
-            if (holder == null) throw new IllegalStateException("Host database holder unavailable");
+            if (holder == null) throw new HostNotReadyException();
             Object primary = HostReflection.findField(holder.getClass(), "a").get(holder);
-            return primary != null ? primary : HostReflection.findField(holder.getClass(), "b").get(holder);
+            Object writable = primary != null ? primary : HostReflection.findField(holder.getClass(), "b").get(holder);
+            if (writable == null) throw new HostNotReadyException();
+            return writable;
         }
         throw new IllegalStateException("Unsupported payment database wrapper");
     }
@@ -110,7 +117,9 @@ public final class HostDirectory implements AutoCloseable {
         return scalar("SELECT substr(chatroomname,1,513) FROM chatroom WHERE rowid=? LIMIT 1", row, 512);
     }
     public String account() throws Exception {
-        return scalar("SELECT substr(value,1,513) FROM userinfo WHERE id=?", "2", 512);
+        String account = scalar("SELECT substr(value,1,513) FROM userinfo WHERE id=?", "2", 512);
+        if (account.isBlank()) throw new HostNotReadyException();
+        return account;
     }
     /** Bounded notification avatar URL from the same account database. */
     public String avatarUrl(String id) throws Exception {
@@ -142,8 +151,7 @@ public final class HostDirectory implements AutoCloseable {
         return name.isEmpty() ? displayName(member) : name;
     }
     private String roomMemberName(String group, String member, boolean roomData) throws Exception {
-        Object db = database.get(HostReflection.invoke(storage, null));
-        if (db == null) throw new IllegalStateException("Host database unavailable");
+        Object db = databaseIdentity();
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db,
                 "SELECT " + (roomData ? "substr(roomdata,1,262145)" : "NULL")
                     + ",substr(memberlist,1,262145),substr(displayname,1,262145) FROM chatroom WHERE chatroomname=? LIMIT 1", new String[]{group})) {
@@ -164,8 +172,7 @@ public final class HostDirectory implements AutoCloseable {
     public List<String> groups() throws Exception {
         HostEnvironment.requireWorker();
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
-        Object db = database.get(HostReflection.invoke(storage, null));
-        if (db == null) throw new IllegalStateException("Host database unavailable");
+        Object db = databaseIdentity();
         var result = new java.util.ArrayList<String>();
         int chars = 0;
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db,

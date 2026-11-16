@@ -17,18 +17,34 @@ public final class FeatureRegistry implements AutoCloseable {
     private final ConfigSchema schema;
     private final FeatureResources resources;
     private final String process;
-    private final Consumer<Throwable> errors;
+    private final java.util.function.BiConsumer<String, Throwable> errors;
     private boolean started;
     private final Map<String, String> availability = new LinkedHashMap<>();
     private volatile boolean recoveryNeeded;
-    /** Constant-time lifecycle signal gate; failed installs wait for host events, never poll. */
-    public boolean needsRecovery() { return recoveryNeeded; }
+    private volatile boolean hostWaiting;
+    private final java.util.concurrent.atomic.AtomicLong invalidationRevision = new java.util.concurrent.atomic.AtomicLong();
+    private volatile long appliedInvalidation;
+    /** Constant-time event gate; also observes asynchronous generation invalidation. */
+    public boolean needsRecovery() { return recoveryNeeded || invalidationRevision.get() != appliedInvalidation; }
+    public boolean waitingForHost() { return hostWaiting; }
 
     public FeatureRegistry(ConfigSchema schema, FeatureResources resources, String process, Consumer<Throwable> errors) {
+        this(adapt(errors), schema, resources, process);
+    }
+    public static FeatureRegistry withFeatureErrors(ConfigSchema schema, FeatureResources resources, String process,
+                           java.util.function.BiConsumer<String, Throwable> errors) {
+        return new FeatureRegistry(errors, schema, resources, process);
+    }
+    private FeatureRegistry(java.util.function.BiConsumer<String, Throwable> errors,
+                            ConfigSchema schema, FeatureResources resources, String process) {
         this.schema = Objects.requireNonNull(schema);
         this.resources = Objects.requireNonNull(resources);
         this.process = Objects.requireNonNull(process);
         this.errors = Objects.requireNonNull(errors);
+    }
+    private static java.util.function.BiConsumer<String, Throwable> adapt(Consumer<Throwable> errors) {
+        Objects.requireNonNull(errors);
+        return (feature, failure) -> errors.accept(failure);
     }
     public synchronized void register(FeatureDefinition definition, Installer installer) {
         Objects.requireNonNull(definition);
@@ -36,7 +52,8 @@ public final class FeatureRegistry implements AutoCloseable {
         if (started || definitions.containsKey(definition.id()) || !schema.keys().containsAll(definition.settings()))
             throw new IllegalArgumentException("Invalid or late feature registration");
         resources.validateDefinition(definition);
-        FeatureController controller = new FeatureController(definition.id(), definition.resourceLimit(), errors);
+        FeatureController controller = new FeatureController(definition.id(), definition.resourceLimit(),
+                failure -> errors.accept(definition.id(), failure), invalidationRevision::incrementAndGet);
         definitions.put(definition.id(), definition);
         installers.put(definition.id(), installer);
         controllers.put(definition.id(), controller);
@@ -44,7 +61,9 @@ public final class FeatureRegistry implements AutoCloseable {
     public synchronized void apply(Map<String, ?> input, long hostVersion) {
         Map<String, Object> config = schema.validate(input);
         started = true;
+        long observedInvalidation = invalidationRevision.get();
         boolean failed = false;
+        boolean waiting = false;
         for (FeatureDefinition definition : definitions.values()) {
             FeatureController controller = controllers.get(definition.id());
             boolean supported = definition.processes().contains(process) && definition.versions().contains(hostVersion);
@@ -60,11 +79,18 @@ public final class FeatureRegistry implements AutoCloseable {
             Map<String, Object> snapshot = Map.copyOf(settings);
             if (!sameInstallation(definition, snapshot, applied.get(definition.id()))) controller.close();
             if (controller.enable(session -> installers.get(definition.id()).install(
-                    new FeatureContext(definition, snapshot, session, resources, errors))))
+                    new FeatureContext(definition, snapshot, session, resources,
+                            failure -> errors.accept(definition.id(), failure)))))
                 applied.put(definition.id(), snapshot);
-            else { applied.remove(definition.id()); failed = true; }
+            else {
+                applied.remove(definition.id());
+                failed = true;
+                waiting |= controller.state() == FeatureController.State.WAITING;
+            }
         }
+        hostWaiting = waiting;
         recoveryNeeded = failed;
+        appliedInvalidation = observedInvalidation;
     }
     public synchronized Map<String, String> states() {
         Map<String, String> result = new LinkedHashMap<>();
@@ -105,5 +131,7 @@ public final class FeatureRegistry implements AutoCloseable {
         applied.clear();
         availability.clear();
         recoveryNeeded = false;
+        hostWaiting = false;
+        appliedInvalidation = invalidationRevision.get();
     }
 }

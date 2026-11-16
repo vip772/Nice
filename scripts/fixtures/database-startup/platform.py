@@ -1,0 +1,84 @@
+"""Explicit JVM-only Android and host field protocol doubles."""
+fixtures = {
+'android/os/Bundle.java': '''package android.os;
+public class Bundle {
+ private final java.util.Map<String,Object> values=new java.util.HashMap<>();
+ public void putString(String k,String v){values.put(k,v);}public String getString(String k){return (String)values.get(k);}
+ public String getString(String k,String fallback){String v=getString(k);return v==null?fallback:v;}
+ public void putBoolean(String k,boolean v){values.put(k,v);}public boolean getBoolean(String k){return Boolean.TRUE.equals(values.get(k));}
+ public void putByteArray(String k,byte[] v){values.put(k,v);}public byte[] getByteArray(String k){return (byte[])values.get(k);}
+ public void putLong(String k,long v){values.put(k,v);}public long getLong(String k){Object v=values.get(k);return v instanceof Number n?n.longValue():0L;}
+}''',
+'android/os/Looper.java': '''package android.os;
+public final class Looper {
+ private static final Looper MAIN=new Looper();private static final ThreadLocal<Boolean> UI=ThreadLocal.withInitial(()->false);
+ public static Looper getMainLooper(){return MAIN;}public static Looper myLooper(){return UI.get()?MAIN:null;}
+ public static void onMain(Runnable action){boolean old=UI.get();UI.set(true);try{action.run();}finally{UI.set(old);}}
+}''',
+'android/os/Handler.java': '''package android.os;
+public final class Handler {
+ private record Task(Handler owner,Runnable action,long at,long sequence){}
+ private static final java.util.List<Task> tasks=new java.util.ArrayList<>();
+ public static final java.util.List<Long> delays=new java.util.ArrayList<>();
+ public static long now,sequence;public static int instances,maximum;public static boolean rejecting;
+ public Handler(){instances++;}public Handler(Looper looper){instances++;}
+ public boolean post(Runnable action){return postDelayed(action,0);}
+ public boolean postDelayed(Runnable action,long delay){synchronized(Handler.class){if(rejecting)return false;delays.add(delay);tasks.add(new Task(this,action,now+delay,++sequence));maximum=Math.max(maximum,tasks.size());return true;}}
+ public void removeCallbacks(Runnable action){synchronized(Handler.class){tasks.removeIf(t->t.owner==this&&t.action==action);}}
+ public void removeCallbacksAndMessages(Object token){synchronized(Handler.class){tasks.removeIf(t->t.owner==this);}}
+ public static synchronized int pending(){return tasks.size();}
+ public static synchronized long nextDelay(){return tasks.stream().mapToLong(t->t.at-now).min().orElse(-1);}
+ public static synchronized Runnable captured(){if(tasks.size()!=1)throw new AssertionError("regression: exactly one callback to capture");return tasks.get(0).action;}
+ public static void drain(){advance(0);}
+ public static void advance(long amount){if(amount<0)throw new IllegalArgumentException();long end; synchronized(Handler.class){end=now+amount;}
+  for(int count=0;count<1000;count++){
+   Task next;synchronized(Handler.class){next=tasks.stream().filter(t->t.at<=end).min(java.util.Comparator.comparingLong(Task::at).thenComparingLong(Task::sequence)).orElse(null);if(next==null){now=end;return;}tasks.remove(next);now=next.at;}
+   Looper.onMain(next.action);
+  }throw new AssertionError("regression: unbounded virtual callbacks");
+ }
+ public static synchronized void reset(){if(!tasks.isEmpty())throw new AssertionError("regression: previous test leaked callbacks");now=0;sequence=0;instances=0;maximum=0;rejecting=false;delays.clear();}
+}''',
+'android/app/Activity.java':'package android.app;public class Activity {}',
+'android/app/Application.java':'''package android.app;
+public class Application extends android.content.Context {
+ public interface ActivityLifecycleCallbacks {
+  void onActivityCreated(Activity a,android.os.Bundle b);void onActivityStarted(Activity a);void onActivityResumed(Activity a);void onActivityPaused(Activity a);void onActivityStopped(Activity a);void onActivitySaveInstanceState(Activity a,android.os.Bundle b);void onActivityDestroyed(Activity a);
+ }
+ public volatile ActivityLifecycleCallbacks listener;public int registrations,removals;public boolean failRegister,failRemove;
+ public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks next){listener=next;registrations++;if(failRegister)throw new IllegalStateException("register");}
+ public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks value){removals++;if(failRemove)throw new IllegalStateException("remove");if(listener==value)listener=null;}
+}''',
+'android/database/Cursor.java':'package android.database;public interface Cursor extends AutoCloseable {boolean moveToFirst();boolean moveToNext();boolean isNull(int column);String getString(int column);byte[] getBlob(int column);void close();}',
+'com/nice/mm/runtime/host/HostEnvironment.java':'''package com.nice.mm.runtime.host;
+public final class HostEnvironment {public static void requireWorker(){if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new IllegalStateException("main-thread fixture");}}''',
+'b41/u1.java':'package b41;public class u1 {public static String l(String member,String group){return member;}}',
+'gp0/j1.java':'''package gp0;
+public class j1 {
+ public static b0 storage;public static RuntimeException failure;public static int calls;
+ public static b0 x(){calls++;if(failure!=null)throw failure;return storage;}
+ public static void ready(){failure=null;storage=new b0();storage.f=new qf5.k0();}
+}''',
+'gp0/b0.java':'package gp0;public class b0 {public qf5.k0 f;}',
+'qf5/k0.java':'''package qf5;
+public class k0 {public Object a=new Object();public static String account="fixture-account";public static int opened,closed;public static RuntimeException queryFailure;
+ public android.database.Cursor B(String sql,String[] args){if(queryFailure!=null)throw queryFailure;opened++;
+ return new android.database.Cursor(){public boolean moveToFirst(){return true;}public boolean moveToNext(){return false;}public boolean isNull(int i){return false;}public String getString(int i){return account;}public byte[] getBlob(int i){return new byte[0];}public void close(){closed++;}};}
+}''',
+'kh5/z.java':'package kh5;public class z extends qf5.k0 {}',
+'b83/l.java':'package b83;public class l extends qf5.k0 {}',
+'kh5/b0.java':'package kh5;public class b0 extends qf5.k0 {public Holder b;public static class Holder {public Object a,b;}}',
+'android/content/ContentResolver.java':'''package android.content;
+public final class ContentResolver {
+ public volatile java.util.Map<String,Object> configuration=com.nice.mm.core.config.ConfigSchema.standard().defaults();
+ public volatile boolean configFail;public volatile int snapshots;public android.database.ContentObserver observer;
+ public final java.util.List<android.os.Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
+ public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver next){observer=next;}
+ public void unregisterContentObserver(android.database.ContentObserver previous){if(observer==previous)observer=null;}
+ public android.os.Bundle call(Object uri,String method,String arg,android.os.Bundle request){
+  var reply=new android.os.Bundle();if(method.equals("report")){reports.add(request);reply.putBoolean("ok",true);return reply;}
+  if(!method.equals("snapshot"))throw new AssertionError(method);snapshots++;if(configFail)throw new IllegalStateException("config fixture");
+  try{reply.putByteArray("config",com.nice.mm.core.config.ConfigCodec.encode(com.nice.mm.core.config.ConfigSchema.standard(),configuration,true));}catch(java.io.IOException e){throw new IllegalStateException(e);}
+  reply.putBoolean("ok",true);reply.putString("paymentEpoch","first");return reply;
+ }
+}''',
+}
