@@ -31,6 +31,22 @@ public final class ConfigStore {
         if (Looper.myLooper() == Looper.getMainLooper())
             throw new RejectedExecutionException("Configuration storage requires worker");
     }
+    /** Host writer may update only its own validated user settings. */
+    public void updatePinnedGroups(android.os.Bundle changes) throws IOException {
+        requireWorker();
+        synchronized (LOCK) {
+            var values = new TreeMap<>(readLocked());
+            for (String name : changes.keySet()) {
+                var key = com.nice.mm.core.feature.PinnedGroupSettings.BY_SOURCE_KEY.get(name);
+                @SuppressWarnings("deprecation") Object value = changes.get(name);
+                if (key == null || !key.accepts(value)) throw new IllegalArgumentException("Invalid pinned group setting");
+                values.put(key.id(), value);
+            }
+            validatePinnedGroups(values);
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+        }
+        notifyCommitted();
+    }
     public void updateHome(android.os.Bundle changes) throws IOException {
         requireWorker();
         synchronized (LOCK) {
@@ -301,7 +317,15 @@ public final class ConfigStore {
         }
     }
     /** Keep malformed or oversized rule collections out of the persisted settings. */
+    private static void validatePinnedGroups(Map<String, ?> values) throws IOException {
+        Object value = values.get(com.nice.mm.core.feature.PinnedGroupSettings.GROUPS.id());
+        if (value instanceof String text) {
+            try { com.nice.mm.runtime.host.groupbar.GroupBarStore.validate(text); }
+            catch (Exception invalid) { throw new IOException("Invalid pinned groups", invalid); }
+        }
+    }
     private static void validatePaymentCollections(Map<String, ?> values) throws IOException {
+        validatePinnedGroups(values);
         for (String name : List.of("hb_rule_templates_v1", "hb_rule_bindings_v1",
                 "hb_reply_items_v1", "hb_reply_group_items_v1", "transfer_rule_templates_v1",
                 "transfer_rule_bindings_v1", "transfer_reply_items_v1", "transfer_reply_group_items_v1")) {

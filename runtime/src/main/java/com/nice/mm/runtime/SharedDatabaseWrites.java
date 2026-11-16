@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Reviewed payment/self-recall coexistence: at most three targets and two owners per target. */
+/** Exact three-backend writes: recall outside payment, then read-only pinned-group observation. */
 final class SharedDatabaseWrites {
     @FunctionalInterface
     interface Installer {
@@ -53,22 +53,71 @@ final class SharedDatabaseWrites {
         this.errors = errors;
     }
 
+    /** Existing modifying owners only; pinned groups never receive a modifying invocation. */
     static boolean accepts(Executable method, String feature) {
-        if (!("auto_redpacket".equals(feature) || "anti_recall".equals(feature))
-                || !(method instanceof Method target)
-                || !target.getName().equals("updateWithOnConflict")
-                || target.getReturnType() != int.class) return false;
-        String owner = target.getDeclaringClass().getName();
-        return (owner.equals("com.tencent.wcdb.database.SQLiteDatabase")
+        int operation = operation(method);
+        return operation != 0 && (feature.equals("auto_redpacket")
+                || operation == 2 && feature.equals("anti_recall"));
+    }
+
+    static boolean acceptsAfter(Executable method, String feature) {
+        return feature.equals("pinned_groups") && operation(method) != 0;
+    }
+
+    private static int operation(Executable executable) {
+        if (!(executable instanceof Method method)
+                || java.lang.reflect.Modifier.isStatic(method.getModifiers())) return 0;
+        String owner = method.getDeclaringClass().getName();
+        if (!(owner.equals("com.tencent.wcdb.database.SQLiteDatabase")
                 || owner.equals("com.tencent.wcdb.compat.SQLiteDatabase")
-                || owner.equals("android.database.sqlite.SQLiteDatabase"))
-                && Arrays.equals(target.getParameterTypes(), new Class<?>[]{String.class,
-                    ContentValues.class, String.class, String[].class, int.class});
+                || owner.equals("android.database.sqlite.SQLiteDatabase"))) return 0;
+        Class<?>[] args = method.getParameterTypes();
+        if (method.getName().equals("insertWithOnConflict") && method.getReturnType() == long.class
+                && Arrays.equals(args, new Class<?>[]{String.class, String.class, ContentValues.class, int.class})) return 1;
+        if (method.getName().equals("updateWithOnConflict") && method.getReturnType() == int.class
+                && Arrays.equals(args, new Class<?>[]{String.class, ContentValues.class, String.class, String[].class, int.class})) return 2;
+        if (method.getName().equals("delete") && method.getReturnType() == int.class
+                && Arrays.equals(args, new Class<?>[]{String.class, String.class, String[].class})) return 3;
+        return 0;
+    }
+
+    AutoCloseable after(Executable method, String feature, Consumer<FeatureInvocation> observer) throws Exception {
+        Objects.requireNonNull(observer);
+        if (!acceptsAfter(method, feature)) throw new IllegalArgumentException("Unsupported database observer");
+        return register(method, feature, call -> {
+            Object result = call.proceed();
+            observer.accept(new FeatureInvocation() {
+                public Object receiver() { return call.receiver(); }
+                public Object argument(int index) { return call.argument(index); }
+                public int argumentCount() { return call.argumentCount(); }
+                public Object result() { return result; }
+                public void argument(int index, Object value) { throw readOnly(); }
+                public Object proceed() { throw readOnly(); }
+                public Object proceedWith(Object receiver, Object[] args) { throw readOnly(); }
+                private UnsupportedOperationException readOnly() {
+                    return new UnsupportedOperationException("Database observation is read-only");
+                }
+            });
+            return result;
+        });
     }
 
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor action) throws Exception {
         Objects.requireNonNull(action);
         if (!accepts(method, feature)) throw new IllegalArgumentException("Unsupported database write owner or target");
+        return register(method, feature, action);
+    }
+
+    private static int order(String feature) {
+        return switch (feature) {
+            case "anti_recall" -> 0;
+            case "auto_redpacket" -> 1;
+            case "pinned_groups" -> 2;
+            default -> throw new IllegalArgumentException("Unsupported database owner");
+        };
+    }
+
+    private AutoCloseable register(Executable method, String feature, FeatureInterceptor action) throws Exception {
         Callback callback = new Callback(feature, action);
         AutoCloseable permit = handles.reserve(feature, 1);
         AutoCloseable paymentPermit;
@@ -86,7 +135,7 @@ final class SharedDatabaseWrites {
             synchronized (targets) {
                 target = targets.get(method);
                 if (target == null) {
-                    if (targets.size() >= 3) throw new RejectedExecutionException("Database write target capacity");
+                    if (targets.size() >= 9) throw new RejectedExecutionException("Database write target capacity");
                     target = new Target();
                     targets.put(method, target);
                     created = true;
@@ -100,10 +149,7 @@ final class SharedDatabaseWrites {
                 // Allocate before native installation. No fallible registration work follows a new hook.
                 next = Arrays.copyOf(target.callbacks, target.callbacks.length + 1);
                 next[next.length - 1] = callback;
-                if (next.length == 2 && next[1].feature.equals("anti_recall")) {
-                    next[1] = next[0];
-                    next[0] = callback;
-                }
+                Arrays.sort(next, java.util.Comparator.comparingInt(value -> order(value.feature)));
                 subscription = new Subscription(method, target, callback, permit, paymentPermit);
                 if (!created) target.callbacks = next;
             }
@@ -149,10 +195,13 @@ final class SharedDatabaseWrites {
             synchronized (targets) {
                 callback.active = false;
                 Callback[] previous = target.callbacks;
-                if (previous.length == 1 && previous[0] == callback) target.callbacks = EMPTY;
-                else if (previous.length == 2) {
-                    if (previous[0] == callback) target.callbacks = new Callback[]{previous[1]};
-                    else if (previous[1] == callback) target.callbacks = new Callback[]{previous[0]};
+                int index = -1;
+                for (int i = 0; i < previous.length; i++) if (previous[i] == callback) { index = i; break; }
+                if (index >= 0) {
+                    Callback[] remaining = previous.length == 1 ? EMPTY : new Callback[previous.length - 1];
+                    System.arraycopy(previous, 0, remaining, 0, index);
+                    System.arraycopy(previous, index + 1, remaining, index, previous.length - index - 1);
+                    target.callbacks = remaining;
                 }
                 last = target.callbacks.length == 0;
                 if (last) target.closing = true;
@@ -213,7 +262,11 @@ final class SharedDatabaseWrites {
             }
         }
         Invocation invocation = new Invocation();
-        try { return callback.action.invoke(invocation); }
+        try {
+            Object result = callback.action.invoke(invocation);
+            if (invocation.hostFailure != null) throw invocation.hostFailure;
+            return result;
+        }
         catch (Throwable failure) {
             if (invocation.hostFailure != null) throw invocation.hostFailure;
             try { errors.accept(failure); } catch (Throwable ignored) { /* Isolate reporting. */ }

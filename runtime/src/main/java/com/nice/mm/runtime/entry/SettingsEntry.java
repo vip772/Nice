@@ -38,6 +38,8 @@ public final class SettingsEntry implements AutoCloseable {
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
         if (!scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
+        var pinnedGroups = new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader);
+        if (!scope.own(pinnedGroups)) throw new IllegalStateException("Pinned group picker transport rejected");
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
         Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
         Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
@@ -77,6 +79,7 @@ public final class SettingsEntry implements AutoCloseable {
                                 @Override protected void onReceiveResult(int code, android.os.Bundle data) {
                                     if (owner.closed) return;
                                     if (code == 20) { contacts.request(data); return; }
+                                    if (code == 23 && data != null) { pinnedGroups.request(data); return; }
                                     if (code == 21) { owner.transferAccounts.request(data); return; }
                                     if (code == 22) {
                                         if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {

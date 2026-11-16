@@ -8,10 +8,15 @@ import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
+import com.nice.mm.core.feature.PinnedGroupSettings
 
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == PinnedGroupSettings.ROUTE || route == PinnedGroupNavigation.manageRoute) {
+            PinnedGroupPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == "home-side-panel" || route.startsWith("home-side-panel/")) {
             HomeSidePanelPage(model,route.substringAfter('/',""),navigate)
             return
@@ -123,6 +128,12 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.CHAT) {
+                OutlinedCard(onClick = { navigate(PinnedGroupSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(PinnedGroupSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                        Text("首页固定分组与自定义好友、群聊", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.MessageForwardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("N转发", style = MaterialTheme.typography.titleMedium)

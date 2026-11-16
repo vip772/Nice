@@ -13,7 +13,7 @@ public final class HostDirectory implements AutoCloseable {
     private final Method query;
     private final Method memberName;
     private volatile boolean closed;
-    HostDirectory(ClassLoader loader) throws Exception {
+    public HostDirectory(ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
         Class<?> kernel = Class.forName("gp0.j1", false, loader);
         memberName = HostReflection.findMethod(Class.forName("b41.u1", false, loader), "l", String.class, String.class);

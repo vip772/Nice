@@ -32,6 +32,11 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    val pinnedMemberId = PinnedGroupNavigation.memberId(route)
+    if (pinnedMemberId != null) {
+        PinnedGroupMemberPage(model, pinnedMemberId, navigate, modifier)
+        return
+    }
     if (route == "home-extension/contacts/select") {
         HomeContactSelection(model, navigate, modifier)
         return

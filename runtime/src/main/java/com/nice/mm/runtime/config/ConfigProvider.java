@@ -80,6 +80,10 @@ public final class ConfigProvider extends ContentProvider {
                         transaction.putBoolean("conflict", true);
                     }
                     return transaction;
+                case "pinned-groups-update":
+                    if (extras == null || extras.size() > 5) throw new IllegalArgumentException("Pinned group update capacity");
+                    new ConfigStore(context).updatePinnedGroups(extras);
+                    Bundle pinned = new Bundle(); pinned.putBoolean("ok", true); return pinned;
                 case "side-update":
                     if (extras == null || extras.size() > 64) throw new IllegalArgumentException("Home update capacity");
                     new ConfigStore(context).updateSide(extras);

@@ -55,6 +55,19 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             main.postDelayed(commitEdits, 400)
         } else flushEdits()
     }
+    /** Publish related settings together so every queued write sees the complete patch. */
+    fun updateAll(changes: Map<com.nice.mm.core.config.SettingKey<*>, Any>) {
+        if (cleared || busy || changes.isEmpty()) return
+        val patch = linkedMapOf<String, Any>()
+        changes.forEach { (key, value) ->
+            require(key.accepts(value))
+            patch[key.id()] = value
+        }
+        pendingUpdates.putAll(patch)
+        configuration = configuration + patch
+        enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+        flushEdits()
+    }
     private var deferredWrite = false
     private val commitEdits = Runnable { flushEdits() }
     fun flushEdits() {
@@ -260,6 +273,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         cancelPluginRequest()
         host = receiver
         contactDirectory.attach(ReceiverContactDirectoryTransport(receiver))
+    }
+    fun requestPinnedGroupPage(data: Bundle): Boolean {
+        val receiver = host ?: return false
+        return try { receiver.send(23, data); true } catch (_: RuntimeException) { false }
     }
     fun preparePaymentContacts() { contactDirectory.prepare() }
     fun detachHost() { cancelPluginRequest(); host = null; clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }

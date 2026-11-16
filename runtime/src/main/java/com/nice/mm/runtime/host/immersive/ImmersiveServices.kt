@@ -396,6 +396,7 @@ internal object ImmersiveLog {
 
 internal object ImmersiveProtectedSurfaces {
     fun contains(view: android.view.View) =
-        com.nice.mm.runtime.host.home.HomeExtensionSurface.contains(view) ||
+        com.nice.mm.runtime.host.groupbar.GroupBarSurface.contains(view) ||
+            com.nice.mm.runtime.host.home.HomeExtensionSurface.contains(view) ||
             com.nice.mm.runtime.host.sidepanel.PanelSurface.contains(view)
 }

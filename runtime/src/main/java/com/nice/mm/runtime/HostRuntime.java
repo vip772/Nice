@@ -51,7 +51,8 @@ public final class HostRuntime implements AutoCloseable {
         this.api = api;
         control = new ControlScheduler(8, this::cleanup,
                 error -> reportError("control.operation", error));
-        resources = new ResourceScope(8, error -> reportError("entry.cleanup", error));
+        // Services + recovery + settings owner/directory/pinned picker + four entry hooks.
+        resources = new ResourceScope(9, error -> reportError("entry.cleanup", error));
         services = new RuntimeServices(api, error -> enqueueError("shared.callback", error));
         services.setRecovery(this::requestRefresh);
         resources.own(services);
@@ -154,6 +155,7 @@ public final class HostRuntime implements AutoCloseable {
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             features.apply(configuration, version);
+            com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(configuration);
             com.nice.mm.runtime.host.home.HomeServices.configure(configuration);
             com.nice.mm.runtime.host.sidepanel.PanelServices.configure(configuration);
             com.nice.mm.runtime.host.immersive.ImmersiveServices.configure(configuration);

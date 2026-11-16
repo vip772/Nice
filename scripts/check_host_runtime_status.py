@@ -22,6 +22,7 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
+ 'com/nice/mm/runtime/host/groupbar/GroupBarServices.java': 'package com.nice.mm.runtime.host.groupbar;public final class GroupBarServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/sidepanel/PanelServices.java': 'package com.nice.mm.runtime.host.sidepanel;public final class PanelServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/immersive/ImmersiveServices.java': 'package com.nice.mm.runtime.host.immersive;public final class ImmersiveServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/home/HomeServices.java': 'package com.nice.mm.runtime.host.home;public final class HomeServices {public static void configure(java.util.Map<String,Object> configuration){}}',

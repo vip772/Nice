@@ -1,0 +1,4 @@
+/tmp/tmpiku700aq/Test.kt:24:17: warning: condition is always 'true'.
+            if (controller != null)
+                ^^^^^^^^^^^^^^^^^^
+PASS idempotent reserve, native recompute, taskbar parity, disable restore, open-header preservation and zero resting title translation

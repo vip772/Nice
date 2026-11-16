@@ -26,7 +26,9 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
     BackHandler(showLogs || featureRoute != null || showEnabledFeatures) {
         showLogs = false
         val mediaParent = MediaFeatureNavigation.parent(featureRoute)
+        val pinnedParent = PinnedGroupNavigation.parent(featureRoute)
         featureRoute = when {
+            pinnedParent != null -> pinnedParent
             mediaParent != null -> mediaParent
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive") -> Categories.APPEARANCE.route

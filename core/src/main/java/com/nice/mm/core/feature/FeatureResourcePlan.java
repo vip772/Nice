@@ -55,13 +55,13 @@ public final class FeatureResourcePlan {
         Map<String, Integer> result = new HashMap<>();
         budgets.forEach((id, budget) -> result.put(id, budget.modifyingTargets()));
         // Exact reviewed adapters retain their own physical partition and caller-specific subscriptions.
-        addAdapter(result, "database_write_sharing", 3);
+        addAdapter(result, "database_write_sharing", 9);
         addAdapter(result, "payment_message_sharing", 2);
         addAdapter(result, "chat_message_binding", 3);
         addAdapter(result, "forward_menu_sharing", 3);
         addAdapter(result, "game_emoji_send_sharing", 1);
         addAdapter(result, "home_surface_sharing", 3);
-        addAdapter(result, "view_group_touch_sharing", 1);
+        addAdapter(result, "view_group_touch_sharing", 3);
         addAdapter(result, "native_system_notice", Math.toIntExact(total(FeatureBudget::scopedTargets)));
         return Map.copyOf(result);
     }

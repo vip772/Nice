@@ -1,0 +1,5 @@
+/tmp/tmp1t4ig2i5/Test.kt:27:33: warning: unnecessary safe call on a non-null receiver of type 'NativeFooter'.
+                                ?.invoke(list)
+                                ^^
+PASS no old-result reset; synchronous single data-completion selection; gesture/open/dispose cancel
+PASS open-only visibility, vertical sequence handoff and all reload-source gesture gate integration

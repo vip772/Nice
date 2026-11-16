@@ -1,0 +1,72 @@
+{
+  "results": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "seconds": 33.29,
+      "log": "project.log"
+    },
+    {
+      "name": "pinned-runtime",
+      "command": "python3 scripts/check_pinned_groups.py",
+      "returncode": 0,
+      "seconds": 126.41,
+      "log": "pinned-runtime.log"
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "seconds": 103.69,
+      "log": "compose.log"
+    },
+    {
+      "name": "sql",
+      "command": "python3 scripts/check_pinned_group_sql.py",
+      "returncode": 0,
+      "seconds": 16.39,
+      "log": "sql.log"
+    },
+    {
+      "name": "parents",
+      "command": "python3 scripts/check_pinned_group_parents.py",
+      "returncode": 0,
+      "seconds": 12.39,
+      "log": "parents.log"
+    },
+    {
+      "name": "offset",
+      "command": "python3 scripts/check_pinned_group_offset.py",
+      "returncode": 0,
+      "seconds": 7.69,
+      "log": "offset.log"
+    },
+    {
+      "name": "gestures",
+      "command": "python3 scripts/check_pinned_group_gestures.py",
+      "returncode": 0,
+      "seconds": 9.79,
+      "log": "gestures.log"
+    },
+    {
+      "name": "backup",
+      "command": "python3 scripts/check_payment_backup_archive.py",
+      "returncode": 0,
+      "seconds": 5.88,
+      "log": "backup.log"
+    },
+    {
+      "name": "host-status",
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "returncode": 0,
+      "seconds": 6.37,
+      "log": "host-status.log"
+    }
+  ],
+  "input_count": 1037,
+  "unchanged": true,
+  "changed": [],
+  "previous_attempt": "validation-first.json",
+  "test_only_correction": "Formatting-insensitive semicolon assertion in gesture source guard; production inputs unchanged."
+}

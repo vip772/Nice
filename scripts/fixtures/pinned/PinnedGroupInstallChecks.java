@@ -1,0 +1,69 @@
+package com.nice.mm.runtime;
+
+import android.app.Application;
+import android.os.Handler;
+import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.runtime.host.HostDirectory;
+import com.nice.mm.runtime.host.HostDomains;
+import com.nice.mm.runtime.host.groupbar.GroupBarServices;
+import java.lang.reflect.*;
+import java.util.*;
+
+/** Production installer and owner; Android/native/database bodies are explicitly JVM fixtures. */
+public final class PinnedGroupInstallChecks {
+    private static void check(boolean value) { if (!value) throw new AssertionError(); }
+    private static Object active() throws Exception {
+        Field field = GroupBarServices.class.getDeclaredField("active"); field.setAccessible(true); return field.get(null);
+    }
+    private static void drain(FeatureRegistry registry) throws Exception {
+        for (int count = 0; count < 40; count++) {
+            Handler.drain(); registry.close();
+            if (active() == null && RuntimeHookChecks.hooks.isEmpty()) return;
+            Thread.sleep(2);
+        }
+        throw new AssertionError("Pending pinned-group resources " + registry.states());
+    }
+    public static void main(String[] args) throws Exception {
+        FeatureDefinition definition = RuntimeHookChecks.definition("pinned_groups");
+        for (int cycle = 0; cycle < 25; cycle++) {
+            var errors = new ArrayList<Throwable>();
+            var services = new RuntimeServices(RuntimeHookChecks.api(), errors::add);
+            Field field = RuntimeServices.class.getDeclaredField("capabilities"); field.setAccessible(true);
+            ((HostCapabilities) field.get(services)).register(HostDomains.DIRECTORY, HostDirectory::new);
+            var registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
+            registry.register(definition, context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, new Application()));
+            var config = new HashMap<String,Object>(ConfigSchema.standard().defaults());
+            registry.apply(config, 3180); check(active() == null && RuntimeHookChecks.hooks.isEmpty());
+            config.put(PinnedGroupSettings.ENABLED.id(), true);
+            registry.apply(config, 3180);
+            check(registry.states().get("pinned_groups").equals("ENABLED"));
+            Object previous = active();
+            check(previous != null && RuntimeHookChecks.hooks.size() > 20 && RuntimeHookChecks.hooks.size() < 60);
+            int count = RuntimeHookChecks.hooks.size();
+            config.put(PinnedGroupSettings.STYLE.id(), cycle % 2);
+            config.put(PinnedGroupSettings.TRANSPARENCY.id(), cycle);
+            registry.apply(config, 3180); GroupBarServices.configure(config);
+            check(active() == previous && RuntimeHookChecks.hooks.size() == count);
+            config.put(PinnedGroupSettings.ENABLED.id(), false); registry.apply(config, 3180);
+            drain(registry);
+            Field targets = RuntimeServices.class.getDeclaredField("modifying"); targets.setAccessible(true);
+            check(((RuntimeServices.ModificationTargets) targets.get(services)).size() == 0);
+            services.close();
+            check(errors.isEmpty());
+        }
+        var errors = new ArrayList<Throwable>();
+        var services = new RuntimeServices(RuntimeHookChecks.api(), errors::add);
+        Field field = RuntimeServices.class.getDeclaredField("capabilities"); field.setAccessible(true);
+        ((HostCapabilities)field.get(services)).register(HostDomains.DIRECTORY, HostDirectory::new);
+        var registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
+        registry.register(definition, context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, new Application()));
+        var config = new HashMap<String,Object>(ConfigSchema.standard().defaults()); config.put(PinnedGroupSettings.ENABLED.id(), true);
+        RuntimeHookChecks.failInstall = true;
+        try { registry.apply(config,3180); check(registry.states().get("pinned_groups").equals("FAILED")); }
+        finally { RuntimeHookChecks.failInstall = false; }
+        drain(registry); services.close();
+        System.out.println("PASS production pinned-group installer: default off, 25 full enable/close cycles, live config keeps owner/targets, native-install failure rollback, no active owner or hooks after cleanup (explicit platform/host doubles)");
+    }
+}

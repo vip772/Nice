@@ -11,6 +11,10 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            PinnedGroupSettings.ID, PinnedGroupSettings.TITLE, "聊天功能 置顶分组 分组横栏 顶部聊天分组 固定分组 自定义分组 标准分组 悬浮分组",
+            PinnedGroupSettings.ROUTE, PinnedGroupSettings.ENABLED, PinnedGroupSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 80,
+            new FeatureBudget(48, 80, 8, 0, 4, 65, 4 * 1024 * 1024, 1, 20, 0)), new FeatureDefinition(
             HomeSidePanelSettings.ID, HomeSidePanelSettings.TITLE, "美化功能 首页侧屏 首页侧边栏 头像 电弧 天气 图片 快捷入口",
             HomeSidePanelSettings.ROUTE, HomeSidePanelSettings.ENABLE, HomeSidePanelSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32,

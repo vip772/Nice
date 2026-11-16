@@ -160,7 +160,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 handles, errors, SharedHomeSurfaceTargets::accepts, 3);
         viewGroupTouchTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "view_group_touch_sharing", callback),
-                handles, errors, SharedViewGroupTouchTargets::accepts, 1);
+                handles, errors, SharedViewGroupTouchTargets::accepts, 3);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
@@ -240,6 +240,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
+        if (SharedDatabaseWrites.acceptsAfter(method, feature))
+            throw new IllegalArgumentException("Pinned-group database writes are observation only");
         if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
     }
@@ -248,6 +250,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
+        if (SharedDatabaseWrites.acceptsAfter(method, feature))
+            throw new IllegalArgumentException("Pinned-group database writes are observation only");
         return modifyExclusive(method, feature, callback);
     }
     /** Reserve before installing; unreviewed modifying adapters cannot overwrite each other. */
@@ -327,6 +331,13 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable after(Executable method, String feature,
             Consumer<com.nice.mm.core.feature.FeatureInvocation> callback) throws Exception {
+        if (SharedDatabaseWrites.acceptsAfter(method, feature)) {
+            AutoCloseable quota = afterSubscriptions.reserve(feature, 1);
+            try {
+                AutoCloseable handle = databaseWrites.after(method, feature, callback);
+                return () -> { handle.close(); quota.close(); };
+            } catch (Exception | Error failure) { quota.close(); throw failure; }
+        }
         if (SharedHomeSurfaceTargets.accepts(method, feature) || SharedForwardTargets.accepts(method, feature) || SharedChatBindings.accepts(method, feature)) {
             SharedChatBindings registry = SharedHomeSurfaceTargets.accepts(method, feature) ? homeSurfaceTargets : SharedForwardTargets.accepts(method, feature) ? forwardTargets : chatBindings;
             AutoCloseable quota = afterSubscriptions.reserve(feature, 1);

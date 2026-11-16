@@ -83,6 +83,8 @@ public final class FeatureRegistry implements AutoCloseable {
     private static boolean sameInstallation(FeatureDefinition definition, Map<String,Object> next,
                                             Map<String,Object> previous) {
         if (previous == null) return false;
+        if (PinnedGroupSettings.ID.equals(definition.id()))
+            return Objects.equals(next.get(PinnedGroupSettings.ENABLED.id()), previous.get(PinnedGroupSettings.ENABLED.id()));
         if (ImmersiveSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(ImmersiveSettings.ENABLE.id()), previous.get(ImmersiveSettings.ENABLE.id()));
         if (HomeSidePanelSettings.ID.equals(definition.id()))
