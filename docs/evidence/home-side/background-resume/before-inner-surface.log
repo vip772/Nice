@@ -1,0 +1,6 @@
+Note: /tmp/nice-1066-review/immersive-functional/sources/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Exception in thread "main" java.lang.AssertionError: Resume reparses prepared inner page surfaces changed while backgrounded
+	at com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks.check(ImmersiveRuntimeRegressionChecks.java:18)
+	at com.nice.mm.runtime.ImmersiveSurfaceResumeProbe.main(ImmersiveSurfaceResumeProbe.java:19)
+ImmersiveSurfaceResumeProbe EXIT 1

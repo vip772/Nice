@@ -1,0 +1,27 @@
+{
+  "description": "Sanitized diagnostic facts only. User configuration, session, uid, paths and full device state are excluded.",
+  "observed_module_version": "1.0.65",
+  "observed_module_version_code": 74,
+  "source_sha256": "6fcdf93a0298be7b7d3664789059c54df3561d9fb906c7e8b119af9369dc118a",
+  "status": {
+    "framework": "LSPosed",
+    "frameworkVersion": "2.1.1-it",
+    "api": "102",
+    "hostName": "微信",
+    "hostPackage": "com.tencent.mm",
+    "hostVersion": "8.0.78",
+    "hostCode": "3180",
+    "process": "com.tencent.mm",
+    "android": "16",
+    "sdk": "36",
+    "state": "部分功能异常",
+    "feature.message_details": "FAILED",
+    "feature.four_page_immersive": "ENABLED",
+    "feature.swipe_quote": "ENABLED",
+    "feature.home_side_panel": "ENABLED",
+    "feature.home_extension": "ENABLED"
+  },
+  "retained_events": 64,
+  "modification_conflict_events": 56,
+  "scope": "Observed state plus reproducible source conflict; no proof every image loss shares this exact timing."
+}

@@ -591,9 +591,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-01",
                         method,
                         after = { param ->
-                            (param.thisObject as? Activity)?.let {
-                                scheduleRefresh(it, MAX_INITIAL_REFRESHES)
-                            }
+                            (param.thisObject as? Activity)?.let(::resumed)
                         },
                     ) || installed
             }
@@ -603,9 +601,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-02",
                         method,
                         after = { param ->
-                            (param.thisObject as? Activity)?.let {
-                                scheduleRefresh(it, MAX_INITIAL_REFRESHES)
-                            }
+                            (param.thisObject as? Activity)?.let(::resumed)
                         },
                     ) || installed
             }
@@ -621,7 +617,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             method,
                             after = { param ->
                                 if (param.args.firstOrNull() == true) {
-                                    (param.thisObject as? Activity)?.let { scheduleRefresh(it, 1) }
+                                    (param.thisObject as? Activity)?.let(::resumed)
                                 }
                             },
                         ) || installed
@@ -2302,6 +2298,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     method,
                     before = { param ->
                         val list = param.thisObject as? ViewGroup ?: return@hookOnce
+                        // An inherited ViewGroup target also sees unrelated messages and dialogs.
+                        if (!homeLists.containsKey(list)) return@hookOnce
                         val event =
                             param.args.firstOrNull() as? android.view.MotionEvent ?: return@hookOnce
                         updateListRipple(list, event)
@@ -2691,6 +2689,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
     fun resumed(activity: Activity) {
         if (!alive()) return
+        // WeChat may rebuild opaque page surfaces while stopped without rebinding rows.
+        // Invalidate once at the resume/focus boundary; normal frames keep the prepared fast path.
+        preparedRoots.entries.removeAll { it.value.first.get()?.activity === activity }
         synchronized(observedActivities) { observedActivities[activity] = true }
         scheduleRefresh(activity, MAX_INITIAL_REFRESHES)
     }
@@ -2793,7 +2794,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         val revision = prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
         val state = ensureState(activity)
         state.loadedBitmaps[slot]
-            ?.takeIf { it.revision == revision }
+            ?.takeIf { it.revision == revision && !it.bitmap.isRecycled }
             ?.let { loaded ->
                 applyBitmap(state, slot, loaded.bitmap)
                 return

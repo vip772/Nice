@@ -1,0 +1,2 @@
+PASS all three shared forward targets, both install/close orders, 240 reopen cycles, fixed argument visibility/nesting, short circuit, native/pre/post exceptions and cross-entry conflict
+PASS actual PluginMenus plus forward installers, real PluginOwner/BeanShell callbacks, both enable/close orders, native menu/click once and surviving feature behavior

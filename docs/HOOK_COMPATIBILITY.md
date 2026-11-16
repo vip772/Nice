@@ -1,3 +1,5 @@
+> 1.0.66修复四页沉浸与消息详情的精确平台触摸冲突：仅两个审核所有者、仅ViewGroup.dispatchTouchEvent(MotionEvent):boolean，由单物理分区／各自订阅管理，固定详情外层、沉浸内层，原事件／结果和宿主异常保持；其他管理入口仍拒绝。关联六功能动态安装80轮、40轮四页恢复、全部SharedChatBindings直接适配消费者、额度拒绝／并发／安装与卸载失败重试通过。最终8组允许检查退出0、1004输入一致；真实ART／像素／后台时间与长期性能待验收。见[完整审查](evidence/home-side/background-resume/REVIEW.md)。
+
 > 1.0.60首页扩展先核查3180实际ListView继承／会话adapter、统一配置与权限／资源／失败链，再接入独立ID和Nice页面。三个成功观察与最多两个动态独占修改、专用有界I/O／搜索／writer、媒体租约缓存及关联12消费者120目标／80轮重开见[审查](evidence/home-extension/REVIEW.md)；最终六组允许检查通过，新版实机0/1，Android/R8与长期性能待验收。
 
 > 1.0.58“一键强停”先核查3180真实HomeUI→菜单显示→位置读取→dismiss／当前PID退出链，再接入独立开关、2修改／3通用／1转交及跨代1清理队列。共享动态数组先复制、只清理本代row，正常／失败／独立关闭和关联11消费者组合见[本轮审查](evidence/quick-terminate/REVIEW.md)。实机及Android/R8、长期性能待验收。

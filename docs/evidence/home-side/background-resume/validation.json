@@ -1,0 +1,124 @@
+{
+  "base": "d8002f9f91ec03d00f51138c33d83769bdc48b1a",
+  "branch": "dev",
+  "version": "1.0.66 (75)",
+  "reference": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "inputs": 1004,
+  "inputs_unchanged": true,
+  "changed_inputs": [],
+  "results": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 29.84,
+      "log": "project.log"
+    },
+    {
+      "name": "home-side",
+      "command": [
+        "python3",
+        "scripts/check_home_side.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 0.62,
+      "log": "home-side.log"
+    },
+    {
+      "name": "host-status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 6.27,
+      "log": "host-status.log"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "--no-pager",
+        "diff",
+        "--check"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 0.93,
+      "log": "diff.log"
+    },
+    {
+      "name": "immersive",
+      "command": [
+        "python3",
+        "scripts/check_immersive_install.py"
+      ],
+      "environment": {
+        "NICE_HOME_WORK": "/tmp/nice-1066-final"
+      },
+      "returncode": 0,
+      "seconds": 142.42,
+      "log": "immersive.log"
+    },
+    {
+      "name": "swipe-message",
+      "command": [
+        "python3",
+        "scripts/check_swipe_quote.py"
+      ],
+      "environment": {
+        "NICE_SWIPE_WORK": "/tmp/nice-1066-swipe-final"
+      },
+      "returncode": 0,
+      "seconds": 106.82,
+      "log": "swipe-message.log"
+    },
+    {
+      "name": "GameEmojiSharingChecks",
+      "command": [
+        "java",
+        "-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-1066-final/shared-GameEmojiSharingChecks",
+        "-Dnice.profile.files=/tmp/nice-1066-final/shared-profile",
+        "-cp",
+        "/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-1066-final:/tmp/nice-1066-final/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.GameEmojiSharingChecks"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 1.29,
+      "log": "GameEmojiSharingChecks.log"
+    },
+    {
+      "name": "ForwardSharedChecks",
+      "command": [
+        "java",
+        "-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-1066-final/shared-ForwardSharedChecks",
+        "-Dnice.profile.files=/tmp/nice-1066-final/shared-profile",
+        "-cp",
+        "/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-1066-final:/tmp/nice-1066-final/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.ForwardSharedChecks"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 2.21,
+      "log": "ForwardSharedChecks.log"
+    }
+  ],
+  "runner_note": "Six primary commands completed successfully. External runner import path failed before extra suites; resumed remaining two using the same frozen inputs and fresh production outputs, without rerunning passed commands.",
+  "gradle_run": false,
+  "local_apk_built": false,
+  "device_acceptance": "pending",
+  "elapsed_background_and_pixel_acceptance": "pending",
+  "performance_acceptance": "pending",
+  "private_device_data_committed": false,
+  "evidence_review": "REVIEW.md",
+  "evidence_delivery": "DELIVERY.md"
+}

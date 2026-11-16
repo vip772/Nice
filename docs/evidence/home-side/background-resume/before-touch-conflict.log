@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: Message details must survive discovered inherited recycler dispatch: [com.nice.mm.runtime.RuntimeServices$ModificationTargetConflict]
+	at com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks.check(ImmersiveRuntimeRegressionChecks.java:18)
+	at com.nice.mm.runtime.ImmersiveBackgroundResumeChecks.conflict(ImmersiveBackgroundResumeChecks.java:30)
+	at com.nice.mm.runtime.ImmersiveBackgroundResumeChecks.main(ImmersiveBackgroundResumeChecks.java:36)
+REPRO_EXIT 1

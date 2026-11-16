@@ -123,6 +123,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings forwardTargets;
     private final SharedChatBindings gameEmojiTargets;
     private final SharedChatBindings homeSurfaceTargets;
+    private final SharedChatBindings viewGroupTouchTargets;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this(api, errors, FeatureDefinitions.all());
@@ -157,6 +158,9 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         homeSurfaceTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "home_surface_sharing", callback),
                 handles, errors, SharedHomeSurfaceTargets::accepts, 3);
+        viewGroupTouchTargets = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "view_group_touch_sharing", callback),
+                handles, errors, SharedViewGroupTouchTargets::accepts, 1);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
@@ -227,9 +231,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception {
         return subscribeObservation(method, feature, call -> callback.accept(method), observations);
     }
-    /** Only exact reviewed database, payment and chat binding targets share owners. */
+    /** Only exact targets and owners admitted by reviewed dedicated adapters share a native hook. */
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
@@ -240,6 +245,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);

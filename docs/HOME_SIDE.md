@@ -1,3 +1,5 @@
+> Nice 1.0.66（75）后台修复：恢复／获得焦点后失效当前Activity的页面准备标记，重新处理内部不透明背景；消息详情与沉浸只在精确ViewGroup.dispatchTouchEvent目标上协作，独立订阅、关闭和失败计费。40轮四页恢复、80轮六功能动态安装及相关完整业务回归通过，最终8组允许检查退出0、1004项输入一致。新版实机0/2，真实后台时间、像素和长期流畅度待验收；见[本轮审查](evidence/home-side/background-resume/REVIEW.md)。
+
 > Nice 1.0.65（74）运行时修复：四页沉浸配置改为同一所有者原地更新，新增单调 revision、合并刷新、Activity resume/destroy 补挂、精确聊天背景入口和异步图片旧结果隔离；沉浸、首页侧屏、快捷引用复读共享聊天观察不再互相占用独占修改。PNG读取/解码/Drawable挂载替身、四页切换、20次换图、冷启动、失败隔离及80轮共存通过。真实ART、微信像素、首屏耗时和长期内存/流畅度仍待实机验收。证据见 [运行时修复](evidence/home-side/immersive-runtime/DELIVERY.md)。
 > Nice 1.0.64（73）交付：四页沉浸成功观察额度64→96，保留原始安装异常并隔离动态UI回调失败。最终四组本地检查通过，998个生产/验证输入SHA256一致；用户最新授权先统一提交推送后实机验证，见[本轮交付](evidence/home-side/immersive-install/DELIVERY.md)。新版实机待验收，未运行Gradle/APK、不追踪CI。以下保留历史。
 
@@ -25,11 +27,11 @@ Nice 1.0.62（71）在「功能 → 美化功能」新增两个独立、默认�
 
 ## 接入及资源
 
-配置 → ConfigStore／Provider → HostRuntime.refresh → FeatureRegistry → RuntimeFeatures → 各自安装器。侧屏非开关配置由独立串行writer与合并刷新实时应用；四页沉浸更改配置按代际重装并恢复旧背景。全部持久值声明 INCLUDE，图片走现有附件打包校验与原子恢复。
+配置 → ConfigStore／Provider → HostRuntime.refresh → FeatureRegistry → RuntimeFeatures → 各自安装器。侧屏非开关配置由独立串行writer与合并刷新实时应用；四页沉浸非开关配置由同一所有者原地更新单调revision并合并刷新，开关关闭清理对应所有者；恢复／获焦失效当前Activity准备标记后重新透明化内部表面。全部持久值声明 INCLUDE，图片走现有附件打包校验与原子恢复。
 
 侧屏独立2工作线程／最多16在途加排队任务、1 writer／2任务、64主线程回调、8连接、2定位请求、4窗口、最多2个首页会话。画像缓存计入功能8MiB／64条声明；平台媒体解码及View总内存另需实测。四页沉浸独立1工作线程／8任务，位图通过功能缓存计费，最多8条／40MiB；图片采样不超过约200万像素。全项目缓存声明上限由32MiB调整为96MiB以容纳独立所有者的额度，不预分配全部内存。
 
-同目标协作仅限 `View.setVisibility(int):void` 的侧屏／四页沉浸，以及已验证 `jo5.y0`／会话测试合同 `o2.getView(int,View,ViewGroup):View` 的首页扩展／四页沉浸。固定首页外层、沉浸内层，宿主执行至多一次，异常原样传播，其他所有者仍拒绝。一般Hook独占规则保持。详细预算、验证与平台边界见[本轮审查](evidence/home-side/REVIEW.md)。
+同目标协作包括 `View.setVisibility(int):void` 的侧屏／沉浸、已验证 `jo5.y0`／会话测试合同 `o2.getView(int,View,ViewGroup):View` 的首页扩展／沉浸，以及精确 `ViewGroup.dispatchTouchEvent(MotionEvent):boolean` 的消息详情／沉浸。分别固定首页或详情外层、沉浸内层；共享聊天／ChatFooter成功观察与复读共存。各方独立订阅和清理，宿主执行至多一次，异常原样传播，未知所有者及其他入口仍按冲突拒绝。详细预算与直接消费者验证见[后台恢复审查](evidence/home-side/background-resume/REVIEW.md)。
 
 ## 验收边界
 

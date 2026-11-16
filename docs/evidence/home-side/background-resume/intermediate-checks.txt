@@ -1,0 +1,30 @@
+Intermediate test development before frozen validation:
+
+nice-1066-resume-review.log
+Exception in thread "main" java.lang.AssertionError: Message/immersive remain healthy after background {mention_extension=DISABLED, anti_recall=DISABLED, home_side_panel=DISABLED, message_details=ENABLED, swipe_quote=DISABLED, four_page_immersive=ENABLED}[]
+
+nice-1066-focused-review.log
+Exception in thread "main" java.lang.NoSuchFieldException: bitmap
+ImmersiveBackgroundResumeChecks EXIT 1
+
+nice-1066-focused-review-2.log
+PASS 40 background/return cycles with host opaque descendant rewrites, cached images on all four tabs, unchanged owner and message-details state; Android elapsed time/pixels remain device-only
+ImmersiveBackgroundResumeChecks EXIT 0
+Exception in thread "main" java.util.concurrent.RejectedExecutionException: Resource budget exceeded
+ViewGroupTouchSharingChecks EXIT 1
+
+nice-1066-four-page-review.log
+/root/Nice/scripts/fixtures/immersive/ImmersiveBackgroundResumeChecks.java:143: error: incompatible types: bad type in switch expression
+    PullDownListView cannot be converted to ViewGroup
+
+nice-1066-four-surfaces-recheck.log
+ImmersiveRuntimeRegressionChecks EXIT 0
+Exception in thread "main" java.lang.NoSuchMethodError: 'android.widget.Adapter android.widget.AbsListView.getAdapter()'
+ImmersiveBackgroundResumeChecks EXIT 1
+
+nice-1066-four-surfaces-recheck-2.log
+ImmersiveRuntimeRegressionChecks EXIT 0
+PASS 40 background/return cycles with four native-named page/list opaque rewrites, recycled bitmap reload, images on all four tabs, unchanged owner and message-details state; Android elapsed time/pixels remain device-only
+ImmersiveBackgroundResumeChecks EXIT 0
+PASS touch cross-entry/unknown/duplicate refusal, caller/physical quota rollback, native install failure, concurrent install exclusion and failed-unhook quarantine/charged retry
+ViewGroupTouchSharingChecks EXIT 0

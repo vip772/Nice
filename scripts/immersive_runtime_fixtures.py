@@ -90,4 +90,21 @@ public class BitmapFactory {
     add('com/tencent/mm/ui/LauncherUI.java','public int tab;public int getCurrentTabIndex(){return tab;}')
     f['com/tencent/mm/ui/chatting/component/v2.java']='package com.tencent.mm.ui.chatting.component;public class v2 {public void y0(){}}'
     f['android/util/TypedValue.java']='package android.util;public class TypedValue {public int data,type;public static final int TYPE_FIRST_COLOR_INT=28,TYPE_LAST_COLOR_INT=31;}'
+    add('android/view/View.java','public int[] getDrawableState(){return new int[0];}')
+    add('android/graphics/drawable/Drawable.java','public boolean setState(int[] state){return false;}')
+    f['com/tencent/mm/ui/conversation/MainUI.java'] = 'package com.tencent.mm.ui.conversation;public class MainUI {public android.view.View root;public android.app.Activity activity;public android.view.View getView(){return root;}public android.app.Activity getActivity(){return activity;}public void onViewCreated(android.view.View v,android.os.Bundle b){root=v;}}'
+    f['com/tencent/mm/view/x2c/X2CRecyclerView.java'] = 'package com.tencent.mm.view.x2c;public class X2CRecyclerView extends androidx.recyclerview.widget.RecyclerView {public X2CRecyclerView(android.content.Context c){super(c);}}'
+    f['com/tencent/mm/view/recyclerview/WxRecyclerView.java'] = 'package com.tencent.mm.view.recyclerview;public class WxRecyclerView extends com.tencent.mm.view.x2c.X2CRecyclerView {public WxRecyclerView(android.content.Context c){super(c);}}'
+    f['com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java'] = 'package com.tencent.mm.ui.conversation.recycler;public class ConversationRecyclerView extends com.tencent.mm.view.recyclerview.WxRecyclerView {public ConversationRecyclerView(android.content.Context c){super(c);}public boolean dispatchTouchEvent(android.view.MotionEvent event){return super.dispatchTouchEvent(event);}}'
+    f['com/tencent/mm/ui/widget/listview/PullDownListView.java'] = 'package com.tencent.mm.ui.widget.listview;public class PullDownListView extends android.widget.ListView {public PullDownListView(android.content.Context c){super(c);}}'
+    for path, package, name in [
+        ('com/tencent/mm/ui/contact/address/MvvmAddressUIFragment.java','com.tencent.mm.ui.contact.address','MvvmAddressUIFragment'),
+        ('com/tencent/mm/ui/FindMoreFriendsUI.java','com.tencent.mm.ui','FindMoreFriendsUI'),
+        ('com/tencent/mm/ui/MoreTabUI.java','com.tencent.mm.ui','MoreTabUI')]:
+        f[path]='package '+package+';public class '+name+' {public android.view.View root;public android.app.Activity activity;public android.view.View getView(){return root;}public android.app.Activity getActivity(){return activity;}}'
+
+    f['android/widget/AdapterView.java'] = f['android/widget/AdapterView.java'].replace('extends android.view.View {', 'extends android.view.ViewGroup {')
+    f['android/widget/ListAdapter.java'] = f['android/widget/ListAdapter.java'].replace('interface ListAdapter {}', 'interface ListAdapter extends Adapter {}')
+    add('android/widget/AdapterView.java', 'public android.widget.Adapter getAdapter(){return null;}')
+    add('android/widget/AbsListView.java', 'private android.graphics.drawable.Drawable selector;public android.graphics.drawable.Drawable getSelector(){return selector;}public void setSelector(android.graphics.drawable.Drawable value){selector=value;}')
     return f

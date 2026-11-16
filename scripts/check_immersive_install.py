@@ -16,6 +16,22 @@ assert len(inventory) == 82
 assert any(item['class'] == 'Lcom/tencent/mm/plugin/taskbar/ui/b0;' and
            any(m['name'] == '<init>' for m in item['methods']) for item in inventory)
 print('PASS retained 3180 DEX hashes and 82 native class declarations, including taskbar constructors', flush=True)
+# The dynamically found contacts dispatch is inherited all the way to platform ViewGroup.
+# ConversationRecyclerView has its own override and must not be mistaken for that target.
+by_class = {item['class']: item for item in inventory}
+for child, parent in (
+        ('Lcom/tencent/mm/view/recyclerview/WxRecyclerView;', 'Lcom/tencent/mm/view/x2c/X2CRecyclerView;'),
+        ('Lcom/tencent/mm/view/x2c/X2CRecyclerView;', 'Landroidx/recyclerview/widget/RecyclerView;'),
+        ('Landroidx/recyclerview/widget/RecyclerView;', 'Landroid/view/ViewGroup;')):
+    assert by_class[child]['super'] == parent
+    assert not any(m['name'] == 'dispatchTouchEvent' and m['signature'] == '(Landroid/view/MotionEvent;)Z'
+                   for m in by_class[child]['methods'])
+conversation = by_class['Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;']
+assert conversation['super'] == 'Lcom/tencent/mm/view/recyclerview/WxRecyclerView;'
+assert any(m['name'] == 'dispatchTouchEvent' and m['signature'] == '(Landroid/view/MotionEvent;)Z'
+           for m in conversation['methods'])
+print('PASS actual contacts inherited ViewGroup dispatch and separate conversation override identities', flush=True)
+
 chat_contracts = json.loads((root / 'docs/evidence/home-side/immersive-runtime/chat-3180-contracts.json').read_text())
 assert {(c['class'], c['name'], c['signature']) for c in chat_contracts} == {
     ('Lcom/tencent/mm/ui/chatting/ChattingUIFragment;', 'a1', '()V'),
@@ -119,10 +135,18 @@ public class Uri {
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(functional), *paths], check=True)
     functional_cp = ':'.join(map(str, [functional, tests, work, native, sdk, api, kotlin, json_jar, android]))
     subprocess.run(['javac', '--release', '17', '-cp', functional_cp, '-d', str(tests),
-                    str(fixture_root / 'ImmersiveRuntimeRegressionChecks.java')], check=True)
+                    str(fixture_root / 'ImmersiveRuntimeRegressionChecks.java'),
+                    str(fixture_root / 'ImmersiveBackgroundResumeChecks.java'),
+                    str(fixture_root / 'ViewGroupTouchSharingChecks.java')], check=True)
     subprocess.run(['java', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
                     '-Dnice.install.files=' + str(work / 'immersive-runtime-files'), '-cp', functional_cp,
                     'com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks'], check=True, timeout=120)
+    subprocess.run(['java', '-cp', functional_cp,
+                    'com.nice.mm.runtime.ViewGroupTouchSharingChecks'], check=True, timeout=30)
+    subprocess.run(['java', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
+                    '-Dnice.install.files=' + str(work / 'immersive-resume-files'), '-cp', functional_cp,
+                    'com.nice.mm.runtime.ImmersiveBackgroundResumeChecks'], check=True, timeout=120)
+
 
 if os.environ.get('NICE_HOME_WORK'):
     work = Path(os.environ['NICE_HOME_WORK'])

@@ -1,0 +1,13 @@
+{"name": "project", "command": ["python3", "scripts/check_project.py"], "environment": {}, "returncode": 0, "seconds": 29.84, "log": "project.log"}
+{"name": "home-side", "command": ["python3", "scripts/check_home_side.py"], "environment": {}, "returncode": 0, "seconds": 0.62, "log": "home-side.log"}
+{"name": "host-status", "command": ["python3", "scripts/check_host_runtime_status.py"], "environment": {}, "returncode": 0, "seconds": 6.27, "log": "host-status.log"}
+{"name": "diff", "command": ["git", "--no-pager", "diff", "--check"], "environment": {}, "returncode": 0, "seconds": 0.93, "log": "diff.log"}
+{"name": "immersive", "command": ["python3", "scripts/check_immersive_install.py"], "environment": {"NICE_HOME_WORK": "/tmp/nice-1066-final"}, "returncode": 0, "seconds": 142.42, "log": "immersive.log"}
+{"name": "swipe-message", "command": ["python3", "scripts/check_swipe_quote.py"], "environment": {"NICE_SWIPE_WORK": "/tmp/nice-1066-swipe-final"}, "returncode": 0, "seconds": 106.82, "log": "swipe-message.log"}
+Traceback (most recent call last):
+  File "/sdcard/Download/Operit/cleanOnExit/nice_1066_validation.py", line 43, in <module>
+    namespace={'__file__':str(source)};exec(compile(ast.Module(body=nodes,type_ignores=[]),str(source),'exec'),namespace)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_custom_balance.py", line 10, in <module>
+    from custom_balance_fixtures import fixtures as balance_fixtures
+ModuleNotFoundError: No module named 'custom_balance_fixtures'

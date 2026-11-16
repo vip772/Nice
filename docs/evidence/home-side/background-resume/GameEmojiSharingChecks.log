@@ -1,0 +1,2 @@
+PASS exact game/mention sharing, deterministic order/arguments/short circuit, module failures, 80 reopens and independent closes
+PASS cross-entry/unknown owner/duplicate refusal, handle quota rollback, failed install and failed unhook quarantine/accounting/explicit retry
