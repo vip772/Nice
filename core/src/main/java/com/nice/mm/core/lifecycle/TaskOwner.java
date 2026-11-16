@@ -34,9 +34,18 @@ public final class TaskOwner implements AutoCloseable {
         private boolean running;
         OwnedTask(Runnable work) { super(work, null); }
         @Override public void run() {
+            boolean unavailable;
             synchronized (TaskOwner.this) {
-                if (isCancelled()) { tasks.remove(this); return; }
-                running = true;
+                // close marks the owner before cancelling its snapshot outside this lock.
+                // An interrupted worker can dequeue another task during that cancellation.
+                unavailable = closed || isCancelled();
+                if (!unavailable) running = true;
+            }
+            if (unavailable) {
+                // Cancel outside the owner lock: done() can remove from the executor and
+                // invoke another scheduling boundary. The body never acquired execution.
+                cancel(false);
+                return;
             }
             try { super.run(); }
             finally {

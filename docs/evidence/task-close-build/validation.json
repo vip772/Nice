@@ -1,0 +1,81 @@
+{
+  "base": "713e37680ad8fbab1d21a3e95aecd25329569172",
+  "results": [
+    {
+      "name": "before",
+      "command": "python3 scripts/check_task_owner.py --source-ref 713e376 --rounds 1",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "passed": true,
+      "seconds": 13.1,
+      "log": "before.log"
+    },
+    {
+      "name": "task",
+      "command": "python3 scripts/check_task_owner.py --rounds 1000",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "seconds": 13.4,
+      "log": "task.log"
+    },
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "seconds": 50.09,
+      "log": "project.log"
+    },
+    {
+      "name": "startup",
+      "command": "python3 scripts/check_host_database_startup.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "seconds": 13.45,
+      "log": "startup.log"
+    },
+    {
+      "name": "pinned",
+      "command": "python3 scripts/check_pinned_groups.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "seconds": 148.42,
+      "log": "pinned.log"
+    },
+    {
+      "name": "immersive",
+      "command": "python3 scripts/check_immersive_first_chat.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "seconds": 241.27,
+      "log": "immersive.log"
+    },
+    {
+      "name": "sdk",
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "log": "sdk.log"
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "passed": true,
+      "log": "compose.log"
+    }
+  ],
+  "input_count": 1051,
+  "unchanged": true,
+  "changed": [],
+  "boundary": "No Gradle/APK/R8/device/CI polling. Host native declarations and Android bodies are explicit doubles for consumer suites; task/core checks run real Java concurrency.",
+  "positive_checks": 7,
+  "negative_controls": 1
+}

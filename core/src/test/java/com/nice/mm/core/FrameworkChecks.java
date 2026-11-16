@@ -116,7 +116,10 @@ public final class FrameworkChecks {
             check(entered.await(3,TimeUnit.SECONDS));
             Future<?> queued=owner.submit(() -> { throw new AssertionError("queued task ran"); });
             reject(() -> owner.submit(() -> {}));
-            owner.close(); check(running.isCancelled() && queued.isCancelled() && owner.size()<=1);
+            owner.close();
+            if (!running.isCancelled()) throw new AssertionError("Owner close did not cancel running task");
+            if (!queued.isCancelled()) throw new AssertionError("Owner close allowed queued task to finish instead of cancelling");
+            if (owner.size() > 1) throw new AssertionError("Owner close retained an unclaimed queued task");
             check(executor.getQueue().isEmpty()); reject(() -> owner.submit(() -> {})); exit.countDown();
             long ownerDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
             while (owner.size() != 0 && System.nanoTime() < ownerDeadline) Thread.yield();

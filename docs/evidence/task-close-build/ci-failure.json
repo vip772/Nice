@@ -1,0 +1,21 @@
+{
+  "archive": "logs_118788856574.zip",
+  "archive_sha256": "aeb7b11692a263c195cf166ee3ec64cca3fa931aa3c2b7a8141b05ca2e75c19e",
+  "commit": "713e37680ad8fbab1d21a3e95aecd25329569172",
+  "job": "verify",
+  "step": "Architecture and lifecycle checks",
+  "command": "python3 scripts/check_project.py",
+  "java": "Temurin 17.0.21+9 x64, ubuntu-latest",
+  "error": "java.lang.AssertionError",
+  "location": "com.nice.mm.core.FrameworkChecks.main(FrameworkChecks.java:119)",
+  "step_exit_code": 1,
+  "gradle_reached": false,
+  "apk_built": false,
+  "excerpt": [
+    "Exception in thread \"main\" java.lang.AssertionError",
+    "\tat com.nice.mm.core.FrameworkChecks.check(FrameworkChecks.java:12)",
+    "\tat com.nice.mm.core.FrameworkChecks.main(FrameworkChecks.java:119)",
+    "##[error]Process completed with exit code 1."
+  ],
+  "boundary": "User-provided archive only; no Actions polling, fresh CI run, artifact download or private signing material read."
+}

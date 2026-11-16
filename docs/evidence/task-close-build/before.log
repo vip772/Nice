@@ -1,0 +1,13 @@
+Production source=713e376; SHA256=b32ea12582b71a513d22ceab32ce305325fcc66ff8ddd2bcf9eaafa8a43a2403
+Exception in thread "main" java.lang.AssertionError: TaskOwner: close must block a dequeued task before cancelling its snapshot entry
+	at com.nice.mm.core.TaskOwnerChecks.check(TaskOwnerChecks.java:11)
+	at com.nice.mm.core.TaskOwnerChecks.closeHandoff(TaskOwnerChecks.java:66)
+	at com.nice.mm.core.TaskOwnerChecks.main(TaskOwnerChecks.java:182)
+Traceback (most recent call last):
+  File "/var/minis/shared/projects/Nice/scripts/check_task_owner.py", line 56, in <module>
+    main()
+  File "/var/minis/shared/projects/Nice/scripts/check_task_owner.py", line 46, in main
+    subprocess.run(['java', '-cp', str(classes), 'com.nice.mm.core.TaskOwnerChecks', str(args.rounds)],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-task-owner-tekrhuds/classes', 'com.nice.mm.core.TaskOwnerChecks', '1']' returned non-zero exit status 1.

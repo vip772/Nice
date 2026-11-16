@@ -1,0 +1,7 @@
+Production source=working-tree; SHA256=6f492b0a0a8cb87431e8a3f593fbc0690777813a0c66a232c1f4b8529ec6a4ee
+PASS 1000 deterministic close/cancel handoffs: no queued work after close, both futures cancelled, zero queue/owner residue
+PASS real executor dequeue-before-run: cancellation releases unclaimed task, late run executes no body
+PASS non-cooperative running work retains charge/reopen gate; queued cancellation does not cancel independent owner
+PASS Future completion before run-finally retains task ownership and original failure
+PASS task self-close and executor rejection: no deadlock, queued body blocked, no leaked reservation
+PASS real TaskOwner/SharedTasks; deterministic executor boundary and real worker interleavings
