@@ -57,17 +57,11 @@ internal class SwipeHost(val context: FeatureContext, val application: Applicati
             application.registerActivityLifecycleCallbacks(lifecycle)
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
-        context.modify(targets.chatEnter) { call ->
-            val result = call.proceed()
+        context.after(targets.chatEnter) { call ->
             val value = call.receiver()?.let { KavaReflector.invokeMethod(it, "getStringExtra", "Chat_User") as? String }
             if (!value.isNullOrBlank()) talker = value.trim()
-            result
         }
-        context.modify(targets.chatExit) { call ->
-            val result = call.proceed()
-            talker = ""
-            result
-        }
+        context.after(targets.chatExit) { talker = "" }
     }
     fun observeRow(row: View, boundTalker: String) {
         var source = row.context

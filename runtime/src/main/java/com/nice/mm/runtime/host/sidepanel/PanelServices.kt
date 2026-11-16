@@ -292,7 +292,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                null,
+                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
             )
         val exit =
             dex.locate(
@@ -305,7 +305,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                null,
+                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
             )
         for ((method, entered) in listOf(enter to true, exit to false)) {
             feature.after(method) {

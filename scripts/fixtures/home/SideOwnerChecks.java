@@ -80,6 +80,12 @@ public final class SideOwnerChecks {
                                     source ->
                                             new DexLocator.Backend() {
                                                 public List<String> methods(DexQuery query) {
+                                                    if (query.id().equals("immersive.chat.background"))
+                                                        return List.of("Lcom/tencent/mm/ui/chatting/component/v2;->y0()V");
+                                                    if (query.id().equals("side.chat.enter"))
+                                                        return List.of("Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V");
+                                                    if (query.id().equals("side.chat.exit"))
+                                                        return List.of("Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V");
                                                     return List.of(
                                                             "Lcom/nice/mm/runtime/SideOwnerChecks$Chat;->"
                                                                     + (query.id().contains("enter")
@@ -118,6 +124,8 @@ public final class SideOwnerChecks {
             values.put(id + ".enable", enabled);
             for (int i = 0; i < 200; i++) {
                 registry.apply(values, 3180);
+                if (id.equals("four_page_immersive"))
+                    com.nice.mm.runtime.host.immersive.ImmersiveServices.configure(values);
                 Handler.drain();
                 String state = registry.states().get(id);
                 if (state.equals(enabled ? "ENABLED" : "DISABLED")) return;

@@ -1,3 +1,4 @@
+> Nice 1.0.65（74）修复四页沉浸运行时刷新、冷启动补挂、图片旧任务回写和快捷引用复读 Hook 冲突：配置换图原地刷新，四页加载和关闭清理保持独立；复读聊天进入/退出与 ChatFooter 生命周期改为成功观察，完整文字、图片、视频、语音和共享启停回归通过。最终 6 组 SDK/API102、静态及 JVM/宿主替身检查退出0，1001项冻结输入SHA256一致；未运行Gradle/APK，ART、真实微信像素及长期性能待新版实机验收。见 [本轮运行时证据](docs/evidence/home-side/immersive-runtime/DELIVERY.md)。
 > Nice 1.0.64（73）交付：四页沉浸成功观察额度64→96，保留原始安装异常并隔离动态UI回调失败。最终四组本地检查通过，998个生产/验证输入SHA256一致；用户最新授权先统一提交推送后实机验证，见[本轮交付](docs/evidence/home-side/immersive-install/DELIVERY.md)。新版实机待验收，未运行Gradle/APK、不追踪CI。以下保留历史。
 
 > Nice 1.0.63（72）修复侧屏/沉浸旧回调引起的主线程闪退与同目标Hook冲突，设置快捷适配新版微信，头像改闭合光圈。原生证据与本地验证见[修复审查](docs/evidence/home-side/repair/REVIEW.md)，新版实机待验收。

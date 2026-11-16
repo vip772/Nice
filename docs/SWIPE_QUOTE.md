@@ -1,3 +1,4 @@
+> Nice 1.0.65（74）修复快捷引用复读安装失败：聊天进入/退出和 ChatFooter 附着/脱离改用成功观察，保留左划引用、右划指纹确认复读及媒体业务修改 Hook，避免与四页沉浸/首页侧屏的同目标观察冲突。完整复读业务、失败回滚、媒体路径和关联功能共存检查通过；真实微信手势、ART和长期性能待新版实机验收。证据见 [沉浸/复读共存运行时证据](evidence/home-side/immersive-runtime/DELIVERY.md)。
 # 快捷引用复读
 
 当前 Nice 1.0.52（61）修复右划复读视频记录参数与语音原消息路径／Looper线程。用户已确认文字、图片可复读，并反馈旧版视频无反应、语音提示不支持；新版视频／语音实机0/2。最终本地结果、原生依据与交付条件见[媒体修复审查](evidence/swipe-quote/media-repair/REVIEW.md)及[交付核对](evidence/swipe-quote/media-repair/DELIVERY.md)。

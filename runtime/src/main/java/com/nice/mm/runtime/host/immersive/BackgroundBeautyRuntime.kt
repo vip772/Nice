@@ -397,6 +397,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     @Volatile private var configuredBackgroundSlots = emptySet<BackgroundBeautySettings.Slot>()
     private val nativeFieldCache = NativeFieldAccessors()
     private val homeLists = WeakHashMap<View, BackgroundBeautySettings.Slot>()
+    private val configurationRefresh = Runnable { if (alive()) refreshAll() }
     private val preferenceListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (
@@ -407,12 +408,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         key == BackgroundBeautySettings.opacityKey(slot)
                     }
             ) {
-                main.post {
-                    if (!destroyed) {
-                        updateBackgroundHooks()
-                        refreshAll()
-                    }
-                }
+                main.removeCallbacks(configurationRefresh)
+                main.post(configurationRefresh)
             }
         }
 
@@ -453,13 +450,13 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     )
                 if (
                     bitmap != null &&
-                        !destroyed &&
+                        alive() &&
                         revision == prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
                 ) {
                     preloadedHome = LoadedBitmap(revision, bitmap)
                 }
 
-                main.post { if (!destroyed) refreshAll() }
+                main.post { if (alive()) refreshAll() }
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
@@ -469,6 +466,16 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         return true
     }
 
+    // Runs on the configuration worker; rendering state and native Views remain on main.
+    fun configurationChanged() {
+        if (!alive()) return
+        installationThread = Thread.currentThread()
+        try {
+            updateBackgroundHooks()
+        } finally {
+            installationThread = null
+        }
+    }
     private fun updateBackgroundHooks() {
         configuredBackgroundSlots =
             BackgroundBeautySettings.Slot.values().filterTo(LinkedHashSet()) {
@@ -2500,7 +2507,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     @Synchronized
     fun installChatBackgroundComponentHook(allowDexSearch: Boolean): Boolean {
-        if (!backgroundRenderingEnabled || destroyed || !allowDexSearch) return false
+        if (!alive() || !backgroundRenderingEnabled || !allowDexSearch) return false
         val method = context.chatBackgroundMethod ?: return false
         return hookOnce(
             "source-37",
@@ -2579,7 +2586,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private data class PhaseKey(val member: Member, val phase: String)
 
-    private val installedPhases = HashSet<PhaseKey>()
+    private val installedPhases = ConcurrentHashMap.newKeySet<PhaseKey>()
 
     private fun hookOnce(
         phaseId: String,
@@ -2679,8 +2686,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         activity.window.decorView.postOnAnimation(task)
     }
 
+    fun activityDestroyed(activity: Activity) {
+        if (!destroyed) forgetActivity(activity)
+    }
     fun resumed(activity: Activity) {
-        if (destroyed || !context.isActive()) return
+        if (!alive()) return
         synchronized(observedActivities) { observedActivities[activity] = true }
         scheduleRefresh(activity, MAX_INITIAL_REFRESHES)
     }
@@ -2839,9 +2849,12 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         !prefs.getBoolean(
                             BackgroundBeautySettings.KEY_ENABLE,
                             BackgroundBeautySettings.DEFAULT_ENABLE,
-                        ) || resolveTarget(host) != slot || !hasBackgroundImage(slot)
-                    )
+                        ) || !hasBackgroundImage(slot)
+                    ) return@post
+                    if (resolveTarget(host) != slot) {
+                        scheduleRefresh(host)
                         return@post
+                    }
                     val currentState = ensureState(host)
                     currentState.loadedBitmaps[slot] = LoadedBitmap(revision, bitmap)
                     trimLauncherBitmaps(currentState, slot)
@@ -2852,6 +2865,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         request.task = task
         synchronized(pendingLoads) { pendingLoads.put(activity, request)?.let(::cancelLoad) }
         loader.execute(task)
+        if (task.isCancelled) {
+            synchronized(pendingLoads) {
+                if (pendingLoads[activity] === request) pendingLoads.remove(activity)
+            }
+        }
     }
 
     private fun cancelLoad(request: LoadRequest) {

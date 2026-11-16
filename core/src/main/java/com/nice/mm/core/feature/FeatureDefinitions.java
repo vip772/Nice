@@ -39,7 +39,7 @@ public final class FeatureDefinitions {
             SwipeQuoteSettings.ID, "快捷引用复读", "聊天功能 滑动手势 左划引用 左滑引用 右划复读 右滑复读 指纹",
             SwipeQuoteSettings.ROUTE, SwipeQuoteSettings.QUOTE_ENABLED, SwipeQuoteSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 24, SwipeQuoteSettings.ACTIVATION_SWITCHES,
-            new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 0, 0)), new FeatureDefinition(
+            new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(
             MentionExtensionSettings.ID, "艾特扩展", "黑科技 艾特全体 隐藏艾特 表情艾特 艾特高亮 艾特提醒 头像提醒 @我 @所有人",
             MentionExtensionSettings.ROUTE, MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, new FeatureBudget(16, 32, 32, 8, 4, 64, 1024 * 1024, 4, 4, 2)), new FeatureDefinition(

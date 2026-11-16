@@ -1,3 +1,4 @@
+> 当前交付 Nice 1.0.65（74）：四页沉浸与快捷引用复读运行时兼容修复已完成源码实现和允许的本地验证，统一提交推送后进入新版实机验收。沉浸换图、冷启动补挂、旧图片回写隔离、关闭清理和复读共享观察已覆盖；ART、真实微信像素、首屏时延、长期内存/流畅度仍待用户验收。证据：[immersive-runtime](evidence/home-side/immersive-runtime/DELIVERY.md)。
 > Nice 1.0.64（73）交付：四页沉浸成功观察额度64→96，保留原始安装异常并隔离动态UI回调失败。最终四组本地检查通过，998个生产/验证输入SHA256一致；用户最新授权先统一提交推送后实机验证，见[本轮交付](evidence/home-side/immersive-install/DELIVERY.md)。新版实机待验收，未运行Gradle/APK、不追踪CI。以下保留历史。
 
 > 1.0.63本轮按定位→修复→定向验证→统一提交推送闭环侧屏/沉浸崩溃、设置路由及闭合光圈，见[修复审查](evidence/home-side/repair/REVIEW.md)。实机未确认。

@@ -1,0 +1,37 @@
+[
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+    "name": "a1",
+    "signature": "()V",
+    "flags": 1,
+    "anchors": [
+      "Chat_User",
+      "onEnterBegin"
+    ],
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8"
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+    "name": "c1",
+    "signature": "()V",
+    "flags": 1,
+    "anchors": [
+      "onExitBegin"
+    ],
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8"
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/component/v2;",
+    "name": "y0",
+    "signature": "()V",
+    "flags": 1,
+    "anchors": [
+      "MicroMsg.ChattingUI.ChattingBackgroundComponent",
+      "initBackground: info:%s bgId:%s"
+    ],
+    "dex": "/tmp/wechat8078_dex/classes11.dex",
+    "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8"
+  }
+]

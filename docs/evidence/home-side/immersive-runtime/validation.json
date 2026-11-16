@@ -1,0 +1,90 @@
+{
+  "base": "653ab9970d72310141050c0789da536ca9e47671",
+  "branch": "dev",
+  "version": "1.0.65 (74)",
+  "reference": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "inputs": 1001,
+  "inputs_unchanged": true,
+  "changed_inputs": [],
+  "results": [
+    {
+      "name": "immersive-runtime",
+      "command": [
+        "python3",
+        "scripts/check_immersive_install.py"
+      ],
+      "environment": {
+        "NICE_HOME_WORK": "/tmp/nice-1065-final"
+      },
+      "returncode": 0,
+      "seconds": 174.29,
+      "log": "immersive-runtime.log"
+    },
+    {
+      "name": "swipe-quote",
+      "command": [
+        "python3",
+        "scripts/check_swipe_quote.py"
+      ],
+      "environment": {
+        "NICE_SWIPE_WORK": "/tmp/nice-1065-swipe-release"
+      },
+      "returncode": 0,
+      "seconds": 149.28,
+      "log": "swipe-quote.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 34.61,
+      "log": "project.log"
+    },
+    {
+      "name": "side-source",
+      "command": [
+        "python3",
+        "scripts/check_home_side.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 0.78,
+      "log": "side-source.log"
+    },
+    {
+      "name": "host-status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 6.51,
+      "log": "host-status.log"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "--no-pager",
+        "diff",
+        "--check"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "seconds": 1.61,
+      "log": "diff.log"
+    }
+  ],
+  "gradle_run": false,
+  "local_apk_built": false,
+  "device_acceptance": "pending",
+  "pixel_and_performance_acceptance": "pending",
+  "private_device_data_committed": false,
+  "evidence_review": "REVIEW.md",
+  "evidence_delivery": "DELIVERY.md"
+}

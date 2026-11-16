@@ -156,6 +156,7 @@ public final class HostRuntime implements AutoCloseable {
             features.apply(configuration, version);
             com.nice.mm.runtime.host.home.HomeServices.configure(configuration);
             com.nice.mm.runtime.host.sidepanel.PanelServices.configure(configuration);
+            com.nice.mm.runtime.host.immersive.ImmersiveServices.configure(configuration);
             com.nice.mm.runtime.plugin.HostPluginRuntime.configure(configuration);
             paymentEpoch = nextPaymentEpoch;
             configurationUnavailable = false;

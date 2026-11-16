@@ -165,19 +165,38 @@ internal class ImmersiveHooks(private val owner: FeatureContext) {
 
 internal class ImmersiveResources : AutoCloseable {
     private val resources = ArrayList<() -> Unit>()
+    private var closed = false
 
     fun register(action: () -> Unit) {
-        check(resources.size < 128)
-        resources.add(action)
+        val releaseNow = synchronized(resources) {
+            if (closed) true
+            else {
+                check(resources.size < 128)
+                resources.add(action)
+                false
+            }
+        }
+        if (releaseNow) {
+            try {
+                action()
+            } catch (failure: Throwable) {
+                synchronized(resources) { resources.add(action) }
+                throw failure
+            }
+        }
     }
 
     override fun close() {
+        val pending = synchronized(resources) {
+            closed = true
+            resources.toList().asReversed().also { resources.clear() }
+        }
         var failure: Throwable? = null
-        resources.toList().asReversed().forEach { action ->
+        pending.forEach { action ->
             try {
                 action()
-                resources.remove(action)
             } catch (error: Throwable) {
+                synchronized(resources) { resources.add(action) }
                 failure = error
             }
         }

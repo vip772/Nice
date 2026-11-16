@@ -29,19 +29,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     internal val hooks = ImmersiveHooks(feature)
     internal val bitmaps: com.nice.mm.core.lifecycle.BudgetCache<String, Bitmap> = feature.cache()
     private val dex = feature.capability(HostDomains.DEX).get()
-    internal val chatBackgroundMethod =
-        dex.locate(
-            DexQuery(
-                "immersive.chat.background",
-                1,
-                listOf("MicroMsg.ChattingUI.ChattingBackgroundComponent", "initBackground:"),
-                "",
-                "void",
-                emptyList(),
-                0,
-            ),
-            null,
-        )
+    @Volatile internal var chatBackgroundMethod: java.lang.reflect.Method? = null
     private var activity = WeakReference<Activity>(null)
     private var runtime: BackgroundBeautyRuntime? = null
     @Volatile private var closed = false
@@ -56,6 +44,8 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     internal fun isActive() = !closed && feature.isActive
 
     private fun start() {
+        val next = BackgroundBeautyRuntime(this)
+        runtime = next
         val lifecycle =
             object : Application.ActivityLifecycleCallbacks {
                 override fun onActivityCreated(a: Activity, s: android.os.Bundle?) = Unit
@@ -63,7 +53,10 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                 override fun onActivityStarted(a: Activity) = Unit
 
                 override fun onActivityResumed(a: Activity) {
-                    if (isActive()) activity = WeakReference(a)
+                    if (isActive()) {
+                        activity = WeakReference(a)
+                        next.resumed(a)
+                    }
                 }
 
                 override fun onActivityPaused(a: Activity) = Unit
@@ -73,6 +66,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                 override fun onActivitySaveInstanceState(a: Activity, s: android.os.Bundle) = Unit
 
                 override fun onActivityDestroyed(a: Activity) {
+                    next.activityDestroyed(a)
                     if (activity.get() === a) activity.clear()
                 }
             }
@@ -80,8 +74,6 @@ private constructor(internal val feature: FeatureContext, internal val applicati
             application.registerActivityLifecycleCallbacks(lifecycle)
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
-        val next = BackgroundBeautyRuntime(this)
-        runtime = next
         val enter =
             dex.locate(
                 DexQuery(
@@ -93,7 +85,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                null,
+                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
             )
         val exit =
             dex.locate(
@@ -106,10 +98,25 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                null,
+                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
             )
         feature.after(enter) { next.onChatPageChanged(true) }
         feature.after(exit) { next.onChatPageChanged(false) }
+        // Supported 3180 signatures resolve without scanning; keep DEX work serialized
+        // with other installers on the configuration worker.
+        chatBackgroundMethod =
+            dex.locate(
+                DexQuery(
+                    "immersive.chat.background",
+                    1,
+                    listOf("MicroMsg.ChattingUI.ChattingBackgroundComponent", "initBackground:"),
+                    "com.tencent.mm.ui.chatting.component.v2",
+                    "void",
+                    emptyList(),
+                    0,
+                ),
+                "Lcom/tencent/mm/ui/chatting/component/v2;->y0()V",
+            )
         next.install()
         // The feature may be enabled while LauncherUI is already resumed.
         val launcher = Class.forName("com.tencent.mm.ui.LauncherUI", false, application.classLoader)
@@ -119,9 +126,11 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                 private var attempts = 0
 
                 override fun run() {
-                    if (!isActive() || activity.get() != null) return
+                    if (!isActive()) return
                     attempts++
-                    val current = runCatching { accessor.invoke(null) as? Activity }.getOrNull()
+                    val current =
+                        runCatching { accessor.invoke(null) as? Activity }.getOrNull()
+                            ?: activity.get()
                     if (current != null && !current.isFinishing && !current.isDestroyed) {
                         activity = WeakReference(current)
                         next.resumed(current)
@@ -172,6 +181,26 @@ private constructor(internal val feature: FeatureContext, internal val applicati
             }
         }
 
+        @JvmStatic
+        fun configure(values: Map<String, Any>) {
+            val owner = active?.takeIf { it.isActive() } ?: return
+            val selected =
+                S.ALL_SETTINGS.associate {
+                    it.id().substring(S.ID.length + 1) to values.getValue(it.id())
+                }
+            if (owner.preferences.replace(selected)) {
+                // Control worker: install any newly-needed targets before UI refresh.
+                try {
+                    owner.runtime?.configurationChanged()
+                    if (owner.isActive()) owner.preferences.notifyRevisionChanged()
+                } catch (failure: Throwable) {
+                    // A failed late install belongs only to this feature, not the whole registry.
+                    owner.feature.report(failure)
+                    owner.feature.abortInstallation()
+                }
+            }
+        }
+
         internal fun require() = currentWork.get() ?: requireNotNull(active)
     }
 }
@@ -183,19 +212,26 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
         owner.feature.own(this)
     }
 
+    private val queued = java.util.IdentityHashMap<Runnable, java.util.concurrent.Future<*>>()
+
     fun execute(action: Runnable) {
         if (!owner.isActive()) {
             (action as? java.util.concurrent.Future<*>)?.cancel(false)
             return
         }
         try {
-            tasks.submit {
-                ImmersiveServices.currentWork.set(owner)
-                try {
-                    if (owner.isActive()) action.run()
-                } finally {
-                    ImmersiveServices.currentWork.remove()
-                }
+            synchronized(queued) {
+                val submitted =
+                    tasks.submit {
+                        ImmersiveServices.currentWork.set(owner)
+                        try {
+                            if (owner.isActive()) action.run()
+                        } finally {
+                            ImmersiveServices.currentWork.remove()
+                            synchronized(queued) { queued.remove(action) }
+                        }
+                    }
+                queued[action] = submitted
             }
         } catch (failure: java.util.concurrent.RejectedExecutionException) {
             (action as? java.util.concurrent.Future<*>)?.cancel(false)
@@ -205,10 +241,12 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
 
     fun remove(action: Runnable) {
         (action as? java.util.concurrent.Future<*>)?.cancel(false)
+        synchronized(queued) { queued.remove(action) }?.cancel(false)
     }
-
-    override fun close() = tasks.close()
-
+    override fun close() {
+        tasks.close()
+        synchronized(queued) { queued.clear() }
+    }
     override fun cleanupComplete() = tasks.size() == 0
 
     companion object {
@@ -216,7 +254,29 @@ internal class ImmersiveExecutor(private val owner: ImmersiveServices) : Deferre
     }
 }
 
-internal class ImmersivePreferences(private val values: Map<String, Any>) : SharedPreferences {
+internal class ImmersivePreferences(initial: Map<String, Any>) : SharedPreferences {
+    private data class Snapshot(val values: Map<String, Any>, val revision: Int)
+    @Volatile private var snapshot = Snapshot(initial.toMap(), 0)
+    private val values get() = snapshot.values
+    private val listeners =
+        java.util.concurrent.CopyOnWriteArraySet<
+            SharedPreferences.OnSharedPreferenceChangeListener
+        >()
+
+    @Synchronized
+    fun replace(next: Map<String, Any>): Boolean {
+        val previous = snapshot
+        if (previous.values == next) return false
+        snapshot = Snapshot(next.toMap(), previous.revision + 1)
+        return true
+    }
+
+    fun notifyRevisionChanged() {
+        listeners.forEach {
+            it.onSharedPreferenceChanged(this, BackgroundBeautySettings.KEY_REVISION)
+        }
+    }
+
     override fun getAll(): Map<String, *> = values
 
     override fun getString(key: String?, fallback: String?) = values[key] as? String ?: fallback
@@ -224,7 +284,7 @@ internal class ImmersivePreferences(private val values: Map<String, Any>) : Shar
     override fun getBoolean(key: String?, fallback: Boolean) = values[key] as? Boolean ?: fallback
 
     override fun getInt(key: String?, fallback: Int) =
-        if (key == BackgroundBeautySettings.KEY_REVISION) values.hashCode()
+        if (key == BackgroundBeautySettings.KEY_REVISION) snapshot.revision
         else (values[key] as? Number)?.toInt() ?: fallback
 
     override fun getFloat(key: String?, fallback: Float) =
@@ -238,11 +298,15 @@ internal class ImmersivePreferences(private val values: Map<String, Any>) : Shar
 
     override fun registerOnSharedPreferenceChangeListener(
         listener: SharedPreferences.OnSharedPreferenceChangeListener
-    ) = Unit
+    ) {
+        listeners.add(listener)
+    }
 
     override fun unregisterOnSharedPreferenceChangeListener(
         listener: SharedPreferences.OnSharedPreferenceChangeListener
-    ) = Unit
+    ) {
+        listeners.remove(listener)
+    }
 
     override fun edit(): SharedPreferences.Editor =
         throw UnsupportedOperationException("Use Nice configuration")
@@ -261,9 +325,17 @@ internal object BackgroundBeautyStore {
         val owner = ImmersiveServices.require()
         val ref = owner.preferences.getString(slot.key, "").orEmpty()
         if (ref.isBlank()) return null
-        owner.bitmaps.get(ref)?.let {
-            return it
-        }
+        owner.bitmaps
+            .get(ref)
+            ?.takeUnless { it.isRecycled }
+            ?.let {
+                return it
+            }
+        val retained =
+            BackgroundBeautySettings.Slot.values()
+                .map { owner.preferences.getString(it.key, "").orEmpty() }
+                .toSet()
+        owner.bitmaps.removeIf { reference, bitmap -> reference !in retained || bitmap.isRecycled }
         val bytes =
             owner.application.contentResolver
                 .openInputStream(PaymentMediaStore.uriForReference(ref))
@@ -293,7 +365,16 @@ internal object BackgroundBeautyStore {
                 bytes.size,
                 android.graphics.BitmapFactory.Options().apply { inSampleSize = sample },
             )
-            ?.also { bitmap -> owner.bitmaps.put(ref, bitmap, bitmap.byteCount.toLong()) }
+            ?.also { bitmap ->
+                if (
+                    owner.isActive() &&
+                        ref in
+                            BackgroundBeautySettings.Slot.values().map {
+                                owner.preferences.getString(it.key, "").orEmpty()
+                            }
+                )
+                    owner.bitmaps.put(ref, bitmap, bitmap.byteCount.toLong())
+            }
     }
 }
 

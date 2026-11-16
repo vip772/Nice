@@ -16,6 +16,17 @@ assert len(inventory) == 82
 assert any(item['class'] == 'Lcom/tencent/mm/plugin/taskbar/ui/b0;' and
            any(m['name'] == '<init>' for m in item['methods']) for item in inventory)
 print('PASS retained 3180 DEX hashes and 82 native class declarations, including taskbar constructors', flush=True)
+chat_contracts = json.loads((root / 'docs/evidence/home-side/immersive-runtime/chat-3180-contracts.json').read_text())
+assert {(c['class'], c['name'], c['signature']) for c in chat_contracts} == {
+    ('Lcom/tencent/mm/ui/chatting/ChattingUIFragment;', 'a1', '()V'),
+    ('Lcom/tencent/mm/ui/chatting/ChattingUIFragment;', 'c1', '()V'),
+    ('Lcom/tencent/mm/ui/chatting/component/v2;', 'y0', '()V'),
+}
+for item in chat_contracts:
+    assert hashlib.sha256(Path(item['dex']).read_bytes()).hexdigest() == item['sha256']
+    assert item['flags'] & 1 and not item['flags'] & (8 | 1024)
+print('PASS retained 3180 precise chat enter/exit/background signatures and DEX digests', flush=True)
+
 
 
 def run(work):
@@ -88,6 +99,30 @@ public class Uri {
                     '-Dnice.install.files=' + str(work / 'immersive-host-files'), '-cp', runtime_cp,
                     'com.nice.mm.runtime.ImmersiveInstallRegressionChecks'], check=True, timeout=120)
 
+
+
+    # Functional Android bodies let the production renderer read real generated PNG bytes,
+    # while host declarations and native Hook execution remain explicit JVM fixtures.
+    from immersive_runtime_fixtures import extend
+    sources = {}
+    for path in (work / 'fixtures').rglob('*.java'):
+        sources[str(path.relative_to(work / 'fixtures'))] = path.read_text()
+    functional = work / 'immersive-functional'
+    paths = []
+    for name, text in extend(sources).items():
+        if text == sources.get(name):
+            continue
+        path = functional / 'sources' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        paths.append(str(path))
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(functional), *paths], check=True)
+    functional_cp = ':'.join(map(str, [functional, tests, work, native, sdk, api, kotlin, json_jar, android]))
+    subprocess.run(['javac', '--release', '17', '-cp', functional_cp, '-d', str(tests),
+                    str(fixture_root / 'ImmersiveRuntimeRegressionChecks.java')], check=True)
+    subprocess.run(['java', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
+                    '-Dnice.install.files=' + str(work / 'immersive-runtime-files'), '-cp', functional_cp,
+                    'com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks'], check=True, timeout=120)
 
 if os.environ.get('NICE_HOME_WORK'):
     work = Path(os.environ['NICE_HOME_WORK'])

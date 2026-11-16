@@ -73,4 +73,5 @@ public final class UnreviewedAdapter extends android.widget.BaseAdapter {
     result['com/tencent/mm/plugin/setting/ui/setting_new/MainSettingsUI.java'] = 'package com.tencent.mm.plugin.setting.ui.setting_new;public class MainSettingsUI extends android.app.Activity {}'
     result['com/tencent/mm/plugin/mall/ui/MallIndexUIv2.java'] = 'package com.tencent.mm.plugin.mall.ui;public class MallIndexUIv2 extends android.app.Activity {}'
     result['android/content/Intent.java'] = result['android/content/Intent.java'].replace('public Intent setClassName(String owner,String name)', 'public Intent setClassName(Context owner,String name){return setClassName(owner.getPackageName(),name);}public Intent setClassName(String owner,String name)')
+    result['com/tencent/mm/ui/chatting/component/v2.java'] = 'package com.tencent.mm.ui.chatting.component;public class v2 {public void y0(){}}'
     return result

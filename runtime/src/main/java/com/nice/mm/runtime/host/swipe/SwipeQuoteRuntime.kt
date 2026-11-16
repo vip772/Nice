@@ -108,15 +108,11 @@ internal class SwipeQuoteRuntime(
         return true
     }
     private fun installFooterLifecycleHook(): Boolean {
-        context.modify(host.targets.footerAttached) { call ->
-            val result = call.proceed()
+        context.after(host.targets.footerAttached) { call ->
             if (resources.isActive()) (call.receiver() as? View)?.let { lastFooterRef = WeakReference(it) }
-            result
         }
-        context.modify(host.targets.footerDetached) { call ->
-            val result = call.proceed()
+        context.after(host.targets.footerDetached) { call ->
             if (lastFooterRef.get() === call.receiver()) lastFooterRef = WeakReference(null)
-            result
         }
         return true
     }
