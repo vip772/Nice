@@ -426,8 +426,17 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         invalidated = true
     }
 
+    @Volatile private var installationThread: Thread? = null
     fun install(): Boolean {
         check(alive())
+        installationThread = Thread.currentThread()
+        try {
+            return installBackgrounds()
+        } finally {
+            installationThread = null
+        }
+    }
+    private fun installBackgrounds(): Boolean {
         // Decode concurrently with hook installation, before the first page refresh.
         if (
             prefs.getBoolean(
@@ -2607,9 +2616,14 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             .getOrElse {
                 hookedMembers.remove(member)
                 installedPhases.remove(phase)
+                // Preserve the original quota/native failure. Once aborted, report() rejects
+                // this generation and would hide it behind the final alive() check.
+                context.feature.report(it)
                 invalidate()
                 context.feature.abortInstallation()
-                HLog.e("$TAG Hook 安装失败: $member", it)
+                // Initial failures return to the lifecycle controller. Dynamic list bindings
+                // run on the UI thread and must only invalidate/report, never throw there.
+                if (installationThread === Thread.currentThread()) throw it
                 false
             }
     }

@@ -1,0 +1,13 @@
+Unmodified ada63c1 SDK production installer: {four_page_immersive=FAILED}
+java.lang.IllegalStateException: Background installation aborted
+	at com.nice.mm.runtime.host.immersive.BackgroundBeautyRuntime.install(BackgroundBeautyRuntime.kt:459)
+	at com.nice.mm.runtime.host.immersive.ImmersiveServices.start(ImmersiveServices.kt:113)
+	at com.nice.mm.runtime.host.immersive.ImmersiveServices.access$start(ImmersiveServices.kt:20)
+	at com.nice.mm.runtime.host.immersive.ImmersiveServices$Companion.install(ImmersiveServices.kt:168)
+	at com.nice.mm.runtime.host.immersive.ImmersiveServices.install(ImmersiveServices.kt)
+	at com.nice.mm.runtime.features.home.ImmersiveFeature.install(ImmersiveFeature.java:12)
+	at com.nice.mm.runtime.SideOwnerChecks$Session.lambda$new$4(SideOwnerChecks.java:104)
+	at com.nice.mm.core.feature.FeatureRegistry.lambda$apply$0(FeatureRegistry.java:62)
+	at com.nice.mm.core.feature.FeatureController.enable(FeatureController.java:70)
+	at com.nice.mm.core.feature.FeatureRegistry.apply(FeatureRegistry.java:62)
+	at com.nice.mm.runtime.ImmersiveBeforeEvidence.main(ImmersiveBeforeEvidence.java:7)

@@ -1,3 +1,5 @@
+> Nice 1.0.64（73）交付：四页沉浸成功观察额度64→96，保留原始安装异常并隔离动态UI回调失败。最终四组本地检查通过，998个生产/验证输入SHA256一致；用户最新授权先统一提交推送后实机验证，见[本轮交付](docs/evidence/home-side/immersive-install/DELIVERY.md)。新版实机待验收，未运行Gradle/APK、不追踪CI。以下保留历史。
+
 > Nice 1.0.63（72）修复侧屏/沉浸旧回调引起的主线程闪退与同目标Hook冲突，设置快捷适配新版微信，头像改闭合光圈。原生证据与本地验证见[修复审查](docs/evidence/home-side/repair/REVIEW.md)，新版实机待验收。
 
 > Nice 1.0.62（71）：美化功能新增「首页侧屏」与「四页沉浸」，独立配置／资源和附件备份，Nice二／三级页面及重绘特效。原首页扩展已获用户验收；新增两项仍待实机。功能、验证及边界见[说明](docs/HOME_SIDE.md)与[审查](docs/evidence/home-side/REVIEW.md)。

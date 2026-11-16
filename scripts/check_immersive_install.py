@@ -1,0 +1,98 @@
+"""Native 3180 declaration-driven install/quotas. JVM bodies are doubles, never an ART or pixel test."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+fixture_root = root / 'scripts/fixtures/immersive'
+inventory_path = root / 'docs/evidence/home-side/immersive-install/host-3180-declarations.json'
+inventory = json.loads(inventory_path.read_text())
+for path, digest in {(item['dex'], item['sha256']) for item in inventory}:
+    assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, path
+assert len(inventory) == 82
+assert any(item['class'] == 'Lcom/tencent/mm/plugin/taskbar/ui/b0;' and
+           any(m['name'] == '<init>' for m in item['methods']) for item in inventory)
+print('PASS retained 3180 DEX hashes and 82 native class declarations, including taskbar constructors', flush=True)
+
+
+def run(work):
+    sdk = work / 'sdk'
+    # Compile current production inputs every run; directory existence is not freshness evidence.
+    environment = dict(os.environ, NICE_HOME_WORK=str(work))
+    subprocess.run(['python3', str(root / 'scripts/check_home_extension.py')], env=environment, check=True)
+    platform = work / 'immersive-platform'
+    native = work / 'immersive-native'
+    tests = work / 'immersive-tests'
+    platform_sources = []
+    # Fill actual Android signatures omitted by the broad suite's minimal doubles.
+    additions = {
+        'android/view/View.java': [
+            'public void setBackgroundDrawable(android.graphics.drawable.Drawable value) {}',
+            'public void setBackgroundColor(int value) {}',
+            'protected void onLayout(boolean changed, int l, int t, int r, int b) {}',
+            'protected void onMeasure(int w, int h) {}',
+            'public boolean dispatchTouchEvent(android.view.MotionEvent event) { return true; }'],
+        'android/widget/ImageView.java': ['public void setImageBitmap(android.graphics.Bitmap value) {}'],
+        'android/app/Activity.java': [
+            'protected void onCreate(android.os.Bundle value) {}',
+            'protected void onDestroy() {}',
+            'public void onWindowFocusChanged(boolean value) {}'],
+        'android/content/ContentResolver.java': [
+            'public java.io.InputStream openInputStream(android.net.Uri uri) { return null; }'],
+    }
+    import re
+    for name, methods in additions.items():
+        text = (work / 'fixtures' / name).read_text()
+        for declaration in methods:
+            name_match = re.search(r' (\w+)\(', declaration).group(1)
+            if re.search(r'\b' + name_match + r'\s*\(', text):
+                continue
+            end = text.rfind('}')
+            text = text[:end] + declaration + text[end:]
+        path = platform / 'source' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        platform_sources.append(path)
+    path = platform / 'source/android/net/Uri.java'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('''package android.net;
+public class Uri {
+    public static Uri parse(String value) { return new Uri(); }
+    public Builder buildUpon() { return new Builder(); }
+    public static final class Builder {
+        public Builder path(String value) { return this; }
+        public Builder appendPath(String value) { return this; }
+        public Uri build() { return new Uri(); }
+    }
+}
+''')
+    platform_sources.append(path)
+    android = Path('/usr/lib/android-sdk/platforms/android-36/android.jar')
+    api = Path('/tmp/nice-stage2/api102.jar')
+    kotlin = Path('/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar')
+    json_jar = Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar'))
+    cp = ':'.join(map(str, [work, sdk, api, kotlin, json_jar, android]))
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(platform), *map(str, platform_sources)], check=True)
+    generator = fixture_root / 'ImmersiveNativeFixtures.java'
+    exports = 'java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED'
+    subprocess.run(['javac', '--add-exports', exports, '-cp', cp, '-d', str(tests), str(generator)], check=True)
+    subprocess.run(['java', '--add-exports', exports, '-cp', str(tests) + ':' + str(platform) + ':' + cp,
+                    'ImmersiveNativeFixtures', str(inventory_path), str(native)], check=True)
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(tests),
+                    str(fixture_root / 'ImmersiveInstallRegressionChecks.java')], check=True)
+    runtime_cp = ':'.join(map(str, [native, platform, tests])) + ':' + cp
+    subprocess.run(['java', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
+                    '-Dnice.install.files=' + str(work / 'immersive-host-files'), '-cp', runtime_cp,
+                    'com.nice.mm.runtime.ImmersiveInstallRegressionChecks'], check=True, timeout=120)
+
+
+if os.environ.get('NICE_HOME_WORK'):
+    work = Path(os.environ['NICE_HOME_WORK'])
+    work.mkdir(parents=True, exist_ok=True)
+    run(work)
+else:
+    with tempfile.TemporaryDirectory(prefix='nice-immersive-install-') as temporary:
+        run(Path(temporary))

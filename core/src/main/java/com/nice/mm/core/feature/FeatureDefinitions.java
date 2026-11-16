@@ -18,7 +18,8 @@ public final class FeatureDefinitions {
             ImmersiveSettings.ID, ImmersiveSettings.TITLE, "美化功能 四页沉浸 主题 背景 透明度 微信 通讯录 发现 我 聊天",
             ImmersiveSettings.ROUTE, ImmersiveSettings.ENABLE, ImmersiveSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 160,
-            new FeatureBudget(64, 160, 8, 0, 0, 8, 40 * 1024 * 1024, 1, 64, 0)), new FeatureDefinition(
+            // Native 3180 installs more than 64 success observers before dynamic row bindings.
+            new FeatureBudget(64, 160, 8, 0, 0, 8, 40 * 1024 * 1024, 1, 96, 0)), new FeatureDefinition(
             HomeExtensionSettings.ID, HomeExtensionSettings.TITLE, "美化功能 首页扩展 日历 动态特效 快捷联系人 天气 照片 视频 音乐",
             HomeExtensionSettings.ROUTE, HomeExtensionSettings.ENABLED, HomeExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 24,
