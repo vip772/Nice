@@ -28,11 +28,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class ProfileExtensionChecks {
     private static final String ID = ProfileExtensionSettings.ID;
     private static final Application APP = new Application();
-    private static final List<String> OTHERS =
-            FeatureDefinitions.all().stream()
-                    .map(FeatureDefinition::id)
-                    .filter(id -> !id.equals(ID) && !java.util.Set.of("auto_cache","auto_original_image","auto_merge","auto_view_original").contains(id))
-                    .toList();
+    // This fixture supplies exactly these seven installers and their native dependencies.
+    // New features have dedicated coexistence suites; adding metadata cannot invent their bodies here.
+    private static final List<String> OTHERS = List.of(
+            "mention_extension", "anti_recall", "auto_redpacket", "auto_transfer",
+            "custom_balance", "script_plugins", "message_details");
 
     private static void check(boolean value, String message) {
         if (!value) throw new AssertionError(message);

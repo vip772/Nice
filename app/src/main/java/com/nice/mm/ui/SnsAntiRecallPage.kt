@@ -3,30 +3,16 @@ package com.nice.mm.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
 import com.nice.mm.core.feature.SnsAntiRecallSettings as S
 
 @Composable
-internal fun SnsAntiRecallPage(model: SettingsModel, section: String, navigate: (String) -> Unit) {
-    when (section) {
-        "moment-mark" -> {
-            SnsMarkEditor(model, S.CUSTOM_MARK_TEXT, "朋友圈提示文案", navigate)
-            return
-        }
-        "comment-mark" -> {
-            SnsMarkEditor(model, S.COMMENT_CUSTOM_MARK_TEXT, "评论提示文案", navigate)
-            return
-        }
-        "" -> Unit
-        else -> {
-            Text("该功能入口不可用")
-            return
-        }
-    }
+internal fun SnsAntiRecallPage(model: SettingsModel) {
+    DisposableEffect(model) { onDispose { model.flushEdits() } }
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
     DetailCard("朋友圈动态") {
         PaymentSwitchRow("朋友圈防撤回", model.value(S.ENABLED), !model.busy) {
@@ -37,7 +23,7 @@ internal fun SnsAntiRecallPage(model: SettingsModel, section: String, navigate: 
             model.update(S.CUSTOM_MARK_ENABLED, it)
         }
         if (model.value(S.CUSTOM_MARK_ENABLED)) {
-            SnsMarkEntry(model, "朋友圈提示文案", "moment-mark", navigate)
+            SnsMarkInput(model, S.CUSTOM_MARK_TEXT, "朋友圈提示文案")
         }
         PaymentSwitchRow("强制旧版个人主页朋友圈", model.value(S.FORCE_LEGACY_PROFILE),
             !model.busy && model.value(S.ENABLED)) {
@@ -54,55 +40,32 @@ internal fun SnsAntiRecallPage(model: SettingsModel, section: String, navigate: 
             model.update(S.COMMENT_CUSTOM_MARK_ENABLED, it)
         }
         if (model.value(S.COMMENT_CUSTOM_MARK_ENABLED)) {
-            SnsMarkEntry(model, "评论提示文案", "comment-mark", navigate)
+            SnsMarkInput(model, S.COMMENT_CUSTOM_MARK_TEXT, "评论提示文案")
         }
     }
 }
 
 @Composable
-private fun SnsMarkEntry(model: SettingsModel, title: String, section: String, navigate: (String) -> Unit) {
-    OutlinedCard(
-        onClick = { navigate(S.ROUTE + "/" + section) },
-        enabled = !model.busy,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(title, modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-    }
-}
-
-@Composable
-private fun SnsMarkEditor(
-    model: SettingsModel,
-    key: SettingKey<String>,
-    title: String,
-    navigate: (String) -> Unit,
-) {
+private fun SnsMarkInput(model: SettingsModel, key: SettingKey<String>, title: String) {
     val saved = model.value(key)
-    var draft by rememberSaveable(key.id(), saved) { mutableStateOf(S.normalizeMarkText(saved)) }
-    val value = S.normalizeMarkText(draft)
-    Text(title, style = MaterialTheme.typography.headlineSmall)
+    var input by remember(key.id()) { mutableStateOf(TextFieldValue(saved, TextRange(saved.length))) }
+    LaunchedEffect(saved) {
+        if (saved != input.text) input = TextFieldValue(saved, TextRange(saved.length))
+    }
     OutlinedTextField(
-        value = draft,
-        onValueChange = { draft = it.take(S.MAX_MARK_LENGTH) },
+        value = input,
+        onValueChange = { next ->
+            if (next.text.length <= S.MAX_MARK_LENGTH) {
+                input = next
+                if (key.accepts(next.text) && next.text != model.value(key)) {
+                    model.update(key, next.text, deferred = true)
+                }
+            }
+        },
         enabled = !model.busy,
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        label = { Text("提示文案") },
-        supportingText = { Text("留空使用 ${S.DEFAULT_MARK_TEXT} · ${draft.length}/${S.MAX_MARK_LENGTH}") },
+        label = { Text(title) },
+        supportingText = { Text("自动保存，留空使用 ${S.DEFAULT_MARK_TEXT} · ${input.text.length}/${S.MAX_MARK_LENGTH}") },
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = { navigate(S.ROUTE) }, modifier = Modifier.weight(1f)) {
-            Text("取消")
-        }
-        Button(
-            onClick = {
-                model.update(key, value)
-                navigate(S.ROUTE)
-            },
-            enabled = !model.busy && key.accepts(value),
-            modifier = Modifier.weight(1f),
-        ) {
-            Text("保存")
-        }
-    }
 }

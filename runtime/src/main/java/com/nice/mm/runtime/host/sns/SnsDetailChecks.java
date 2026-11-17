@@ -1,0 +1,271 @@
+package com.nice.mm.runtime.host.sns;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.lifecycle.BudgetCache;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.function.LongConsumer;
+
+/** Bounded native object-detail verification; a missing timeline entry alone never proves deletion. */
+public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.DeferredCleanup {
+    private static final int MAX_PENDING = 2, MAX_WAITING = 32, MAX_RECENT = 32;
+    private final FeatureContext context;
+    private final LongConsumer deleted, unavailable, visible;
+    private final Constructor<?> constructor;
+    private final Method queue, send, cancel, account;
+    private final Field network, response, payload, object, objectId, deleteFlag, cannotSeeReason;
+    private final String initialAccount;
+    private final BudgetCache<Long, Long> recent;
+    private final BudgetCache<Long, Long> viewed;
+    private final long[] viewedOrder = new long[64];
+    private int viewedNext;
+    private final Handler deadlines = new Handler(Looper.getMainLooper());
+    private final ArrayDeque<Long> waiting = new ArrayDeque<>();
+    private final IdentityHashMap<Object, Pending> pending = new IdentityHashMap<>();
+    private volatile boolean closed;
+    private boolean pumping, cleanupQueued, cleaned;
+    private final Runnable dispatchCall = this::dispatch;
+    private static final Handler CLEANUP = new Handler(Looper.getMainLooper());
+    private record Pending(long id, Runnable timeout) { }
+
+    public SnsDetailChecks(FeatureContext context, ClassLoader loader, LongConsumer deleted,
+                           LongConsumer unavailable, LongConsumer visible) throws Exception {
+        this.context = context; this.deleted = deleted; this.unavailable = unavailable; this.visible = visible;
+        Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.q2", false, loader);
+        Class<?> base = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
+        Class<?> queues = Class.forName("com.tencent.mm.modelbase.r1", false, loader);
+        constructor = scene.getDeclaredConstructor(long.class, boolean.class, boolean.class);
+        constructor.setAccessible(true);
+        queue = HostReflection.findMethod(Class.forName("gp0.j1", false, loader), "e");
+        account = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u");
+        send = HostReflection.findMethod(queues, "h", base, int.class);
+        cancel = HostReflection.findMethod(queues, "d", base);
+        if (!base.isAssignableFrom(scene) || queue.getReturnType() != queues || send.getReturnType() != boolean.class ||
+                account.getReturnType() != String.class || !Modifier.isStatic(queue.getModifiers()) ||
+                !Modifier.isStatic(account.getModifiers())) throw new NoSuchMethodException("SNS detail dispatch contract");
+        network = field(scene, "d", "com.tencent.mm.modelbase.o");
+        response = field(network.getType(), "b", "com.tencent.mm.modelbase.n");
+        payload = HostReflection.findField(response.getType(), "a");
+        Class<?> result = Class.forName("pc5.gh6", false, loader);
+        object = field(result, "d", "com.tencent.mm.protocal.protobuf.SnsObject");
+        cannotSeeReason = HostReflection.findField(result, "e");
+        if (cannotSeeReason.getType() != int.class || Modifier.isStatic(cannotSeeReason.getModifiers()))
+            throw new NoSuchFieldException("SNS visibility reason");
+        objectId = HostReflection.findField(object.getType(), "Id");
+        deleteFlag = HostReflection.findField(object.getType(), "DeleteFlag");
+        if (objectId.getType() != long.class || deleteFlag.getType() != int.class)
+            throw new NoSuchFieldException("SNS detail response identity");
+        initialAccount = (String) HostReflection.invoke(account, null);
+        if (initialAccount == null || initialAccount.isBlank()) throw new com.nice.mm.core.host.HostNotReadyException();
+        recent = context.cache();
+        viewed = context.cache();
+        context.own(this);
+        installTimeline(loader);
+        Method completion = HostReflection.findMethod(scene, "onGYNetEnd", int.class, int.class, int.class,
+                String.class, Class.forName("com.tencent.mm.network.y0", false, loader), byte[].class);
+        if (completion.getReturnType() != void.class || Modifier.isStatic(completion.getModifiers()))
+            throw new NoSuchMethodException("SNS detail callback");
+        // Read only our own scene's scalar status before native consumers can mutate its response.
+        context.modify(completion, call -> {
+            Pending owned;
+            synchronized (waiting) { owned = pending.get(call.receiver()); }
+            int status = 0;
+            int errorType = ((Number) call.argument(1)).intValue();
+            int errorCode = ((Number) call.argument(2)).intValue();
+            if (owned != null && sameAccount()) {
+                Object envelope = response.get(network.get(call.receiver()));
+                Object data = envelope == null ? null : payload.get(envelope);
+                if (result.isInstance(data)) {
+                    Object row = object.get(data);
+                    long id = row == null ? 0 : objectId.getLong(row);
+                    // Empty successful details and explicit access reasons are not deletion proof.
+                    if (errorType == 0 && errorCode == 0) {
+                        if (row == null || id == 0 || id == owned.id() && cannotSeeReason.getInt(data) != 0) status = 1;
+                        if (id == owned.id() && deleteFlag.getInt(row) == 1) status = 2;
+                        else if (id == owned.id() && cannotSeeReason.getInt(data) == 0) status = 3;
+                    } else if (errorType == 4 && cannotSeeReason.getInt(data) != 0 &&
+                            (row == null || id == 0 || id == owned.id())) status = 1;
+                }
+            }
+            Object nativeResult;
+            try { nativeResult = call.proceed(); }
+            finally { if (owned != null) finish(call.receiver(), owned); }
+            if (owned != null && context.isActive() && !closed && sameAccount()) {
+                if (status == 2) deleted.accept(owned.id());
+                else if (status == 1) unavailable.accept(owned.id());
+                else if (status == 3) visible.accept(owned.id());
+            }
+            return nativeResult;
+        });
+    }
+    private void installTimeline(ClassLoader loader) throws Exception {
+        Class<?> info = Class.forName("com.tencent.mm.plugin.sns.storage.SnsInfo", false, loader);
+        Field rowId = HostReflection.findField(info, "field_snsId");
+        Field rowType = HostReflection.findField(info, "field_type");
+        Field rowContent = HostReflection.findField(info, "field_content");
+        Method ad = HostReflection.findMethod(info, "isAd");
+        if (ad.getReturnType() != boolean.class || Modifier.isStatic(ad.getModifiers()))
+            throw new NoSuchMethodException("SNS advertisement discriminator");
+        Method timeline = HostReflection.findMethod(info, "getTimeLine");
+        if (!timeline.getReturnType().getName().equals("com.tencent.mm.protocal.protobuf.TimeLineObject"))
+            throw new NoSuchMethodException("SNS timeline reader");
+        context.after(timeline, call -> {
+            try {
+                long id = rowId.getLong(call.receiver());
+                byte[] bytes = (byte[]) rowContent.get(call.receiver());
+                if (id == 0 || rowType.getInt(call.receiver()) <= 0 || bytes == null || bytes.length == 0 ||
+                        Boolean.TRUE.equals(HostReflection.invoke(ad, call.receiver()))) return;
+                synchronized (waiting) {
+                    if (closed || viewed.get(id) != null) return;
+                    if (viewedOrder[viewedNext] != 0) viewed.remove(viewedOrder[viewedNext]);
+                    viewed.put(id, SystemClock.elapsedRealtime(), 256);
+                    viewedOrder[viewedNext] = id; viewedNext = (viewedNext + 1) % viewedOrder.length;
+                }
+            } catch (Exception failure) { context.report(failure); }
+        });
+        Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.l3", false, loader);
+        Field firstPage = HostReflection.findField(scene, "e");
+        Method list = HostReflection.findMethod(scene, "I");
+        if (firstPage.getType() != boolean.class || !list.getReturnType().getName().equals("pc5.ni6"))
+            throw new NoSuchFieldException("SNS first-page response");
+        Field objects = HostReflection.findField(list.getReturnType(), "f");
+        Method end = HostReflection.findMethod(scene, "onGYNetEnd", int.class, int.class, int.class,
+                String.class, Class.forName("com.tencent.mm.network.y0", false, loader), byte[].class);
+        context.after(end, call -> {
+            try {
+                if (((Number) call.argument(1)).intValue() != 0 || ((Number) call.argument(2)).intValue() != 0 ||
+                        !firstPage.getBoolean(call.receiver()) || !sameAccount()) return;
+                Object data = HostReflection.invoke(list, call.receiver());
+                Object raw = data == null ? null : objects.get(data);
+                if (!(raw instanceof List<?> rows) || rows.size() > 1024) return;
+                Set<Long> present = new HashSet<>();
+                for (Object row : rows) if (objectId.getDeclaringClass().isInstance(row)) present.add(objectId.getLong(row));
+                long[] candidates;
+                synchronized (waiting) { candidates = viewedOrder.clone(); }
+                // The empty first-page response is meaningful too. Verify, never infer a deletion.
+                for (long id : candidates) if (id != 0 && !present.contains(id)) missing(id);
+            } catch (Exception failure) { context.report(failure); }
+        });
+    }
+    private static Field field(Class<?> type, String name, String expected) throws Exception {
+        Field found = HostReflection.findField(type, name);
+        if (!found.getType().getName().equals(expected) || Modifier.isStatic(found.getModifiers()))
+            throw new NoSuchFieldException("SNS detail field descriptor");
+        return found;
+    }
+    private boolean sameAccount() throws Exception {
+        if (!initialAccount.equals(HostReflection.invoke(account, null))) {
+            context.requestReinstallation(); return false;
+        }
+        return true;
+    }
+    public void missing(long id) {
+        if (id == 0 || !context.isActive()) return;
+        synchronized (waiting) {
+            if (closed || waiting.contains(id) || pending.values().stream().anyMatch(p -> p.id() == id)) return;
+            Long at = recent.get(id);
+            long now = SystemClock.elapsedRealtime();
+            if (at != null && now - at < 60_000L) return;
+            if (waiting.size() >= MAX_WAITING) return;
+            try {
+                recent.removeIf((key, time) -> now - time >= 60_000L);
+                if (at != null) recent.remove(id);
+                if (recent.size() >= MAX_RECENT) return;
+                recent.put(id, now, 256);
+            } catch (Exception rejected) { context.report(rejected); return; }
+            waiting.addLast(id);
+        }
+        pump();
+    }
+    private void pump() {
+        synchronized (waiting) {
+            if (closed || pumping || waiting.isEmpty() || pending.size() >= MAX_PENDING || !context.isActive()) return;
+            pumping = true;
+        }
+        if (!deadlines.post(dispatchCall)) {
+            synchronized (waiting) { pumping = false; waiting.clear(); }
+            context.report(new IllegalStateException("SNS detail dispatch refused"));
+        }
+    }
+    private void dispatch() {
+        try {
+            while (context.isActive()) {
+                Long id;
+                synchronized (waiting) {
+                    if (closed || pending.size() >= MAX_PENDING) return;
+                    id = waiting.pollFirst();
+                }
+                if (id == null || !sameAccount()) return;
+                Object scene = constructor.newInstance(id, false, false);
+                Runnable timeout = () -> timeout(scene);
+                Pending request = new Pending(id, timeout);
+                synchronized (waiting) {
+                    if (closed || !context.isActive()) return;
+                    pending.put(scene, request);
+                }
+                if (!deadlines.postDelayed(timeout, 15_000L)) {
+                    finish(scene, request);
+                    throw new IllegalStateException("SNS deadline refused");
+                }
+                if (!context.isActive() || closed || !sameAccount() ||
+                        !Boolean.TRUE.equals(HostReflection.invoke(send, HostReflection.invoke(queue, null), scene, 0))) {
+                    finish(scene, request);
+                }
+            }
+        } catch (Exception failure) { context.report(failure); }
+        finally { synchronized (waiting) { pumping = false; } pump(); }
+    }
+    private void timeout(Object scene) {
+        if (!context.isActive() || closed) return;
+        Pending request;
+        synchronized (waiting) { request = pending.get(scene); }
+        if (request == null) return;
+        try { HostReflection.invoke(cancel, HostReflection.invoke(queue, null), scene); finish(scene, request); }
+        catch (Exception failure) { context.report(failure); }
+    }
+    private void finish(Object scene, Pending request) {
+        synchronized (waiting) { if (!pending.remove(scene, request)) return; }
+        deadlines.removeCallbacks(request.timeout());
+        pump();
+    }
+    @Override public void close() throws Exception {
+        closed = true;
+        deadlines.removeCallbacks(dispatchCall);
+        synchronized (waiting) {
+            waiting.clear();
+            if (pending.isEmpty()) { cleaned = true; return; }
+        }
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            synchronized (waiting) { if (cleanupQueued || cleaned) return; cleanupQueued = true; }
+            if (!CLEANUP.post(this::closeOnMain)) {
+                synchronized (waiting) { cleanupQueued = false; }
+                throw new IllegalStateException("SNS detail cleanup dispatch refused");
+            }
+            return;
+        }
+        closeOnMain();
+    }
+    private void closeOnMain() {
+        List<Map.Entry<Object, Pending>> copy;
+        deadlines.removeCallbacks(dispatchCall);
+        synchronized (waiting) {
+            closed = true; waiting.clear(); copy = new ArrayList<>(pending.size());
+            pending.forEach((scene, request) -> copy.add(Map.entry(scene, request)));
+        }
+        Exception failed = null;
+        for (var entry : copy) {
+            deadlines.removeCallbacks(entry.getValue().timeout());
+            try {
+                HostReflection.invoke(cancel, HostReflection.invoke(queue, null), entry.getKey());
+                synchronized (waiting) { pending.remove(entry.getKey()); }
+            } catch (Exception failure) { if (failed == null) failed = failure; else failed.addSuppressed(failure); }
+        }
+        synchronized (waiting) { cleanupQueued = false; cleaned = pending.isEmpty(); }
+        if (failed != null) context.report(failed);
+    }
+    @Override public boolean cleanupComplete() { synchronized (waiting) { return cleaned && pending.isEmpty(); } }
+}

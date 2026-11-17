@@ -93,7 +93,7 @@ final class SnsTestSupport {
         }
         public void close() throws Exception {
             registry.close();
-            for (int i=0;i<50 && !RuntimeHookChecks.hooks.isEmpty();i++){Thread.sleep(2);registry.close();}
+            for (int i=0;i<50 && (!RuntimeHookChecks.hooks.isEmpty() || registry.needsRecovery());i++){android.os.Handler.drain();Thread.sleep(2);registry.close();}
             services.close();
         }
     }

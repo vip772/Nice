@@ -80,6 +80,7 @@ public final class SnsAntiRecallFeature {
     }
     private void installPostSignal(ClassLoader loader) throws Exception {
         SnsDeletedPosts posts = new SnsDeletedPosts(context, loader, momentMark);
+        installRefreshChecks(loader, posts);
         Class<?> action = Class.forName("pc5.af6", false, loader);
         Class<?> bundle = Class.forName("pc5.bf6", false, loader);
         Field current = typedField(bundle, "f", action);
@@ -102,6 +103,35 @@ public final class SnsAntiRecallFeature {
                 posts.enqueue(id);
             }
             return result;
+        });
+    }
+    private void installRefreshChecks(ClassLoader loader, SnsDeletedPosts posts) throws Exception {
+        var checks = new com.nice.mm.runtime.host.sns.SnsDetailChecks(context, loader, posts::enqueue, posts::unavailable, posts::visible);
+        ThreadLocal<Set<Long>> refreshing = new ThreadLocal<>();
+        Method insert = HostReflection.findMethod(Class.forName("com.tencent.mm.plugin.sns.model.w5", false, loader),
+                "h", String.class, int.class, java.util.LinkedList.class, String.class);
+        if (insert.getReturnType() != void.class || !Modifier.isStatic(insert.getModifiers()))
+            throw new NoSuchMethodException("SNS refresh contract");
+        context.modify(insert, call -> {
+            Set<Long> previous = refreshing.get();
+            Set<Long> missing = new java.util.LinkedHashSet<>();
+            refreshing.set(missing);
+            boolean completed = false;
+            try {
+                Object result = call.proceed(); completed = true; return result;
+            } finally {
+                if (previous == null) refreshing.remove(); else refreshing.set(previous);
+                if (completed && context.isActive()) for (long id : missing) checks.missing(id);
+            }
+        });
+        Method remove = exact(info, "removeSourceFlag", void.class, int.class);
+        context.modify(remove, call -> {
+            Set<Long> scope = refreshing.get();
+            if (scope != null && scope.size() < 32 && supported(kind.getInt(call.receiver()))) {
+                long id = snsId.getLong(call.receiver());
+                if (id != 0) scope.add(id);
+            }
+            return call.proceed();
         });
     }
     private void installCommentSignals(ClassLoader loader) throws Exception {

@@ -1,0 +1,125 @@
+package com.nice.mm.runtime;
+
+import static com.nice.mm.runtime.SnsTestSupport.*;
+import com.nice.mm.core.feature.SnsWire;
+import java.lang.reflect.Method;
+import java.util.*;
+import com.tencent.mm.plugin.sns.model.q2;
+import com.tencent.mm.plugin.sns.model.l3;
+
+/** Full production installer -> native refresh/owned detail -> content CAS. No synthetic action11. */
+public final class SnsRefreshChecks {
+    static final String UNAVAILABLE="[已不可见，缓存保留]";
+    static Method end(Class<?> type)throws Exception {
+        return type.getMethod("onGYNetEnd",int.class,int.class,int.class,String.class,com.tencent.mm.network.y0.class,byte[].class);
+    }
+    static Object[] endArgs(int errorType,int code) {return new Object[]{0,errorType,code,"",new com.tencent.mm.network.y0(),new byte[0]};}
+    static void view(com.tencent.mm.plugin.sns.storage.SnsInfo row)throws Throwable {
+        call(row.getClass().getMethod("getTimeLine"),row,new Object[0],args->row.getTimeLine());
+    }
+    static void refresh(boolean first,int type,int code,long... present)throws Throwable {
+        var scene=new l3();scene.e=first;
+        for(long id:present)scene.data.f.add(snapshot(id,0));
+        call(end(l3.class),scene,endArgs(type,code),args->null);
+        android.os.Handler.drain();
+    }
+    static q2 pending(long id) {
+        for(Object scene:com.tencent.mm.modelbase.r1.sent)if(scene instanceof q2 value&&value.e==id)return value;
+        throw new AssertionError("No owned detail request for "+id+"; active="+com.tencent.mm.modelbase.r1.sent);
+    }
+    static void response(q2 scene,int type,int code,long objectId,int flag,int reason)throws Throwable {
+        var data=(pc5.gh6)scene.d.b.a;data.e=reason;
+        if(objectId!=0){data.d=snapshot(objectId,0);data.d.DeleteFlag=flag;}else data.d=null;
+        call(end(q2.class),scene,endArgs(type,code),args->{com.tencent.mm.modelbase.r1.sent.remove(scene);return null;});
+        android.os.Handler.drain();
+    }
+    static com.tencent.mm.plugin.sns.storage.SnsInfo cached(com.tencent.mm.plugin.sns.storage.f2 store,long id,String text)throws Throwable {
+        var row=row(id,null);row.field_content=SnsPostChecks.timeline(text);
+        store.rows.put(id,row);store.d.contents.put(id,row.field_content.clone());view(row);return row;
+    }
+    static String text(com.tencent.mm.plugin.sns.storage.SnsInfo row){return SnsWire.parse(row.field_content).text(5);}
+    public static void main(String[]args)throws Throwable {
+        var store=new com.tencent.mm.plugin.sns.storage.f2();com.tencent.mm.plugin.sns.model.p4.store=store;
+        com.tencent.mm.modelbase.r1.sent.clear();b41.y1.current="fixture-account";
+        try(var h=new Harness()) {
+            h.config.put(com.nice.mm.core.feature.SnsAntiRecallSettings.CUSTOM_MARK_ENABLED.id(),true);
+            h.config.put(com.nice.mm.core.feature.SnsAntiRecallSettings.CUSTOM_MARK_TEXT.id(),"[动态撤回]");
+            h.apply(true,false);
+            var deleted=cached(store,420,"deleted native post");
+            // User's path: read a cached post, author deletes it, timeline returns an empty first page.
+            refresh(false,0,0);check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"pagination sent detail requests");
+            refresh(true,1,-1);check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"failed refresh sent detail requests");
+            refresh(true,0,0);q2 owned=pending(420);
+            refresh(true,0,0);check(com.tencent.mm.modelbase.r1.sent.size()==1,"duplicate verification");
+            response(owned,0,0,420,1,0);
+            await(()->text(deleted).equals("[动态撤回] deleted native post"),"refresh-only native tombstone never labelled post");
+            check(store.d.lastValues.size()==1,"refresh marking wrote full row");
+            var visible=cached(store,421,"still visible");refresh(true,0,0,420);
+            response(pending(421),0,0,421,0,0);
+            check(text(visible).equals("still visible"),"list absence falsely labelled accessible post");
+            var hidden=cached(store,422,"private native post");refresh(true,0,0,420,421);
+            response(pending(422),0,0,0,0,1);
+            await(()->text(hidden).equals(UNAVAILABLE+" private native post"),"successful inaccessible result got no neutral status");
+            check(!text(hidden).contains(MARK),"private/empty response claimed deletion");
+            var failed=cached(store,423,"network untouched");refresh(true,0,0,420,421,422);
+            response(pending(423),1,-1,0,0,1);
+            check(text(failed).equals("network untouched"),"network failure labelled post");
+            var wrong=cached(store,424,"identity untouched");refresh(true,0,0,420,421,422,423);
+            response(pending(424),0,0,999,1,0);
+            check(text(wrong).equals("identity untouched"),"foreign response ID labelled cached post");
+            // Callback installed globally must stay inert for another native caller's scene.
+            var unowned=new q2(424,false,false);response(unowned,0,0,424,1,0);
+            check(text(wrong).equals("identity untouched"),"unowned native scene changed state");
+            // The original nonempty list reconciliation path only enqueues after a successful refresh.
+            var reconciled=cached(store,425,"reconciled");
+            var insert=com.tencent.mm.plugin.sns.model.w5.class.getMethod("h",String.class,int.class,java.util.LinkedList.class,String.class);
+            var remove=reconciled.getClass().getMethod("removeSourceFlag",int.class);
+            call(insert,null,new Object[]{"",2,new LinkedList<>(),""},a->{call(remove,reconciled,new Object[]{2},b->{reconciled.removeSourceFlag(2);return null;});return null;});
+            android.os.Handler.drain();response(pending(425),0,0,425,1,0);
+            await(()->text(reconciled).equals("[动态撤回] reconciled"),"nonempty refresh reconciliation lost detail result");
+            android.os.SystemClock.offset += 61_000;
+            refresh(true,0,0,420,421,423,424,425);
+            response(pending(422),0,0,422,0,0);
+            await(()->text(hidden).equals("private native post"),"restored access kept stale unavailable status");
+            check(text(deleted).startsWith("[动态撤回]"),"visibility restore removed confirmed deletion");
+            check(h.errors.isEmpty(),"refresh errors "+h.errors);
+        }
+        android.os.Handler.drain();check(RuntimeHookChecks.hooks.isEmpty(),"refresh owner leaked hooks");
+        // Bounded concurrency, timeout, cleanup retry and old-account isolation.
+        try(var h=new Harness()) {
+            h.apply(true,false);com.tencent.mm.modelbase.r1.sent.clear();
+            for(int i=0;i<6;i++)cached(store,500+i,"queue"+i);
+            refresh(true,0,0);check(com.tencent.mm.modelbase.r1.sent.size()==2,"more than two native details in flight");
+            android.os.Handler.expire();check(com.tencent.mm.modelbase.r1.sent.size()<=2,"timeout failed bounded concurrency");
+            com.tencent.mm.modelbase.r1.failCancel=true;
+            h.registry.close();android.os.Handler.drain();check(h.registry.needsRecovery()||!h.registry.states().get("sns_anti_recall").equals("DISABLED"),"cancel failure prematurely released owner");
+            com.tencent.mm.modelbase.r1.failCancel=false;h.registry.close();android.os.Handler.drain();h.registry.close();
+            check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"cancel retry left requests");
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(),"bounded owner leaked hooks");
+        try(var h=new Harness()) {
+            h.apply(true,false);com.tencent.mm.modelbase.r1.sent.clear();
+            var row=cached(store,600,"old account unchanged");refresh(true,0,0);
+            q2 late=pending(600);var saved=RuntimeHookChecks.hooks.get(end(q2.class));
+            b41.y1.current="replacement-account";
+            response(late,0,0,600,1,0);
+            check(text(row).equals("old account unchanged"),"cross-account detail marked old post");
+            h.registry.close();android.os.Handler.drain();h.registry.close();
+            var data=(pc5.gh6)late.d.b.a;data.d=snapshot(600,0);data.d.DeleteFlag=1;
+            call(saved,end(q2.class),late,endArgs(0,0),args2->null);
+            check(text(row).equals("old account unchanged"),"closed generation detail marked post");
+            b41.y1.current="fixture-account";
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(),"late owner leaked hooks");
+        for(int cycle=0;cycle<20;cycle++)try(var h=new Harness()) {
+            com.tencent.mm.modelbase.r1.sent.clear();h.apply(true,false);
+            cached(store,700+cycle,"lifecycle");refresh(true,0,0);
+            check(com.tencent.mm.modelbase.r1.sent.size()==1,"request cycle did not send");
+            h.config.put(com.nice.mm.core.feature.SnsAntiRecallSettings.ENABLED.id(),false);
+            h.registry.apply(h.config,3180);android.os.Handler.drain();h.registry.apply(h.config,3180);
+            check("DISABLED".equals(h.registry.states().get("sns_anti_recall")),"request close did not finish");
+            check(com.tencent.mm.modelbase.r1.sent.isEmpty()&&RuntimeHookChecks.hooks.isEmpty(),"request cycle leaked resources");
+        }
+        System.out.println("PASS real empty/nonempty first-page refresh-only path without action11; owned detail tombstone/custom label, accessible/permissions/network/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry");
+    }
+}

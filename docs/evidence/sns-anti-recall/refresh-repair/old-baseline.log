@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.AssertionError: No owned detail request for 420; active=[]
+	at com.nice.mm.runtime.SnsRefreshChecks.pending(SnsRefreshChecks.java:28)
+	at com.nice.mm.runtime.SnsRefreshChecks.main(SnsRefreshChecks.java:52)
+
+old baseline exit 1
+PASS original 74f40be actual installer fails the new refresh-only behavior assertion

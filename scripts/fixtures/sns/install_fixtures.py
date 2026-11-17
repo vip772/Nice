@@ -61,7 +61,9 @@ public class TimeLineObject {public byte[] bytes;public TimeLineObject parseFrom
     f['com/tencent/mm/plugin/sns/storage/SnsInfo.java'] = '''package com.tencent.mm.plugin.sns.storage;
 public class SnsInfo {
  public volatile byte[] field_attrBuf,field_content;public volatile int field_type=1,field_sourceType=1;public long field_snsId;
- public int setterCalls,timelineCalls;public void setAttrBuf(byte[] value){setterCalls++;field_attrBuf=value;}
+ public boolean isAd(){return false;}
+ public int setterCalls,timelineCalls;public void removeSourceFlag(int mask){field_sourceType &= ~mask;}public void setAttrBuf(byte[] value){setterCalls++;field_attrBuf=value;}
+ public com.tencent.mm.protocal.protobuf.TimeLineObject getTimeLine(){return new com.tencent.mm.protocal.protobuf.TimeLineObject().parseFrom(field_content);}
  public void setTimeLine(com.tencent.mm.protocal.protobuf.TimeLineObject timeline){timelineCalls++;field_content=timeline.toByteArray();}
  public android.content.ContentValues convertTo(){var v=new android.content.ContentValues();v.put("sourceType",field_sourceType);v.put("type",field_type);v.put("content",field_content);return v;}
 }'''
@@ -102,4 +104,12 @@ public class p2 {
     f['com/tencent/mm/plugin/sns/model/p4.java'] = '''package com.tencent.mm.plugin.sns.model;
 public class p4 {public static volatile com.tencent.mm.plugin.sns.storage.f2 store=new com.tencent.mm.plugin.sns.storage.f2();public static com.tencent.mm.plugin.sns.storage.f2 Jj(){return store;}}'''
     f['hi4/b.java'] = 'package hi4;public class b {public boolean c(){return true;}}'
+    f['com/tencent/mm/modelbase/n.java'] = 'package com.tencent.mm.modelbase;public class n {public Object a;}'
+    f['com/tencent/mm/modelbase/o.java'] = 'package com.tencent.mm.modelbase;public class o {public n b=new n();}'
+    f['pc5/gh6.java'] = 'package pc5;public class gh6 {public com.tencent.mm.protocal.protobuf.SnsObject d;public int e;}'
+    f['com/tencent/mm/plugin/sns/model/q2.java'] = 'package com.tencent.mm.plugin.sns.model;public class q2 extends com.tencent.mm.modelbase.m1 {public final long e;public final com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o();public q2(long id,boolean view,boolean increase){e=id;d.b.a=new pc5.gh6();}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
+    f['com/tencent/mm/plugin/sns/model/w5.java'] = 'package com.tencent.mm.plugin.sns.model;public class w5 {public static void h(String user,int source,java.util.LinkedList list,String seq){}}'
+    f['pc5/ni6.java'] = 'package pc5;public class ni6 {public final java.util.LinkedList<com.tencent.mm.protocal.protobuf.SnsObject> f=new java.util.LinkedList<>();}'
+    f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
+    f['com/tencent/mm/modelbase/r1.java'] = 'package com.tencent.mm.modelbase;public class r1 {public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();public static boolean failSend,failCancel;public boolean h(m1 scene,int flags){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("SNS send must be main");if(failSend)return false;sent.add(scene);return true;}public void d(m1 scene){if(failCancel)throw new IllegalStateException("cancel fixture");sent.remove(scene);}}'
     return f

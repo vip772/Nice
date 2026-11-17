@@ -1,0 +1,14 @@
+{
+  "changed_after_final_suite": [
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsDetailChecks.java",
+      "change": "remove exactly one terminal blank line",
+      "tested_sha256": "76acf7030f98cb2a566104e48094195ec5e86ad1e7c7c95e653f23ea9ad35e0c",
+      "delivery_sha256": "6e46e393cc2b3cece8d68b308d9681efc760288e130a739036cc441a16bfa5bc"
+    }
+  ],
+  "targeted_javac_exit": 0,
+  "production_refresh_behavior_exit": 0,
+  "input_count": 1059,
+  "other_inputs_unchanged": true
+}

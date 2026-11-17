@@ -18,7 +18,9 @@ final class SnsDeletedPosts implements AutoCloseable {
     private final WeakReference<Object> identity;
     private final Field content, kind, database;
     private final Method notifyChanged;
-    private final ArrayDeque<Long> pending = new ArrayDeque<>();
+    private record Update(long id, int status) { }
+    private static final String UNAVAILABLE = "[已不可见，缓存保留]";
+    private final ArrayDeque<Update> pending = new ArrayDeque<>();
     private boolean submitted, closed;
     SnsDeletedPosts(FeatureContext context, ClassLoader loader, String mark) throws Exception {
         this.context = context; this.mark = mark;
@@ -47,11 +49,19 @@ final class SnsDeletedPosts implements AutoCloseable {
         identity = new WeakReference<>(current);
         context.own(this);
     }
-    void enqueue(long id) {
+    void enqueue(long id) { enqueue(id, 2); }
+    void unavailable(long id) { enqueue(id, 1); }
+    void visible(long id) { enqueue(id, 0); }
+    private void enqueue(long id, int status) {
         synchronized (pending) {
-            if (closed || !context.isActive() || pending.contains(id)) return;
+            if (closed || !context.isActive()) return;
+            Update previous = pending.stream().filter(value -> value.id() == id).findFirst().orElse(null);
+            if (previous != null) {
+                if (previous.status() == 2 || previous.status() == status) return;
+                pending.remove(previous);
+            }
             if (pending.size() >= 64) { context.report(new java.util.concurrent.RejectedExecutionException("SNS deletion queue")); return; }
-            pending.addLast(id);
+            pending.addLast(new Update(id, status));
             if (submitted) return;
             submitted = true;
         }
@@ -63,16 +73,16 @@ final class SnsDeletedPosts implements AutoCloseable {
     }
     private void drain() {
         while (context.isActive()) {
-            Long id;
+            Update value;
             synchronized (pending) {
-                id = closed ? null : pending.pollFirst();
-                if (id == null) { submitted = false; return; }
+                value = closed ? null : pending.pollFirst();
+                if (value == null) { submitted = false; return; }
             }
-            try { mark(id); } catch (Exception failure) { context.report(failure); }
+            try { mark(value.id(), value.status()); } catch (Exception failure) { context.report(failure); }
         }
         synchronized (pending) { pending.clear(); submitted = false; }
     }
-    private void mark(long id) throws Exception {
+    private void mark(long id, int status) throws Exception {
         Object db = identity.get();
         if (db == null || db != HostReflection.invoke(storage, null)) {
             context.requestReinstallation(); return;
@@ -83,7 +93,11 @@ final class SnsDeletedPosts implements AutoCloseable {
         SnsWire wire = SnsWire.parse(before);
         if (wire == null) return;
         String text = wire.text(5);
-        byte[] after = wire.withText(5, SnsSnapshotCodec.prefix(text == null ? "" : text, mark));
+        if (text == null) text = "";
+        if (status != 2 && text.startsWith(mark)) return;
+        if (status != 1 && text.startsWith(UNAVAILABLE)) text = SnsSnapshotCodec.strip(text, UNAVAILABLE);
+        String next = status == 0 ? text : SnsSnapshotCodec.prefix(text, status == 2 ? mark : UNAVAILABLE);
+        byte[] after = wire.withText(5, next);
         if (after == null || java.util.Arrays.equals(before, after)) return;
         if (!context.isActive() || db != identity.get() || db != HostReflection.invoke(storage, null)) return;
         android.content.ContentValues values = new android.content.ContentValues();

@@ -15,7 +15,7 @@ internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
         if (route == SnsAntiRecallSettings.ROUTE || route.startsWith(SnsAntiRecallSettings.ROUTE + "/")) {
-            SnsAntiRecallPage(model, route.substringAfter('/', ""), navigate)
+            SnsAntiRecallPage(model)
             return
         }
         if (route == PinnedGroupSettings.ROUTE || route == PinnedGroupNavigation.manageRoute) {
