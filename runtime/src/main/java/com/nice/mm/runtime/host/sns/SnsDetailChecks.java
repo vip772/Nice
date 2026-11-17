@@ -83,7 +83,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                     Object row = object.get(data);
                     long id = row == null ? 0 : objectId.getLong(row);
                     boolean success = errorType == 0 && errorCode == 0;
-                    // Match WeChat's own q2.I semantics, including server refusal with no reason.
+                    // Defer access status to native q2.I; an error without a reason is not proof of inaccessibility.
                     // Transport/local errors never change cached availability or deletion state.
                     if ((success || errorType == 4) && (id == 0 || id == owned.id())) {
                         if (success && id == owned.id() && deleteFlag.getInt(row) == 1) status = 2;

@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: account became unavailable after readiness check: expected recoverable WAITING, got {sns_anti_recall=FAILED} errors=[b41.c]
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsStartupChecks.waiting(SnsStartupChecks.java:38)
+	at com.nice.mm.runtime.SnsStartupChecks.accountRace(SnsStartupChecks.java:105)
+	at com.nice.mm.runtime.SnsStartupChecks.main(SnsStartupChecks.java:158)

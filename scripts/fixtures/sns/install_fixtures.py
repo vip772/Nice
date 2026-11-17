@@ -102,13 +102,24 @@ public class p2 {
   }finally{completed.incrementAndGet();}
  }
 }'''
+    # Native 3180 p4.Jj -> gp0.m.c throws exactly b41.c until account initialization.
+    f['b41/c.java'] = 'package b41;public final class c extends RuntimeException {}'
+    kernel = f['gp0/j1.java']
+    f['gp0/j1.java'] = kernel[:kernel.rfind('}')] + '''
+ public static boolean initialized=true;
+ public static boolean a(){return initialized;}
+}'''
     f['com/tencent/mm/plugin/sns/model/p4.java'] = '''package com.tencent.mm.plugin.sns.model;
-public class p4 {public static volatile com.tencent.mm.plugin.sns.storage.f2 store=new com.tencent.mm.plugin.sns.storage.f2();public static com.tencent.mm.plugin.sns.storage.f2 Jj(){return store;}}'''
+public class p4 {
+ public static volatile com.tencent.mm.plugin.sns.storage.f2 store=new com.tencent.mm.plugin.sns.storage.f2();
+ public static RuntimeException failure;public static int reads;public static Runnable beforeGet;
+ public static com.tencent.mm.plugin.sns.storage.f2 Jj(){reads++;if(beforeGet!=null){Runnable action=beforeGet;beforeGet=null;action.run();}if(!gp0.j1.initialized)throw new b41.c();if(failure!=null)throw failure;return store;}
+}'''
     f['hi4/b.java'] = 'package hi4;public class b {public boolean c(){return true;}}'
     f['com/tencent/mm/modelbase/n.java'] = 'package com.tencent.mm.modelbase;public class n {public Object a;}'
     f['com/tencent/mm/modelbase/o.java'] = 'package com.tencent.mm.modelbase;public class o {public n b=new n();}'
     f['pc5/gh6.java'] = 'package pc5;public class gh6 {public com.tencent.mm.protocal.protobuf.SnsObject d;public int e;}'
-    f['com/tencent/mm/plugin/sns/model/q2.java'] = 'package com.tencent.mm.plugin.sns.model;public class q2 extends com.tencent.mm.modelbase.m1 {public final long e;public final com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o();public q2(long id,boolean view,boolean increase){e=id;d.b.a=new pc5.gh6();}public boolean I(int type,int code){var data=(pc5.gh6)d.b.a;return ((type!=0||code!=0)&&data.e==0)||data.d==null||data.d.Id==0;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
+    f['com/tencent/mm/plugin/sns/model/q2.java'] = 'package com.tencent.mm.plugin.sns.model;public class q2 extends com.tencent.mm.modelbase.m1 {public final long e;public final com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o();public q2(long id,boolean view,boolean increase){e=id;d.b.a=new pc5.gh6();}public boolean I(int type,int code){var data=(pc5.gh6)d.b.a;return !((type!=0||code!=0)&&data.e==0)&&(data.d==null||data.d.Id==0);}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
     f['com/tencent/mm/plugin/sns/model/w5.java'] = 'package com.tencent.mm.plugin.sns.model;public class w5 {public static void h(String user,int source,java.util.LinkedList list,String seq){}public static long o(com.tencent.mm.plugin.sns.storage.SnsInfo row,com.tencent.mm.protocal.protobuf.SnsObject object,String seq,int source){return object.Id;}}'
     f['pc5/ni6.java'] = 'package pc5;public class ni6 {public final java.util.LinkedList<com.tencent.mm.protocal.protobuf.SnsObject> f=new java.util.LinkedList<>();}'
     f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'

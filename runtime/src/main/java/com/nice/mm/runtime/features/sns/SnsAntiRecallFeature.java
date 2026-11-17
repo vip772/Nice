@@ -5,6 +5,7 @@ import android.content.ContentValues;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.SnsAntiRecallSettings;
 import com.nice.mm.core.feature.SnsRecallSql;
+import com.nice.mm.core.host.HostNotReadyException;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.runtime.SharedDatabaseQueries;
 import java.lang.reflect.Field;
@@ -46,7 +47,28 @@ public final class SnsAntiRecallFeature {
     }
     public static void install(FeatureContext context, ClassLoader loader) throws Exception {
         SnsAntiRecallFeature feature = new SnsAntiRecallFeature(context, loader);
-        feature.start(loader);
+        if (!feature.moments) {
+            feature.start(loader);
+            return;
+        }
+        // p4.Jj and account-dependent adapters throw b41.c before native account initialization.
+        // Waiting must reach the registry so its bounded startup retries can install the full chain.
+        Method ready = HostReflection.findMethod(Class.forName("gp0.j1", false, loader), "a");
+        if (ready.getReturnType() != boolean.class || !Modifier.isStatic(ready.getModifiers()))
+            throw new NoSuchMethodException("SNS account readiness");
+        Class<?> notReady = Class.forName("b41.c", false, loader);
+        if (!RuntimeException.class.isAssignableFrom(notReady))
+            throw new NoSuchMethodException("SNS account-not-ready contract");
+        try {
+            if (!Boolean.TRUE.equals(HostReflection.invoke(ready, null))) throw new HostNotReadyException();
+            feature.start(loader);
+        } catch (RuntimeException failure) {
+            // Preserve every other failure. The account can disappear between the check and Jj().
+            if (failure.getClass() != notReady) throw failure;
+            HostNotReadyException waiting = new HostNotReadyException();
+            waiting.initCause(failure);
+            throw waiting;
+        }
     }
     private void start(ClassLoader loader) throws Exception {
         if (comments) {

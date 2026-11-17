@@ -1,0 +1,2 @@
+COMMAND: python3 -u scripts/check_pinned_group_sql.py
+PASS 78 SQLite queries; SQL/incremental membership parity, quotes, placeholders, OR precedence, ORDER/LIMIT/OFFSET, idempotence and non-target query exclusion

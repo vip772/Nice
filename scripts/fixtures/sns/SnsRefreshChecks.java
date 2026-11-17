@@ -41,8 +41,8 @@ public final class SnsRefreshChecks {
     private static void accessMatrix() throws Throwable {
         // q2.I is copied from the verified smali truth table, not a guessed error-code list.
         int[][] cases = {
-            {0, 0, 0, 0, 1}, {0, 0, 0, 1, 1}, {4, -1, 0, 0, 1},
-            {4, -1, 1, 0, 1}, {4, -1, 0, 1, 1}, {4, -1, 1, 1, 0},
+            {0, 0, 0, 0, 1}, {0, 0, 0, 1, 1}, {4, -1, 0, 0, 0},
+            {4, -1, 1, 0, 0}, {4, -1, 0, 1, 1}, {4, -1, 1, 1, 0},
             {0, 0, 1, 1, 0}, {1, -1, 0, 0, 0}, {2, -1, 0, 0, 0},
             {3, -1, 0, 0, 0}, {5, -1, 0, 0, 0}
         };
@@ -91,9 +91,9 @@ public final class SnsRefreshChecks {
             response(pending(421),0,0,421,0,0);
             check(text(visible).equals("still visible"),"list absence falsely labelled accessible post");
             var refused=cached(store,426,"server inaccessible");refresh(true,0,0,420,421);
-            response(pending(426),4,-1,0,0,0);
+            response(pending(426),4,-1,0,0,1);
             await(()->text(refused).equals(UNAVAILABLE+" [动态撤回] server inaccessible"),
-                    "native q2.I server refusal without reason lost configured hint");
+                    "native q2.I unavailable response lost configured hint");
             var hidden=cached(store,422,"private native post");refresh(true,0,0,420,421,426);
             response(pending(422),0,0,0,0,1);
             await(()->text(hidden).equals(UNAVAILABLE+" [动态撤回] private native post"),"native inaccessible result got no configured cache hint");

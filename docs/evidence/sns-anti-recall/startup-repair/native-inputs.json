@@ -1,0 +1,140 @@
+{
+  "host": "WeChat 8.0.78 versionCode 3180",
+  "source_root": "/storage/emulated/0/Download/wechat8078_decoded",
+  "scope": "read-only selected files; no full-tree recursive search; no host binaries or user data committed",
+  "prior_fingerprint": "Official 3180 fingerprint recorded in initial REVIEW.md; APK not rehashed in this continuation",
+  "exception_superclass": ".super Ljava/lang/RuntimeException;",
+  "discriminator": "!((errType != 0 || errCode != 0) && reason == 0) && (object == null || object.Id == 0)",
+  "methods": [
+    {
+      "class": "com/tencent/mm/plugin/sns/model/p4",
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/model/p4.smali",
+      "file_sha256": "c407e709ac1206f9533fc40c38302e307fac4722ed0b4e52a6052e5755a81925",
+      "declaration": ".method public static Jj()Lcom/tencent/mm/plugin/sns/storage/f2;",
+      "start_line": 924,
+      "end_line": 971,
+      "method_sha256": "1d1abbc104e3e16deea7f9bd16dd23c763b400784a5a46c2b2901ac9abd96284",
+      "purpose": "Account/storage initialization gate"
+    },
+    {
+      "class": "gp0/j1",
+      "file": "smali_classes11/gp0/j1.smali",
+      "file_sha256": "3ad715cf25065b233d7c7eeaa3cf9c62fc39f6b76479d88ecbf4705349af8b88",
+      "declaration": ".method public static a()Z",
+      "start_line": 232,
+      "end_line": 280,
+      "method_sha256": "7a8f4286243849033b5be13227a7d95ce2d9ec36b5e330dfc71326c1662e23d4",
+      "purpose": "Native boolean account readiness used at installation"
+    },
+    {
+      "class": "gp0/j1",
+      "file": "smali_classes11/gp0/j1.smali",
+      "file_sha256": "3ad715cf25065b233d7c7eeaa3cf9c62fc39f6b76479d88ecbf4705349af8b88",
+      "declaration": ".method public static b()Lgp0/m;",
+      "start_line": 282,
+      "end_line": 302,
+      "method_sha256": "18bf6001215a212d2f4495360c79967b73031d48acc04147b6e8cb86f3dfee19",
+      "purpose": "Native account object getter"
+    },
+    {
+      "class": "gp0/m",
+      "file": "smali_classes11/gp0/m.smali",
+      "file_sha256": "a99c865caa1d64d4dc81ac51bbb08688b9d1575a9b0c1d7e5c1e085dc58e95e5",
+      "declaration": ".method public c()V",
+      "start_line": 1469,
+      "end_line": 1486,
+      "method_sha256": "8c483076c55c787a2cf36c6b8121576359a95beb6f59808da74b40edba426230",
+      "purpose": "Native account guard throws b41.c when o() is false"
+    },
+    {
+      "class": "gp0/m",
+      "file": "smali_classes11/gp0/m.smali",
+      "file_sha256": "a99c865caa1d64d4dc81ac51bbb08688b9d1575a9b0c1d7e5c1e085dc58e95e5",
+      "declaration": ".method public o()Z",
+      "start_line": 1819,
+      "end_line": 1837,
+      "method_sha256": "de56f7a770944c742e84c4e5dc07dbb1770474ab686b18741c68bb58c65951fa",
+      "purpose": "Account initialized-state predicate"
+    },
+    {
+      "class": "b41/c",
+      "file": "smali_classes6/b41/c.smali",
+      "file_sha256": "04d30b46ee40bb0edf6dd5c3fc6721ec88b95898af6d2dbd1343fed8988f97a5",
+      "declaration": ".method public constructor <init>()V",
+      "start_line": 7,
+      "end_line": 17,
+      "method_sha256": "590161c45e1aa6160724c3723ab342fb6665f863d1868c732d461d89cdf4d0ad",
+      "purpose": "Native account-not-ready exception constructor"
+    },
+    {
+      "class": "b41/c",
+      "file": "smali_classes6/b41/c.smali",
+      "file_sha256": "04d30b46ee40bb0edf6dd5c3fc6721ec88b95898af6d2dbd1343fed8988f97a5",
+      "declaration": ".method public constructor <init>(I)V",
+      "start_line": 19,
+      "end_line": 29,
+      "method_sha256": "f83890b88c74f2dab21fdc3b73ce67ac197fc5cfb4c4e76ddd050ce1dd24226b",
+      "purpose": "Native account-not-ready exception constructor"
+    },
+    {
+      "class": "com/tencent/mm/plugin/sns/model/q2",
+      "file": "smali_classes3/com/tencent/mm/plugin/sns/model/q2.smali",
+      "file_sha256": "4785afe8fca365a848147e3653524e694f6e6bf33094a808e351b56923574fd4",
+      "declaration": ".method public I(II)Z",
+      "start_line": 296,
+      "end_line": 389,
+      "method_sha256": "bbc671efd6a89af77586f87d58271ab5cd94136b214bc3161b9bc13e02099df8",
+      "purpose": "Corrected response discriminator control flow: cond_2 sets false"
+    },
+    {
+      "class": "com/tencent/mm/plugin/sns/model/f3",
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/model/f3.smali",
+      "file_sha256": "1dee30a0be4659c4d9d1cf4f607de077c976ac9802f35f53d0a4041b8594c435",
+      "declaration": ".method public final R(Lpc5/bf6;Lpc5/af6;JJLjava/lang/String;Lcom/tencent/mm/sdk/platformtools/q3;)Z",
+      "start_line": 3174,
+      "end_line": 3331,
+      "method_sha256": "f0aefddd36ea20ea900d98e713d6ca356265f6648c904eb93bfdb106c45c9f8a",
+      "purpose": "Native moment deletion bookkeeping and delayed Improve list"
+    },
+    {
+      "class": "jk4/p",
+      "file": "smali_classes6/jk4/p.smali",
+      "file_sha256": "d3793ce1ba207537a48237ffb420e88875f748fc4680ab93311fc394b5902663",
+      "declaration": ".method public final i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;",
+      "start_line": 1019,
+      "end_line": 1041,
+      "method_sha256": "9b5e037d873e87ae688721ef0154c87eeba68a581211544ce5e444e634456c2f",
+      "purpose": "Independent lazy Improve timeline"
+    },
+    {
+      "class": "com/tencent/mm/plugin/sns/storage/f2",
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/storage/f2.smali",
+      "file_sha256": "7f6fc9ec77b84f534376c3baa2bc7c6fbe48a8e243190b469b27a083451d7fd2",
+      "declaration": ".method public L1(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;",
+      "start_line": 2236,
+      "end_line": 2295,
+      "method_sha256": "bc54c5fd478c0ae4286f355ac38fd30f7114a204319f49219e5d64c97589f247",
+      "purpose": "Detached SnsInfo row per read"
+    },
+    {
+      "class": "jp0/i",
+      "file": "smali_classes4/jp0/i.smali",
+      "file_sha256": "5024760ec695de08bfc9280326e9a0d25155939b66afd649742aec34c8c82d94",
+      "declaration": ".method public final a(Ljava/lang/Class;)Landroidx/lifecycle/c1;",
+      "start_line": 17,
+      "end_line": 85,
+      "method_sha256": "a6fbfc6ef81868a78ed9eaf0d5b699ec115caf5407f08f04be991f2a04ae6eef",
+      "purpose": "MVVM owner factory"
+    },
+    {
+      "class": "com/tencent/mm/plugin/sns/model/SnsCore$23",
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/model/SnsCore$23.smali",
+      "file_sha256": "b53993474cc971d50a320f03b32f0cf1ca0771cd2616e1620c67c7b41d48ba6d",
+      "declaration": ".method public callback(Lcom/tencent/mm/sdk/event/IEvent;)Z",
+      "start_line": 37,
+      "end_line": 503,
+      "method_sha256": "43d118574051ad6f4765793a0babba4547cf92ac6f2906932c20df76a8c0ca1c",
+      "purpose": "Native MVVM database binding"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "source_ref": "555539e3a885c5cf3f3feadf397440aad1f932e4",
+  "source": "runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsAntiRecallFeature.java",
+  "source_sha256": "588d0f54ce6d836ef6633d49e18d30dba4e9b8346f06bfdfc805aa63cfcd0ae8",
+  "fixture_boundary": "Current real installer checks and explicit native/Android doubles; only SNS installer overridden by actual git-show baseline source; all other production classes use final full SDK compilation",
+  "compile_command": [
+    "javac",
+    "--release",
+    "17",
+    "-cp",
+    "/tmp/nice-sns-startup-release-1075/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+    "-d",
+    "/tmp/nice-sns-startup-baseline-recheck/classes",
+    "/tmp/nice-sns-startup-baseline-recheck/source/runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsAntiRecallFeature.java"
+  ],
+  "compile_exit": 0,
+  "checks": [
+    {
+      "name": "cold",
+      "command": [
+        "java",
+        "-cp",
+        "/tmp/nice-sns-startup-baseline-recheck/classes:/tmp/nice-sns-startup-release-1075/install:/tmp/nice-sns-startup-release-1075/runtime-tests:/tmp/join-json-20240303.jar:/tmp/nice-sns-startup-release-1075/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.SnsStartupChecks"
+      ],
+      "exit": 1,
+      "log": "baseline-recheck-cold.log",
+      "expected_behavioral_failure": true
+    },
+    {
+      "name": "race",
+      "command": [
+        "java",
+        "-cp",
+        "/tmp/nice-sns-startup-baseline-recheck/classes:/tmp/nice-sns-startup-release-1075/install:/tmp/nice-sns-startup-release-1075/runtime-tests:/tmp/join-json-20240303.jar:/tmp/nice-sns-startup-release-1075/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.SnsStartupChecks",
+        "race"
+      ],
+      "exit": 1,
+      "log": "baseline-recheck-race.log",
+      "expected_behavioral_failure": true
+    }
+  ],
+  "confirmed_baseline_failures": true
+}

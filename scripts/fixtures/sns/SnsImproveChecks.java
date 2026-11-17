@@ -96,7 +96,7 @@ public final class SnsImproveChecks {
             var invalid = cache(store, 904); invalid.field_type = 0; view(invalid);
             SnsRefreshChecks.refresh(true, 0, 0);
             check(com.tencent.mm.modelbase.r1.sent.size() == 1, "duplicate/ad/invalid Improve observation queued detail");
-            SnsRefreshChecks.response(SnsRefreshChecks.pending(902), 4, -1, 0, 0, 0);
+            SnsRefreshChecks.response(SnsRefreshChecks.pending(902), 4, -1, 0, 0, 1);
             await(() -> lk4.g.posted == 1, "unavailable Improve page not notified");
             android.os.Handler.drain();
             check(shown(store, 902).equals(SnsRefreshChecks.UNAVAILABLE + " " + CUSTOM + " visible Improve post"),

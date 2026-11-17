@@ -1,0 +1,32 @@
+{
+  "source": "runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsDetailChecks.java",
+  "change": "Correct misleading q2.I comment only; no statement changes",
+  "command": [
+    "/usr/lib/jvm/java-17-openjdk-arm64/bin/javac",
+    "--release",
+    "17",
+    "-cp",
+    "/tmp/nice-sns-startup-release-1075/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+    "-d",
+    "/tmp/nice-sns-final-comment-types",
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsDetailChecks.java"
+  ],
+  "exit": 0,
+  "tested_source_sha256": "2fed50655f6fbaa544b2071cfca84c9037100231f94031de2310f106e74211df",
+  "final_source_sha256": "1fc2486fde0543e981ab86bc9dec304287a3a44f00ff1202a7a4271b0bda42fa",
+  "changed_since_full_validation": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsDetailChecks.java"
+  ],
+  "bytecode_unchanged": true,
+  "classes": {
+    "com/nice/mm/runtime/host/sns/SnsDetailChecks$Pending.class": {
+      "tested_sha256": "1f6634f7ee6eac7acc051396da07d1a41b672d8e477ac836082ed6ad81ab5140",
+      "final_sha256": "1f6634f7ee6eac7acc051396da07d1a41b672d8e477ac836082ed6ad81ab5140"
+    },
+    "com/nice/mm/runtime/host/sns/SnsDetailChecks.class": {
+      "tested_sha256": "60de5db2d30e906bf402931c148213f51fd8909eb4b0b82692825535cb3c1c75",
+      "final_sha256": "60de5db2d30e906bf402931c148213f51fd8909eb4b0b82692825535cb3c1c75"
+    }
+  },
+  "delivery_inputs": 1074
+}

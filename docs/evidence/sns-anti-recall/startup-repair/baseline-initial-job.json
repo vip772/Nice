@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_sns_recall.py"
+  ],
+  "exitCode": 1,
+  "sdkWork": "/tmp/nice-sns-startup-baseline"
+}

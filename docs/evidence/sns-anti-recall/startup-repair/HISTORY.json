@@ -1,0 +1,11 @@
+{
+  "baseline-initial-job.json": "Earlier complete job exit metadata; its original full log was overwritten before continuation. Do not pair with baseline.log.",
+  "baseline.log": "Earlier targeted cold-start failure output; canonical reproducible replacement is baseline-recheck-cold.log.",
+  "baseline-race.log": "Earlier targeted storage-boundary race failure output; canonical recheck is baseline-recheck-race.log.",
+  "iteration-first-full.log": "Renamed previous final-sns.log: failed iteration using instance-only exact() for static readiness. Not final success.",
+  "iteration-first-full.json": "Renamed previous final-sns.json, paired with iteration-first-full.log.",
+  "iteration-static-descriptor.log": "Preserved duplicate diagnostic of first implementation failure.",
+  "validation.json": "Authoritative fresh full production SDK and six-command final batch; SNS contains six suites. All exits zero.",
+  "comment-verification.json": "Only post-batch source change is one corrected q2.I comment. Recompiled classes are byte-identical.",
+  "baseline-recheck.json": "Authoritative baseline installer provenance, exact commands, native-account cold/race expected failures."
+}

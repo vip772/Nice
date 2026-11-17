@@ -1,3 +1,5 @@
+> 1.0.75朋友圈动态安装等待修复：只在动态开启安装时调用精确gp0.j1.a():boolean，并仅将b41.c转换为模块未就绪；评论算法、Hook、共享白名单及预算不变。复用既有回滚与五次有界恢复；仅评论不依赖新就绪入口，同开等待仍按现有共用注册整体回滚。六组最终检查退出0，冷启动／竞态旧失败与20轮新恢复、共享两序／清理边界及旧q2.I误读更正见[本轮审查](evidence/sns-anti-recall/startup-repair/REVIEW.md)。真实服务器／ART／UI／性能待验收。
+
 > 1.0.73朋友圈提示修复：新增精确静态w5.o(SnsInfo,SnsObject,String,int):long修改作用域，仅同一行setAttrBuf借用、finally恢复嵌套／异常；无参数结果变更、宿主一次。q2.I仅调用不Hook；三后端共享合同不变，独占目标9→10／句柄28→29。旧基准两漏路径失败，最终原生访问矩阵／20启停／失败回滚／直接消费者证据和真实服务器、ART、长期性能待验收边界见[本轮审查](evidence/sns-anti-recall/hint-repair/REVIEW.md)。
 
 > 1.0.72朋友圈刷新漏提示：新增w5.h同步作用域／removeSourceFlag候选、SnsInfo.getTimeLine与l3首页成功观察、模块自有q2响应核验共五物理目标，公共查询／写共享合同不变。请求2并发／32ID每分钟／15秒超时，按本场景取消，DeferredCleanup未完成仍计费；正文CAS和账户／旧代隔离保持。六组最终检查、1059输入一致，20轮在途启停、既有全部直接共享消费者和资料原生队列回归通过；旧74f40be同刷新断言行为失败。完整签名／预算／实机边界见[审查](evidence/sns-anti-recall/refresh-repair/REVIEW.md)，真实服务器回包／ART／性能待验收。
