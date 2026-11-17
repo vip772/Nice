@@ -1,0 +1,57 @@
+{
+  "baseline": "fc8ac05145abe550fa8579ea4566ff550c3ea067",
+  "changed_classes": "Only actual baseline installer and worker recompiled; other compiled production dependencies from final SDK; Android/native bodies are doubles",
+  "sources": {
+    "runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsAntiRecallFeature.java": "7adbffda683fb421633297af27f1f372bf1ee21dd4260ecfa4db78dce15e95be",
+    "runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsDeletedPosts.java": "b3fe456f7177e698aa31b67ca348733fbfc42648224b0bfc5902ba0a42492e99"
+  },
+  "checks": [
+    {
+      "mode": "backend",
+      "command": [
+        "java",
+        "-cp",
+        "/tmp/nice-sns-write-baseline-1075/classes:/tmp/nice-sns-write-release-1076/install:/tmp/nice-sns-write-release-1076/runtime-tests:/tmp/join-json-20240303.jar:/tmp/nice-sns-write-release-1076/sdk:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "com.nice.mm.runtime.SnsWriteChecks",
+        "backend"
+      ],
+      "exit": 1,
+      "expected_failure": "native retained write omitted configured moment caption",
+      "matched": true,
+      "seconds": 1.41,
+      "log": "baseline-backend.log"
+    },
+    {
+      "mode": "conversion",
+      "command": [
+        "java",
+        "-cp",
+        "/tmp/nice-sns-write-baseline-1075/classes:/tmp/nice-sns-write-release-1076/install:/tmp/nice-sns-write-release-1076/runtime-tests:/tmp/join-json-20240303.jar:/tmp/nice-sns-write-release-1076/sdk:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "com.nice.mm.runtime.SnsWriteChecks",
+        "conversion"
+      ],
+      "exit": 1,
+      "expected_failure": "SnsInfo conversion omitted retained moment caption",
+      "matched": true,
+      "seconds": 1.2,
+      "log": "baseline-conversion.log"
+    },
+    {
+      "mode": "page",
+      "command": [
+        "java",
+        "-cp",
+        "/tmp/nice-sns-write-baseline-1075/classes:/tmp/nice-sns-write-release-1076/install:/tmp/nice-sns-write-release-1076/runtime-tests:/tmp/join-json-20240303.jar:/tmp/nice-sns-write-release-1076/sdk:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "com.nice.mm.runtime.SnsWriteChecks",
+        "page"
+      ],
+      "exit": 1,
+      "expected_failure": "retained native write did not refresh independent Improve page",
+      "matched": true,
+      "seconds": 4.31,
+      "log": "baseline-page.log"
+    }
+  ],
+  "compile_exit": 0,
+  "all_expected_failures": true
+}

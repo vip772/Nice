@@ -1,0 +1,122 @@
+{
+  "host": "WeChat 8.0.78 / 3180",
+  "source_root": "/storage/emulated/0/Download/wechat8078_decoded",
+  "scope": "Read-only selected native files; prior official fingerprint retained; APK not rehashed in this continuation",
+  "corrections": [
+    "New-WCDB bypass assumption withdrawn: kh5.z.q -> compat.update -> updateWithOnConflict. Y4-only test double is additional coverage, not a representation of this native body.",
+    "Dirty fields are output gates, default true; no evidence they caused the prior test failure. Previous failure used stale SDK bytecode."
+  ],
+  "methods": [
+    {
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/model/w5.smali",
+      "file_sha256": "46c3282fc73cceb1c90cf0e3898f74d7aafc79ce279e3b2bcae6135e77a92bf5",
+      "declaration": ".method public static h(Ljava/lang/String;ILjava/util/LinkedList;Ljava/lang/String;)V",
+      "start_line": 834,
+      "end_line": 1652,
+      "method_sha256": "7c26755f4c45f9af664ea6285870a8a4f61323e8a43451a995e254762f35b8dd",
+      "purpose": "List reconciliation removes source flags, then calls f2.Y4"
+    },
+    {
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/storage/SnsInfo.smali",
+      "file_sha256": "f0ed775043698040a001a67a5b92c31ed0a0d000e6609de2e75af818b277bb93",
+      "declaration": ".method public removeSourceFlag(I)V",
+      "start_line": 4945,
+      "end_line": 4965,
+      "method_sha256": "f7bfdd5c0bf58a8b0c4ceb68f7655e0528cd8276d71951a9e3e14a2cd65b777a",
+      "purpose": "Direct field-only source clear"
+    },
+    {
+      "file": "smali_classes6/im/ua.smali",
+      "file_sha256": "ac7d23d06b160c79b244a99d1184b65734a2eab8953a4d8e65a21b3230d564ce",
+      "declaration": ".method public constructor <init>()V",
+      "start_line": 487,
+      "end_line": 531,
+      "method_sha256": "9d19968ae30181090b0b793f7ae244d83d44df89d362b63ff82da65ad51b8a11",
+      "purpose": "Dirty fields default true"
+    },
+    {
+      "file": "smali_classes6/im/ua.smali",
+      "file_sha256": "ac7d23d06b160c79b244a99d1184b65734a2eab8953a4d8e65a21b3230d564ce",
+      "declaration": ".method public convertTo()Landroid/content/ContentValues;",
+      "start_line": 3894,
+      "end_line": 4165,
+      "method_sha256": "e42643b76af09a8c8e6394945440f976ac8e3af9985cdc1e6618dcc9cf80540b",
+      "purpose": "Inherited serializer, dirty columns only"
+    },
+    {
+      "file": "smali_classes6/im/ua.smali",
+      "file_sha256": "ac7d23d06b160c79b244a99d1184b65734a2eab8953a4d8e65a21b3230d564ce",
+      "declaration": ".method public convertFrom(Landroid/content/ContentValues;Z)V",
+      "start_line": 2737,
+      "end_line": 3208,
+      "method_sha256": "8fcaf260c69f6196a238a2eaeab18ec76e961117e9783af24ce85a90488f6aac",
+      "purpose": "Optional explicit dirty flags on value import"
+    },
+    {
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/storage/f2.smali",
+      "file_sha256": "7f6fc9ec77b84f534376c3baa2bc7c6fbe48a8e243190b469b27a083451d7fd2",
+      "declaration": ".method public Y4(JLcom/tencent/mm/plugin/sns/storage/SnsInfo;)Z",
+      "start_line": 3080,
+      "end_line": 3140,
+      "method_sha256": "565413ec90180d95cdfd7ff92b6e40afa910b0290a6856ffd9f870baa8609765",
+      "purpose": "Native success boundary: convertTo, no rowid, p2.q, bookkeeping, rows>0"
+    },
+    {
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/storage/p2.smali",
+      "file_sha256": "947f8a7a6244bb4b08c89f1dc3a95970c81235e6f26dd2ab985f66ccafc9ad0b",
+      "declaration": ".method public q(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+      "start_line": 611,
+      "end_line": 629,
+      "method_sha256": "0d340e2845443ea370f1aad787e80004a0744cf0e967d0e98670518b18b0d8de",
+      "purpose": "Delegates to qf5.k0"
+    },
+    {
+      "file": "smali_classes11/kh5/z.smali",
+      "file_sha256": "56be27e2ab5ff96e81a9d1c7871d09bd7251d3d1403a389f630c280b44a1da9d",
+      "declaration": ".method public constructor <init>(Lcom/tencent/wcdb/core/Database;Z)V",
+      "start_line": 58,
+      "end_line": 158,
+      "method_sha256": "53140454ab0b8231471bc1dbc4fa1f2ceae209d329b17274965e7054db0e3dd1",
+      "purpose": "Wraps new WCDB in compat SQLiteDatabase"
+    },
+    {
+      "file": "smali_classes11/kh5/z.smali",
+      "file_sha256": "56be27e2ab5ff96e81a9d1c7871d09bd7251d3d1403a389f630c280b44a1da9d",
+      "declaration": ".method public q(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+      "start_line": 2175,
+      "end_line": 2233,
+      "method_sha256": "ae0e19edc8965880c68220e5a6de5723bdb6c72e07938ae675a945eda4365fd0",
+      "purpose": "Still delegates to compat.update, not a legacy-hook bypass"
+    },
+    {
+      "file": "smali_classes11/com/tencent/wcdb/compat/SQLiteDatabase.smali",
+      "file_sha256": "133ccad0fa4af62c5bff99c2bd88f743c51a2e4a3a857a8f444a5049ae1afcc0",
+      "declaration": ".method public update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+      "start_line": 1570,
+      "end_line": 1590,
+      "method_sha256": "738ec26d75776fa865809dfd558e7bd551211b42bc85ad8069da4de379c0ddb5",
+      "purpose": "Explicit updateWithOnConflict delegation"
+    },
+    {
+      "file": "smali_classes6/com/tencent/mm/plugin/sns/model/p4.smali",
+      "file_sha256": "c407e709ac1206f9533fc40c38302e307fac4722ed0b4e52a6052e5755a81925",
+      "declaration": ".method public final ek()V",
+      "start_line": 3397,
+      "end_line": 3472,
+      "method_sha256": "469d83e4b20bacd881e97780c495dce5d2dbb701b441fd346db3ffc8ff52da03",
+      "purpose": "SNS initialization selects kh5.z/new WCDB wrapper"
+    }
+  ],
+  "reference": {
+    "repository": "https://github.com/vip772/pl/tree/dev",
+    "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+    "worktree": "",
+    "file": "app/src/main/java/t/mma/hooks/items/moments/SnsAntiRecallFeature.kt",
+    "file_sha256": "9551497d0633b4fb4025f4b59959d405ba122f7270dfaf022c205bd2a95b1c68",
+    "lines": [
+      300,
+      313
+    ],
+    "rule": "supported type + sourceType0 -> remove sourceType aliases, mark both text and protobuf aliases synchronously; cache display is not deletion proof"
+  }
+}

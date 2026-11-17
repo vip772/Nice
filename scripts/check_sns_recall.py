@@ -1,11 +1,14 @@
 """Production SNS installer/codec/sharing regressions. No Gradle, APK or device access.
-Run: PATH=/usr/lib/jvm/java-17-openjdk/bin:$PATH python3 scripts/check_sns_recall.py
+Run: PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_sns_recall.py
 NICE_SNS_WORK keeps compiled artifacts; NICE_SNS_SKIP_SDK=1 reuses its SDK explicitly.
 """
 from pathlib import Path
 import ast
+import hashlib
 import importlib.util
+import json
 import os
+import shutil
 import subprocess
 import tempfile
 
@@ -22,19 +25,31 @@ java, kotlin, libs, deps = (ns[key] for key in ('java', 'kotlin', 'libs', 'deps'
 
 def run(work):
     sdk, tests, install = (work / name for name in ('sdk', 'runtime-tests', 'install'))
+    fingerprint = {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in sorted([*java, *kotlin, *deps])}
+    stamp = work / 'sdk-input-sha256.json'
+    reuse = os.environ.get('NICE_SNS_SKIP_SDK') == '1'
+    if reuse:
+        if not stamp.is_file() or json.loads(stamp.read_text()) != fingerprint:
+            raise ValueError('SDK inputs changed or stamp missing; run without NICE_SNS_SKIP_SDK')
+    else:
+        stamp.unlink(missing_ok=True)
+        if sdk.exists():
+            shutil.rmtree(sdk)
     for path in (sdk, tests, install):
         path.mkdir(parents=True, exist_ok=True)
     cp = ':'.join(map(str, [sdk, *deps]))
-    if os.environ.get('NICE_SNS_SKIP_SDK') != '1':
+    if not reuse:
         subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
                         'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
                         '-jvm-target', '17', '-classpath', cp, '-d', str(sdk),
                         *map(str, kotlin + java)], check=True)
         subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
+        stamp.write_text(json.dumps(fingerprint, indent=2) + '\n')
         print('PASS all production core/runtime/script SDK/API102 types; zero production substitutions', flush=True)
     else:
         assert (sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file(), 'SDK reuse requires previous full compile'
-        print('REUSE explicitly requested SDK output; not a fresh production compile', flush=True)
+        print('REUSE SDK with matching production/dependency SHA256; not a fresh production compile', flush=True)
     paths = [p for p in (root / 'runtime/src/test/java').rglob('*.java')
              if p.parent.name != 'plugin' and p.name not in ('TransferInstallationBudgetChecks.java',
                  'PaymentInstallationBudgetChecks.java', 'PluginServiceChecks.java', 'PluginHostChecks.java')]
@@ -51,7 +66,7 @@ def run(work):
         declarations.append(target)
     declarations.extend((root / 'scripts/fixtures/sns').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(install), *map(str, declarations)], check=True)
-    for suite in ('SnsInstallChecks', 'SnsSharingChecks', 'SnsRefreshChecks', 'SnsReplacementChecks', 'SnsImproveChecks', 'SnsStartupChecks'):
+    for suite in ('SnsInstallChecks', 'SnsSharingChecks', 'SnsRefreshChecks', 'SnsReplacementChecks', 'SnsImproveChecks', 'SnsStartupChecks', 'SnsWriteChecks'):
         subprocess.run(['java', '-cp', str(install) + ':' + runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)
     print('PASS SNS production installer, reflection codec, deletion evidence and shared adapters; native bodies are explicit JVM doubles', flush=True)

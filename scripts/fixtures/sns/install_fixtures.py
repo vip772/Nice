@@ -58,14 +58,19 @@ public class SnsObject {
 }'''
     f['com/tencent/mm/protocal/protobuf/TimeLineObject.java'] = '''package com.tencent.mm.protocal.protobuf;
 public class TimeLineObject {public byte[] bytes;public TimeLineObject parseFrom(byte[] b){bytes=b.clone();return this;}public byte[] toByteArray(){return bytes.clone();}}'''
-    f['com/tencent/mm/plugin/sns/storage/SnsInfo.java'] = '''package com.tencent.mm.plugin.sns.storage;
-public class SnsInfo {
+    # convertTo is inherited from im.ua; dirty fields default true in the native constructor.
+    f['im/ua.java'] = '''package im;
+public class ua {
  public volatile byte[] field_attrBuf,field_content;public volatile int field_type=1,field_sourceType=1;public long field_snsId;
+ public boolean __hadSettype=true,__hadSetsourceType=true,__hadSetcontent=true;
+ public android.content.ContentValues convertTo(){var v=new android.content.ContentValues();v.put("snsId",field_snsId);if(__hadSetsourceType)v.put("sourceType",field_sourceType);if(__hadSettype)v.put("type",field_type);if(__hadSetcontent)v.put("content",field_content);return v;}
+}'''
+    f['com/tencent/mm/plugin/sns/storage/SnsInfo.java'] = '''package com.tencent.mm.plugin.sns.storage;
+public class SnsInfo extends im.ua {
  public boolean ad;public boolean isAd(){return ad;}
  public int setterCalls,timelineCalls;public void removeSourceFlag(int mask){field_sourceType &= ~mask;}public void setAttrBuf(byte[] value){setterCalls++;field_attrBuf=value;}
  public com.tencent.mm.protocal.protobuf.TimeLineObject getTimeLine(){return new com.tencent.mm.protocal.protobuf.TimeLineObject().parseFrom(field_content);}
  public void setTimeLine(com.tencent.mm.protocal.protobuf.TimeLineObject timeline){timelineCalls++;field_content=timeline.toByteArray();}
- public android.content.ContentValues convertTo(){var v=new android.content.ContentValues();v.put("sourceType",field_sourceType);v.put("type",field_type);v.put("content",field_content);return v;}
 }'''
     f['com/tencent/mm/plugin/sns/model/f3.java'] = '''package com.tencent.mm.plugin.sns.model;
 public class f3 {
@@ -78,10 +83,11 @@ public class r2 {public int f;public long g;public pc5.uf6 i;public void onGYNet
 public class ImproveDataUIC {public static java.util.ArrayList<Long> u=new java.util.ArrayList<>();}'''
     f['com/tencent/mm/plugin/sns/storage/f2.java'] = '''package com.tencent.mm.plugin.sns.storage;
 public class f2 {
- public final java.util.Map<Long,SnsInfo> rows=new java.util.concurrent.ConcurrentHashMap<>();
- public final java.util.concurrent.atomic.AtomicInteger writes=new java.util.concurrent.atomic.AtomicInteger(),notifications=new java.util.concurrent.atomic.AtomicInteger();
- public final p2 d=new p2(this);public boolean detachedReads;public final java.util.Map<Long,jk4.p> visible=new java.util.concurrent.ConcurrentHashMap<>();public volatile String worker;public volatile Runnable beforeRead;
+public final java.util.Map<Long,SnsInfo> rows=new java.util.concurrent.ConcurrentHashMap<>();
+  public final java.util.concurrent.atomic.AtomicInteger writes=new java.util.concurrent.atomic.AtomicInteger(),notifications=new java.util.concurrent.atomic.AtomicInteger(),y4Calls=new java.util.concurrent.atomic.AtomicInteger();
+  public final p2 d=new p2(this);public boolean detachedReads;public final java.util.Map<Long,jk4.p> visible=new java.util.concurrent.ConcurrentHashMap<>();public volatile String worker;public volatile Runnable beforeRead;
  public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();SnsInfo saved=rows.get(id);if(!detachedReads||saved==null)return saved;var fresh=new SnsInfo();fresh.field_snsId=saved.field_snsId;fresh.field_type=saved.field_type;fresh.field_sourceType=saved.field_sourceType;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();byte[] current=d.contents.get(id);fresh.field_content=current==null?null:current.clone();return fresh;}
+  public boolean Y4(long id,SnsInfo row){return false;}
  public volatile boolean failLegacy;
  public void doNotify(){notifications.incrementAndGet();if(failLegacy)throw new IllegalStateException("native legacy notification");}
 }'''
@@ -90,9 +96,19 @@ public class p2 {
  public final java.util.Map<Long,byte[]> contents=new java.util.concurrent.ConcurrentHashMap<>();
  public final java.util.concurrent.atomic.AtomicInteger attempts=new java.util.concurrent.atomic.AtomicInteger(),completed=new java.util.concurrent.atomic.AtomicInteger();
  public volatile String lastTable,lastWhere;public volatile String[] lastArgs;public volatile android.content.ContentValues lastValues;
+ public final java.util.concurrent.atomic.AtomicInteger nativeAttempts=new java.util.concurrent.atomic.AtomicInteger();
+ public volatile int nativeResult=1;public volatile RuntimeException nativeFailure;public volatile Runnable afterNativeWrite;
+ public volatile android.content.ContentValues lastNativeValues;
  public volatile Runnable beforeCompare,afterWrite;private final f2 owner;public p2(f2 store){owner=store;}
  public static String hex(byte[] bytes){return java.util.HexFormat.of().withUpperCase().formatHex(bytes);}
  public int q(String table,android.content.ContentValues values,String where,String[] args){
+  if("snsId=?".equals(where)){
+   nativeAttempts.incrementAndGet();lastNativeValues=new android.content.ContentValues(values);
+   if(nativeFailure!=null)throw nativeFailure;
+   long id=Long.parseLong(args[0]);byte[] bytes=values.getAsByteArray("content");
+   if(nativeResult>0&&bytes!=null)contents.put(id,bytes.clone());
+   if(afterNativeWrite!=null)afterNativeWrite.run();return nativeResult;
+  }
   attempts.incrementAndGet();lastTable=table;lastWhere=where;lastArgs=args.clone();lastValues=new android.content.ContentValues(values);
   try {
    if(!"SnsInfo".equals(table)||!"snsId=? AND hex(content)=?".equals(where)||args.length!=2||values.size()!=1||!values.containsKey("content"))throw new AssertionError("content-only exact CAS descriptor");

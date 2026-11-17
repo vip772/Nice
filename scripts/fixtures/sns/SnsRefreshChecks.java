@@ -107,11 +107,15 @@ public final class SnsRefreshChecks {
             // Callback installed globally must stay inert for another native caller's scene.
             var unowned=new q2(424,false,false);response(unowned,0,0,424,1,0);
             check(text(wrong).equals("identity untouched"),"unowned native scene changed state");
-            // The original nonempty list reconciliation path only enqueues after a successful refresh.
+            // A native partial write with no caption still falls back to bounded detail verification.
             var reconciled=cached(store,425,"reconciled");
             var insert=com.tencent.mm.plugin.sns.model.w5.class.getMethod("h",String.class,int.class,java.util.LinkedList.class,String.class);
             var remove=reconciled.getClass().getMethod("removeSourceFlag",int.class);
-            call(insert,null,new Object[]{"",2,new LinkedList<>(),""},a->{call(remove,reconciled,new Object[]{2},b->{reconciled.removeSourceFlag(2);return null;});return null;});
+            reconciled.field_sourceType=2;reconciled.__hadSetcontent=false;
+            call(insert,null,new Object[]{"",2,new LinkedList<>(),""},a->{
+                call(remove,reconciled,new Object[]{2},b->{reconciled.removeSourceFlag(2);return null;});
+                persist(store,reconciled,null);return null;
+            });
             android.os.Handler.drain();response(pending(425),0,0,425,1,0);
             await(()->text(reconciled).equals("[动态撤回] reconciled"),"nonempty refresh reconciliation lost detail result");
             android.os.SystemClock.offset += 61_000;

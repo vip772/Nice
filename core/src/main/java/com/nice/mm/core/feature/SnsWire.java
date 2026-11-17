@@ -48,10 +48,14 @@ public final class SnsWire {
             return new SnsWire(bytes, parts);
         } catch (IllegalArgumentException malformed) { return null; }
     }
+    public boolean contains(int field) {
+        return parts.stream().anyMatch(part -> part.field() == field);
+    }
     public Long number(int field) {
         Part part = single(field, 0);
         return part == null ? null : part.number();
     }
+
     public String text(int field) {
         Part part = single(field, 2);
         if (part == null) return null;

@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: retained native write did not refresh independent Improve page
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsTestSupport.await(SnsTestSupport.java:40)
+	at com.nice.mm.runtime.SnsWriteChecks.page(SnsWriteChecks.java:206)
+	at com.nice.mm.runtime.SnsWriteChecks.main(SnsWriteChecks.java:401)

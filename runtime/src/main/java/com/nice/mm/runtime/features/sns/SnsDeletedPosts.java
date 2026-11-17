@@ -51,15 +51,17 @@ final class SnsDeletedPosts implements AutoCloseable {
         identity = new WeakReference<>(current);
         context.own(this);
     }
+    void retained(long id) { enqueue(id, 3); }
     void enqueue(long id) { enqueue(id, 2); }
     void unavailable(long id) { enqueue(id, 1); }
     void visible(long id) { enqueue(id, 0); }
     private void enqueue(long id, int status) {
         synchronized (pending) {
-            if (closed || !context.isActive()) return;
+            if (id == 0 || closed || !context.isActive()) return;
             Update previous = pending.stream().filter(value -> value.id() == id).findFirst().orElse(null);
             if (previous != null) {
-                if (previous.status() == 2 || previous.status() == status) return;
+                // Publication must not displace a queued availability/deletion decision.
+                if (previous.status() == 2 || previous.status() == status || status == 3) return;
                 pending.remove(previous);
             }
             if (pending.size() >= 64) { context.report(new java.util.concurrent.RejectedExecutionException("SNS deletion queue")); return; }
@@ -95,12 +97,20 @@ final class SnsDeletedPosts implements AutoCloseable {
         SnsWire wire = SnsWire.parse(before);
         if (wire == null) return;
         String text = wire.text(5);
+        if (status == 3) {
+            // The native write already stored the hint. Publish only current marked content;
+            // a rollback, account change or newer native replacement must win without a CAS.
+            if (text != null && text.startsWith(mark)) publish(id, db);
+            return;
+        }
         if (text == null) text = "";
         // Keep a reversible availability prefix: custom wording must not become deletion proof.
         if (text.startsWith(UNAVAILABLE)) {
             text = SnsSnapshotCodec.strip(text, UNAVAILABLE);
             text = SnsSnapshotCodec.strip(text, mark);
-        } else if (status != 2 && text.startsWith(mark)) {
+        } else if (text.startsWith(mark)) {
+            // A simultaneous retained write already persisted the configured caption.
+            publish(id, db);
             return;
         }
         String next = status == 0 ? text : SnsSnapshotCodec.prefix(text, mark);
@@ -118,12 +128,15 @@ final class SnsDeletedPosts implements AutoCloseable {
             Object timeline = timelineConstructor.newInstance();
             HostReflection.invoke(parseTimeline, timeline, after);
             if (java.util.Arrays.equals(before, (byte[]) content.get(row))) HostReflection.invoke(setTimeline, row, timeline);
-            try { HostReflection.invoke(notifyChanged, db); }
-            catch (Exception failure) { context.report(failure); }
-            // L1 returns a fresh row. The Improve list owns a different lazy timeline and
-            // listens to its MVVM UPDATE bus, not this legacy storage's doNotify().
-            improveUpdates.publish(id, database.get(db));
+            publish(id, db);
         }
+    }
+    private void publish(long id, Object db) throws Exception {
+        if (!context.isActive() || db != identity.get() || db != HostReflection.invoke(storage, null)) return;
+        try { HostReflection.invoke(notifyChanged, db); }
+        catch (Exception failure) { context.report(failure); }
+        // L1 returns a detached row. Improve rereads the database through its MVVM UPDATE bus.
+        improveUpdates.publish(id, database.get(db));
     }
     private static String hex(byte[] bytes) {
         char[] out = new char[bytes.length * 2];

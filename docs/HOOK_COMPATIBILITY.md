@@ -1,3 +1,5 @@
+> 1.0.76朋友圈正文同步提示：支持类型sourceType0的保留写入同步标记，独占removeSourceFlag Hook替换为精确实例f2.Y4(long,SnsInfo):boolean成功作用域，继承im.ua.convertTo返回独立副本。只在原生写入成功后发布已有正文，刷新合并／异常恢复／关闭隔离保持；三后端共享白名单、顺序及预算不变。真实新版WCDB仍进入compat.updateWithOnConflict，Y4-only仅为边界替身。三候选同时存在的夹具动态含旧主页22／仅评论4／同开26目标，实际设备按加载后端计数。完整签名、资源、关联回归及实机边界见[本轮审查](evidence/sns-anti-recall/write-repair/REVIEW.md)。
+
 > 1.0.75朋友圈动态安装等待修复：只在动态开启安装时调用精确gp0.j1.a():boolean，并仅将b41.c转换为模块未就绪；评论算法、Hook、共享白名单及预算不变。复用既有回滚与五次有界恢复；仅评论不依赖新就绪入口，同开等待仍按现有共用注册整体回滚。六组最终检查退出0，冷启动／竞态旧失败与20轮新恢复、共享两序／清理边界及旧q2.I误读更正见[本轮审查](evidence/sns-anti-recall/startup-repair/REVIEW.md)。真实服务器／ART／UI／性能待验收。
 
 > 1.0.73朋友圈提示修复：新增精确静态w5.o(SnsInfo,SnsObject,String,int):long修改作用域，仅同一行setAttrBuf借用、finally恢复嵌套／异常；无参数结果变更、宿主一次。q2.I仅调用不Hook；三后端共享合同不变，独占目标9→10／句柄28→29。旧基准两漏路径失败，最终原生访问矩阵／20启停／失败回滚／直接消费者证据和真实服务器、ART、长期性能待验收边界见[本轮审查](evidence/sns-anti-recall/hint-repair/REVIEW.md)。

@@ -16,6 +16,7 @@ import java.util.Set;
 /** 3180 cache preservation with configurable hints; list absence never becomes a deletion signal. */
 public final class SnsAntiRecallFeature {
     private static final Set<Integer> TYPES = Set.of(1,2,3,4,5,9,10,12,13,14,15,18,19,26,28,30,34,36,41,42,47,54);
+    private static final int MAX_REFRESH_IDS = 32;
     private static final String[] BACKENDS = {"com.tencent.wcdb.database.SQLiteDatabase",
             "com.tencent.wcdb.compat.SQLiteDatabase", "android.database.sqlite.SQLiteDatabase"};
     private final FeatureContext context;
@@ -24,8 +25,16 @@ public final class SnsAntiRecallFeature {
     private final SnsSnapshotCodec codec;
     private final ThreadLocal<SnsSnapshotCodec.Deletion> deletion = new ThreadLocal<>();
     private final ThreadLocal<Object> replacingRow = new ThreadLocal<>();
+    private final ThreadLocal<RefreshScope> refreshingPosts = new ThreadLocal<>();
+    private record RefreshScope(Set<Long> missing, Set<Long> retained) { }
+    private final ThreadLocal<PostWrite> writingPost = new ThreadLocal<>();
+    private static final class PostWrite {
+        final Object row;
+        boolean hinted;
+        PostWrite(Object row) { this.row = row; }
+    }
     private final Class<?> info;
-    private final Field attrs, kind, snsId;
+    private final Field attrs, kind, snsId, sourceType;
     static boolean supported(int type) { return TYPES.contains(type); }
 
     private SnsAntiRecallFeature(FeatureContext context, ClassLoader loader) throws Exception {
@@ -41,6 +50,7 @@ public final class SnsAntiRecallFeature {
         attrs = typedField(info, "field_attrBuf", byte[].class);
         kind = typedField(info, "field_type", int.class);
         snsId = typedField(info, "field_snsId", long.class);
+        sourceType = typedField(info, "field_sourceType", int.class);
     }
     public static void install(FeatureContext context, Application application) throws Exception {
         install(context, application.getClassLoader());
@@ -85,16 +95,21 @@ public final class SnsAntiRecallFeature {
             });
         }
         if (moments) {
-            installPostSignal(loader);
+            SnsDeletedPosts posts = installPostSignal(loader);
             // convertTo is inherited from the verified im.ua SnsInfo base. Guard receiver type.
             Method convert = exact(info, "convertTo", ContentValues.class);
             context.modify(convert, call -> {
                 Object result = call.proceed();
                 if (!info.isInstance(call.receiver()) || !context.isActive() ||
                         !TYPES.contains(kind.getInt(call.receiver())) || snsId.getLong(call.receiver()) == 0) return result;
-                return preserveVisibility((ContentValues) result);
+                SnsMomentHints.Retained retained = SnsMomentHints.retain(
+                        context, (ContentValues) result, momentMark, kind.getInt(call.receiver()));
+                if (retained == null || !context.isActive()) return result;
+                PostWrite write = writingPost.get();
+                if (retained.hinted() && write != null && write.row == call.receiver()) write.hinted = true;
+                return retained.values();
             });
-            installDatabase(loader);
+            installDatabase(loader, posts);
             if (context.setting(SnsAntiRecallSettings.FORCE_LEGACY_PROFILE)) {
                 // Both anchors and this exact descriptor verified in the official 3180 DEX.
                 Method legacy = exact(Class.forName("hi4.b", false, loader), "c", boolean.class);
@@ -102,7 +117,11 @@ public final class SnsAntiRecallFeature {
             }
         }
     }
-    private void installPostSignal(ClassLoader loader) throws Exception {
+    private void rememberRetained(long id) {
+        RefreshScope scope = refreshingPosts.get();
+        if (id != 0 && scope != null && scope.retained().size() < MAX_REFRESH_IDS) scope.retained().add(id);
+    }
+    private SnsDeletedPosts installPostSignal(ClassLoader loader) throws Exception {
         SnsDeletedPosts posts = new SnsDeletedPosts(context, loader, momentMark);
         installRefreshChecks(loader, posts);
         Class<?> action = Class.forName("pc5.af6", false, loader);
@@ -128,34 +147,59 @@ public final class SnsAntiRecallFeature {
             }
             return result;
         });
+        return posts;
     }
     private void installRefreshChecks(ClassLoader loader, SnsDeletedPosts posts) throws Exception {
         var checks = new com.nice.mm.runtime.host.sns.SnsDetailChecks(context, loader, posts::enqueue, posts::unavailable, posts::visible);
-        ThreadLocal<Set<Long>> refreshing = new ThreadLocal<>();
         Method insert = HostReflection.findMethod(Class.forName("com.tencent.mm.plugin.sns.model.w5", false, loader),
                 "h", String.class, int.class, java.util.LinkedList.class, String.class);
         if (insert.getReturnType() != void.class || !Modifier.isStatic(insert.getModifiers()))
             throw new NoSuchMethodException("SNS refresh contract");
         context.modify(insert, call -> {
-            Set<Long> previous = refreshing.get();
-            Set<Long> missing = new java.util.LinkedHashSet<>();
-            refreshing.set(missing);
+            RefreshScope previous = refreshingPosts.get();
+            RefreshScope scope = new RefreshScope(new java.util.LinkedHashSet<>(), new java.util.LinkedHashSet<>());
+            refreshingPosts.set(scope);
             boolean completed = false;
             try {
                 Object result = call.proceed(); completed = true; return result;
             } finally {
-                if (previous == null) refreshing.remove(); else refreshing.set(previous);
-                if (completed && context.isActive()) for (long id : missing) checks.missing(id);
+                if (previous == null) refreshingPosts.remove(); else refreshingPosts.set(previous);
+                if (completed && context.isActive()) {
+                    // Native refresh has finished its writes. The worker rereads current content;
+                    // a retained-caption hint does not need a second network deletion verdict.
+                    if (previous != null) {
+                        for (long id : scope.missing()) if (previous.missing().size() < MAX_REFRESH_IDS) previous.missing().add(id);
+                        for (long id : scope.retained()) if (previous.retained().size() < MAX_REFRESH_IDS) previous.retained().add(id);
+                    } else {
+                        for (long id : scope.retained()) posts.retained(id);
+                        for (long id : scope.missing()) if (!scope.retained().contains(id)) checks.missing(id);
+                    }
+                }
             }
         });
-        Method remove = exact(info, "removeSourceFlag", void.class, int.class);
-        context.modify(remove, call -> {
-            Set<Long> scope = refreshing.get();
-            if (scope != null && scope.size() < 32 && supported(kind.getInt(call.receiver()))) {
-                long id = snsId.getLong(call.receiver());
-                if (id != 0) scope.add(id);
+        // The verified native write boundary includes conversion, p2 persistence and bookkeeping.
+        // Observe its real success result rather than treating removeSourceFlag as a completed write.
+        Method persist = exact(Class.forName("com.tencent.mm.plugin.sns.storage.f2", false, loader),
+                "Y4", boolean.class, long.class, info);
+        context.modify(persist, call -> {
+            Object row = call.argument(1);
+            long id = ((Number) call.argument(0)).longValue();
+            if (!info.isInstance(row) || id == 0 || snsId.getLong(row) != id ||
+                    !supported(kind.getInt(row)) || sourceType.getInt(row) != 0) return call.proceed();
+            PostWrite previous = writingPost.get(), write = new PostWrite(row);
+            writingPost.set(write);
+            boolean succeeded = false;
+            try {
+                Object result = call.proceed(); succeeded = Boolean.TRUE.equals(result); return result;
+            } finally {
+                if (previous == null) writingPost.remove(); else writingPost.set(previous);
+                if (succeeded && context.isActive()) {
+                    RefreshScope scope = refreshingPosts.get();
+                    if (write.hinted) {
+                        if (scope == null) posts.retained(id); else rememberRetained(id);
+                    } else if (scope != null && scope.missing().size() < MAX_REFRESH_IDS) scope.missing().add(id);
+                }
             }
-            return call.proceed();
         });
     }
     private void installCommentReplacement(ClassLoader loader) throws Exception {
@@ -213,7 +257,7 @@ public final class SnsAntiRecallFeature {
         try { return call.proceed(); }
         finally { if (previous == null) deletion.remove(); else deletion.set(previous); }
     }
-    private void installDatabase(ClassLoader loader) throws Exception {
+    private void installDatabase(ClassLoader loader, SnsDeletedPosts posts) throws Exception {
         int queries = 0, writes = 0;
         for (String backend : BACKENDS) {
             Class<?> database;
@@ -235,37 +279,29 @@ public final class SnsAntiRecallFeature {
             Method update = exact(database, "updateWithOnConflict", int.class,
                     String.class, ContentValues.class, String.class, String[].class, int.class);
             context.modify(update, call -> {
-                if ("SnsInfo".equalsIgnoreCase((String) call.argument(0))) {
-                    ContentValues values = (ContentValues) call.argument(1);
-                    ContentValues next = preserveVisibility(values);
-                    if (next != values && context.isActive()) {
-                        if (next.size() == 0) return 0; // No SQL update is needed after the sole visibility mutation is removed.
-                        call.argument(1, next);
+                if (!"SnsInfo".equalsIgnoreCase((String) call.argument(0))) return call.proceed();
+                ContentValues original = (ContentValues) call.argument(1);
+                SnsMomentHints.Retained retained = SnsMomentHints.retain(context, original, momentMark, null);
+                ContentValues written = retained == null ? original : retained.values();
+                if (retained != null && context.isActive()) {
+                    if (written.size() == 0) return 0;
+                    call.argument(1, written);
+                }
+                Object result = call.proceed();
+                // Converted writes can arrive without sourceType. Publish only after success;
+                // Y4 owns publication inside its scope, including the newer WCDB path.
+                if (((Number) result).intValue() > 0 && context.isActive() && writingPost.get() == null) {
+                    long id = SnsMomentHints.postId(written, (String) call.argument(2), (String[]) call.argument(3));
+                    if (id != 0 && (retained == null ? SnsMomentHints.hinted(context, written, momentMark) : retained.hinted())) {
+                        if (refreshingPosts.get() == null) posts.retained(id);
+                        else rememberRetained(id);
                     }
                 }
-                return call.proceed();
+                return result;
             });
             writes++;
         }
         if (queries == 0 || writes == 0) throw new IllegalStateException("SNS database entry unavailable");
-    }
-    private ContentValues preserveVisibility(ContentValues original) {
-        if (original == null) return null;
-        Integer source = integer(original, "sourceType");
-        if (source == null || source != 0) return original;
-        Integer type = integer(original, "type");
-        if (type != null && !TYPES.contains(type)) return original;
-        ContentValues copy = new ContentValues(original);
-        copy.remove("sourceType"); copy.remove("field_sourceType");
-        return copy;
-    }
-    private static Integer integer(ContentValues values, String key) {
-        Object result = values.get(key);
-        if (result == null) result = values.get("field_" + key);
-        if (result instanceof Number number) return number.intValue();
-        if (result instanceof String text) try { return Integer.valueOf(text); }
-        catch (NumberFormatException malformed) { return null; }
-        return null;
     }
     private static Method exact(Class<?> type, String name, Class<?> returns, Class<?>... parameters) throws Exception {
         Method method = HostReflection.findMethod(type, name, parameters);

@@ -155,13 +155,13 @@ public final class SnsInstallChecks {
                 Object[] args={"SnsInfo",values,"snsId=?",new String[]{"42"},0};
                 call(update,type.getConstructor().newInstance(),args,actual->{
                     var copy=(ContentValues)actual[1];check(copy!=values&&!copy.containsKey("sourceType"),"visibility input copy isolation");
-                    check(Arrays.equals(copy.getAsByteArray("content"),new byte[]{42,0}),"sourceType alone must never mark content");return 1;
+                    check(MARK.equals(com.nice.mm.core.feature.SnsWire.parse(copy.getAsByteArray("content")).text(5)),"retained caption must follow reference display rule");return 1;
                 });
                 check(values.containsKey("sourceType"),"original ContentValues mutated");
             }
             check(h.errors.isEmpty(),"visibility errors "+h.errors);
         }
-        System.out.println("PASS sourceType0 preservation only, no deletion label, native ContentValues copy isolation on three backends");
+        System.out.println("PASS sourceType0 reference retention hint and native ContentValues copy isolation on three backends");
     }
     public static void main(String[] args) throws Throwable {
         codec();synchronousSignals();lifecycle();visibility();SnsPostChecks.run();

@@ -1,0 +1,31 @@
+REUSE explicitly requested SDK output; not a fresh production compile
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS real codec: named fields, uf6 d/h/g/i/m/r/s, missing/count/renumber false positives, tombstone, two counts, byte/object isolation
+PASS f3.L native synchronous deletion scope, nested restoration, host exception identity, r2 successful operation4 and exit isolation
+PASS real installer default off, comments-only/moments-only/both each 20 cycles, closed-generation callback, fourth-install rollback and recovery
+PASS sourceType0 reference retention hint and native ContentValues copy isolation on three backends
+PASS f3.R action11 success off-thread content-only CAS, concurrent refresh wins, unrelated delay IDs preserved, failed/non-delete pass-through and storage replacement/close isolation
+PASS real SNS installer with anti_recall/auto_redpacket/pinned_groups on three backends: both install/close orders x20, deterministic native-once chain, independent close, exception identity
+PASS ten official rawQuery/factory signatures: WCDB Object[] vs platform String[], cancellation types, wrong-array/owner refusal, both install orders x20 per signature
+PASS write/query failed-install rollback, declared-handle quota, failed-unhook quarantine/retry, module exception restoration and native once
+PASS real empty/nonempty first-page refresh-only path without action11; owned detail/custom cache hints, native access matrix, access restore/transport/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry
+PASS native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries
+PASS Improve native-reader-only/detail/CAS/MVVM independent page; refusal/restore/ad/dedup, event/legacy failures, close/account/database/CAS races and 20 reopen cycles
+PASS SNS native account-not-ready, 20 cold starts/timer-only recoveries, custom moment hint through CAS/MVVM, readiness race, exact real-error identity, comments-only and disabled-owner isolation
+PASS all three backend writes synchronously persist custom moment caption, both aliases, native once/result, comments and input isolation
+PASS SnsInfo conversion writes caption with visibility retention; source bits for returned posts, unsent/type and native object boundaries
+PASS empty/media/unknown-field handling, invalid UTF-8/duplicate/wrong-wire/size preservation, dedup, partial/foreign writes and comments-only
+Exception in thread "main" java.lang.AssertionError: successful native Y4 did not publish cached hint
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsTestSupport.await(SnsTestSupport.java:40)
+	at com.nice.mm.runtime.SnsWriteChecks.nativeBoundary(SnsWriteChecks.java:163)
+	at com.nice.mm.runtime.SnsWriteChecks.main(SnsWriteChecks.java:202)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_sns_recall.py", line 62, in <module>
+    run(work)
+  File "/root/Nice/scripts/check_sns_recall.py", line 55, in run
+    subprocess.run(['java', '-cp', str(install) + ':' + runtime_cp,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-sns-write-1076/install:/tmp/nice-sns-write-1076/runtime-tests:/tmp/join-json-20240303.jar:/tmp/nice-sns-write-1076/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.SnsWriteChecks']' returned non-zero exit status 1.

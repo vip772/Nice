@@ -7,7 +7,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
-/** Publishes the native Improve UPDATE after a successful content CAS, on the owned worker. */
+/** Publishes the native Improve UPDATE after a successful caption write, on the owned worker. */
 public final class SnsImproveUpdates {
     private final FeatureContext context;
     private final Class<?> liveDatabase, improveStorage;

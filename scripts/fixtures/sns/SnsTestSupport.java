@@ -58,6 +58,31 @@ final class SnsTestSupport {
     static com.tencent.mm.plugin.sns.storage.SnsInfo row(long id, byte[] bytes) {
         var row = new com.tencent.mm.plugin.sns.storage.SnsInfo(); row.field_snsId = id; row.field_attrBuf = bytes; return row;
     }
+    static ContentValues converted(com.tencent.mm.plugin.sns.storage.SnsInfo row) throws Throwable {
+        return (ContentValues) call(row.getClass().getMethod("convertTo"), row, new Object[0], args -> row.convertTo());
+    }
+    /** Explicit native Y4 body: inherited convertTo, no rowid, exact p2 update, positive rows. */
+    static boolean persist(com.tencent.mm.plugin.sns.storage.f2 store,
+                           com.tencent.mm.plugin.sns.storage.SnsInfo row, Class<?> oldBackend) throws Throwable {
+        Method method = store.getClass().getMethod("Y4", long.class, row.getClass());
+        return Boolean.TRUE.equals(call(method, store, new Object[]{row.field_snsId, row}, args -> {
+            store.y4Calls.incrementAndGet();
+            ContentValues values = converted(row); values.remove("rowid");
+            String[] selection = {Long.toString(row.field_snsId)};
+            int changed;
+            if (oldBackend == null) { // Deliberately bypass legacy hooks to isolate the Y4 success boundary.
+                changed = store.d.q("SnsInfo", values, "snsId=?", selection);
+            } else {
+                Method update = oldBackend.getMethod("updateWithOnConflict", String.class, ContentValues.class,
+                        String.class, String[].class, int.class);
+                changed = ((Number) call(update, oldBackend.getConstructor().newInstance(),
+                        new Object[]{"SnsInfo", values, "snsId=?", selection, 0}, written ->
+                                store.d.q((String) written[0], (ContentValues) written[1],
+                                        (String) written[2], (String[]) written[3]))).intValue();
+            }
+            return changed > 0;
+        }));
+    }
     static void set(com.tencent.mm.plugin.sns.storage.SnsInfo row, byte[] bytes) throws Throwable {
         call(setter(), row, new Object[]{bytes}, args -> { row.setAttrBuf((byte[])args[0]); return null; });
     }
