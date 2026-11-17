@@ -1,0 +1,72 @@
+{
+  "baseline": "f253184e6ef0c0fef519057444695c92632617c8",
+  "version": "1.0.74 (83)",
+  "checks": [
+    {
+      "name": "sns",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_sns_recall.py"
+      ],
+      "exit": 0,
+      "seconds": 170.82,
+      "log": "sns.log"
+    },
+    {
+      "name": "status",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "exit": 0,
+      "seconds": 10.6,
+      "log": "status.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "exit": 0,
+      "seconds": 48.09,
+      "log": "project.log"
+    },
+    {
+      "name": "pinned",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_pinned_groups.py"
+      ],
+      "exit": 0,
+      "seconds": 152.73,
+      "log": "pinned.log"
+    },
+    {
+      "name": "pinned-sql",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_pinned_group_sql.py"
+      ],
+      "exit": 0,
+      "seconds": 10.0,
+      "log": "pinned-sql.log"
+    }
+  ],
+  "frozen_inputs": 1036,
+  "inputs_unchanged": true,
+  "changed_during_checks": [],
+  "all_passed": true,
+  "boundaries": {
+    "Gradle": "not run",
+    "APK/R8": "not run",
+    "real_device": "pending user acceptance",
+    "server_incident_packet": "not captured",
+    "performance": "not measured"
+  }
+}

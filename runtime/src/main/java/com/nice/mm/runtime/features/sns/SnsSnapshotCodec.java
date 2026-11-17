@@ -14,7 +14,9 @@ import java.util.Set;
 /** Parse fresh protocol objects: never mutate a host-owned comment, list or input byte array. */
 final class SnsSnapshotCodec {
     private static final int MAX_COMMENTS = 512;
+    // Migration marker only. New comments never receive this prefix.
     private static final String MISSING_COMMENT = "[当前未返回，缓存保留]";
+    private static final byte[] LEGACY_PREFIX = MISSING_COMMENT.getBytes(java.nio.charset.StandardCharsets.UTF_8);
     private final Constructor<?> constructor;
     private final Method parse, serialize;
     private final Field comments, count, listCount, noChange, id, username;
@@ -57,9 +59,10 @@ final class SnsSnapshotCodec {
         HostReflection.invoke(parse, result, bytes);
         return result;
     }
-    /** Native count-consistent replacements show cache status; only explicit signals prove deletion. */
+    /** Preserve missing comments and show the configured hint in native count-consistent replacements. */
     byte[] merge(byte[] before, byte[] incoming, String mark, Deletion deletion, boolean nativeReplacement) throws Exception {
-        if (!context.isActive() || before == null || incoming == null || java.util.Arrays.equals(before, incoming)) return null;
+        if (!context.isActive() || before == null || incoming == null) return null;
+        if (java.util.Arrays.equals(before, incoming) && !hasLegacyPrefix(incoming)) return null;
         Object oldObject = decode(before), nextObject = decode(incoming);
         if (oldObject == null || nextObject == null || id.getLong(oldObject) == 0 ||
                 id.getLong(oldObject) != id.getLong(nextObject) ||
@@ -77,6 +80,10 @@ final class SnsSnapshotCodec {
         List<Object> merged = new java.util.LinkedList<>();
         boolean changed = false;
         for (Node node : nextNodes) {
+            if (node.text().startsWith(MISSING_COMMENT)) {
+                nodeText.set(node.value(), strip(node.text(), MISSING_COMMENT));
+                changed = true;
+            }
             boolean tombstone = nodeDeleted.getInt(node.value()) == 1;
             if (node.confirmed() && (tombstone || action && nodeId.getInt(node.value()) == deletion.commentId())) {
                 merged.add(marked(node, mark)); changed = true;
@@ -87,13 +94,11 @@ final class SnsSnapshotCodec {
             if (nodeId.getInt(node.value()) < 0 || keys.contains(node.key()) || semantic.contains(node.semantic())) continue;
             if (nextList.size() + restored.size() >= MAX_COMMENTS) return null;
             Object value = node.value();
+            if (node.text().startsWith(MISSING_COMMENT))
+                nodeText.set(value, strip(node.text(), MISSING_COMMENT));
             boolean confirmedAction = action && nodeId.getInt(node.value()) == deletion.commentId();
             if (node.confirmed() && (confirmedAction || countConsistent)) {
                 value = marked(node, mark);
-                if (!confirmedAction && !node.text().startsWith(mark)) {
-                    // The snapshot proves absence, not its cause. Keep this status reversible.
-                    nodeText.set(value, prefix((String) nodeText.get(value), MISSING_COMMENT));
-                }
             }
             if (value != null) restored.add(value);
         }
@@ -137,6 +142,15 @@ final class SnsSnapshotCodec {
         nodeText.set(node.value(), next);
         nodeDeleted.setInt(node.value(), 0);
         return node.value();
+    }
+    private static boolean hasLegacyPrefix(byte[] bytes) {
+        outer: for (int offset = 0; offset <= bytes.length - LEGACY_PREFIX.length; offset++) {
+            if (bytes[offset] != LEGACY_PREFIX[0]) continue;
+            for (int index = 1; index < LEGACY_PREFIX.length; index++)
+                if (bytes[offset + index] != LEGACY_PREFIX[index]) continue outer;
+            return true;
+        }
+        return false;
     }
     static String strip(String text, String mark) {
         return text.startsWith(mark) ? text.substring(mark.length()).stripLeading() : text;

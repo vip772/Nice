@@ -1,0 +1,32 @@
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+iteration-SnsImproveChecks EXIT 1
+Exception in thread "main" java.lang.AssertionError: event failure killed worker
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsTestSupport.await(SnsTestSupport.java:40)
+	at com.nice.mm.runtime.SnsImproveChecks.publicationBoundaries(SnsImproveChecks.java:143)
+	at com.nice.mm.runtime.SnsImproveChecks.main(SnsImproveChecks.java:174)
+
+iteration-SnsInstallChecks EXIT 0
+PASS real codec: named fields, uf6 d/h/g/i/m/r/s, missing/count/renumber false positives, tombstone, two counts, byte/object isolation
+PASS f3.L native synchronous deletion scope, nested restoration, host exception identity, r2 successful operation4 and exit isolation
+PASS real installer default off, comments-only/moments-only/both each 20 cycles, closed-generation callback, fourth-install rollback and recovery
+PASS sourceType0 preservation only, no deletion label, native ContentValues copy isolation on three backends
+PASS f3.R action11 success off-thread content-only CAS, concurrent refresh wins, unrelated delay IDs preserved, failed/non-delete pass-through and storage replacement/close isolation
+
+iteration-SnsRefreshChecks EXIT 0
+PASS real empty/nonempty first-page refresh-only path without action11; owned detail/custom cache hints, native access matrix, access restore/transport/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry
+
+iteration-SnsReplacementChecks EXIT 0
+PASS native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries
+
+iteration-SnsSharingChecks EXIT 0
+PASS real SNS installer with anti_recall/auto_redpacket/pinned_groups on three backends: both install/close orders x20, deterministic native-once chain, independent close, exception identity
+PASS ten official rawQuery/factory signatures: WCDB Object[] vs platform String[], cancellation types, wrong-array/owner refusal, both install orders x20 per signature
+PASS write/query failed-install rollback, declared-handle quota, failed-unhook quarantine/retry, module exception restoration and native once
+
+Traceback (most recent call last):
+  File "/tmp/run_nice_sns_improve_focused.py", line 34, in <module>
+    else:assert all(r['exit']==0 for r in result),result
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [{'name': 'iteration-SnsImproveChecks', 'exit': 1}, {'name': 'iteration-SnsInstallChecks', 'exit': 0}, {'name': 'iteration-SnsRefreshChecks', 'exit': 0}, {'name': 'iteration-SnsReplacementChecks', 'exit': 0}, {'name': 'iteration-SnsSharingChecks', 'exit': 0}]

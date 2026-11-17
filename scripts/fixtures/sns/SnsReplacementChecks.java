@@ -38,20 +38,20 @@ public final class SnsReplacementChecks {
             replace(row, incoming);
             var merged = decode(row.field_attrBuf);
             check(merged.CommentUserList.size() == 1
-                    && merged.CommentUserList.get(0).h.equals(MISSING + " " + CUSTOM + " author comment"),
+                    && merged.CommentUserList.get(0).h.equals(CUSTOM + " author comment"),
                     "complete native refresh restored author's removed comment without configured hint");
             check(merged.CommentCount == 1 && merged.CommentUserListCount == 1, "restored counts");
             check(Arrays.equals(input, incoming.toByteArray()) && first.h.equals("author comment"),
                     "replacement mutated response or cached input");
             replace(row, snapshot(42, 0));
-            check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(MISSING + " " + CUSTOM + " author comment"),
+            check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " author comment"),
                     "repeated refresh duplicated or removed hint");
             call(signal("L"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(9, 7, 42), args -> {
                 set(row, snapshot(42, 0).toByteArray());
                 return true;
             });
             check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " author comment"),
-                    "confirmed deletion did not replace reversible cache status");
+                    "confirmed deletion lost configured hint");
             replace(row, snapshot(42, 0));
             check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " author comment"),
                     "complete refresh downgraded confirmed deletion");
@@ -85,8 +85,8 @@ public final class SnsReplacementChecks {
                     "NoChange response marked comment");
             var other = row(42, snapshot(42, 1, node(8, "other friend")).toByteArray());
             replace(other, snapshot(42, 0));
-            check(decode(other.field_attrBuf).CommentUserList.get(0).h.equals(MISSING + " " + MARK + " other friend"),
-                    "missing friend comment must show reversible cache hint without claiming deletion");
+            check(decode(other.field_attrBuf).CommentUserList.get(0).h.equals(MARK + " other friend"),
+                    "missing friend comment must show configured hint only");
             var renumbered = node(77, "cached");
             renumbered.d = "fixture-author";
             renumbered.i = author.i;
@@ -104,8 +104,8 @@ public final class SnsReplacementChecks {
                 set(outer, snapshot(42, 0).toByteArray());
                 return 42L;
             });
-            check(decode(outer.field_attrBuf).CommentUserList.get(0).h.startsWith(MISSING + " " + MARK)
-                    && decode(inner.field_attrBuf).CommentUserList.get(0).h.startsWith(MISSING + " " + MARK),
+            check(decode(outer.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK)
+                    && decode(inner.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
                     "nested replacement did not restore outer row identity");
             var unrelated = row(42, before);
             call(replacement(), null, new Object[]{row(42, before), snapshot(42, 0), "", 2}, args -> {
@@ -142,6 +142,31 @@ public final class SnsReplacementChecks {
         check(RuntimeHookChecks.hooks.isEmpty(), "replacement cleanup");
     }
 
+    private static void legacyPrefixMigration() throws Throwable {
+        try (var h = new Harness()) {
+            h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_ENABLED.id(), true);
+            h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_TEXT.id(), CUSTOM);
+            h.apply(false, true);
+            var old = node(7, MISSING + " " + CUSTOM + " legacy comment");
+            var bytes = snapshot(42, 1, old).toByteArray();
+            for (int mode = 0; mode < 3; mode++) {
+                var row = row(42, bytes);
+                if (mode == 0) set(row, bytes.clone());
+                else if (mode == 1) replace(row, snapshot(42, 0));
+                else replace(row, snapshot(42, 8));
+                check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " legacy comment"),
+                        "upgrade retained legacy status in equal/replacement/partial payload mode " + mode);
+                check(old.h.equals(MISSING + " " + CUSTOM + " legacy comment"), "migration mutated input");
+                replace(row, snapshot(42, 0));
+                check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " legacy comment"),
+                        "upgrade repeated hint");
+                replace(row, snapshot(42, 1, node(7, "legacy comment")));
+                check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals("legacy comment"),
+                        "reappearing comment kept upgraded hint");
+            }
+            check(h.errors.isEmpty(), "migration errors " + h.errors);
+        }
+    }
     private static void lifecycle() throws Throwable {
         for (int cycle = 0; cycle < 20; cycle++) try (var h = new Harness()) {
             h.apply(false, true);
@@ -167,6 +192,7 @@ public final class SnsReplacementChecks {
     public static void main(String[] args) throws Throwable {
         completeRefresh();
         boundaries();
+        legacyPrefixMigration();
         lifecycle();
         System.out.println("PASS native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries");
     }

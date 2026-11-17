@@ -121,12 +121,25 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                 byte[] bytes = (byte[]) rowContent.get(call.receiver());
                 if (id == 0 || rowType.getInt(call.receiver()) <= 0 || bytes == null || bytes.length == 0 ||
                         Boolean.TRUE.equals(HostReflection.invoke(ad, call.receiver()))) return;
-                synchronized (waiting) {
-                    if (closed || viewed.get(id) != null) return;
-                    if (viewedOrder[viewedNext] != 0) viewed.remove(viewedOrder[viewedNext]);
-                    viewed.put(id, SystemClock.elapsedRealtime(), 256);
-                    viewedOrder[viewedNext] = id; viewedNext = (viewedNext + 1) % viewedOrder.length;
-                }
+                viewed(id);
+            } catch (Exception failure) { context.report(failure); }
+        });
+        // ImproveSnsInfo parses im.t6.q0() directly and caches its own timeline; it never
+        // calls the legacy SnsInfo.getTimeLine() reader used above.
+        Class<?> improved = Class.forName("jk4.p", false, loader);
+        Method improvedTimeline = HostReflection.findMethod(improved, "i1");
+        Method improvedId = HostReflection.findMethod(improved, "s0");
+        Method improvedType = HostReflection.findMethod(improved, "getType");
+        Method improvedAd = HostReflection.findMethod(improved, "isAd");
+        if (improvedTimeline.getReturnType() != timeline.getReturnType() ||
+                improvedId.getReturnType() != long.class || improvedType.getReturnType() != int.class ||
+                improvedAd.getReturnType() != boolean.class || Modifier.isStatic(improvedTimeline.getModifiers()))
+            throw new NoSuchMethodException("SNS Improve timeline reader");
+        context.after(improvedTimeline, call -> {
+            try {
+                if (call.result() == null || ((Number) HostReflection.invoke(improvedType, call.receiver())).intValue() <= 0 ||
+                        Boolean.TRUE.equals(HostReflection.invoke(improvedAd, call.receiver()))) return;
+                viewed(((Number) HostReflection.invoke(improvedId, call.receiver())).longValue());
             } catch (Exception failure) { context.report(failure); }
         });
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.l3", false, loader);
@@ -153,6 +166,17 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
             } catch (Exception failure) { context.report(failure); }
         });
     }
+    private void viewed(long id) throws Exception {
+        if (id == 0) return;
+        synchronized (waiting) {
+            if (closed || !context.isActive() || viewed.get(id) != null) return;
+            if (viewedOrder[viewedNext] != 0) viewed.remove(viewedOrder[viewedNext]);
+            viewed.put(id, SystemClock.elapsedRealtime(), 256);
+            viewedOrder[viewedNext] = id;
+            viewedNext = (viewedNext + 1) % viewedOrder.length;
+        }
+    }
+
     private static Field field(Class<?> type, String name, String expected) throws Exception {
         Field found = HostReflection.findField(type, name);
         if (!found.getType().getName().equals(expected) || Modifier.isStatic(found.getModifiers()))

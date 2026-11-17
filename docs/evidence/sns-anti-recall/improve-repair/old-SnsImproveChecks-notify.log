@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: detached write lacks native Improve update publication
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsTestSupport.await(SnsTestSupport.java:40)
+	at com.nice.mm.runtime.SnsImproveChecks.detachedNotification(SnsImproveChecks.java:74)
+	at com.nice.mm.runtime.SnsImproveChecks.main(SnsImproveChecks.java:86)

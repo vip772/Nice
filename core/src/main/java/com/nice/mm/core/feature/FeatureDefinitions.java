@@ -14,7 +14,7 @@ public final class FeatureDefinitions {
             SnsAntiRecallSettings.ID, SnsAntiRecallSettings.TITLE, "朋友圈 动态 评论 防撤回 已删除 自定义提示 旧版个人主页",
             SnsAntiRecallSettings.ROUTE, SnsAntiRecallSettings.ENABLED, SnsAntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, SnsAntiRecallSettings.ACTIVATION_SWITCHES,
-            new FeatureBudget(10, 29, 2, 0, 2, 128, 32768, 0, 2, 0)), new FeatureDefinition(
+            new FeatureBudget(10, 30, 2, 0, 2, 128, 32768, 0, 3, 0)), new FeatureDefinition(
             PinnedGroupSettings.ID, PinnedGroupSettings.TITLE, "聊天功能 置顶分组 分组横栏 顶部聊天分组 固定分组 自定义分组 标准分组 悬浮分组",
             PinnedGroupSettings.ROUTE, PinnedGroupSettings.ENABLED, PinnedGroupSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 80,

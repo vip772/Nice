@@ -61,7 +61,7 @@ public class TimeLineObject {public byte[] bytes;public TimeLineObject parseFrom
     f['com/tencent/mm/plugin/sns/storage/SnsInfo.java'] = '''package com.tencent.mm.plugin.sns.storage;
 public class SnsInfo {
  public volatile byte[] field_attrBuf,field_content;public volatile int field_type=1,field_sourceType=1;public long field_snsId;
- public boolean isAd(){return false;}
+ public boolean ad;public boolean isAd(){return ad;}
  public int setterCalls,timelineCalls;public void removeSourceFlag(int mask){field_sourceType &= ~mask;}public void setAttrBuf(byte[] value){setterCalls++;field_attrBuf=value;}
  public com.tencent.mm.protocal.protobuf.TimeLineObject getTimeLine(){return new com.tencent.mm.protocal.protobuf.TimeLineObject().parseFrom(field_content);}
  public void setTimeLine(com.tencent.mm.protocal.protobuf.TimeLineObject timeline){timelineCalls++;field_content=timeline.toByteArray();}
@@ -80,9 +80,10 @@ public class ImproveDataUIC {public static java.util.ArrayList<Long> u=new java.
 public class f2 {
  public final java.util.Map<Long,SnsInfo> rows=new java.util.concurrent.ConcurrentHashMap<>();
  public final java.util.concurrent.atomic.AtomicInteger writes=new java.util.concurrent.atomic.AtomicInteger(),notifications=new java.util.concurrent.atomic.AtomicInteger();
- public final p2 d=new p2(this);public volatile String worker;public volatile Runnable beforeRead;
- public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();return rows.get(id);}
- public void doNotify(){notifications.incrementAndGet();}
+ public final p2 d=new p2(this);public boolean detachedReads;public final java.util.Map<Long,jk4.p> visible=new java.util.concurrent.ConcurrentHashMap<>();public volatile String worker;public volatile Runnable beforeRead;
+ public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();SnsInfo saved=rows.get(id);if(!detachedReads||saved==null)return saved;var fresh=new SnsInfo();fresh.field_snsId=saved.field_snsId;fresh.field_type=saved.field_type;fresh.field_sourceType=saved.field_sourceType;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();byte[] current=d.contents.get(id);fresh.field_content=current==null?null:current.clone();return fresh;}
+ public volatile boolean failLegacy;
+ public void doNotify(){notifications.incrementAndGet();if(failLegacy)throw new IllegalStateException("native legacy notification");}
 }'''
     f['com/tencent/mm/plugin/sns/storage/p2.java'] = '''package com.tencent.mm.plugin.sns.storage;
 public class p2 {
@@ -112,4 +113,39 @@ public class p4 {public static volatile com.tencent.mm.plugin.sns.storage.f2 sto
     f['pc5/ni6.java'] = 'package pc5;public class ni6 {public final java.util.LinkedList<com.tencent.mm.protocal.protobuf.SnsObject> f=new java.util.LinkedList<>();}'
     f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
     f['com/tencent/mm/modelbase/r1.java'] = 'package com.tencent.mm.modelbase;public class r1 {public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();public static boolean failSend,failCancel;public boolean h(m1 scene,int flags){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("SNS send must be main");if(failSend)return false;sent.add(scene);return true;}public void d(m1 scene){if(failCancel)throw new IllegalStateException("cancel fixture");sent.remove(scene);}}'
+    f['im/t6.java'] = """package im;
+public class t6 {public byte[] field_content;public long field_snsId;public int field_type=1;
+ public byte[] q0(){return field_content;}public long s0(){return field_snsId;}public int getType(){return field_type;}}"""
+    f['jk4/p.java'] = """package jk4;
+public final class p extends im.t6 {
+ private com.tencent.mm.protocal.protobuf.TimeLineObject cached;
+ public boolean ad;public boolean isAd(){return ad;}
+ public final com.tencent.mm.protocal.protobuf.TimeLineObject i1(){if(cached==null)cached=new com.tencent.mm.protocal.protobuf.TimeLineObject().parseFrom(q0());return cached;}
+}"""
+    f['androidx/lifecycle/c1.java'] = 'package androidx.lifecycle;public class c1 {}'
+    f['qf5/k0.java'] = 'package qf5;public interface k0 {}'
+    f['sf5/b.java'] = 'package sf5;public interface b {qf5.k0 z5();}'
+    f['com/tencent/mm/plugin/sns/storage/p2.java'] = f['com/tencent/mm/plugin/sns/storage/p2.java'].replace('public class p2 {','public class p2 implements qf5.k0 {')
+    f['com/tencent/mm/sdk/storage/mvvm/MvvmStorage.java'] = 'package com.tencent.mm.sdk.storage.mvvm;public class MvvmStorage extends androidx.lifecycle.c1 {public final sf5.b g;public MvvmStorage(sf5.b db){g=db;}}'
+    f['jp0/k.java'] = """package jp0;
+public class k extends androidx.lifecycle.c1 implements sf5.b {
+ public static final i h=new i();public qf5.k0 g=com.tencent.mm.plugin.sns.model.p4.store.d;
+ public qf5.k0 z5(){return g;}
+ public final com.tencent.mm.sdk.storage.mvvm.MvvmStorage G7(Class type){return new lk4.g(this);}
+}"""
+    f['jp0/i.java'] = 'package jp0;public final class i {public static sf5.b override;public final androidx.lifecycle.c1 a(Class type){return override==null?new lk4.h():(androidx.lifecycle.c1)override;}}'
+    f['lk4/h.java'] = 'package lk4;public final class h extends jp0.k {}'
+    f['tf5/b.java'] = 'package tf5;public class b {public static final b d=new b();}'
+    f['lk4/g.java'] = """package lk4;
+public final class g extends com.tencent.mm.sdk.storage.mvvm.MvvmStorage {
+ public static volatile int posted;public static boolean fail;public g(sf5.b db){super(db);}
+ public final boolean Z7(long id,tf5.b event){
+  if(fail)throw new IllegalStateException("native MVVM event");
+  var store=com.tencent.mm.plugin.sns.model.p4.store;
+  byte[] bytes=store.d.contents.get(id);if(bytes==null)return false;
+  var fresh=new jk4.p();fresh.field_snsId=id;fresh.field_content=bytes.clone();
+  // Native Z7/P7 rereads the current database, then posts to the observer/list pipeline.
+  new android.os.Handler(android.os.Looper.getMainLooper()).post(()->store.visible.put(id,fresh));posted++;return true;
+ }
+}"""
     return f

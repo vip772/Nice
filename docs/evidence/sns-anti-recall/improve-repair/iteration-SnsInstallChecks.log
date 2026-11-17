@@ -1,0 +1,5 @@
+PASS real codec: named fields, uf6 d/h/g/i/m/r/s, missing/count/renumber false positives, tombstone, two counts, byte/object isolation
+PASS f3.L native synchronous deletion scope, nested restoration, host exception identity, r2 successful operation4 and exit isolation
+PASS real installer default off, comments-only/moments-only/both each 20 cycles, closed-generation callback, fourth-install rollback and recovery
+PASS sourceType0 preservation only, no deletion label, native ContentValues copy isolation on three backends
+PASS f3.R action11 success off-thread content-only CAS, concurrent refresh wins, unrelated delay IDs preserved, failed/non-delete pass-through and storage replacement/close isolation

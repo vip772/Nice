@@ -1,0 +1,212 @@
+{
+  "source": "user-provided WeChat 8.0.78 decoded tree; no incident packet or device replay",
+  "checks": [
+    {
+      "path": "smali_classes6/jk4/p.smali",
+      "sha256": "d3793ce1ba207537a48237ffb420e88875f748fc4680ab93311fc394b5902663",
+      "method": "i1()",
+      "lines": [
+        1019,
+        1041
+      ],
+      "verified_tokens": [
+        "Ljk4/p;->p1:Lc96/g;",
+        "Lc96/n;->getValue()Ljava/lang/Object;"
+      ]
+    },
+    {
+      "path": "smali_classes6/jk4/m.smali",
+      "sha256": "45988005d0d3e9d7b6f8d4c5658aa00f76eb094263c1d596581e111fe13d525c",
+      "method": "class/body dependencies",
+      "lines": [
+        1,
+        64
+      ],
+      "verified_tokens": [
+        "Lim/t6;->q0()[B",
+        "Lcom/tencent/mm/protocal/protobuf/TimeLineObject;"
+      ]
+    },
+    {
+      "path": "smali_classes6/im/t6.smali",
+      "sha256": "c83ef7d137465e2129c8f1362e09e5a77944443add5ff1cfc31210ae258683be",
+      "method": "s0()",
+      "lines": [
+        3085,
+        3091
+      ],
+      "verified_tokens": [
+        "J"
+      ]
+    },
+    {
+      "path": "smali_classes6/im/t6.smali",
+      "sha256": "c83ef7d137465e2129c8f1362e09e5a77944443add5ff1cfc31210ae258683be",
+      "method": "getType()",
+      "lines": [
+        2852,
+        2858
+      ],
+      "verified_tokens": [
+        "I"
+      ]
+    },
+    {
+      "path": "smali_classes6/com/tencent/mm/plugin/sns/storage/f2.smali",
+      "sha256": "7f6fc9ec77b84f534376c3baa2bc7c6fbe48a8e243190b469b27a083451d7fd2",
+      "method": "L1(J)",
+      "lines": [
+        2236,
+        2295
+      ],
+      "verified_tokens": [
+        "new-instance",
+        "SnsInfo;-><init>()V",
+        "SnsInfo;->convertFrom(Landroid/database/Cursor;)V"
+      ]
+    },
+    {
+      "path": "smali_classes6/com/tencent/mm/plugin/sns/storage/p2.smali",
+      "sha256": "947f8a7a6244bb4b08c89f1dc3a95970c81235e6f26dd2ab985f66ccafc9ad0b",
+      "method": "q(Ljava/lang/String;",
+      "lines": [
+        611,
+        629
+      ],
+      "verified_tokens": [
+        "Lqf5/k0;->q("
+      ]
+    },
+    {
+      "path": "smali_classes6/lk4/g.smali",
+      "sha256": "2d60913c10dbdb264e9dfe29c0c8274fbb1533d7e06de068f29544462270a494",
+      "method": "Z7(J",
+      "lines": [
+        2873,
+        2906
+      ],
+      "verified_tokens": [
+        "Llk4/g;->P7(J)Ljk4/p;",
+        "Llk4/g;->X7(Ljk4/p;Ltf5/b;)V"
+      ]
+    },
+    {
+      "path": "smali_classes6/lk4/g.smali",
+      "sha256": "2d60913c10dbdb264e9dfe29c0c8274fbb1533d7e06de068f29544462270a494",
+      "method": "X7(",
+      "lines": [
+        2802,
+        2836
+      ],
+      "verified_tokens": [
+        "new-instance v2, Ltf5/c;",
+        "Lim/t6;->x0:Ltf5/e;",
+        "Ltf5/e;->a(Ltf5/c;)V"
+      ]
+    },
+    {
+      "path": "smali_classes8/tf5/b.smali",
+      "sha256": "56da24e49483f231f7769c9ba54f0c20172eb5f29460cbc68bf1143db82eb205",
+      "method": "<clinit>",
+      "lines": [
+        23,
+        67
+      ],
+      "verified_tokens": [
+        "\"UPDATE\"",
+        "Ltf5/b;->d:Ltf5/b;"
+      ]
+    },
+    {
+      "path": "smali_classes4/jp0/i.smali",
+      "sha256": "5024760ec695de08bfc9280326e9a0d25155939b66afd649742aec34c8c82d94",
+      "method": "a(Ljava/lang/Class;",
+      "lines": [
+        17,
+        85
+      ],
+      "verified_tokens": [
+        "Lgp0/j1;->b()Lgp0/m;",
+        "Landroidx/lifecycle/j1;->a(Ljava/lang/Class;)Landroidx/lifecycle/c1;"
+      ]
+    },
+    {
+      "path": "smali_classes6/jp0/k.smali",
+      "sha256": "d341215a99ca1db5225786eb8040e933b3c33c73acfe8763aabff112cb6d3adc",
+      "method": "G7(",
+      "lines": [
+        287,
+        315
+      ],
+      "verified_tokens": [
+        "Landroidx/lifecycle/j1;->a(Ljava/lang/Class;)Landroidx/lifecycle/c1;",
+        "Lcom/tencent/mm/sdk/storage/mvvm/MvvmStorage;"
+      ]
+    },
+    {
+      "path": "smali_classes6/jp0/k.smali",
+      "sha256": "d341215a99ca1db5225786eb8040e933b3c33c73acfe8763aabff112cb6d3adc",
+      "method": "z5()",
+      "lines": [
+        363,
+        409
+      ],
+      "verified_tokens": [
+        "Ljp0/k;->g:Lqf5/k0;",
+        "Lqf5/k0;->J()Z"
+      ]
+    },
+    {
+      "path": "smali_classes6/com/tencent/mm/plugin/sns/model/SnsCore$23.smali",
+      "sha256": "b53993474cc971d50a320f03b32f0cf1ca0771cd2616e1620c67c7b41d48ba6d",
+      "method": "class/body dependencies",
+      "lines": [
+        1,
+        503
+      ],
+      "verified_tokens": [
+        "Llk4/h;",
+        "Lcom/tencent/mm/plugin/sns/model/p4;->kj()Lcom/tencent/mm/plugin/sns/storage/p2;",
+        "Ljp0/k;->g:Lqf5/k0;"
+      ]
+    },
+    {
+      "path": "smali_classes6/com/tencent/mm/plugin/sns/ui/improve/component/data/ImproveDataUIC.smali",
+      "sha256": "c42834e36b7faa8aad40c3204275662300838a5841e30658eb0eecd7edaaaca4",
+      "method": "L7(Ltf5/c;",
+      "lines": [
+        383,
+        1067
+      ],
+      "verified_tokens": [
+        "Ltf5/b;->d:Ltf5/b;",
+        "Llk4/b;"
+      ]
+    },
+    {
+      "path": "smali_classes6/jk4/g.smali",
+      "sha256": "3d4538451e7f70dd01a7a5ce24d73908bb46b642a048f8a320ead4937ba3d6d6",
+      "method": "class/body dependencies",
+      "lines": [
+        1,
+        57
+      ],
+      "verified_tokens": [
+        "Ljk4/p;->i1()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;",
+        "ContentDesc"
+      ]
+    },
+    {
+      "path": "smali_classes11/kh5/z.smali",
+      "sha256": "56be27e2ab5ff96e81a9d1c7871d09bd7251d3d1403a389f630c280b44a1da9d",
+      "method": "q(Ljava/lang/String;",
+      "lines": [
+        2175,
+        2233
+      ],
+      "verified_tokens": [
+        "Lcom/tencent/wcdb/compat/SQLiteDatabase;->update("
+      ]
+    }
+  ]
+}

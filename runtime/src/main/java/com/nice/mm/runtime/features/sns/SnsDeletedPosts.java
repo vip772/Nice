@@ -18,6 +18,7 @@ final class SnsDeletedPosts implements AutoCloseable {
     private final WeakReference<Object> identity;
     private final Field content, kind, database;
     private final Method notifyChanged;
+    private final com.nice.mm.runtime.host.sns.SnsImproveUpdates improveUpdates;
     private record Update(long id, int status) { }
     private static final String UNAVAILABLE = "[已不可见，缓存保留]";
     private final ArrayDeque<Update> pending = new ArrayDeque<>();
@@ -44,6 +45,7 @@ final class SnsDeletedPosts implements AutoCloseable {
             throw new NoSuchMethodException("SNS storage operation");
         content = HostReflection.findField(info, "field_content");
         kind = HostReflection.findField(info, "field_type");
+        improveUpdates = new com.nice.mm.runtime.host.sns.SnsImproveUpdates(context, loader);
         Object current = HostReflection.invoke(storage, null);
         if (current == null) throw new HostNotReadyException();
         identity = new WeakReference<>(current);
@@ -116,7 +118,11 @@ final class SnsDeletedPosts implements AutoCloseable {
             Object timeline = timelineConstructor.newInstance();
             HostReflection.invoke(parseTimeline, timeline, after);
             if (java.util.Arrays.equals(before, (byte[]) content.get(row))) HostReflection.invoke(setTimeline, row, timeline);
-            HostReflection.invoke(notifyChanged, db);
+            try { HostReflection.invoke(notifyChanged, db); }
+            catch (Exception failure) { context.report(failure); }
+            // L1 returns a fresh row. The Improve list owns a different lazy timeline and
+            // listens to its MVVM UPDATE bus, not this legacy storage's doNotify().
+            improveUpdates.publish(id, database.get(db));
         }
     }
     private static String hex(byte[] bytes) {

@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Set;
 
-/** 3180 native cache preservation. Deletion labels require a native deletion signal. */
+/** 3180 cache preservation with configurable hints; list absence never becomes a deletion signal. */
 public final class SnsAntiRecallFeature {
     private static final Set<Integer> TYPES = Set.of(1,2,3,4,5,9,10,12,13,14,15,18,19,26,28,30,34,36,41,42,47,54);
     private static final String[] BACKENDS = {"com.tencent.wcdb.database.SQLiteDatabase",
