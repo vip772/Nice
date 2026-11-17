@@ -51,7 +51,7 @@ def run(work):
         declarations.append(target)
     declarations.extend((root / 'scripts/fixtures/sns').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(install), *map(str, declarations)], check=True)
-    for suite in ('SnsInstallChecks', 'SnsSharingChecks', 'SnsRefreshChecks'):
+    for suite in ('SnsInstallChecks', 'SnsSharingChecks', 'SnsRefreshChecks', 'SnsReplacementChecks'):
         subprocess.run(['java', '-cp', str(install) + ':' + runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)
     print('PASS SNS production installer, reflection codec, deletion evidence and shared adapters; native bodies are explicit JVM doubles', flush=True)

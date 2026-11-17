@@ -14,9 +14,10 @@ import java.util.Set;
 /** Parse fresh protocol objects: never mutate a host-owned comment, list or input byte array. */
 final class SnsSnapshotCodec {
     private static final int MAX_COMMENTS = 512;
+    private static final String MISSING_COMMENT = "[当前未返回，缓存保留]";
     private final Constructor<?> constructor;
     private final Method parse, serialize;
-    private final Field comments, count, listCount, id, username;
+    private final Field comments, count, listCount, noChange, id, username;
     private final FeatureContext context;
     private final Class<?> nodeType;
     private final Field nodeUser, nodeText, nodeId, nodeTime, nodeKind, nodeDeleted;
@@ -31,6 +32,7 @@ final class SnsSnapshotCodec {
         comments = HostReflection.findField(type, "CommentUserList");
         count = numberField(type, "CommentCount", int.class);
         listCount = numberField(type, "CommentUserListCount", int.class);
+        noChange = numberField(type, "NoChange", int.class);
         id = numberField(type, "Id", long.class);
         username = HostReflection.findField(type, "Username");
         if (username.getType() != String.class) throw new NoSuchFieldException("SNS author type");
@@ -55,8 +57,8 @@ final class SnsSnapshotCodec {
         HostReflection.invoke(parse, result, bytes);
         return result;
     }
-    /** Identical snapshots and partial/unchanged responses cannot prove a comment was deleted. */
-    byte[] merge(byte[] before, byte[] incoming, String mark, Deletion deletion) throws Exception {
+    /** Native count-consistent replacements show cache status; only explicit signals prove deletion. */
+    byte[] merge(byte[] before, byte[] incoming, String mark, Deletion deletion, boolean nativeReplacement) throws Exception {
         if (!context.isActive() || before == null || incoming == null || java.util.Arrays.equals(before, incoming)) return null;
         Object oldObject = decode(before), nextObject = decode(incoming);
         if (oldObject == null || nextObject == null || id.getLong(oldObject) == 0 ||
@@ -69,6 +71,9 @@ final class SnsSnapshotCodec {
         Set<String> keys = new HashSet<>(), semantic = new HashSet<>();
         for (Node node : nextNodes) { keys.add(node.key()); semantic.add(node.semantic()); }
         boolean action = deletion != null && deletion.snsId() == id.getLong(nextObject);
+        boolean countConsistent = nativeReplacement && noChange.getInt(nextObject) == 0
+                && count.getInt(nextObject) == nextList.size()
+                && listCount.getInt(nextObject) == nextList.size();
         List<Object> merged = new java.util.LinkedList<>();
         boolean changed = false;
         for (Node node : nextNodes) {
@@ -82,12 +87,18 @@ final class SnsSnapshotCodec {
             if (nodeId.getInt(node.value()) < 0 || keys.contains(node.key()) || semantic.contains(node.semantic())) continue;
             if (nextList.size() + restored.size() >= MAX_COMMENTS) return null;
             Object value = node.value();
-            if (node.confirmed() && action && nodeId.getInt(node.value()) == deletion.commentId()) value = marked(node, mark);
+            boolean confirmedAction = action && nodeId.getInt(node.value()) == deletion.commentId();
+            if (node.confirmed() && (confirmedAction || countConsistent)) {
+                value = marked(node, mark);
+                if (!confirmedAction && !node.text().startsWith(mark)) {
+                    // The snapshot proves absence, not its cause. Keep this status reversible.
+                    nodeText.set(value, prefix((String) nodeText.get(value), MISSING_COMMENT));
+                }
+            }
             if (value != null) restored.add(value);
         }
         if (restored.isEmpty() && !changed) return null;
-        // Preserve cached comments even when the new response is only a partial snapshot;
-        // absence alone never earns the deletion prefix.
+        // Partial snapshots and unrelated setters retain comments without creating new hints.
         merged.addAll(restored);
         comments.set(nextObject, merged);
         listCount.setInt(nextObject, merged.size());
@@ -109,7 +120,7 @@ final class SnsSnapshotCodec {
             int type = nodeKind.getInt(node), time = nodeTime.getInt(node), comment = nodeId.getInt(node);
             if (user == null || user.isBlank() || user.length() > 512 || type != 2 || time <= 0) return null;
             if (text == null) text = "";
-            String plain = strip(text, mark);
+            String plain = strip(strip(text, MISSING_COMMENT), mark);
             String semantic = user + '\u0000' + time + '\u0000' + plain;
             long unsigned = comment & 0xffffffffL;
             // Negative locally generated IDs and unconfirmed zero IDs must not be marked.
@@ -121,7 +132,7 @@ final class SnsSnapshotCodec {
         return result;
     }
     private Object marked(Node node, String mark) throws Exception {
-        String next = prefix(node.text(), mark);
+        String next = prefix(strip(node.text(), MISSING_COMMENT), mark);
         // These nodes belong to a fresh decoded object, never to the host input.
         nodeText.set(node.value(), next);
         nodeDeleted.setInt(node.value(), 0);

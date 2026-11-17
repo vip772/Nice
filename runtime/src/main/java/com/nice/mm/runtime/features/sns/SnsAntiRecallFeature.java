@@ -22,6 +22,7 @@ public final class SnsAntiRecallFeature {
     private final String momentMark, commentMark;
     private final SnsSnapshotCodec codec;
     private final ThreadLocal<SnsSnapshotCodec.Deletion> deletion = new ThreadLocal<>();
+    private final ThreadLocal<Object> replacingRow = new ThreadLocal<>();
     private final Class<?> info;
     private final Field attrs, kind, snsId;
     static boolean supported(int type) { return TYPES.contains(type); }
@@ -50,11 +51,12 @@ public final class SnsAntiRecallFeature {
     private void start(ClassLoader loader) throws Exception {
         if (comments) {
             installCommentSignals(loader);
+            installCommentReplacement(loader);
             Method setter = exact(info, "setAttrBuf", void.class, byte[].class);
             context.modify(setter, call -> {
                 if (info.isInstance(call.receiver()) && TYPES.contains(kind.getInt(call.receiver()))) {
                     byte[] old = (byte[]) attrs.get(call.receiver()), next = (byte[]) call.argument(0);
-                    byte[] merged = codec.merge(old, next, commentMark, deletion.get());
+                    byte[] merged = codec.merge(old, next, commentMark, deletion.get(), replacingRow.get() == call.receiver());
                     if (merged != null && context.isActive()) call.argument(0, merged);
                 }
                 return call.proceed();
@@ -134,6 +136,24 @@ public final class SnsAntiRecallFeature {
             return call.proceed();
         });
     }
+    private void installCommentReplacement(ClassLoader loader) throws Exception {
+        Class<?> object = Class.forName("com.tencent.mm.protocal.protobuf.SnsObject", false, loader);
+        Method replace = HostReflection.findMethod(
+                Class.forName("com.tencent.mm.plugin.sns.model.w5", false, loader),
+                "o", info, object, String.class, int.class);
+        if (replace.getReturnType() != long.class || !Modifier.isStatic(replace.getModifiers()))
+            throw new NoSuchMethodException("SNS object replacement contract");
+        context.modify(replace, call -> {
+            Object previous = replacingRow.get();
+            replacingRow.set(call.argument(0));
+            try {
+                return call.proceed();
+            } finally {
+                if (previous == null) replacingRow.remove(); else replacingRow.set(previous);
+            }
+        });
+    }
+
     private void installCommentSignals(ClassLoader loader) throws Exception {
         Class<?> action = Class.forName("pc5.af6", false, loader);
         Class<?> bundle = Class.forName("pc5.bf6", false, loader);

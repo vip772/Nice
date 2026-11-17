@@ -1,0 +1,173 @@
+package com.nice.mm.runtime;
+
+import static com.nice.mm.runtime.SnsTestSupport.*;
+import com.nice.mm.core.feature.SnsAntiRecallSettings;
+import com.tencent.mm.plugin.sns.storage.SnsInfo;
+import com.tencent.mm.protocal.protobuf.SnsObject;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+
+/** Real installer and codec; native replacement body and protocol transport are explicit doubles. */
+public final class SnsReplacementChecks {
+    private static final String CUSTOM = "[评论已撤回]";
+    private static final String MISSING = "[当前未返回，缓存保留]";
+
+    static Method replacement() throws Exception {
+        return com.tencent.mm.plugin.sns.model.w5.class.getMethod("o",
+                SnsInfo.class, SnsObject.class, String.class, int.class);
+    }
+
+    static void replace(SnsInfo row, SnsObject incoming) throws Throwable {
+        call(replacement(), null, new Object[]{row, incoming, "", 2}, args -> {
+            set(row, ((SnsObject) args[1]).toByteArray());
+            return incoming.Id;
+        });
+    }
+
+    private static void completeRefresh() throws Throwable {
+        try (var h = new Harness()) {
+            h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_ENABLED.id(), true);
+            h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_TEXT.id(), CUSTOM);
+            h.apply(false, true);
+            var first = node(7, "author comment");
+            first.d = "fixture-author";
+            var before = snapshot(42, 1, first).toByteArray();
+            var incoming = snapshot(42, 0);
+            var input = incoming.toByteArray();
+            var row = row(42, before);
+            replace(row, incoming);
+            var merged = decode(row.field_attrBuf);
+            check(merged.CommentUserList.size() == 1
+                    && merged.CommentUserList.get(0).h.equals(MISSING + " " + CUSTOM + " author comment"),
+                    "complete native refresh restored author's removed comment without configured hint");
+            check(merged.CommentCount == 1 && merged.CommentUserListCount == 1, "restored counts");
+            check(Arrays.equals(input, incoming.toByteArray()) && first.h.equals("author comment"),
+                    "replacement mutated response or cached input");
+            replace(row, snapshot(42, 0));
+            check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(MISSING + " " + CUSTOM + " author comment"),
+                    "repeated refresh duplicated or removed hint");
+            call(signal("L"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(9, 7, 42), args -> {
+                set(row, snapshot(42, 0).toByteArray());
+                return true;
+            });
+            check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " author comment"),
+                    "confirmed deletion did not replace reversible cache status");
+            replace(row, snapshot(42, 0));
+            check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals(CUSTOM + " author comment"),
+                    "complete refresh downgraded confirmed deletion");
+            replace(row, snapshot(42, 1, first));
+            check(decode(row.field_attrBuf).CommentUserList.size() == 1
+                    && decode(row.field_attrBuf).CommentUserList.get(0).h.equals("author comment"),
+                    "reappearing native comment retained cache hint or duplicate");
+            check(h.errors.isEmpty(), "replacement errors " + h.errors);
+        }
+    }
+
+    private static void boundaries() throws Throwable {
+        try (var h = new Harness()) {
+            h.apply(false, true);
+            var author = node(7, "cached");
+            author.d = "fixture-author";
+            byte[] before = snapshot(42, 1, author).toByteArray();
+            var direct = row(42, before);
+            set(direct, snapshot(42, 0).toByteArray());
+            check(!decode(direct.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
+                    "local setter must not infer deletion");
+            var partial = row(42, before);
+            replace(partial, snapshot(42, 9));
+            check(!decode(partial.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
+                    "incomplete response marked comment");
+            var filtered = snapshot(42, 0);
+            filtered.NoChange = 1;
+            var unchanged = row(42, before);
+            replace(unchanged, filtered);
+            check(!decode(unchanged.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
+                    "NoChange response marked comment");
+            var other = row(42, snapshot(42, 1, node(8, "other friend")).toByteArray());
+            replace(other, snapshot(42, 0));
+            check(decode(other.field_attrBuf).CommentUserList.get(0).h.equals(MISSING + " " + MARK + " other friend"),
+                    "missing friend comment must show reversible cache hint without claiming deletion");
+            var renumbered = node(77, "cached");
+            renumbered.d = "fixture-author";
+            renumbered.i = author.i;
+            var same = row(42, before);
+            replace(same, snapshot(42, 1, renumbered));
+            check(decode(same.field_attrBuf).CommentUserList.size() == 1
+                    && !decode(same.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
+                    "semantic renumber marked comment");
+            var outer = row(42, before);
+            var innerAuthor = node(9, "inner");
+            innerAuthor.d = "fixture-author";
+            var inner = row(43, snapshot(43, 1, innerAuthor).toByteArray());
+            call(replacement(), null, new Object[]{outer, snapshot(42, 0), "", 2}, args -> {
+                replace(inner, snapshot(43, 0));
+                set(outer, snapshot(42, 0).toByteArray());
+                return 42L;
+            });
+            check(decode(outer.field_attrBuf).CommentUserList.get(0).h.startsWith(MISSING + " " + MARK)
+                    && decode(inner.field_attrBuf).CommentUserList.get(0).h.startsWith(MISSING + " " + MARK),
+                    "nested replacement did not restore outer row identity");
+            var unrelated = row(42, before);
+            call(replacement(), null, new Object[]{row(42, before), snapshot(42, 0), "", 2}, args -> {
+                set(unrelated, snapshot(42, 0).toByteArray());
+                return 42L;
+            });
+            check(!decode(unrelated.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
+                    "same-ID unrelated row borrowed replacement scope");
+            var foreign = row(42, before);
+            replace(foreign, snapshot(99, 0));
+            check(decode(foreign.field_attrBuf).CommentUserList.isEmpty(), "foreign post restored comment");
+            for (int id : new int[]{0, -7}) {
+                var local = node(id, "local");
+                local.d = "fixture-author";
+                var localRow = row(42, snapshot(42, 1, local).toByteArray());
+                replace(localRow, snapshot(42, 0));
+                check(decode(localRow.field_attrBuf).CommentUserList.stream()
+                                .noneMatch(n -> n.h.startsWith(MARK)), "local ID marked by replacement");
+            }
+            var failure = new IllegalStateException("native replacement");
+            try {
+                call(replacement(), null, new Object[]{row(42, before), snapshot(42, 0), "", 2},
+                        args -> { throw failure; });
+                throw new AssertionError("host exception lost");
+            } catch (IllegalStateException actual) {
+                check(actual == failure, "host exception identity");
+            }
+            var late = row(42, before);
+            set(late, snapshot(42, 0).toByteArray());
+            check(!decode(late.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
+                    "failed replacement leaked scope");
+            check(h.errors.isEmpty(), "boundary errors " + h.errors);
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "replacement cleanup");
+    }
+
+    private static void lifecycle() throws Throwable {
+        for (int cycle = 0; cycle < 20; cycle++) try (var h = new Harness()) {
+            h.apply(false, true);
+            Method target = replacement();
+            var saved = RuntimeHookChecks.hooks.get(target);
+            check(saved != null, "replacement hook not installed");
+            var author = node(7, "old generation");
+            author.d = "fixture-author";
+            var row = row(42, snapshot(42, 1, author).toByteArray());
+            h.apply(false, false);
+            var incoming = snapshot(42, 0);
+            call(saved, target, null, new Object[]{row, incoming, "", 2}, args -> {
+                set(row, incoming.toByteArray());
+                return 42L;
+            });
+            check(decode(row.field_attrBuf).CommentUserList.isEmpty(), "closed replacement changed row");
+            h.apply(true, false);
+            check(!RuntimeHookChecks.hooks.containsKey(target), "moment-only installed comment replacement");
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "replacement lifecycle cleanup");
+    }
+
+    public static void main(String[] args) throws Throwable {
+        completeRefresh();
+        boundaries();
+        lifecycle();
+        System.out.println("PASS native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries");
+    }
+}

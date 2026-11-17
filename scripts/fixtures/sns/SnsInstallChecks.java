@@ -126,6 +126,18 @@ public final class SnsInstallChecks {
             h.apply(false,false);h.errors.clear();h.apply(true,true);
             check(h.errors.isEmpty(),"retry install failed");
         }
+        XposedInterface replacementFailure=(XposedInterface)Proxy.newProxyInstance(
+                SnsInstallChecks.class.getClassLoader(),new Class<?>[]{XposedInterface.class},(self,method,args)->{
+            if(method.getName().equals("hook")&&args[0].equals(SnsReplacementChecks.replacement()))
+                throw new IllegalStateException("replacement install");
+            try{return method.invoke(base,args);}catch(InvocationTargetException failure){throw failure.getCause();}
+        });
+        try(var h=new Harness(replacementFailure)) {
+            h.config.put(SnsAntiRecallSettings.COMMENT_ENABLED.id(),true);
+            h.registry.apply(h.config,3180);
+            check("FAILED".equals(h.registry.states().get(SnsAntiRecallSettings.ID)),"replacement failure must fail closed");
+            check(RuntimeHookChecks.hooks.isEmpty(),"replacement install failure leaked existing hooks");
+        }
         check(RuntimeHookChecks.hooks.isEmpty(),"installer final cleanup");
         System.out.println("PASS real installer default off, comments-only/moments-only/both each 20 cycles, closed-generation callback, fourth-install rollback and recovery");
     }

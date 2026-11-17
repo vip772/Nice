@@ -1,0 +1,110 @@
+{
+  "source": "User-provided decoded WeChat 8.0.78; no claim that live process patches match these static files",
+  "files": [
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/pc5/uf6.smali",
+      "sha256": "7affdf559a541519ba069d09154560ba2036b3b37597fa9f676c9148b0a068f7",
+      "lines": 1292
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/pc5/af6.smali",
+      "sha256": "1357c229ddebcee6c89c7fbb95c175db2d2289c3139f38174f33418594aed4a9",
+      "lines": 1343
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/pc5/bf6.smali",
+      "sha256": "185dff7990f5bf624fcbd2040470a25b182a7450ade60f90921fabca61a5edea",
+      "lines": 449
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/pc5/ni6.smali",
+      "sha256": "ca561516f707b7db207a000d481f3295cc7ddc72c1d248eef8e3ee734347f0d6",
+      "lines": 1817
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes3/pc5/gh6.smali",
+      "sha256": "af83bfbc1ab7cc270473d184ef9e8feb4a8902026e0b397d2de0273fbdadc51b",
+      "lines": 449
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/model/f3.smali",
+      "sha256": "1dee30a0be4659c4d9d1cf4f607de077c976ac9802f35f53d0a4041b8594c435",
+      "lines": 3561
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/model/l3.smali",
+      "sha256": "166c5c9625e8aea1b8a4a9b139dfe07a106b314c0314d6dbef795d5b8f1e3da5",
+      "lines": 5037
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/model/r2.smali",
+      "sha256": "a03c676fc17451332e467d763108d619b40c8fcf0dff2cc910109128fc9e701f",
+      "lines": 3846
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/model/w5.smali",
+      "sha256": "46c3282fc73cceb1c90cf0e3898f74d7aafc79ce279e3b2bcae6135e77a92bf5",
+      "lines": 3833
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/model/c3.smali",
+      "sha256": "97d106faacb36f1cc98816e4a7c74298130768a3b478dbcc24853a5d4aff973c",
+      "lines": 455
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes3/com/tencent/mm/plugin/sns/model/q2.smali",
+      "sha256": "4785afe8fca365a848147e3653524e694f6e6bf33094a808e351b56923574fd4",
+      "lines": 604
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/model/m4.smali",
+      "sha256": "b506584566f2ec9530e68444253b9f5fc7f63e9f0001edf1e58d2f58a0622f2d",
+      "lines": 3001
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/storage/SnsInfo.smali",
+      "sha256": "f0ed775043698040a001a67a5b92c31ed0a0d000e6609de2e75af818b277bb93",
+      "lines": 5965
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/storage/f2.smali",
+      "sha256": "7f6fc9ec77b84f534376c3baa2bc7c6fbe48a8e243190b469b27a083451d7fd2",
+      "lines": 4993
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/storage/p2.smali",
+      "sha256": "947f8a7a6244bb4b08c89f1dc3a95970c81235e6f26dd2ab985f66ccafc9ad0b",
+      "lines": 729
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/ui/yf.smali",
+      "sha256": "d195523e323727dba5bacf59077d15a5e101bcad1a33ae82c0c2272db70b3a19",
+      "lines": 124
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/ui/SnsCommentDetailUI.smali",
+      "sha256": "d802614113478994ea17e091d727627d9cf268d624e29ff73f83ccffed0202a5",
+      "lines": 33619
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/ui/SnsMsgUI.smali",
+      "sha256": "5c8d74901f2fe1c5e0718dccc18439056f416116f6ef6c5e839c12161f23e456",
+      "lines": 4901
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/plugin/sns/ui/improve/component/data/ImproveDataUIC.smali",
+      "sha256": "c42834e36b7faa8aad40c3204275662300838a5841e30658eb0eecd7edaaaca4",
+      "lines": 1863
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/protocal/protobuf/SnsObject.smali",
+      "sha256": "84824ae271303bbf0165183150dd0bb86604594dcc93b33267ae16a7ddfdcafc",
+      "lines": 3694
+    },
+    {
+      "path": "/storage/emulated/0/Download/wechat8078_decoded/smali_classes6/com/tencent/mm/protocal/protobuf/TimeLineObject.smali",
+      "sha256": "39aee3e3adc1f20e8b97435d05a409dad72dd3be9b0a7e054e69d1f65d2412c9",
+      "lines": 2610
+    }
+  ]
+}

@@ -16,8 +16,8 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
     private final FeatureContext context;
     private final LongConsumer deleted, unavailable, visible;
     private final Constructor<?> constructor;
-    private final Method queue, send, cancel, account;
-    private final Field network, response, payload, object, objectId, deleteFlag, cannotSeeReason;
+    private final Method queue, send, cancel, account, forbidAccess;
+    private final Field network, response, payload, object, objectId, deleteFlag;
     private final String initialAccount;
     private final BudgetCache<Long, Long> recent;
     private final BudgetCache<Long, Long> viewed;
@@ -52,9 +52,9 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         payload = HostReflection.findField(response.getType(), "a");
         Class<?> result = Class.forName("pc5.gh6", false, loader);
         object = field(result, "d", "com.tencent.mm.protocal.protobuf.SnsObject");
-        cannotSeeReason = HostReflection.findField(result, "e");
-        if (cannotSeeReason.getType() != int.class || Modifier.isStatic(cannotSeeReason.getModifiers()))
-            throw new NoSuchFieldException("SNS visibility reason");
+        forbidAccess = HostReflection.findMethod(scene, "I", int.class, int.class);
+        if (forbidAccess.getReturnType() != boolean.class || Modifier.isStatic(forbidAccess.getModifiers()))
+            throw new NoSuchMethodException("SNS native access discriminator");
         objectId = HostReflection.findField(object.getType(), "Id");
         deleteFlag = HostReflection.findField(object.getType(), "DeleteFlag");
         if (objectId.getType() != long.class || deleteFlag.getType() != int.class)
@@ -82,13 +82,15 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                 if (result.isInstance(data)) {
                     Object row = object.get(data);
                     long id = row == null ? 0 : objectId.getLong(row);
-                    // Empty successful details and explicit access reasons are not deletion proof.
-                    if (errorType == 0 && errorCode == 0) {
-                        if (row == null || id == 0 || id == owned.id() && cannotSeeReason.getInt(data) != 0) status = 1;
-                        if (id == owned.id() && deleteFlag.getInt(row) == 1) status = 2;
-                        else if (id == owned.id() && cannotSeeReason.getInt(data) == 0) status = 3;
-                    } else if (errorType == 4 && cannotSeeReason.getInt(data) != 0 &&
-                            (row == null || id == 0 || id == owned.id())) status = 1;
+                    boolean success = errorType == 0 && errorCode == 0;
+                    // Match WeChat's own q2.I semantics, including server refusal with no reason.
+                    // Transport/local errors never change cached availability or deletion state.
+                    if ((success || errorType == 4) && (id == 0 || id == owned.id())) {
+                        if (success && id == owned.id() && deleteFlag.getInt(row) == 1) status = 2;
+                        else if (Boolean.TRUE.equals(HostReflection.invoke(
+                                forbidAccess, call.receiver(), errorType, errorCode))) status = 1;
+                        else if (success && id == owned.id()) status = 3;
+                    }
                 }
             }
             Object nativeResult;

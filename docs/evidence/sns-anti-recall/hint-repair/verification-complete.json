@@ -1,0 +1,17 @@
+{
+  "baseline": "72f1ca819fabdd9235ade597033bbae85887941c",
+  "version": "1.0.73 (82)",
+  "allowed_check_groups_passed": 5,
+  "allowed_check_groups_total": 5,
+  "frozen_inputs": 1034,
+  "inputs_rechecked_before_commit": true,
+  "source_checklist_before_git": "3/4",
+  "git_completion_condition": "one Chinese commit, successful push, live refs/heads/dev same hash, clean working tree, commit input tree matches input-sha256.json",
+  "device_checks_passed": 0,
+  "device_checks_total": 2,
+  "Gradle": "not run",
+  "APK/R8": "not run",
+  "CI": "not tracked",
+  "server_incident_packet": "not captured",
+  "performance": "pending"
+}

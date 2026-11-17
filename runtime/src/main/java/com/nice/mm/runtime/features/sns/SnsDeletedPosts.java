@@ -94,9 +94,15 @@ final class SnsDeletedPosts implements AutoCloseable {
         if (wire == null) return;
         String text = wire.text(5);
         if (text == null) text = "";
-        if (status != 2 && text.startsWith(mark)) return;
-        if (status != 1 && text.startsWith(UNAVAILABLE)) text = SnsSnapshotCodec.strip(text, UNAVAILABLE);
-        String next = status == 0 ? text : SnsSnapshotCodec.prefix(text, status == 2 ? mark : UNAVAILABLE);
+        // Keep a reversible availability prefix: custom wording must not become deletion proof.
+        if (text.startsWith(UNAVAILABLE)) {
+            text = SnsSnapshotCodec.strip(text, UNAVAILABLE);
+            text = SnsSnapshotCodec.strip(text, mark);
+        } else if (status != 2 && text.startsWith(mark)) {
+            return;
+        }
+        String next = status == 0 ? text : SnsSnapshotCodec.prefix(text, mark);
+        if (status == 1) next = SnsSnapshotCodec.prefix(next, UNAVAILABLE);
         byte[] after = wire.withText(5, next);
         if (after == null || java.util.Arrays.equals(before, after)) return;
         if (!context.isActive() || db != identity.get() || db != HostReflection.invoke(storage, null)) return;

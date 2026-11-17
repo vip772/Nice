@@ -38,7 +38,40 @@ public final class SnsRefreshChecks {
         store.rows.put(id,row);store.d.contents.put(id,row.field_content.clone());view(row);return row;
     }
     static String text(com.tencent.mm.plugin.sns.storage.SnsInfo row){return SnsWire.parse(row.field_content).text(5);}
+    private static void accessMatrix() throws Throwable {
+        // q2.I is copied from the verified smali truth table, not a guessed error-code list.
+        int[][] cases = {
+            {0, 0, 0, 0, 1}, {0, 0, 0, 1, 1}, {4, -1, 0, 0, 1},
+            {4, -1, 1, 0, 1}, {4, -1, 0, 1, 1}, {4, -1, 1, 1, 0},
+            {0, 0, 1, 1, 0}, {1, -1, 0, 0, 0}, {2, -1, 0, 0, 0},
+            {3, -1, 0, 0, 0}, {5, -1, 0, 0, 0}
+        };
+        for (int index = 0; index < cases.length; index++) {
+            int[] state = cases[index];
+            var store = new com.tencent.mm.plugin.sns.storage.f2();
+            com.tencent.mm.plugin.sns.model.p4.store = store;
+            b41.y1.current = "fixture-account";
+            com.tencent.mm.modelbase.r1.sent.clear();
+            try (var h = new Harness()) {
+                h.apply(true, false);
+                long id = 800 + index;
+                var row = cached(store, id, "access matrix");
+                refresh(true, 0, 0);
+                response(pending(id), state[0], state[1], state[2] == 0 ? 0 : id, 0, state[3]);
+                if (state[4] == 1) {
+                    await(() -> text(row).equals(UNAVAILABLE + " " + MARK + " access matrix"),
+                            "native access branch omitted at " + index);
+                } else {
+                    check(text(row).equals("access matrix"), "non-access/error branch labelled row at " + index);
+                }
+                check(h.errors.isEmpty(), "matrix errors " + h.errors);
+            }
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "access matrix cleanup");
+    }
+
     public static void main(String[]args)throws Throwable {
+        accessMatrix();
         var store=new com.tencent.mm.plugin.sns.storage.f2();com.tencent.mm.plugin.sns.model.p4.store=store;
         com.tencent.mm.modelbase.r1.sent.clear();b41.y1.current="fixture-account";
         try(var h=new Harness()) {
@@ -57,9 +90,13 @@ public final class SnsRefreshChecks {
             var visible=cached(store,421,"still visible");refresh(true,0,0,420);
             response(pending(421),0,0,421,0,0);
             check(text(visible).equals("still visible"),"list absence falsely labelled accessible post");
-            var hidden=cached(store,422,"private native post");refresh(true,0,0,420,421);
+            var refused=cached(store,426,"server inaccessible");refresh(true,0,0,420,421);
+            response(pending(426),4,-1,0,0,0);
+            await(()->text(refused).equals(UNAVAILABLE+" [动态撤回] server inaccessible"),
+                    "native q2.I server refusal without reason lost configured hint");
+            var hidden=cached(store,422,"private native post");refresh(true,0,0,420,421,426);
             response(pending(422),0,0,0,0,1);
-            await(()->text(hidden).equals(UNAVAILABLE+" private native post"),"successful inaccessible result got no neutral status");
+            await(()->text(hidden).equals(UNAVAILABLE+" [动态撤回] private native post"),"native inaccessible result got no configured cache hint");
             check(!text(hidden).contains(MARK),"private/empty response claimed deletion");
             var failed=cached(store,423,"network untouched");refresh(true,0,0,420,421,422);
             response(pending(423),1,-1,0,0,1);
@@ -120,6 +157,6 @@ public final class SnsRefreshChecks {
             check("DISABLED".equals(h.registry.states().get("sns_anti_recall")),"request close did not finish");
             check(com.tencent.mm.modelbase.r1.sent.isEmpty()&&RuntimeHookChecks.hooks.isEmpty(),"request cycle leaked resources");
         }
-        System.out.println("PASS real empty/nonempty first-page refresh-only path without action11; owned detail tombstone/custom label, accessible/permissions/network/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry");
+        System.out.println("PASS real empty/nonempty first-page refresh-only path without action11; owned detail/custom cache hints, native access matrix, access restore/transport/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry");
     }
 }

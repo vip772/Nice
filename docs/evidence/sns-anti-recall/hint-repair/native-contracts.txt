@@ -1,0 +1,46 @@
+User-provided static 8.0.78 declarations/body anchors; source SHA256 in native-inputs.json.
+
+com/tencent/mm/plugin/sns/model/q2.smali
+14:.field public final d:Lcom/tencent/mm/modelbase/o;
+16:.field public final e:J
+51:.method public constructor <init>(JZZ)V
+296:.method public I(II)Z
+391:.method public J()Lcom/tencent/mm/protocal/protobuf/SnsObject;
+453:.method public onGYNetEnd(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V
+
+com/tencent/mm/plugin/sns/model/w5.smali
+834:.method public static h(Ljava/lang/String;ILjava/util/LinkedList;Ljava/lang/String;)V
+2139:    invoke-virtual {v2, p0}, Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->setAttrBuf([B)V
+2172:.method public static o(Lcom/tencent/mm/plugin/sns/storage/SnsInfo;Lcom/tencent/mm/protocal/protobuf/SnsObject;Ljava/lang/String;I)J
+2278:    iget v1, p1, Lcom/tencent/mm/protocal/protobuf/SnsObject;->NoChange:I
+2413:    invoke-virtual {p0, v2}, Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->setContent(Ljava/lang/String;)Z
+2488:    invoke-virtual {p0, v1}, Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->setAttrBuf([B)V
+2959:.method public static p(Lcom/tencent/mm/protocal/protobuf/SnsObject;)J
+2981:.method public static q(Lcom/tencent/mm/protocal/protobuf/SnsObject;Ljava/lang/String;I)J
+3540:    invoke-virtual {v3, p0}, Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->setAttrBuf([B)V
+3712:    invoke-virtual {v2, p0}, Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->setAttrBuf([B)V
+
+com/tencent/mm/protocal/protobuf/SnsObject.smali
+35:.field public CommentCount:I
+47:.field public CommentUserListCount:I
+51:.field public DeleteFlag:I
+111:.field public Id:J
+147:.field public NoChange:I
+175:.field public Username:Ljava/lang/String;
+
+com/tencent/mm/protocal/protobuf/TimeLineObject.smali
+13:.field public ContentDesc:Ljava/lang/String;
+187:    iget-object v1, p0, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentDesc:Ljava/lang/String;
+189:    iget-object v2, p1, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentDesc:Ljava/lang/String;
+686:    const/4 v3, 0x5
+726:    iget-object v4, v0, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentDesc:Ljava/lang/String;
+730:    invoke-virtual {v1, v3, v4}, Lzc6/f;->j(ILjava/lang/String;)V
+1102:    iget-object v1, v0, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentDesc:Ljava/lang/String;
+2247:    iput-object v1, v3, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentDesc:Ljava/lang/String;
+2367:    iput-object p1, p0, Lcom/tencent/mm/protocal/protobuf/TimeLineObject;->ContentDesc:Ljava/lang/String;
+
+com/tencent/mm/plugin/sns/storage/SnsInfo.smali
+1905:.method public getTimeLine()Lcom/tencent/mm/protocal/protobuf/TimeLineObject;
+4983:.method public setAttrBuf([B)V
+5025:.method public setContent(Ljava/lang/String;)Z
+5643:.method public setTimeLine(Lcom/tencent/mm/protocal/protobuf/TimeLineObject;)V

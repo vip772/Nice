@@ -1,0 +1,15 @@
+{
+  "baseline": "72f1ca819fabdd9235ade597033bbae85887941c",
+  "production_modified": false,
+  "refresh": {
+    "exit": 1,
+    "assertion": "native q2.I server refusal without reason lost configured hint",
+    "log": "old-refresh.log"
+  },
+  "comment": {
+    "exit": 1,
+    "assertion": "complete native refresh restored author's removed comment without configured hint",
+    "log": "old-comment.log"
+  },
+  "boundary": "Production paths with native/Android/protobuf JVM doubles, declaration/body semantics cross-checked against user provided smali; not a real-device replay"
+}

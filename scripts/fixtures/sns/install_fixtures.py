@@ -42,17 +42,17 @@ public class ContentValues extends java.util.HashMap<String,Object> {
     f['pc5/uf6.java'] = 'package pc5;public class uf6 {public String d,h;public int g,i,m,s;public long r;}'
     f['com/tencent/mm/protocal/protobuf/SnsObject.java'] = '''package com.tencent.mm.protocal.protobuf;
 public class SnsObject {
- public long Id;public String Username="fixture-author";public int CommentCount,CommentUserListCount,DeleteFlag;
+ public long Id;public String Username="fixture-author";public int CommentCount,CommentUserListCount,DeleteFlag,NoChange;
  public java.util.LinkedList<pc5.uf6> CommentUserList=new java.util.LinkedList<>();
  public SnsObject parseFrom(byte[] bytes)throws java.io.IOException {
   var in=new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes));
-  Id=in.readLong();Username=in.readUTF();CommentCount=in.readInt();CommentUserListCount=in.readInt();DeleteFlag=in.readInt();
+  Id=in.readLong();Username=in.readUTF();CommentCount=in.readInt();CommentUserListCount=in.readInt();DeleteFlag=in.readInt();NoChange=in.readInt();
   int n=in.readInt();if(n<0||n>1024)throw new java.io.IOException("fixture size");CommentUserList.clear();
   for(int j=0;j<n;j++){var c=new pc5.uf6();c.d=in.readUTF();c.h=in.readUTF();c.g=in.readInt();c.i=in.readInt();c.m=in.readInt();c.r=in.readLong();c.s=in.readInt();CommentUserList.add(c);}return this;
  }
  public byte[] toByteArray()throws java.io.IOException {
   var bytes=new java.io.ByteArrayOutputStream();var out=new java.io.DataOutputStream(bytes);
-  out.writeLong(Id);out.writeUTF(Username);out.writeInt(CommentCount);out.writeInt(CommentUserListCount);out.writeInt(DeleteFlag);out.writeInt(CommentUserList.size());
+  out.writeLong(Id);out.writeUTF(Username);out.writeInt(CommentCount);out.writeInt(CommentUserListCount);out.writeInt(DeleteFlag);out.writeInt(NoChange);out.writeInt(CommentUserList.size());
   for(var c:CommentUserList){out.writeUTF(c.d);out.writeUTF(c.h);out.writeInt(c.g);out.writeInt(c.i);out.writeInt(c.m);out.writeLong(c.r);out.writeInt(c.s);}return bytes.toByteArray();
  }
 }'''
@@ -107,8 +107,8 @@ public class p4 {public static volatile com.tencent.mm.plugin.sns.storage.f2 sto
     f['com/tencent/mm/modelbase/n.java'] = 'package com.tencent.mm.modelbase;public class n {public Object a;}'
     f['com/tencent/mm/modelbase/o.java'] = 'package com.tencent.mm.modelbase;public class o {public n b=new n();}'
     f['pc5/gh6.java'] = 'package pc5;public class gh6 {public com.tencent.mm.protocal.protobuf.SnsObject d;public int e;}'
-    f['com/tencent/mm/plugin/sns/model/q2.java'] = 'package com.tencent.mm.plugin.sns.model;public class q2 extends com.tencent.mm.modelbase.m1 {public final long e;public final com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o();public q2(long id,boolean view,boolean increase){e=id;d.b.a=new pc5.gh6();}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
-    f['com/tencent/mm/plugin/sns/model/w5.java'] = 'package com.tencent.mm.plugin.sns.model;public class w5 {public static void h(String user,int source,java.util.LinkedList list,String seq){}}'
+    f['com/tencent/mm/plugin/sns/model/q2.java'] = 'package com.tencent.mm.plugin.sns.model;public class q2 extends com.tencent.mm.modelbase.m1 {public final long e;public final com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o();public q2(long id,boolean view,boolean increase){e=id;d.b.a=new pc5.gh6();}public boolean I(int type,int code){var data=(pc5.gh6)d.b.a;return ((type!=0||code!=0)&&data.e==0)||data.d==null||data.d.Id==0;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
+    f['com/tencent/mm/plugin/sns/model/w5.java'] = 'package com.tencent.mm.plugin.sns.model;public class w5 {public static void h(String user,int source,java.util.LinkedList list,String seq){}public static long o(com.tencent.mm.plugin.sns.storage.SnsInfo row,com.tencent.mm.protocal.protobuf.SnsObject object,String seq,int source){return object.Id;}}'
     f['pc5/ni6.java'] = 'package pc5;public class ni6 {public final java.util.LinkedList<com.tencent.mm.protocal.protobuf.SnsObject> f=new java.util.LinkedList<>();}'
     f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
     f['com/tencent/mm/modelbase/r1.java'] = 'package com.tencent.mm.modelbase;public class r1 {public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();public static boolean failSend,failCancel;public boolean h(m1 scene,int flags){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("SNS send must be main");if(failSend)return false;sent.add(scene);return true;}public void d(m1 scene){if(failCancel)throw new IllegalStateException("cancel fixture");sent.remove(scene);}}'
