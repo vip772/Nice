@@ -31,6 +31,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             pinnedParent != null -> pinnedParent
             mediaParent != null -> mediaParent
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
+            SnsFakeNavigation.owns(featureRoute) -> Categories.MOMENTS.route
             featureRoute == com.nice.mm.core.feature.SnsAntiRecallSettings.ROUTE -> Categories.MOMENTS.route
             featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive") -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||

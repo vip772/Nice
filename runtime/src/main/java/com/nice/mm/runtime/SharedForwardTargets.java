@@ -10,7 +10,12 @@ final class SharedForwardTargets {
         boolean menu= type.equals("com.tencent.mm.ui.chatting.viewitems.o0") && method.getName().equals("a") && Arrays.equals(args,new String[]{"kj5.i4","android.view.View","android.view.ContextMenu$ContextMenuInfo"})
             || type.equals("com.tencent.mm.ui.chatting.viewitems.r0") && method.getName().equals("onMMMenuItemSelected") && Arrays.equals(args,new String[]{"android.view.MenuItem","int"});
         boolean done=type.equals("com.tencent.mm.ui.transmit.MsgRetransmitUI") && method.getName().equals("i7") && Arrays.equals(args,new String[]{"java.lang.String"});
-        return menu && (owner.equals("message_forward") || owner.equals("script_plugins"))
+        boolean snsCreate = type.equals("com.tencent.mm.plugin.sns.ui.listener.h1") && method.getName().equals("onCreateContextMenu")
+                && Arrays.equals(args, new String[]{"android.view.ContextMenu", "android.view.View", "android.view.ContextMenu$ContextMenuInfo"});
+        boolean snsClick = java.util.Set.of("com.tencent.mm.plugin.sns.ui.listener.c", "gk4.c", "gk4.d", "gk4.n0").contains(type)
+                && method.getName().equals("onMMMenuItemSelected") && Arrays.equals(args, new String[]{"android.view.MenuItem", "int"});
+        return (snsCreate || snsClick) && (owner.equals("message_forward") || com.nice.mm.core.feature.SnsFakeSettings.owns(owner))
+            || menu && (owner.equals("message_forward") || owner.equals("script_plugins"))
             || done && (owner.equals("message_forward") || owner.equals("swipe_quote"));
     }
 }

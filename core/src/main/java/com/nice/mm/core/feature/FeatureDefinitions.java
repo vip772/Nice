@@ -15,6 +15,21 @@ public final class FeatureDefinitions {
             SnsAntiRecallSettings.ROUTE, SnsAntiRecallSettings.ENABLED, SnsAntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, SnsAntiRecallSettings.ACTIVATION_SWITCHES,
             new FeatureBudget(10, 30, 2, 0, 2, 128, 32768, 0, 3, 0)), new FeatureDefinition(
+            SnsFakeSettings.LIKE_ID, SnsFakeSettings.LIKE_TITLE,
+            "朋友圈 伪集赞 点赞 虚拟点赞 随机点赞 好友 排除名单 长按菜单",
+            SnsFakeSettings.LIKE_ROUTE, SnsFakeSettings.LIKE_ENABLED, SnsFakeSettings.LIKE_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 64,
+            new FeatureBudget(2, 32, 16, 0, 4, 64, 1024 * 1024, 1, 4, 0)), new FeatureDefinition(
+            SnsFakeSettings.COMMENT_ID, SnsFakeSettings.COMMENT_TITLE,
+            "朋友圈 伪评论 评论池 随机评论 好友 评论时间 长按菜单",
+            SnsFakeSettings.COMMENT_ROUTE, SnsFakeSettings.COMMENT_ENABLED, SnsFakeSettings.COMMENT_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 64,
+            new FeatureBudget(5, 36, 16, 0, 4, 64, 1024 * 1024, 1, 4, 0)), new FeatureDefinition(
+            SnsFakeSettings.FORWARD_ID, SnsFakeSettings.FORWARD_TITLE,
+            "朋友圈 伪转发 本地朋友圈 正文 日期 时间 重复转发 长按菜单",
+            SnsFakeSettings.FORWARD_ROUTE, SnsFakeSettings.FORWARD_ENABLED, SnsFakeSettings.FORWARD_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 64,
+            new FeatureBudget(4, 36, 16, 0, 4, 64, 1024 * 1024, 1, 4, 0)), new FeatureDefinition(
             PinnedGroupSettings.ID, PinnedGroupSettings.TITLE, "聊天功能 置顶分组 分组横栏 顶部聊天分组 固定分组 自定义分组 标准分组 悬浮分组",
             PinnedGroupSettings.ROUTE, PinnedGroupSettings.ENABLED, PinnedGroupSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 80,

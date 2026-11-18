@@ -12,6 +12,12 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.SnsFakeSettings.LIKE_ID,
+                        context -> com.nice.mm.runtime.features.snsfake.SnsFakeFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.SnsFakeSettings.COMMENT_ID,
+                        context -> com.nice.mm.runtime.features.snsfake.SnsFakeFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.SnsFakeSettings.FORWARD_ID,
+                        context -> com.nice.mm.runtime.features.snsfake.SnsFakeFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.SnsAntiRecallSettings.ID,
                         context -> com.nice.mm.runtime.features.sns.SnsAntiRecallFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.PinnedGroupSettings.ID,

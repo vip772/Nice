@@ -47,6 +47,20 @@ public final class ConfigStore {
         }
         notifyCommitted();
     }
+    public boolean updateSnsFake(SnsFakeConfigProtocol.Request request) throws IOException {
+        requireWorker();
+        synchronized (LOCK) {
+            var values = SnsFakeConfigProtocol.apply(readLocked(), request);
+            if (values == null) return false;
+            validatePaymentCollections(values);
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+        }
+        // The active host already owns the new immutable record snapshot. Ordinary record
+        // writes must not tear down an in-flight native clone or editor; user/import changes
+        // still notify through updateAll/replaceConfiguration. Cleanup completion can retire it.
+        if (request.acknowledge()) notifyCommitted();
+        return true;
+    }
     public void updateHome(android.os.Bundle changes) throws IOException {
         requireWorker();
         synchronized (LOCK) {

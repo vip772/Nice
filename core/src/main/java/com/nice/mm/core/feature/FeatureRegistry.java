@@ -67,8 +67,8 @@ public final class FeatureRegistry implements AutoCloseable {
         for (FeatureDefinition definition : definitions.values()) {
             FeatureController controller = controllers.get(definition.id());
             boolean supported = definition.processes().contains(process) && definition.versions().contains(hostVersion);
-            availability.put(definition.id(), !supported && definition.enabledIn(config) ? "UNSUPPORTED" : "");
-            if (!supported || !definition.enabledIn(config)) {
+            availability.put(definition.id(), !supported && definition.requiresInstallation(config) ? "UNSUPPORTED" : "");
+            if (!supported || !definition.requiresInstallation(config)) {
                 controller.close();
                 applied.remove(definition.id());
                 failed |= controller.state() == FeatureController.State.FAILED;

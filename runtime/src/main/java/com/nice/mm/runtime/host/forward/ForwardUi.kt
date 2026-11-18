@@ -26,7 +26,8 @@ internal class ForwardUi(private val context: FeatureContext,
         val title: String, val summary: String, val kind: Int,
         val labels: List<Pair<String, String>>, val groups: List<Boolean>, val avatars: List<String>,
         val confirm: String, val select: (List<Int>) -> Unit, val dismiss: () -> Unit,
-        val voiceAction: ((Int) -> Unit)? = null
+        val voiceAction: ((Int) -> Unit)? = null,
+        val extra: Bundle = Bundle(), val edit: ((Bundle) -> Unit)? = null
     ) {
         @Volatile var connection: Connection? = null
     }
@@ -77,6 +78,20 @@ internal class ForwardUi(private val context: FeatureContext,
         open(activity, Page("发送收藏语音", "发送到当前聊天？", P.KIND_VOICE, emptyList(),
             emptyList(), emptyList(), "发送", {}, onDismiss, onAction))
 
+    fun showEdit(activity: Activity, title: String, kind: Int, extra: Bundle,
+        onEdit: (Bundle) -> Unit): DialogHandle {
+        require(kind in 5..7)
+        return open(activity, Page(title, "", kind, emptyList(), emptyList(), emptyList(),
+            "确定", {}, {}, extra = Bundle(extra), edit = onEdit))
+    }
+    fun showSelectedContacts(activity: Activity, contacts: List<ForwardContact>, initial: Set<String>,
+        title: String, onConfirm: (List<ForwardContact>) -> Unit): DialogHandle =
+        open(activity, Page(title, "", 1, contacts.map { it.name to it.id }, contacts.map { false },
+            contacts.map { it.avatar }, "确定", { onConfirm(it.map(contacts::get)) }, {}, extra = Bundle().apply {
+                putBoolean("allowEmpty", true); putInt("maxSelection", contacts.size.coerceAtLeast(1))
+                putIntArray("initialSelected", contacts.indices.filter { contacts[it].id in initial }.toIntArray())
+            }))
+
     private fun open(activity: Activity, page: Page): DialogHandle {
         check(!closed && context.isActive() && page.labels.size <= ContactDirectoryProtocol.MAX_CONTACTS)
         val previous = current
@@ -115,10 +130,26 @@ internal class ForwardUi(private val context: FeatureContext,
                         if (data != null && data.getInt("revision", -1) == connection.revision &&
                             connection.page.kind == P.KIND_VOICE) connection.page.voiceAction?.invoke(code)
                     }
+                    7 -> {
+                        val active = connection.page
+                        val value = data ?: return
+                        val valid = when (active.kind) {
+                            5 -> value.getString("text")?.let { text ->
+                                text.length <= active.extra.getInt("maxLength", 1000) &&
+                                    (active.extra.getBoolean("allowEmpty") || text.isNotBlank())
+                            } == true
+                            6 -> value.containsKey("number") && value.getInt("number") in
+                                active.extra.getInt("minValue", 1)..active.extra.getInt("maxValue", Int.MAX_VALUE)
+                            7 -> value.getLong("timeMillis") in 1000L..2147483647000L
+                            else -> false
+                        }
+                        if (valid) ui.transition(connection, active) { active.edit?.invoke(value) }
+                    }
                     P.SELECT -> {
                         val chosen = data?.getIntegerArrayList("selected").orEmpty().distinct()
                         val active = connection.page
-                        if (active.kind >= 3 || chosen.isEmpty() || chosen.size > P.MAX_SELECTION ||
+                        if (active.kind >= 3 || chosen.isEmpty() && !active.extra.getBoolean("allowEmpty") ||
+                            chosen.size > active.extra.getInt("maxSelection", P.MAX_SELECTION) ||
                             chosen.any { it !in active.labels.indices } || active.kind == 0 && chosen.size != 1) return
                         ui.transition(connection, active) { active.select(chosen) }
                     }
@@ -171,6 +202,7 @@ internal class ForwardUi(private val context: FeatureContext,
         reply.send(P.PAGE, Bundle().apply {
             putInt("revision", connection.revision)
             putString("title", page.title); putString("summary", page.summary); putInt("kind", page.kind)
+            if (offset == 0) putAll(page.extra)
             putBoolean("contacts", page.avatars.isNotEmpty())
             putString("confirm", page.confirm); putInt("offset", offset); putInt("total", page.labels.size)
             putStringArrayList("titles", ArrayList(page.labels.subList(offset, end).map { it.first.take(256) }))

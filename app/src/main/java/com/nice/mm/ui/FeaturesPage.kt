@@ -32,6 +32,14 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    if (route == SnsFakeNavigation.EXCLUDED) {
+        SnsExcludedContacts(model, navigate, modifier)
+        return
+    }
+    if (route == SnsFakeNavigation.CONTENTS) {
+        SnsCommentPool(model, navigate, modifier)
+        return
+    }
     val pinnedMemberId = PinnedGroupNavigation.memberId(route)
     if (pinnedMemberId != null) {
         PinnedGroupMemberPage(model, pinnedMemberId, navigate, modifier)

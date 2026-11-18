@@ -66,6 +66,14 @@ public record FeatureDefinition(String id, String title, String keywords, String
             if (Boolean.TRUE.equals(values.get(key.id()))) return true;
         return false;
     }
+    /** Local records need restoration/protection even after the visible feature is disabled. */
+    public boolean requiresInstallation(java.util.Map<String, ?> values) {
+        if (enabledIn(values)) return true;
+        if (!SnsFakeSettings.owns(id)) return false;
+        var keys = SnsFakeSettings.keys(id);
+        return !Objects.equals(values.getOrDefault(keys.records().id(), null), "{}") ||
+                values.get(keys.clear().id()) instanceof Integer token && token != 0;
+    }
     public FeatureCatalog.Entry catalogEntry() {
         return new FeatureCatalog.Entry(id, title, keywords, route, enabled, activationSwitches);
     }

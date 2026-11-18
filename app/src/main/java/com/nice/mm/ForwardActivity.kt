@@ -51,6 +51,10 @@ class ForwardActivity : ComponentActivity() {
     private var released = false
     private var pendingSelection by mutableStateOf<Selection?>(null)
     private var switchingPage by mutableStateOf(false)
+    private var editSpec by mutableStateOf<ForwardEditSpec?>(null)
+    private var pendingEdit by mutableStateOf<Bundle?>(null)
+    private var allowEmpty by mutableStateOf(false)
+    private var maxSelection by mutableIntStateOf(P.MAX_SELECTION)
     private var failed = false
     private var title by mutableStateOf("N转发")
     private var summary by mutableStateOf("")
@@ -99,6 +103,7 @@ class ForwardActivity : ComponentActivity() {
 
     private fun fail(message: String) {
         failed = true; ready = false; status = message
+        pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = false
         voiceBusy = false; voice.clear()
         choices.clear(); selected = emptySet()
@@ -108,6 +113,7 @@ class ForwardActivity : ComponentActivity() {
     private fun replace(next: Int) {
         if (next <= revision || released) return
         revision = next
+        pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = true
         voiceBusy = false; voice.clear()
         choices.clear(); selected = emptySet(); expected = -1
@@ -127,10 +133,21 @@ class ForwardActivity : ComponentActivity() {
     }
 
     private fun receive(data: Bundle) {
-        if (data.getInt("revision", -1) != revision || pendingSelection != null) return
+        if (data.getInt("revision", -1) != revision || pendingSelection != null || pendingEdit != null) return
         val offset = data.getInt("offset", -1)
         val total = data.getInt("total", -1)
         val nextKind = data.getInt("kind", -1)
+        if (nextKind in ForwardEditSpec.TEXT..ForwardEditSpec.DATETIME) {
+            if (offset != 0 || total != 0 || expected != -1) { fail("编辑页面数据无效"); return }
+            val spec = ForwardEditSpec.read(nextKind, data) ?: run { fail("编辑参数无效"); return }
+            title = data.getString("title").orEmpty().take(256).ifBlank { "编辑" }
+            summary = data.getString("summary").orEmpty().take(4096)
+            confirm = data.getString("confirm").orEmpty().take(64).ifBlank { "确定" }
+            kind = nextKind; expected = 0; editSpec = spec
+            ready = true; switchingPage = false; status = ""
+            main.removeCallbacks(timeout)
+            return
+        }
         val titles = data.getStringArrayList("titles") ?: run { fail("联系人数据无效"); return }
         val subtitles = data.getStringArrayList("subtitles") ?: run { fail("联系人数据无效"); return }
         val groups = data.getBooleanArray("groups") ?: run { fail("联系人数据无效"); return }
@@ -149,6 +166,16 @@ class ForwardActivity : ComponentActivity() {
             confirm = data.getString("confirm").orEmpty().take(64).ifBlank { "确定" }
             kind = nextKind
             contactPage = data.getBoolean("contacts")
+            val extra = data.getBundle("extra") ?: data
+            allowEmpty = extra.getBoolean("allowEmpty", false)
+            maxSelection = extra.getInt("maxSelection", P.MAX_SELECTION).coerceAtMost(total)
+            val initial = extra.getIntegerArrayList("initialSelected")
+                ?: extra.getIntArray("initialSelected")?.toCollection(ArrayList()) ?: arrayListOf()
+            if (maxSelection < 0 || initial.any { it !in 0 until total } ||
+                initial.toSet().size != initial.size || initial.size > maxSelection) {
+                fail("选择参数无效"); return
+            }
+            selected = initial.toSet()
             expected = total
         }
         choices.addAll(titles.indices.map { Choice(offset + it, titles[it], subtitles[it], groups[it], avatarUrls[it]) })
@@ -178,7 +205,8 @@ class ForwardActivity : ComponentActivity() {
 
     private fun choose(indices: Set<Int>) {
         if (kind >= 3 || !ready || pendingSelection != null || released || failed || isFinishing || isDestroyed ||
-            !session.check() || indices.isEmpty() || indices.size > P.MAX_SELECTION) return
+            !session.check() || indices.isEmpty() && !allowEmpty || indices.size > maxSelection ||
+            indices.any { index -> choices.none { it.index == index } }) return
         // Keep one window. Remove this card before dispatching a choice that may open another page.
         pendingSelection = Selection(revision, indices.sorted())
         switchingPage = true
@@ -199,8 +227,29 @@ class ForwardActivity : ComponentActivity() {
         }
     }
 
+    private fun chooseEdit(value: Bundle) {
+        if (!ready || editSpec == null || pendingEdit != null || released || failed || !session.check()) return
+        value.putInt("revision", revision)
+        pendingEdit = value
+        switchingPage = true
+        main.removeCallbacks(timeout)
+    }
+
+    private fun submitEdit(value: Bundle) {
+        if (pendingEdit !== value || value.getInt("revision", -1) != revision || released || failed ||
+            isFinishing || isDestroyed || !session.check()) return
+        try {
+            remote?.send(ForwardEditSpec.EDIT, value)
+            main.postDelayed(timeout, 10_000)
+        } catch (_: RuntimeException) { fail("提交失败，请关闭后重试") }
+    }
+
     @Composable
     private fun ForwardSurface() {
+        val edit = pendingEdit
+        LaunchedEffect(edit) {
+            if (edit != null) { withFrameNanos { }; withFrameNanos { }; submitEdit(edit) }
+        }
         val selection = pendingSelection
         LaunchedEffect(selection) {
             if (selection != null) {
@@ -254,6 +303,8 @@ class ForwardActivity : ComponentActivity() {
                                 onPreview = { voiceAction(P.VOICE_PREVIEW) },
                                 onSend = { voiceAction(P.VOICE_SEND) }
                             )
+                        } else if (ready && editSpec != null) {
+                            ForwardEditor(editSpec!!, confirm, ::chooseEdit)
                         } else if (!ready || kind == 3) {
                             if (!failed) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
                         } else {
@@ -286,7 +337,7 @@ class ForwardActivity : ComponentActivity() {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("已选 ${selected.size} 项 · 单次最多 ${P.MAX_SELECTION} 项", style = MaterialTheme.typography.bodySmall)
+                                Text("已选 ${selected.size} 项 · 单次最多 $maxSelection 项", style = MaterialTheme.typography.bodySmall)
                                 TextButton(onClick = { selected = emptySet() }) { Text("清空") }
                             }
                             LazyColumn(
@@ -304,7 +355,7 @@ class ForwardActivity : ComponentActivity() {
                         if (kind != P.KIND_VOICE || !ready) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             TextButton(onClick = { finish() }) { Text(if (kind == 3) "取消" else "返回") }
                             if (ready && kind in 1..2) {
-                                Button(onClick = { choose(selected) }, enabled = selected.isNotEmpty()) { Text(confirm) }
+                                Button(onClick = { choose(selected) }, enabled = (allowEmpty || selected.isNotEmpty()) && selected.size <= maxSelection && selected.all { it < choices.size }) { Text(confirm) }
                             }
                         }
                     }
@@ -321,8 +372,8 @@ class ForwardActivity : ComponentActivity() {
                 when {
                     kind == 0 -> choose(setOf(choice.index))
                     checked -> selected = selected - choice.index
-                    selected.size < P.MAX_SELECTION -> selected = selected + choice.index
-                    else -> status = "单次最多选择 ${P.MAX_SELECTION} 项"
+                    selected.size < maxSelection -> selected = selected + choice.index
+                    else -> status = "单次最多选择 $maxSelection 项"
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -373,6 +424,7 @@ class ForwardActivity : ComponentActivity() {
     private fun release() {
         if (released) return
         released = true
+        pendingEdit = null; editSpec = null
         pendingSelection = null
         try { remote?.send(P.DISMISS, Bundle().apply { putInt("revision", revision) }) } catch (_: RuntimeException) { }
         remote = null; reply = null; dismiss = null

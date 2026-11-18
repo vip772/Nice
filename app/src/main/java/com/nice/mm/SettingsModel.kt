@@ -55,6 +55,27 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             main.postDelayed(commitEdits, 400)
         } else flushEdits()
     }
+    /** Queue host cleanup; records remain intact until the host confirms its own work. */
+    fun requestSnsFakeClear(id: String, reset: Boolean) {
+        if (cleared || busy) return
+        val keys = com.nice.mm.core.feature.SnsFakeSettings.keys(id)
+        val token = value(keys.clear())
+        if (token == Int.MAX_VALUE) {
+            message = "清理请求编号已达上限，未写入新请求。"
+            return
+        }
+        val settings = when (id) {
+            com.nice.mm.core.feature.SnsFakeSettings.LIKE_ID -> com.nice.mm.core.feature.SnsFakeSettings.LIKE_SETTINGS
+            com.nice.mm.core.feature.SnsFakeSettings.COMMENT_ID -> com.nice.mm.core.feature.SnsFakeSettings.COMMENT_SETTINGS
+            else -> com.nice.mm.core.feature.SnsFakeSettings.FORWARD_SETTINGS
+        }
+        val changes = linkedMapOf<com.nice.mm.core.config.SettingKey<*>, Any>()
+        if (reset) settings.filter { it != keys.records() && it != keys.clear() }
+            .forEach { changes[it] = it.defaultValue() }
+        changes[keys.clear()] = token + 1
+        updateAll(changes)
+    }
+
     /** Publish related settings together so every queued write sees the complete patch. */
     fun updateAll(changes: Map<com.nice.mm.core.config.SettingKey<*>, Any>) {
         if (cleared || busy || changes.isEmpty()) return
@@ -84,7 +105,12 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         if (operating || cleared || deferredWrite || pendingUpdates.isEmpty()) return
         val batch = pendingUpdates.toMap()
         pendingUpdates.clear()
-        operate("", blocking = false) {
+        val snsCleanup = listOf(
+            com.nice.mm.core.feature.SnsFakeSettings.LIKE_CLEAR_REQUEST,
+            com.nice.mm.core.feature.SnsFakeSettings.COMMENT_CLEAR_REQUEST,
+            com.nice.mm.core.feature.SnsFakeSettings.FORWARD_CLEAR_REQUEST,
+        ).any { it.id() in batch }
+        operate(if (snsCleanup) "清理请求已写入，等待微信处理；此提示不代表清理完成。" else "", blocking = false) {
             store.updateAll(batch)
             // A committed setting remains valid if the host connection has closed.
             try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }

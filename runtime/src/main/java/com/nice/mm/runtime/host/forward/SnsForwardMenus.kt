@@ -16,7 +16,10 @@ import java.util.WeakHashMap
 internal class SnsForwardMenus(
     private val host: ForwardHost,
     private val resolver: SnsForwardContentResolver,
-    private val runtime: MessageForwardHooker
+    private val runtime: MessageForwardHooker?,
+    private val itemId: Int = ITEM_ID,
+    private val title: String = "N转发",
+    private val action: ((Activity, SnsForwardSnapshot) -> Unit)? = null
 ) : DeferredCleanup {
     private val context = host.context
     private val bindings = Collections.synchronizedMap(WeakHashMap<MenuItem, SnsForwardSnapshot>())
@@ -32,14 +35,16 @@ internal class SnsForwardMenus(
     // Native content/photo/link creators all bind through listener.c.e during h1's call.
     // Retain no View or native timeline beyond that call, including nested link menus.
     private val creating = ThreadLocal<MenuCreation>()
-    private class FoldListener(val owner: WeakReference<SnsForwardMenus>, @Volatile var model: Any?,
-        val previous: View.OnLongClickListener?, val wasLongClickable: Boolean) : View.OnLongClickListener {
+    private class FoldListener(val previous: View.OnLongClickListener?, val wasLongClickable: Boolean) : View.OnLongClickListener {
+        val owners = linkedMapOf<SnsForwardMenus, Any>()
         override fun onLongClick(view: View): Boolean {
-            val menus = owner.get()
-            val value = model
-            if (menus == null || menus.closed || !menus.context.isActive() || value == null)
-                return previous?.onLongClick(view) ?: false
-            menus.resolveFold(view, value)
+            val active = synchronized(FOLDS) { owners.entries.filter { !it.key.closed && it.key.context.isActive() }.map { it.key to it.value } }
+            if (active.isEmpty()) return previous?.onLongClick(view) ?: false
+            val first = active.first().first
+            val activity = first.host.activity() ?: return false
+            if (active.size == 1) first.resolveFold(view, active[0].second)
+            else first.host.ui.showChoices(activity, "朋友圈", "", active.map { it.first.title to "" },
+                { active[it].let { (owner, model) -> owner.resolveFold(view, model) } }, {})
             return true
         }
     }
@@ -79,11 +84,11 @@ internal class SnsForwardMenus(
                     host.observeSource(view)
                     val menu = call.argument(0) as? android.view.ContextMenu
                     // An inner native link creator may already have added and bound this item.
-                    if (menu != null && menu.findItem(ITEM_ID) == null) {
+                    if (menu != null && menu.findItem(itemId) == null) {
                         val snapshot = if (creation.timeline != null)
                             resolver.snapshotFromBoundTimeline(creation.timeline)
                         else resolver.resolve(null, arrayOf(view))
-                        if (snapshot != null) runtime.addIconMenuItem(menu, view, 0, ITEM_ID, "N转发")
+                        if (snapshot != null) (runtime?.addIconMenuItem(menu, view, 0, itemId, title) ?: menu.add(0, itemId, 0, title))
                             ?.let { bindings[it] = snapshot }
                     }
                 }
@@ -98,12 +103,12 @@ internal class SnsForwardMenus(
         }
         locator.clicks().forEach { method -> context.modify(method) { call ->
             val item = call.argument(0) as? MenuItem
-            if (!closed && host.sameAccount() && item?.itemId == ITEM_ID) {
+            if (!closed && host.sameAccount() && item?.itemId == itemId) {
                 val snapshot = bindings.remove(item)
                 bindings.clear()
                 val activity = host.activity()
-                if (snapshot != null && activity != null) runtime.showSnsActions(activity, snapshot)
-                null
+                if (snapshot != null && activity != null) { showAction(activity, snapshot); null }
+                else call.proceed()
             } else call.proceed()
         } }
         context.after(locator.fold()) { call ->
@@ -113,25 +118,24 @@ internal class SnsForwardMenus(
             bindFold(view, model)
         }
     }
+    private fun showAction(activity: Activity, snapshot: SnsForwardSnapshot) {
+        action?.invoke(activity, snapshot) ?: runtime?.showSnsActions(activity, snapshot)
+    }
     private fun readListener(view: View): View.OnLongClickListener? = listenerInfo.get(view)?.let { listener.get(it) as? View.OnLongClickListener }
     private fun bindFold(view: TextView, model: Any) {
         if (closed || !context.isActive()) return
         host.observeSource(view)
-        synchronized(foldBindings) {
+        synchronized(FOLDS) {
             if (closed || !context.isActive()) return
-            foldBindings[view]?.get()?.let { old ->
-                old.model = null
-                if (readListener(view) === old) {
-                    view.setOnLongClickListener(old.previous)
-                    view.isLongClickable = old.wasLongClickable
-                }
-                foldBindings.remove(view)
+            var binding = FOLDS[view]?.get()
+            if (binding == null || readListener(view) !== binding) {
+                if (FOLDS.size >= 64) return
+                binding = FoldListener(readListener(view), view.isLongClickable)
+                FOLDS[view] = WeakReference(binding)
+                view.setOnLongClickListener(binding)
             }
-            if (foldBindings.size >= 64) return
-            val binding = FoldListener(WeakReference(this), model, readListener(view), view.isLongClickable)
-            // Record before calling platform code so a failed setter remains retryable.
+            binding.owners[this] = model
             foldBindings[view] = WeakReference(binding)
-            view.setOnLongClickListener(binding)
         }
     }
     private fun resolveFold(anchor: View, model: Any) {
@@ -146,7 +150,7 @@ internal class SnsForwardMenus(
                     if (snapshots.isEmpty()) Toast.makeText(current, "没有可转发的折叠内容", Toast.LENGTH_SHORT).show()
                     else host.ui.showChoices(current, "选择朋友圈", "${snapshots.size} 条折叠内容",
                         snapshots.map { it.text.take(128).ifBlank { SnsContentTypes.classify(it.type).label } to "" },
-                        { runtime.showSnsActions(current, snapshots[it]) }, {})
+                        { showAction(current, snapshots[it]) }, {})
                 }
             }
         } catch (failure: java.util.concurrent.RejectedExecutionException) { context.report(failure) }
@@ -172,7 +176,7 @@ internal class SnsForwardMenus(
         }
         bindings.clear()
         // Drain captured native models immediately, while retaining weak bindings for restoration/retry.
-        synchronized(foldBindings) { foldBindings.values.forEach { it.get()?.model = null } }
+        synchronized(FOLDS) { foldBindings.values.forEach { it.get()?.owners?.remove(this) } }
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) restoreOnMain()
         else {
             val accepted = runCatching { cleanupHandler.post { restoreOnMain() } }.getOrElse {
@@ -190,9 +194,10 @@ internal class SnsForwardMenus(
             val view = reference.get()
             val value = binding.get()
             try {
-                if (view != null && value != null && readListener(view) === value) {
+                if (view != null && value != null && synchronized(FOLDS) { value.owners.isEmpty() } && readListener(view) === value) {
                     view.setOnLongClickListener(value.previous)
                     view.isLongClickable = value.wasLongClickable
+                    synchronized(FOLDS) { FOLDS.remove(view) }
                 }
                 if (view != null) synchronized(foldBindings) { foldBindings.remove(view, binding) }
             } catch (failure: Throwable) { context.report(failure) }
@@ -207,6 +212,7 @@ internal class SnsForwardMenus(
     override fun cleanupComplete() = released
     companion object {
         const val ITEM_ID = 0x4e46534e
-        private val CLEANUPS = ResourceBudget(2, 2, 1)
+        private val CLEANUPS = ResourceBudget(8, 2, 4)
+        private val FOLDS = WeakHashMap<View, WeakReference<FoldListener>>()
     }
 }

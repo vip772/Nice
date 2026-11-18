@@ -80,6 +80,9 @@ public final class ConfigProvider extends ContentProvider {
                         transaction.putBoolean("conflict", true);
                     }
                     return transaction;
+                case SnsFakeConfigProtocol.METHOD:
+                    boolean saved = new ConfigStore(context).updateSnsFake(SnsFakeConfigProtocol.decode(extras));
+                    Bundle fake = new Bundle(); fake.putBoolean("ok", saved); fake.putBoolean("conflict", !saved); return fake;
                 case "pinned-groups-update":
                     if (extras == null || extras.size() > 5) throw new IllegalArgumentException("Pinned group update capacity");
                     new ConfigStore(context).updatePinnedGroups(extras);

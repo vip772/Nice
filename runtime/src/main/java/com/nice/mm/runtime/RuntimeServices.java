@@ -125,6 +125,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings gameEmojiTargets;
     private final SharedChatBindings homeSurfaceTargets;
     private final SharedChatBindings viewGroupTouchTargets;
+    private final SharedSnsTargets snsTargets;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
         this(api, errors, FeatureDefinitions.all());
@@ -155,7 +156,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 (method, callback) -> modifyExclusive(method, "chat_message_binding", callback), handles, errors);
         forwardTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "forward_menu_sharing", callback),
-                handles, errors, SharedForwardTargets::accepts, 3);
+                handles, errors, SharedForwardTargets::accepts, 8);
         gameEmojiTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "game_emoji_send_sharing", callback),
                 handles, errors, SharedGameEmojiTargets::accepts, 1);
@@ -168,6 +169,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
+        snsTargets = new SharedSnsTargets(
+                (method, callback) -> modifyExclusive(method, "sns_fake_shared", callback), handles, errors);
         var observerPartitions = plan.partitions(budget -> (long) budget.observations() + budget.afterTargets());
         hooks = new SharedHooks<>(Math.toIntExact(plan.total(budget -> (long) budget.observations() + budget.afterTargets())),
                 observerPartitions, (method, dispatch) -> {
@@ -242,6 +245,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
+        if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
@@ -255,6 +259,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
+        if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
             throw new IllegalArgumentException("Pinned-group database writes are observation only");
         return modifyExclusive(method, feature, callback);
@@ -336,6 +341,13 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable after(Executable method, String feature,
             Consumer<com.nice.mm.core.feature.FeatureInvocation> callback) throws Exception {
+        if (SharedSnsTargets.acceptsAfter(method, feature)) {
+            AutoCloseable quota = afterSubscriptions.reserve(feature, 1);
+            try {
+                AutoCloseable handle = snsTargets.subscribeAfter(method, feature, callback);
+                return () -> { handle.close(); quota.close(); };
+            } catch (Exception | Error failure) { quota.close(); throw failure; }
+        }
         if (SharedDatabaseWrites.acceptsAfter(method, feature)) {
             AutoCloseable quota = afterSubscriptions.reserve(feature, 1);
             try {

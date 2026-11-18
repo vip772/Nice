@@ -14,6 +14,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (SnsFakeNavigation.owns(route)) {
+            SnsFakePage(model, route, navigate)
+            return
+        }
         if (route == SnsAntiRecallSettings.ROUTE || route.startsWith(SnsAntiRecallSettings.ROUTE + "/")) {
             SnsAntiRecallPage(model)
             return
@@ -153,6 +157,11 @@ internal object FeatureScreens {
                         style = MaterialTheme.typography.titleMedium)
                 }
             } else if (category == Categories.MOMENTS) {
+                SnsFakeNavigation.entries.forEach { (route, title) ->
+                    OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(SnsAntiRecallSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(SnsAntiRecallSettings.TITLE, modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium)
