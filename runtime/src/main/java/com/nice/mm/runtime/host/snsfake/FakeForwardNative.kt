@@ -213,6 +213,18 @@ class FakeForwardNative(
         } catch (failure: Exception) { context.report(failure); false }
     }
 
+    /** Resolve only this page's registered components; retain its list weakly. */
+    fun refreshPage(activity: android.app.Activity) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (!active() || activity.isFinishing || activity.isDestroyed ||
+            activity.javaClass.name != "com.tencent.mm.plugin.sns.ui.improve.ImproveSnsTimelineUI") return
+        val components = invoke(native.uiComponents, activity) as? Collection<*> ?: return
+        check(components.size <= 64) { "SNS component capacity" }
+        val data = components.firstOrNull { native.dataComponent.isInstance(it) } ?: return
+        val list = invoke(native.liveList, data) ?: return
+        refresh(list)
+    }
+
     private fun submitDelete(id: Long) {
         if (!deleting.add(id)) return
         try {
@@ -430,6 +442,10 @@ class FakeForwardNative(
         val newDelete = method(new, "a", void, bool, string)
         val newModel = field(new, "a", type("jk4.p"))
         val modelId = method(type("im.t6"), "s0", long)
+        val dataComponent = type("com.tencent.mm.plugin.sns.ui.improve.component.data.ImproveDataUIC")
+        val uiComponents = method(type("com.tencent.mm.ui.component.UIComponentActivity"),
+            "getUiComponents", type("java.util.HashSet"))
+        val liveList = method(dataComponent, "J7", type("com.tencent.mm.plugin.mvvmlist.MvvmList"))
         val mvvmClass = type("com.tencent.mm.plugin.mvvmlist.MvvmList")
         val refresh = method(mvvmClass, "w", void, mvvmClass, type("zs3.r1"), int,
             Any::class.java, static = true)

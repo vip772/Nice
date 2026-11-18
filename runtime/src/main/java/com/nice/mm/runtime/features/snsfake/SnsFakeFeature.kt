@@ -98,7 +98,7 @@ object SnsFakeFeature {
         }
         if (context.id() == S.FORWARD_ID) {
             val forward = FakeForwardNative(context, application.classLoader,
-                { host.directory.account() }, { store.forwardIds() }, { id -> store.register(id) },
+                { if (host.sameAccount()) account else "" }, { store.forwardIds() }, { id -> store.register(id) },
                 { id -> store.unregister(id) })
             forwardNative = forward
             context.own(forward)
@@ -130,20 +130,22 @@ object SnsFakeFeature {
         native: FakeInteractionNative, activity: Activity, post: String) {
         try {
             context.submit {
-                val contacts = ForwardContacts(host).load(true, false)
+                val postId = post.toULong().toLong()
+                val previous = decodeEntry(store.post(postId) ?: JSONObject())
+                val initial = previous.likes.map { it.wxId }.toSet()
+                val contacts = ForwardContacts(host).load(true, false).sortedBy { it.id !in initial }
                 host.main.post {
                     if (!context.isActive()) return@post
-                    host.ui.showContacts(activity, contacts, { selected ->
+                    host.ui.showSelectedContacts(activity, contacts, initial, "伪集赞", "保存") { selected ->
                         context.submit {
                             val likes = selected.map { FakeLike(it.id, it.name) }
-                            val postId = post.toULong().toLong()
                             store.updatePost(postId) { value ->
                                 value.put("likes", JSONArray(likes.map { like -> JSONObject().apply { put("id", like.wxId); put("name", like.displayName) } }))
                             }
                             val current = decodeEntry(store.post(postId) ?: JSONObject())
-                            native.apply(postId, current, current, true, false)
+                            check(native.apply(postId, current, previous, true, false)) { "伪集赞保存失败" }
                         }
-                    }, {}, "伪集赞", "保存", false)
+                    }
                 }
             }
         } catch (error: Throwable) { context.report(error) }
@@ -153,19 +155,29 @@ object SnsFakeFeature {
         native: FakeInteractionNative, activity: Activity, post: String) {
         try {
             context.submit {
-                val contacts = ForwardContacts(host).load(true, false)
+                val postId = post.toULong().toLong()
+                val previous = decodeEntry(store.post(postId) ?: JSONObject())
+                val initial = previous.comments.map { it.authorWxId }.toSet()
+                val contacts = ForwardContacts(host).load(true, false).sortedBy { it.id !in initial }
                 host.main.post {
                     if (!context.isActive()) return@post
-                    host.ui.showContacts(activity, contacts, { selected ->
+                    host.ui.showSelectedContacts(activity, contacts, initial, "伪评论联系人", "保存 / 下一步") { selected ->
+                        if (selected.isEmpty()) {
+                            context.submit {
+                                store.updatePost(postId) { it.remove("comments") }
+                                val current = decodeEntry(store.post(postId) ?: JSONObject())
+                                check(native.apply(postId, current, previous, false, true)) { "伪评论清空失败" }
+                            }
+                            return@showSelectedContacts
+                        }
                         host.ui.showEdit(activity, "评论内容", 5, Bundle().apply {
                             putInt("maxLength", 1000); putBoolean("allowEmpty", false)
                         }) { data ->
                             context.submit {
                                 val text = data.getString("text").orEmpty()
                                 val now = System.currentTimeMillis()
-                                val postId = post.toULong().toLong()
                                 store.updatePost(postId) { value ->
-                                    val existing = value.optJSONArray("comments") ?: JSONArray()
+                                    val existing = JSONArray()
                                     selected.forEach { author -> existing.put(JSONObject().apply {
                                         put("id", UUID.randomUUID().toString()); put("author", author.id); put("name", author.name)
                                         put("text", text); put("time", now)
@@ -173,10 +185,10 @@ object SnsFakeFeature {
                                     value.put("comments", existing)
                                 }
                                 val current = decodeEntry(store.post(postId) ?: JSONObject())
-                                native.apply(postId, current, current, false, true)
+                                check(native.apply(postId, current, previous, false, true)) { "伪评论保存失败" }
                             }
                         }
-                    }, {}, "伪评论联系人", "下一步", false)
+                    }
                 }
             }
         } catch (error: Throwable) { context.report(error) }
@@ -195,6 +207,9 @@ object SnsFakeFeature {
                     // Forward creation is intentionally delegated to the native writer; no network publish path is used.
                     val source = post.toULong().toLong()
                     forward.create(source, text, time.getLong("timeMillis"))
+                    host.main.post {
+                        if (context.isActive()) runCatching { forward.refreshPage(activity) }.onFailure(context::report)
+                    }
                 }
             }
         }

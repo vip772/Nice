@@ -85,9 +85,9 @@ internal class ForwardUi(private val context: FeatureContext,
             "确定", {}, {}, extra = Bundle(extra), edit = onEdit))
     }
     fun showSelectedContacts(activity: Activity, contacts: List<ForwardContact>, initial: Set<String>,
-        title: String, onConfirm: (List<ForwardContact>) -> Unit): DialogHandle =
+        title: String, confirmText: String = "确定", onConfirm: (List<ForwardContact>) -> Unit): DialogHandle =
         open(activity, Page(title, "", 1, contacts.map { it.name to it.id }, contacts.map { false },
-            contacts.map { it.avatar }, "确定", { onConfirm(it.map(contacts::get)) }, {}, extra = Bundle().apply {
+            contacts.map { it.avatar }, confirmText, { onConfirm(it.map(contacts::get)) }, {}, extra = Bundle().apply {
                 putBoolean("allowEmpty", true); putInt("maxSelection", contacts.size.coerceAtLeast(1))
                 putIntArray("initialSelected", contacts.indices.filter { contacts[it].id in initial }.toIntArray())
             }))
