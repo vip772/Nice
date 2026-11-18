@@ -13,7 +13,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 /** Own item IDs only. Fold listeners restore the previous listener only while still ours. */
-internal class SnsForwardMenus(
+internal class SnsForwardMenus @JvmOverloads constructor(
     private val host: ForwardHost,
     private val resolver: SnsForwardContentResolver,
     private val runtime: MessageForwardHooker?,
@@ -58,6 +58,37 @@ internal class SnsForwardMenus(
     private var cleanupQueued = false
     @Volatile private var released = false
 
+    private fun addOwnedMenuItem(menu: android.view.ContextMenu, view: View): MenuItem {
+        val iconName = when (itemId) {
+            0x4e464c4b -> "icons_filled_like"
+            0x4e46434d -> "icons_filled_comment"
+            else -> "icons_filled_share"
+        }
+        var icon = 0
+        for (name in arrayOf(iconName, "icons_filled_share")) {
+            for (type in arrayOf("raw", "drawable")) {
+                icon = view.resources.getIdentifier(name, type, view.context.packageName)
+                if (icon != 0) break
+            }
+            if (icon != 0) break
+        }
+        if (icon != 0) {
+            val method = menu.javaClass.declaredMethods.firstOrNull { m ->
+                m.name == "c" && m.parameterTypes.contentEquals(arrayOf(
+                    Int::class.javaPrimitiveType, Int::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType, CharSequence::class.java, Int::class.javaPrimitiveType))
+            }
+            if (method != null) {
+                method.isAccessible = true
+                runCatching { HostReflection.invoke(method, menu, 0, itemId, 0, title, icon) }
+                menu.findItem(itemId)?.let { return it }
+            }
+        }
+        return menu.add(0, itemId, 0, title).also {
+            if (icon != 0) it.setIcon(icon)
+            else it.setIcon(android.R.drawable.ic_menu_share)
+        }
+    }
     fun install() {
         context.after(locator.bind()) { call ->
             if (closed || !context.isActive()) return@after
@@ -88,7 +119,7 @@ internal class SnsForwardMenus(
                         val snapshot = if (creation.timeline != null)
                             resolver.snapshotFromBoundTimeline(creation.timeline)
                         else resolver.resolve(null, arrayOf(view))
-                        if (snapshot != null) (runtime?.addIconMenuItem(menu, view, 0, itemId, title) ?: menu.add(0, itemId, 0, title))
+                        if (snapshot != null) (runtime?.addIconMenuItem(menu, view, 0, itemId, title) ?: addOwnedMenuItem(menu, view))
                             ?.let { bindings[it] = snapshot }
                     }
                 }

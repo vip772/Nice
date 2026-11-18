@@ -58,6 +58,14 @@ internal class FakeInteractionNative(
         exact(info, "convertFrom", ContentValues::class.java, false, ContentValues::class.java)
     )
 
+    private val improveRecord = Class.forName("im.t6", false, loader)
+    private val improveId = exact(improveRecord, "s0", Long::class.javaPrimitiveType!!, false)
+    val improveReadMethod = exact(improveRecord, "p0", ByteArray::class.java, false)
+    fun improveRowId(row: Any?): Long = if (active() && row != null && improveRecord.isInstance(row))
+        (invoke(improveId, row) as Number).toLong() else 0L
+    fun mergeDisplay(bytes: ByteArray, entry: FakeEntry, likes: Boolean, comments: Boolean): ByteArray =
+        if (active() && suppress.get() != true) codec.merge(bytes, entry, entry, likes, comments) else bytes
+
     /** Success observer only: enqueue the scalar ID; do not modify/retain its row. */
     val storedMethod: Method = exact(store, "x4", Boolean::class.javaPrimitiveType!!, false,
         Long::class.javaPrimitiveType!!, info)

@@ -119,6 +119,13 @@ public final class FeatureRegistry implements AutoCloseable {
             return Objects.equals(next.get(HomeExtensionSettings.ENABLED.id()), previous.get(HomeExtensionSettings.ENABLED.id()));
         if (ScriptPluginSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(ScriptPluginSettings.ENABLED.id()), previous.get(ScriptPluginSettings.ENABLED.id()));
+        if (SnsFakeSettings.owns(definition.id())) {
+            String records = SnsFakeSettings.keys(definition.id()).records().id();
+            for (SettingKey<?> key : definition.settings()) {
+                if (!key.id().equals(records) && !Objects.equals(next.get(key.id()), previous.get(key.id()))) return false;
+            }
+            return true;
+        }
         if (!AutoRedPacketSettings.ID.equals(definition.id())) return next.equals(previous);
         for (SettingKey<?> key : definition.settings()) {
             if (key.backupPolicy() != com.nice.mm.core.config.BackupPolicy.INCLUDE) continue;

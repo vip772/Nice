@@ -49,12 +49,13 @@ def run(work):
     paths.extend(root / 'scripts/fixtures/balance' / name for name in ('CustomBalanceRuntimeChecks.java', 'ModificationBudgetChecks.java', 'BalanceCoexistenceChecks.java'))
     paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
+    paths.extend((root / 'scripts/fixtures/forward/im').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
-    for suite in ('ChatBindingChecks', 'ForwardChecks', 'ForwardContactChecks', 'ForwardPickerChecks', 'ForwardVoiceChecks', 'ForwardFavoriteChecks', 'ForwardSnsMenuChecks', 'ForwardSnsEditorChecks', 'ForwardDownloadsChecks', 'ForwardSharedChecks', 'ForwardOwnershipChecks', 'ForwardCombinationChecks', 'ForwardShareFilesChecks'):
+    for suite in ('SnsFakeSharedChecks', 'ChatBindingChecks', 'ForwardChecks', 'ForwardContactChecks', 'ForwardPickerChecks', 'ForwardVoiceChecks', 'ForwardFavoriteChecks', 'ForwardSnsMenuChecks', 'ForwardSnsEditorChecks', 'ForwardDownloadsChecks', 'ForwardSharedChecks', 'ForwardOwnershipChecks', 'ForwardCombinationChecks', 'ForwardShareFilesChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
                         '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)

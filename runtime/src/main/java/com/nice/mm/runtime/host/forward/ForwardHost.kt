@@ -11,7 +11,7 @@ import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.platform.MessageStorage
 import java.lang.ref.WeakReference
-internal class ForwardHost(val context: FeatureContext, val application: Application) : AutoCloseable {
+internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext, val application: Application, initializeDisk: Boolean = true) : AutoCloseable {
     val loader: ClassLoader = application.classLoader
     val targets = ForwardTargets(context, loader)
     internal val directory: HostDirectory = context.capability(HostDomains.DIRECTORY).get()
@@ -28,7 +28,8 @@ internal class ForwardHost(val context: FeatureContext, val application: Applica
     @Volatile private var talker = ""
     @Volatile private var closed = false
     val main = ForwardHandler(context)
-    val disk = ForwardDisk(context, application)
+    val disk by lazy { ForwardDisk(context, application) }
+    init { if (initializeDisk) disk }
     val payloads = WeChatRetransmitPayloadFactory(this)
     val voices by lazy { ForwardVoices(this) }
     val images by lazy { ForwardImages(this) }

@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 object SnsFakeFeature {
     @JvmStatic fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
-        val host = ForwardHost(context, application)
+        val host = ForwardHost(context, application, initializeDisk = false)
         context.own(host)
         val resolver = SnsForwardContentResolver(host) { _, error -> if (error != null) context.report(error) }
         context.own(resolver)
@@ -43,15 +43,23 @@ object SnsFakeFeature {
                     result
                 }
             }
+            context.modify(native.improveReadMethod) { call ->
+                val result = call.proceed()
+                val id = native.improveRowId(call.receiver())
+                val saved = store.post(id)
+                if (id != 0L && saved != null && result is ByteArray)
+                    native.mergeDisplay(result, decodeEntry(saved), likes, comments)
+                else result
+            }
             context.after(native.storedMethod) { call ->
                 val id = (call.argument(0) as? Number)?.toLong() ?: return@after
-                if (context.isActive) context.submit {
+                if (call.result() == true && context.isActive && store.post(id) != null) context.submit {
                     val entry = decodeEntry(store.post(id) ?: JSONObject())
                     runCatching { native.apply(id, entry, entry, likes, comments) }
                         .onFailure { if (context.isActive) context.report(it) }
                 }
             }
-            installReplyGuards(context, native, store)
+            if (context.id() == S.COMMENT_ID) installReplyGuards(context, native, store)
             if (store.token != 0) context.submit {
                 val ids = store.snapshot().keys().asSequence().mapNotNull { it.toULongOrNull()?.toLong() }.toList()
                 runCatching {
@@ -65,9 +73,9 @@ object SnsFakeFeature {
         } else interactionNative = null
         val itemId = when (context.id()) { S.LIKE_ID -> 0x4e464c4b; S.COMMENT_ID -> 0x4e46434d; else -> 0x4e464657 }
         val title = when (context.id()) {
-            S.LIKE_ID -> S.menuText(context.setting(S.LIKE_MENU_TEXT), "伪集赞[N]")
-            S.COMMENT_ID -> S.menuText(context.setting(S.COMMENT_MENU_TEXT), "伪评论[N]")
-            else -> S.menuText(context.setting(S.FORWARD_MENU_TEXT), "伪转发[N]")
+            S.LIKE_ID -> S.menuText(context.setting(S.LIKE_MENU_TEXT), "伪集赞")
+            S.COMMENT_ID -> S.menuText(context.setting(S.COMMENT_MENU_TEXT), "伪评论")
+            else -> S.menuText(context.setting(S.FORWARD_MENU_TEXT), "伪转发")
         }
         val hidden = when (context.id()) {
             S.LIKE_ID -> context.setting(S.LIKE_HIDE_MENU)

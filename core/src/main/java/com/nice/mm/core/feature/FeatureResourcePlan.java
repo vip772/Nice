@@ -60,7 +60,7 @@ public final class FeatureResourcePlan {
         addAdapter(result, "payment_message_sharing", 2);
         addAdapter(result, "chat_message_binding", 3);
         addAdapter(result, "forward_menu_sharing", 8);
-        addAdapter(result, "sns_fake_shared", 6);
+        addAdapter(result, "sns_fake_shared", 7);
         addAdapter(result, "game_emoji_send_sharing", 1);
         addAdapter(result, "home_surface_sharing", 3);
         addAdapter(result, "view_group_touch_sharing", 3);

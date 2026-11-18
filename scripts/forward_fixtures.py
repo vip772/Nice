@@ -3,6 +3,7 @@ from pathlib import Path
 
 def extend(fixtures):
     result = dict(fixtures)
+    result["android/os/Bundle.java"] = result["android/os/Bundle.java"].replace("public void putBinder", "public void putAll(Bundle other){values.putAll(other.values);extra.putAll(other.extra);}public void putBinder")
     result['kj5/i4.java'] = (Path(__file__).parent / 'fixtures/forward/kj5/i4.java').read_text()
     result['android/app/Dialog.java'] = 'package android.app;public class Dialog implements android.content.DialogInterface {public void cancel(){}public void dismiss(){}}'
     result['android/app/AlertDialog.java'] = result['android/app/AlertDialog.java'].replace('implements android.content.DialogInterface', 'extends Dialog')

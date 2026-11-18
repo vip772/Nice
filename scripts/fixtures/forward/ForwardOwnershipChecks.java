@@ -76,8 +76,8 @@ public final class ForwardOwnershipChecks {
             View.OnLongClickListener replacement=v->false;
             if(mode==3)onUi(()->view.setOnLongClickListener(replacement));
             try{menus.close();Handler.drain();}finally{Handler.rejecting=false;}
-            var model=captured.getClass().getDeclaredField("model");model.setAccessible(true);
-            check(model.get(captured)==null,"Native model cleared immediately even when restore fails");
+            var model=captured.getClass().getDeclaredField("owners");model.setAccessible(true);
+            check(((Map<?,?>)model.get(captured)).isEmpty(),"Native model cleared immediately even when restore fails");
             if(mode==1||mode==2){
                 check(!((DeferredCleanup)menus).cleanupComplete(),"Rejected/failed restoration remains owned");
                 check(captured.onLongClick(view)&&originalCalls.get()==1,"Closed binding delegates to original");

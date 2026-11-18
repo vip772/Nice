@@ -14,6 +14,27 @@ import java.util.Set;
 public final class SnsFakeSettingChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
+        var same = com.nice.mm.core.feature.FeatureRegistry.class.getDeclaredMethod("sameInstallation",
+                com.nice.mm.core.feature.FeatureDefinition.class, Map.class, Map.class);
+        same.setAccessible(true);
+        for (var definition : FeatureDefinitions.all()) {
+            if (!SnsFakeSettings.owns(definition.id())) continue;
+            var before = new HashMap<String,Object>();
+            for (var key : definition.settings()) before.put(key.id(), key.defaultValue());
+            var after = new HashMap<>(before);
+            var keys = SnsFakeSettings.keys(definition.id());
+            for (int round = 0; round < 20; round++) {
+                after.put(keys.records().id(), "{" + round + "}");
+                check((Boolean) same.invoke(null, definition, after, before));
+                check((Boolean) same.invoke(null, definition, before, after));
+            }
+            after.put(keys.enabled().id(), true);
+            check(!(Boolean) same.invoke(null, definition, after, before));
+            after.put(keys.enabled().id(), false);
+            after.put(keys.clear().id(), 1);
+            check(!(Boolean) same.invoke(null, definition, after, before));
+        }
+        check(SnsFakeSettings.menuText("伪集赞[" + "N]", "伪集赞").equals("伪集赞"));
         var schema = ConfigSchema.standard();
         var ids = Set.of(SnsFakeSettings.LIKE_ID, SnsFakeSettings.COMMENT_ID, SnsFakeSettings.FORWARD_ID);
         check(FeatureDefinitions.all().stream().filter(d -> ids.contains(d.id())).count() == 3);

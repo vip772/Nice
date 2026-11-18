@@ -41,6 +41,7 @@ class FakeForwardNative(
     private val unregister: (Long) -> Unit
 ) : AutoCloseable {
     private val native = Native(loader)
+    private val updates = com.nice.mm.runtime.host.sns.SnsImproveUpdates(context, loader)
     private val initialAccount = account().takeIf { it.isNotBlank() } ?: throw HostNotReadyException()
     private val closed = AtomicBoolean()
     private val installing = AtomicBoolean()
@@ -126,6 +127,7 @@ class FakeForwardNative(
         requireStorage(storage)
         val stored = lookup(storage, id) ?: error("Inserted SNS row cannot be verified")
         check(native.sequence.get(stored)?.toString()?.toBigIntegerOrNull() == unsigned(id))
+        updates.publish(id, native.database.get(storage))
         requestRefresh()
         id
     }
@@ -381,6 +383,7 @@ class FakeForwardNative(
         val timelineConstructor = line.getDeclaredConstructor().apply { isAccessible = true }
         val objectConstructor = obj.getDeclaredConstructor().apply { isAccessible = true }
         val storage = method(type("com.tencent.mm.plugin.sns.model.p4"), "Jj", store, static = true)
+        val database = field(store, "d", type("com.tencent.mm.plugin.sns.storage.p2"))
         val lookup = method(store, "L1", info, long)
         val query = method(store, "Q1", Cursor::class.java, string, int, int)
         val insert = method(store, "M4", int, info)

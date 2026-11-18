@@ -16,7 +16,7 @@ public final class SnsFakeSettings {
     public static final SettingKey<Integer> LIKE_AUTO_SELECT_COUNT = new SettingKey<>(LIKE_ID + ".auto_select_count", LIKE_ID, Integer.class, 50, 1, BackupPolicy.INCLUDE, v -> v >= 1);
     public static final SettingKey<String> LIKE_EXCLUDED_IDS = new SettingKey<>(LIKE_ID + ".excluded_ids", LIKE_ID, String.class, "[]", 1, BackupPolicy.INCLUDE, v -> v.length() <= 262144);
     public static final SettingKey<Boolean> LIKE_HIDE_MENU = new SettingKey<>(LIKE_ID + ".hide_menu", LIKE_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
-    public static final SettingKey<String> LIKE_MENU_TEXT = new SettingKey<>(LIKE_ID + ".menu_text", LIKE_ID, String.class, "伪集赞[N]", 1, BackupPolicy.INCLUDE, v -> v.length() <= 256);
+    public static final SettingKey<String> LIKE_MENU_TEXT = new SettingKey<>(LIKE_ID + ".menu_text", LIKE_ID, String.class, "伪集赞", 1, BackupPolicy.INCLUDE, v -> v.length() <= 256);
     public static final SettingKey<String> LIKE_ENTRIES = new SettingKey<>(LIKE_ID + ".entries", LIKE_ID, String.class, "{}", 1, BackupPolicy.INCLUDE, v -> v.length() <= 262144);
     public static final SettingKey<Integer> LIKE_CLEAR_REQUEST = new SettingKey<>(LIKE_ID + ".clear_request", LIKE_ID, Integer.class, 0, 1, BackupPolicy.INCLUDE, v -> v >= 0);
     public static final List<SettingKey<?>> LIKE_SETTINGS = List.of(LIKE_ENABLED, LIKE_USE_NON_FRIENDS, LIKE_RANDOM_ORDER, LIKE_AUTO_SELECT, LIKE_AUTO_SELECT_COUNT, LIKE_EXCLUDED_IDS, LIKE_HIDE_MENU, LIKE_MENU_TEXT, LIKE_ENTRIES, LIKE_CLEAR_REQUEST);
@@ -27,7 +27,7 @@ public final class SnsFakeSettings {
     public static final SettingKey<Boolean> COMMENT_ENABLED = new SettingKey<>(COMMENT_ID + ".enabled", COMMENT_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
     public static final SettingKey<Boolean> COMMENT_USE_NON_FRIENDS = new SettingKey<>(COMMENT_ID + ".use_non_friends", COMMENT_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
     public static final SettingKey<Boolean> COMMENT_HIDE_MENU = new SettingKey<>(COMMENT_ID + ".hide_menu", COMMENT_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
-    public static final SettingKey<String> COMMENT_MENU_TEXT = new SettingKey<>(COMMENT_ID + ".menu_text", COMMENT_ID, String.class, "伪评论[N]", 1, BackupPolicy.INCLUDE, v -> v.length() <= 256);
+    public static final SettingKey<String> COMMENT_MENU_TEXT = new SettingKey<>(COMMENT_ID + ".menu_text", COMMENT_ID, String.class, "伪评论", 1, BackupPolicy.INCLUDE, v -> v.length() <= 256);
     public static final SettingKey<Boolean> COMMENT_RANDOM_CONTENT = new SettingKey<>(COMMENT_ID + ".random_content", COMMENT_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
     public static final SettingKey<String> COMMENT_CONTENTS = new SettingKey<>(COMMENT_ID + ".contents", COMMENT_ID, String.class, "[]", 1, BackupPolicy.INCLUDE, v -> v.length() <= 262144);
     public static final SettingKey<String> COMMENT_ENTRIES = new SettingKey<>(COMMENT_ID + ".entries", COMMENT_ID, String.class, "{}", 1, BackupPolicy.INCLUDE, v -> v.length() <= 262144);
@@ -39,7 +39,7 @@ public final class SnsFakeSettings {
     public static final String FORWARD_TITLE = "朋友圈伪转发";
     public static final SettingKey<Boolean> FORWARD_ENABLED = new SettingKey<>(FORWARD_ID + ".enabled", FORWARD_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
     public static final SettingKey<Boolean> FORWARD_HIDE_MENU = new SettingKey<>(FORWARD_ID + ".hide_menu", FORWARD_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
-    public static final SettingKey<String> FORWARD_MENU_TEXT = new SettingKey<>(FORWARD_ID + ".menu_text", FORWARD_ID, String.class, "伪转发[N]", 1, BackupPolicy.INCLUDE, v -> v.length() <= 256);
+    public static final SettingKey<String> FORWARD_MENU_TEXT = new SettingKey<>(FORWARD_ID + ".menu_text", FORWARD_ID, String.class, "伪转发", 1, BackupPolicy.INCLUDE, v -> v.length() <= 256);
     public static final SettingKey<Boolean> FORWARD_DEBUG_LOG = new SettingKey<>(FORWARD_ID + ".debug_log", FORWARD_ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);
     public static final SettingKey<String> FORWARD_IDS = new SettingKey<>(FORWARD_ID + ".ids", FORWARD_ID, String.class, "{}", 1, BackupPolicy.INCLUDE, v -> v.length() <= 262144);
     public static final SettingKey<Integer> FORWARD_CLEAR_REQUEST = new SettingKey<>(FORWARD_ID + ".clear_request", FORWARD_ID, Integer.class, 0, 1, BackupPolicy.INCLUDE, v -> v >= 0);
@@ -58,7 +58,8 @@ public final class SnsFakeSettings {
         return LIKE_ID.equals(id) || COMMENT_ID.equals(id) || FORWARD_ID.equals(id);
     }
     public static String menuText(String value, String fallback) {
-        return value == null || value.isBlank() ? fallback : value.trim();
+        String cleaned = value == null ? "" : value.replace("[N]", "").trim();
+        return cleaned.isBlank() ? fallback : cleaned;
     }
     private SnsFakeSettings() { }
 }

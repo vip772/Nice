@@ -83,10 +83,10 @@ public final class ForwardChecks {
                     var modifying=field(s.services,RuntimeServices.class,"modifying");
                     var used=modifying.getClass().getDeclaredMethod("used",String.class);used.setAccessible(true);
                     int direct=(int)used.invoke(modifying,ID);int shared=(int)used.invoke(modifying,"forward_menu_sharing");
-                    check(direct==23&&shared==3,"Exact modifying partition use");
+                    check(direct==18&&shared==8,"Exact modifying partition use: direct="+direct+" shared="+shared);
                     var owned=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"ownedHandles");
                     var handles=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"handles");
-                    System.out.println("PASS full installer measured budget: direct="+direct+"/24 shared="+shared+"/3 owned="+owned.used(ID)+"/24 handles="+handles.used(ID)+"/64");
+                    System.out.println("PASS full installer measured budget: direct="+direct+"/24 shared="+shared+"/8 owned="+owned.used(ID)+"/24 handles="+handles.used(ID)+"/64");
                 }
                 int installed=attempts;s.values.put(ConfigSchema.LOGGING_ENABLED.id(),cycle%2==0);s.apply();check(attempts==installed,"Unrelated config stable");
                 for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),false);s.apply();s.await();Handler.drain();
@@ -225,7 +225,7 @@ public final class ForwardChecks {
             if(mode==0){
                 check(com.tencent.mm.storage.e9.snapshotReads.get()==2,"All snapshots resolved by worker");
                 check(com.tencent.mm.ui.chatting.component.b5.exits==1,"Exit multi before editor");
-                check(android.content.Context.launched!=null&&"first\n\nsecond".equals(android.content.Context.launched.getStringExtra("Kdescription")),"Ordered editor content");
+                check(android.content.Context.launched!=null&&"first\n\nsecond".equals(android.content.Context.launched.getStringExtra("Kdescription")),"Ordered editor content: "+(android.content.Context.launched==null?"null":android.content.Context.launched.getStringExtra("Kdescription"))+" errors="+s.errors);
             }else check(android.content.Context.launched==null,"Exit failure, rejection/closed or overflow never launches editor");
             check(((Set<?>)field(hooker,MessageForwardHooker.class,"pendingPreparations")).isEmpty(),"Preparation flags released");
             s.errors.clear();
