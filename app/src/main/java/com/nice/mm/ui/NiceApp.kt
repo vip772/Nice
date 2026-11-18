@@ -37,6 +37,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
+            featureRoute == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE || featureRoute?.startsWith(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE + "/") == true -> Categories.GROUP.route
             featureRoute == "profile-extension" || featureRoute == "game-emoji" ||
                     featureRoute == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE -> Categories.ADVANCED.route
             else -> null

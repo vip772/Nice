@@ -156,6 +156,7 @@ public final class HostRuntime implements AutoCloseable {
             String nextPaymentEpoch = reply.getString("paymentEpoch", "");
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
+            com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
             features.apply(configuration, version);
             com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(configuration);
             com.nice.mm.runtime.host.home.HomeServices.configure(configuration);
@@ -170,6 +171,7 @@ public final class HostRuntime implements AutoCloseable {
         } catch (Exception failure) {
             configurationUnavailable = true;
             // Configuration failure disables features; host resume can retry without polling.
+            com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null);
             features.close();
             reportError("config.connect", failure);
             return false;
@@ -287,6 +289,7 @@ public final class HostRuntime implements AutoCloseable {
     }
     private void cleanup() {
         if (!cleanupClaimed.compareAndSet(false, true)) return;
+        com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null);
         try {
             if (observing) {
                 observing = false;

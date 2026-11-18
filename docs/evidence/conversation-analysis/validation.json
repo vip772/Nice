@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "exitCode": 0,
+      "seconds": 86.3
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "exitCode": 0,
+      "seconds": 270.3
+    },
+    {
+      "name": "forward",
+      "command": "python3 scripts/check_forward.py",
+      "exitCode": 0,
+      "seconds": 316.1
+    },
+    {
+      "name": "analysis-sql",
+      "command": "python3 scripts/check_conversation_analysis_sql.py",
+      "exitCode": 0,
+      "seconds": 0.6
+    },
+    {
+      "name": "analysis-logic",
+      "command": "python3 scripts/check_conversation_analysis_logic.py",
+      "exitCode": 0,
+      "seconds": 43.9
+    },
+    {
+      "name": "choice",
+      "command": "python3 scripts/check_choice_ui.py",
+      "exitCode": 0,
+      "seconds": 41.4
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check",
+      "exitCode": 0,
+      "seconds": 5.2
+    }
+  ],
+  "inputs": 1072,
+  "inputsUnchanged": true,
+  "java": "17",
+  "gradleRun": false,
+  "apkBuilt": false,
+  "deviceTested": false,
+  "ciPolled": false,
+  "plReadOnly": true
+}

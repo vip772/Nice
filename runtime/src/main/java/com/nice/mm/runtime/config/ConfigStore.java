@@ -280,7 +280,19 @@ public final class ConfigStore {
         requireWorker();
         synchronized (LOCK) {
             android.os.Bundle result = new android.os.Bundle();
-            result.putByteArray("config", ConfigCodec.encode(SCHEMA, readLocked(), true));
+            Map<String,Object> values = readLocked();
+            result.putByteArray("config", ConfigCodec.encode(SCHEMA, values, true));
+            var enabled = com.nice.mm.core.feature.ConversationAnalysisSettings.ENABLED;
+            if (Boolean.TRUE.equals(values.get(enabled.id()))) {
+                android.os.Bundle analysis = new android.os.Bundle();
+                for (var key : com.nice.mm.core.feature.ConversationAnalysisSettings.ALL_SETTINGS) {
+                    Object value = values.get(key.id());
+                    if (value instanceof Boolean flag) analysis.putBoolean(key.id(), flag);
+                    else if (value instanceof Integer number) analysis.putInt(key.id(), number);
+                    else if (value instanceof String text) analysis.putString(key.id(), text);
+                }
+                result.putBundle("conversationAnalysis", analysis);
+            }
             String epoch = "";
             if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
                 try (PaymentAmountStore amounts = new PaymentAmountStore(context)) { epoch = amounts.epoch(); }
@@ -298,7 +310,10 @@ public final class ConfigStore {
             Map<String,Object> values = readLocked();
             try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
                 android.os.Bundle result = new android.os.Bundle();
-                result.putByteArray("config", ConfigCodec.encode(SCHEMA, values, false));
+                var paymentValues = new TreeMap<>(values);
+                paymentValues.remove(com.nice.mm.core.feature.ConversationAnalysisSettings.KEY_1.id());
+                paymentValues.remove(com.nice.mm.core.feature.ConversationAnalysisSettings.KEY_2.id());
+                result.putByteArray("config", ConfigCodec.encode(SCHEMA, paymentValues, false));
                 result.putString("epoch", amounts.epoch());
                 result.putBoolean("ok", true);
                 return result;

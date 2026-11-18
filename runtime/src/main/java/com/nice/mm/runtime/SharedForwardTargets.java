@@ -15,7 +15,7 @@ final class SharedForwardTargets {
         boolean snsClick = java.util.Set.of("com.tencent.mm.plugin.sns.ui.listener.c", "gk4.c", "gk4.d", "gk4.n0").contains(type)
                 && method.getName().equals("onMMMenuItemSelected") && Arrays.equals(args, new String[]{"android.view.MenuItem", "int"});
         return (snsCreate || snsClick) && (owner.equals("message_forward") || com.nice.mm.core.feature.SnsFakeSettings.owns(owner))
-            || menu && (owner.equals("message_forward") || owner.equals("script_plugins"))
+            || menu && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis"))
             || done && (owner.equals("message_forward") || owner.equals("swipe_quote"));
     }
 }

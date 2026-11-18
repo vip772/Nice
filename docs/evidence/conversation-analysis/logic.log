@@ -1,0 +1,2 @@
+PASS 日周月历史周期、SSE换行/结束/中断/容量/取消、1000分片4次更新
+PASS probe: HTTP 200..499, POST/GET URLs, Bearer, models/JSON/bytes limits, queued callback cancellation, worker disconnect, closed rejection and 20 close cycles; fake connections only

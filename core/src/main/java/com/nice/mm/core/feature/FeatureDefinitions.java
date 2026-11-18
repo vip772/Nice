@@ -79,6 +79,11 @@ public final class FeatureDefinitions {
             CustomBalanceSettings.ROUTE, CustomBalanceSettings.BALANCE_ENABLED, CustomBalanceSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, CustomBalanceSettings.ACTIVATION_SWITCHES,
             new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
+            ConversationAnalysisSettings.ID, ConversationAnalysisSettings.TITLE,
+            "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
+            ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,
+            ConversationAnalysisSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 16,
+            new FeatureBudget(0, 4, 2, 0, 4, 0, 0, 1, 0, 0)), new FeatureDefinition(
             ScriptPluginSettings.ID, "脚本插件", "插件 BeanShell 脚本 启动加载", ScriptPluginSettings.ROUTE,
             ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 80,
             new FeatureBudget(36, 80, 4, 0, 2, 0, 0, 0, 2, 0)), new FeatureDefinition(

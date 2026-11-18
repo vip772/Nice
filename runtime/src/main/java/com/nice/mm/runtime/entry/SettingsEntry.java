@@ -20,13 +20,17 @@ import java.util.function.Consumer;
 public final class SettingsEntry implements AutoCloseable {
     private static final String PREFIX = "com.tencent.mm.plugin.setting.ui.setting_new.";
     private static final String KEY = "com.nice.mm.settings";
+    private static volatile SettingsEntry active;
     private final android.os.IBinder hostSession = new android.os.Binder();
+    private final Application application;
+    private android.os.ResultReceiver settingsTransport;
     private volatile boolean closed;
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
     private final com.nice.mm.runtime.plugin.PluginManagement plugins;
     private SettingsEntry(Application application, ClassLoader loader, Consumer<Throwable> errors) {
+        this.application = application;
         plugins = new com.nice.mm.runtime.plugin.PluginManagement(application, errors);
         transferAccounts = new com.nice.mm.runtime.host.HostTransferAccounts(application, loader);
     }
@@ -40,6 +44,35 @@ public final class SettingsEntry implements AutoCloseable {
         if (!scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
         var pinnedGroups = new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader);
         if (!scope.own(pinnedGroups)) throw new IllegalStateException("Pinned group picker transport rejected");
+        owner.settingsTransport = new android.os.ResultReceiver(null) {
+            @Override protected void onReceiveResult(int code, android.os.Bundle data) {
+                if (owner.closed) return;
+                if (code == 20) { contacts.request(data); return; }
+                if (code == 23 && data != null) { pinnedGroups.request(data); return; }
+                if (code == 21) { owner.transferAccounts.request(data); return; }
+                if (code == 22) {
+                    if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
+                        owner.plugins.request(data);
+                        return;
+                    }
+                    reconnect.accept(new android.os.ResultReceiver(null) {
+                        @Override protected void onReceiveResult(int result,android.os.Bundle ignored) {
+                            if(owner.closed)return;
+                            if(result==0)owner.plugins.request(data);
+                            else {
+                                android.os.ResultReceiver target=data==null?null:data.getParcelable("reply");
+                                if(target!=null)target.send(1,null);
+                            }
+                        }
+                    });
+                    return;
+                }
+                if (code != 0) return;
+                @SuppressWarnings("deprecation")
+                android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
+                reconnect.accept(reply);
+            }
+        };
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
         Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
         Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
@@ -75,41 +108,12 @@ public final class SettingsEntry implements AutoCloseable {
                     if (!owner.closed) {
                         try {
                             Context context = (Context) args[0];
-                            android.os.ResultReceiver ready = new android.os.ResultReceiver(null) {
-                                @Override protected void onReceiveResult(int code, android.os.Bundle data) {
-                                    if (owner.closed) return;
-                                    if (code == 20) { contacts.request(data); return; }
-                                    if (code == 23 && data != null) { pinnedGroups.request(data); return; }
-                                    if (code == 21) { owner.transferAccounts.request(data); return; }
-                                    if (code == 22) {
-                                        if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
-                                            owner.plugins.request(data);
-                                            return;
-                                        }
-                                        reconnect.accept(new android.os.ResultReceiver(null) {
-                                            @Override protected void onReceiveResult(int result,android.os.Bundle ignored) {
-                                                if(owner.closed)return;
-                                                if(result==0)owner.plugins.request(data);
-                                                else {
-                                                    android.os.ResultReceiver target=data==null?null:data.getParcelable("reply");
-                                                    if(target!=null)target.send(1,null);
-                                                }
-                                            }
-                                        });
-                                        return;
-                                    }
-                                    if (code != 0) return;
-                                    @SuppressWarnings("deprecation")
-                                    android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
-                                    reconnect.accept(reply);
-                                }
-                            };
                             android.os.Bundle session = new android.os.Bundle();
                             session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
                             context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
                                     .putExtras(session)
-                                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(ready)));
+                                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
                         } catch (RuntimeException failure) { errors.accept(failure); }
                     }
                     return null;
@@ -167,9 +171,23 @@ public final class SettingsEntry implements AutoCloseable {
                         errors.accept(failure); return result;
                     }
                 }));
+        active = owner;
+    }
+    public static boolean openRoute(String route) {
+        SettingsEntry owner = active;
+        if (owner == null || owner.closed || owner.settingsTransport == null || route == null || !route.equals("conversation-analysis/ai")) return false;
+        try {
+            android.os.Bundle session = new android.os.Bundle();
+            session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
+            owner.application.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .putExtras(session).putExtra("com.nice.mm.ROUTE", route)
+                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
+            return true;
+        } catch (RuntimeException failure) { return false; }
     }
     private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
         if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");
     }
-    @Override public void close() { closed = true; plugins.close(); transferAccounts.close(); }
+    @Override public void close() { closed = true; settingsTransport = null; if (active == this) active = null; plugins.close(); transferAccounts.close(); }
 }

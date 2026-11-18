@@ -189,5 +189,118 @@ public final class HostDirectory implements AutoCloseable {
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
         return List.copyOf(result);
     }
+    /** Bounded picker rows: group identifier and persisted title, never the full contacts table. */
+    public List<java.util.Map<String, String>> analysisGroups(int maximum) throws Exception {
+        HostEnvironment.requireWorker();
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        if (maximum < 1 || maximum > 200) throw new IllegalArgumentException("Analysis group capacity");
+        Object db = databaseIdentity();
+        String sql = "SELECT substr(username,1,513) AS talker,substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,1025) AS title FROM rcontact WHERE username IN (SELECT chatroomname FROM chatroom) ORDER BY username LIMIT " + maximum;
+        java.util.ArrayList<java.util.Map<String, String>> rows = new java.util.ArrayList<>();
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[0])) {
+            if (cursor == null) throw new IllegalStateException("Analysis group picker unavailable");
+            int talker = cursor.getColumnIndexOrThrow("talker"), title = cursor.getColumnIndexOrThrow("title");
+            while (cursor.moveToNext() && rows.size() < maximum) {
+                String id = cursor.isNull(talker) ? "" : cursor.getString(talker);
+                if (id.isBlank() || id.length() > 512 || !(id.endsWith("@chatroom") || id.endsWith("@im.chatroom"))) continue;
+                String label = cursor.isNull(title) ? "" : cursor.getString(title);
+                if (label.length() > 1024) label = label.substring(0, 1024);
+                rows.add(java.util.Map.of("talker", id, "title", label.isBlank() ? id : label));
+            }
+        }
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        return List.copyOf(rows);
+    }
+    /** Current group title from the account directory. */
+    public String groupTitle(String talker) throws Exception {
+        if (talker == null || talker.length() > 512 ||
+                !(talker.endsWith("@chatroom") || talker.endsWith("@im.chatroom")))
+            throw new IllegalArgumentException("Analysis group identity");
+        return displayName(talker);
+    }
+    /** One bounded aggregate query for the report header. */
+    public java.util.Map<String, Object> analysisSummary(String talker, long start, long end, String self) throws Exception {
+        validateAnalysisRequest(talker, start, end, self);
+        HostEnvironment.requireWorker();
+        Object db = databaseIdentity();
+        String sender = "CASE WHEN isSend=1 THEN ? WHEN instr(content, ':'||char(10))>0 THEN substr(content,1,instr(content,':'||char(10))-1) WHEN instr(content,':')>0 THEN substr(content,1,instr(content,':')-1) ELSE NULL END";
+        String sql = "SELECT (SELECT COUNT(*) FROM message WHERE talker=?) AS historyTotal,"
+                + "COUNT(*) AS periodTotal,COUNT(DISTINCT " + sender + ") AS speakers,"
+                + "SUM(CASE WHEN content IS NOT NULL AND length(content)>0 THEN 1 ELSE 0 END) AS textCount,"
+                + "SUM(CASE WHEN instr(content,'?')>0 OR instr(content,'？')>0 THEN 1 ELSE 0 END) AS questionCount,"
+                + "SUM(CASE WHEN instr(content,'哈哈')>0 OR instr(content,'笑')>0 THEN 1 ELSE 0 END) AS laughCount,"
+                + "COUNT(DISTINCT " + sender + ") AS activeMembers FROM message "
+                + "WHERE talker=? AND type NOT IN (10000) AND createTime>=? AND createTime<=?";
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql,
+                new String[]{talker, self, self, talker, Long.toString(start), Long.toString(end)})) {
+            if (cursor == null || !cursor.moveToFirst()) return java.util.Map.of();
+            java.util.LinkedHashMap<String, Object> row = new java.util.LinkedHashMap<>();
+            for (String name : new String[]{"historyTotal", "periodTotal", "speakers", "textCount", "questionCount", "laughCount", "activeMembers"}) {
+                int index = cursor.getColumnIndexOrThrow(name);
+                row.put(name, cursor.isNull(index) ? 0L : cursor.getLong(index));
+            }
+            return java.util.Map.copyOf(row);
+        }
+    }
+    /** Top 50 ranked message senders, with identities and counts only. */
+    public List<java.util.Map<String, Object>> analysisRanking(String talker, long start, long end, String self) throws Exception {
+        validateAnalysisRequest(talker, start, end, self);
+        HostEnvironment.requireWorker();
+        Object db = databaseIdentity();
+        String sender = "CASE WHEN isSend=1 THEN ? WHEN instr(content, ':'||char(10))>0 " +
+                "THEN substr(content,1,instr(content,':'||char(10))-1) " +
+                "WHEN instr(content,':')>0 THEN substr(content,1,instr(content,':')-1) ELSE NULL END";
+        String sql = "SELECT " + sender + " AS sender,COUNT(*) AS cnt FROM message " +
+                "WHERE talker=? AND type NOT IN (10000) AND createTime>=? AND createTime<=? " +
+                "GROUP BY sender ORDER BY cnt DESC LIMIT 50";
+        java.util.ArrayList<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql,
+                new String[]{self, talker, Long.toString(start), Long.toString(end)})) {
+            if (cursor == null) throw new IllegalStateException("Analysis ranking unavailable");
+            int senderIndex = cursor.getColumnIndexOrThrow("sender");
+            int countIndex = cursor.getColumnIndexOrThrow("cnt");
+            while (cursor.moveToNext() && rows.size() < 50) {
+                String id = cursor.isNull(senderIndex) ? "" : cursor.getString(senderIndex);
+                if (id == null || id.isBlank() || id.endsWith("@chatroom") || id.endsWith("@im.chatroom")) continue;
+                rows.add(java.util.Map.of("sender", id, "count", Math.max(0, cursor.getInt(countIndex))));
+            }
+        }
+        return List.copyOf(rows);
+    }
+    /** Bounded rows for frequency/activity calculations; content never exceeds 4096 chars per row. */
+    public List<java.util.Map<String, Object>> analysisMessages(String talker, long start, long end, int limit) throws Exception {
+        validateAnalysisRequest(talker, start, end, "");
+        HostEnvironment.requireWorker();
+        if (limit < 1 || limit > 1500) throw new IllegalArgumentException("Analysis row limit");
+        Object db = databaseIdentity();
+        String sql = "SELECT substr(content,1,4097) AS content,type,createTime,isSend FROM message " +
+                "WHERE talker=? AND type=1 AND createTime>=? AND createTime<=? " +
+                "ORDER BY createTime DESC LIMIT " + limit;
+        java.util.ArrayList<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();
+        int totalChars = 0;
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql,
+                new String[]{talker, Long.toString(start), Long.toString(end)})) {
+            if (cursor == null) throw new IllegalStateException("Analysis messages unavailable");
+            int content = cursor.getColumnIndexOrThrow("content");
+            int type = cursor.getColumnIndexOrThrow("type");
+            int time = cursor.getColumnIndexOrThrow("createTime");
+            int sent = cursor.getColumnIndexOrThrow("isSend");
+            while (cursor.moveToNext()) {
+                String text = cursor.isNull(content) ? "" : cursor.getString(content);
+                if (text.length() > 4096 || (totalChars += text.length()) > 3 * 1024 * 1024)
+                    throw new java.util.concurrent.RejectedExecutionException("Analysis text capacity");
+                rows.add(java.util.Map.of("content", text, "type", cursor.getInt(type),
+                        "time", cursor.getLong(time), "sent", cursor.getInt(sent)));
+            }
+        }
+        return List.copyOf(rows);
+    }
+    private static void validateAnalysisRequest(String talker, long start, long end, String self) {
+        if (talker == null || talker.length() > 512 ||
+                !(talker.endsWith("@chatroom") || talker.endsWith("@im.chatroom")) ||
+                start < 0 || end < start || end > System.currentTimeMillis() + 86400000L ||
+                self == null || self.length() > 512)
+            throw new IllegalArgumentException("Invalid analysis query");
+    }
     @Override public void close() { closed = true; }
 }

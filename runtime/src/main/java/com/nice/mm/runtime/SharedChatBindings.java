@@ -77,7 +77,7 @@ final class SharedChatBindings {
 
     private static int order(String feature) {
         return switch (feature) {
-            case "game_emoji_result", "message_details", "message_forward" -> 0;
+            case "game_emoji_result", "message_details", "message_forward", "conversation_analysis" -> 0;
             case "home_side_panel", "home_extension" -> 0;
             case "pinned_groups" -> 1;
             case "four_page_immersive", "swipe_quote" -> 2;

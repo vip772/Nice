@@ -74,6 +74,11 @@ internal object FeatureScreens {
             MessageForwardPage(model)
             return
         }
+        if (route == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE ||
+            route.startsWith(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE + "/")) {
+            ConversationAnalysisPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == "swipe-quote") {
             SwipeQuotePage(model)
             return
@@ -129,6 +134,10 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("首页扩展", style = MaterialTheme.typography.titleMedium)
                     }
+                }
+            } else if (category == Categories.GROUP) {
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
             } else if (category == Categories.CHAT) {
                 OutlinedCard(onClick = { navigate(PinnedGroupSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {

@@ -46,6 +46,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.transfer.AutoTransferFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.CustomBalanceSettings.ID,
                         context -> com.nice.mm.runtime.features.balance.CustomBalanceFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.ConversationAnalysisSettings.ID,
+                        context -> com.nice.mm.runtime.features.conversationanalysis.ConversationAnalysisFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ScriptPluginSettings.ID,
                         context -> com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ProfileExtensionSettings.ID,
