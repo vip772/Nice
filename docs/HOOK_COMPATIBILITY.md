@@ -1,3 +1,5 @@
+> 1.0.81聊天工具：快捷已读使用LauncherUI继承的MMFragmentActivity触摸目标，排除加号菜单；移除拦截三开关按选中路径安装，输入1／通话11／转发3目标。未扩展既有共享白名单，所有资源FeatureContext归属，配置／输入异常及回滚范围见[本轮审查](evidence/chat-utilities/REVIEW.md)。新版实机待验收；群聊分析上版用户确认成功单独登记。
+
 > 1.0.76朋友圈正文同步提示：支持类型sourceType0的保留写入同步标记，独占removeSourceFlag Hook替换为精确实例f2.Y4(long,SnsInfo):boolean成功作用域，继承im.ua.convertTo返回独立副本。只在原生写入成功后发布已有正文，刷新合并／异常恢复／关闭隔离保持；三后端共享白名单、顺序及预算不变。真实新版WCDB仍进入compat.updateWithOnConflict，Y4-only仅为边界替身。三候选同时存在的夹具动态含旧主页22／仅评论4／同开26目标，实际设备按加载后端计数。完整签名、资源、关联回归及实机边界见[本轮审查](evidence/sns-anti-recall/write-repair/REVIEW.md)。
 
 > 1.0.75朋友圈动态安装等待修复：只在动态开启安装时调用精确gp0.j1.a():boolean，并仅将b41.c转换为模块未就绪；评论算法、Hook、共享白名单及预算不变。复用既有回滚与五次有界恢复；仅评论不依赖新就绪入口，同开等待仍按现有共用注册整体回滚。六组最终检查退出0，冷启动／竞态旧失败与20轮新恢复、共享两序／清理边界及旧q2.I误读更正见[本轮审查](evidence/sns-anti-recall/startup-repair/REVIEW.md)。真实服务器／ART／UI／性能待验收。

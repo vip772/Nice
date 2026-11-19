@@ -10,6 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.QuickReadSettings
+import com.nice.mm.core.feature.RemoveRestrictionsSettings
 
 private enum class Destination(val label: String, val icon: ImageVector) {
     HOME("首页", Icons.Outlined.Home), FEATURES("功能", Icons.Outlined.Widgets),
@@ -36,6 +38,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive") -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
+            featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE || featureRoute?.startsWith(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE + "/") == true -> Categories.GROUP.route
             featureRoute == "profile-extension" || featureRoute == "game-emoji" ||

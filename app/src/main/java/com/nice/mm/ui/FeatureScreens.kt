@@ -9,6 +9,8 @@ import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
+import com.nice.mm.core.feature.QuickReadSettings
+import com.nice.mm.core.feature.RemoveRestrictionsSettings
 import com.nice.mm.core.feature.SnsAntiRecallSettings
 
 internal object FeatureScreens {
@@ -79,6 +81,14 @@ internal object FeatureScreens {
             ConversationAnalysisPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == QuickReadSettings.ROUTE) {
+            QuickReadPage(model)
+            return
+        }
+        if (route == RemoveRestrictionsSettings.ROUTE || route.startsWith(RemoveRestrictionsSettings.ROUTE + "/")) {
+            RemoveRestrictionsPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == "swipe-quote") {
             SwipeQuotePage(model)
             return
@@ -140,6 +150,12 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
             } else if (category == Categories.CHAT) {
+                listOf(QuickReadSettings.ROUTE to QuickReadSettings.TITLE,
+                    RemoveRestrictionsSettings.ROUTE to RemoveRestrictionsSettings.TITLE).forEach { (target, title) ->
+                    OutlinedCard(onClick = { navigate(target) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(PinnedGroupSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(PinnedGroupSettings.TITLE, style = MaterialTheme.typography.titleMedium)

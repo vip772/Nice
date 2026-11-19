@@ -1,0 +1,25 @@
+Lcom/tencent/mm/ui/chatting/component/cn;->u0(I)V /tmp/wechat8078_dex/classes11.dex 1
+Lcom/tencent/mm/ui/transmit/SelectConversationUI;->s8(Z)Z /tmp/wechat8078_dex/classes12.dex 17
+Lcom/tencent/mm/ui/mvvm/MvvmContactListUI;->onCreate(Landroid/os/Bundle;)V /tmp/wechat8078_dex/classes.dex 1
+Lsr5/d5;->F7()Lof5/a; /tmp/wechat8078_dex/classes.dex 1
+Lao5/o;->getIntent()Landroid/content/Intent; /tmp/wechat8078_dex/classes2.dex 17
+Lcom/tencent/mm/sdk/event/IEvent;->e()Z /tmp/wechat8078_dex/classes11.dex 17
+Lcom/tencent/mm/ui/chatting/viewitems/nq;->g(Lgk5/d;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/plugin/msgquote/model/MsgQuoteItem;)Z /tmp/wechat8078_dex/classes12.dex 9
+Lcom/tencent/mm/ui/MMFragmentActivity;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z /tmp/wechat8078_dex/classes16.dex 1
+Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a; /tmp/wechat8078_dex/classes11.dex 9
+Lcom/tencent/mm/plugin/messenger/foundation/h2;->ej()Lcom/tencent/mm/storage/l4; /tmp/wechat8078_dex/classes8.dex 1
+Lcom/tencent/mm/plugin/messenger/foundation/h2;->lj()Lcom/tencent/mm/storage/f9; /tmp/wechat8078_dex/classes8.dex 1
+Lcom/tencent/mm/storage/l4;->b0(Ljava/lang/String;)Z /tmp/wechat8078_dex/classes8.dex 1
+Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String; /tmp/wechat8078_dex/classes11.dex 1
+Lcom/tencent/mm/storage/f9;->O3(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9; /tmp/wechat8078_dex/classes11.dex 1
+Lcom/tencent/mm/storage/f9;->Ic(JLcom/tencent/mm/storage/e9;)I /tmp/wechat8078_dex/classes11.dex 1
+Lpq/b;->C(Landroid/content/Context;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->D(Landroid/content/Context;Landroid/content/DialogInterface$OnClickListener;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->e(Landroid/content/Context;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->f(Landroid/content/Context;Landroid/content/DialogInterface$OnClickListener;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->h(Landroid/content/Context;ZLandroid/content/DialogInterface$OnClickListener;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->i(Landroid/content/Context;ZLandroid/os/Bundle;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->v(Landroid/content/Context;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->w(Landroid/content/Context;Landroid/content/DialogInterface$OnClickListener;)Z /tmp/wechat8078_dex/classes16.dex 9
+Lpq/b;->H()Z /tmp/wechat8078_dex/classes16.dex 9
+PASS 24 exact native contracts for 3180; declaration checks, not ART or device execution

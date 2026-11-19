@@ -79,6 +79,15 @@ public final class FeatureDefinitions {
             CustomBalanceSettings.ROUTE, CustomBalanceSettings.BALANCE_ENABLED, CustomBalanceSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, CustomBalanceSettings.ACTIVATION_SWITCHES,
             new FeatureBudget(24, 32, 32, 0, 0, 64, 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
+            QuickReadSettings.ID, QuickReadSettings.TITLE, "聊天功能 拖拽已读 一键已读 未读角标",
+            QuickReadSettings.ROUTE, QuickReadSettings.ENABLED, List.of(QuickReadSettings.ENABLED),
+            Set.of("com.tencent.mm"), Set.of(3180L), 12,
+            new FeatureBudget(1, 5, 4, 0, 1, 0, 0, 1, 0, 0)), new FeatureDefinition(
+            RemoveRestrictionsSettings.ID, RemoveRestrictionsSettings.TITLE,
+            "聊天功能 拦截正在输入上报 屏蔽正在输入 移除通话媒体限制 移除转发限制",
+            RemoveRestrictionsSettings.ROUTE, RemoveRestrictionsSettings.TYPING,
+            List.copyOf(RemoveRestrictionsSettings.SWITCHES), Set.of("com.tencent.mm"), Set.of(3180L), 20,
+            RemoveRestrictionsSettings.SWITCHES, new FeatureBudget(14, 15, 0, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(
             ConversationAnalysisSettings.ID, ConversationAnalysisSettings.TITLE,
             "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
             ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,
