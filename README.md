@@ -1,3 +1,5 @@
+> Nice 1.0.82（91）：修复 N转发冷启动账号等待，以及移除通话媒体限制与「保留自己撤回」同开时的原生事件 Hook 冲突。两条异常均在旧版对照中复现，修复版定向回归通过；实机复测待验收。见[修复记录](docs/evidence/chat-log-repair/REVIEW.md)。
+
 > Nice 1.0.81（90）：按pl/dev原逻辑移植「聊天功能 → 快捷已读／移除拦截」。快捷已读仅底部角标拖动、不注入加号；移除拦截汇总正在输入／通话媒体／转发限制三个独立开关，四字段默认关闭、统一备份，二三级使用Nice主题。FeatureContext管理Hook／任务／回执和主线程清理，版本3180原生签名、16配置状态、8拦截状态、20转发来源与上限组合、80启停、15处失败回滚及与N转发共存定向检查通过。新两功能实机、Android/R8和长期性能待验收；群聊分析1.0.80/410a328已由用户确认实机成功。未Gradle/APK、不操作手机、不跟踪CI，pl只读。见[功能说明](docs/CHAT_UTILITIES.md)及[本轮核对](docs/evidence/chat-utilities/REVIEW.md)。以下保留历史快照。
 
 > Nice 1.0.80（89）：新增独立「功能 → 群聊功能 → 群聊分析」，从pl/dev移植核心统计、周期、排行、近期活跃检测、AI总结与截图群聊发送。删除指定七图表，报告改浅粉／深色浅蓝弹窗，设置使用Nice主题；14项统一配置，两项API密钥明确排除备份。真实安装器与N转发菜单双向关闭和80轮启停、本地核心／完整SDK/Compose／统计SQL／流式与接口取消检查通过。实机、Android/R8及长期性能待验收；未运行Gradle/APK、不操作手机、不追踪CI，pl只读。见[功能说明](docs/CONVERSATION_ANALYSIS.md)及[交付核对](docs/evidence/conversation-analysis/REVIEW.md)。以下保留历史快照。

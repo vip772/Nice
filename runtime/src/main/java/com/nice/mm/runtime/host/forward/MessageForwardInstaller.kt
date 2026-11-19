@@ -10,6 +10,8 @@ object MessageForwardInstaller {
     @JvmStatic fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
         check(application.packageName == "com.tencent.mm" && application.packageManager.getPackageInfo(application.packageName, 0).versionName == "8.0.78")
+        // Account-not-ready must reach the registry before opening the disk owner, whose close is asynchronous.
+        val massSendStorage = OfficialMassSendSender.loadStorage(ForwardTargets(context, application.classLoader))
         val host = ForwardHost(context, application)
         context.own(host)
         context.own(host.ui)
@@ -17,7 +19,7 @@ object MessageForwardInstaller {
         val resolver = SnsForwardContentResolver(host, report)
         context.own(resolver)
         context.own(AutoCloseable { host.coordinator.close() })
-        host.coordinator.install()
+        host.coordinator.install(massSendStorage)
         val runtime = MessageForwardHooker(host, resolver, report)
         context.own(AutoCloseable { runtime.destroy() })
         val done = host.targets.exact("Lcom/tencent/mm/ui/transmit/MsgRetransmitUI;->i7(Ljava/lang/String;)V")

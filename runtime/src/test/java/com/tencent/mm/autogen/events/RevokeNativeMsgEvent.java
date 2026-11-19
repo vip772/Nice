@@ -1,1 +1,6 @@
-package com.tencent.mm.autogen.events; public class RevokeNativeMsgEvent { public static int published; public boolean e() { published++; return true; } }
+package com.tencent.mm.autogen.events;
+
+public class RevokeNativeMsgEvent extends com.tencent.mm.sdk.event.IEvent {
+    public static int published;
+    @Override protected boolean publish() { published++; return true; }
+}

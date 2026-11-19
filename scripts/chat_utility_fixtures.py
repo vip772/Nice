@@ -19,7 +19,11 @@ def extend(fixtures):
  public static boolean h(android.content.Context c,boolean x,android.content.DialogInterface.OnClickListener l){return true;}public static boolean i(android.content.Context c,boolean x,android.os.Bundle b){return true;}
  public static boolean v(android.content.Context c){return true;}public static boolean w(android.content.Context c,android.content.DialogInterface.OnClickListener l){return true;}public static boolean H(){return true;}
 }'''
-    f['com/tencent/mm/sdk/event/IEvent.java'] = 'package com.tencent.mm.sdk.event;public class IEvent {public final boolean e(){return true;}}'
+    f['b41/c.java'] = 'package b41;public final class c extends RuntimeException {}'
+    f['dm3/k0.java'] = '''package dm3;public class k0 {
+ public static RuntimeException failure;
+ public static z cj(){if(failure!=null)throw failure;return new z();}
+}'''
     f['fm/g10.java'] = 'package fm;public class g10 {public boolean a=true,b=true,c=true;public String d="original";}'
     f['com/tencent/mm/autogen/events/VoipCheckIsDeviceUsingEvent.java'] = 'package com.tencent.mm.autogen.events;public class VoipCheckIsDeviceUsingEvent extends com.tencent.mm.sdk.event.IEvent {public final fm.g10 g=new fm.g10();}'
     f['com/tencent/mm/plugin/msgquote/model/MsgQuoteItem.java'] = 'package com.tencent.mm.plugin.msgquote.model;public class MsgQuoteItem {}'

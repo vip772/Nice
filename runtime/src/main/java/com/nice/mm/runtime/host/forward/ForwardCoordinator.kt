@@ -7,7 +7,10 @@ internal class SelectedMessagesRuntimeCoordinator(private val host: ForwardHost,
 
     private val state = State(CustomMassSendModuleSender(host, logger),
         SelectedMessageModuleSender(host, logger), OfficialMassSendSender(host, logger))
-    fun install() { check(state.officialSender.install()) }
+    @JvmOverloads
+    fun install(storage: Any? = OfficialMassSendSender.loadStorage(host.targets)) {
+        check(state.officialSender.install(storage))
+    }
     fun close() {
         var failure: Throwable? = null
         listOf<() -> Unit>(state.moduleSender::shutdown, state.selectedModuleSender::shutdown,

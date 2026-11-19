@@ -125,6 +125,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings gameEmojiTargets;
     private final SharedChatBindings homeSurfaceTargets;
     private final SharedChatBindings viewGroupTouchTargets;
+    private final SharedChatBindings eventDispatch;
     private final SharedSnsTargets snsTargets;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
     public RuntimeServices(XposedInterface api, Consumer<Throwable> errors) {
@@ -166,6 +167,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         viewGroupTouchTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "view_group_touch_sharing", callback),
                 handles, errors, SharedViewGroupTouchTargets::accepts, 3);
+        eventDispatch = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "event_dispatch_sharing", callback),
+                handles, errors, (method, owner) -> SharedEventDispatch.acceptsModify(method, owner)
+                        || SharedEventDispatch.acceptsAfter(method, owner), 1);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
@@ -241,6 +246,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     /** Only exact targets and owners admitted by reviewed dedicated adapters share a native hook. */
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
@@ -355,8 +361,11 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 return () -> { handle.close(); quota.close(); };
             } catch (Exception | Error failure) { quota.close(); throw failure; }
         }
-        if (SharedHomeSurfaceTargets.accepts(method, feature) || SharedForwardTargets.accepts(method, feature) || SharedChatBindings.accepts(method, feature)) {
-            SharedChatBindings registry = SharedHomeSurfaceTargets.accepts(method, feature) ? homeSurfaceTargets : SharedForwardTargets.accepts(method, feature) ? forwardTargets : chatBindings;
+        SharedChatBindings registry = SharedEventDispatch.acceptsAfter(method, feature) ? eventDispatch
+                : SharedHomeSurfaceTargets.accepts(method, feature) ? homeSurfaceTargets
+                : SharedForwardTargets.accepts(method, feature) ? forwardTargets
+                : SharedChatBindings.accepts(method, feature) ? chatBindings : null;
+        if (registry != null) {
             AutoCloseable quota = afterSubscriptions.reserve(feature, 1);
             try {
                 AutoCloseable handle = registry.subscribe(method, feature, call -> {

@@ -81,6 +81,8 @@ final class SharedChatBindings {
             case "home_side_panel", "home_extension" -> 0;
             case "pinned_groups" -> 1;
             case "four_page_immersive", "swipe_quote" -> 2;
+            // The self-recall gate precedes the VoIP success observer on IEvent.e().
+            case "remove_restrictions" -> 4;
             default -> 3;
         };
     }

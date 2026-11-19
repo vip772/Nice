@@ -38,8 +38,9 @@ def run(work):
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix',b'viewitems/if'))
     xml=next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp=f'{xml}:/tmp/join-json-20240303.jar:{cp}'
-    subprocess.run(['java','-Dnice.install.source='+str(ns['source']),'-Dnice.install.files='+str(work/'host-files'),
-                    '-cp',runtime_cp,'com.nice.mm.runtime.ChatUtilityRuntimeChecks'],check=True,timeout=100)
+    for suite in ('ChatUtilityRuntimeChecks', 'ChatLogRepairChecks'):
+        subprocess.run(['java','-Dnice.install.source='+str(ns['source']),'-Dnice.install.files='+str(work/'host-files'),
+                        '-cp',runtime_cp,'com.nice.mm.runtime.'+suite],check=True,timeout=100)
     print('PASS chat utility production installers and resource lifecycle; Android/native bodies are explicit fixtures')
 
 if os.environ.get('NICE_CHAT_WORK'):

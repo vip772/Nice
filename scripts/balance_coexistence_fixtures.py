@@ -71,6 +71,7 @@ public class Application extends android.content.Context {
              'com/tencent/mm/storage/e9.java', 'com/tencent/mm/storage/f9.java',
              'com/tencent/mm/modelsimple/b1.java', 'b41/aa.java', 'b41/t.java',
              'rn3/p1.java', 'com/tencent/mm/autogen/events/RevokeNativeMsgEvent.java',
+             'com/tencent/mm/sdk/event/IEvent.java',
              'com/tencent/mm/network/y0.java']
     for name in files:
         result[name] = (root / 'runtime/src/test/java' / name).read_text()

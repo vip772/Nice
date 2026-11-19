@@ -1,6 +1,6 @@
 package com.nice.mm.runtime.host.forward
-import com.nice.mm.core.feature.FeatureContext
 
+import com.nice.mm.core.host.HostNotReadyException
 import android.media.MediaMetadataRetriever
 import android.os.Looper
 import java.io.File
@@ -31,9 +31,9 @@ internal class OfficialMassSendSender(
     @Volatile private var callbackHookInstalled = false
 
     @Synchronized
-    fun install(): Boolean {
+    fun install(storage: Any?): Boolean {
         if (closed) return false
-        val resolved = locateRuntime() ?: return false
+        val resolved = locateRuntime(storage)
         runtime = resolved
         if (callbackHookInstalled) return true
         context.after(resolved.sceneEndMethod) { call -> if (!closed) handleSceneEnd(call.receiver(), call.arguments()) }
@@ -588,12 +588,10 @@ internal class OfficialMassSendSender(
         return configured?.takeIf { it > 0 } ?: DEFAULT_CONTACT_LIMIT
     }
 
-    private fun locateRuntime(): MassSendRuntime {
+    private fun locateRuntime(storage: Any?): MassSendRuntime {
         val scene = host.targets.type("dm3.g0")
         val info = host.targets.type("dm3.y")
         val end = host.targets.exact("Ldm3/g0;->onGYNetEnd(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V")
-        val storageGetter = host.targets.exact("Ldm3/k0;->cj()Ldm3/z;")
-        val storage = KavaReflector.invokeOrThrow(storageGetter, null)
         val protocol = host.targets.type("pc5.kk0")
         fun field(name: String) = protocol.getField(name)
         val emoji = MassSendEmojiRuntime(protocol.getDeclaredConstructor(),
@@ -711,6 +709,18 @@ internal class OfficialMassSendSender(
     }
 
     companion object {
+        fun loadStorage(targets: ForwardTargets): Any? {
+            val getter = targets.exact("Ldm3/k0;->cj()Ldm3/z;")
+            check(Modifier.isStatic(getter.modifiers))
+            return try {
+                KavaReflector.invokeOrThrow(getter, null)
+            } catch (failure: RuntimeException) {
+                // cj() performs the host account check. Do not mask other storage errors.
+                if (failure.javaClass !== targets.type("b41.c")) throw failure
+                throw HostNotReadyException().apply { initCause(failure) }
+            }
+        }
+
         private const val PREFS_NAME = "nice_forward_selected_message_method_cache"
         private const val CACHE_ANCHOR = "official_mass_send_anchor_v1"
         private const val CACHE_EMOJI_CALLBACK = "official_mass_send_emoji_callback_v1"

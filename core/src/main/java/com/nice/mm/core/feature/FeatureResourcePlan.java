@@ -15,7 +15,7 @@ public final class FeatureResourcePlan {
             throw new IllegalArgumentException("Feature declaration capacity exceeded");
         Map<String, FeatureBudget> next = new HashMap<>();
         for (FeatureDefinition definition : definitions) {
-            if (java.util.Set.of("database_write_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing")
+            if (java.util.Set.of("database_write_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing")
                     .contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
                 throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
@@ -64,6 +64,7 @@ public final class FeatureResourcePlan {
         addAdapter(result, "game_emoji_send_sharing", 1);
         addAdapter(result, "home_surface_sharing", 3);
         addAdapter(result, "view_group_touch_sharing", 3);
+        addAdapter(result, "event_dispatch_sharing", 1);
         addAdapter(result, "native_system_notice", Math.toIntExact(total(FeatureBudget::scopedTargets)));
         return Map.copyOf(result);
     }
