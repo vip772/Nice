@@ -35,7 +35,8 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             SnsFakeNavigation.owns(featureRoute) -> Categories.MOMENTS.route
             featureRoute == com.nice.mm.core.feature.SnsAntiRecallSettings.ROUTE -> Categories.MOMENTS.route
-            featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive") -> Categories.APPEARANCE.route
+            featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive",
+                com.nice.mm.core.feature.MonetSettings.ROUTE) -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route

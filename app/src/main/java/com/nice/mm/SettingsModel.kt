@@ -41,6 +41,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         flushEdits()
     }
 
+    fun resetMonet() {
+        updateAll(com.nice.mm.core.feature.MonetSettings.defaults())
+    }
+
     fun <T : Any> value(key: com.nice.mm.core.config.SettingKey<T>): T =
         key.type().cast(configuration[key.id()]) ?: key.defaultValue()
     fun <T : Any> update(key: com.nice.mm.core.config.SettingKey<T>, value: T, deferred: Boolean = false) {

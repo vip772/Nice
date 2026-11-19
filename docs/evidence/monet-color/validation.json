@@ -1,0 +1,77 @@
+{
+  "time": "2026-11-19T23:38:18.741160+08:00",
+  "baseHead": "2cff990eb24505eb5644412652f53f3199782847",
+  "inputCount": 1735,
+  "inputsUnchanged": true,
+  "results": [
+    {
+      "name": "project-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/project-final.log"
+    },
+    {
+      "name": "monet-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/monet-final.log"
+    },
+    {
+      "name": "monet-sdk-final",
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-monet-immersive-final/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "-d",
+        "/tmp/nice-monet-sdk-final-zeykch9_",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/features/monet/MonetFeature.java"
+      ],
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/monet-sdk-final.log"
+    },
+    {
+      "name": "diff-final",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/diff-final.log"
+    }
+  ],
+  "additionalChecks": [
+    {
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/sdk-joint-initial.log",
+      "scope": "All actual runtime/core/script-engine Java and Kotlin compiled against official SDK/API102; subsequent complete compilation also passed inside immersive-final."
+    },
+    {
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/compose.log",
+      "scope": "Actual SettingsModel and all app/Compose pages; app source unchanged afterward except version metadata."
+    },
+    {
+      "command": "NICE_CHAT_WORK=/tmp/nice-monet-immersive-final python3 scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/immersive-final.log",
+      "scope": "All production SDK/API102 compilation plus existing immersive first-chat/resume/shared-consumer JVM fixtures. Does not establish combined Monet/immersive ART or pixels."
+    }
+  ],
+  "scope": "Local source, JVM and SDK checks. No Gradle, APK, ART, device or CI operation. No staging/commit/push."
+}

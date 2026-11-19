@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
+import com.nice.mm.core.feature.MonetSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
 import com.nice.mm.core.feature.QuickReadSettings
 import com.nice.mm.core.feature.RemoveRestrictionsSettings
@@ -26,6 +27,10 @@ internal object FeatureScreens {
         }
         if (route == PinnedGroupSettings.ROUTE || route == PinnedGroupNavigation.manageRoute) {
             PinnedGroupPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
+        if (route == MonetSettings.ROUTE) {
+            MonetPage(model)
             return
         }
         if (route == "home-side-panel" || route.startsWith("home-side-panel/")) {
@@ -135,7 +140,8 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.APPEARANCE) {
-                listOf("home-side-panel" to "首页侧屏", "four-page-immersive" to "四页沉浸").forEach { (route,title) ->
+                listOf(MonetSettings.ROUTE to MonetSettings.TITLE,
+                    "home-side-panel" to "首页侧屏", "four-page-immersive" to "四页沉浸").forEach { (route,title) ->
                     OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                     }

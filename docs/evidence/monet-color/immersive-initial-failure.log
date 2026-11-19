@@ -1,0 +1,455 @@
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisSettingsDialog.kt:299:26: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+                    reply?.getBundle("settings")?.let(ConversationAnalysisRuntimeConfig::configure)
+                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisAiReportView.kt:375:20: warning: 'constructor(p0: CharSequence!, p1: TextPaint!, p2: Int, p3: Layout.Alignment!, p4: Float, p5: Float, p6: Boolean): StaticLayout' is deprecated. Deprecated in Java.
+            return StaticLayout(
+                   ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:567:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:570:13: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            statusBarColor = pageColor(activity)
+            ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:571:13: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            navigationBarColor = pageColor(activity)
+            ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt:42:31: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ChatLivePhotoMethods'.
+        val located = methods ?: return null
+                              ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt:54:45: warning: unnecessary safe call on a non-null receiver of type 'ForwardHost'.
+            ?: runCatching { host.database()?.nativeMessageById(snapshot.msgId) }
+                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/FavoriteMenuItemResolver.kt:52:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:116:47: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.send(P.DISMISS, null)
+                                              ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:119:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.let { connection.remote = it }
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:128:37: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
+                                    ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:132:38: warning: elvis operator (?:) always returns the left operand of non-nullable type 'Array<Any?>'.
+        val args = param.arguments() ?: return
+                                     ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:147:37: warning: unnecessary safe call on a non-null receiver of type 'Array<Any?>'.
+        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:179:37: warning: unnecessary safe call on a non-null receiver of type 'Array<Any?>'.
+        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:487:47: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                val favoriteApi = host.media()?.favorites()
+                                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:840:41: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                val thumb = host.media()?.videos()?.ensureThumbPath(video, "").orEmpty()
+                                        ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1303:44: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                if (!java.util.List::class.java.isAssignableFrom(field.type)) continue
+                                           ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1399:111: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                (candidate.returnType == java.lang.Long.TYPE || candidate.returnType == java.lang.Long::class.java)
+                                                                                                              ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1423:33: warning: no cast needed.
+        return (host.activity() as? Activity)
+                                ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:436:29: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                host.media()?.voices()?.canPrepareMassSend() == true
+                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:499:28: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        return host.media()?.emojis()?.prepareMassSendPayload(source)
+                           ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:504:34: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val voices = host.media()?.voices() ?: return null
+                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:534:34: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val videos = host.media()?.videos()
+                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageMediaFiles.kt:16:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val api = host.media()?.images() ?: return ""
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageMediaFiles.kt:25:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val api = host.media()?.videos() ?: return ""
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:236:40: warning: no cast needed.
+        val activity = host.activity() as? Activity
+                                       ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:286:26: warning: no cast needed.
+        (host.activity() as? Activity)
+                         ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:299:50: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ForwardMessageSender'.
+        val messageApi = host.message().sender() ?: host.messages()
+                                                 ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:310:26: warning: condition is always 'true'.
+            1, 42, 48 -> messageApi != null && !payload?.content.isNullOrBlank()
+                         ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:311:41: warning: condition is always 'true'.
+            49 -> !snapshot.isFile() && messageApi != null && !payload?.content.isNullOrBlank()
+                                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:312:26: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+            3 -> mediaApi?.images()?.canSendSilently() == true && source.isNotBlank() && File(source).isFile
+                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:313:31: warning: condition is always 'true'.
+            34, 43, 47, 62 -> mediaApi != null && source.isNotBlank() &&
+                              ^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:331:54: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ForwardMessageSender'.
+            val messageApi = host.message().sender() ?: host.messages()
+                                                     ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:335:32: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                1 -> messageApi?.sendText(target, content) == true
+                               ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:336:30: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                3 -> mediaApi?.images()?.send(target, plan.source) == true
+                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:337:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                34 -> mediaApi?.voices()?.send(target, plan.source, snapshot.voiceDurationMillis) == true
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:338:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                42 -> messageApi?.sendRaw(target, content, 42) == true
+                                ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:339:35: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                43, 62 -> mediaApi?.videos()?.send(target, plan.source) == true
+                                  ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:340:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                47 -> mediaApi?.sendEmoji(target, plan.source) == true
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:341:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                48 -> messageApi?.sendRaw(target, content, 48) == true
+                                ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:342:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                49 -> messageApi?.sendXml(target, content) == true
+                                ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageSnapshot.kt:91:59: warning: unnecessary safe call on a non-null receiver of type 'ForwardHost'.
+            val stored = runCatching { host.messageStore()?.getMessageById(msgId) }.getOrNull()
+                                                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageSnapshot.kt:100:41: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                    ?.let { host.media()?.voices()?.resolvePath(nativeMessage, it) }
+                                        ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsForwardContentResolver.kt:365:79: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+            fields.any { it.type == Integer.TYPE || it.type == Integer::class.java }
+                                                                              ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsForwardMenus.kt:123:29: warning: unnecessary safe call on a non-null receiver of type 'MenuItem'.
+                            ?.let { bindings[it] = snapshot }
+                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'ForwardVoices'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:81:21: warning: unnecessary safe call on a non-null receiver of type 'ForwardImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:87:21: warning: unnecessary safe call on a non-null receiver of type 'ForwardImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:103:27: warning: unnecessary safe call on a non-null receiver of type 'ForwardVideos'.
+        return host.videos?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:529:71: warning: no cast needed.
+                            val activity = services.currentActivity() as? Activity
+                                                                      ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:619:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'HomeContacts.Contact'.
+                            Contact(id, item!!.displayName().ifBlank { id },
+                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:94:24: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+            var movie: Movie? = null
+                       ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:107:27: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+                    movie=Movie.decodeFile(file.path)
+                          ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:107:33: warning: 'static fun decodeFile(p0: String!): Movie!' is deprecated. Deprecated in Java.
+                    movie=Movie.decodeFile(file.path)
+                                ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:123:52: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Movie'.
+                    movieView=GifView(context,movie!!).also { addView(it,LayoutParams(-1,-1)) }
+                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:127:35: warning: no cast needed.
+                        (drawable as android.graphics.drawable.AnimatedImageDrawable).repeatCount=android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:202:61: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+    private class GifView(context:Context,private val movie:Movie):View(context) {
+                                                            ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:210:22: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            if(movie.width()<=0 || movie.height()<=0) return
+                     ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:210:42: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            if(movie.width()<=0 || movie.height()<=0) return
+                                         ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:213:19: warning: 'fun setTime(p0: Int): Boolean' is deprecated. Deprecated in Java.
+            movie.setTime(((now-start)%movie.duration().coerceAtLeast(100)).toInt())
+                  ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:213:46: warning: 'fun duration(): Int' is deprecated. Deprecated in Java.
+            movie.setTime(((now-start)%movie.duration().coerceAtLeast(100)).toInt())
+                                             ^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:214:51: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            val scale=maxOf(width.toFloat()/movie.width(),height.toFloat()/movie.height())
+                                                  ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:214:82: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            val scale=maxOf(width.toFloat()/movie.width(),height.toFloat()/movie.height())
+                                                                                 ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:216:43: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            canvas.translate((width-movie.width()*scale)/2f,(height-movie.height()*scale)/2f)
+                                          ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:216:75: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            canvas.translate((width-movie.width()*scale)/2f,(height-movie.height()*scale)/2f)
+                                                                          ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:217:45: warning: 'fun draw(p0: Canvas!, p1: Float, p2: Float): Unit' is deprecated. Deprecated in Java.
+            canvas.scale(scale,scale);movie.draw(canvas,0f,0f);canvas.restoreToCount(save)
+                                            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:361:54: warning: 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+        val display=android.graphics.Point().also{wm.defaultDisplay.getSize(it)}
+                                                     ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:361:69: warning: 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+        val display=android.graphics.Point().also{wm.defaultDisplay.getSize(it)}
+                                                                    ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:370:16: warning: 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+            wm.defaultDisplay.getSize(display)
+               ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:370:31: warning: 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+            wm.defaultDisplay.getSize(display)
+                              ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeWeather.kt:399:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+                    check(previous==null || date==previous!!.plusDays(1)); previous=date
+                                                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:285:18: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:286:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:287:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:356:68: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+        val originalSystemUiVisibility = activity.window.decorView.systemUiVisibility
+                                                                   ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:357:54: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+        var originalStatusBarColor = activity.window.statusBarColor
+                                                     ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:358:58: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+        var originalNavigationBarColor = activity.window.navigationBarColor
+                                                         ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:361:33: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                activity.window.navigationBarDividerColor
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:523:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:578:19: warning: expression is unused.
+        release { Unit }
+                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3010:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3815:24: warning: unnecessary safe call on a non-null receiver of type 'String'.
+        return "8.0.78"?.takeIf { it.isNotBlank() }?.also { chatChromeVersionName = it }
+                       ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4119:13: warning: 'when' is exhaustive so 'else' is redundant here.
+            else -> false
+            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4701:48: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+                val desired = window.decorView.systemUiVisibility or IMMERSIVE_FLAGS
+                                               ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4702:38: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+                if (window.decorView.systemUiVisibility != desired)
+                                     ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4703:38: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+                    window.decorView.systemUiVisibility = desired
+                                     ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4705:24: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.statusBarColor != Color.TRANSPARENT)
+                       ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4706:24: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+                window.statusBarColor = Color.TRANSPARENT
+                       ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4707:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor != Color.TRANSPARENT)
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4708:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = Color.TRANSPARENT
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4710:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                if (window.navigationBarDividerColor != Color.TRANSPARENT)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4711:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor = Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4731:30: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+            window.decorView.systemUiVisibility =
+                             ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4732:35: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+                (window.decorView.systemUiVisibility and IMMERSIVE_FLAGS.inv()) or
+                                  ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4735:20: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+        if (window.statusBarColor == Color.TRANSPARENT) {
+                   ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4736:20: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            window.statusBarColor = state.originalStatusBarColor
+                   ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4738:20: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+        if (window.navigationBarColor == Color.TRANSPARENT) {
+                   ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4739:20: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            window.navigationBarColor = state.originalNavigationBarColor
+                   ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4744:24: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarDividerColor == Color.TRANSPARENT
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4746:20: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+            window.navigationBarDividerColor = state.originalNavigationBarDividerColor
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:82:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:91:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:114:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:791:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:802:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1027:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1050:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1509:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadDrag.kt:528:81: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+                        textSize = target.textSizePx / resources.displayMetrics.scaledDensity
+                                                                                ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:150:24: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+            var movie: Movie? = null
+                       ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:181:29: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+                    movie = Movie.decodeFile(file.path)
+                            ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:181:35: warning: 'static fun decodeFile(p0: String!): Movie!' is deprecated. Deprecated in Java.
+                    movie = Movie.decodeFile(file.path)
+                                  ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:210:55: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Movie'.
+                    movieView = GifView(context, movie!!).also { addView(it, LayoutParams(-1, -1)) }
+                                                      ^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:217:35: warning: no cast needed.
+                        (drawable as android.graphics.drawable.AnimatedImageDrawable).repeatCount =
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:353:64: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+    private class GifView(context: Context, private val movie: Movie) : View(context) {
+                                                               ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:372:23: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            if (movie.width() <= 0 || movie.height() <= 0) return
+                      ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:372:45: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            if (movie.width() <= 0 || movie.height() <= 0) return
+                                            ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:375:19: warning: 'fun setTime(p0: Int): Boolean' is deprecated. Deprecated in Java.
+            movie.setTime(((now - start) % movie.duration().coerceAtLeast(100)).toInt())
+                  ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:375:50: warning: 'fun duration(): Int' is deprecated. Deprecated in Java.
+            movie.setTime(((now - start) % movie.duration().coerceAtLeast(100)).toInt())
+                                                 ^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:376:55: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            val scale = maxOf(width.toFloat() / movie.width(), height.toFloat() / movie.height())
+                                                      ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:376:89: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            val scale = maxOf(width.toFloat() / movie.width(), height.toFloat() / movie.height())
+                                                                                        ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:379:32: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+                (width - movie.width() * scale) / 2f,
+                               ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:380:33: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+                (height - movie.height() * scale) / 2f,
+                                ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:383:19: warning: 'fun draw(p0: Canvas!, p1: Float, p2: Float): Unit' is deprecated. Deprecated in Java.
+            movie.draw(canvas, 0f, 0f)
+                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelWeather.kt:712:63: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+                    check(previous == null || date == previous!!.plusDays(1))
+                                                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:42:74: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                        if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:756:39: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                java.util.List::class.java.isAssignableFrom(it.type) &&
+                                      ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:825:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:924:97: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+            (quoteField.type == java.lang.Long.TYPE || quoteField.type == java.lang.Long::class.java)
+                                                                                                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:944:53: warning: unnecessary safe call on a non-null receiver of type 'Method'.
+                    KavaReflector.accessible(method)?.let { result.add(it) }
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1018:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteVisibilityMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1066:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[1] == java.lang.Long.TYPE || types[1] == java.lang.Long::class.java) &&
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1072:25: warning: condition is always 'true'.
+                    if (accessible != null) newQuoteMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1129:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteInfoMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1155:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[0] == java.lang.Long.TYPE || types[0] == java.lang.Long::class.java)
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1158:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteIdMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVoice'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:82:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:88:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS all production SDK/API102 types without production substitutions
+/root/workspace/Nice/scripts/fixtures/forward/SnsFakeSharedChecks.java:21: error: package im does not exist
+  Method method=im.t6.class.getMethod("p0");
+                  ^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_immersive_first_chat.py", line 83, in <module>
+    run(Path(os.environ['NICE_CHAT_WORK']))
+  File "/root/workspace/Nice/scripts/check_immersive_first_chat.py", line 59, in run
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(platform), *map(str, paths)], check=True)
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-cp', '/tmp/nice-monet-immersive-check/platform:/tmp/nice-monet-immersive-check/tests:/tmp/nice-monet-immersive-check/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', '-d', '/tmp/nice-monet-immersive-check/platform', '/tmp/nice-monet-immersive-check/platform/sources/android/os/CancellationSignal.java', '/tmp/nice-monet-immersive-check/platform/sources/android/text/TextUtils.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/ContentValues.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/database/SQLiteDatabase.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/compat/SQLiteDatabase.java', '/tmp/nice-monet-immersive-check/platform/sources/android/database/sqlite/SQLiteDatabase.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/database/SQLiteSession.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/support/CancellationSignal.java', '/tmp/nice-monet-immersive-check/platform/sources/android/database/sqlite/SQLiteSession.java', '/tmp/nice-monet-immersive-check/platform/sources/android/database/sqlite/SQLiteTransactionListener.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/core/Database.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/core/Handle.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/winq/Statement.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/core/PreparedStatement.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/wcdb/compat/SQLiteStatement.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/q16.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/p35.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelbase/q0.java', '/tmp/nice-monet-immersive-check/platform/sources/tn3/e5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/messenger/foundation/a2.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/k4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelbase/p0.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Looper.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Handler.java', '/tmp/nice-monet-immersive-check/platform/sources/com/nice/mm/runtime/host/HostDirectory.java', '/tmp/nice-monet-immersive-check/platform/sources/gp0/j1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelbase/m1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelbase/r1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/model/n6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/model/o6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/model/h6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/model/i6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewReceiveUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNotHookReceiveUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/ui/LuckyMoneyNewDetailUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/ui/LuckyMoneyDetailUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/luckymoney/ui/LuckyMoneyBeforeDetailUI.java', '/tmp/nice-monet-immersive-check/platform/sources/tc2/h6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/o.java', '/tmp/nice-monet-immersive-check/platform/sources/tc2/h5.java', '/tmp/nice-monet-immersive-check/platform/sources/tc2/m3.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/mr0.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/rq0.java', '/tmp/nice-monet-immersive-check/platform/sources/tc2/s2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/x5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/vfs/z6.java', '/tmp/nice-monet-immersive-check/platform/sources/qs5/d2.java', '/tmp/nice-monet-immersive-check/platform/sources/s61/d3.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Build.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/pm/PackageInfo.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/pm/ApplicationInfo.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/pm/PackageManager.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/Context.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/ContentResolver.java', '/tmp/nice-monet-immersive-check/platform/sources/android/app/Application.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/remittance/model/a1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/remittance/model/h1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/wallet_core/utils/x.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/remittance/model/m0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/remittance/model/n0.java', '/tmp/nice-monet-immersive-check/platform/sources/v51/r0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/storage/e9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/storage/f9.java', '/tmp/nice-monet-immersive-check/platform/sources/dx0/r.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/msg/MsgIdTalker.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/pluginsdk/model/app/k0.java', '/tmp/nice-monet-immersive-check/platform/sources/rn3/a1.java', '/tmp/nice-monet-immersive-check/platform/sources/ph5/n0.java', '/tmp/nice-monet-immersive-check/platform/sources/b41/k7.java', '/tmp/nice-monet-immersive-check/platform/sources/qs5/v5.java', '/tmp/nice-monet-immersive-check/platform/sources/v61/d1.java', '/tmp/nice-monet-immersive-check/platform/sources/qv/h1.java', '/tmp/nice-monet-immersive-check/platform/sources/ou5/x.java', '/tmp/nice-monet-immersive-check/platform/sources/pv/p0.java', '/tmp/nice-monet-immersive-check/platform/sources/v61/o.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/feature/emoji/b0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/storage/emotion/EmojiInfo.java', '/tmp/nice-monet-immersive-check/platform/sources/b72/h.java', '/tmp/nice-monet-immersive-check/platform/sources/p95/d.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/emoji/model/EmojiLogic.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/opensdk/modelmsg/WXMediaMessage.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/opensdk/modelmsg/WXFileObject.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/opensdk/modelmsg/WXMiniProgramObject.java', '/tmp/nice-monet-immersive-check/platform/sources/android/util/AtomicFile.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Bundle.java', '/tmp/nice-monet-immersive-check/platform/sources/android/net/Uri.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/ContextWrapper.java', '/tmp/nice-monet-immersive-check/platform/sources/android/app/Activity.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/ViewParent.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/View.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/ViewGroup.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/FrameLayout.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/LinearLayout.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/TextView.java', '/tmp/nice-monet-immersive-check/platform/sources/android/animation/ValueAnimator.java', '/tmp/nice-monet-immersive-check/platform/sources/com/robinhood/ticker/TickerView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/wallet_core/ui/view/WcPayMoneyLoadingView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/mall/ui/MallWalletSectionCellView.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/zr6.java', '/tmp/nice-monet-immersive-check/platform/sources/ad1/z0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/wallet_core/utils/j2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/kinda/framework/WxCrossServices.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/IBinder.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Binder.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Messenger.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Message.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/RemoteException.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/ServiceConnection.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/BaseBundle.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/SystemClock.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/Rect.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/Color.java', '/tmp/nice-monet-immersive-check/platform/sources/gp0/RecallDatabase.java', '/tmp/nice-monet-immersive-check/platform/sources/tn3/c4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/messenger/foundation/h2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelsimple/b1.java', '/tmp/nice-monet-immersive-check/platform/sources/b41/aa.java', '/tmp/nice-monet-immersive-check/platform/sources/b41/t.java', '/tmp/nice-monet-immersive-check/platform/sources/rn3/p1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/autogen/events/RevokeNativeMsgEvent.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/sdk/event/IEvent.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/network/y0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelsimple/d1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelsimple/c1.java', '/tmp/nice-monet-immersive-check/platform/sources/xw3/l.java', '/tmp/nice-monet-immersive-check/platform/sources/xw3/n.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/pluginsdk/model/app/s0.java', '/tmp/nice-monet-immersive-check/platform/sources/vu1/d1.java', '/tmp/nice-monet-immersive-check/platform/sources/c72/y.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/kk0.java', '/tmp/nice-monet-immersive-check/platform/sources/vv5/s0.java', '/tmp/nice-monet-immersive-check/platform/sources/vv5/c.java', '/tmp/nice-monet-immersive-check/platform/sources/am5/d.java', '/tmp/nice-monet-immersive-check/platform/sources/hn5/a.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/adapter/k.java', '/tmp/nice-monet-immersive-check/platform/sources/gk5/d.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/h0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/b0.java', '/tmp/nice-monet-immersive-check/platform/sources/xl5/g.java', '/tmp/nice-monet-immersive-check/platform/sources/androidx/appcompat/widget/AppCompatTextView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/view/x2c/X2CTextView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/neattextview/textview/view/NeatTextView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/widget/MMNeat7extView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/cs.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/db.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/fl.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/hd.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/hh.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/j9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/mr.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/od.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/on.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/pt.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/q5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/rt.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/sm.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/wd.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/xc.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ym.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ChattingItemAppMsgFinderOrder$AppMsgFinderOrderHolder.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ae.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ba.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/bf.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/cg.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/cn.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/f3.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/gb.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/h6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/id.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ix.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/j5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/kb.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/kn.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/m7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/mq.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/o9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/om.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/qm.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/qt.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/re.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/s6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/to.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/u9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/va.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/w1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/w5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/xf.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/yr.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/z7.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/c3.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/c7.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/d9.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/fb.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/h4.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/i1.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/m7.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/z4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/a5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/b4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/b6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/n4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/w4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ChatingItemAppMsgFinderLiveFeed$AppMsgFinderLiveFeedHolder.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/ChattingItemAppMsgFinderProduct$AppMsgFinderProductHolder.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/a7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/d9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/dm.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/e8.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/g7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/h9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/i8.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/m8.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/n5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/p7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/qr.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/w6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/x7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/z8.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/kf.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/o6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/nl.java', '/tmp/nice-monet-immersive-check/platform/sources/kn5/p9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/yl.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/Window.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/Intent.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/res/ColorStateList.java', '/tmp/nice-monet-immersive-check/platform/sources/kh5/z.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/storage/y3.java', '/tmp/nice-monet-immersive-check/platform/sources/qy3/ab.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/base/preference/Preference.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/base/preference/q.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/chatroom/ui/ChatroomInfoUI.java', '/tmp/nice-monet-immersive-check/platform/sources/b41/y1.java', '/tmp/nice-monet-immersive-check/platform/sources/qn/o.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/network/s.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/modelbase/u0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/remittance/model/i.java', '/tmp/nice-monet-immersive-check/platform/sources/gp0/y.java', '/tmp/nice-monet-immersive-check/platform/sources/qn/w.java', '/tmp/nice-monet-immersive-check/platform/sources/x91/j1.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/ClipData.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/ClipboardManager.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/LinearGradient.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/Paint.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/Shader.java', '/tmp/nice-monet-immersive-check/platform/sources/android/text/TextPaint.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/Toast.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/base/preference/g0.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Parcel.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Parcelable.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/ResultReceiver.java', '/tmp/nice-monet-immersive-check/platform/sources/android/util/DisplayMetrics.java', '/tmp/nice-monet-immersive-check/platform/sources/android/util/TypedValue.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/Gravity.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/ViewTreeObserver.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/ImageView.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/RelativeLayout.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/res/Configuration.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/res/Resources.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/drawable/Drawable.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/drawable/GradientDrawable.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/view/recyclerview/WxRecyclerAdapter.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/record/ui/h0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/record/ui/RecordMsgDetailUI.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/BaseAdapter.java', '/tmp/nice-monet-immersive-check/platform/sources/android/util/Pair.java', '/tmp/nice-monet-immersive-check/platform/sources/androidx/recyclerview/widget/RecyclerView.java', '/tmp/nice-monet-immersive-check/platform/sources/p95/i.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/transmit/MsgRetransmitUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/ChattingUIFragment.java', '/tmp/nice-monet-immersive-check/platform/sources/l51/l0.java', '/tmp/nice-monet-immersive-check/platform/sources/l51/b1.java', '/tmp/nice-monet-immersive-check/platform/sources/rn3/u0.java', '/tmp/nice-monet-immersive-check/platform/sources/wb0/b.java', '/tmp/nice-monet-immersive-check/platform/sources/ab5/q.java', '/tmp/nice-monet-immersive-check/platform/sources/qi0/d.java', '/tmp/nice-monet-immersive-check/platform/sources/v61/c1.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/MotionEvent.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/ViewPropertyAnimator.java', '/tmp/nice-monet-immersive-check/platform/sources/android/view/inputmethod/InputMethodManager.java', '/tmp/nice-monet-immersive-check/platform/sources/android/app/AlertDialog.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/DialogInterface.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/Path.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/drawable/ColorDrawable.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/drawable/RippleDrawable.java', '/tmp/nice-monet-immersive-check/platform/sources/android/media/MediaMetadataRetriever.java', '/tmp/nice-monet-immersive-check/platform/sources/kj5/i4.java', '/tmp/nice-monet-immersive-check/platform/sources/android/app/Dialog.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/o0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/viewitems/r0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/component/m5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/component/n5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/component/b5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/ui/listener/h1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/ui/listener/c.java', '/tmp/nice-monet-immersive-check/platform/sources/gk4/c.java', '/tmp/nice-monet-immersive-check/platform/sources/gk4/d.java', '/tmp/nice-monet-immersive-check/platform/sources/gk4/n0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/gc.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/ea.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/v1.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/w4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/hc.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/ia.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/a2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/a5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/protocal/protobuf/TimeLineObject.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/da0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/component/l5.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/MMBaseActivity.java', '/tmp/nice-monet-immersive-check/platform/sources/l51/b0.java', '/tmp/nice-monet-immersive-check/platform/sources/hm3/k.java', '/tmp/nice-monet-immersive-check/platform/sources/mq5/y0.java', '/tmp/nice-monet-immersive-check/platform/sources/dm3/y.java', '/tmp/nice-monet-immersive-check/platform/sources/dm3/z.java', '/tmp/nice-monet-immersive-check/platform/sources/dm3/k0.java', '/tmp/nice-monet-immersive-check/platform/sources/dm3/g0.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/p16.java', '/tmp/nice-monet-immersive-check/platform/sources/b41/h9.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/jp4.java', '/tmp/nice-monet-immersive-check/platform/sources/mh4/s0.java', '/tmp/nice-monet-immersive-check/platform/sources/mh4/z0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/storage/r7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/model/p4.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/model/n0.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/model/t7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/model/j6.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/model/j7.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/storage/f2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/storage/SnsInfo.java', '/tmp/nice-monet-immersive-check/platform/sources/pc5/lj6.java', '/tmp/nice-monet-immersive-check/platform/sources/jk4/p.java', '/tmp/nice-monet-immersive-check/platform/sources/fk4/u0.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/AdapterView.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/ListView.java', '/tmp/nice-monet-immersive-check/platform/sources/zd2/g.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/adapter/c.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/la.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/FavoriteIndexUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/FavSearchUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/FavFilterUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/FavSelectUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/o9.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/j2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/fav/ui/p5.java', '/tmp/nice-monet-immersive-check/platform/sources/de2/m.java', '/tmp/nice-monet-immersive-check/platform/sources/de2/n.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/ParcelFileDescriptor.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/MMActivity.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/ui/SnsUploadUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/sns/ui/SnsUploadUI$10.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/ProgressBar.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/BitmapFactory.java', '/tmp/nice-monet-immersive-check/platform/sources/android/util/SparseArray.java', '/tmp/nice-monet-immersive-check/platform/sources/android/os/Process.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/ug.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/tg.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/rg.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/tools/hd.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/wg.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/PorterDuff.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/SharedPreferences.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/ListAdapter.java', '/tmp/nice-monet-immersive-check/platform/sources/android/database/DataSetObserver.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/HeaderViewListAdapter.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/AbsListView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/conversation/ConversationListView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/conversation/o2.java', '/tmp/nice-monet-immersive-check/platform/sources/jo5/y0.java', '/tmp/nice-monet-immersive-check/platform/sources/jo5/UnreviewedAdapter.java', '/tmp/nice-monet-immersive-check/platform/sources/android/util/LruCache.java', '/tmp/nice-monet-immersive-check/platform/sources/android/location/LocationListener.java', '/tmp/nice-monet-immersive-check/platform/sources/android/location/LocationManager.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/SeekBar.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/LauncherUI.java', '/tmp/nice-monet-immersive-check/platform/sources/android/content/BroadcastReceiver.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/setting/ui/setting_new/MainSettingsUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/plugin/mall/ui/MallIndexUIv2.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/component/v2.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/Bitmap.java', '/tmp/nice-monet-immersive-check/platform/sources/android/graphics/RectF.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/conversation/MainUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/view/x2c/X2CRecyclerView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/view/recyclerview/WxRecyclerView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/widget/listview/PullDownListView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/contact/address/MvvmAddressUIFragment.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/FindMoreFriendsUI.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/MoreTabUI.java', '/tmp/nice-monet-immersive-check/platform/sources/android/widget/Adapter.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/chatting/ChattingImageBGView.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/tools/TestTimeForChatting.java', '/tmp/nice-monet-immersive-check/platform/sources/com/tencent/mm/ui/widget/SwipeBackLayout.java', '/root/workspace/Nice/runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java', '/root/workspace/Nice/runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java', '/root/workspace/Nice/scripts/fixtures/balance/BalanceCoexistenceChecks.java', '/root/workspace/Nice/scripts/fixtures/balance/CustomBalanceRuntimeChecks.java', '/root/workspace/Nice/scripts/fixtures/balance/ModificationBudgetChecks.java', '/root/workspace/Nice/scripts/fixtures/balance/ScriptPluginInstallationChecks.java', '/root/workspace/Nice/scripts/fixtures/message/ChatBindingChecks.java', '/root/workspace/Nice/scripts/fixtures/message/MessageDetailsChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/AnalysisInheritedMessage.java', '/root/workspace/Nice/scripts/fixtures/forward/ConversationAnalysisMenuChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardCombinationChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardContactChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardDownloadsChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardFavoriteChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardOwnershipChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardPickerChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardShareFilesChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardSharedChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardSnsEditorChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardSnsMenuChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/ForwardVoiceChecks.java', '/root/workspace/Nice/scripts/fixtures/forward/SnsFakeSharedChecks.java', '/root/workspace/Nice/scripts/fixtures/gameemoji/GameEmojiChecks.java', '/root/workspace/Nice/scripts/fixtures/gameemoji/GameEmojiCombinationChecks.java', '/root/workspace/Nice/scripts/fixtures/gameemoji/GameEmojiSharingChecks.java', '/root/workspace/Nice/scripts/fixtures/terminate/QuickTerminateChecks.java', '/root/workspace/Nice/scripts/fixtures/terminate/QuickTerminateCombinationChecks.java', '/root/workspace/Nice/scripts/fixtures/home/HomeAttachmentChecks.java', '/root/workspace/Nice/scripts/fixtures/home/HomeDataChecks.java', '/root/workspace/Nice/scripts/fixtures/home/HomeExtensionChecks.java', '/root/workspace/Nice/scripts/fixtures/home/HomeSideRepairChecks.java', '/root/workspace/Nice/scripts/fixtures/home/HomeSurfaceSharingChecks.java', '/root/workspace/Nice/scripts/fixtures/home/HomeWeatherCredentialChecks.java', '/root/workspace/Nice/scripts/fixtures/home/SideOwnerChecks.java']' returned non-zero exit status 1.

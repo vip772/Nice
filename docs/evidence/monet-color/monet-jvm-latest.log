@@ -1,0 +1,12 @@
+Command: python3 scripts/check_monet.py
+Result: exit 0
+
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS real Monet owner/core: native-dispatch doubles, 14 hooks, state lists, image/root/payment exclusions, handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate
+PASS Monet production install/ownership/colour/handoff JVM checks; Android/ART/rendering/performance remain unverified
+
+Scope: production Java MonetFeature, MonetServices, MonetSurfaceHandoff, MonetColorPolicy and core FeatureRegistry/FeatureContext/ResourceBudget/TaskOwner/BudgetCache execute against explicit JVM Android and host doubles. Fixture Android setter calls pass through a recorded native-hook dispatcher; this does not execute ART or libxposed on a device. Immersive interaction is the production handoff protocol with the other owner explicitly simulated; the full Kotlin BackgroundBeautyRuntime is not executed by this suite.
+
+Additional final assertions retained in MonetRuntimeChecks: status-bar restore setter failure does not block navigation-bar/icon-flag restoration, keeps the service owner charged, and retries successfully after the injected failure is removed; failed UI cleanup prevents installing a new generation; weighted journal-byte refusal preserves unowned surfaces and releases its entry reservation.
+
+Previously reproduced and corrected without weakening assertions: text-disabled forced-light theme could leave white text on a light background; one failed view restore blocked independent views. The final suite retains both regression cases. A preliminary check_project run also exposed the catalog count increasing from 27 to 28; UiFoundationChecks now asserts exactly 28 and an explicit Monet search result.

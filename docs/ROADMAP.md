@@ -1,3 +1,5 @@
+> Nice 1.0.85（94）：按用户指定实现独立「美化功能 → 莫奈取色」，默认关闭，接入统一配置／备份／目录、FeatureContext生命周期和预算；系统／自定义浅深配色、控件比较恢复及沉浸背景交接已实现。源码和允许的本地验证见[功能说明](MONET_COLOR.md)与[审查](evidence/monet-color/REVIEW.md)，实机／ART／Android/R8与长期性能待验收。用户随后明确要求提交推送，本次统一中文交付，见[提交记录](evidence/monet-color/DELIVERY.md)。以下保留历史快照。
+
 > Nice 1.0.76（85）：修复朋友圈整条动态保留后自定义正文缺失，按pl的sourceType0缓存显示规则同写入标记，原生Y4成功后发布已有正文至独立Improve页面，不等待动作11或详情回包，不再增加第二次CAS。评论生产算法不变；sourceType0不是服务器删除证明。完整SDK/API102＋七SNS suite及其余五组最终检查6/6退出0，1076项输入SHA256一致，三项真实旧生产类失败对照成立。首次helper规范失败及旧SDK误用记录保留，已补真实FeatureContext代际检查；新版WCDB绕过和dirty根因推断已撤回。前三项3/4，统一中文提交、联网origin/dev同哈希、干净工作区及提交树输入核对后源码4/4；本版动态实机0/1，Android/R8、ART／UI、真实好友删除和长期性能待验收。未运行Gradle/APK、不操作手机、不追踪CI，pl只读。详见[本轮审查](evidence/sns-anti-recall/write-repair/REVIEW.md)。以下保留历史快照。
 
 > Nice 1.0.75（84）：集中修复朋友圈动态安装时账号未就绪被归为FAILED的路径，精确原生就绪检查及b41.c转换复用WAITING／五次有界恢复；评论生产算法不变，用户已确认评论正常。旧真实安装器冷启动及存储竞态均失败，新版完整SDK/API102＋六SNS suite及其余五组检查全部退出0，1074项输入检查期间一致。另更正旧q2.I真值表误读，服务端错误且reason=0不能据此标不可访问；生产判别仍调用原生。证据、注释字节码一致性和共用注册安装器边界见[本轮审查](evidence/sns-anti-recall/startup-repair/REVIEW.md)。前三项3/4，统一中文提交／远端同哈希／干净工作区和交付输入核对后源码4/4；新版动态实机0/1，真实回包／ART／UI及长期性能待验收。未运行Gradle/APK、不操作手机、不追踪CI，pl只读。以下保留历史快照。

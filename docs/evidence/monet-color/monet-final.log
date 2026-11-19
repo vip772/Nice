@@ -1,0 +1,6 @@
+Command: python3 -B scripts/check_monet.py
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS real Monet owner/core: native-dispatch doubles, 14 hooks, state lists, image/root/payment exclusions, handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate
+PASS Monet production install/ownership/colour/handoff JVM checks; Android/ART/rendering/performance remain unverified
+
+Exit code: 0

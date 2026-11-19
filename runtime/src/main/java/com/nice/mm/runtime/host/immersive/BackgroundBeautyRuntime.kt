@@ -345,6 +345,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private class HostState(val activity: Activity) {
+        init {
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBars(activity)
+        }
         val inputUnderlay = ChatInputMessageUnderlay()
         val surfaces = IdentityHashMap<View, SurfaceSnapshot>()
         val nativeImages = IdentityHashMap<ImageView, NativeImageSnapshot>()
@@ -4482,6 +4485,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun surfaceSnapshot(state: HostState, view: View): SurfaceSnapshot {
+        // Relinquish any temporary Monet fill before reading the native baseline. Reacquisition is idempotent.
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBackground(view)
         surfaceOwners[view] = state
         return state.surfaces[view] ?: SurfaceSnapshot(view).also { state.surfaces[view] = it }
     }
@@ -4605,6 +4610,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         } finally {
             surfaceMutationDepth--
         }
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBackground(view)
     }
 
     private fun restoreNativeImage(view: ImageView, snapshot: NativeImageSnapshot) {
@@ -4683,6 +4689,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun applySystemBars(state: HostState) {
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBars(state.activity)
         applyWechatStatusMasks(state.activity, "apply-bars")
         val window = state.activity.window
         surfaceMutationDepth++
@@ -4714,7 +4721,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun restoreSystemBars(state: HostState) {
-        if (!state.systemBarsApplied) return
+        if (!state.systemBarsApplied) {
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBars(state.activity)
+            return
+        }
         state.systemBarsApplied = false
         val window = state.activity.window
         if (!isConversationActivity(state.activity)) {
@@ -4739,6 +4749,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             window.isNavigationBarContrastEnforced = state.originalNavigationBarContrast
         }
         state.systemBarsApplied = false
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBars(state.activity)
     }
 
     private fun clearActivity(activity: Activity) {

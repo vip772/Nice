@@ -1,0 +1,456 @@
+package com.nice.mm.runtime.host.monet;
+
+import android.app.*;
+import android.content.res.*;
+import android.graphics.drawable.*;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.lifecycle.*;
+import com.nice.mm.runtime.features.monet.MonetFeature;
+import com.tencent.mm.ui.LauncherUI;
+import fixture.Hooks;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
+
+/** Actual production owner/core registry; Android APIs and native interception are explicit doubles. */
+public final class MonetRuntimeChecks {
+    private static final String ID = MonetSettings.ID;
+    private static final Method TEXT;
+    static {
+        try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
+        catch (Exception e) { throw new ExceptionInInitializerError(e); }
+    }
+    private static void check(boolean condition, String reason) { if (!condition) throw new AssertionError(reason); }
+    private static int color(View view) { return ((ColorDrawable) view.getBackground()).getColor(); }
+    private static int text(TextView view) { return view.getTextColors().getDefaultColor(); }
+    private static final class ProtectedRoot extends ViewGroup implements com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root {
+        ProtectedRoot(Activity a) { super(a); }
+    }
+
+    private static final class Services implements FeatureResources, AutoCloseable {
+        final FeatureDefinition definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(ID)).findFirst().orElseThrow();
+        final FeatureResourcePlan plan = new FeatureResourcePlan(List.of(definition));
+        final ResourceBudget handles = new ResourceBudget(plan.handlePartitions());
+        final ResourceBudget owned = new ResourceBudget(plan.partitions(FeatureBudget::ownedHandles));
+        final ResourceBudget modifying = new ResourceBudget(plan.partitions(FeatureBudget::modifyingTargets));
+        final ResourceBudget cacheBytes = new ResourceBudget(plan.partitions(FeatureBudget::cacheBytes));
+        final ResourceBudget cacheEntries = new ResourceBudget(plan.partitions(FeatureBudget::cacheEntries));
+        final SharedTasks tasks = new SharedTasks(1, 1, 4);
+        final Map<String, TaskOwner> taskOwners = new HashMap<>();
+        int failedHookAt = -1, installs;
+        boolean rejectTasks;
+        final List<Throwable> errors = Collections.synchronizedList(new ArrayList<>());
+        @Override public void validateDefinition(FeatureDefinition d) { check(d.equals(definition), "real definition"); }
+        @Override public TaskOwner tasks(String id, Consumer<Throwable> errors) {
+            if (rejectTasks) throw new RejectedExecutionException("fixture worker saturation");
+            TaskOwner owner = tasks.open(id, definition.budget().taskSlots(), errors);
+            taskOwners.put(id, owner);
+            return owner;
+        }
+        @Override public <K,V> BudgetCache<K,V> cache(String id) {
+            return new BudgetCache<>(cacheBytes,cacheEntries,id,definition.budget().cacheEntries());
+        }
+        @Override public AutoCloseable own(String id, AutoCloseable resource) throws Exception {
+            AutoCloseable general = handles.reserve(id, 1), dedicated;
+            try { dedicated = owned.reserve(id, 1); }
+            catch (RuntimeException failure) { general.close(); resource.close(); throw failure; }
+            return new DeferredCleanup() {
+                boolean complete;
+                public synchronized void close() throws Exception {
+                    if (complete) return;
+                    resource.close();
+                    if (resource instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
+                    complete = true; dedicated.close(); general.close();
+                }
+                public synchronized boolean cleanupComplete() { return complete; }
+            };
+        }
+        @Override public AutoCloseable observe(Executable method,String id,Consumer<Executable> callback) { throw new AssertionError("undeclared observer"); }
+        @Override public AutoCloseable modify(Executable method,String id,FeatureInterceptor callback) throws Exception {
+            if (++installs == failedHookAt) throw new IllegalStateException("native install injection");
+            AutoCloseable general = handles.reserve(id,1), modification;
+            try { modification = modifying.reserve(id,1); }
+            catch (RuntimeException failure) { general.close(); throw failure; }
+            if (Hooks.installed.putIfAbsent(method, callback) != null) {
+                general.close(); modification.close(); throw new IllegalStateException("duplicate physical target");
+            }
+            return () -> { Hooks.installed.remove(method,callback); modification.close(); general.close(); };
+        }
+        void awaitTasks() {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+            while (taskOwners.values().stream().anyMatch(owner -> owner.size() != 0) && System.nanoTime() < deadline) Thread.yield();
+            check(taskOwners.values().stream().allMatch(owner -> owner.size() == 0), "bounded worker exit");
+        }
+        @Override public void close() { tasks.close(); }
+    }
+
+    private static final class Case implements AutoCloseable {
+        final Application app = new Application();
+        final LauncherUI activity = new LauncherUI(app);
+        final ViewGroup root = (ViewGroup) activity.getWindow().getDecorView();
+        final Services resources = new Services();
+        final ConfigSchema schema = FeatureDefinitions.schema(List.of(resources.definition));
+        final Map<String,Object> configuration = new HashMap<>(schema.defaults());
+        final FeatureRegistry registry = new FeatureRegistry(schema, resources, "com.tencent.mm", resources.errors::add);
+        Case() {
+            Hooks.installed.clear(); Hooks.calls.clear(); Handler.drain();
+            root.setBackground(new ColorDrawable(0xffededed));
+            registry.register(resources.definition, context -> MonetFeature.install(context, app));
+        }
+        void enable() { configuration.put(MonetSettings.ENABLED.id(),true); registry.apply(configuration,3180); pump(); }
+        void pump() { resources.awaitTasks(); Handler.drain(); resources.awaitTasks(); Handler.drain(); }
+        void disable() {
+            configuration.put(MonetSettings.ENABLED.id(),false);
+            registry.apply(configuration,3180); Handler.drain(); registry.apply(configuration,3180); Handler.drain();
+        }
+        @Override public void close() {
+            registry.close(); Handler.drain(); registry.close(); resources.close(); Handler.drain();
+            check(Hooks.installed.isEmpty(),"all physical hooks released");
+            check(resources.handles.used()==0 && resources.modifying.used()==0 && resources.owned.used()==0,"all resource reservations released");
+            check(resources.cacheBytes.used()==0 && resources.cacheEntries.used()==0,"all weighted journal cache reservations released");
+            check(app.lifecycles.isEmpty() && app.components.isEmpty(),"all platform registrations released");
+            check(Handler.pending()==0,"no late frame work");
+            LauncherUI.current=null;
+        }
+    }
+
+    public static void main(String[] args) throws Throwable {
+        installationAndSetters();
+        handoverOrders();
+        systemBarOwnership();
+        configurationAndNight();
+        systemPaletteRefresh();
+        missingSystemAndCustomIdle();
+        paletteFailureDoesNotPoll();
+        workerRefusalRecovery();
+        contrastScopeGuards();
+        restorationAndFailure();
+        cleanupFailureIsolation();
+        boundsAndRollback();
+        unpairedScopeSafety();
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 14 hooks, state lists, image/root/payment exclusions, "
+                + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
+                + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
+    }
+
+    private static void installationAndSetters() throws Throwable {
+        try (Case c = new Case()) {
+            TextView label = new TextView(c.activity); label.setTextColor(0xff000000);
+            TextView button = new TextView(c.activity); button.setBackground(new ColorDrawable(0xff07c160));button.setTextColor(0xffffffff);
+            ImageView image = new ImageView(c.activity); Drawable bitmap = new BitmapDrawable();image.setBackground(bitmap);
+            ImageView tint = new ImageView(c.activity);tint.setImageTintList(ColorStateList.valueOf(0xff07c160));
+            TextView protectedLabel = new TextView(c.activity); ProtectedRoot protectedRoot = new ProtectedRoot(c.activity);protectedRoot.addView(protectedLabel);
+            c.root.addView(label);c.root.addView(button);c.root.addView(image);c.root.addView(tint);c.root.addView(protectedRoot);
+            c.enable();
+            check(c.registry.states().get(ID).equals("ENABLED"),"production installer enabled");
+            check(Hooks.installed.size()==14,"physical target graph exactly fourteen");
+            check(color(c.root)!=0xffededed && text(label)!=0xff000000,"native background and label mapped");
+            check(MonetPalette.contrast(text(button),color(button))>=4.5,"paired accent button readability");
+            check(image.getBackground()==bitmap,"bitmap content preserved");
+            check(tint.getImageTintList().getDefaultColor()!=0xff07c160,"existing image tint mapped");
+            check(text(protectedLabel)==0xff000000,"protected owner subtree excluded");
+            check(protectedLabel.tags()==0,"protected subtree never owned");
+            var payment = new com.tencent.mm.plugin.wallet.WalletUI(c.app);
+            TextView paymentLabel=new TextView(payment);((ViewGroup)payment.getWindow().getDecorView()).addView(paymentLabel);
+            c.app.resume(payment);c.pump();check(paymentLabel.tags()==0,"payment activity excluded");
+            int before=Hooks.calls.getOrDefault(TEXT,0);
+            label.setTextColor(0xff333333);
+            check(Hooks.calls.get(TEXT)==before+1,"setter host exactly once");
+            check(text(label)!=0xff333333,"late host setter recolored");
+            label.failText=true;
+            before=Hooks.calls.get(TEXT);
+            try {label.setTextColor(0xff000000);throw new AssertionError("host exception swallowed");}
+            catch(IllegalStateException expected) { }
+            check(Hooks.calls.get(TEXT)==before+1,"throwing setter called once");label.failText=false;
+            ColorStateList states=new ColorStateList(new int[][]{{-1},{}},new int[]{0x66000000,0xff000000});
+            label.setTextColor(states);
+            int[] mapped=label.getTextColors().colors();
+            check(mapped.length==2 && (mapped[0]>>>24)==0x66 && (mapped[1]>>>24)==255,"all state alphas preserved");
+            check(label.getTextColors().specs()==states.specs(),"state identities preserved");
+            TextView inserted=new TextView(c.activity);inserted.setTextColor(0xff333333);c.root.addView(inserted);c.pump();
+            check(text(inserted)!=0xff333333,"dynamic child hook dispatch applies theme");
+            var stale=Hooks.installed.get(TEXT);
+            c.disable();
+            check(text(label)==0xff000000,"latest complete native state restored");
+            check(color(c.root)==0xffededed && color(button)==0xff07c160,"original backgrounds restored");
+            int[] nativeRuns={0};
+            Hooks.invoke(stale,TEXT,label,new Object[]{0xff000000}, args2->{nativeRuns[0]++;return null;});
+            check(nativeRuns[0]==1 && label.tags()==0,"late closed hook only invokes native");
+        }
+    }
+
+    private static void handoverOrders() throws Throwable {
+        for (boolean immersiveFirst : List.of(false,true)) try (Case c=new Case()) {
+            View surface=new View(c.activity);surface.setBackground(new ColorDrawable(0xffffffff));c.root.addView(surface);
+            if(immersiveFirst)MonetSurfaceHandoff.suspendBackground(surface);
+            c.enable();
+            if(immersiveFirst)check(color(surface)==0xffffffff,"existing immersive suspension respected");
+            else {
+                check(color(surface)!=0xffffffff,"monet first owns background");
+                MonetSurfaceHandoff.suspendBackground(surface);
+                check(color(surface)==0xffffffff,"handoff releases native before snapshot");
+            }
+            Drawable media=new BitmapDrawable();surface.setBackground(media);
+            c.app.resume(c.activity);c.pump();check(surface.getBackground()==media,"suspended image stays intact");
+            surface.setBackground(new ColorDrawable(0xffffffff));MonetSurfaceHandoff.resumeBackground(surface);c.pump();
+            check(color(surface)!=0xffffffff,"resume re-applies own semantic background");
+            int originalStatus=0xffededed;
+            MonetSurfaceHandoff.suspendBars(c.activity);
+            check(c.activity.getWindow().getStatusBarColor()==originalStatus,"system bar handoff restores native before snapshot");
+            c.activity.getWindow().setStatusBarColor(0);c.app.resume(c.activity);c.pump();
+            check(c.activity.getWindow().getStatusBarColor()==0,"immersive transparent bar preserved");
+            c.activity.getWindow().setStatusBarColor(originalStatus);MonetSurfaceHandoff.resumeBars(c.activity);c.pump();
+            check(c.activity.getWindow().getStatusBarColor()!=originalStatus,"bar resumed independent owner");
+            c.disable();check(color(surface)==0xffffffff,"close restores after handoff");
+        }
+    }
+
+    private static void systemBarOwnership() throws Throwable {
+        int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        for(boolean night:List.of(false,true))try(Case c=new Case()) {
+            int original=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|0x400;
+            c.root.setSystemUiVisibility(original);
+            c.configuration.put(MonetSettings.MODE.id(),night?MonetSettings.DARK:MonetSettings.LIGHT);c.enable();
+            check((c.root.getSystemUiVisibility()&mask)==(night?0:mask),"opaque bars choose readable icon flags");
+            check((c.root.getSystemUiVisibility()&0x400)!=0,"bar update preserves unrelated host flags");
+            c.root.setSystemUiVisibility(c.root.getSystemUiVisibility()|0x100);
+            c.disable();
+            check((c.root.getSystemUiVisibility()&mask)==(original&mask),"close restores captured native icon policy");
+            check((c.root.getSystemUiVisibility()&0x500)==0x500,"close preserves later unrelated flags");
+        }
+        try(Case c=new Case()) {
+            c.enable();
+            int foreign=c.root.getSystemUiVisibility()^View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            c.root.setSystemUiVisibility(foreign);
+            c.activity.getWindow().setStatusBarColor(0xff123456);
+            c.activity.getWindow().setNavigationBarColor(0xff654321);
+            c.disable();
+            check(c.root.getSystemUiVisibility()==foreign,"close never overwrites later host icon policy");
+            check(c.activity.getWindow().getStatusBarColor()==0xff123456 &&
+                    c.activity.getWindow().getNavigationBarColor()==0xff654321,"close never overwrites later host bar colors");
+        }
+        try(Case c=new Case()) {
+            c.enable();c.activity.getWindow().failStatus=true;
+            c.configuration.put(MonetSettings.ENABLED.id(),false);c.registry.apply(c.configuration,3180);Handler.drain();
+            boolean isolated=c.activity.getWindow().getNavigationBarColor()==0xffededed
+                    && (c.root.getSystemUiVisibility()&mask)==0;
+            check(c.resources.owned.used()!=0,"failed status restore retains owner reservation");
+            c.activity.getWindow().failStatus=false;c.disable();
+            check(isolated,"failed status restore must not block navigation/icon policy restoration");
+        }
+        try(Case c=new Case()) {
+            c.activity.getWindow().failNavigation=true;c.enable();
+            boolean partial=c.activity.getWindow().getStatusBarColor()!=0xffededed;
+            c.activity.getWindow().failNavigation=false;c.disable();
+            check(partial,"navigation failure fixture occurs after status mutation");
+            check(c.activity.getWindow().getStatusBarColor()==0xffededed,"partially applied bar writes retain captured rollback baseline");
+        }
+        try(Case c=new Case()) {
+            int original=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|0x400;c.root.setSystemUiVisibility(original);
+            c.activity.getWindow().setStatusBarColor(0);c.activity.getWindow().setNavigationBarColor(0);
+            c.enable();
+            check(c.root.getSystemUiVisibility()==original,"transparent bars preserve real-content icon policy");
+            MonetSurfaceHandoff.suspendBars(c.activity);
+            check(c.root.getSystemUiVisibility()==original,"suspension restores raw icon snapshot");
+        }
+    }
+
+    private static void configurationAndNight() throws Throwable {
+        try(Case c=new Case()) {
+            TextView label=new TextView(c.activity);c.root.addView(label);
+            c.configuration.put(MonetSettings.SOURCE.id(),MonetSettings.CUSTOM);
+            c.configuration.put(MonetSettings.SEED.id(),"#6750A4");c.enable();
+            int first=color(c.root);
+            c.configuration.put(MonetSettings.SEED.id(),"#008877");c.registry.apply(c.configuration,3180);c.pump();
+            check(color(c.root)!=first,"configuration reinstallation changes palette");
+            c.app.getResources().getConfiguration().uiMode=Configuration.UI_MODE_NIGHT_YES;
+            c.app.configure();c.app.resume(c.activity);c.pump();
+            check(MonetPalette.contrast(text(label),color(c.root))>=4.5,"night label contrast");
+            check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),true).color(MonetPalette.Role.BACKGROUND),"AUTO follows host configuration");
+            c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);c.registry.apply(c.configuration,3180);c.pump();
+            check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),false).color(MonetPalette.Role.BACKGROUND),"forced light mode");
+            for(int cycle=0;cycle<24;cycle++){c.disable();check(label.tags()==0,"repeat close tag cleared");c.enable();}
+            check(Hooks.installed.size()==14,"repeat install no graph growth");
+        }
+    }
+
+    private static void systemColors(Application application, int seed) {
+        for (boolean night : List.of(false,true)) {
+            var palette = MonetPalette.custom(seed,night);
+            for (var role : MonetPalette.Role.values()) {
+                String name = MonetPalette.systemColorName(role,night);
+                if (name != null) application.getResources().color(name,palette.color(role));
+            }
+        }
+    }
+
+    private static void systemPaletteRefresh() throws Throwable {
+        try(Case c=new Case()) {
+            systemColors(c.app,0xff6750a4);
+            c.enable();
+            int old=color(c.root);
+            systemColors(c.app,0xff008877);
+            c.app.configure();c.resources.awaitTasks();
+            check(color(c.root)==old,"palette worker never mutates UI");
+            check(Handler.pending()>0,"changed system palette queues UI refresh");
+            c.pump();check(color(c.root)!=old,"system colour changes reach existing native surfaces");
+            c.app.configure();c.pump();
+            check(Handler.pending()==0,"unchanged system palette creates no repeated polling");
+        }
+    }
+
+    private static void missingSystemAndCustomIdle() throws Throwable {
+        try(Case c=new Case()) {
+            c.app.getResources().color("system_accent1_600",0xff880000);
+            c.configuration.put(MonetSettings.SEED.id(),"#008877");c.enable();
+            check(color(c.root)==MonetPalette.custom(0xff008877,false).color(MonetPalette.Role.BACKGROUND),
+                    "incomplete system palette uses selected fallback seed just like preview");
+        }
+        for(boolean oldSdk:List.of(false,true)) {
+            Build.VERSION.SDK_INT=oldSdk?30:31;
+            try(Case c=new Case()) {
+                c.configuration.put(MonetSettings.SOURCE.id(),oldSdk?MonetSettings.SYSTEM:MonetSettings.CUSTOM);
+                c.enable();c.app.resume(c.activity);c.app.configure();c.pump();
+                check(c.resources.taskOwners.isEmpty(),"custom/pre12 palettes create no unnecessary resume worker tasks");
+            } finally {Build.VERSION.SDK_INT=31;}
+        }
+    }
+
+    private static void paletteFailureDoesNotPoll() throws Throwable {
+        try(Case c=new Case()) {
+            TextView faulty=new TextView(c.activity);c.root.addView(faulty);
+            View healthy=new View(c.activity);healthy.setBackground(new ColorDrawable(0xffffffff));c.root.addView(healthy);
+            systemColors(c.app,0xff6750a4);c.enable();int old=color(healthy);faulty.failText=true;
+            systemColors(c.app,0xff008877);c.app.configure();c.pump();
+            check(Handler.pending()==0,"palette setter failure causes no idle retry loop");
+            check(color(healthy)!=old,"failed sibling palette refresh does not block independent surface");
+            check(c.resources.errors.stream().anyMatch(IllegalStateException.class::isInstance),"setter failure reported");
+            faulty.failText=false;c.app.resume(c.activity);c.pump();
+            check(MonetPalette.contrast(text(faulty),color(c.root))>=4.5,"next control event recovers failed palette view");
+        }
+    }
+
+    private static void workerRefusalRecovery() throws Throwable {
+        try(Case c=new Case()) {
+            systemColors(c.app,0xff6750a4);c.enable();int before=color(c.root);
+            systemColors(c.app,0xff008877);c.resources.rejectTasks=true;c.app.configure();c.pump();
+            check(color(c.root)==before,"worker refusal preserves existing valid theme");
+            check(c.resources.errors.stream().anyMatch(RejectedExecutionException.class::isInstance),"worker refusal reported");
+            c.resources.rejectTasks=false;c.app.configure();c.pump();
+            check(color(c.root)!=before,"pending flag released after worker refusal permits recovery");
+        }
+    }
+
+    private static void contrastScopeGuards() throws Throwable {
+        try(Case c=new Case()) {
+            TextView caption=new TextView(c.activity);caption.setBackground(new BitmapDrawable());caption.setTextColor(0xffffffff);c.root.addView(caption);
+            TextView semantic=new TextView(c.activity);semantic.setBackground(new ColorDrawable(0xffb00020));semantic.setTextColor(0xffffffff);c.root.addView(semantic);
+            c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);c.enable();
+            check(text(caption)==0xffffffff,"photo overlay text preserved without known contrast target");
+            check(MonetPalette.contrast(text(semantic),color(semantic))>=4.5,"preserved semantic background keeps readable text");
+            c.disable();
+            c.configuration.put(MonetSettings.SURFACES.id(),false);
+            c.configuration.put(MonetSettings.MODE.id(),MonetSettings.DARK);
+            c.enable();
+            check(MonetPalette.contrast(text(semantic),color(semantic))>=4.5,"mixed surface scope keeps semantic label readable");
+        }
+    }
+
+    private static void unpairedScopeSafety() throws Throwable {
+        try(Case c=new Case()) {
+            c.root.setBackground(new ColorDrawable(0xff191919));
+            TextView label=new TextView(c.activity);label.setTextColor(0xffffffff);c.root.addView(label);
+            c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);
+            c.configuration.put(MonetSettings.TEXT.id(),false);c.enable();
+            check(MonetPalette.contrast(text(label),color(c.root))>=4.5,
+                    "text-disabled forced-light scope must preserve foreground/background readability");
+        }
+        try(Case c=new Case()) {
+            TextView tinted=new TextView(c.activity);tinted.setBackground(new ColorDrawable(0xffffffff));
+            tinted.setBackgroundTintList(ColorStateList.valueOf(0xff000000));tinted.setTextColor(0xffffffff);c.root.addView(tinted);
+            c.enable();
+            check(text(tinted)==0xffffffff,"unknown tint overlay never uses predicted untinted background for text contrast");
+        }
+    }
+
+    private static void restorationAndFailure() throws Throwable {
+        try(Case c=new Case()) {
+            TextView label=new TextView(c.activity);c.root.addView(label);c.enable();
+            label.setTextColor(0xffdb3028); // Foreign semantic colour replaces our text journal.
+            Drawable image=new NinePatchDrawable();label.setBackground(image);
+            c.disable();check(text(label)==0xffdb3028 && label.getBackground()==image,"restore never overwrites later foreign write");
+            c.enable();
+            View surface=new View(c.activity);surface.setBackground(new ColorDrawable(0xffffffff));c.root.addView(surface);c.pump();
+            surface.failBackground=true;
+            c.configuration.put(MonetSettings.ENABLED.id(),false);c.registry.apply(c.configuration,3180);Handler.drain();
+            check(c.resources.owned.used()!=0,"failed UI cleanup retains reservation");
+            int installs=c.resources.installs;
+            c.configuration.put(MonetSettings.ENABLED.id(),true);c.registry.apply(c.configuration,3180);Handler.drain();
+            check(c.resources.installs==installs && Hooks.installed.isEmpty(),"pending old UI cleanup blocks a new generation");
+            surface.failBackground=false;c.configuration.put(MonetSettings.ENABLED.id(),false);
+            c.registry.apply(c.configuration,3180);Handler.drain();c.registry.apply(c.configuration,3180);Handler.drain();
+            check(color(surface)==0xffffffff,"cleanup retry restores source");
+            check(c.resources.owned.used()==0,"cleanup retry releases reservation");
+        }
+    }
+
+    private static void cleanupFailureIsolation() throws Throwable {
+        try(Case c=new Case()) {
+            TextView faulty=new TextView(c.activity);c.root.addView(faulty);
+            View independent=new View(c.activity);independent.setBackground(new ColorDrawable(0xffffffff));c.root.addView(independent);
+            c.enable();faulty.failText=true;
+            c.configuration.put(MonetSettings.ENABLED.id(),false);c.registry.apply(c.configuration,3180);Handler.drain();
+            boolean isolated=color(independent)==0xffffffff;
+            faulty.failText=false;c.disable();
+            check(isolated,"one failed view restore must not block restoring independent views");
+        }
+    }
+
+    private static void boundsAndRollback() throws Throwable {
+        for(int hook=1;hook<=14;hook++)try(Case c=new Case()) {
+            c.resources.failedHookAt=hook;c.enable();
+            check(c.registry.states().get(ID).equals("FAILED"),"injected hook install failure visible");
+            check(Hooks.installed.isEmpty() && c.resources.handles.used()==0,"partial native install fully rolled back");
+        }
+        try(Case c=new Case()) {
+            AutoCloseable held=c.resources.cacheBytes.reserve(ID,c.resources.definition.budget().cacheBytes());
+            try {
+                c.enable();
+                check(color(c.root)==0xffededed,"weighted journal refusal changes no unowned surface");
+                check(c.resources.cacheEntries.used()==0,"byte refusal rolls back cache entry reservation");
+                check(!c.resources.errors.isEmpty(),"weighted journal refusal visible");
+            } finally {held.close();}
+            c.app.resume(c.activity);c.pump();
+            check(color(c.root)!=0xffededed,"journal resumes safely after budget becomes available");
+        }
+        try(Case c=new Case()) {
+            c.enable();
+            for(int i=0;i<48;i++) {
+                View child=new View(c.activity);child.setBackground(new ColorDrawable(0xffffffff));c.root.addView(child);
+            }
+            check(Handler.pending()==1,"many child events coalesce into one frame callback");
+            c.pump();
+            long modified=0;
+            for(int i=0;i<48;i++)if(color(c.root.getChildAt(i))!=0xffffffff)modified++;
+            check(modified==32,"exact pending root queue capacity rejects excess work");
+            check(!c.resources.errors.isEmpty(),"root queue refusal is reported");
+            c.app.resume(c.activity);c.pump();
+            for(int i=0;i<48;i++)check(color(c.root.getChildAt(i))!=0xffffffff,"later page refresh recovers rejected child work");
+        }
+        try(Case c=new Case()) {
+            for(int i=0;i<2200;i++){View view=new View(c.activity);view.setBackground(new ColorDrawable(0xffffffff));c.root.addView(view);}
+            c.enable();
+            long owned=0;
+            for(int i=0;i<c.root.getChildCount();i++)if(c.root.getChildAt(i).tags()>0)owned++;
+            check(owned<=2047,"journal capacity includes decor");
+            check(!c.resources.errors.isEmpty(),"capacity refusal reported");
+            c.disable();
+            for(int i=0;i<c.root.getChildCount();i++)check(color(c.root.getChildAt(i))==0xffffffff,"bounded cleanup restores every owned native background");
+        }
+    }
+}

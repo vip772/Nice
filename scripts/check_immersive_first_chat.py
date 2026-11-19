@@ -53,7 +53,9 @@ def run(work):
     paths += [root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in
               ('PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java')]
     for folder in ('balance', 'message', 'forward', 'gameemoji', 'terminate', 'home'):
-        paths += list((root / 'scripts/fixtures' / folder).glob('*.java'))
+        # SNS fake's dedicated driver needs its own native im.t6 graph and is not a first-chat consumer.
+        paths += [path for path in (root / 'scripts/fixtures' / folder).glob('*.java')
+                  if path.name != 'SnsFakeSharedChecks.java']
     json_jar = Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar'))
     cp = ':'.join(map(str, [platform, tests, sdk, json_jar, *deps]))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(platform), *map(str, paths)], check=True)

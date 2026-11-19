@@ -83,7 +83,7 @@ private fun GradientPreview(colors: List<Color>) {
 
 /** All hues remain visible; gestures consume the palette drag, not the page scroll. */
 @Composable
-private fun SpectrumPalette(hue: Float, saturation: Float, brightness: Float,
+internal fun SpectrumPalette(hue: Float, saturation: Float, brightness: Float,
                             onColor: (Float, Float, Float) -> Unit) {
     val latest by rememberUpdatedState(onColor)
     val currentSaturation by rememberUpdatedState(saturation)
