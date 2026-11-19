@@ -179,16 +179,7 @@ internal class AnalysisSettingsDialog(
             original.clear()
             dismissed(dialog)
         }
-        dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            dialog.window?.setLayout(
-                (activity.resources.displayMetrics.widthPixels * .94f).toInt(),
-                (activity.resources.displayMetrics.heightPixels * .86f).toInt(),
-            )
-            dialog.window?.setSoftInputMode(
-                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-            )
-        }
+        Style.prepareWindow(activity, dialog, .86f)
         populate()
         setBusy(false)
         try {

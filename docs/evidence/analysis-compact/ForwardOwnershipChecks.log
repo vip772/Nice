@@ -1,0 +1,2 @@
+PASS actual editor launch: all media handed off, disable retains, Activity terminal releases, launch/closed/capacity failures roll back atomically
+PASS fold listeners: main-thread restoration, immediate model release, dispatch/setter failure retains ownership, isolated retry, no overwrite of another owner

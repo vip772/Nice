@@ -1,0 +1,1 @@
+PASS real share store incomplete writes, publication, restart, 24h access expiry/unlink, revocation, 32-file/256MiB reservations, invalid paths/symlinks and idempotent abort

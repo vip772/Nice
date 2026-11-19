@@ -47,6 +47,7 @@ internal data class ReportSnapshot(
 internal class ConversationAnalysisAiReportView(context: Context) : LinearLayout(context) {
     private val body = LinearLayout(context)
     private val reportText = TextView(context)
+    private val signature = TextView(context)
     private val stateLock = Any()
     private var current = ""
     private var talker = ""
@@ -70,6 +71,14 @@ internal class ConversationAnalysisAiReportView(context: Context) : LinearLayout
             setPadding(dp(2), dp(2), dp(2), dp(2))
         }
         body.addView(reportText, LayoutParams(-1, LayoutParams.WRAP_CONTENT))
+        signature.apply {
+            text = REPORT_SIGNATURE
+            textSize = 10f
+            gravity = Gravity.END
+            setTextColor(Color.rgb(121, 132, 146))
+            setPadding(dp(2), dp(8), dp(2), 0)
+        }
+        body.addView(signature, LayoutParams(-1, LayoutParams.WRAP_CONTENT))
         addView(body, LayoutParams(-1, LayoutParams.WRAP_CONTENT))
     }
 
@@ -176,6 +185,7 @@ internal class ConversationAnalysisAiReportView(context: Context) : LinearLayout
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        const val REPORT_SIGNATURE = "博君一笑🖍"
         private const val IMAGE_WIDTH = 900
         private const val MAX_IMAGE_HEIGHT = 7000
         private const val MIN_TEXT_SIZE = 20f
@@ -300,7 +310,7 @@ internal class ConversationAnalysisAiReportView(context: Context) : LinearLayout
                 paint.textSize = 20f
                 paint.textAlign = Paint.Align.RIGHT
                 canvas.drawText(
-                    "群聊分析",
+                    REPORT_SIGNATURE,
                     (IMAGE_WIDTH - margin - CONTENT_PADDING).toFloat(),
                     (imageHeight - 68).toFloat(),
                     paint,

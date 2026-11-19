@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "name": "ForwardSharedChecks",
+      "exitCode": 0
+    },
+    {
+      "name": "ForwardOwnershipChecks",
+      "exitCode": 0
+    },
+    {
+      "name": "ForwardCombinationChecks",
+      "exitCode": 0
+    },
+    {
+      "name": "ForwardShareFilesChecks",
+      "exitCode": 0
+    }
+  ],
+  "downloadSourceUnchanged": true,
+  "sourceSha256": "67205f899cdedc35819df37739edcb26251e603abc77d7af83878ccc10f4659c",
+  "initialSuiteExit": 1,
+  "isolatedSuiteExit": 1,
+  "failure": "JDK sun.net.www.protocol.http.HttpURLConnection concurrent disconnect/getResponseCode NullPointerException in unchanged ForwardDownloadsChecks",
+  "productionDownloadChanged": false,
+  "compiledHashes": {
+    "sdk/com/nice/mm/runtime/host/forward/ForwardDownloads.class": {
+      "baseline": "b5c72c5dfcbcc89298843228eba866277fca308eef16644874ccdca5d4c4fcf0",
+      "current": "b5c72c5dfcbcc89298843228eba866277fca308eef16644874ccdca5d4c4fcf0"
+    },
+    "com/nice/mm/runtime/ForwardDownloadsChecks.class": {
+      "baseline": "57789151a4d99f9a34f8315a5764744d3e4e85fcccbf336c5271ada9ca7dc14a",
+      "current": "57789151a4d99f9a34f8315a5764744d3e4e85fcccbf336c5271ada9ca7dc14a"
+    }
+  },
+  "oldIsolatedHttpExit": 0,
+  "currentIsolatedHttpExit": 0
+}

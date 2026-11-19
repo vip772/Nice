@@ -75,13 +75,16 @@ public final class AnalysisLayoutChecks {
             System.out.println("PASS native AI popup model lookup/test endpoint and cancellation; fake connections only");
             var activity=new Activity();
             var report=singleton("com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisReportDialog");
+            com.nice.mm.runtime.host.HostDirectory.summaryReads=0;com.nice.mm.runtime.host.HostDirectory.rankingReads=0;
             onUi(()->invoke(report,"show",activity,"room@chatroom",feature,host));session.await();Handler.drain();
             Dialog main=Dialog.shown.get(Dialog.shown.size()-1);
             var column=(ViewGroup)((ViewGroup)main.content).getChildAt(0);column=(ViewGroup)column.getChildAt(0);
-            check(column.getChildCount()==7,"only existing report sections");
+            check(column.getChildCount()==6&&find(main.content,"群聊活跃检测")==null,"activity detector removed entirely");
+            check(com.nice.mm.runtime.host.HostDirectory.summaryReads==1&&com.nice.mm.runtime.host.HostDirectory.rankingReads==1,"only one initial summary and ranking read; no activity-detector query");
+            centered(main, .88f);
             check(find(column.getChildAt(3),"今日")!=null,"period picker unchanged");
             check(find(column.getChildAt(4),"AI 智能总结")!=null,"AI follows time period immediately");
-            var rank=(ViewGroup)column.getChildAt(5);check(find(rank,"活跃发言排行")!=null&&rank.getChildAt(1).getVisibility()==View.GONE,"ranking starts collapsed");
+            var rank=(ViewGroup)column.getChildAt(5);check(find(rank,"活跃发言排行")!=null&&rank.getChildAt(1).getVisibility()==View.VISIBLE,"ranking starts visible");
             var sectionField=report.getClass().getDeclaredField("active");sectionField.setAccessible(true);
             var map=(Map<?,?>)sectionField.get(report);Object owner=map.get(main);var rf=owner.getClass().getDeclaredField("ranking");rf.setAccessible(true);Object section=rf.get(owner);
             var rowClass=Class.forName("com.nice.mm.runtime.host.conversationanalysis.ConversationRankingRow");
@@ -89,17 +92,21 @@ public final class AnalysisLayoutChecks {
             var detailClass=Class.forName("com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisDetails");
             var details=detailClass.getConstructor(List.class,String.class).newInstance(List.of(r1,r2),null);
             onUi(()->invoke(section,"update",details));
-            check(((ViewGroup)rank.getChildAt(1)).getChildCount()==0,"closed rows not inflated");
-            onUi(()->rank.getChildAt(0).performClick());session.await();Handler.drain();
-            var rows=(ViewGroup)rank.getChildAt(1);check(rows.getVisibility()==View.VISIBLE&&rows.getChildCount()==2,"expands one card per member");
+            session.await();Handler.drain();
+            var rows=(ViewGroup)rank.getChildAt(1);check(rows.getVisibility()==View.VISIBLE&&rows.getChildCount()==2,"one visible card per member without a tap");
             var first=(ViewGroup)rows.getChildAt(0);var line=(ViewGroup)first.getChildAt(0);
             check(line.getChildAt(1) instanceof ImageView &&find(first,"甲")!=null&&find(first,"13 条")!=null&&first.getBackground()!=null,"avatar/name/count/outlined card");
             check(((ProgressBar)first.getChildAt(1)).getProgress()==1000&&((ProgressBar)((ViewGroup)rows.getChildAt(1)).getChildAt(1)).getProgress()==538,"relative progress 13/13 and 7/13");
-            onUi(()->rank.getChildAt(0).performClick());check(rows.getChildCount()==0&&rows.getVisibility()==View.GONE,"collapse clears view rows");
+            check(line.getChildAt(1).getLayoutParams().width==30&&line.getChildAt(1).getLayoutParams().height==30,"compact 30dp avatar");
+            check(first.getChildAt(1).getLayoutParams().height==4&&first.getPaddingTop()==7&&first.getPaddingBottom()==8,"fine 4dp bar and reduced card padding");
+            onUi(()->rank.getChildAt(0).performClick());check(rows.getChildCount()==2&&rows.getVisibility()==View.VISIBLE,"header no longer collapses ranking");
             android.content.Context.launched=null;
             onUi(()->find(main.content,"AI 设置").performClick());
             check(android.content.Context.launched==null&&Dialog.shown.size()>=2,"settings stays in host popup without Activity route");
-            Dialog settings=Dialog.shown.get(Dialog.shown.size()-1);check(settings!=main&&settings.isShowing()&&main.isShowing(),"nested settings and report visible");
+            Dialog settings=Dialog.shown.get(Dialog.shown.size()-1);centered(settings,.86f);check(settings!=main&&settings.isShowing()&&main.isShowing(),"nested settings and report visible");
+            var reportView=Class.forName("com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisAiReportView").getConstructor(android.content.Context.class).newInstance(activity);
+            check(find((View)reportView,"博君一笑🖍")!=null,"report preview uses requested signature");
+            var signature=reportView.getClass().getDeclaredField("REPORT_SIGNATURE");signature.setAccessible(true);check(signature.get(null).equals("博君一笑🖍"),"screenshot and preview share exact signature");
             var edits=inputs(settings.content);check(edits.size()==6,"five profile fields and sample limit");
             onUi(()->{edits.get(4).setText("saved-model");find(settings.content,"保存").performClick();});session.await();Handler.drain();
             check(!settings.isShowing()&&ConversationAnalysisRuntimeConfig.profile(1,"model","").equals("saved-model"),"save persists and updates current AI snapshot");
@@ -111,7 +118,14 @@ public final class AnalysisLayoutChecks {
             onUi(()->main.dismiss());check(!close.isShowing(),"main close dismisses AI settings");
             session.await();Handler.drain();
         }
-        System.out.println("PASS production report order, default collapse/toggle/member cards/progress; native AI popup/save/cancel and parent close; Android rendering is a fixture");
+        System.out.println("PASS production compact always-visible ranking, no activity detector/query, centered pre-show windows without inherited animation or post-show resize, exact shared signature; AI popup/save/cancel/parent close. Android rendering is a fixture");
+    }
+    static void centered(Dialog dialog,float height) {
+        var window=dialog.getWindow();var layout=window.getAttributes();
+        check(layout.gravity==android.view.Gravity.CENTER&&layout.x==0&&layout.y==0,"screen-center geometry");
+        check(layout.windowAnimations==0&&window.changedAfterShow==0,"no inherited slide or post-show geometry changes");
+        check(layout.width==(int)(1080*.94f)&&layout.height==(int)(1920*height),"full layout prepared before showing");
+        check((layout.softInputMode&android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)!=0,"keyboard hidden on initial show");
     }
     static final class FakeConnection extends java.net.HttpURLConnection {
         static FakeConnection last;

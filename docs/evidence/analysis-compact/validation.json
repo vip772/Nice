@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "exitCode": 0,
+      "seconds": 63.8
+    },
+    {
+      "name": "compose",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "exitCode": 0,
+      "seconds": 215.5
+    },
+    {
+      "name": "layout",
+      "command": "python3 scripts/check_analysis_layout.py",
+      "exitCode": 0,
+      "seconds": 218.5
+    },
+    {
+      "name": "analysis-sql",
+      "command": "python3 scripts/check_conversation_analysis_sql.py",
+      "exitCode": 0,
+      "seconds": 0.5
+    },
+    {
+      "name": "analysis-logic",
+      "command": "python3 scripts/check_conversation_analysis_logic.py",
+      "exitCode": 0,
+      "seconds": 30.4
+    },
+    {
+      "name": "forward",
+      "command": "python3 scripts/check_forward.py",
+      "exitCode": 1,
+      "seconds": 205.0
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check",
+      "exitCode": 0,
+      "seconds": 2.1
+    }
+  ],
+  "inputs": 1097,
+  "inputsUnchanged": true,
+  "java": "17",
+  "gradleRun": false,
+  "apkBuilt": false,
+  "deviceTested": false,
+  "ciPolled": false,
+  "plReadOnly": true,
+  "followUp": {
+    "fullForwardRerunExit": 1,
+    "fullForwardRerunLog": "forward-recheck.log",
+    "remainingSuitesAllPassed": true,
+    "isolatedOldHttpExit": 0,
+    "isolatedCurrentHttpExit": 0,
+    "downloadProductionAndTestBytecodeIdentical": true,
+    "details": "forward-isolation.json",
+    "claim": "6项完整命令通过；转发整组两次在未修改JDK HTTP取消路径波动失败，其余已执行及续跑用例通过；两版相同字节码HTTP测试单独复测均通过，不声明整组一次通过。"
+  },
+  "finalInputsStillMatch": true
+}

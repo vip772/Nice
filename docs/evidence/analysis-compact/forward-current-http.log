@@ -1,0 +1,1 @@
+PASS real loopback HTTP: two requests/third refusal, token-specific cancel, survivor, redirect, bytes, pre-cancel/closed and permit reuse; Android networking remains untested

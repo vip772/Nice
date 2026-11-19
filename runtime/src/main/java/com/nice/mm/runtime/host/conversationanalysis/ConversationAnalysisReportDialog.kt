@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -16,7 +17,6 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
@@ -72,15 +72,7 @@ internal object ConversationAnalysisReportDialog {
         scroll.addView(column)
         content.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         dialog.setContentView(content)
-        dialog.setOnShowListener {
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.window?.setLayout(
-                (activity.resources.displayMetrics.widthPixels * .94f).toInt(),
-                (activity.resources.displayMetrics.heightPixels * .88f).toInt(),
-            )
-            dialog.window?.setStatusBarColor(pageColor(activity))
-            dialog.window?.setNavigationBarColor(pageColor(activity))
-        }
+        prepareWindow(activity, dialog, .88f)
         dialog.setOnDismissListener { closeSession(dialog, session) }
 
         val header = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -150,6 +142,7 @@ internal object ConversationAnalysisReportDialog {
         refreshPeriod = {
             invalidateReport()
             val generation = ++rankingGeneration
+            ranking.showLoading()
             val daySnapshot = selectedDays
             rangeLabel.text = ConversationAnalysisPeriod.label(daySnapshot)
             try {
@@ -202,83 +195,6 @@ internal object ConversationAnalysisReportDialog {
             }
         }
         updatePeriodTabs(activity, rankingTabs, periodCodes.indexOf(selectedDays))
-
-        // Preserve the original rolling 1..60-day activity detector; the unsafe/unimplemented
-        // “remove inactive members” control is intentionally absent.
-        val activityCard =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12))
-                background = rounded(cardColor(activity), dp(activity, 20))
-            }
-        column.addView(activityCard, params(activity, -1, 0, 0, 0, 0, 12))
-        activityCard.addView(
-            text(activity, "群聊活跃检测", 18f, foreground(activity), true),
-            params(activity, -1, 34, 0, 0, 0, 4),
-        )
-        var activityDays = 1
-        val activityPeriod = text(activity, "最近 1 天", 13f, accent(activity), true)
-        activityCard.addView(activityPeriod, params(activity, -1, 28, 0, 0, 0, 2))
-        val activeMembers = text(activity, "活跃发言人数：…", 14f, foreground(activity), false)
-        val totalMembers = text(activity, "当前群聊人数：…", 14f, foreground(activity), false)
-        activityCard.addView(activeMembers)
-        activityCard.addView(totalMembers)
-        var activityGeneration = 0L
-        fun refreshActivity() {
-            val generation = ++activityGeneration
-            val daysSnapshot = activityDays
-            val range = ConversationAnalysisPeriod.recentDays(daysSnapshot)
-            try {
-                session.tasks.execute {
-                    val counts = runCatching {
-                        host.activityCounts(talker, range.first, range.last)
-                    }
-                        .getOrNull()
-                    main.post {
-                        if (
-                            !session.closed &&
-                                feature.isActive &&
-                                dialog.isShowing &&
-                                generation == activityGeneration
-                        ) {
-                            activeMembers.text =
-                                if (counts == null) "读取群聊活跃数据失败" else "活跃发言人数：${counts.first}"
-                            totalMembers.text = "当前群聊人数：${counts?.second ?: "—"}"
-                        }
-                    }
-                }
-            } catch (_: RejectedExecutionException) {
-                activeMembers.text = "分析任务繁忙，请稍后重试。"
-            }
-        }
-        val activitySeek =
-            SeekBar(activity).apply {
-                max = 59
-                progress = 0
-                progressTintList = android.content.res.ColorStateList.valueOf(accent(activity))
-                thumbTintList = android.content.res.ColorStateList.valueOf(accent(activity))
-                setOnSeekBarChangeListener(
-                    object : SeekBar.OnSeekBarChangeListener {
-                        override fun onProgressChanged(
-                            seek: SeekBar?,
-                            value: Int,
-                            fromUser: Boolean,
-                        ) {
-                            if (fromUser) {
-                                activityDays = value + 1
-                                activityPeriod.text = "最近 $activityDays 天"
-                            }
-                        }
-
-                        override fun onStartTrackingTouch(seek: SeekBar?) = Unit
-
-                        override fun onStopTrackingTouch(seek: SeekBar?) {
-                            refreshActivity()
-                        }
-                    }
-                )
-            }
-        activityCard.addView(activitySeek, params(activity, -1, 42, 0, 0, 0, 2))
 
         val insight =
             LinearLayout(activity).apply {
@@ -375,7 +291,6 @@ internal object ConversationAnalysisReportDialog {
             throw failure
         }
         refreshPeriod()
-        refreshActivity()
     }
 
     private fun showRecipientPicker(
@@ -515,13 +430,7 @@ internal object ConversationAnalysisReportDialog {
                     )
                     root.addView(buttons, params(activity, -1, 48, 0, 8, 0, 0))
                     picker.setContentView(root)
-                    picker.setOnShowListener {
-                        picker.window?.setBackgroundDrawableResource(android.R.color.transparent)
-                        picker.window?.setLayout(
-                            (activity.resources.displayMetrics.widthPixels * .92f).toInt(),
-                            (activity.resources.displayMetrics.heightPixels * .84f).toInt(),
-                        )
-                    }
+                    prepareWindow(activity, picker, .84f, .92f)
                     try {
                         picker.show()
                     } catch (_: RuntimeException) {
@@ -634,6 +543,32 @@ internal object ConversationAnalysisReportDialog {
     private fun setMetric(parent: LinearLayout, index: Int, value: String) {
         (parent.getChildAt(index) as? LinearLayout)?.let {
             (it.getChildAt(0) as? TextView)?.text = value
+        }
+    }
+
+    /** Set final geometry before show: no inherited host slide and no on-show resize pass. */
+    internal fun prepareWindow(
+        activity: Activity,
+        dialog: Dialog,
+        heightFraction: Float,
+        widthFraction: Float = .94f,
+    ) {
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            val layout = attributes
+            layout.gravity = Gravity.CENTER
+            layout.x = 0
+            layout.y = 0
+            layout.windowAnimations = 0
+            layout.width = (activity.resources.displayMetrics.widthPixels * widthFraction).toInt()
+            layout.height =
+                (activity.resources.displayMetrics.heightPixels * heightFraction).toInt()
+            layout.softInputMode =
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+            attributes = layout
+            statusBarColor = pageColor(activity)
+            navigationBarColor = pageColor(activity)
         }
     }
 

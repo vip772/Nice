@@ -65,15 +65,6 @@ internal class AnalysisHostApi(
         )
     }
 
-    fun activityCounts(talker: String, start: Long, end: Long): Pair<Int, Int> {
-        requireWorker()
-        val speakers =
-            directory.analysisRanking(talker, start, end, account).count {
-                (it["count"] as? Number)?.toLong()?.let { count -> count > 0 } == true
-            }
-        return speakers to groupMemberCount(talker)
-    }
-
     fun ranking(talker: String, start: Long, end: Long): List<ConversationRankingRow> {
         requireWorker()
         return directory.analysisRanking(talker, start, end, account).take(10).mapNotNull { row ->

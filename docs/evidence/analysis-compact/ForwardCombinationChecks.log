@@ -1,0 +1,2 @@
+PASS nine-feature production installer graph: 115 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
