@@ -23,7 +23,10 @@ public final class Hooks {
  }
  public static Object fail(Throwable failure){if(failure instanceof RuntimeException e)throw e;if(failure instanceof Error e)throw e;throw new RuntimeException(failure);}
 }''',
+"android/R.java":"package android; public final class R {public static final class id {public static final int content=16908290;}}",
 "android/os/Bundle.java":"package android.os; public class Bundle {}",
+"android/os/IBinder.java":"package android.os; public interface IBinder {}",
+"android/os/Binder.java":"package android.os; public class Binder implements IBinder {}",
 "android/os/Build.java":"package android.os; public final class Build {public static final class VERSION {public static int SDK_INT=31;}}",
 "android/os/Looper.java":'''package android.os; public final class Looper {
  private static final Looper MAIN=new Looper(); private static final Thread OWNER=Thread.currentThread();
@@ -52,27 +55,50 @@ public final class Hooks {
  public void color(String name,int value){int id=ids.computeIfAbsent(name,n->ids.size()+1);colors.put(id,value);}
 }''',
 "android/content/Context.java":'''package android.content; import android.content.res.Resources; public class Context {
- protected Resources resources=new Resources();public Resources getResources(){return resources;}public Object getTheme(){return null;}public ClassLoader getClassLoader(){return getClass().getClassLoader();}
+ protected Resources resources=new Resources();public Resources getResources(){return resources;}public Object getTheme(){return null;}public ClassLoader getClassLoader(){return getClass().getClassLoader();}public Context getApplicationContext(){return this;}
 }''',
 "android/content/ContextWrapper.java":'''package android.content; public class ContextWrapper extends Context {
- private final Context base;public ContextWrapper(Context b){base=b;} public Context getBaseContext(){return base;}@Override public android.content.res.Resources getResources(){return base.getResources();}
+ private final Context base;public ContextWrapper(Context b){base=b;} public Context getBaseContext(){return base;}@Override public android.content.res.Resources getResources(){return base.getResources();}@Override public Context getApplicationContext(){return base.getApplicationContext();}
 }''',
 "android/app/Application.java":'''package android.app; import android.content.*;import android.os.Bundle;import java.util.*; public class Application extends Context {
  public interface ActivityLifecycleCallbacks {void onActivityCreated(Activity a,Bundle b);void onActivityStarted(Activity a);void onActivityResumed(Activity a);void onActivityPaused(Activity a);void onActivityStopped(Activity a);void onActivitySaveInstanceState(Activity a,Bundle b);void onActivityDestroyed(Activity a);}
  public final List<ActivityLifecycleCallbacks> lifecycles=new ArrayList<>();public final List<ComponentCallbacks> components=new ArrayList<>();
  public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks x){lifecycles.add(x);}public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks x){lifecycles.remove(x);}
  public void registerComponentCallbacks(ComponentCallbacks x){components.add(x);}public void unregisterComponentCallbacks(ComponentCallbacks x){components.remove(x);}
- public void resume(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityResumed(a);}public void configure(){for(var x:List.copyOf(components))x.onConfigurationChanged(getResources().getConfiguration());}
- public void destroy(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);}
+ public int resumeCount;
+ public void resume(Activity a){resumeCount++;for(var x:List.copyOf(lifecycles))x.onActivityResumed(a);}public void configure(){for(var x:List.copyOf(components))x.onConfigurationChanged(getResources().getConfiguration());}
+ public void destroy(Activity a){a.destroyed=true;for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);a.getWindow().detachDecor();}
 }''',
-"android/app/Activity.java":'''package android.app; import android.content.ContextWrapper;import android.view.Window;public class Activity extends ContextWrapper {
- private final Application app;private final Window window;public boolean destroyed,finishing;public Activity(Application a){super(a);app=a;window=new Window(this);}
+"android/app/Activity.java":'''package android.app; import android.content.Context;import android.content.ContextWrapper;import android.view.View;import android.view.Window;public class Activity extends ContextWrapper {
+ private final Application app;private final Window window;public boolean destroyed,finishing;
+ public Activity(Application a){this(a,null);}public Activity(Application a,Context decorContext){super(a);app=a;window=new Window(decorContext==null?this:decorContext);}
  public Application getApplication(){return app;}public Window getWindow(){return window;}public boolean isDestroyed(){return destroyed;}public boolean isFinishing(){return finishing;}
+ public <T extends View> T findViewById(int id){return window.getDecorView().findViewById(id);}
 }''',
 "com/tencent/mm/ui/LauncherUI.java":'''package com.tencent.mm.ui;public class LauncherUI extends android.app.Activity {
- public static LauncherUI current;public LauncherUI(android.app.Application a){super(a);current=this;}public static LauncherUI getInstance(){return current;}
+ public static LauncherUI current;
+ public LauncherUI(android.app.Application a){this(a,null);}public LauncherUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);current=this;}
+ public static LauncherUI getInstance(){return current;}
 }''',
-"com/tencent/mm/plugin/wallet/WalletUI.java":"package com.tencent.mm.plugin.wallet; public class WalletUI extends android.app.Activity {public WalletUI(android.app.Application a){super(a);}}",
+"com/tencent/mm/ui/LauncherUIBottomTabView.java":'''package com.tencent.mm.ui;
+import android.content.Context;import android.view.ViewGroup;import fixture.Hooks;import java.util.function.IntConsumer;
+public class LauncherUIBottomTabView extends ViewGroup {
+ public int selected=-1;public RuntimeException selectionFailure;public IntConsumer nativeSelection=index->{};
+ public LauncherUIBottomTabView(Context context){super(context);}
+ public void setTo(int index){Hooks.call(LauncherUIBottomTabView.class,"setTo",int.class,this,index,a->{
+  if(selectionFailure!=null)throw selectionFailure;selected=(Integer)a[0];nativeSelection.accept(selected);return null;
+ });}
+}''',
+"com/tencent/mm/plugin/wallet/WalletUI.java":'''package com.tencent.mm.plugin.wallet;public class WalletUI extends android.app.Activity {
+ public WalletUI(android.app.Application a){super(a);}public WalletUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);}
+}''',
+"com/tencent/mm/plugin/wallet/WalletPanel.java":"package com.tencent.mm.plugin.wallet;public class WalletPanel extends android.view.ViewGroup {public WalletPanel(android.content.Context c){super(c);}}",
+"android/webkit/WebView.java":"package android.webkit;public class WebView extends android.view.ViewGroup {public WebView(android.content.Context c){super(c);}}",
+"fixture/NiceRoots.java":'''package fixture;import android.content.Context;import android.view.ViewGroup;public final class NiceRoots {
+ public static final class GroupBar extends ViewGroup implements com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root {public GroupBar(Context c){super(c);}}
+ public static final class Home extends ViewGroup implements com.nice.mm.runtime.host.home.HomeExtensionSurface.Root {public Home(Context c){super(c);}}
+ public static final class SidePanel extends ViewGroup implements com.nice.mm.runtime.host.sidepanel.PanelSurface.Root {public SidePanel(Context c){super(c);}}
+}''',
 "android/graphics/drawable/Drawable.java":'''package android.graphics.drawable;import android.content.res.Resources;public class Drawable {
  public Drawable mutate(){return this;}public ConstantState getConstantState(){return null;}
  public abstract static class ConstantState {public abstract Drawable newDrawable(Resources r);}
@@ -92,23 +118,41 @@ public final class Hooks {
 "android/view/ViewParent.java":"package android.view; public interface ViewParent {}",
 "android/view/View.java":'''package android.view;import android.content.*;import android.content.res.*;import android.graphics.drawable.*;import java.util.*;import fixture.Hooks;public class View {
  public static final int SYSTEM_UI_FLAG_LIGHT_STATUS_BAR=8192,SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR=16;
- private final Context context;private final Map<Integer,Object> tags=new HashMap<>();private Drawable background;private ColorStateList tint;private ViewGroup parent;private int l,t,r,b;
- public boolean failBackground;public int visibility;public View(Context c){context=c;}public Context getContext(){return context;}public Resources getResources(){return context.getResources();}
+ public static final int VISIBLE=0,INVISIBLE=4,GONE=8;
+ private final Context context;private final Map<Integer,Object> tags=new HashMap<>();private Drawable background;private ColorStateList tint;private ViewGroup parent;
+ private android.os.IBinder windowToken;private int id=-1,l,t,r,b,visibility=VISIBLE,systemUiFlags;
+ public boolean failBackground;public View(Context c){context=c;}public Context getContext(){return context;}public Resources getResources(){return context.getResources();}
  public Object getTag(int key){return tags.get(key);}public void setTag(int key,Object value){if(value==null)tags.remove(key);else tags.put(key,value);}public int tags(){return tags.size();}
  public ViewParent getParent(){return parent;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){return background;}
- public void setBackground(Drawable value){Hooks.call(View.class,"setBackground",Drawable.class,this,value,a->{if(failBackground)throw new IllegalStateException("background fixture failure");background=(Drawable)a[0];return null;});}
+ public void setBackground(Drawable value){Hooks.call(View.class,"setBackground",Drawable.class,this,value,a->{setBackgroundDrawable((Drawable)a[0]);return null;});}
+ public void setBackgroundDrawable(Drawable value){Hooks.call(View.class,"setBackgroundDrawable",Drawable.class,this,value,a->{if(failBackground)throw new IllegalStateException("background fixture failure");background=(Drawable)a[0];return null;});}
  public void setBackgroundResource(int id){Hooks.call(View.class,"setBackgroundResource",int.class,this,id,a->{setBackground(new ColorDrawable(getResources().getColor((Integer)a[0],null)));return null;});}
  public void setPadding(int l,int t,int r,int b){this.l=l;this.t=t;this.r=r;this.b=b;}public int getPaddingLeft(){return l;}public int getPaddingTop(){return t;}public int getPaddingRight(){return r;}public int getPaddingBottom(){return b;}
  public ColorStateList getBackgroundTintList(){return tint;}public void setBackgroundTintList(ColorStateList c){tint=c;}
- public void setSystemUiVisibility(int flags){visibility=flags;}public int getSystemUiVisibility(){return visibility;}
- public boolean isAttachedToWindow(){return true;}
+ public void setSystemUiVisibility(int flags){systemUiFlags=flags;}public int getSystemUiVisibility(){return systemUiFlags;}
+ public void setId(int id){this.id=id;}public int getId(){return id;}
+ @SuppressWarnings("unchecked") public final <T extends View>T findViewById(int id){return (T)findViewTraversal(id);}
+ protected View findViewTraversal(int id){return this.id==id?this:null;}
+ public View getRootView(){View root=this;while(root.parent!=null)root=root.parent;return root;}
+ public android.os.IBinder getWindowToken(){return getRootView().windowToken;}
+ void setWindowToken(android.os.IBinder token){windowToken=token;}
+ public boolean isAttachedToWindow(){return getWindowToken()!=null;}
+ public int getVisibility(){return visibility;}public void setVisibility(int visibility){this.visibility=visibility;}
+ public boolean isShown(){for(View v=this;v!=null;v=v.parent)if(v.visibility!=VISIBLE)return false;return isAttachedToWindow();}
 }''',
 "android/view/ViewGroup.java":'''package android.view;import android.content.Context;import java.util.*;import fixture.Hooks;public class ViewGroup extends View implements ViewParent {
- private final List<View> children=new ArrayList<>();public ViewGroup(Context c){super(c);}public void addView(View v){children.add(v);v.parent(this);onViewAdded(v);}public void onViewAdded(View v){Hooks.call(ViewGroup.class,"onViewAdded",View.class,this,v,a->null);}
+ private final List<View> children=new ArrayList<>();public ViewGroup(Context c){super(c);}
+ public void addView(View v){if(v.getParent()!=null)throw new IllegalStateException("child already attached");children.add(v);v.parent(this);onViewAdded(v);}
+ public void onViewAdded(View v){Hooks.call(ViewGroup.class,"onViewAdded",View.class,this,v,a->null);}
+ public void removeView(View v){if(children.remove(v)){v.parent(null);onViewRemoved(v);}}
+ public void onViewRemoved(View v){Hooks.call(ViewGroup.class,"onViewRemoved",View.class,this,v,a->null);}
  public int getChildCount(){return children.size();}public View getChildAt(int i){return children.get(i);}
+ @Override protected View findViewTraversal(int id){View own=super.findViewTraversal(id);if(own!=null)return own;for(View child:children){View match=child.findViewTraversal(id);if(match!=null)return match;}return null;}
 }''',
 "android/view/Window.java":'''package android.view;public class Window {
- private final ViewGroup decor;private int status=0xffededed,nav=0xffededed;public boolean failStatus,failNavigation;public Window(android.app.Activity a){decor=new ViewGroup(a);}
+ private final ViewGroup decor;private int status=0xffededed,nav=0xffededed;public boolean failStatus,failNavigation;
+ public Window(android.content.Context decorContext){decor=new ViewGroup(decorContext);decor.setWindowToken(new android.os.Binder());}
+ public View peekDecorView(){return decor;}public void detachDecor(){decor.setWindowToken(null);}
  public View getDecorView(){return decor;}public int getStatusBarColor(){return status;}public int getNavigationBarColor(){return nav;}public void setStatusBarColor(int c){if(failStatus)throw new IllegalStateException("status fixture failure");status=c;}public void setNavigationBarColor(int c){if(failNavigation)throw new IllegalStateException("navigation fixture failure");nav=c;}
 }''',
 "android/widget/TextView.java":'''package android.widget;import android.content.Context;import android.content.res.ColorStateList;import fixture.Hooks;public class TextView extends android.view.View {

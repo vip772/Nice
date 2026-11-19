@@ -1,0 +1,5 @@
+Command: javac --release 17 -cp /tmp/nice-monet-window-repair/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar -d /tmp/nice-monet-window-sdk-n60vxq6j /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/features/monet/MonetFeature.java
+Note: /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+Exit code: 0

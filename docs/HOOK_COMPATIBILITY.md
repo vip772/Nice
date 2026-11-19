@@ -1,3 +1,5 @@
+> 1.0.86莫奈窗口绑定修复：沿生命周期持有弱Activity／decor归属，拒绝已移除、外窗、销毁及排除祖先。新增精确LauncherUIBottomTabView.setTo(int):void成功观察，与沉浸已有source06共享，14修改不变、after额度0→1，不扩修改共享白名单。原生声明来源、调用顺序、生产管理器与新版回归和实机边界见[修复审查](evidence/monet-color/repair/REVIEW.md)。
+
 > 1.0.85莫奈取色：14个平台原生修改目标，限定本代已绑定控件；未扩大共享白名单。背景包装setter与沉浸存在嵌套调用，采用per-view显式交接：捕获原值前撤销临时配色、持有期间透传、恢复后重新排队。两个启停顺序、24轮启停、原值比较恢复及失败隔离在生产莫奈／交接协议和明确平台替身上检查；整套微信同开像素与ART待实机。完整目标、预算与关联沉浸回归见[审查](evidence/monet-color/REVIEW.md)。用户随后授权提交推送，见[提交记录](evidence/monet-color/DELIVERY.md)。
 
 > 1.0.81聊天工具：快捷已读使用LauncherUI继承的MMFragmentActivity触摸目标，排除加号菜单；移除拦截三开关按选中路径安装，输入1／通话11／转发3目标。未扩展既有共享白名单，所有资源FeatureContext归属，配置／输入异常及回滚范围见[本轮审查](evidence/chat-utilities/REVIEW.md)。新版实机待验收；群聊分析上版用户确认成功单独登记。

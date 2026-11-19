@@ -1,3 +1,5 @@
+> 1.0.86莫奈修复先核对Android DecorContext与已有3180标签声明，改显式弱窗口归属，新增setTo成功观察沿既有共享管理器；14修改／18句柄／3转交／1after／1任务及4MiB账本。配置备份和页面不变，旧版本地夹具遗漏与真实旧源码对照、本轮检查见[窗口修复](evidence/monet-color/repair/REVIEW.md)，新版实机待复测。
+
 > 1.0.85莫奈取色先核查系统色板、平台声明及沉浸背景／系统栏的完整持有恢复链，再接独立ID、九项备份和Nice页面。14修改／18句柄／3转交／1共享任务与4MiB有权重账本；无额外线程／网络，关闭逐项隔离并阻止未清完旧代重装。配置、色板、实际安装器与关联验证和实机边界见[说明](MONET_COLOR.md)及[审查](evidence/monet-color/REVIEW.md)。用户随后授权提交推送，统一交付核对见[提交记录](evidence/monet-color/DELIVERY.md)。
 
 > 1.0.60首页扩展先核查3180实际ListView继承／会话adapter、统一配置与权限／资源／失败链，再接入独立ID和Nice页面。三个成功观察与最多两个动态独占修改、专用有界I/O／搜索／writer、媒体租约缓存及关联12消费者120目标／80轮重开见[审查](evidence/home-extension/REVIEW.md)；最终六组允许检查通过，新版实机0/1，Android/R8与长期性能待验收。

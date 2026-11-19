@@ -3,8 +3,6 @@ package com.nice.mm.runtime.host.monet;
 import android.app.Activity;
 import android.app.Application;
 import android.content.ComponentCallbacks;
-import android.content.Context;
-import android.content.ContextWrapper;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.drawable.ColorDrawable;
@@ -66,15 +64,28 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final class State {
         final WeakReference<MonetServices> owner;
         final WeakReference<View> view;
+        final WeakReference<Activity> activity;
+        final WeakReference<View> windowRoot;
         final EnumMap<Property, Change> changes = new EnumMap<>(Property.class);
         final ArrayList<Object> charges = new ArrayList<>();
         Background background;
         MonetPalette palette;
         int visit;
         int weight;
-        State(MonetServices owner, View view) {
+        State(MonetServices owner, View view, Activity activity, View windowRoot) {
             this.owner = new WeakReference<>(owner);
             this.view = new WeakReference<>(view);
+            this.activity = new WeakReference<>(activity);
+            this.windowRoot = new WeakReference<>(windowRoot);
+        }
+    }
+    private static final class Root {
+        final WeakReference<View> view, windowRoot;
+        final WeakReference<Activity> activity;
+        Root(View view, Activity activity, View windowRoot) {
+            this.view = new WeakReference<>(view);
+            this.activity = new WeakReference<>(activity);
+            this.windowRoot = new WeakReference<>(windowRoot);
         }
     }
     private static final class Node {
@@ -97,8 +108,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ArrayList<State> journal = new ArrayList<>();
     private final ArrayList<Bars> windows = new ArrayList<>();
-    private final ArrayDeque<WeakReference<View>> roots = new ArrayDeque<>();
+    private final ArrayDeque<Root> roots = new ArrayDeque<>();
     private final ArrayDeque<Node> traversal = new ArrayDeque<>();
+    private Root traversing;
     private final Field stateSpecs, stateColors;
     private final Method launcherAccessor;
     private final boolean surfaces, accents, text, bubbles, systemBars;
@@ -151,7 +163,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             @Override public void onActivityStarted(Activity a) { }
             @Override public void onActivityResumed(Activity a) {
                 if (active() && eligible(a)) {
-                    refresh(a.getWindow().getDecorView());
+                    refreshPage(a);
                     requestPalette();
                 }
             }
@@ -178,7 +190,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         feature.modify(ViewGroup.class.getDeclaredMethod("onViewAdded", View.class), call -> {
             Object result = call.proceed();
             if (onMain() && active() && call.receiver() instanceof View parent
-                    && ownedState(parent) != null && call.argument(0) instanceof View child) refresh(child);
+                    && call.argument(0) instanceof View child) {
+                State state = ownedState(parent);
+                if (state != null) enqueue(child, state.activity.get(), state.windowRoot.get());
+            }
             return result;
         });
         installSetter(TextView.class, "setTextColor", int.class, Property.TEXT);
@@ -200,24 +215,41 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 Object result = call.proceed();
                 if (writing == 0 && onMain() && active() && call.receiver() instanceof View view) {
                     State state = ownedState(view);
-                    if (state != null && !MonetSurfaceHandoff.backgroundSuspended(view)) applyBackground(view, state);
+                    if (state != null && ownsWindow(view, state) && !MonetSurfaceHandoff.backgroundSuspended(view)) applyBackground(view, state);
                 }
                 return result;
             });
         }
+        installTabSelectionObservation();
         main.post(feature.guard(() -> {
             try {
                 Object current = launcherAccessor.invoke(null);
-                if (current instanceof Activity activity && eligible(activity)) refresh(activity.getWindow().getDecorView());
+                if (current instanceof Activity activity && eligible(activity)) refreshPage(activity);
             } catch (ReflectiveOperationException failure) { feature.report(failure); }
         }));
+    }
+
+    private void installTabSelectionObservation() throws Exception {
+        Class<?> tab = Class.forName("com.tencent.mm.ui.LauncherUIBottomTabView", false, application.getClassLoader());
+        Method selected = tab.getDeclaredMethod("setTo", int.class);
+        if (selected.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(selected.getModifiers()))
+            throw new NoSuchMethodException("Native tab selection signature");
+        feature.after(selected, call -> {
+            if (!active() || !onMain() || !(call.argument(0) instanceof Integer index) || index < 0 || index > 3) return;
+            // The native observation retains no receiver. Only previously admitted windows can be scheduled.
+            for (Bars bars : windows) {
+                Activity activity = bars.activity.get();
+                if (activity != null && activity.getClass().getName().equals("com.tencent.mm.ui.LauncherUI"))
+                    refreshPage(activity);
+            }
+        });
     }
 
     private void installSetter(Class<?> type, String name, Class<?> argument, Property property) throws Exception {
         feature.modify(type.getMethod(name, argument), call -> {
             if (writing != 0 || !onMain() || !active() || !(call.receiver() instanceof View view)) return call.proceed();
             State state = ownedState(view);
-            if (state == null || foreign(view)) return call.proceed();
+            if (state == null || !ownsWindow(view, state) || foreign(view)) return call.proceed();
             Object input = call.argument(0);
             ColorStateList original = input instanceof Integer value ? ColorStateList.valueOf(value)
                     : input instanceof ColorStateList value ? value : null;
@@ -236,15 +268,52 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
     }
 
+    private void refreshPage(Activity activity) {
+        if (!active() || !onMain() || !eligible(activity)) return;
+        View decor = activity.getWindow().getDecorView();
+        enqueue(decor, activity, decor);
+    }
+
     @Override public void refresh(View view) {
         if (!active() || !onMain()) return;
+        // Only a known window or a known ancestor may provide an owner. DecorContext intentionally
+        // wraps Application, and a child Context alone cannot authorize another window's subtree.
+        View current = view;
+        for (int depth = 0; current != null && depth <= MAX_DEPTH; depth++) {
+            State state = ownedState(current);
+            if (state != null) {
+                enqueue(view, state.activity.get(), state.windowRoot.get());
+                return;
+            }
+            current = current.getParent() instanceof View parent ? parent : null;
+        }
+        for (Bars bars : windows) {
+            Activity activity = bars.activity.get();
+            if (activity != null) {
+                View decor = activity.getWindow().getDecorView();
+                if (withinWindow(view, decor)) { enqueue(view, activity, decor); return; }
+            }
+        }
+    }
+
+    private void enqueue(View view, Activity activity, View windowRoot) {
+        if (!active() || !onMain() || activity == null || windowRoot == null || !eligible(activity)
+                || activity.getWindow().getDecorView() != windowRoot || !withinWindow(view, windowRoot)) return;
+        for (Root root : roots) if (root.view.get() == view && root.activity.get() == activity) return;
         if (roots.size() >= MAX_ROOTS) { reportLimit(); return; }
-        for (WeakReference<View> root : roots) if (root.get() == view) return;
-        roots.addLast(new WeakReference<>(view));
+        roots.addLast(new Root(view, activity, windowRoot));
         if (!framePending) {
             framePending = true;
             main.post(frame);
         }
+    }
+
+    private static boolean withinWindow(View view, View root) {
+        for (int depth = 0; view != null && depth <= MAX_DEPTH; depth++) {
+            if (view == root) return true;
+            view = view.getParent() instanceof View parent ? parent : null;
+        }
+        return false;
     }
 
     private void drain() {
@@ -254,28 +323,42 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             int budget = NODES_PER_FRAME;
             while (budget-- > 0) {
                 if (traversal.isEmpty()) {
-                    View root = null;
-                    while (root == null && !roots.isEmpty()) root = roots.removeFirst().get();
-                    if (root == null) break;
-                    visit++;
-                    visited = 0;
-                    traversal.push(new Node(root, 0));
-                    Activity activity = activity(root);
-                    if (activity != null && eligible(activity)) applyBars(activity);
+                    traversing = null;
+                    while (!roots.isEmpty()) {
+                        Root candidate = roots.removeFirst();
+                        View root = candidate.view.get(), windowRoot = candidate.windowRoot.get();
+                        Activity activity = candidate.activity.get();
+                        if (root == null || windowRoot == null || activity == null || !eligible(activity)
+                                || activity.getWindow().getDecorView() != windowRoot || !withinWindow(root, windowRoot)) continue;
+                        traversing = candidate;
+                        visit++;
+                        visited = 0;
+                        traversal.push(new Node(root, 0));
+                        applyBars(activity);
+                        break;
+                    }
+                    if (traversing == null) break;
                 }
                 Node node = traversal.peek();
+                Activity activity = traversing.activity.get();
+                View windowRoot = traversing.windowRoot.get();
+                if (activity == null || windowRoot == null || !eligible(activity)
+                        || activity.getWindow().getDecorView() != windowRoot) { traversal.clear(); continue; }
                 View view = node.view.get();
                 if (view == null) { traversal.pop(); continue; }
                 if (node.child == -1) {
-                    if (++visited > MAX_TRAVERSAL || node.depth > MAX_DEPTH || foreign(view)) {
+                    if (++visited > MAX_TRAVERSAL || node.depth > MAX_DEPTH || !withinWindow(view, windowRoot) || foreign(view)) {
                         traversal.pop();
                         if (visited > MAX_TRAVERSAL) { traversal.clear(); reportLimit(); }
                         continue;
                     }
-                    State state = bind(view);
-                    if (state == null || state.visit == visit) { traversal.pop(); continue; }
-                    state.visit = visit;
-                    apply(view, state);
+                    State state = bind(view, activity, windowRoot);
+                    if (state != null) {
+                        if (state.visit == visit) { traversal.pop(); continue; }
+                        state.visit = visit;
+                        apply(view, state);
+                    }
+                    // An unowned platform container must not discard eligible descendants.
                     node.child = 0;
                 }
                 if (view instanceof ViewGroup group && node.child < group.getChildCount()) {
@@ -293,21 +376,30 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
     }
 
-    private State bind(View view) {
+    private State bind(View view, Activity activity, View windowRoot) {
         State state = ownedState(view);
-        if (state != null) return state;
-        Activity activity = activity(view);
-        if (activity == null || !eligible(activity)) return null;
+        if (state != null) {
+            if (state.activity.get() == activity && state.windowRoot.get() == windowRoot) return state;
+            return null;
+        }
+        if (!eligible(activity) || !withinWindow(view, windowRoot)) return null;
         if (journal.size() >= MAX_VIEWS) prune();
         if (journal.size() >= MAX_VIEWS || retainedBytes + (long) STATE_BYTES > JOURNAL_BYTES) {
             reportLimit(); return null;
         }
-        state = new State(this, view);
+        state = new State(this, view, activity, windowRoot);
         if (!reserve(state, 0)) return null;
         view.setTag(TAG, state);
         MonetSurfaceHandoff.bind(view, this);
         journal.add(state);
         return state;
+    }
+
+    private boolean ownsWindow(View view, State state) {
+        Activity activity = state.activity.get();
+        View root = state.windowRoot.get();
+        return activity != null && root != null && eligible(activity)
+                && activity.getWindow().getDecorView() == root && withinWindow(view, root);
     }
 
     private State ownedState(View view) {
@@ -566,7 +658,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     main.post(feature.guard(() -> {
                         for (Bars bars : windows) {
                             Activity activity = bars.activity.get();
-                            if (activity != null && !activity.isFinishing()) refresh(activity.getWindow().getDecorView());
+                            if (activity != null && !activity.isFinishing()) refreshPage(activity);
                         }
                     }));
                 } finally { palettePending.set(false); }
@@ -629,13 +721,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private boolean foreign(View view) {
-        String name = view.getClass().getName();
-        if (name.startsWith("com.nice.") || name.startsWith("android.webkit.") || name.contains("ComposeView")
-                || name.contains("AppBrand") || name.contains("WebView") || view instanceof android.view.SurfaceView
-                || view instanceof android.view.TextureView || MonetColorPolicy.excludedPage(name)) return true;
         View current = view;
         for (int depth = 0; current != null && depth < MAX_DEPTH; depth++) {
-            if (current instanceof com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root
+            String name = current.getClass().getName();
+            if (name.startsWith("com.nice.") || name.startsWith("android.webkit.") || name.contains("ComposeView")
+                    || name.contains("AppBrand") || name.contains("WebView") || current instanceof android.view.SurfaceView
+                    || current instanceof android.view.TextureView || MonetColorPolicy.excludedPage(name)
+                    || current instanceof com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root
                     || current instanceof com.nice.mm.runtime.host.home.HomeExtensionSurface.Root
                     || current instanceof com.nice.mm.runtime.host.sidepanel.PanelSurface.Root) return true;
             current = current.getParent() instanceof View parent ? parent : null;
@@ -647,16 +739,6 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return activity.getApplication() == application && activity.getClass().getName().startsWith("com.tencent.mm.")
                 && !activity.isDestroyed() && !activity.isFinishing()
                 && !MonetColorPolicy.excludedPage(activity.getClass().getName());
-    }
-
-    private static Activity activity(View view) {
-        Context context = view.getContext();
-        for (int i = 0; i < 12; i++) {
-            if (context instanceof Activity activity) return activity;
-            if (!(context instanceof ContextWrapper wrapper) || wrapper.getBaseContext() == context) break;
-            context = wrapper.getBaseContext();
-        }
-        return null;
     }
 
     private boolean reserve(State state, int bytes) {
@@ -692,17 +774,27 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void forget(Activity activity) {
+        roots.removeIf(root -> root.activity.get() == activity);
+        if (traversing != null && traversing.activity.get() == activity) { traversal.clear(); traversing = null; }
+        RuntimeException failure = null;
         for (State state : journal) {
             View view = state.view.get();
-            if (view != null && activity(view) == activity) {
-                restore(view, state);
-                view.setTag(TAG, null);
-                MonetSurfaceHandoff.unbind(view, this);
-                state.view.clear();
+            if (view != null && state.activity.get() == activity) {
+                // A failed restore retains its journal entry, but no callback may apply new colors to this window.
+                state.activity.clear();
+                try {
+                    restore(view, state);
+                    view.setTag(TAG, null);
+                    MonetSurfaceHandoff.unbind(view, this);
+                    state.view.clear();
+                } catch (RuntimeException error) {
+                    if (failure == null) failure = error; else failure.addSuppressed(error);
+                }
             }
         }
         windows.removeIf(bars -> bars.activity.get() == null || bars.activity.get() == activity);
         prune();
+        if (failure != null) feature.report(failure);
     }
 
     private void restore(View view, State state) {
@@ -752,6 +844,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void drainCleanup() {
         roots.clear();
         traversal.clear();
+        traversing = null;
         int remaining = NODES_PER_FRAME;
         while (cleanupIndex < journal.size() && remaining-- > 0) {
             State state = journal.get(cleanupIndex++);

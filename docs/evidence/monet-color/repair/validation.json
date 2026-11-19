@@ -1,0 +1,96 @@
+{
+  "time": "2026-11-20T00:36:15.726957+08:00",
+  "baseline": "165de85ab57341659c18dfa6a0a125e966a2c80c",
+  "sourceCount": 1123,
+  "sourceInputsUnchanged": true,
+  "checks": [
+    {
+      "name": "old-window-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "165de85",
+        "--window-only"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/repair/old-window-final.log"
+    },
+    {
+      "name": "project-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/repair/project-final.log"
+    },
+    {
+      "name": "monet-window-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/repair/monet-window-final.log"
+    },
+    {
+      "name": "tab-sharing-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_tab_sharing.py",
+        "--work",
+        "/tmp/nice-monet-window-repair"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/repair/tab-sharing-final.log"
+    },
+    {
+      "name": "monet-sdk-final",
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-monet-window-repair/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "-d",
+        "/tmp/nice-monet-window-sdk-n60vxq6j",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/features/monet/MonetFeature.java"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/repair/monet-sdk-final.log"
+    },
+    {
+      "name": "diff-final",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/repair/diff-final.log"
+    }
+  ],
+  "additionalChecks": [
+    {
+      "command": "NICE_CHAT_WORK=/tmp/nice-monet-window-repair python3 -B scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/repair/immersive-sdk.log",
+      "scope": "All actual runtime/core/script-engine SDK/API102 compilation plus existing immersive lifecycle/shared-consumer JVM suites; not combined Monet/immersive ART or pixels."
+    }
+  ],
+  "scope": "Actual source compiler/JVM checks; explicit Android/API102 native doubles, not ART or device pixels; no Gradle/APK/phone/CI operations."
+}

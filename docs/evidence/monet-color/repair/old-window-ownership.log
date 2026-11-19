@@ -1,0 +1,42 @@
+Command: python3 -B scripts/check_monet.py --production-revision 165de85 --window-only
+Production sources: Git 165de85ab57341659c18dfa6a0a125e966a2c80c (archived core/runtime; current JVM fixtures)
+Window probe [resume]: decor=Application/ffededed middle=ContextWrapper/ffffffff childBg=ffffffff,ffffffff,ffffffff; hooks=14 errors=0
+FAIL window repair: application decor after Activity resume: lifecycle owner must admit application-context decor and intermediate native panel
+Window probe [bootstrap]: decor=ContextWrapper/ffededed middle=Application/ffffffff childBg=ffffffff,ffffffff,ffffffff; hooks=14 errors=0
+FAIL window repair: wrapped application decor at Launcher bootstrap: lifecycle owner must admit application-context decor and intermediate native panel
+FAIL window repair: mixed context descendants and foreign boundaries: even after an Activity-context decor binds, application-only intermediate roots must not prune their children
+FAIL window repair: four same-Activity fragment attachments: new application-context 微信 fragment did not receive the window owner
+FAIL window repair: destroy and closed-generation callbacks: destroy fixture must first color an application-context descendant
+Exception in thread "main" java.lang.AssertionError: Monet window ownership regressions failed
+	at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:41)
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.main(MonetRuntimeChecks.java:129)
+	Suppressed: java.lang.AssertionError: lifecycle owner must admit application-context decor and intermediate native panel
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:30)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.decor(MonetWindowChecks.java:116)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.lambda$run$0(MonetWindowChecks.java:36)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:44)
+		... 1 more
+	Suppressed: java.lang.AssertionError: lifecycle owner must admit application-context decor and intermediate native panel
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:30)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.decor(MonetWindowChecks.java:116)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.lambda$run$1(MonetWindowChecks.java:37)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:44)
+		... 1 more
+	Suppressed: java.lang.AssertionError: even after an Activity-context decor binds, application-only intermediate roots must not prune their children
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:30)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.mixedTree(MonetWindowChecks.java:162)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:44)
+		... 1 more
+	Suppressed: java.lang.AssertionError: new application-context 微信 fragment did not receive the window owner
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:30)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.assertThemed(MonetWindowChecks.java:73)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.fragmentAttachments(MonetWindowChecks.java:211)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:44)
+		... 1 more
+	Suppressed: java.lang.AssertionError: destroy fixture must first color an application-context descendant
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:30)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.assertThemed(MonetWindowChecks.java:73)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.destroyAndClose(MonetWindowChecks.java:233)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:44)
+		... 1 more
+Exit code: 1

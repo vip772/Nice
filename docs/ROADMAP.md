@@ -1,3 +1,5 @@
+> Nice 1.0.86（95）：用户实机反馈1.0.85莫奈取色开启无变化，修复应用DecorContext根导致整树跳过，加入明确弱窗口生命周期与受管理主标签成功观察；原配置备份保持。旧版对照、新版本地验证与实机边界见[修复记录](evidence/monet-color/repair/REVIEW.md)。新版实机／ART／Android/R8及长期性能待验收；不操作手机、不Gradle/APK、不追踪CI。
+
 > Nice 1.0.85（94）：按用户指定实现独立「美化功能 → 莫奈取色」，默认关闭，接入统一配置／备份／目录、FeatureContext生命周期和预算；系统／自定义浅深配色、控件比较恢复及沉浸背景交接已实现。源码和允许的本地验证见[功能说明](MONET_COLOR.md)与[审查](evidence/monet-color/REVIEW.md)，实机／ART／Android/R8与长期性能待验收。用户随后明确要求提交推送，本次统一中文交付，见[提交记录](evidence/monet-color/DELIVERY.md)。以下保留历史快照。
 
 > Nice 1.0.76（85）：修复朋友圈整条动态保留后自定义正文缺失，按pl的sourceType0缓存显示规则同写入标记，原生Y4成功后发布已有正文至独立Improve页面，不等待动作11或详情回包，不再增加第二次CAS。评论生产算法不变；sourceType0不是服务器删除证明。完整SDK/API102＋七SNS suite及其余五组最终检查6/6退出0，1076项输入SHA256一致，三项真实旧生产类失败对照成立。首次helper规范失败及旧SDK误用记录保留，已补真实FeatureContext代际检查；新版WCDB绕过和dirty根因推断已撤回。前三项3/4，统一中文提交、联网origin/dev同哈希、干净工作区及提交树输入核对后源码4/4；本版动态实机0/1，Android/R8、ART／UI、真实好友删除和长期性能待验收。未运行Gradle/APK、不操作手机、不追踪CI，pl只读。详见[本轮审查](evidence/sns-anti-recall/write-repair/REVIEW.md)。以下保留历史快照。

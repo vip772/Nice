@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.host.monet;
 
 import android.app.*;
+import android.content.Context;
 import android.content.res.*;
 import android.graphics.drawable.*;
 import android.os.*;
@@ -16,23 +17,26 @@ import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Actual production owner/core registry; Android APIs and native interception are explicit doubles. */
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
+    private static final int MODIFY_TARGETS = 14;
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 1; // One shared successful tab observation.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
         catch (Exception e) { throw new ExceptionInInitializerError(e); }
     }
-    private static void check(boolean condition, String reason) { if (!condition) throw new AssertionError(reason); }
-    private static int color(View view) { return ((ColorDrawable) view.getBackground()).getColor(); }
-    private static int text(TextView view) { return view.getTextColors().getDefaultColor(); }
+    static void check(boolean condition, String reason) { if (!condition) throw new AssertionError(reason); }
+    static int color(View view) { return ((ColorDrawable) view.getBackground()).getColor(); }
+    static int text(TextView view) { return view.getTextColors().getDefaultColor(); }
     private static final class ProtectedRoot extends ViewGroup implements com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root {
         ProtectedRoot(Activity a) { super(a); }
     }
 
-    private static final class Services implements FeatureResources, AutoCloseable {
+    static final class Services implements FeatureResources, AutoCloseable {
         final FeatureDefinition definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(ID)).findFirst().orElseThrow();
         final FeatureResourcePlan plan = new FeatureResourcePlan(List.of(definition));
         final ResourceBudget handles = new ResourceBudget(plan.handlePartitions());
@@ -45,6 +49,34 @@ public final class MonetRuntimeChecks {
         int failedHookAt = -1, installs;
         boolean rejectTasks;
         final List<Throwable> errors = Collections.synchronizedList(new ArrayList<>());
+        final SharedHooks<Executable, FeatureInvocation> observations = new SharedHooks<>(1,
+                Map.of(ID, (long) definition.budget().afterTargets(), "four_page_immersive", 1L),
+                this::installObservation, errors::add);
+
+        private AutoCloseable installObservation(Executable method, Consumer<FeatureInvocation> dispatch) {
+            return installPhysical(method, call -> {
+                Object result = call.proceed();
+                dispatch.accept(new FeatureInvocation() {
+                    @Override public Object receiver() { return call.receiver(); }
+                    @Override public Object argument(int index) { return call.argument(index); }
+                    @Override public int argumentCount() { return call.argumentCount(); }
+                    @Override public Object result() { return result; }
+                    @Override public void argument(int index, Object value) { throw readOnly(); }
+                    @Override public Object proceed() { throw readOnly(); }
+                    @Override public Object proceedWith(Object receiver, Object[] args) { throw readOnly(); }
+                    private UnsupportedOperationException readOnly() { return new UnsupportedOperationException("read-only observation"); }
+                });
+                return result;
+            });
+        }
+
+        private AutoCloseable installPhysical(Executable method, FeatureInterceptor callback) {
+            if (++installs == failedHookAt) throw new IllegalStateException("native install injection");
+            if (Hooks.installed.putIfAbsent(method, callback) != null)
+                throw new IllegalStateException("duplicate physical target");
+            return () -> Hooks.installed.remove(method, callback);
+        }
+
         @Override public void validateDefinition(FeatureDefinition d) { check(d.equals(definition), "real definition"); }
         @Override public TaskOwner tasks(String id, Consumer<Throwable> errors) {
             if (rejectTasks) throw new RejectedExecutionException("fixture worker saturation");
@@ -70,6 +102,13 @@ public final class MonetRuntimeChecks {
                 public synchronized boolean cleanupComplete() { return complete; }
             };
         }
+        @Override public AutoCloseable after(Executable method, String id, Consumer<FeatureInvocation> callback) throws Exception {
+            AutoCloseable permit = handles.reserve(id, 1);
+            try {
+                AutoCloseable subscription = observations.subscribe(method, id, callback);
+                return () -> { subscription.close(); permit.close(); };
+            } catch (Exception | Error failure) { permit.close(); throw failure; }
+        }
         @Override public AutoCloseable observe(Executable method,String id,Consumer<Executable> callback) { throw new AssertionError("undeclared observer"); }
         @Override public AutoCloseable modify(Executable method,String id,FeatureInterceptor callback) throws Exception {
             if (++installs == failedHookAt) throw new IllegalStateException("native install injection");
@@ -89,16 +128,19 @@ public final class MonetRuntimeChecks {
         @Override public void close() { tasks.close(); }
     }
 
-    private static final class Case implements AutoCloseable {
+    static final class Case implements AutoCloseable {
         final Application app = new Application();
-        final LauncherUI activity = new LauncherUI(app);
-        final ViewGroup root = (ViewGroup) activity.getWindow().getDecorView();
+        final LauncherUI activity;
+        final ViewGroup root;
         final Services resources = new Services();
         final ConfigSchema schema = FeatureDefinitions.schema(List.of(resources.definition));
         final Map<String,Object> configuration = new HashMap<>(schema.defaults());
         final FeatureRegistry registry = new FeatureRegistry(schema, resources, "com.tencent.mm", resources.errors::add);
-        Case() {
+        Case() { this(application -> null); }
+        Case(Function<Application, Context> decorContext) {
             Hooks.installed.clear(); Hooks.calls.clear(); Handler.drain();
+            activity = new LauncherUI(app, decorContext.apply(app));
+            root = (ViewGroup) activity.getWindow().getDecorView();
             root.setBackground(new ColorDrawable(0xffededed));
             registry.register(resources.definition, context -> MonetFeature.install(context, app));
         }
@@ -120,6 +162,11 @@ public final class MonetRuntimeChecks {
     }
 
     public static void main(String[] args) throws Throwable {
+        if (Arrays.equals(args, new String[]{"--window-only"})) {
+            MonetWindowChecks.run();
+            return;
+        }
+        check(args.length == 0, "unsupported fixture arguments");
         installationAndSetters();
         handoverOrders();
         systemBarOwnership();
@@ -133,9 +180,10 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 14 hooks, state lists, image/root/payment exclusions, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 14 modifiers/1 shared observer, state lists, image/root/payment exclusions, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
+        MonetWindowChecks.run();
     }
 
     private static void installationAndSetters() throws Throwable {
@@ -148,7 +196,7 @@ public final class MonetRuntimeChecks {
             c.root.addView(label);c.root.addView(button);c.root.addView(image);c.root.addView(tint);c.root.addView(protectedRoot);
             c.enable();
             check(c.registry.states().get(ID).equals("ENABLED"),"production installer enabled");
-            check(Hooks.installed.size()==14,"physical target graph exactly fourteen");
+            check(Hooks.installed.size()==PHYSICAL_TARGETS,"physical target graph exactly fourteen modifiers plus one shared observer");
             check(color(c.root)!=0xffededed && text(label)!=0xff000000,"native background and label mapped");
             check(MonetPalette.contrast(text(button),color(button))>=4.5,"paired accent button readability");
             check(image.getBackground()==bitmap,"bitmap content preserved");
@@ -275,7 +323,7 @@ public final class MonetRuntimeChecks {
             c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);c.registry.apply(c.configuration,3180);c.pump();
             check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),false).color(MonetPalette.Role.BACKGROUND),"forced light mode");
             for(int cycle=0;cycle<24;cycle++){c.disable();check(label.tags()==0,"repeat close tag cleared");c.enable();}
-            check(Hooks.installed.size()==14,"repeat install no graph growth");
+            check(Hooks.installed.size()==PHYSICAL_TARGETS,"repeat install no graph growth");
         }
     }
 
@@ -412,7 +460,7 @@ public final class MonetRuntimeChecks {
     }
 
     private static void boundsAndRollback() throws Throwable {
-        for(int hook=1;hook<=14;hook++)try(Case c=new Case()) {
+        for(int hook=1;hook<=PHYSICAL_TARGETS;hook++)try(Case c=new Case()) {
             c.resources.failedHookAt=hook;c.enable();
             check(c.registry.states().get(ID).equals("FAILED"),"injected hook install failure visible");
             check(Hooks.installed.isEmpty() && c.resources.handles.used()==0,"partial native install fully rolled back");

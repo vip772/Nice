@@ -1,34 +1,84 @@
 """Run real Monet/core lifecycle code against explicit JVM Android/host doubles; no Gradle/APK."""
 from pathlib import Path
+import argparse
 import importlib.util
+import io
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scripts/fixtures/monet"
+CORE = Path("core/src/main/java")
+RUNTIME = Path("runtime/src/main/java/com/nice/mm/runtime")
+PRODUCTION = (CORE, RUNTIME / "host/monet", RUNTIME / "features/monet/MonetFeature.java")
 spec = importlib.util.spec_from_file_location("nice_monet_platform", FIXTURE / "platform.py")
 platform = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(platform)
 
-with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
-    output = Path(temporary)
-    generated = output / "stubs"
-    for name, source in platform.SOURCES.items():
-        path = generated / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(source, encoding="utf-8")
-    production = ROOT / "runtime/src/main/java/com/nice/mm/runtime"
-    sources = list((ROOT / "core/src/main/java").rglob("*.java"))
-    sources += list((production / "host/monet").glob("*.java"))
-    sources += [production / "features/monet/MonetFeature.java"]
-    sources += list(generated.rglob("*.java"))
-    sources += [FIXTURE / "MonetRuntimeChecks.java", ROOT / "core/src/test/java/com/nice/mm/core/MonetSettingChecks.java"]
-    arguments = output / "javac.args"
-    arguments.write_text("\n".join('"' + str(path) + '"' for path in sources), encoding="utf-8")
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(output), "@" + str(arguments)], check=True)
-    subprocess.run(["java", "-ea", "-cp", str(output), "com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
-    subprocess.run(["java", "-ea", "-cp", str(output), "com.nice.mm.runtime.host.monet.MonetRuntimeChecks"], check=True)
-print("PASS Monet production install/ownership/colour/handoff JVM checks; Android/ART/rendering/performance remain unverified")
+
+def production_root(output, revision):
+    if revision is None:
+        print("Production sources: working tree", flush=True)
+        return ROOT
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
+        cwd=ROOT, text=True,
+    ).strip()
+    archive = subprocess.check_output(
+        ["git", "archive", "--format=zip", commit, "--", *map(str, PRODUCTION)], cwd=ROOT,
+    )
+    snapshot = output / "production"
+    with zipfile.ZipFile(io.BytesIO(archive)) as source:
+        for member in source.infolist():
+            path = Path(member.filename)
+            if path.suffix != ".java" or member.is_dir():
+                continue
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"Invalid production archive entry: {path}")
+            target = snapshot / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read(member))
+    print(f"Production sources: Git {commit} (archived core/runtime; current JVM fixtures)", flush=True)
+    return snapshot
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--production-revision", help="compile actual production code from this Git commit")
+    parser.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
+    options = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
+        output = Path(temporary)
+        generated = output / "stubs"
+        for name, source in platform.SOURCES.items():
+            path = generated / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding="utf-8")
+        production = production_root(output, options.production_revision)
+        sources = sorted((production / CORE).rglob("*.java"))
+        sources += sorted((production / PRODUCTION[1]).glob("*.java"))
+        sources += [production / PRODUCTION[2]]
+        sources += sorted(generated.rglob("*.java"))
+        sources += sorted(FIXTURE.glob("*.java"))
+        sources += [ROOT / "core/src/test/java/com/nice/mm/core/MonetSettingChecks.java"]
+        arguments = output / "javac.args"
+        arguments.write_text("\n".join('"' + str(path) + '"' for path in sources), encoding="utf-8")
+        subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(output),
+                        "@" + str(arguments)], check=True)
+        java = ["java", "-ea", "-cp", str(output)]
+        if not options.window_only:
+            subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
+        window_args = ["--window-only"] if options.window_only else []
+        result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetRuntimeChecks", *window_args])
+        if result.returncode:
+            return result.returncode
+    print("PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
