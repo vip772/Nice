@@ -92,7 +92,7 @@ public final class FeatureDefinitions {
             "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
             ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,
             ConversationAnalysisSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 16,
-            new FeatureBudget(0, 4, 2, 0, 4, 0, 0, 1, 0, 0)), new FeatureDefinition(
+            new FeatureBudget(0, 4, 3, 0, 6, 10, 512 * 1024, 1, 0, 0)), new FeatureDefinition(
             ScriptPluginSettings.ID, "脚本插件", "插件 BeanShell 脚本 启动加载", ScriptPluginSettings.ROUTE,
             ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 80,
             new FeatureBudget(36, 80, 4, 0, 2, 0, 0, 0, 2, 0)), new FeatureDefinition(

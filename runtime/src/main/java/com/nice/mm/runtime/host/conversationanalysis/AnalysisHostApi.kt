@@ -12,6 +12,7 @@ internal class AnalysisHostApi(
     val application: Application,
     val directory: HostDirectory,
 ) {
+    internal val avatars by lazy { AnalysisAvatarLoader(this) }
     private val account = directory.account()
     private val imageSender =
         PaymentImageSender(feature, application, 3180L, application.classLoader)

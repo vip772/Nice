@@ -95,6 +95,8 @@ public final class ConfigProvider extends ContentProvider {
                     if (extras == null || extras.size() > 64) throw new IllegalArgumentException("Home update capacity");
                     new ConfigStore(context).updateHome(extras);
                     Bundle home = new Bundle(); home.putBoolean("ok", true); return home;
+                case AnalysisConfigProtocol.METHOD:
+                    return new ConfigStore(context).updateAnalysis(AnalysisConfigProtocol.decode(extras));
                 case "snapshot":
                     return new ConfigStore(context).hostSnapshot();
                 default: throw new IllegalArgumentException("Unsupported method");

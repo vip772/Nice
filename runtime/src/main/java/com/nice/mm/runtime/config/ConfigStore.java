@@ -31,6 +31,23 @@ public final class ConfigStore {
         if (Looper.myLooper() == Looper.getMainLooper())
             throw new RejectedExecutionException("Configuration storage requires worker");
     }
+    /** Native analysis popup writes only changed AI fields; concurrent edits fail without overwrite. */
+    public android.os.Bundle updateAnalysis(AnalysisConfigProtocol.Request request) throws IOException {
+        requireWorker();
+        android.os.Bundle reply = new android.os.Bundle();
+        synchronized (LOCK) {
+            var values = AnalysisConfigProtocol.apply(readLocked(), request);
+            if (values == null) {
+                reply.putBoolean("ok", false); reply.putBoolean("conflict", true);
+                return reply;
+            }
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+            reply.putBundle("settings", AnalysisConfigProtocol.snapshot(values));
+            reply.putBoolean("ok", true);
+        }
+        notifyCommitted();
+        return reply;
+    }
     /** Host writer may update only its own validated user settings. */
     public void updatePinnedGroups(android.os.Bundle changes) throws IOException {
         requireWorker();

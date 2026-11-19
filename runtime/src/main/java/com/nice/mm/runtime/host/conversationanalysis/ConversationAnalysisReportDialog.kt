@@ -20,9 +20,7 @@ import android.widget.SeekBar
 import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
-import com.nice.mm.core.feature.ConversationAnalysisSettings
 import com.nice.mm.core.feature.FeatureContext
-import com.nice.mm.runtime.entry.SettingsEntry
 import java.io.File
 import java.util.WeakHashMap
 import java.util.concurrent.RejectedExecutionException
@@ -31,6 +29,7 @@ import java.util.concurrent.RejectedExecutionException
 internal object ConversationAnalysisReportDialog {
     private class Session(val feature: FeatureContext, val tasks: AnalysisExecutor) {
         var ai: ConversationAnalysisAi? = null
+        var ranking: AnalysisRankingSection? = null
         val childDialogs =
             java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Dialog, Boolean>())
         @Volatile var closed = false
@@ -89,8 +88,13 @@ internal object ConversationAnalysisReportDialog {
         header.addView(title, LinearLayout.LayoutParams(0, dp(activity, 44), 1f))
         val settings = pill(activity, "AI 设置", accent(activity))
         settings.setOnClickListener {
-            if (!SettingsEntry.openRoute(ConversationAnalysisSettings.ROUTE + "/ai"))
-                Toast.makeText(activity, "请从微信 Nice 设置入口重新打开群聊分析。", Toast.LENGTH_SHORT).show()
+            if (session.closed || !feature.isActive || session.childDialogs.isNotEmpty())
+                return@setOnClickListener
+            val child =
+                AnalysisSettingsDialog(activity, host).show { dismissed ->
+                    session.childDialogs.remove(dismissed)
+                }
+            session.childDialogs.add(child)
         }
         header.addView(settings, LinearLayout.LayoutParams(dp(activity, 86), dp(activity, 38)))
         column.addView(header)
@@ -137,17 +141,9 @@ internal object ConversationAnalysisReportDialog {
             }
         column.addView(rankingTabs, params(activity, -1, 40, 0, 0, 0, 12))
         lateinit var refreshPeriod: () -> Unit
-        val ranking =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10))
-                background = rounded(cardColor(activity), dp(activity, 20))
-            }
-        column.addView(ranking, params(activity, -1, 0, 0, 0, 0, 12))
-        ranking.addView(
-            text(activity, "活跃发言排行", 18f, foreground(activity), true),
-            params(activity, -1, 36, 0, 0, 0, 6),
-        )
+        val ranking = AnalysisRankingSection(activity, host) { !session.closed && feature.isActive }
+        session.ranking = ranking
+        column.addView(ranking.view, params(activity, -1, 0, 0, 0, 0, 12))
 
         var rankingGeneration = 0L
         var invalidateReport: () -> Unit = {}
@@ -184,7 +180,7 @@ internal object ConversationAnalysisReportDialog {
                                 2,
                                 if (summary.error == null) summary.historyTotal.toString() else "—",
                             )
-                            renderRanking(activity, ranking, details)
+                            ranking.update(details)
                         }
                     }
                 }
@@ -236,7 +232,8 @@ internal object ConversationAnalysisReportDialog {
                 session.tasks.execute {
                     val counts = runCatching {
                         host.activityCounts(talker, range.first, range.last)
-                    }.getOrNull()
+                    }
+                        .getOrNull()
                     main.post {
                         if (
                             !session.closed &&
@@ -290,7 +287,11 @@ internal object ConversationAnalysisReportDialog {
                 background =
                     stroke(pageColor(activity), accent(activity), dp(activity, 20), dp(activity, 2))
             }
-        column.addView(insight, params(activity, -1, 0, 0, 0, 0, 0))
+        column.addView(
+            insight,
+            column.indexOfChild(rankingTabs) + 1,
+            params(activity, -1, 0, 0, 0, 0, 12),
+        )
         insight.addView(
             text(activity, "AI 智能总结", 18f, foreground(activity), true),
             params(activity, -1, 38, 0, 0, 0, 4),
@@ -614,34 +615,10 @@ internal object ConversationAnalysisReportDialog {
         session.ai = null
         session.childDialogs.toList().forEach { it.dismiss() }
         session.childDialogs.clear()
+        session.ranking?.close()
+        session.ranking = null
         session.tasks.close()
         synchronized(lock) { active.remove(dialog) }
-    }
-
-    private fun renderRanking(
-        activity: Activity,
-        parent: LinearLayout,
-        details: ConversationAnalysisDetails,
-    ) {
-        while (parent.childCount > 1) parent.removeViewAt(1)
-        if (details.error != null) {
-            parent.addView(text(activity, details.error, 14f, Color.RED, false))
-            return
-        }
-        details.ranking.take(10).forEachIndexed { index, row ->
-            parent.addView(
-                text(
-                    activity,
-                    "${index + 1}. ${row.name}  ${row.count} 条",
-                    14f,
-                    foreground(activity),
-                    false,
-                ),
-                params(activity, -1, 36, 0, 0, 0, 1),
-            )
-        }
-        if (details.ranking.isEmpty())
-            parent.addView(text(activity, "所选时段暂无数据", 14f, mutedColor(activity), false))
     }
 
     private fun updatePeriodTabs(activity: Activity, parent: LinearLayout, selected: Int) {
@@ -660,7 +637,7 @@ internal object ConversationAnalysisReportDialog {
         }
     }
 
-    private fun pill(activity: Activity, label: String, color: Int) =
+    internal fun pill(activity: Activity, label: String, color: Int) =
         TextView(activity).apply {
             text = label
             gravity = Gravity.CENTER
@@ -670,7 +647,7 @@ internal object ConversationAnalysisReportDialog {
             setPadding(dp(activity, 8), 0, dp(activity, 8), 0)
         }
 
-    private fun text(activity: Activity, value: String, size: Float, color: Int, bold: Boolean) =
+    internal fun text(activity: Activity, value: String, size: Float, color: Int, bold: Boolean) =
         TextView(activity).apply {
             text = value
             textSize = size
@@ -696,36 +673,36 @@ internal object ConversationAnalysisReportDialog {
             )
         }
 
-    private fun dp(activity: Activity, value: Int) =
+    internal fun dp(activity: Activity, value: Int) =
         (value * activity.resources.displayMetrics.density).toInt()
 
     private fun dark(activity: Activity) =
         activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
 
-    private fun pageColor(activity: Activity) =
+    internal fun pageColor(activity: Activity) =
         if (dark(activity)) Color.rgb(224, 242, 255) else Color.rgb(255, 235, 244)
 
-    private fun cardColor(activity: Activity) =
+    internal fun cardColor(activity: Activity) =
         if (dark(activity)) Color.rgb(242, 250, 255) else Color.WHITE
 
-    private fun panelColor(activity: Activity) =
+    internal fun panelColor(activity: Activity) =
         if (dark(activity)) Color.rgb(205, 231, 249) else Color.rgb(255, 214, 231)
 
-    private fun foreground(activity: Activity) = Color.rgb(35, 45, 60)
+    internal fun foreground(activity: Activity) = Color.rgb(35, 45, 60)
 
-    private fun mutedColor(activity: Activity) = Color.rgb(105, 120, 140)
+    internal fun mutedColor(activity: Activity) = Color.rgb(105, 120, 140)
 
-    private fun accent(activity: Activity) =
+    internal fun accent(activity: Activity) =
         if (dark(activity)) Color.rgb(58, 130, 190) else Color.rgb(210, 65, 125)
 
-    private fun rounded(color: Int, radius: Int) =
+    internal fun rounded(color: Int, radius: Int) =
         GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius.toFloat()
         }
 
-    private fun stroke(color: Int, stroke: Int, radius: Int, width: Int) =
+    internal fun stroke(color: Int, stroke: Int, radius: Int, width: Int) =
         GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius.toFloat()
