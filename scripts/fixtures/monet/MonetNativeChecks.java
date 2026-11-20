@@ -156,6 +156,7 @@ final class MonetNativeChecks {
         System.out.println("PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close");
         trustedBubbleResources();
         MonetMissedSurfaceChecks.run();
+        MonetChatPresentationChecks.run();
         chatImageHandoff();
         nativeTabPaints();
         nativeRepaintSignals();

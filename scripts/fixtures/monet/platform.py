@@ -23,7 +23,7 @@ public final class Hooks {
  }
  public static Object fail(Throwable failure){if(failure instanceof RuntimeException e)throw e;if(failure instanceof Error e)throw e;throw new RuntimeException(failure);}
 }''',
-"android/R.java":"package android; public final class R {public static final class id {public static final int content=16908290,list=16908298;}}",
+"android/R.java":"package android; public final class R {public static final class id {public static final int content=16908290,list=16908298;}public static final class attr {public static final int state_pressed=16842919,state_focused=16842908,state_selected=16842913;}}",
 "android/util/DisplayMetrics.java":"package android.util; public class DisplayMetrics {public float density=1;}",
 "android/os/Bundle.java":"package android.os; public class Bundle {}",
 "android/os/IBinder.java":"package android.os; public interface IBinder {}",
@@ -51,6 +51,8 @@ public final class Hooks {
   public int getDefaultColor(){return mColors[mColors.length-1];} public int[] colors(){return mColors.clone();} public int[][] specs(){return mStateSpecs;}
 }''',
 "android/content/res/Resources.java":'''package android.content.res; import java.util.*;import android.graphics.drawable.*;public class Resources {
+  public static class Theme {}
+  public static class NotFoundException extends RuntimeException {public NotFoundException(String message){super(message);}}
  private final Configuration config=new Configuration();private final Map<String,Integer> ids=new HashMap<>();private final Map<Integer,Integer> colors=new HashMap<>();private final Map<Integer,Drawable.ConstantState> drawables=new HashMap<>();
   public int drawableLoads;public Resources(){var incoming=new NinePatchDrawable("verified-3180-incoming");var outgoing=new NinePatchDrawable("verified-3180-outgoing");var from=new StateListDrawable();from.addState(new int[0],incoming);var to=new StateListDrawable();to.addState(new int[0],outgoing);drawable(0x7f0804b5,from);drawable(0x7f08053c,to);drawable(0x7f080460,incoming);drawable(0x7f080495,outgoing);drawable(0x7f080f80,new NinePatchDrawable("verified-3180-preference-first"));drawable(0x7f080f81,new NinePatchDrawable("verified-3180-preference-middle"));
     drawable(0x7f080461,new NinePatchDrawable("verified-3180-incoming-progress"));
@@ -59,13 +61,13 @@ public final class Hooks {
     drawable(0x7f08118b,new NinePatchDrawable("verified-3180-me-dark"));}
    private final android.util.DisplayMetrics metrics=new android.util.DisplayMetrics();
    public android.util.DisplayMetrics getDisplayMetrics(){return metrics;}
-  public void drawable(int id,Drawable value){drawables.put(id,value.getConstantState());}public Drawable getDrawable(int id,Object theme){drawableLoads++;var state=drawables.get(id);if(state==null)throw new IllegalArgumentException("unregistered fixture drawable");return state.newDrawable(this);}public Drawable getDrawable(int id){return getDrawable(id,null);}
+  public void drawable(int id,Drawable value){drawables.put(id,value.getConstantState());}public Drawable getDrawable(int id,Object theme){drawableLoads++;var state=drawables.get(id);if(state==null)throw new NotFoundException("unregistered fixture drawable");return state.newDrawable(this);}public Drawable getDrawable(int id){return getDrawable(id,null);}
  public Configuration getConfiguration(){return config;}public int getIdentifier(String n,String t,String p){return ids.getOrDefault(n,0);}
  public int getColor(int id,Object theme){if(!colors.containsKey(id))throw new IllegalArgumentException("missing color");return colors.get(id);}
  public void color(String name,int value){int id=ids.computeIfAbsent(name,n->ids.size()+1);colors.put(id,value);}
 }''',
 "android/content/Context.java":'''package android.content; import android.content.res.Resources; public class Context {
- protected Resources resources=new Resources();public Resources getResources(){return resources;}public Object getTheme(){return null;}public ClassLoader getClassLoader(){return getClass().getClassLoader();}public Context getApplicationContext(){return this;}
+ protected Resources resources=new Resources();public Resources getResources(){return resources;}public Resources.Theme getTheme(){return null;}public ClassLoader getClassLoader(){return getClass().getClassLoader();}public Context getApplicationContext(){return this;}
 }''',
 "android/content/ContextWrapper.java":'''package android.content; public class ContextWrapper extends Context {
  private final Context base;public ContextWrapper(Context b){base=b;} public Context getBaseContext(){return base;}@Override public android.content.res.Resources getResources(){return base.getResources();}@Override public Context getApplicationContext(){return base.getApplicationContext();}
@@ -87,6 +89,7 @@ public final class Hooks {
  public <T extends View> T findViewById(int id){return window.getDecorView().findViewById(id);}
 }''',
 "android/graphics/ColorFilter.java":"package android.graphics;public class ColorFilter {}",
+"android/graphics/ColorMatrixColorFilter.java":"package android.graphics;public class ColorMatrixColorFilter extends ColorFilter {public final float[] matrix;public ColorMatrixColorFilter(float[] v){matrix=v.clone();}}",
 "android/graphics/PorterDuff.java":"package android.graphics;public final class PorterDuff {public enum Mode {SRC_IN,SRC_ATOP,MULTIPLY,SCREEN,ADD}}",
 "android/graphics/PorterDuffColorFilter.java":"package android.graphics;public class PorterDuffColorFilter extends ColorFilter {public final int color;public final PorterDuff.Mode mode;public PorterDuffColorFilter(int c,PorterDuff.Mode m){color=c;mode=m;}}",
 "android/graphics/Bitmap.java":"package android.graphics;public class Bitmap {}",
@@ -192,7 +195,13 @@ public class NeatTextView extends View {
  private ColorStateList fill=ColorStateList.valueOf(0xffffffff);private int[] gradient;public ColorStateList getColor(){return fill;}public void setColor(ColorStateList c){fill=c;}public int[] getColors(){return gradient==null?null:gradient.clone();}public void setColors(int[] values){gradient=values.clone();}
  @Override public ConstantState getConstantState(){var c=fill;var savedRadius=radius;var colors=getColors();return new ConstantState(){public Drawable newDrawable(android.content.res.Resources r){var d=new GradientDrawable();d.setColor(c);d.setCornerRadius(savedRadius);if(colors!=null)d.setColors(colors);return d;}};}
 }''',
-"android/graphics/drawable/BitmapDrawable.java":"package android.graphics.drawable;public class BitmapDrawable extends Drawable {}",
+"android/graphics/drawable/BitmapDrawable.java":'''package android.graphics.drawable;
+ public class BitmapDrawable extends Drawable {
+  private final android.graphics.Bitmap bitmap;
+  public BitmapDrawable(){this(new android.graphics.Bitmap());}private BitmapDrawable(android.graphics.Bitmap value){bitmap=value;}
+  public android.graphics.Bitmap getBitmap(){return bitmap;}
+  public ConstantState getConstantState(){return new ConstantState(){public Drawable newDrawable(android.content.res.Resources r){return new BitmapDrawable(bitmap);}};}
+ }''',
  "android/graphics/drawable/NinePatchDrawable.java":'''package android.graphics.drawable;
  import android.content.res.Resources;import android.graphics.NinePatch;
  public class NinePatchDrawable extends Drawable {
@@ -279,6 +288,19 @@ public class NeatTextView extends View {
  public View peekDecorView(){return decor;}public void detachDecor(){decor.setWindowToken(null);}
  public View getDecorView(){return decor;}public int getStatusBarColor(){return status;}public int getNavigationBarColor(){return nav;}public void setStatusBarColor(int c){if(failStatus)throw new IllegalStateException("status fixture failure");status=c;}public void setNavigationBarColor(int c){if(failNavigation)throw new IllegalStateException("navigation fixture failure");nav=c;}
 }''',
+"android/widget/RelativeLayout.java":"package android.widget; public class RelativeLayout extends android.view.ViewGroup {public RelativeLayout(android.content.Context c){super(c);}}",
+"com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.java":'''package com.tencent.mm.pluginsdk.ui.tools;
+ import fixture.Hooks;
+ public class ChattingRecyclerView extends android.view.ViewGroup {
+  public Runnable nativeLayout = () -> {};
+  public ChattingRecyclerView(android.content.Context c){super(c);}
+  public void onLayout(boolean changed,int l,int t,int r,int b){
+   try {
+    var m=ChattingRecyclerView.class.getDeclaredMethod("onLayout",boolean.class,int.class,int.class,int.class,int.class);
+    Hooks.invoke(Hooks.installed.get(m),m,this,new Object[]{changed,l,t,r,b},args->{nativeLayout.run();return null;});
+   } catch(Throwable error){Hooks.fail(error);}
+  }
+ }''',
 "android/widget/TextView.java":'''package android.widget;import android.content.Context;import android.content.res.ColorStateList;import fixture.Hooks;public class TextView extends android.view.View {
  private ColorStateList text=ColorStateList.valueOf(0xff000000),hint=ColorStateList.valueOf(0xff999999);public boolean failText;
  public TextView(Context c){super(c);}public ColorStateList getTextColors(){return text;}public ColorStateList getHintTextColors(){return hint;}
