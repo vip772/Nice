@@ -77,6 +77,13 @@ public final class MonetSettingChecks {
     private static void palette() {
         check(MonetPalette.parseSeed("#abcdef") == 0xffabcdef, "opaque exact seed");
         check(Math.abs(MonetPalette.contrast(0xff000000, 0xffffffff) - 21.0) < 0.000001, "reference contrast");
+        for (int channel = 0; channel < 256; channel++) {
+            int gray = 0xff000000 | channel << 16 | channel << 8 | channel;
+            check(Math.abs(MonetPalette.contrast(gray, 0xff000000) - referenceContrast(gray, 0xff000000)) < 1e-12,
+                    "cached linear channel contrast against black " + channel);
+            check(Math.abs(MonetPalette.contrast(gray, 0xffffffff) - referenceContrast(gray, 0xffffffff)) < 1e-12,
+                    "cached linear channel contrast against white " + channel);
+        }
         int[] edgeSeeds = {0xff000000, 0xffffffff, 0xffff0000, 0xff00ff00, 0xff0000ff,
                 0xffffff00, 0xff00ffff, 0xffff00ff, 0xff808080, 0xff6750a4};
         var random = new Random(0x4e494345);
@@ -136,6 +143,22 @@ public final class MonetSettingChecks {
         pair(palette, Role.ON_SECONDARY_CONTAINER, Role.SECONDARY_CONTAINER);
         pair(palette, Role.ON_BUBBLE_INCOMING, Role.BUBBLE_INCOMING);
         pair(palette, Role.ON_BUBBLE_OUTGOING, Role.BUBBLE_OUTGOING);
+    }
+
+    private static double referenceContrast(int first, int second) {
+        double a = referenceLuminance(first), b = referenceLuminance(second);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }
+
+    private static double referenceLuminance(int color) {
+        return 0.2126 * referenceLinear((color >>> 16) & 255)
+                + 0.7152 * referenceLinear((color >>> 8) & 255)
+                + 0.0722 * referenceLinear(color & 255);
+    }
+
+    private static double referenceLinear(int channel) {
+        double value = channel / 255.0;
+        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
     }
 
     private static void pair(MonetPalette palette, Role foreground, Role background) {

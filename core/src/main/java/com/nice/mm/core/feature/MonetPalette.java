@@ -19,6 +19,8 @@ public final class MonetPalette {
         BUBBLE_OUTGOING, ON_BUBBLE_OUTGOING, STATUS_BAR, NAVIGATION_BAR
     }
 
+    private static final double[] LINEAR_CHANNELS = linearChannels();
+
     private final boolean dark;
     private final int[] colors;
 
@@ -173,9 +175,18 @@ public final class MonetPalette {
                 0.7152 * linear((color >>> 8) & 255) + 0.0722 * linear(color & 255);
     }
 
+    private static double[] linearChannels() {
+        double[] result = new double[256];
+        for (int channel = 0; channel < result.length; channel++) {
+            double value = channel / 255.0;
+            result[channel] = value <= 0.04045
+                    ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        }
+        return result;
+    }
+
     private static double linear(int channel) {
-        double value = channel / 255.0;
-        return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        return LINEAR_CHANNELS[channel & 0xff];
     }
 
     /** Chroma-only binary gamut mapping retains requested lightness and hue. */

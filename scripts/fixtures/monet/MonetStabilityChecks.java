@@ -1,6 +1,8 @@
 package com.nice.mm.runtime.host.monet;
 
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Handler;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +14,7 @@ import java.util.ArrayList;
 
 import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check;
 import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.color;
+import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.text;
 
 /** Deterministic UI event order; the JVM observer is not a device frame benchmark. */
 public final class MonetStabilityChecks {
@@ -26,7 +29,7 @@ public final class MonetStabilityChecks {
         if (args.length == 0 || args[0].equals("rebind")) nativeRebind();
         if (args.length == 0 || args[0].equals("retire")) retiredRows();
         if (args.length == 0 || args[0].equals("clipped")) clippedAndStopped();
-        if (args.length == 0) { chromeAndFailedRetirement(); batchAdmissionAndFailureBounds(); }
+        if (args.length == 0) { chromeAndFailedRetirement(); batchAdmissionAndFailureBounds(); nullCurrentStateListIsSafe(); textColorCacheTracksHostBackground(); }
     }
 
     private static void configure(MonetRuntimeChecks.Case c) {
@@ -108,6 +111,48 @@ public final class MonetStabilityChecks {
             check(retained.size() == 80 && c.resources.cacheBytes.used() == baseline, "recycled holders never accumulate journal usage");
             System.out.println("PASS detached descendant retirement over 80 retained holders; journal returns to baseline");
         }
+    }
+
+    private static void textColorCacheTracksHostBackground() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            configure(c);
+            var label = new TextView(c.app);
+            label.setBackground(new ColorDrawable(WHITE));
+            label.setTextColor(0xff000000);
+            c.root.addView(label);
+            c.enable();
+            check(text(label) == PALETTE.color(MonetPalette.Role.ON_SURFACE),
+                    "white surface establishes cached on-surface foreground");
+            label.setBackgroundColor(0xff07c160);
+            c.root.getViewTreeObserver().draw();
+            check(color(label) == PALETTE.color(MonetPalette.Role.PRIMARY),
+                    "native green rewrite is mapped to the primary background");
+            check(text(label) == PALETTE.color(MonetPalette.Role.ON_PRIMARY),
+                    "background/use change invalidates the foreground mapping cache");
+            c.disable();
+            check(color(label) == 0xff07c160 && text(label) == 0xff000000,
+                    "cached mapping still restores the latest host background and original text");
+        }
+        System.out.println("PASS text color mapping cache invalidates on native background and role changes");
+    }
+
+    private static void nullCurrentStateListIsSafe() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            configure(c);
+            c.root.setBackground(new StateListDrawable() {
+                @Override public Drawable getCurrent() { return null; }
+            });
+            var label = new TextView(c.app);
+            label.setTextColor(0xff000000);
+            c.root.addView(label);
+            c.enable();
+            check(label.getTextColors().getDefaultColor() == 0xff000000,
+                    "unknown null-current selector provides no trusted contrast background");
+            check(c.resources.errors.stream().noneMatch(NullPointerException.class::isInstance),
+                    "a valid selector without a current leaf cannot crash background lookup");
+            c.disable();
+        }
+        System.out.println("PASS null-current StateListDrawable fails closed without Monet crash");
     }
 
     private static void chromeAndFailedRetirement() throws Throwable {

@@ -70,7 +70,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private enum Property { TEXT, HINT, NEAT_TEXT, IMAGE, BUTTON, PROGRESS, PROGRESS_BACKGROUND, THUMB, TRACK }
     private enum NativeColor { SWITCH_OFF, SWITCH_ON, SWITCH_KNOB, ICON, TAB_SELECTED, TAB_UNSELECTED }
-    private record Change(ColorStateList original, ColorStateList applied) { }
+    private record Change(ColorStateList original, ColorStateList applied, MonetPalette palette,
+                          MonetColorPolicy.Use use, int effectiveBackground) { }
     private record NativeChange(int original, int applied) { }
     private static final class Background {
         final Drawable.ConstantState original;
@@ -383,7 +384,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             State state = ownedState(view);
             if (state == null || !ownsWindow(view, state) || foreign(view)) return call.proceed();
             ColorStateList original = ColorStateList.valueOf((Integer) call.argument(0));
-            ColorStateList mapped = mapForView(original, use(view, state, Property.NEAT_TEXT), palette(view), view);
+            MonetPalette currentPalette = palette(view);
+            MonetColorPolicy.Use currentUse = use(view, state, Property.NEAT_TEXT);
+            int background = effectiveBackground(view, currentPalette);
+            ColorStateList mapped = mapForView(original, currentUse, currentPalette, background);
             if (mapped == original || !chargeColor(state, Property.NEAT_TEXT, mapped)) {
                 Object result = call.proceed();
                 state.changes.remove(Property.NEAT_TEXT); releaseColorCharge(state, Property.NEAT_TEXT);
@@ -393,7 +397,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             writing++;
             Object result;
             try { result = call.proceed(); } finally { writing--; }
-            state.changes.put(Property.NEAT_TEXT, new Change(original, (ColorStateList) neatTextColors.get(view)));
+            state.changes.put(Property.NEAT_TEXT,
+                    new Change(original, (ColorStateList) neatTextColors.get(view), currentPalette, currentUse, background));
             return result;
         });
         feature.modify(tabIconInit, call -> {
@@ -618,7 +623,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             ColorStateList original = input instanceof Integer value ? ColorStateList.valueOf(value)
                     : input instanceof ColorStateList value ? value : null;
             if (original == null) { Object result = call.proceed(); state.changes.remove(property); releaseColorCharge(state, property); return result; }
-            ColorStateList mapped = mapForView(original, use(view, state, property), palette(view), view);
+            MonetPalette currentPalette = palette(view);
+            MonetColorPolicy.Use currentUse = use(view, state, property);
+            int background = effectiveBackground(view, currentPalette);
+            ColorStateList mapped = mapForView(original, currentUse, currentPalette, background);
             if (mapped == original) { Object result = call.proceed(); state.changes.remove(property); releaseColorCharge(state, property); return result; }
             if (state.colorCharges.get(property) == null && !chargeColor(state, property, mapped)) return call.proceed();
             call.argument(0, input instanceof Integer ? mapped.getDefaultColor() : mapped);
@@ -627,7 +635,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             try { result = call.proceed(); }
             finally { writing--; }
             ColorStateList applied = read(view, property);
-            state.changes.put(property, new Change(original, applied));
+            state.changes.put(property, new Change(original, applied, currentPalette, currentUse, background));
             return result;
         });
     }
@@ -1073,7 +1081,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (current == null) return;
         Change previous = state.changes.get(property);
         ColorStateList original = previous != null && current == previous.applied() ? previous.original() : current;
-        ColorStateList mapped = mapForView(original, use(view, state, property), palette, view);
+        MonetColorPolicy.Use currentUse = use(view, state, property);
+        int background = effectiveBackground(view, palette);
+        if (previous != null && current == previous.applied() && previous.original() == original
+                && previous.palette() == palette && previous.use() == currentUse
+                && previous.effectiveBackground() == background) return;
+        ColorStateList mapped = mapForView(original, currentUse, palette, background);
         if (mapped == original) {
             if (previous != null && current == previous.applied()) {
                 writing++;
@@ -1083,12 +1096,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             releaseColorCharge(state, property);
             return;
         }
-        if (previous != null && current == previous.applied() && sameColors(current, mapped)) return;
+        if (previous != null && current == previous.applied() && sameColors(current, mapped)) {
+            state.changes.put(property, new Change(original, current, palette, currentUse, background));
+            return;
+        }
         if (!chargeColor(state, property, mapped)) return;
         writing++;
         try {
             write(view, property, mapped);
-            state.changes.put(property, new Change(original, read(view, property)));
+            state.changes.put(property, new Change(original, read(view, property), palette, currentUse, background));
         } finally { writing--; }
     }
 
@@ -1098,8 +1114,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         } catch (IllegalAccessException failure) { throw new IllegalStateException("State color comparison", failure); }
     }
 
-    private ColorStateList mapForView(ColorStateList original, MonetColorPolicy.Use use, MonetPalette palette, View view) {
-        int background = effectiveBackground(view, palette);
+    private ColorStateList mapForView(ColorStateList original, MonetColorPolicy.Use use,
+                                     MonetPalette palette, int background) {
         // A bitmap/custom/translucent surface has no trustworthy contrast target.
         if ((background >>> 24) != 255) return original;
         ColorStateList mapped = map(original, use, palette);
@@ -1125,6 +1141,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             Drawable drawable=current.getBackground();
             if(drawable!=null) {
                 Drawable leaf=drawable instanceof StateListDrawable ? drawable.getCurrent() : drawable;
+                if (leaf == null) return 0;
                 if(leaf.getClass()!=ColorDrawable.class && leaf.getClass()!=GradientDrawable.class)return 0;
                 int color=backgroundColor(leaf);
                 if((color>>>24)==255)return color;
