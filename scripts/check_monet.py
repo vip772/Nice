@@ -53,6 +53,7 @@ def main():
     suites.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
     suites.add_argument("--coverage-only", action="store_true", help="run only the native coverage and resource regressions")
     suites.add_argument("--stability", choices=("all", "first-draw", "rebind", "retire", "clipped"), help="run timing and recycling regressions independently")
+    suites.add_argument("--missed-surface", choices=("me", "chat"), help="run a single verified host surface regression")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -75,6 +76,8 @@ def main():
         java = ["java", "-ea", "-cp", str(output)]
         if not options.window_only:
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
+        if options.missed_surface:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetMissedSurfaceChecks", options.missed_surface]).returncode
         if options.coverage_only:
             result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetCoverageChecks"])
             if result.returncode:

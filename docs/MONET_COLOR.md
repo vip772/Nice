@@ -21,7 +21,8 @@
 | 普通文字及 NeatTextView／MMNeat7extView | 原有 TextView 状态色外，补微信独立正文颜色表及 wrapped TextView 路径。保持文字、链接、Span、布局及内容；以实际已接管底色进行对比检查。 |
 | 微信 WeImageView | 使用真实图标色 setter／getter；位图或九宫格内容透传原生颜色，保留业务自定义非主题色。 |
 | 原生底栏 TabIconView | 只修改精确控件选中／未选中 Paint 的 ColorFilter，保留三张原生位图、透明度、切换、红点和尺寸；资源重载后同步更新，关闭比较恢复。 |
-| 收／发文字等标准气泡 | 只对实际3180资源 `mh→bzp.9.png`／`o_→bzu.9.png` 的底层 NinePatch 身份，并限定聊天子树，克隆后设置角色色。Android 会复制选择器及子项状态，因此检查有限选择器内每个叶子的实际九宫格；未知叶子使整个选择器保留原样。保留尖角、拉伸／内边距、透明像素和原状态表。 |
+| 「我」页列表下方留白 | 只处理 `MoreTabUI` 的 `dvi` 布局中列表自身使用的 `anz/ao0` 九宫格底纹，保留透明区、内边距及与四页沉浸的交接。 |
+| 收／发文字等标准气泡 | 在聊天子树内按确认的 NinePatch 底图身份匹配 `mh/o_` 及备用 `bzq/bzw`，并对 `MMNeat7extView/bkl` 识别普通消息绑定时重设的 `czs/d0a` 纯色圆角形状。克隆后应用收／发配色，保留原形状和状态。见[本轮漏染修复](evidence/monet-color/missed-surfaces/REVIEW.md)。 |
 | 纯色聊天背景 | 实际背景组件 v2.A0(int) 的成功观察触发有界更新；只处理精确 ChattingImageBGView／bka 的 ColorDrawable 内容。Bitmap、相册选择或自定义背景图片保持身份和原色。 |
 | 原生设置行背景 | 安全状态形状递归映射；已核实 bfj／c7x 控件背景资源按身份定向克隆着色，避免只给条目间空隙染色。 |
 | 原生标题层 | 真实ha.p0控制器成功后刷新；仅克隆ActionBarContainer的纯色h／i／m层并比较恢复，保留纹理／图片。沉浸先撤销莫奈临时标题色再捕获原值。 |

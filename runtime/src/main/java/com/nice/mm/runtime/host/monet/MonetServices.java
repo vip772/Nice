@@ -65,8 +65,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final int MAX_COLOR_STATES = 16;
     private static final int MAX_SELECTOR_STATES = 4;
     private static final int CHAT_LAYOUT_ROOT_ID = 0x7f0a0f67;
+    private static final int CHAT_TEXT_BUBBLE_ID = 0x7f0a0f77;
     private static final int CHAT_BACKGROUND_ID = 0x7f0a0f66;
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
+    private static final int ME_ROOT_ID = 0x7f0a5403;
 
     private enum Property { TEXT, HINT, NEAT_TEXT, IMAGE, BUTTON, PROGRESS, PROGRESS_BACKGROUND, THUMB, TRACK }
     private enum NativeColor { SWITCH_OFF, SWITCH_ON, SWITCH_KNOB, ICON, TAB_SELECTED, TAB_UNSELECTED }
@@ -948,6 +950,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 || switchType.isInstance(view) || iconType.isInstance(view) || tabIconType.isInstance(view)
                 || actionBarContainer.isInstance(view) || view instanceof ProgressBar) return true;
         if (view instanceof ImageView image && (image.getImageTintList() != null || view.getId() == CHAT_BACKGROUND_ID)) return true;
+        if (surfaces && text && MonetSurfaceHandoff.backgroundSuspended(view) && isMeList(view)) return true;
         Drawable background = view.getBackground();
         return background instanceof ColorDrawable || background instanceof GradientDrawable
                 || background instanceof StateListDrawable || background instanceof NinePatchDrawable;
@@ -1137,7 +1140,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if(MonetSurfaceHandoff.backgroundSuspended(current) || current.getBackgroundTintList()!=null)return 0;
             State state=ownedState(current);
             if(state!=null && state.background!=null && state.background.applied.get()==current.getBackground()
-                    && state.background.surfaceRole!=null)return palette.color(state.background.surfaceRole);
+                    && state.background.surfaceRole!=null && state.background.surfaceRole!=Role.BACKGROUND)
+                return palette.color(state.background.surfaceRole);
             Drawable drawable=current.getBackground();
             if(drawable!=null) {
                 Drawable leaf=drawable instanceof StateListDrawable ? drawable.getCurrent() : drawable;
@@ -1195,13 +1199,17 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         Drawable.ConstantState constant = original.getConstantState();
         if (constant == null || view.getBackgroundTintList() != null || original.getColorFilter() != null) return;
         Role role = trustedRole(original, trustedBackgrounds);
+        if (role == null) role = roundedTextBubbleRole(view, original);
         if ((role == Role.BUBBLE_INCOMING || role == Role.BUBBLE_OUTGOING) && (!bubbles || !inChat(view))) return;
+        if (role == Role.BACKGROUND && (!surfaces || !isMeList(view))) return;
         if (role == Role.SURFACE && !surfaces) return;
         if (role == null && !safeShape(original, 0)) return;
         Drawable copy = constant.newDrawable(view.getResources()).mutate();
         MonetPalette palette = palette(view);
-        if (role != null) copy.setTintList(ColorStateList.valueOf(palette.color(role)));
-        else if (!recolorShape(copy, palette, 0)) return;
+        if (role != null) {
+            if (copy instanceof GradientDrawable shape) shape.setColor(palette.color(role));
+            else copy.setTintList(ColorStateList.valueOf(palette.color(role)));
+        } else if (!recolorShape(copy, palette, 0)) return;
         if (!chargeBackground(state)) return;
         if (view instanceof TextView && (!chargeColor(state, Property.TEXT, ((TextView)view).getTextColors())
                 || !chargeColor(state, Property.HINT, ((TextView)view).getHintTextColors()))) return;
@@ -1237,6 +1245,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         registerPatch(result, 0x7f08053c, Role.BUBBLE_OUTGOING);
         registerPatch(result, 0x7f080460, Role.BUBBLE_INCOMING);
         registerPatch(result, 0x7f080495, Role.BUBBLE_OUTGOING);
+        registerPatch(result, 0x7f080461, Role.BUBBLE_INCOMING);
+        registerPatch(result, 0x7f080497, Role.BUBBLE_OUTGOING);
+        registerPatch(result, 0x7f08118a, Role.BACKGROUND);
+        registerPatch(result, 0x7f08118b, Role.BACKGROUND);
         registerPatch(result, 0x7f080f80, Role.SURFACE);
         registerPatch(result, 0x7f080f81, Role.SURFACE);
         return java.util.Collections.unmodifiableMap(result);
@@ -1250,6 +1262,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         Drawable.ConstantState state = drawable.getConstantState();
         Object key = patchKey(state);
         if (key != null) result.put(key, role);
+        // Android's drawable cache keeps the ConstantState weakly, not the decoded patch.
+        // Keep the exact resource state alive for this generation, including before first use.
+        if (state != null) result.put(state, role);
     }
 
     private Object patchKey(Drawable.ConstantState state) {
@@ -1284,6 +1299,32 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (drawable.getClass() == StateListDrawable.class
                 && drawable.getConstantState() instanceof DrawableContainerState state) return state;
         return null;
+    }
+
+    private static boolean isMeList(View view) {
+        return view.getId() == android.R.id.list
+                && view.getClass().getName().equals("com.tencent.mm.ui.widget.listview.PullDownListView")
+                && view.getParent() instanceof View parent
+                && parent.getClass().getName().equals("com.tencent.mm.view.TouchableLayout")
+                && parent.getParent() instanceof View root && root.getId() == ME_ROOT_ID
+                && root.getClass().getName().equals("com.tencent.mm.ui.ProfileDispatchTouchEventLayout");
+    }
+
+    private static Role roundedTextBubbleRole(View view, Drawable drawable) {
+        // The 3180 type-1 binders replace the layout selector with czs/d0a, a solid 4dp round.
+        if (drawable.getClass() != GradientDrawable.class || view.getId() != CHAT_TEXT_BUBBLE_ID
+                || !view.getClass().getName().equals("com.tencent.mm.ui.widget.MMNeat7extView")) return null;
+        GradientDrawable shape = (GradientDrawable) drawable;
+        ColorStateList fill = shape.getColor();
+        if (fill == null || fill.isStateful() || shape.getShape() != GradientDrawable.RECTANGLE
+                || shape.getColors() != null || shape.getCornerRadii() != null
+                || shape.getCornerRadius() != Math.round(4f * view.getResources().getDisplayMetrics().density))
+            return null;
+        return switch (fill.getDefaultColor()) {
+            case 0xffffffff, 0xff2c2c2c -> Role.BUBBLE_INCOMING;
+            case 0xff95ec69, 0xff3eb575 -> Role.BUBBLE_OUTGOING;
+            default -> null;
+        };
     }
 
     private boolean inChat(View view) {
@@ -1501,6 +1542,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (property == Property.HINT) return MonetColorPolicy.Use.HINT;
         if (property != Property.TEXT && property != Property.NEAT_TEXT) return MonetColorPolicy.Use.ACCENT;
         if (state.background != null && state.background.applied.get() == view.getBackground()) {
+            if (state.background.surfaceRole == Role.BUBBLE_INCOMING) return MonetColorPolicy.Use.TEXT_ON_INCOMING;
             if (state.background.surfaceRole == Role.BUBBLE_OUTGOING) return MonetColorPolicy.Use.TEXT_ON_OUTGOING;
         }
         int color = state.background != null && state.background.applied.get() == view.getBackground()

@@ -5,7 +5,7 @@ import com.nice.mm.core.feature.MonetPalette.Role;
 
 /** Reviewed native chrome colors only. Content colors and semantic red/amber/blue stay intact. */
 public final class MonetColorPolicy {
-    public enum Use { BACKGROUND, TEXT, HINT, ACCENT, TEXT_ON_PRIMARY, TEXT_ON_OUTGOING }
+    public enum Use { BACKGROUND, TEXT, HINT, ACCENT, TEXT_ON_PRIMARY, TEXT_ON_INCOMING, TEXT_ON_OUTGOING }
 
     private static final String[] EXCLUDED = { "appbrand", "webview", "wallet", "remittance",
             "luckymoney", "payui", "faceid", "voip", "finder", "video", "imagegallery", "camera" };
@@ -41,6 +41,7 @@ public final class MonetColorPolicy {
                 };
             } else if (use != Use.BACKGROUND && text) {
                 role = use == Use.TEXT_ON_PRIMARY ? Role.ON_PRIMARY
+                        : use == Use.TEXT_ON_INCOMING ? Role.ON_BUBBLE_INCOMING
                         : use == Use.TEXT_ON_OUTGOING ? Role.ON_BUBBLE_OUTGOING
                         : use == Use.HINT || rgb == 0x999999 || rgb == 0x888888 || rgb == 0x808080
                         || rgb == 0x7f7f7f || rgb == 0xb2b2b2 || rgb == 0xbfbfbf
