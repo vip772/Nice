@@ -1,7 +1,10 @@
 package com.nice.mm.runtime;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.runtime.features.snsfake.SnsFakeFeatureKt;
+import com.nice.mm.runtime.host.forward.ForwardContact;
 import com.nice.mm.runtime.host.snsfake.*;
+import org.json.JSONObject;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.atomic.*;
@@ -17,7 +20,39 @@ public final class SnsFakeSharedChecks {
    public Object proceedWith(Object r,Object[] a)throws Throwable{return proceed();}
   });
  }
+ static void commentAppend() throws org.json.JSONException {
+  var post = new JSONObject();
+  var a = contact("a");
+  var b = contact("b");
+  var c = contact("c");
+  var d = contact("d");
+  var e = contact("e");
+  SnsFakeFeatureKt.appendFakeComments(post, List.of(a, b, c), "第一批", 100000L);
+  var firstBatch = post.getJSONArray("comments").toString();
+  var saved = new JSONObject(post.toString());
+  SnsFakeFeatureKt.appendFakeComments(saved, List.of(a, b, c, d, e, e), "第二批", 200000L);
+  var comments = saved.getJSONArray("comments");
+  check(comments.length() == 5);
+  var ids = new HashSet<String>();
+  var firstThree = new org.json.JSONArray();
+  for (int i = 0; i < comments.length(); i++) {
+   var comment = comments.getJSONObject(i);
+   check(ids.add(comment.getString("id")));
+   check(comment.getString("author").equals(List.of("a", "b", "c", "d", "e").get(i)));
+   check(comment.getString("text").equals(i < 3 ? "第一批" : "第二批"));
+   check(comment.getLong("time") == (i < 3 ? 100000L : 200000L));
+   if (i < 3) firstThree.put(comment);
+  }
+  check(firstBatch.equals(firstThree.toString()));
+  var snapshot = comments.toString();
+  SnsFakeFeatureKt.appendFakeComments(saved, List.of(d, e), "不应覆盖", 300000L);
+  check(snapshot.equals(saved.getJSONArray("comments").toString()));
+ }
+ static ForwardContact contact(String id) {
+  return new ForwardContact(id, id, false, false, List.of(), "");
+ }
  public static void main(String[] args)throws Throwable {
+   commentAppend();
   Method method=im.t6.class.getMethod("p0");
   for(boolean reverse:new boolean[]{false,true})for(int cycle=0;cycle<20;cycle++){
    var errors=new ArrayList<Throwable>();var installed=new AtomicReference<FeatureInterceptor>();var closes=new AtomicInteger();

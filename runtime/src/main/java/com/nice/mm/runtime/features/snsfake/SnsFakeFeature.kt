@@ -6,6 +6,7 @@ import android.os.Bundle
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.SnsFakeSettings as S
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.forward.ForwardContact
 import com.nice.mm.runtime.host.forward.ForwardContacts
 import com.nice.mm.runtime.host.forward.ForwardHost
 import com.nice.mm.runtime.host.forward.SnsForwardContentResolver
@@ -156,36 +157,39 @@ object SnsFakeFeature {
         try {
             context.submit {
                 val postId = post.toULong().toLong()
-                val previous = decodeEntry(store.post(postId) ?: JSONObject())
-                val initial = previous.comments.map { it.authorWxId }.toSet()
+                val initial = decodeEntry(store.post(postId) ?: JSONObject())
+                    .comments.mapTo(HashSet()) { it.authorWxId }
                 val contacts = ForwardContacts(host).load(true, false).sortedBy { it.id !in initial }
                 host.main.post {
                     if (!context.isActive()) return@post
-                    host.ui.showSelectedContacts(activity, contacts, initial, "伪评论联系人", "保存 / 下一步") { selected ->
+                    host.ui.showSelectedContacts(activity, contacts, initial, "伪评论联系人", "保存 / 追加") { selected ->
                         if (selected.isEmpty()) {
-                            context.submit {
-                                store.updatePost(postId) { it.remove("comments") }
-                                val current = decodeEntry(store.post(postId) ?: JSONObject())
-                                check(native.apply(postId, current, previous, false, true)) { "伪评论清空失败" }
+                            if (initial.isNotEmpty()) context.submit {
+                                synchronized(store) {
+                                    val previous = decodeEntry(store.post(postId) ?: JSONObject())
+                                    store.updatePost(postId) { it.remove("comments") }
+                                    val current = decodeEntry(store.post(postId) ?: JSONObject())
+                                    check(native.apply(postId, current, previous, false, true)) { "伪评论清空失败" }
+                                }
                             }
                             return@showSelectedContacts
                         }
-                        host.ui.showEdit(activity, "评论内容", 5, Bundle().apply {
-                            putInt("maxLength", 1000); putBoolean("allowEmpty", false)
+                        val additions = selected.filterNot { it.id in initial }
+                        if (additions.isEmpty()) return@showSelectedContacts
+                        host.ui.showEdit(activity, "追加评论内容", 5, Bundle().apply {
+                            putInt("maxLength", 1000)
+                            putBoolean("allowEmpty", false)
                         }) { data ->
                             context.submit {
                                 val text = data.getString("text").orEmpty()
-                                val now = System.currentTimeMillis()
-                                store.updatePost(postId) { value ->
-                                    val existing = JSONArray()
-                                    selected.forEach { author -> existing.put(JSONObject().apply {
-                                        put("id", UUID.randomUUID().toString()); put("author", author.id); put("name", author.name)
-                                        put("text", text); put("time", now)
-                                    }) }
-                                    value.put("comments", existing)
+                                synchronized(store) {
+                                    val previous = decodeEntry(store.post(postId) ?: JSONObject())
+                                    store.updatePost(postId) { value ->
+                                        appendFakeComments(value, additions, text, System.currentTimeMillis())
+                                    }
+                                    val current = decodeEntry(store.post(postId) ?: JSONObject())
+                                    check(native.apply(postId, current, previous, false, true)) { "伪评论保存失败" }
                                 }
-                                val current = decodeEntry(store.post(postId) ?: JSONObject())
-                                check(native.apply(postId, current, previous, false, true)) { "伪评论保存失败" }
                             }
                         }
                     }
@@ -225,4 +229,29 @@ object SnsFakeFeature {
         }
         return FakeEntry(likes, comments)
     }
+}
+
+internal fun appendFakeComments(
+    post: JSONObject,
+    authors: List<ForwardContact>,
+    text: String,
+    timeMillis: Long,
+) {
+    val comments = post.optJSONArray("comments") ?: JSONArray()
+    val existingAuthors = HashSet<String>()
+    for (index in 0 until comments.length()) {
+        val comment = comments.optJSONObject(index) ?: continue
+        existingAuthors.add(comment.optString("author"))
+    }
+    for (author in authors) {
+        if (!existingAuthors.add(author.id)) continue
+        comments.put(JSONObject().apply {
+            put("id", UUID.randomUUID().toString())
+            put("author", author.id)
+            put("name", author.name)
+            put("text", text)
+            put("time", timeMillis)
+        })
+    }
+    if (comments.length() > 0) post.put("comments", comments)
 }
