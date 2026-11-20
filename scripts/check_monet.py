@@ -49,7 +49,9 @@ def production_root(output, revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--production-revision", help="compile actual production code from this Git commit")
-    parser.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
+    suites = parser.add_mutually_exclusive_group()
+    suites.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
+    suites.add_argument("--coverage-only", action="store_true", help="run only the native coverage and resource regressions")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -72,6 +74,12 @@ def main():
         java = ["java", "-ea", "-cp", str(output)]
         if not options.window_only:
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
+        if options.coverage_only:
+            result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetCoverageChecks"])
+            if result.returncode:
+                return result.returncode
+            print("PASS Monet coverage/resource checks against production code; Android/ART/rendering/performance remain unverified")
+            return 0
         window_args = ["--window-only"] if options.window_only else []
         result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetRuntimeChecks", *window_args])
         if result.returncode:

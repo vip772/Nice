@@ -38,6 +38,13 @@ internal class AnalysisHostApi(
         return directory.analysisGroups(200).map { it.getValue("talker") to it.getValue("title") }
     }
 
+    fun friends(): List<Pair<String, String>> {
+        requireWorker()
+        val rows = directory.analysisFriends(200).map { it.getValue("talker") to it.getValue("title") }
+        ensureAccount()
+        return rows
+    }
+
     fun groupMemberCount(talker: String): Int {
         requireWorker()
         return directory.members(talker).asSequence().filter(String::isNotBlank).distinct().count()

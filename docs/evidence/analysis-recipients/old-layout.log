@@ -1,0 +1,34 @@
+Command: python3 -B scripts/check_analysis_layout.py --sdk-work /tmp/nice-monet-window-repair --production-revision 18999f8 --recipient-only
+Expected exit code: 1
+Actual exit code: 1
+
+Analysis production sources: actual Git 18999f8df7405fa375af82131bba61dc879e21c3
+/tmp/nice-analysis-layout-k4o0q2e6/snapshot/runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisSettingsDialog.kt:299:26: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+                    reply?.getBundle("settings")?.let(ConversationAnalysisRuntimeConfig::configure)
+                         ^^
+/tmp/nice-analysis-layout-k4o0q2e6/snapshot/runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisAiReportView.kt:375:20: warning: 'constructor(p0: CharSequence!, p1: TextPaint!, p2: Int, p3: Layout.Alignment!, p4: Float, p5: Float, p6: Boolean): StaticLayout' is deprecated. Deprecated in Java.
+            return StaticLayout(
+                   ^^^^^^^^^^^^
+/tmp/nice-analysis-layout-k4o0q2e6/snapshot/runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:567:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/nice-analysis-layout-k4o0q2e6/snapshot/runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:570:13: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            statusBarColor = pageColor(activity)
+            ^^^^^^^^^^^^^^
+/tmp/nice-analysis-layout-k4o0q2e6/snapshot/runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:571:13: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            navigationBarColor = pageColor(activity)
+            ^^^^^^^^^^^^^^^^^^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Exception in thread "main" java.lang.AssertionError: each recipient must be an independent outlined row instead of a bare left checkbox
+	at com.nice.mm.runtime.ForwardChecks.check(ForwardChecks.java:27)
+	at com.nice.mm.runtime.AnalysisLayoutChecks.recipients(AnalysisLayoutChecks.java:144)
+	at com.nice.mm.runtime.AnalysisLayoutChecks.main(AnalysisLayoutChecks.java:207)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_analysis_layout.py", line 113, in <module>
+    run(Path(temporary))
+  File "/root/workspace/Nice/scripts/check_analysis_layout.py", line 107, in run
+    subprocess.run(['java', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-analysis-layout-k4o0q2e6/host-files', '-cp', '/tmp/join-json-20240303.jar:/tmp/nice-analysis-layout-k4o0q2e6/platform:/tmp/nice-analysis-layout-k4o0q2e6/production:/tmp/nice-monet-window-repair/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.AnalysisLayoutChecks', '--recipient-only']' returned non-zero exit status 1.

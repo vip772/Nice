@@ -1,0 +1,5 @@
+Command: python3 -B scripts/check_conversation_analysis_sql.py
+PASS 截图好友生产SQL：有效好友／备注／本人保留，非好友、黑名单、已删、系统号、公众号与群聊排除，200行硬上限
+PASS 群聊汇总、排行、文本采样、截图群聊查询使用生产 SQL，报告移除七项
+
+Exit code: 0

@@ -8,13 +8,9 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Space
@@ -34,6 +30,7 @@ internal object ConversationAnalysisReportDialog {
             java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Dialog, Boolean>())
         @Volatile var closed = false
         var reportRevision = 0L
+        var recipientLoading = false
     }
 
     private val lock = Any()
@@ -299,146 +296,44 @@ internal object ConversationAnalysisReportDialog {
         host: AnalysisHostApi,
         snapshot: ReportSnapshot,
     ) {
+        if (session.closed || !session.feature.isActive || session.recipientLoading || session.childDialogs.isNotEmpty()) return
         val revision = session.reportRevision
+        session.recipientLoading = true
         try {
             session.tasks.execute {
-                val groups =
-                    (listOf(
-                            snapshot.talker to
-                                runCatching { host.groupTitle(snapshot.talker) }
-                                    .getOrDefault(snapshot.talker)
-                        ) + runCatching { host.groups() }.getOrDefault(emptyList()))
-                        .distinctBy { it.first }
-                        .take(200)
+                val recipients = runCatching {
+                    host.requireWorker()
+                    val current = snapshot.talker to runCatching { host.groupTitle(snapshot.talker) }.getOrDefault(snapshot.talker)
+                    val groups = (listOf(current) + runCatching { host.groups() }.getOrDefault(emptyList()))
+                        .distinctBy { it.first }.take(200)
+                    val friends = runCatching { host.friends() }.getOrDefault(emptyList())
+                    host.requireWorker()
+                    (groups + friends).distinctBy { it.first }.take(AnalysisRecipientPicker.MAX_ROWS)
+                }.getOrDefault(emptyList())
                 main.post {
-                    if (
-                        session.closed ||
-                            !session.feature.isActive ||
-                            activity.isFinishing ||
-                            activity.isDestroyed
-                    )
-                        return@post
-                    if (groups.isEmpty()) {
-                        Toast.makeText(activity, "没有可发送的群聊。", Toast.LENGTH_SHORT).show()
+                    session.recipientLoading = false
+                    if (session.closed || !session.feature.isActive || activity.isFinishing || activity.isDestroyed ||
+                        session.reportRevision != revision || session.childDialogs.isNotEmpty()) return@post
+                    if (recipients.isEmpty()) {
+                        Toast.makeText(activity, "没有可发送的好友或群聊。", Toast.LENGTH_SHORT).show()
                         return@post
                     }
-                    if (session.childDialogs.isNotEmpty() || session.reportRevision != revision)
-                        return@post
-                    val selected = linkedSetOf<String>()
-                    val picker = Dialog(activity)
-                    session.childDialogs.add(picker)
-                    picker.setOnDismissListener { session.childDialogs.remove(picker) }
-                    val root =
-                        LinearLayout(activity).apply {
-                            orientation = LinearLayout.VERTICAL
-                            setPadding(
-                                dp(activity, 16),
-                                dp(activity, 12),
-                                dp(activity, 16),
-                                dp(activity, 12),
-                            )
-                            background = rounded(pageColor(activity), dp(activity, 20))
-                        }
-                    root.addView(
-                        text(activity, "选择要发送截图的群聊（最多 9 个）", 18f, foreground(activity), true),
-                        params(activity, -1, 46, 0, 0, 0, 8),
-                    )
-                    val rows = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-                    val list = ScrollView(activity).apply { addView(rows) }
-                    root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-                    val search =
-                        EditText(activity).apply {
-                            hint = "搜索群聊"
-                            setSingleLine(true)
-                            setTextColor(foreground(activity))
-                            setHintTextColor(mutedColor(activity))
-                        }
-                    root.addView(search, 1, params(activity, -1, 48, 0, 0, 0, 4))
-                    val checkboxes = groups.map { (id, label) ->
-                        val box =
-                            CheckBox(activity).apply {
-                                text = label
-                                setTextColor(foreground(activity))
-                                isChecked = id in selected
-                                setOnCheckedChangeListener { _, checked ->
-                                    if (checked) {
-                                        if (selected.size >= 9) {
-                                            isChecked = false
-                                            Toast.makeText(
-                                                    activity,
-                                                    "最多选择 9 个群聊。",
-                                                    Toast.LENGTH_SHORT,
-                                                )
-                                                .show()
-                                        } else selected.add(id)
-                                    } else selected.remove(id)
-                                }
-                            }
-                        rows.addView(box, params(activity, -1, 42, 0, 0, 0, 2))
-                        Triple(id, label, box)
-                    }
-                    search.addTextChangedListener(
-                        object : TextWatcher {
-                            override fun beforeTextChanged(
-                                s: CharSequence?,
-                                start: Int,
-                                count: Int,
-                                after: Int,
-                            ) = Unit
-
-                            override fun afterTextChanged(s: Editable?) = Unit
-
-                            override fun onTextChanged(
-                                s: CharSequence?,
-                                start: Int,
-                                before: Int,
-                                count: Int,
-                            ) {
-                                val filter = s?.toString().orEmpty().trim()
-                                for ((id, label, box) in checkboxes) box.visibility =
-                                    if (label.contains(filter, true) || id.contains(filter, true))
-                                        View.VISIBLE
-                                    else View.GONE
-                            }
-                        }
-                    )
-                    val buttons = LinearLayout(activity).apply { gravity = Gravity.CENTER }
-                    buttons.addView(
-                        pill(activity, "取消", mutedColor(activity)).apply {
-                            setOnClickListener { picker.dismiss() }
-                        },
-                        LinearLayout.LayoutParams(0, dp(activity, 42), 1f),
-                    )
-                    buttons.addView(
-                        pill(activity, "发送", accent(activity)).apply {
-                            setOnClickListener {
-                                if (
-                                    session.closed ||
-                                        !session.feature.isActive ||
-                                        session.reportRevision != revision
-                                )
-                                    return@setOnClickListener
-                                if (selected.isEmpty()) {
-                                    Toast.makeText(activity, "请选择群聊。", Toast.LENGTH_SHORT).show()
-                                    return@setOnClickListener
-                                }
-                                picker.dismiss()
-                                sendSnapshot(activity, session, host, snapshot, selected.toList())
-                            }
-                        },
-                        LinearLayout.LayoutParams(0, dp(activity, 42), 1f),
-                    )
-                    root.addView(buttons, params(activity, -1, 48, 0, 8, 0, 0))
-                    picker.setContentView(root)
-                    prepareWindow(activity, picker, .84f, .92f)
                     try {
-                        picker.show()
+                        val picker = AnalysisRecipientPicker(
+                            activity,
+                            recipients,
+                            { !session.closed && session.feature.isActive && session.reportRevision == revision },
+                            { session.childDialogs.remove(it) },
+                            { targets -> sendSnapshot(activity, session, host, snapshot, targets) },
+                        ).show()
+                        session.childDialogs.add(picker)
                     } catch (_: RuntimeException) {
-                        session.childDialogs.remove(picker)
+                        Toast.makeText(activity, "无法打开收件人列表。", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
         } catch (_: RejectedExecutionException) {
+            session.recipientLoading = false
             Toast.makeText(activity, "任务繁忙，请稍后重试。", Toast.LENGTH_SHORT).show()
         }
     }

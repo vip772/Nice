@@ -1,0 +1,11 @@
+Command: python3 -B scripts/check_monet.py --production-revision 18999f8 --coverage-only
+Production sources: Git 18999f8df7405fa375af82131bba61dc879e21c3 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Journal probe: children=1161 bytes=4194304/4194304 entries=1936 rejected=1 tail=ffffffff/ff000000
+Exception in thread "main" java.lang.AssertionError: non-mutating nodes must not consume the write budget or starve a later eligible foreground/background pair
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetCoverageChecks.unchangedViewsDoNotStarveEligibleTail(MonetCoverageChecks.java:102)
+	at com.nice.mm.runtime.host.monet.MonetCoverageChecks.run(MonetCoverageChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetCoverageChecks.main(MonetCoverageChecks.java:28)
+
+Exit code: 1

@@ -85,7 +85,7 @@ internal fun MonetPage(model: SettingsModel) {
                 }
             }
         }
-        Text("关闭文字范围时保留原生背景与气泡，避免混用明暗导致低对比。四页沉浸的图片背景和已识别的独立自定义颜色优先保留。九宫格气泡、自绘正文、小程序和网页可能保持原色，实际覆盖与观感待实机验收。关闭后恢复本功能拥有的修改，个别已打开页面可能需重新进入。",
+        Text("关闭文字范围时保留原生背景与气泡，避免混用明暗导致低对比。四页沉浸的图片背景和已识别的独立自定义颜色优先保留。已适配微信 8.0.78 的原生开关、正文及已核对的左右气泡；照片、视频、自定义聊天图片、未知气泡、小程序和网页保留原色。实际显示与观感仍需实机验收。关闭后恢复本功能拥有的修改，个别已打开页面可能需重新进入。",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick = { resetOpen = true }, enabled = !model.busy,
             modifier = Modifier.fillMaxWidth()) { Text("恢复默认") }

@@ -1,0 +1,107 @@
+"""Verify only the supplied 3180 UI declarations/resources; never modifies the host tree.
+
+Use --host-root for an apktool decoding. --record writes hashes/signatures, not source or pixels.
+The in-repository record preserves provenance when the external input is unavailable.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import re
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACTS = {
+    'smali_classes10/com/tencent/mm/ui/widget/MMSwitchBtn.smali': {
+        'super': 'Landroid/view/View;',
+        'methods': ['onDraw(Landroid/graphics/Canvas;)V', 'setOffColor(I)V', 'setEnabled(Z)V', 'a(Z)V'],
+        'fields': ['B:I', 'C:I', 'D:I'],
+        'body': ['->B:I', '->C:I', '->D:I', 'Landroid/graphics/Paint;->setColor(I)V'],
+    },
+    'smali_classes6/com/tencent/mm/ui/widget/imageview/WeImageView.smali': {
+        'super': 'Lcom/tencent/mm/view/x2c/X2CImageView;',
+        'methods': ['setIconColor(I)V', 'getIconColor()I', 'onDraw(Landroid/graphics/Canvas;)V'],
+        'fields': ['f:I'], 'body': ['->f:I', '->n:Z'],
+    },
+    'smali_classes14/com/tencent/neattextview/textview/view/NeatTextView.smali': {
+        'super': 'Landroid/view/View;',
+        'methods': ['setTextColor(I)V', 'getCurrentTextColor()I', 'getWrappedTextView()Landroid/widget/TextView;', 'm()V'],
+        'fields': ['i:Landroid/content/res/ColorStateList;', 'o:I'],
+        'body': ['->i:Landroid/content/res/ColorStateList;', '->getWrappedTextView()Landroid/widget/TextView;'],
+    },
+    'smali_classes10/com/tencent/mm/ui/TabIconView.smali': {
+        'super': 'Landroid/widget/ImageView;',
+        'methods': ['a(IIIZ)V', 'onDraw(Landroid/graphics/Canvas;)V', 'setFocusAlpha(I)V'],
+        'fields': ['m:Landroid/graphics/Paint;', 'n:Landroid/graphics/Paint;'],
+        'body': ['->drawBitmap(', '->setColorFilter(Landroid/graphics/ColorFilter;)'],
+    },
+    'smali_classes11/com/tencent/mm/ui/chatting/component/v2.smali': {
+        'super': 'Lcom/tencent/mm/ui/chatting/component/a;',
+        'methods': ['A0(I)V', 'y0()V'], 'fields': ['e:Landroid/graphics/Bitmap;', 'f:Landroid/widget/ImageView;'],
+        'body': ['->setImageDrawable(Landroid/graphics/drawable/Drawable;)V', '->setBackgroundColor(I)V'],
+    },
+    'smali_classes16/com/tencent/mm/ui/MMActivity.smali': {
+        'super': 'Lcom/tencent/mm/ui/MMFragmentActivity;', 'methods': ['setActionbarColor(I)V'], 'fields': [],
+        'body': ['->p0(I)V'],
+    },
+}
+RESOURCE_IDS = {
+    ('drawable','mh'): '0x7f0804b5', ('drawable','o_'): '0x7f08053c',
+    ('drawable','bzp'): '0x7f080460', ('drawable','bzu'): '0x7f080495',
+    ('drawable','bfj'): '0x7f080f80', ('drawable','c7x'): '0x7f080f81',
+    ('id','bka'): '0x7f0a0f66', ('id','bkb'): '0x7f0a0f67', ('id','bkl'): '0x7f0a0f77',
+    ('id','bki'): '0x7f0a0f73',
+    ('color','ahl'): '0x7f060215', ('color','adn'): '0x7f060216', ('color','ado'): '0x7f060217',
+}
+EXTRA = ['apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
+         'res/drawable/mh.xml', 'res/drawable/o_.xml', 'res/drawable/azm.xml',
+         'res/layout/v9.xml', 'res/layout/w7.xml', 'res/layout/ss.xml', 'res/layout/t2.xml',
+         'res/layout/byv.xml', 'res/layout/bz2.xml',
+         'res/drawable-xxhdpi/bzp.9.png', 'res/drawable-night-xxhdpi/bzp.9.png',
+         'res/drawable-xxhdpi/bzu.9.png', 'res/drawable-night-xxhdpi/bzu.9.png']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--host-root', type=Path, required=True)
+    parser.add_argument('--record', type=Path)
+    args = parser.parse_args()
+    host = args.host_root.resolve()
+    version = (host/'apktool.yml').read_text()
+    assert re.search(r'versionCode:\s*3180\b', version)
+    assert re.search(r'versionName:\s*8\.0\.78\b', version)
+    evidence = {'versionName': '8.0.78', 'versionCode': 3180, 'scope': 'Read-only smali/resource contracts, not ART or rendered pixels', 'files': {}}
+    for relative, contract in CONTRACTS.items():
+        path = host/relative
+        text = path.read_text()
+        assert '.super '+contract['super'] in text, relative
+        for method in contract['methods']:
+            assert any(line.startswith('.method ') and line.endswith(' '+method) for line in text.splitlines()), (relative, method)
+        for field in contract['fields']:
+            assert any(line.startswith('.field ') and line.endswith(' '+field) for line in text.splitlines()), (relative, field)
+        for literal in contract['body']:
+            assert literal in text, (relative, literal)
+        evidence['files'][relative] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), **contract}
+    public = {(entry.attrib['type'], entry.attrib['name']): entry.attrib['id'] for entry in ET.parse(host/'res/values/public.xml').getroot()}
+    assert all(public.get(key) == value for key, value in RESOURCE_IDS.items())
+    for selector, leaf in [('mh', 'bzp'), ('o_', 'bzu')]:
+        xml = ET.parse(host/f'res/drawable/{selector}.xml').getroot()
+        assert xml.tag == 'selector' and any('@drawable/'+leaf == node.attrib.get('{http://schemas.android.com/apk/res/android}drawable') for node in xml)
+    for relative in EXTRA:
+        evidence['files'].setdefault(relative, {'sha256': hashlib.sha256((host/relative).read_bytes()).hexdigest()})
+    evidence['resourceIds'] = {kind+'/'+name: value for (kind,name), value in RESOURCE_IDS.items()}
+    if args.record:
+        target = args.record.resolve()
+        if target == host or host in target.parents:
+            raise ValueError('Evidence output must be outside the user-supplied decoded tree')
+        if target.exists():
+            assert json.loads(target.read_text()) == evidence, 'Evidence drift: inspect before updating the retained record'
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(evidence, indent=2, ensure_ascii=False)+'\n')
+    print(f'PASS supplied WeChat 8.0.78/3180: {len(CONTRACTS)} actual smali contracts, {len(RESOURCE_IDS)} resource IDs, selectors and {len(evidence["files"])} frozen files')
+    print('No host source, media, credentials or user content copied; no modifications under decoded input')
+
+
+if __name__ == '__main__':
+    main()

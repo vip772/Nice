@@ -120,6 +120,78 @@ public final class AnalysisLayoutChecks {
         }
         System.out.println("PASS production compact always-visible ranking, no activity detector/query, centered pre-show windows without inherited animation or post-show resize, exact shared signature; AI popup/save/cancel/parent close. Android rendering is a fixture");
     }
+    static ViewGroup pickerRows(Dialog dialog) {
+        ViewGroup root=(ViewGroup)dialog.content;
+        for(int i=0;i<root.getChildCount();i++)if(root.getChildAt(i) instanceof ScrollView scroll)return (ViewGroup)scroll.getChildAt(0);
+        throw new AssertionError("recipient scroll list missing");
+    }
+    static void recipients()throws Throwable {
+        try(var session=new Session(true)) {
+            var current=new AtomicReference<FeatureContext>();
+            var definition=FeatureDefinitions.all().stream().filter(d->d.id().equals(ConversationAnalysisSettings.ID)).findFirst().orElseThrow();
+            session.registry.register(definition,current::set);session.values.put(ConversationAnalysisSettings.ENABLED.id(),true);session.apply();
+            var feature=current.get();var hostClass=Class.forName("com.nice.mm.runtime.host.conversationanalysis.AnalysisHostApi");
+            var host=hostClass.getConstructors()[0].newInstance(feature,session.app,new com.nice.mm.runtime.host.HostDirectory());
+            var activity=new Activity();var report=singleton("com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisReportDialog");
+            onUi(()->invoke(report,"show",activity,"room@chatroom",feature,host));session.await();Handler.drain();
+            Dialog main=Dialog.shown.get(Dialog.shown.size()-1);
+            var active=report.getClass().getDeclaredField("active");active.setAccessible(true);Object owner=((Map<?,?>)active.get(report)).get(main);
+            var snapshotClass=Class.forName("com.nice.mm.runtime.host.conversationanalysis.ReportSnapshot");
+            var snapshot=snapshotClass.getConstructor(String.class,int.class,int.class,int.class,int.class,String.class,long.class).newInstance("room@chatroom",1,2,1,1,"测试报告",1L);
+            com.nice.mm.runtime.host.HostDirectory.groupPickerReads=0;com.nice.mm.runtime.host.HostDirectory.friendPickerReads=0;
+            onUi(()->invoke(report,"showRecipientPicker",activity,owner,host,snapshot));session.await();Handler.drain();
+            Dialog picker=Dialog.shown.get(Dialog.shown.size()-1);ViewGroup rows=pickerRows(picker);
+            check(rows.getChildAt(0) instanceof LinearLayout,"each recipient must be an independent outlined row instead of a bare left checkbox");
+            check(rows.getChildCount()==14&&com.nice.mm.runtime.host.HostDirectory.groupPickerReads==1&&com.nice.mm.runtime.host.HostDirectory.friendPickerReads==1,"current group and deduplicated groups remain first; real friend source appended once");
+            check(find(rows.getChildAt(0),"测试群")!=null&&find(rows,"好友0")!=null,"current group remains available and actual friend rows appear");
+            var first=(ViewGroup)rows.getChildAt(0);check(first.getChildAt(first.getChildCount()-1) instanceof CheckBox,"checkbox occupies physically last child");
+            check(first.getBackground() instanceof android.graphics.drawable.GradientDrawable&&((android.graphics.drawable.GradientDrawable)first.getBackground()).strokeWidth==1,"recipient row has its own one-dp outline");
+            first.performClick();check(((CheckBox)first.getChildAt(1)).isChecked(),"whole recipient row is clickable");
+            onUi(()->find(picker.content,"取消").performClick());
+            onUi(()->invoke(report,"showRecipientPicker",activity,owner,host,snapshot));session.await();Handler.drain();
+            Dialog reopened=Dialog.shown.get(Dialog.shown.size()-1);check(!((CheckBox)((ViewGroup)pickerRows(reopened).getChildAt(0)).getChildAt(1)).isChecked(),"reopen selection is empty after cancel");
+            onUi(()->find(reopened.content,"取消").performClick());
+            com.nice.mm.runtime.host.HostDirectory.failFriends=true;
+            onUi(()->invoke(report,"showRecipientPicker",activity,owner,host,snapshot));session.await();Handler.drain();
+            Dialog fallback=Dialog.shown.get(Dialog.shown.size()-1);com.nice.mm.runtime.host.HostDirectory.failFriends=false;
+            check(pickerRows(fallback).getChildCount()==2&&find(fallback.content,"测试群")!=null,"friend lookup failure preserves current and existing group targets");
+            onUi(()->main.dismiss());check(!fallback.isShowing(),"parent close cancels recipient popup");session.await();Handler.drain();
+        }
+        recipientSelection();
+        System.out.println("PASS production screenshot recipient list: current/group/friend source, independent outlines, physical-right checkbox, multiline ellipsis, row click, search keeps selection, nine limit, cancel/reopen, parent close and one explicit send");
+    }
+    static void recipientSelection()throws Throwable {
+        var activity=new Activity();activity.getResources().getDisplayMetrics().scaledDensity=2f;
+        var values=new ArrayList<kotlin.Pair<String,String>>();for(int i=0;i<12;i++)values.add(new kotlin.Pair<>("friend"+i,"好友"+i+" 长名称用于测试大字体下的省略显示"));
+        var sent=new ArrayList<List<String>>();var active=new java.util.concurrent.atomic.AtomicBoolean(true);
+        var type=Class.forName("com.nice.mm.runtime.host.conversationanalysis.AnalysisRecipientPicker");
+        var constructor=type.getConstructor(Activity.class,List.class,kotlin.jvm.functions.Function0.class,kotlin.jvm.functions.Function1.class,kotlin.jvm.functions.Function1.class);
+        kotlin.jvm.functions.Function1<Dialog,kotlin.Unit> dismissed=x->kotlin.Unit.INSTANCE;
+        kotlin.jvm.functions.Function1<List<String>,kotlin.Unit> submit=x->{sent.add(List.copyOf(x));return kotlin.Unit.INSTANCE;};
+        Object controller=constructor.newInstance(activity,values,(kotlin.jvm.functions.Function0<Boolean>)active::get,dismissed,submit);
+        final Dialog[] holder={null};onUi(()->holder[0]=(Dialog)invoke(controller,"show"));Dialog dialog=holder[0];ViewGroup rows=pickerRows(dialog);
+        check(rows.getChildCount()==12,"one row per recipient");
+        for(int i=0;i<12;i++){
+            var row=(ViewGroup)rows.getChildAt(i);check(row.getChildCount()==2&&row.getChildAt(0) instanceof TextView&&row.getChildAt(1) instanceof CheckBox,"left name followed by far-right native checkbox");
+            var name=(TextView)row.getChildAt(0);check(name.getMaxLines()==2&&name.getEllipsize()==android.text.TextUtils.TruncateAt.END,"large-font names wrap at most twice and truncate");
+            check(((LinearLayout.LayoutParams)name.getLayoutParams()).weight==1f&&((LinearLayout.LayoutParams)row.getLayoutParams()).bottomMargin==8,"name expands and rows have spacing");
+            check(row.getLayoutDirection()==View.LAYOUT_DIRECTION_LTR,"physical right checkbox does not mirror to left in RTL");
+        }
+        for(int i=0;i<10;i++)rows.getChildAt(i).performClick();
+        long selected=0;for(int i=0;i<12;i++)if(((CheckBox)((ViewGroup)rows.getChildAt(i)).getChildAt(1)).isChecked())selected++;
+        check(selected==9&&!((CheckBox)((ViewGroup)rows.getChildAt(9)).getChildAt(1)).isChecked(),"tenth selection is refused");
+        EditText search=inputs(dialog.content).get(0);search.setText("friend11");
+        check(rows.getChildAt(0).getVisibility()==View.GONE&&rows.getChildAt(11).getVisibility()==View.VISIBLE,"search filters by recipient id");
+        check(((CheckBox)((ViewGroup)rows.getChildAt(0)).getChildAt(1)).isChecked(),"hidden selected recipient remains selected");
+        search.setText("");check(rows.getChildAt(0).getVisibility()==View.VISIBLE,"clearing search restores row");
+        View send=find(dialog.content,"发送");send.performClick();send.performClick();
+        check(sent.size()==1&&sent.get(0).size()==9&&sent.get(0).get(0).equals("friend0")&&!dialog.isShowing(),"only one explicit send survives double tap with stable target snapshot");
+        Object cancelled=constructor.newInstance(activity,values,(kotlin.jvm.functions.Function0<Boolean>)active::get,dismissed,submit);onUi(()->holder[0]=(Dialog)invoke(cancelled,"show"));
+        Dialog cancel=holder[0];pickerRows(cancel).getChildAt(0).performClick();View cancelSend=find(cancel.content,"发送");find(cancel.content,"取消").performClick();cancelSend.performClick();
+        check(sent.size()==1,"cancel never sends and stale send is ignored");
+        Object stale=constructor.newInstance(activity,values,(kotlin.jvm.functions.Function0<Boolean>)active::get,dismissed,submit);onUi(()->holder[0]=(Dialog)invoke(stale,"show"));
+        Dialog stopped=holder[0];pickerRows(stopped).getChildAt(0).performClick();active.set(false);find(stopped.content,"发送").performClick();check(sent.size()==1,"feature/report invalidation prevents send");stopped.dismiss();
+    }
     static void centered(Dialog dialog,float height) {
         var window=dialog.getWindow();var layout=window.getAttributes();
         check(layout.gravity==android.view.Gravity.CENTER&&layout.x==0&&layout.y==0,"screen-center geometry");
@@ -137,5 +209,5 @@ public final class AnalysisLayoutChecks {
         public java.io.OutputStream getOutputStream(){return sent;}
         public java.io.InputStream getInputStream(){return new java.io.ByteArrayInputStream("{\"data\":[{\"id\":\"model-a\"},{\"id\":\"model-b\"},{\"id\":\"model-a\"}]}".getBytes(java.nio.charset.StandardCharsets.UTF_8));}
     }
-    public static void main(String[] args)throws Throwable{protocol();layout();}
+    public static void main(String[] args)throws Throwable{if(Arrays.equals(args,new String[]{"--recipient-only"})){recipients();return;}protocol();layout();recipients();}
 }

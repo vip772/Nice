@@ -14,6 +14,7 @@ public final class MonetSurfaceHandoff {
     interface Owner {
         void releaseBackground(View view);
         void releaseBars(Activity activity);
+        default void releaseImage(View view) { }
         void refresh(View view);
     }
 
@@ -21,6 +22,7 @@ public final class MonetSurfaceHandoff {
         WeakReference<Owner> owner = new WeakReference<>(null);
         boolean background;
         boolean bars;
+        boolean image;
     }
 
     private MonetSurfaceHandoff() { }
@@ -50,7 +52,7 @@ public final class MonetSurfaceHandoff {
     static void unbind(View view, Owner owner) {
         if (!(view.getTag(TAG) instanceof Token token) || token.owner.get() != owner) return;
         token.owner.clear();
-        if (!token.background && !token.bars) view.setTag(TAG, null);
+        if (!token.background && !token.bars && !token.image) view.setTag(TAG, null);
     }
 
     public static void suspendBackground(View view) {
@@ -64,6 +66,20 @@ public final class MonetSurfaceHandoff {
         if (!(view.getTag(TAG) instanceof Token token)) return;
         token.background = false;
         refreshOrClear(view, token);
+    }
+
+    static boolean imageSuspended(View view) {
+        return view.getTag(TAG) instanceof Token token && token.image;
+    }
+
+    public static void suspendImage(View view) {
+        Token token=token(view);token.image=true;
+        Owner owner=token.owner.get();if(owner!=null)owner.releaseImage(view);
+    }
+
+    public static void resumeImage(View view) {
+        if(!(view.getTag(TAG) instanceof Token token))return;
+        token.image=false;refreshOrClear(view,token);
     }
 
     public static void suspendBars(Activity activity) {
@@ -84,6 +100,6 @@ public final class MonetSurfaceHandoff {
     private static void refreshOrClear(View view, Token token) {
         Owner owner = token.owner.get();
         if (owner != null) owner.refresh(view);
-        else if (!token.background && !token.bars) view.setTag(TAG, null);
+        else if (!token.background && !token.bars && !token.image) view.setTag(TAG, null);
     }
 }

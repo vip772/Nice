@@ -257,7 +257,7 @@ public final class MonetTabSharingChecks {
         selected = tab.getDeclaredMethod("setTo", int.class);
         check(selected.getReturnType() == void.class && !java.lang.reflect.Modifier.isStatic(selected.getModifiers()),
                 "exact retained 3180 instance signature");
-        check(definition(MONET).budget().afterTargets() == 1 && definition(IMMERSIVE).budget().afterTargets() == 96,
+        check(definition(MONET).budget().afterTargets() == 3 && definition(IMMERSIVE).budget().afterTargets() == 96,
                 "actual owner-specific after declarations retained");
         bothOrders();
         failedCleanupAndInstall();

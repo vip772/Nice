@@ -1,0 +1,23 @@
+Command: python3 -B scripts/check_monet.py
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS real Monet owner/core: native-dispatch doubles, 19 modifiers/3 shared observers, state lists, image/root/payment exclusions, handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate
+Window probe [resume]: decor=Application/fffaf9ff middle=ContextWrapper/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=22 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fffaf9ff middle=Application/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=22 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+Journal probe: children=1161 bytes=1195008/4194304 entries=1166 rejected=0 tail=fff5f4fe/ff1d1c23
+PASS no-op labels, empty containers and untinted images leave room for the last eligible view under 4 MiB
+PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close
+PASS trusted 3180 incoming/outgoing NinePatch selector clones, chat boundary, shared-template identity, padding, contrast and native restoration
+PASS real chat fallback ImageView content, opaque wallpaper protection and image handoff suspend/resume/compare restoration
+PASS native TabIconView paint filters, one-call reload, stable repeated-resume identity and compare restoration without bitmap mutation
+PASS exact native chat/actionbar successful repaint signals preserve host input and execute queued rendering without resource loads
+PASS ColorDrawable in-place native rewrite refresh and color-aware compare restoration preserve later host writes
+PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified
+
+Exit code: 0

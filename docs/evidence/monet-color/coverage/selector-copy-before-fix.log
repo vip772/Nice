@@ -1,0 +1,16 @@
+Actual intermediate production source before selector identity fix; AOSP clone-behavior fixture.
+Command: python3 -B scripts/check_monet.py --coverage-only
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Journal probe: children=1161 bytes=1195008/4194304 entries=1166 rejected=0 tail=fff5f4fe/ff1d1c23
+PASS no-op labels, empty containers and untinted images leave room for the last eligible view under 4 MiB
+PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close
+Exception in thread "main" java.lang.AssertionError: trusted bubble must be cloned before tinting
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetNativeChecks.trustedBubbleResources(MonetNativeChecks.java:218)
+	at com.nice.mm.runtime.host.monet.MonetNativeChecks.run(MonetNativeChecks.java:150)
+	at com.nice.mm.runtime.host.monet.MonetCoverageChecks.run(MonetCoverageChecks.java:33)
+	at com.nice.mm.runtime.host.monet.MonetCoverageChecks.main(MonetCoverageChecks.java:28)
+
+Expected comparison exit code: 1
+Actual exit code: 1

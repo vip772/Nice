@@ -1,0 +1,99 @@
+{
+  "time": "2026-11-20T09:32:08.143870+08:00",
+  "baseline": "18999f8df7405fa375af82131bba61dc879e21c3",
+  "inputCount": 1128,
+  "inputsUnchangedAtSeal": true,
+  "checks": [
+    {
+      "name": "host-contracts",
+      "command": "python3 -B scripts/check_monet_host_contracts.py --host-root /storage/emulated/0/Download/wechat8078_decoded --record docs/evidence/monet-color/coverage/host-3180.json",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/host-contracts-delivery.log"
+    },
+    {
+      "name": "old-coverage",
+      "command": "python3 -B scripts/check_monet.py --production-revision 18999f8 --coverage-only",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/coverage/old-coverage-delivery.log"
+    },
+    {
+      "name": "project",
+      "command": "python3 -B scripts/check_project.py",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/project-delivery.log"
+    },
+    {
+      "name": "monet-all",
+      "command": "python3 -B scripts/check_monet.py",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/monet-all-delivery.log"
+    },
+    {
+      "name": "analysis-sql",
+      "command": "python3 -B scripts/check_conversation_analysis_sql.py",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/analysis-sql-delivery.log"
+    },
+    {
+      "name": "analysis-layout",
+      "command": "python3 -B scripts/check_analysis_layout.py --sdk-work /tmp/nice-1087-final",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/analysis-layout-delivery.log"
+    },
+    {
+      "name": "tab-sharing",
+      "command": "python3 -B scripts/check_monet_tab_sharing.py --work /tmp/nice-1087-final",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/tab-sharing-delivery.log"
+    },
+    {
+      "name": "runtime-sdk",
+      "command": "NICE_CHAT_WORK=/tmp/nice-1087-final python3 -B scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/runtime-sdk-delivery.log"
+    }
+  ],
+  "additionalChecks": [
+    {
+      "name": "compose",
+      "command": "python3 -B scripts/check_payment_page_sdk.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/compose.log",
+      "scope": "All actual app pages and routes SDK/Compose compiler; unchanged app inputs remain included in final source hashes."
+    },
+    {
+      "name": "old-recipient-layout",
+      "command": "python3 -B scripts/check_analysis_layout.py --sdk-work /tmp/nice-monet-window-repair --production-revision 18999f8 --recipient-only",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/analysis-recipients/old-layout.log"
+    },
+    {
+      "name": "selector-copy-before-fix",
+      "command": "python3 -B scripts/check_monet.py --coverage-only",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/coverage/selector-copy-before-fix.log"
+    }
+  ],
+  "diffCheck": 0,
+  "passed": true,
+  "finalChanges": {
+    "files": [
+      "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+      "scripts/fixtures/monet/MonetNativeChecks.java",
+      "scripts/fixtures/monet/platform.py"
+    ],
+    "reason": "Use actual decoded NinePatch identity through AOSP container/child mutations; verify every selector leaf; preserve bitmap WeImageView paint input and native agr scrim. All final core/runtime rebuilt and relevant suites rerun.",
+    "historicalRecord": "docs/evidence/monet-color/coverage/validation-before-selector.json"
+  },
+  "scope": "Actual production source compilation, JVM checks with explicit Android/host doubles, old source negative controls. No Gradle/APK/ART/device/CI operation; real pixels/performance unverified."
+}

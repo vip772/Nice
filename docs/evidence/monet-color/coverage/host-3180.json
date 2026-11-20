@@ -1,0 +1,172 @@
+{
+  "versionName": "8.0.78",
+  "versionCode": 3180,
+  "scope": "Read-only smali/resource contracts, not ART or rendered pixels",
+  "files": {
+    "smali_classes10/com/tencent/mm/ui/widget/MMSwitchBtn.smali": {
+      "sha256": "f3a58b702ad08de384373dd3a4b6bd9aea5839a2b0cda0cf7dd9800502f27a0b",
+      "super": "Landroid/view/View;",
+      "methods": [
+        "onDraw(Landroid/graphics/Canvas;)V",
+        "setOffColor(I)V",
+        "setEnabled(Z)V",
+        "a(Z)V"
+      ],
+      "fields": [
+        "B:I",
+        "C:I",
+        "D:I"
+      ],
+      "body": [
+        "->B:I",
+        "->C:I",
+        "->D:I",
+        "Landroid/graphics/Paint;->setColor(I)V"
+      ]
+    },
+    "smali_classes6/com/tencent/mm/ui/widget/imageview/WeImageView.smali": {
+      "sha256": "9020b02b28e2d1a059e5e087c0b3a33c1aa54fb9b0551b8eb96254e198a1215e",
+      "super": "Lcom/tencent/mm/view/x2c/X2CImageView;",
+      "methods": [
+        "setIconColor(I)V",
+        "getIconColor()I",
+        "onDraw(Landroid/graphics/Canvas;)V"
+      ],
+      "fields": [
+        "f:I"
+      ],
+      "body": [
+        "->f:I",
+        "->n:Z"
+      ]
+    },
+    "smali_classes14/com/tencent/neattextview/textview/view/NeatTextView.smali": {
+      "sha256": "1f206b0b0ed95592350bcf0530035710b6ee97dbd470bf9d44db57da0a1d335f",
+      "super": "Landroid/view/View;",
+      "methods": [
+        "setTextColor(I)V",
+        "getCurrentTextColor()I",
+        "getWrappedTextView()Landroid/widget/TextView;",
+        "m()V"
+      ],
+      "fields": [
+        "i:Landroid/content/res/ColorStateList;",
+        "o:I"
+      ],
+      "body": [
+        "->i:Landroid/content/res/ColorStateList;",
+        "->getWrappedTextView()Landroid/widget/TextView;"
+      ]
+    },
+    "smali_classes10/com/tencent/mm/ui/TabIconView.smali": {
+      "sha256": "f44bf04e905a85959d939016b2e695c42255f03e8adb96121333b7e8b2f7fad3",
+      "super": "Landroid/widget/ImageView;",
+      "methods": [
+        "a(IIIZ)V",
+        "onDraw(Landroid/graphics/Canvas;)V",
+        "setFocusAlpha(I)V"
+      ],
+      "fields": [
+        "m:Landroid/graphics/Paint;",
+        "n:Landroid/graphics/Paint;"
+      ],
+      "body": [
+        "->drawBitmap(",
+        "->setColorFilter(Landroid/graphics/ColorFilter;)"
+      ]
+    },
+    "smali_classes11/com/tencent/mm/ui/chatting/component/v2.smali": {
+      "sha256": "d650e441eb84ca7ebb091479bff234bcd39e68885a3cb81d008a3792afafaf13",
+      "super": "Lcom/tencent/mm/ui/chatting/component/a;",
+      "methods": [
+        "A0(I)V",
+        "y0()V"
+      ],
+      "fields": [
+        "e:Landroid/graphics/Bitmap;",
+        "f:Landroid/widget/ImageView;"
+      ],
+      "body": [
+        "->setImageDrawable(Landroid/graphics/drawable/Drawable;)V",
+        "->setBackgroundColor(I)V"
+      ]
+    },
+    "smali_classes16/com/tencent/mm/ui/MMActivity.smali": {
+      "sha256": "0c4c0750a10237c2c0f7c0edf2b459b12e496ba7b9df112e7c346665077df5b6",
+      "super": "Lcom/tencent/mm/ui/MMFragmentActivity;",
+      "methods": [
+        "setActionbarColor(I)V"
+      ],
+      "fields": [],
+      "body": [
+        "->p0(I)V"
+      ]
+    },
+    "apktool.yml": {
+      "sha256": "03977970487a73a71a934db195b1e5d7adc7ae27270ad4700d64738dd60b0dfe"
+    },
+    "res/values/public.xml": {
+      "sha256": "869d7d87973580fa8fb076d667007e7023831e61ffc965c16650c6f4b8c5f8c3"
+    },
+    "res/values/colors.xml": {
+      "sha256": "ddd5a36f59d4aee83d75ab7fbd607ba60a19ee933d4e7f8c88edc5ab26bcc42b"
+    },
+    "res/values-night/colors.xml": {
+      "sha256": "99ebd352dc6ab31632b98bcdb3deb0e48a6b743d70c938910c55bf1e7aa92fb0"
+    },
+    "res/drawable/mh.xml": {
+      "sha256": "7353b7a5a251ffc7b969b9c493c84dc066027b08a90b3565b8413447d04c2b32"
+    },
+    "res/drawable/o_.xml": {
+      "sha256": "d12d7c43a2d68116b447bc7bc8ddb0446d71d7c34429baff5716ca415632d04d"
+    },
+    "res/drawable/azm.xml": {
+      "sha256": "9b6d552914a6173a835b45da4dd9c6f6a70e97e7a07dde57c4ca3c9c4599490d"
+    },
+    "res/layout/v9.xml": {
+      "sha256": "648037c1947a35f7d735f539a5043e14f6d4ce4ef205666a2b97b4dece5e8813"
+    },
+    "res/layout/w7.xml": {
+      "sha256": "2bf828bcece6632733b11c34acfe054eb395e01e649b0277afb60c64ed142501"
+    },
+    "res/layout/ss.xml": {
+      "sha256": "a553f97cb7dfab792a71d0fb96e31c0f3bd1b373e3146cb7e23e0f5d6a6357eb"
+    },
+    "res/layout/t2.xml": {
+      "sha256": "eda713210d9ef55e4f3f5ef90d05e772ca748b7904f357377a69832ce3c3dd06"
+    },
+    "res/layout/byv.xml": {
+      "sha256": "6183a597d1139236c7913cb03a894d6fc2bf2ec87825524428091719aab1725a"
+    },
+    "res/layout/bz2.xml": {
+      "sha256": "a2e6c49256fba8be22d6880a50dd415e0c18de00138d0f67b2079fde921599c5"
+    },
+    "res/drawable-xxhdpi/bzp.9.png": {
+      "sha256": "63435465a7d98ad2bbecccd2bde789728e768970bb16e5215103e617e9c56a11"
+    },
+    "res/drawable-night-xxhdpi/bzp.9.png": {
+      "sha256": "0290eaa58ea8037adb57f881293b68c835a2a2c3f153e425565b8c7f11ab2a3f"
+    },
+    "res/drawable-xxhdpi/bzu.9.png": {
+      "sha256": "0ec478aa67948e2c29312d546d10582f108e3832cc4377a1f6ce77ecb9c8fdf3"
+    },
+    "res/drawable-night-xxhdpi/bzu.9.png": {
+      "sha256": "06e321b1a059d844a478200b6ca34b4ac2df905ad0cb8256af663040208199fd"
+    }
+  },
+  "resourceIds": {
+    "drawable/mh": "0x7f0804b5",
+    "drawable/o_": "0x7f08053c",
+    "drawable/bzp": "0x7f080460",
+    "drawable/bzu": "0x7f080495",
+    "drawable/bfj": "0x7f080f80",
+    "drawable/c7x": "0x7f080f81",
+    "id/bka": "0x7f0a0f66",
+    "id/bkb": "0x7f0a0f67",
+    "id/bkl": "0x7f0a0f77",
+    "id/bki": "0x7f0a0f73",
+    "color/ahl": "0x7f060215",
+    "color/adn": "0x7f060216",
+    "color/ado": "0x7f060217"
+  }
+}

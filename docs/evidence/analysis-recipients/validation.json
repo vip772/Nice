@@ -1,0 +1,19 @@
+{
+  "baseline": "18999f8df7405fa375af82131bba61dc879e21c3",
+  "oldAnalysisSourceComparison": "Git archive actual conversationanalysis Kotlin; SDK compilation succeeds, recipient-outline assertion fails (exit1).",
+  "newChecks": {
+    "layout": 0,
+    "productionSql": 0
+  },
+  "sources": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java": "df338f78572a238df8e015a859194166f9c074b1683d21208ddd384cbef5bfd4",
+    "runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisHostApi.kt": "55d02c3d7219bdca49cf27cf77b514b505cc1363a6ca32562f80bd348f6e7117",
+    "runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisRecipientPicker.kt": "93798d4bdaa81cb929fda64237c67a47f2f0bb719aeacec9f5ec6063c216a703",
+    "runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt": "56c4050f613d6d9c4c0c364fd34cd5b7c7e834dd5e80c688bd0165f189c658f9",
+    "scripts/analysis_layout_fixtures.py": "faaebd95001cd11764b0fc4b72a72097ad958542294791a70db089b93a0ccdaa",
+    "scripts/check_analysis_layout.py": "dedd7be2d9817e13985143e0d40228498a4c310092499c29893b398deea7f02a",
+    "scripts/check_conversation_analysis_sql.py": "1dba01401c81f121a2956f00d591dd2885c7c9f0d45013811d11a86983fd0a8a",
+    "scripts/fixtures/analysislayout/AnalysisLayoutChecks.java": "3ed66b77b50b961598107533a6109d667044df73f1a126a9a495ecd2fc3a995d"
+  },
+  "boundary": "Android/host-data and rendering are explicit JVM fixtures. No Gradle/APK/device/CI, commit or push performed by this subtask."
+}

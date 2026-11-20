@@ -1,3 +1,5 @@
+> Nice 1.0.87（96）：按用户提供的微信3180反编译smali／资源补齐莫奈自绘开关、独立正文、图标Paint、已核实九宫格及纯色聊天画布；修正无效恢复预留与批量子树队列丢尾，4MiB／2048／32硬上限不扩大。新增五个精确修改和两个成功观察，19修改／3after，沉浸图像内容明确交接。群聊分析截图收件人改每行独立描边、右侧原生复选框，保留群聊并追加有界普通好友。原版部分生效按用户反馈登记，新版ART／像素／长期性能待复测。证据见[莫奈覆盖](docs/evidence/monet-color/coverage/REVIEW.md)与[收件人](docs/evidence/analysis-recipients/validation.json)。不Gradle/APK、不操作手机、不追踪CI；统一中文提交推送。
+
 > Nice 1.0.86（95）：根据莫奈取色实机无变化反馈，修复DecorContext应用上下文无法解包Activity时整棵界面树被跳过；生命周期显式弱窗口归属、合法后代遍历／销毁恢复与祖先排除，新增与沉浸共用的精确setTo成功观察。14修改／1after，其余额度保持。旧1.0.85实机登记失败，新版本显示／ART／Android/R8与长期性能待复测，证据见[窗口修复](docs/evidence/monet-color/repair/REVIEW.md)。未Gradle/APK、不操作手机、不追踪CI；按现行授权统一中文提交推送。
 
 > Nice 1.0.85（94）：新增独立「功能 → 美化功能 → 莫奈取色」，默认关闭，系统／自定义基色、浅深预览和九项 INCLUDE 备份；14 个原生平台目标经 FeatureContext 管理，固定任务／队列／弱记录及4MiB账本，关闭分批比较恢复，失败逐项隔离并阻止新代。沉浸捕获前交接原背景与系统栏，恢复后再应用配色；原生显示／ART／Android/R8和长期性能待验收。范围及本地证据见[功能说明](docs/MONET_COLOR.md)和[本轮审查](docs/evidence/monet-color/REVIEW.md)。用户随后明确要求“提交推送”，本次按最新授权统一中文提交至dev；此前仅本地保存的状态作为历史快照保留，交付核对见[提交记录](docs/evidence/monet-color/DELIVERY.md)。

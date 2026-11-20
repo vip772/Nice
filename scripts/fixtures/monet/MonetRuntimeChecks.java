@@ -22,8 +22,8 @@ import java.util.function.Function;
 /** Actual production owner/core registry; Android APIs and native interception are explicit doubles. */
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
-    private static final int MODIFY_TARGETS = 14;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 1; // One shared successful tab observation.
+    private static final int MODIFY_TARGETS = 19;
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 3; // Exact tab, chat fallback and action-bar successful observations.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -49,7 +49,7 @@ public final class MonetRuntimeChecks {
         int failedHookAt = -1, installs;
         boolean rejectTasks;
         final List<Throwable> errors = Collections.synchronizedList(new ArrayList<>());
-        final SharedHooks<Executable, FeatureInvocation> observations = new SharedHooks<>(1,
+        final SharedHooks<Executable, FeatureInvocation> observations = new SharedHooks<>(Math.max(1, definition.budget().afterTargets()),
                 Map.of(ID, (long) definition.budget().afterTargets(), "four_page_immersive", 1L),
                 this::installObservation, errors::add);
 
@@ -180,10 +180,11 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 14 modifiers/1 shared observer, state lists, image/root/payment exclusions, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 19 modifiers/3 shared observers, state lists, image/root/payment exclusions, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
+        MonetCoverageChecks.run();
     }
 
     private static void installationAndSetters() throws Throwable {
@@ -196,7 +197,7 @@ public final class MonetRuntimeChecks {
             c.root.addView(label);c.root.addView(button);c.root.addView(image);c.root.addView(tint);c.root.addView(protectedRoot);
             c.enable();
             check(c.registry.states().get(ID).equals("ENABLED"),"production installer enabled");
-            check(Hooks.installed.size()==PHYSICAL_TARGETS,"physical target graph exactly fourteen modifiers plus one shared observer");
+            check(Hooks.installed.size()==PHYSICAL_TARGETS,"physical target graph exactly nineteen modifiers plus three shared observers");
             check(color(c.root)!=0xffededed && text(label)!=0xff000000,"native background and label mapped");
             check(MonetPalette.contrast(text(button),color(button))>=4.5,"paired accent button readability");
             check(image.getBackground()==bitmap,"bitmap content preserved");
@@ -459,6 +460,14 @@ public final class MonetRuntimeChecks {
         }
     }
 
+    private static int pendingRootCount(View view) throws ReflectiveOperationException {
+        Object state=view.getTag(0x7e0f4e41);
+        var ownerField=state.getClass().getDeclaredField("owner");ownerField.setAccessible(true);
+        Object owner=((java.lang.ref.WeakReference<?>)ownerField.get(state)).get();
+        var rootsField=MonetServices.class.getDeclaredField("roots");rootsField.setAccessible(true);
+        return ((java.util.Collection<?>)rootsField.get(owner)).size();
+    }
+
     private static void boundsAndRollback() throws Throwable {
         for(int hook=1;hook<=PHYSICAL_TARGETS;hook++)try(Case c=new Case()) {
             c.resources.failedHookAt=hook;c.enable();
@@ -481,14 +490,28 @@ public final class MonetRuntimeChecks {
             for(int i=0;i<48;i++) {
                 View child=new View(c.activity);child.setBackground(new ColorDrawable(0xffffffff));c.root.addView(child);
             }
-            check(Handler.pending()==1,"many child events coalesce into one frame callback");
-            c.pump();
+            check(Handler.pending()==0,"48 leaf additions use immediate single-node updates with no queued tree traversal");
             long modified=0;
             for(int i=0;i<48;i++)if(color(c.root.getChildAt(i))!=0xffffffff)modified++;
-            check(modified==32,"exact pending root queue capacity rejects excess work");
-            check(!c.resources.errors.isEmpty(),"root queue refusal is reported");
-            c.app.resume(c.activity);c.pump();
-            for(int i=0;i<48;i++)check(color(c.root.getChildAt(i))!=0xffffffff,"later page refresh recovers rejected child work");
+            check(modified==48,"the full 48-item supported batch is themed in one frame");
+            check(Handler.pending()==0,"the covered batch does not queue needless continuation frames");
+            check(c.resources.errors.isEmpty(),"a full supported batch is not reported as overload");
+        }
+        try(Case c=new Case()) {
+            c.enable();
+            var grandchildren=new ArrayList<View>();
+            for(int i=0;i<64;i++) {
+                ViewGroup child=new ViewGroup(c.activity);
+                View descendant=new View(c.activity);descendant.setBackground(new ColorDrawable(0xffffffff));
+                child.addView(descendant);grandchildren.add(descendant);c.root.addView(child);
+                check(pendingRootCount(c.root)<=32,"subtree burst never enlarges the fixed 32 pending-root queue");
+            }
+            check(Handler.pending()==1,"subtree burst events remain coalesced into one frame callback");
+            int frames=0;while(Handler.step())check(++frames<=16,"merged decor traversal must terminate within a finite frame budget");
+            long modified=grandchildren.stream().filter(view->color(view)!=0xffffffff).count();
+            check(modified==64,"a legal same-window burst is covered by one merged decor traversal instead of dropping later rows");
+            check(c.resources.errors.isEmpty(),"merging a legal subtree burst is not a capacity failure");
+            check(Handler.pending()==0,"a completed merged traversal leaves no idle work");
         }
         try(Case c=new Case()) {
             for(int i=0;i<2200;i++){View view=new View(c.activity);view.setBackground(new ColorDrawable(0xffffffff));c.root.addView(view);}

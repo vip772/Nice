@@ -312,6 +312,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private class NativeImageSnapshot(view: ImageView) {
+        init { com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendImage(view) }
         var originalDrawable: Drawable? = view.drawable
         val originalAlpha: Float = view.alpha
         val originalScaleType: ImageView.ScaleType = view.scaleType
@@ -4515,6 +4516,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun setNativeImage(state: HostState, view: ImageView, bitmap: Bitmap, opacity: Float) {
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendImage(view)
         val snapshot =
             state.nativeImages[view]
                 ?: NativeImageSnapshot(view).also { state.nativeImages[view] = it }
@@ -4624,6 +4626,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         snapshot.appliedScaleType?.let { applied ->
             if (view.scaleType == applied) view.scaleType = snapshot.originalScaleType
         }
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeImage(view)
     }
 
     private fun restoreSurfaceGeometry(view: View, snapshot: SurfaceSnapshot) {

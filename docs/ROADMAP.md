@@ -1,3 +1,5 @@
+> Nice 1.0.87（96）：完成莫奈部分漏染的实际资源／Canvas链核查、恢复账本与新增容器队列修复，以及群聊分析截图收件人独立描边／右侧框／好友来源；原生合同与新旧证据见[覆盖审查](evidence/monet-color/coverage/REVIEW.md)。新版像素、ART／Android/R8及长期性能待验收；按用户要求统一提交推送，不追踪CI、不操作手机。
+
 > Nice 1.0.86（95）：用户实机反馈1.0.85莫奈取色开启无变化，修复应用DecorContext根导致整树跳过，加入明确弱窗口生命周期与受管理主标签成功观察；原配置备份保持。旧版对照、新版本地验证与实机边界见[修复记录](evidence/monet-color/repair/REVIEW.md)。新版实机／ART／Android/R8及长期性能待验收；不操作手机、不Gradle/APK、不追踪CI。
 
 > Nice 1.0.85（94）：按用户指定实现独立「美化功能 → 莫奈取色」，默认关闭，接入统一配置／备份／目录、FeatureContext生命周期和预算；系统／自定义浅深配色、控件比较恢复及沉浸背景交接已实现。源码和允许的本地验证见[功能说明](MONET_COLOR.md)与[审查](evidence/monet-color/REVIEW.md)，实机／ART／Android/R8与长期性能待验收。用户随后明确要求提交推送，本次统一中文交付，见[提交记录](evidence/monet-color/DELIVERY.md)。以下保留历史快照。

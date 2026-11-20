@@ -1,0 +1,238 @@
+{
+  "time": "2026-11-20T08:53:10.662614+08:00",
+  "baseline": "18999f8df7405fa375af82131bba61dc879e21c3",
+  "inputCount": 1128,
+  "inputsUnchanged": true,
+  "checks": [
+    {
+      "name": "host-contracts",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_host_contracts.py",
+        "--host-root",
+        "/storage/emulated/0/Download/wechat8078_decoded",
+        "--record",
+        "docs/evidence/monet-color/coverage/host-3180.json"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/host-contracts-release.log"
+    },
+    {
+      "name": "old-coverage",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "18999f8",
+        "--coverage-only"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/coverage/old-coverage-release.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/project-release.log"
+    },
+    {
+      "name": "monet-all",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/monet-all-verified.log"
+    },
+    {
+      "name": "analysis-sql",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_conversation_analysis_sql.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/analysis-sql-release.log"
+    },
+    {
+      "name": "analysis-layout",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_analysis_layout.py",
+        "--sdk-work",
+        "/tmp/nice-monet-complete"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/analysis-layout-release.log"
+    },
+    {
+      "name": "tab-sharing",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_tab_sharing.py",
+        "--work",
+        "/tmp/nice-monet-complete"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/tab-sharing-release.log"
+    },
+    {
+      "name": "monet-java",
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-monet-complete/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "-d",
+        "/tmp/nice-native-final-t3fziehv",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/monet-java-verified.log"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/diff-verified.log"
+    }
+  ],
+  "passed": true,
+  "scope": "Local source and explicit JVM/SDK tests. Real Android pixels, ART, R8 and device performance not claimed.",
+  "finalIncrementalChange": {
+    "files": [
+      "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+    ],
+    "reason": "Protect API29 public StateListDrawable enumeration on older supported Android; no other source changes after full frozen run.",
+    "checks": [
+      {
+        "name": "monet-all",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_monet.py"
+        ],
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "log": "docs/evidence/monet-color/coverage/monet-all-compatibility.log"
+      },
+      {
+        "name": "monet-java",
+        "command": [
+          "javac",
+          "--release",
+          "17",
+          "-cp",
+          "/tmp/nice-monet-complete/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar",
+          "-d",
+          "/tmp/nice-final-native-sdk-wjj8pyq8",
+          "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+          "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java",
+          "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+        ],
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "log": "docs/evidence/monet-color/coverage/monet-java-compatibility.log"
+      },
+      {
+        "name": "diff",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "log": "docs/evidence/monet-color/coverage/diff-compatibility.log"
+      }
+    ],
+    "inputsUnchanged": true,
+    "passed": true
+  },
+  "wallpaperMaskVerification": {
+    "reason": "Preserve actual 3180 agr wallpaper-night scrim identified in t2.xml, without broad color rewriting.",
+    "checks": [
+      {
+        "name": "monet-all",
+        "command": [
+          "python3",
+          "-B",
+          "scripts/check_monet.py"
+        ],
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "log": "docs/evidence/monet-color/coverage/monet-all-verified.log"
+      },
+      {
+        "name": "monet-java",
+        "command": [
+          "javac",
+          "--release",
+          "17",
+          "-cp",
+          "/tmp/nice-monet-complete/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar",
+          "-d",
+          "/tmp/nice-native-final-t3fziehv",
+          "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+          "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java",
+          "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+        ],
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "log": "docs/evidence/monet-color/coverage/monet-java-verified.log"
+      },
+      {
+        "name": "diff",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "log": "docs/evidence/monet-color/coverage/diff-verified.log"
+      }
+    ],
+    "inputsUnchanged": true,
+    "passed": true
+  },
+  "additionalChecks": [
+    {
+      "command": "NICE_CHAT_WORK=/tmp/nice-monet-complete python3 -B scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/runtime-sdk-and-immersive.log",
+      "scope": "All actual core/runtime/script-engine SDK/API102 compilation and existing immersive first-chat/resume/shared-consumer fixtures. Later Monet-only Java changes compiled separately in the final verified check."
+    },
+    {
+      "command": "python3 -B scripts/check_payment_page_sdk.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/coverage/compose.log",
+      "scope": "Actual SettingsModel and all app pages/routes compiled by the SDK/Compose compiler; no APK/R8/device claim."
+    }
+  ]
+}

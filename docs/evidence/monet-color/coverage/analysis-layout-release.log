@@ -1,0 +1,25 @@
+Command: python3 -B scripts/check_analysis_layout.py --sdk-work /tmp/nice-monet-complete
+Analysis production sources: current working tree
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisSettingsDialog.kt:299:26: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+                    reply?.getBundle("settings")?.let(ConversationAnalysisRuntimeConfig::configure)
+                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisAiReportView.kt:375:20: warning: 'constructor(p0: CharSequence!, p1: TextPaint!, p2: Int, p3: Layout.Alignment!, p4: Float, p5: Float, p6: Boolean): StaticLayout' is deprecated. Deprecated in Java.
+            return StaticLayout(
+                   ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:462:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:465:13: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            statusBarColor = pageColor(activity)
+            ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:466:13: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            navigationBarColor = pageColor(activity)
+            ^^^^^^^^^^^^^^^^^^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS native AI settings typed field whitelist, foreign/enable/control rejection
+PASS native AI popup model lookup/test endpoint and cancellation; fake connections only
+PASS production compact always-visible ranking, no activity detector/query, centered pre-show windows without inherited animation or post-show resize, exact shared signature; AI popup/save/cancel/parent close. Android rendering is a fixture
+PASS production screenshot recipient list: current/group/friend source, independent outlines, physical-right checkbox, multiline ellipsis, row click, search keeps selection, nine limit, cancel/reopen, parent close and one explicit send
+
+Exit code: 0

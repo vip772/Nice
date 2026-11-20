@@ -270,8 +270,10 @@ final class MonetWindowChecks {
             var staleAdd = Hooks.installed.get(added);
             var staleLifecycle = c.app.lifecycles.get(0);
             TextView pending = label(c.app);
-            panel.addView(pending);
-            check(Handler.pending() == 1, "late child queued before Activity destroy");
+            ViewGroup pendingTree = panel(c.app);
+            pendingTree.addView(pending);
+            panel.addView(pendingTree);
+            check(Handler.pending() == 1, "late subtree is queued before Activity destroy; leaf updates themselves remain synchronous");
             c.app.destroy(c.activity);
             c.pump();
             assertNative(existing, "destroy restores every owned native property without inferring Activity from a child context");

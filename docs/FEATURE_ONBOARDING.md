@@ -1,3 +1,5 @@
+> 1.0.87先只读核对用户提供3180 smali／XML／九宫格，再登记实际五修改／两成功观察并接稀疏恢复账本；19修改／28句柄／3转交／3after／单任务／4MiB，未扩缓存、队列和框架总上限。群聊截图选择沿现有FeatureContext后台任务与账号校验，无新增Hook。完整资源／原生目标与验收边界见[覆盖审查](evidence/monet-color/coverage/REVIEW.md)。
+
 > 1.0.86莫奈修复先核对Android DecorContext与已有3180标签声明，改显式弱窗口归属，新增setTo成功观察沿既有共享管理器；14修改／18句柄／3转交／1after／1任务及4MiB账本。配置备份和页面不变，旧版本地夹具遗漏与真实旧源码对照、本轮检查见[窗口修复](evidence/monet-color/repair/REVIEW.md)，新版实机待复测。
 
 > 1.0.85莫奈取色先核查系统色板、平台声明及沉浸背景／系统栏的完整持有恢复链，再接独立ID、九项备份和Nice页面。14修改／18句柄／3转交／1共享任务与4MiB有权重账本；无额外线程／网络，关闭逐项隔离并阻止未清完旧代重装。配置、色板、实际安装器与关联验证和实机边界见[说明](MONET_COLOR.md)及[审查](evidence/monet-color/REVIEW.md)。用户随后授权提交推送，统一交付核对见[提交记录](evidence/monet-color/DELIVERY.md)。

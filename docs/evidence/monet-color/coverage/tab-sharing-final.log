@@ -1,0 +1,13 @@
+Command: python3 -B scripts/check_monet_tab_sharing.py --work /tmp/nice-monet-complete
+PASS retained 3180 declaration: LauncherUIBottomTabView.setTo(int):void instance/public; raw DEX is not revalidated
+Exception in thread "main" java.lang.AssertionError: actual owner-specific after declarations retained
+	at com.nice.mm.runtime.MonetTabSharingChecks.check(MonetTabSharingChecks.java:41)
+	at com.nice.mm.runtime.MonetTabSharingChecks.main(MonetTabSharingChecks.java:260)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_monet_tab_sharing.py", line 47, in <module>
+    subprocess.run(['java', '-ea', '-cp', classpath, 'com.nice.mm.runtime.MonetTabSharingChecks'],
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-cp', '/tmp/nice-monet-tab-sharing-rmirv4kv:/tmp/nice-monet-complete/platform:/tmp/nice-monet-complete/tests:/tmp/nice-monet-complete/native:/tmp/nice-monet-complete/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/join-json-20240303.jar', 'com.nice.mm.runtime.MonetTabSharingChecks']' returned non-zero exit status 1.
+
+Exit code: 1

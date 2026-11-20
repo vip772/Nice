@@ -211,6 +211,36 @@ public final class HostDirectory implements AutoCloseable {
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
         return List.copyOf(rows);
     }
+    /** Screenshot picker friends use the verified normal-friend predicate; no avatar query or Cursor escapes. */
+    public List<java.util.Map<String, String>> analysisFriends(int maximum) throws Exception {
+        HostEnvironment.requireWorker();
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        if (maximum < 1 || maximum > 200) throw new IllegalArgumentException("Analysis friend capacity");
+        Object db = databaseIdentity();
+        String sql = "SELECT substr(r.username,1,513) AS talker,"
+                + "substr(CASE WHEN r.conRemark<>'' THEN r.conRemark ELSE r.nickname END,1,257) AS title "
+                + "FROM rcontact r WHERE r.verifyFlag=0 AND (r.type & 1)!=0 AND (r.type & 8)=0 AND (r.type & 32)=0 "
+                + "AND (r.encryptUsername!='' OR r.username=(SELECT value FROM userinfo WHERE id=2)) "
+                + "AND r.username NOT LIKE '%@chatroom' AND r.username NOT LIKE '%@im.chatroom' "
+                + "AND r.username NOT LIKE 'gh!_%' ESCAPE '!' "
+                + "AND r.username NOT IN ('filehelper','fmessage','tmessage','qqmail','weixin','floatbottle',"
+                + "'medianote','newsapp','masssend','feedsapp','blogapp') ORDER BY r.username LIMIT " + maximum;
+        java.util.ArrayList<java.util.Map<String, String>> rows = new java.util.ArrayList<>();
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[0])) {
+            if (cursor == null) throw new IllegalStateException("Analysis friend picker unavailable");
+            int talker = cursor.getColumnIndexOrThrow("talker"), title = cursor.getColumnIndexOrThrow("title");
+            while (cursor.moveToNext() && rows.size() < maximum) {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+                String id = cursor.isNull(talker) ? "" : cursor.getString(talker);
+                if (id.isBlank() || id.length() > 512 || id.startsWith("gh_") || id.endsWith("chatroom")) continue;
+                String label = cursor.isNull(title) ? "" : cursor.getString(title);
+                if (label.length() > 256) label = label.substring(0, 256);
+                rows.add(java.util.Map.of("talker", id, "title", label.isBlank() ? id : label));
+            }
+        }
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        return List.copyOf(rows);
+    }
     /** Current group title from the account directory. */
     public String groupTitle(String talker) throws Exception {
         if (talker == null || talker.length() > 512 ||

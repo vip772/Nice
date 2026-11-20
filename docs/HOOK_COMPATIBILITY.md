@@ -1,3 +1,5 @@
+> 1.0.87莫奈覆盖：新增MMSwitchBtn.setOffColor／setEnabled、WeImageView.setIconColor、NeatTextView.setTextColor、TabIconView.a(IIIZ)五个独占修改；新增v2.A0与MMActivity.setActionbarColor成功观察，原setTo保持。未HookCanvas／全局资源／点击或改变修改白名单；沉浸聊天图像内容单独交接。实际3180声明、预算19修改／3after、生命周期及共存证据见[覆盖审查](evidence/monet-color/coverage/REVIEW.md)。
+
 > 1.0.86莫奈窗口绑定修复：沿生命周期持有弱Activity／decor归属，拒绝已移除、外窗、销毁及排除祖先。新增精确LauncherUIBottomTabView.setTo(int):void成功观察，与沉浸已有source06共享，14修改不变、after额度0→1，不扩修改共享白名单。原生声明来源、调用顺序、生产管理器与新版回归和实机边界见[修复审查](evidence/monet-color/repair/REVIEW.md)。
 
 > 1.0.85莫奈取色：14个平台原生修改目标，限定本代已绑定控件；未扩大共享白名单。背景包装setter与沉浸存在嵌套调用，采用per-view显式交接：捕获原值前撤销临时配色、持有期间透传、恢复后重新排队。两个启停顺序、24轮启停、原值比较恢复及失败隔离在生产莫奈／交接协议和明确平台替身上检查；整套微信同开像素与ART待实机。完整目标、预算与关联沉浸回归见[审查](evidence/monet-color/REVIEW.md)。用户随后授权提交推送，见[提交记录](evidence/monet-color/DELIVERY.md)。
