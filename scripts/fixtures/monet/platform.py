@@ -69,6 +69,7 @@ public final class Hooks {
  public void registerComponentCallbacks(ComponentCallbacks x){components.add(x);}public void unregisterComponentCallbacks(ComponentCallbacks x){components.remove(x);}
  public int resumeCount;
  public void resume(Activity a){resumeCount++;for(var x:List.copyOf(lifecycles))x.onActivityResumed(a);}public void configure(){for(var x:List.copyOf(components))x.onConfigurationChanged(getResources().getConfiguration());}
+ public void stop(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStopped(a);}
  public void destroy(Activity a){a.destroyed=true;for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);a.getWindow().detachDecor();}
 }''',
 "android/app/Activity.java":'''package android.app; import android.content.Context;import android.content.ContextWrapper;import android.view.View;import android.view.Window;public class Activity extends ContextWrapper {
@@ -117,7 +118,9 @@ public class WeImageView extends ImageView {
 "com/tencent/mm/ui/TabIconView.java":'''package com.tencent.mm.ui;import android.graphics.*;import fixture.Hooks;public class TabIconView extends android.widget.ImageView {public Paint m=new Paint(),n=new Paint();public int initCalls;public TabIconView(android.content.Context c){super(c);}
  public void a(int normal,int selected,int pressed,boolean care){try{var method=TabIconView.class.getDeclaredMethod("a",int.class,int.class,int.class,boolean.class);Hooks.invoke(Hooks.installed.get(method),method,this,new Object[]{normal,selected,pressed,care},args->{m=new Paint();n=new Paint();m.setColorFilter(new PorterDuffColorFilter(0xff07c160,PorterDuff.Mode.SRC_ATOP));n.setColorFilter(new PorterDuffColorFilter(0xff666666,PorterDuff.Mode.SRC_ATOP));initCalls++;return null;});}catch(Throwable failure){Hooks.fail(failure);}}
 }''',
-"com/tencent/mm/ui/MMActivity.java":'''package com.tencent.mm.ui;import fixture.Hooks;public class MMActivity extends android.app.Activity {public int actionbar;public MMActivity(android.app.Application a){super(a);}public void setActionbarColor(int color){Hooks.call(MMActivity.class,"setActionbarColor",int.class,this,color,args->{actionbar=(Integer)args[0];getWindow().getDecorView().setBackground(new android.graphics.drawable.ColorDrawable(actionbar));return null;});}}''',
+"com/tencent/mm/ui/ha.java":'''package com.tencent.mm.ui;import fixture.Hooks;public class ha {public java.util.function.IntConsumer nativeWrite=i->{};public int calls;public void p0(int color){Hooks.call(ha.class,"p0",int.class,this,color,args->{calls++;nativeWrite.accept((Integer)args[0]);return null;});}}''',
+ "androidx/appcompat/widget/ActionBarContainer.java":'''package androidx.appcompat.widget;import android.graphics.drawable.Drawable;public class ActionBarContainer extends android.view.ViewGroup {public Drawable h,i,m;public ActionBarContainer(android.content.Context c){super(c);}public void setPrimaryBackground(Drawable d){h=d;}public void setStackedBackground(Drawable d){i=d;}public void setSplitBackground(Drawable d){m=d;}}''',
+ "com/tencent/mm/ui/MMActivity.java":'''package com.tencent.mm.ui;import fixture.Hooks;public class MMActivity extends android.app.Activity {public int actionbar;private final ha controller=new ha();public MMActivity(android.app.Application a){super(a);controller.nativeWrite=color->{actionbar=color;getWindow().getDecorView().setBackground(new android.graphics.drawable.ColorDrawable(color));};}public void setActionbarColor(int color){controller.p0(color);}}''',
 "com/tencent/mm/ui/chatting/component/v2.java":'''package com.tencent.mm.ui.chatting.component;import android.graphics.Bitmap;import fixture.Hooks;public class v2 {public Bitmap e;public int fallbackCalls;public java.util.function.IntConsumer nativeFallback=i->{};public void A0(int color){Hooks.call(v2.class,"A0",int.class,this,color,args->{fallbackCalls++;nativeFallback.accept((Integer)args[0]);return null;});}}''',
 "com/tencent/mm/ui/chatting/ChattingImageBGView.java":'''package com.tencent.mm.ui.chatting;
 import android.content.Context;import android.graphics.Bitmap;import android.widget.ImageView;import fixture.Hooks;
@@ -191,7 +194,30 @@ public class NeatTextView extends View {
  }''',
 "android/view/SurfaceView.java":"package android.view;public class SurfaceView extends View {public SurfaceView(android.content.Context c){super(c);}}",
 "android/view/TextureView.java":"package android.view;public class TextureView extends View {public TextureView(android.content.Context c){super(c);}}",
-"android/view/ViewParent.java":"package android.view; public interface ViewParent {}",
+"android/graphics/Rect.java":"package android.graphics; public class Rect {}",
+ "android/view/ViewTreeObserver.java":'''package android.view; import java.util.*; public final class ViewTreeObserver {
+  public interface OnPreDrawListener {boolean onPreDraw();}
+  public interface OnScrollChangedListener {void onScrollChanged();}
+  public interface OnGlobalLayoutListener {void onGlobalLayout();}
+  private final List<OnScrollChangedListener> scroll=new ArrayList<>();
+  private final List<OnGlobalLayoutListener> layout=new ArrayList<>();
+  public void addOnScrollChangedListener(OnScrollChangedListener l){scroll.add(l);}
+  public void removeOnScrollChangedListener(OnScrollChangedListener l){scroll.remove(l);}
+  public void addOnGlobalLayoutListener(OnGlobalLayoutListener l){layout.add(l);}
+  public void removeOnGlobalLayoutListener(OnGlobalLayoutListener l){layout.remove(l);}
+  public void scroll(){List.copyOf(scroll).forEach(OnScrollChangedListener::onScrollChanged);}
+  public void layout(){List.copyOf(layout).forEach(OnGlobalLayoutListener::onGlobalLayout);}
+  public int visibilityWatches(){return scroll.size()+layout.size();}
+  private static final Set<ViewTreeObserver> PENDING=new LinkedHashSet<>();
+  private final List<OnPreDrawListener> listeners=new ArrayList<>();
+  public boolean isAlive(){return true;}
+  public void addOnPreDrawListener(OnPreDrawListener listener){listeners.add(listener);PENDING.add(this);}
+  public void removeOnPreDrawListener(OnPreDrawListener listener){listeners.remove(listener);if(listeners.isEmpty())PENDING.remove(this);}
+  public static int pending(){return PENDING.stream().mapToInt(o->o.listeners.size()).sum();}
+  public void draw(){for(var listener:List.copyOf(listeners))if(!listener.onPreDraw())throw new AssertionError("draw must not be blocked");}
+  public static void drawAll(){for(var observer:List.copyOf(PENDING))observer.draw();}
+ }''',
+ "android/view/ViewParent.java":"package android.view; public interface ViewParent {}",
 "android/view/View.java":'''package android.view;import android.content.*;import android.content.res.*;import android.graphics.drawable.*;import java.util.*;import fixture.Hooks;public class View {
  public static final int SYSTEM_UI_FLAG_LIGHT_STATUS_BAR=8192,SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR=16;
  public static final int VISIBLE=0,INVISIBLE=4,GONE=8;
@@ -202,6 +228,7 @@ public class NeatTextView extends View {
  public ViewParent getParent(){return parent;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){return background;}
  public void setBackground(Drawable value){Hooks.call(View.class,"setBackground",Drawable.class,this,value,a->{setBackgroundDrawable((Drawable)a[0]);return null;});}
  public void setBackgroundDrawable(Drawable value){Hooks.call(View.class,"setBackgroundDrawable",Drawable.class,this,value,a->{if(failBackground)throw new IllegalStateException("background fixture failure");background=(Drawable)a[0];return null;});}
+ public void setBackgroundColor(int value){Hooks.call(View.class,"setBackgroundColor",int.class,this,value,a->{if(background instanceof ColorDrawable color)color.setColor((Integer)a[0]);else background=new ColorDrawable((Integer)a[0]);return null;});}
  public void setBackgroundResource(int id){Hooks.call(View.class,"setBackgroundResource",int.class,this,id,a->{setBackground(new ColorDrawable(getResources().getColor((Integer)a[0],null)));return null;});}
  public void setPadding(int l,int t,int r,int b){this.l=l;this.t=t;this.r=r;this.b=b;}public int getPaddingLeft(){return l;}public int getPaddingTop(){return t;}public int getPaddingRight(){return r;}public int getPaddingBottom(){return b;}
  public ColorStateList getBackgroundTintList(){return tint;}public void setBackgroundTintList(ColorStateList c){tint=c;}
@@ -209,6 +236,10 @@ public class NeatTextView extends View {
  public int[] getDrawableState(){return new int[]{enabled?16842910:-16842910};}public void invalidate(){}public void setId(int id){this.id=id;}public int getId(){return id;}
  @SuppressWarnings("unchecked") public final <T extends View>T findViewById(int id){return (T)findViewTraversal(id);}
  protected View findViewTraversal(int id){return this.id==id?this:null;}
+ private final ViewTreeObserver observer=new ViewTreeObserver();public boolean fixtureOffscreen;
+ public ViewTreeObserver getViewTreeObserver(){return getRootView().observer;}
+ public boolean getGlobalVisibleRect(android.graphics.Rect bounds){return isShown()&&!fixtureOffscreen;}
+ public void postInvalidateOnAnimation(){}
  public View getRootView(){View root=this;while(root.parent!=null)root=root.parent;return root;}
  public android.os.IBinder getWindowToken(){return getRootView().windowToken;}
  void setWindowToken(android.os.IBinder token){windowToken=token;}

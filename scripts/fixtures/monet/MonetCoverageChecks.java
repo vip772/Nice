@@ -66,6 +66,7 @@ final class MonetCoverageChecks {
                 var label = new TextView(c.activity);
                 label.setTextColor(CUSTOM_TEXT);
                 label.setHintTextColor(CUSTOM_HINT);
+                label.fixtureOffscreen = i >= 100;
                 unchangedText.add(label);
                 c.root.addView(label);
             }

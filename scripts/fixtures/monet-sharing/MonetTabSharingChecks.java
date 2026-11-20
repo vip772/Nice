@@ -3,7 +3,6 @@ package com.nice.mm.runtime;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.FeatureDefinition;
 import com.nice.mm.core.feature.FeatureDefinitions;
-import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.feature.ImmersiveSettings;
 import com.nice.mm.core.feature.MonetSettings;
@@ -13,8 +12,10 @@ import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,16 +24,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Actual RuntimeServices/FeatureRegistry/FeatureContext observer sharing, not either renderer.
- * setTo(I)V is retained in host-3180-declarations.json (LauncherUIBottomTabView, flags=1),
- * and BackgroundBeautyRuntime source-06 observes that exact method successfully.
+ * Exact shared targets: retained 3180 LauncherUIBottomTabView.setTo(int), plus platform
+ * View.setBackgroundDrawable(Drawable) and View.setBackgroundColor(int), also observed by immersive.
  * The Android/host declaration graph and API102 Chain are explicit JVM doubles; no ART call.
  */
 public final class MonetTabSharingChecks {
     private static final String MONET = MonetSettings.ID;
     private static final String IMMERSIVE = ImmersiveSettings.ID;
     private static final Map<Executable, XposedInterface.Hooker> NATIVE = new LinkedHashMap<>();
-    private static Method selected;
-    private static boolean failInstall, failUnhook;
+    private static List<Method> targets = List.of();
+    private static Executable failInstallTarget, expectedTarget;
+    private static Object expectedArgument;
+    private static boolean failUnhook;
     private static int physicalInstalls;
 
     private MonetTabSharingChecks() { }
@@ -51,7 +54,7 @@ public final class MonetTabSharingChecks {
             Executable method = (Executable) arguments[0];
             return proxy(XposedInterface.HookBuilder.class, (builder, setting, values) -> {
                 if (!setting.getName().equals("intercept")) return builder;
-                if (failInstall) throw new IllegalStateException("injected native installation failure");
+                if (method.equals(failInstallTarget)) throw new IllegalStateException("injected native installation failure");
                 check(NATIVE.putIfAbsent(method, (XposedInterface.Hooker) values[0]) == null,
                         "one physical target may not be installed twice");
                 physicalInstalls++;
@@ -66,13 +69,24 @@ public final class MonetTabSharingChecks {
         });
     }
 
-    private static void invoke(XposedInterface.Hooker interceptor, int index,
+    private static Object argument(Executable target, int index) {
+        Class<?> type = target.getParameterTypes()[0];
+        if (type == int.class) return index;
+        if (type == android.graphics.drawable.Drawable.class)
+            return index == 0 ? null : new android.graphics.drawable.ColorDrawable(0xffededed);
+        throw new AssertionError("unhandled observer argument: " + type.getName());
+    }
+
+    private static void invoke(XposedInterface.Hooker interceptor, Executable target, int index,
                                AtomicInteger nativeCalls, RuntimeException hostFailure) throws Throwable {
+        Object input = argument(target, index);
+        expectedTarget = target;
+        expectedArgument = input;
         var chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, operation, values) ->
                 switch (operation.getName()) {
-                    case "getThisObject" -> null; // declaration-only instance; neither observer needs its receiver
-                    case "getExecutable" -> selected;
-                    case "getArgs" -> List.of(index);
+                    case "getThisObject" -> null; // declaration-only receiver; no renderer is invoked here
+                    case "getExecutable" -> target;
+                    case "getArgs" -> Collections.singletonList(input);
                     case "proceed", "proceedWith" -> {
                         nativeCalls.incrementAndGet();
                         if (hostFailure != null) throw hostFailure;
@@ -83,10 +97,26 @@ public final class MonetTabSharingChecks {
         interceptor.intercept(chain);
     }
 
-    private static void invoke(int index, AtomicInteger nativeCalls) throws Throwable {
-        var interceptor = NATIVE.get(selected);
-        check(interceptor != null, "selected target installed");
-        invoke(interceptor, index, nativeCalls, null);
+    private static void invokeAll(int index, AtomicInteger nativeCalls) throws Throwable {
+        for (Method target : targets) {
+            var interceptor = NATIVE.get(target);
+            check(interceptor != null, "exact observer target installed: " + target);
+            invoke(interceptor, target, index, nativeCalls, null);
+        }
+    }
+
+    private static void invokeFailureAll(int index, AtomicInteger nativeCalls,
+                                         RuntimeException hostFailure) throws Throwable {
+        for (Method target : targets) {
+            var interceptor = NATIVE.get(target);
+            check(interceptor != null, "exact failure target installed: " + target);
+            try {
+                invoke(interceptor, target, index, nativeCalls, hostFailure);
+                throw new AssertionError("host exception swallowed: " + target);
+            } catch (RuntimeException failure) {
+                check(failure == hostFailure, "native exception identity preserved: " + target);
+            }
+        }
     }
 
     private static Object field(RuntimeServices services, String name) throws Exception {
@@ -101,6 +131,10 @@ public final class MonetTabSharingChecks {
 
     private static SharedHooks<?, ?> observers(RuntimeServices services) throws Exception {
         return (SharedHooks<?, ?>) field(services, "hooks");
+    }
+
+    private static int physicalReservations(RuntimeServices services) throws Exception {
+        return ((RuntimeServices.ModificationTargets) field(services, "modifying")).observationSize();
     }
 
     private static FeatureDefinition definition(String id) {
@@ -118,16 +152,29 @@ public final class MonetTabSharingChecks {
         Case(boolean monetFirst) {
             check(NATIVE.isEmpty(), "no native state left from prior case");
             for (String id : monetFirst ? List.of(MONET, IMMERSIVE) : List.of(IMMERSIVE, MONET)) {
-                registry.register(definition(id), owner -> owner.after(selected, call -> {
-                    check(call.argumentCount() == 1 && call.argument(0) instanceof Integer, "native setTo argument retained");
-                    check(call.result() == null, "void native result retained");
-                    try { call.argument(0, 9); throw new AssertionError("observer changed argument"); }
-                    catch (UnsupportedOperationException expected) { }
-                    try { call.proceed(); throw new AssertionError("observer repeated host"); }
-                    catch (UnsupportedOperationException expected) { }
-                    catch (Throwable failure) { throw new AssertionError(failure); }
-                    notifications.get(id).incrementAndGet();
-                }));
+                registry.register(definition(id), owner -> {
+                    for (Method target : targets) {
+                        owner.after(target, call -> {
+                            check(target.equals(expectedTarget), "observer is isolated to its exact target");
+                            check(call.argumentCount() == 1 && call.argument(0) == expectedArgument,
+                                    "native observer preserves exact integer/Drawable/null argument identity");
+                            if (target.getParameterTypes()[0] == int.class)
+                                check(call.argument(0) instanceof Integer, "native integer argument retained");
+                            else check(call.argument(0) == null || call.argument(0) instanceof android.graphics.drawable.Drawable,
+                                    "native Drawable or null argument retained");
+                            check(call.result() == null, "void native result retained");
+                            try { call.argument(0, 9); throw new AssertionError("observer changed argument"); }
+                            catch (UnsupportedOperationException expected) { }
+                            try { call.proceed(); throw new AssertionError("observer repeated host"); }
+                            catch (UnsupportedOperationException expected) { }
+                            catch (Throwable failure) { throw new AssertionError(failure); }
+                            try { call.proceedWith(null, new Object[] {null}); throw new AssertionError("observer repeated host with new input"); }
+                            catch (UnsupportedOperationException expected) { }
+                            catch (Throwable failure) { throw new AssertionError(failure); }
+                            notifications.get(id).incrementAndGet();
+                        });
+                    }
+                });
             }
         }
 
@@ -146,12 +193,11 @@ public final class MonetTabSharingChecks {
             check(budget(services, "afterSubscriptions").used() == 0, "all phase permits released");
             check(observers(services).pointCount() == 0 && observers(services).subscriptionCount() == 0,
                     "all shared points and subscriptions released");
-            check(((RuntimeServices.ModificationTargets) field(services, "modifying")).observationSize() == 0,
-                    "physical target exclusion reservation released");
+            check(physicalReservations(services) == 0, "physical target exclusion reservation released");
         }
 
         @Override public void close() throws Exception {
-            failInstall = false;
+            failInstallTarget = null;
             failUnhook = false;
             registry.close();
             registry.close();
@@ -161,6 +207,7 @@ public final class MonetTabSharingChecks {
     }
 
     private static void bothOrders() throws Throwable {
+        int size = targets.size();
         for (boolean monetFirst : List.of(false, true)) {
             for (boolean closeMonetFirst : List.of(false, true)) {
                 try (Case c = new Case(monetFirst)) {
@@ -172,45 +219,50 @@ public final class MonetTabSharingChecks {
                         int monetCount = c.count(MONET), immersiveCount = c.count(IMMERSIVE);
                         c.set(first, true); c.enabled(first);
                         c.set(second, true); c.enabled(second);
-                        check(NATIVE.size() == 1 && physicalInstalls == installs + 1, "one physical observer hook for two owners");
-                        check(observers(c.services).pointCount() == 1 && observers(c.services).subscriptionCount() == 2,
-                                "two independently charged subscriptions");
-                        check(budget(c.services, "handles").used(MONET) == 1
-                                && budget(c.services, "handles").used(IMMERSIVE) == 1, "caller permits isolated");
-                        check(budget(c.services, "handles").used("chat_binding_observers") == 1,
-                                "one shared native physical handle");
+                        check(NATIVE.size() == size && physicalInstalls == installs + size,
+                                "one physical observer hook per exact target for two owners");
+                        check(observers(c.services).pointCount() == size && observers(c.services).subscriptionCount() == size * 2,
+                                "two independently charged subscriptions per target");
+                        check(budget(c.services, "handles").used(MONET) == size
+                                && budget(c.services, "handles").used(IMMERSIVE) == size, "caller handle permits isolated per target");
+                        check(budget(c.services, "handles").used("chat_binding_observers") == size,
+                                "one shared native physical handle per target");
+                        check(budget(c.services, "afterSubscriptions").used(MONET) == size
+                                && budget(c.services, "afterSubscriptions").used(IMMERSIVE) == size,
+                                "each owner pays exact phase quota for every target");
+                        check(physicalReservations(c.services) == size, "every exact physical target retains its exclusion reservation");
                         var nativeCalls = new AtomicInteger();
-                        invoke(2, nativeCalls);
-                        check(nativeCalls.get() == 1 && c.count(MONET) == monetCount + 1
-                                && c.count(IMMERSIVE) == immersiveCount + 1, "host once then both success observers");
+                        invokeAll(cycle % 4, nativeCalls);
+                        check(nativeCalls.get() == size && c.count(MONET) == monetCount + size
+                                && c.count(IMMERSIVE) == immersiveCount + size, "host once per target then both success observers");
                         RuntimeException original = new IllegalStateException("native failure sentinel");
-                        try { invoke(NATIVE.get(selected), 1, nativeCalls, original); throw new AssertionError("host exception swallowed"); }
-                        catch (RuntimeException failure) { check(failure == original, "native exception identity preserved"); }
-                        check(nativeCalls.get() == 2 && c.count(MONET) == monetCount + 1
-                                && c.count(IMMERSIVE) == immersiveCount + 1, "native failure not sent to success observers");
+                        invokeFailureAll(1, nativeCalls, original);
+                        check(nativeCalls.get() == size * 2 && c.count(MONET) == monetCount + size
+                                && c.count(IMMERSIVE) == immersiveCount + size, "native failure not sent to success observers");
                         int stopped = c.count(closeFirst), alive = c.count(surviving);
                         c.set(closeFirst, false);
-                        check(NATIVE.size() == 1 && observers(c.services).subscriptionCount() == 1,
-                                "closing one owner preserves other native subscription");
-                        invoke(3, nativeCalls);
-                        check(nativeCalls.get() == 3 && c.count(closeFirst) == stopped
-                                && c.count(surviving) == alive + 1, "closed owner silent and live owner continues");
-                        var retired = NATIVE.get(selected);
+                        check(NATIVE.size() == size && observers(c.services).subscriptionCount() == size,
+                                "closing one owner preserves every other native subscription");
+                        invokeAll(3, nativeCalls);
+                        check(nativeCalls.get() == size * 3 && c.count(closeFirst) == stopped
+                                && c.count(surviving) == alive + size, "closed owner silent and live owner continues per target");
+                        var retired = new LinkedHashMap<>(NATIVE);
                         c.set(surviving, false);
                         c.empty();
                         int total = c.count(MONET) + c.count(IMMERSIVE);
-                        invoke(retired, 0, nativeCalls, null);
-                        check(nativeCalls.get() == 4 && c.count(MONET) + c.count(IMMERSIVE) == total,
-                                "late retired native dispatch cannot invoke closed generations");
+                        for (Method target : targets) invoke(retired.get(target), target, 0, nativeCalls, null);
+                        check(nativeCalls.get() == size * 4 && c.count(MONET) + c.count(IMMERSIVE) == total,
+                                "late retired native dispatch cannot invoke closed generations for any target");
                     }
                     check(c.failures.isEmpty(), "normal sharing records no failure");
                 }
             }
         }
-        System.out.println("PASS real RuntimeServices/FeatureContext exact setTo after sharing: both install/close orders x20, one physical hook, read-only callbacks, host once, native failure identity/no notification, independent close and late-generation silence");
+        System.out.println("PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, three physical hooks/six independent subscriptions, exact integer/Drawable/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence");
     }
 
     private static void failedCleanupAndInstall() throws Throwable {
+        int size = targets.size();
         for (boolean lastMonet : List.of(false, true)) {
             try (Case c = new Case(!lastMonet)) {
                 String last = lastMonet ? MONET : IMMERSIVE;
@@ -219,20 +271,19 @@ public final class MonetTabSharingChecks {
                 failUnhook = true;
                 c.set(last, false);
                 check("FAILED".equals(c.registry.states().get(last)), "last failed native cleanup remains visible");
-                check(NATIVE.size() == 1 && budget(c.services, "afterSubscriptions").used(last) == 1
-                        && budget(c.services, "handles").used(last) == 1
-                        && budget(c.services, "handles").used("chat_binding_observers") == 1,
-                        "failed last cleanup retains owner and physical budgets");
-                check(((RuntimeServices.ModificationTargets) field(c.services, "modifying")).observationSize() == 1,
-                        "failed physical target remains reserved");
+                check(NATIVE.size() == size && budget(c.services, "afterSubscriptions").used(last) == size
+                        && budget(c.services, "handles").used(last) == size
+                        && budget(c.services, "handles").used("chat_binding_observers") == size,
+                        "failed last cleanup retains every owner and physical budget");
+                check(physicalReservations(c.services) == size, "failed physical targets remain reserved");
                 int callsBefore = c.count(MONET) + c.count(IMMERSIVE);
-                var nativeCalls = new AtomicInteger(); invoke(1, nativeCalls);
-                check(nativeCalls.get() == 1 && callsBefore == c.count(MONET) + c.count(IMMERSIVE),
-                        "failed cleanup handle is inert for both closed generations");
+                var nativeCalls = new AtomicInteger(); invokeAll(1, nativeCalls);
+                check(nativeCalls.get() == size && callsBefore == c.count(MONET) + c.count(IMMERSIVE),
+                        "failed cleanup handles are inert for both closed generations");
                 int installs = physicalInstalls;
                 c.set(other, true);
                 check("FAILED".equals(c.registry.states().get(other)) && physicalInstalls == installs,
-                        "another owner cannot bypass a poisoned shared target");
+                        "another owner cannot bypass poisoned shared targets");
                 c.values.put(MonetSettings.ENABLED.id(), false);
                 c.values.put(ImmersiveSettings.ENABLE.id(), false);
                 failUnhook = false;
@@ -242,23 +293,36 @@ public final class MonetTabSharingChecks {
                 check(!c.failures.isEmpty(), "native cleanup failure was reported");
             }
         }
-        try (Case c = new Case(true)) {
-            failInstall = true; c.set(MONET, true);
-            check("FAILED".equals(c.registry.states().get(MONET)), "native installation failure visible");
-            c.empty();
-            failInstall = false; c.set(MONET, true); c.enabled(MONET); c.set(MONET, false); c.empty();
+        for (Method target : targets) {
+            for (String owner : List.of(MONET, IMMERSIVE)) {
+                try (Case c = new Case(true)) {
+                    failInstallTarget = target;
+                    c.set(owner, true);
+                    check("FAILED".equals(c.registry.states().get(owner)), "native installation failure visible at " + target);
+                    c.empty();
+                    check(!c.failures.isEmpty(), "native installation failure reported at " + target);
+                    failInstallTarget = null;
+                    c.set(owner, true); c.enabled(owner); c.set(owner, false); c.empty();
+                }
+            }
         }
-        System.out.println("PASS failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens, native install rollback also releases all");
+        System.out.println("PASS three-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of three native install positions x both owners rolls back and reopens with zero residue");
     }
 
     public static void main(String[] args) throws Throwable {
         Class<?> tab = Class.forName("com.tencent.mm.ui.LauncherUIBottomTabView", false,
                 MonetTabSharingChecks.class.getClassLoader());
-        selected = tab.getDeclaredMethod("setTo", int.class);
-        check(selected.getReturnType() == void.class && !java.lang.reflect.Modifier.isStatic(selected.getModifiers()),
-                "exact retained 3180 instance signature");
-        check(definition(MONET).budget().afterTargets() == 3 && definition(IMMERSIVE).budget().afterTargets() == 96,
-                "actual owner-specific after declarations retained");
+        targets = List.of(tab.getDeclaredMethod("setTo", int.class),
+                android.view.View.class.getDeclaredMethod("setBackgroundDrawable", android.graphics.drawable.Drawable.class),
+                android.view.View.class.getDeclaredMethod("setBackgroundColor", int.class));
+        for (Method target : targets) {
+            check(target.getReturnType() == void.class && !Modifier.isStatic(target.getModifiers())
+                    && Modifier.isPublic(target.getModifiers()), "exact public instance success-observation signature: " + target);
+        }
+        check(definition(MONET).budget().afterTargets() >= 5
+                        && definition(MONET).budget().afterTargets() >= targets.size()
+                        && definition(IMMERSIVE).budget().afterTargets() == 96,
+                "actual metadata admits three shared targets plus current native Monet-only observers");
         bothOrders();
         failedCleanupAndInstall();
         System.out.println("Boundary: declaration graph and API102 Chain are JVM doubles. This executes real shared managers only, not either complete renderer, ART, pixels or performance.");

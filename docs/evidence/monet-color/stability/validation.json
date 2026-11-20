@@ -1,0 +1,128 @@
+{
+  "time": "2026-11-20T13:13:12.749881+08:00",
+  "baseline": "c348abfcea0e94c8c5334c5c61c248b0a47a2e5d",
+  "inputCount": 1129,
+  "inputsUnchanged": true,
+  "checks": [
+    {
+      "name": "old-first-draw",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "c348abf",
+        "--stability",
+        "first-draw"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/stability/old-first-draw-final.log"
+    },
+    {
+      "name": "old-rebind",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "c348abf",
+        "--stability",
+        "rebind"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/stability/old-rebind-final.log"
+    },
+    {
+      "name": "old-retire",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "c348abf",
+        "--stability",
+        "retire"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "log": "docs/evidence/monet-color/stability/old-retire-final.log"
+    },
+    {
+      "name": "monet",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/stability/monet-final.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/stability/project-final.log"
+    },
+    {
+      "name": "sharing",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_tab_sharing.py",
+        "--work",
+        "/tmp/nice-stability-sealed"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/stability/sharing-final.log"
+    },
+    {
+      "name": "java-sdk",
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-stability-sealed/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "-d",
+        "/tmp/nice-stability-javac-lmsdmoce",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetSurfaceHandoff.java",
+        "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/stability/java-sdk-final.log"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "log": "docs/evidence/monet-color/stability/diff-final.log"
+    }
+  ],
+  "passed": true,
+  "scope": "Actual production sources; explicit JVM Android/host/API102 doubles, real SDK source compilation. Not ART or device pixels/performance. No Gradle/APK/phone/CI.",
+  "additionalChecks": [
+    {
+      "name": "runtime-sdk-and-immersive",
+      "command": "NICE_CHAT_WORK=/tmp/nice-stability-sealed python3 -B scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "log": "docs/evidence/monet-color/stability/runtime-sdk.log",
+      "scope": "Full production Java/Kotlin SDK/API102 and existing immersive/side/message/swipe direct consumers. Later Monet Java quota/retirement refinements compiled against the same real SDK by final java-sdk check; Kotlin unchanged."
+    }
+  ]
+}

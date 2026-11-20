@@ -1,4 +1,4 @@
-"""Check exact setTo successful-observer sharing using current real managers and API102.
+"""Check exact tab/background successful-observer sharing using current real managers and API102.
 
 Requires a completed check_immersive_first_chat.py work directory. This reuses its
 SDK/API102 production output and declaration-driven platform/native JVM doubles;

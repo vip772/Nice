@@ -206,7 +206,7 @@ final class MonetWindowChecks {
                 fragment.addView(fromActivity);
                 for (int i = 0; i < 80; i++) fragment.addView(new View(c.app));
                 container.addView(fragment);
-                check(Handler.pending() == 1, "same-window child attachments coalesce into one posted drain");
+                check(android.view.ViewTreeObserver.pending() == 1, "same-window child attachments coalesce into one posted drain");
                 drainBounded(12, "four-main-page attachment work must yield and become idle");
                 check(c.app.resumeCount == resumes, "same-window tab switches must not fake an Activity lifecycle event");
                 assertThemed(fromApp, "new application-context " + tab + " fragment did not receive the window owner");
@@ -218,7 +218,7 @@ final class MonetWindowChecks {
             prior.addView(inserted);
             drainBounded(8, "later child must finish in the same bounded queue");
             assertThemed(inserted, "new descendant must inherit ownership from a parent with no Activity context");
-            check(Handler.pending() == 0, "tab ownership has no idle replay");
+            check(Handler.pending() == 0 && android.view.ViewTreeObserver.pending() == 0, "tab ownership has no idle replay");
         }
     }
 
@@ -241,18 +241,18 @@ final class MonetWindowChecks {
                 tabs.setTo(i);
                 check(Hooks.calls.get(method) == nativeCalls + 1, "native tab selection executes once");
                 check(color(pages.get(i)) == SURFACE, "success observer must only queue styling, not mutate host state");
-                check(Handler.pending() == 1, "cached tab selection queues one owned refresh");
+                check(android.view.ViewTreeObserver.pending() == 1, "cached tab selection queues one owned refresh");
                 drainBounded(8, "cached native tabs finish and become idle");
                 check(color(pages.get(i)) != SURFACE, "cached tab native background rewrite must be recolored");
             }
             check(c.app.resumeCount == resumes, "cached tab changes must not require Activity resume");
             tabs.setTo(7);
-            check(Handler.pending() == 0, "invalid tab index does not wake styling");
+            check(Handler.pending() == 0 && android.view.ViewTreeObserver.pending() == 0, "invalid tab index does not wake styling");
             var expected = new IllegalStateException("native tab failure");
             tabs.selectionFailure = expected;
             try { tabs.setTo(0); throw new AssertionError("native selection failure swallowed"); }
             catch (IllegalStateException failure) { check(failure == expected, "tab failure identity is preserved"); }
-            check(Handler.pending() == 0, "failed tab selection is never a successful observation");
+            check(Handler.pending() == 0 && android.view.ViewTreeObserver.pending() == 0, "failed tab selection is never a successful observation");
         }
     }
 
@@ -273,7 +273,7 @@ final class MonetWindowChecks {
             ViewGroup pendingTree = panel(c.app);
             pendingTree.addView(pending);
             panel.addView(pendingTree);
-            check(Handler.pending() == 1, "late subtree is queued before Activity destroy; leaf updates themselves remain synchronous");
+            check(android.view.ViewTreeObserver.pending() == 1, "late subtree is queued before Activity destroy; leaf updates themselves remain synchronous");
             c.app.destroy(c.activity);
             c.pump();
             assertNative(existing, "destroy restores every owned native property without inferring Activity from a child context");
@@ -294,7 +294,7 @@ final class MonetWindowChecks {
                 calls.incrementAndGet();
                 return null;
             });
-            check(calls.get() == 1 && Handler.pending() == 0, "a retired generation must call the host once without scheduling UI work");
+            check(calls.get() == 1 && Handler.pending() == 0 && android.view.ViewTreeObserver.pending() == 0, "a retired generation must call the host once without scheduling UI work");
             assertNative(fromOldGeneration, "old callback must not apply color in a new generation");
         }
     }
@@ -302,5 +302,6 @@ final class MonetWindowChecks {
     private static void drainBounded(int maxSteps, String message) {
         int steps = 0;
         while (Handler.step()) check(++steps <= maxSteps, message);
+        android.view.ViewTreeObserver.drawAll();
     }
 }

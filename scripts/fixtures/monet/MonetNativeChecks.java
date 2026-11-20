@@ -171,14 +171,14 @@ final class MonetNativeChecks {
             fallback.A0(0xffededed);
             check(fallback.fallbackCalls==1 && ((ColorDrawable)image.getDrawable()).getColor()==0xffededed,
                     "chat native fallback success executes once before queued styling");
-            check(android.os.Handler.pending()==1,"fallback success schedules one bounded known-window refresh");
+            check(android.view.ViewTreeObserver.pending()==1,"fallback success schedules one bounded known-window refresh");
             c.pump();
             check(((ColorDrawable)image.getDrawable()).getColor()==palette.color(MonetPalette.Role.BACKGROUND),
                     "v2.A0 successful native rewrite reaches the actual chat image fallback");
             var activity=new com.tencent.mm.ui.MMActivity(c.app);c.app.resume(activity);c.pump();
             activity.setActionbarColor(0xffededed);
             check(activity.actionbar==0xffededed,"action-bar observer preserves the host's actual input state");
-            check(android.os.Handler.pending()==1,"action-bar success schedules styling after native return");
+            check(android.view.ViewTreeObserver.pending()==2,"controller success coalesces one pre-draw per admitted window");
             c.pump();
             check(((ColorDrawable)activity.getWindow().getDecorView().getBackground()).getColor()==palette.color(MonetPalette.Role.BACKGROUND),
                     "MMActivity action-bar successful rewrite refreshes its admitted window");

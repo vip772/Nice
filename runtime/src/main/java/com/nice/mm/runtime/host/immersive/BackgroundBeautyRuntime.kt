@@ -4311,6 +4311,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         }
         if (view.javaClass.name == "androidx.appcompat.widget.ActionBarContainer") {
             if (ImmersiveForeignSurfaces.contains(view)) return
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBackground(view)
             listOf(
                     "setPrimaryBackground" to "h",
                     "setStackedBackground" to "i",

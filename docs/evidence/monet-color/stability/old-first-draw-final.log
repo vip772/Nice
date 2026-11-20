@@ -1,0 +1,11 @@
+Command: python3 -B scripts/check_monet.py --production-revision c348abf --stability first-draw
+Production sources: Git c348abfcea0e94c8c5334c5c61c248b0a47a2e5d (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+First draw themed rows: 23/120
+Exception in thread "main" java.lang.AssertionError: first draw must not expose a partly recolored list
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetStabilityChecks.firstDraw(MonetStabilityChecks.java:59)
+	at com.nice.mm.runtime.host.monet.MonetStabilityChecks.main(MonetStabilityChecks.java:25)
+
+Actual exit code: 1
+Expected exit code: 1

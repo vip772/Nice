@@ -1,3 +1,5 @@
+> 1.0.88按真实MainUI两适配器／通讯录转换器的背景重绑链修复遗漏：成功观察只标记弱脏根，下一预绘制有限可见批次一次应用；不轮询／不拦绘制。18修改／28句柄／3转交／5after／单任务／4MiB，保守记录权重不降。旧失败新通过及冻结输入见[稳定性审查](evidence/monet-color/stability/REVIEW.md)。
+
 > 1.0.87先只读核对用户提供3180 smali／XML／九宫格，再登记实际五修改／两成功观察并接稀疏恢复账本；19修改／28句柄／3转交／3after／单任务／4MiB，未扩缓存、队列和框架总上限。群聊截图选择沿现有FeatureContext后台任务与账号校验，无新增Hook。完整资源／原生目标与验收边界见[覆盖审查](evidence/monet-color/coverage/REVIEW.md)。
 
 > 1.0.86莫奈修复先核对Android DecorContext与已有3180标签声明，改显式弱窗口归属，新增setTo成功观察沿既有共享管理器；14修改／18句柄／3转交／1after／1任务及4MiB账本。配置备份和页面不变，旧版本地夹具遗漏与真实旧源码对照、本轮检查见[窗口修复](evidence/monet-color/repair/REVIEW.md)，新版实机待复测。

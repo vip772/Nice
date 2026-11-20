@@ -22,8 +22,8 @@ import java.util.function.Function;
 /** Actual production owner/core registry; Android APIs and native interception are explicit doubles. */
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
-    private static final int MODIFY_TARGETS = 19;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 3; // Exact tab, chat fallback and action-bar successful observations.
+    private static final int MODIFY_TARGETS = 18;
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 5; // Tab, chat/actionbar and two host background successful observations.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -145,7 +145,10 @@ public final class MonetRuntimeChecks {
             registry.register(resources.definition, context -> MonetFeature.install(context, app));
         }
         void enable() { configuration.put(MonetSettings.ENABLED.id(),true); registry.apply(configuration,3180); pump(); }
-        void pump() { resources.awaitTasks(); Handler.drain(); resources.awaitTasks(); Handler.drain(); }
+        void pump() {
+            resources.awaitTasks(); Handler.drain(); ViewTreeObserver.drawAll();
+            resources.awaitTasks(); Handler.drain(); ViewTreeObserver.drawAll();
+        }
         void disable() {
             configuration.put(MonetSettings.ENABLED.id(),false);
             registry.apply(configuration,3180); Handler.drain(); registry.apply(configuration,3180); Handler.drain();
@@ -180,11 +183,12 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 19 modifiers/3 shared observers, state lists, image/root/payment exclusions, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 18 modifiers/5 shared observers, state lists, image/root/payment exclusions, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
         MonetCoverageChecks.run();
+        MonetStabilityChecks.main(new String[0]);
     }
 
     private static void installationAndSetters() throws Throwable {
@@ -197,7 +201,7 @@ public final class MonetRuntimeChecks {
             c.root.addView(label);c.root.addView(button);c.root.addView(image);c.root.addView(tint);c.root.addView(protectedRoot);
             c.enable();
             check(c.registry.states().get(ID).equals("ENABLED"),"production installer enabled");
-            check(Hooks.installed.size()==PHYSICAL_TARGETS,"physical target graph exactly nineteen modifiers plus three shared observers");
+            check(Hooks.installed.size()==PHYSICAL_TARGETS,"exact physical target graph");
             check(color(c.root)!=0xffededed && text(label)!=0xff000000,"native background and label mapped");
             check(MonetPalette.contrast(text(button),color(button))>=4.5,"paired accent button readability");
             check(image.getBackground()==bitmap,"bitmap content preserved");
@@ -490,7 +494,8 @@ public final class MonetRuntimeChecks {
             for(int i=0;i<48;i++) {
                 View child=new View(c.activity);child.setBackground(new ColorDrawable(0xffffffff));c.root.addView(child);
             }
-            check(Handler.pending()==0,"48 leaf additions use immediate single-node updates with no queued tree traversal");
+            check(Handler.pending()==0 && ViewTreeObserver.pending()==1,"48 additions share one pre-draw with no delayed traversal");
+            ViewTreeObserver.drawAll();
             long modified=0;
             for(int i=0;i<48;i++)if(color(c.root.getChildAt(i))!=0xffffffff)modified++;
             check(modified==48,"the full 48-item supported batch is themed in one frame");
@@ -506,8 +511,8 @@ public final class MonetRuntimeChecks {
                 child.addView(descendant);grandchildren.add(descendant);c.root.addView(child);
                 check(pendingRootCount(c.root)<=32,"subtree burst never enlarges the fixed 32 pending-root queue");
             }
-            check(Handler.pending()==1,"subtree burst events remain coalesced into one frame callback");
-            int frames=0;while(Handler.step())check(++frames<=16,"merged decor traversal must terminate within a finite frame budget");
+            check(Handler.pending()==0 && ViewTreeObserver.pending()==1,"subtree burst coalesces into one pre-draw");
+            ViewTreeObserver.drawAll();
             long modified=grandchildren.stream().filter(view->color(view)!=0xffffffff).count();
             check(modified==64,"a legal same-window burst is covered by one merged decor traversal instead of dropping later rows");
             check(c.resources.errors.isEmpty(),"merging a legal subtree burst is not a capacity failure");
@@ -518,7 +523,7 @@ public final class MonetRuntimeChecks {
             c.enable();
             long owned=0;
             for(int i=0;i<c.root.getChildCount();i++)if(c.root.getChildAt(i).tags()>0)owned++;
-            check(owned<=2047,"journal capacity includes decor");
+            check(owned==0,"oversized batch must not partially recolor the viewport");
             check(!c.resources.errors.isEmpty(),"capacity refusal reported");
             c.disable();
             for(int i=0;i<c.root.getChildCount();i++)check(color(c.root.getChildAt(i))==0xffffffff,"bounded cleanup restores every owned native background");

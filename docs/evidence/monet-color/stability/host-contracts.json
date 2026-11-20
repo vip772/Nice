@@ -1,0 +1,80 @@
+{
+  "hostVersion": "8.0.78/3180",
+  "scope": "Read-only exact declarations and body tokens; no raw smali, screenshots or pixels copied",
+  "files": {
+    "smali_classes11/com/tencent/mm/ui/conversation/b3.smali": {
+      "sha256": "81f8336f6590cc8e420dfa2204b9b5029d6c6e973fa2698ed82eaa5963a8ad79",
+      "assertedTokens": [
+        "c(Ljo5/s;)V",
+        "->setBackgroundResource(I)V",
+        "0x7f080f85",
+        "0x7f0805c7"
+      ]
+    },
+    "smali_classes11/jo5/y0.smali": {
+      "sha256": "f0f1f938a657568d39853f93a6e97709300539314ad26b5c47ef1aa276ae068b",
+      "assertedTokens": [
+        "Lcom/tencent/mm/ui/conversation/b3;->c(Ljo5/s;)V"
+      ]
+    },
+    "smali_classes11/po5/o.smali": {
+      "sha256": "d54a5317d99b302525830612d9e53c688e7a35c512c55d45c106258fa538ea90",
+      "assertedTokens": [
+        "Lcom/tencent/mm/ui/conversation/b3;->c(Ljo5/s;)V"
+      ]
+    },
+    "smali_classes11/eo5/f.smali": {
+      "sha256": "404576619d13dc2108888cfbd2eafbf394ccfa8da1b7f4b403d0cd96ef867fc4",
+      "assertedTokens": [
+        "h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V",
+        "->setBackground(Landroid/graphics/drawable/Drawable;)V",
+        "0x7f040397"
+      ]
+    },
+    "smali_classes16/com/tencent/mm/ui/ha.smali": {
+      "sha256": "0ed19b514e2c1c293978ba23e63a67684c51184ea029ebecf567e31b2c6cf34f",
+      "assertedTokens": [
+        "p0(I)V",
+        "Landroidx/appcompat/app/b;->w(Landroid/graphics/drawable/Drawable;)V"
+      ]
+    },
+    "smali_classes14/androidx/appcompat/widget/ActionBarContainer.smali": {
+      "sha256": "4329edeae4bf7fa82e59bd1899e7dd42a3c64611e3eb3d1c6e7c156fd19daff8",
+      "assertedTokens": [
+        "h:Landroid/graphics/drawable/Drawable;",
+        "i:Landroid/graphics/drawable/Drawable;",
+        "m:Landroid/graphics/drawable/Drawable;",
+        "setPrimaryBackground(Landroid/graphics/drawable/Drawable;)V",
+        "setStackedBackground(Landroid/graphics/drawable/Drawable;)V",
+        "setSplitBackground(Landroid/graphics/drawable/Drawable;)V"
+      ]
+    },
+    "smali_classes9/com/tencent/mm/ui/LauncherUIBottomTabView.smali": {
+      "sha256": "d735347fccab350021e4bbba16a09980553080e0fffda58da8124c2cf6b2d54e",
+      "assertedTokens": [
+        "setTo(I)V",
+        "Landroid/widget/TextView;->setTextColor(I)V"
+      ]
+    },
+    "res/drawable/qp.xml": {
+      "sha256": "8c276c735928919aa951fdf553cb4bcdb5f30782b57e3a223259be71dd1acc99",
+      "assertedTokens": [
+        "@color/j4",
+        "@color/c"
+      ]
+    },
+    "res/drawable/aj6.xml": {
+      "sha256": "7800ba904ad4c09e9c72043358a355f144205756b54655953128544b58f08b8d",
+      "assertedTokens": [
+        "@color/vw",
+        "@color/vv"
+      ]
+    },
+    "res/layout/de.xml": {
+      "sha256": "fbc0786b56aba0e7fd18bdebdabceb0a13365b46af561b884b1fa18b21d45858",
+      "assertedTokens": [
+        "@id/cg5"
+      ]
+    }
+  }
+}

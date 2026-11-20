@@ -1,3 +1,5 @@
+> Nice 1.0.88（97）：根据1.0.87实机混色／逐步变色反馈，改为每窗口一次性预绘制可见批次、原生背景setter共享成功观察、离屏裁剪事件补齐和回收行比较恢复；无改色不留账本，保守1024字节记录权重及4MiB／2048／32硬上限不扩大。18修改／5after，观察真实ha.p0而非仅MMActivity包装，标题独立主背景与沉浸先交接。实际c348abf首帧23/120、直接改色、退休回收三个新回归均失败，新版通过；源码／SDK与边界见[稳定性审查](docs/evidence/monet-color/stability/REVIEW.md)。新版像素／ART／长期性能待复测，不Gradle/APK、不操作手机、不追踪CI，统一中文提交推送。
+
 > Nice 1.0.87（96）：按用户提供的微信3180反编译smali／资源补齐莫奈自绘开关、独立正文、图标Paint、已核实九宫格及纯色聊天画布；修正无效恢复预留与批量子树队列丢尾，4MiB／2048／32硬上限不扩大。新增五个精确修改和两个成功观察，19修改／3after，沉浸图像内容明确交接。群聊分析截图收件人改每行独立描边、右侧原生复选框，保留群聊并追加有界普通好友。原版部分生效按用户反馈登记，新版ART／像素／长期性能待复测。证据见[莫奈覆盖](docs/evidence/monet-color/coverage/REVIEW.md)与[收件人](docs/evidence/analysis-recipients/validation.json)。不Gradle/APK、不操作手机、不追踪CI；统一中文提交推送。
 
 > Nice 1.0.86（95）：根据莫奈取色实机无变化反馈，修复DecorContext应用上下文无法解包Activity时整棵界面树被跳过；生命周期显式弱窗口归属、合法后代遍历／销毁恢复与祖先排除，新增与沉浸共用的精确setTo成功观察。14修改／1after，其余额度保持。旧1.0.85实机登记失败，新版本显示／ART／Android/R8与长期性能待复测，证据见[窗口修复](docs/evidence/monet-color/repair/REVIEW.md)。未Gradle/APK、不操作手机、不追踪CI；按现行授权统一中文提交推送。

@@ -36,7 +36,7 @@ public final class MonetColorPolicy {
                 role = switch (rgb) {
                     case 0xffffff, 0xfefefe, 0x191919, 0x1a1a1a, 0x1e1e1e, 0x202020, 0x000000 -> Role.SURFACE;
                     case 0xededed, 0xe5e5e5, 0x111111 -> Role.BACKGROUND;
-                    case 0x232323, 0x2c2c2c, 0x2e2e2e, 0x333333, 0x404040, 0xf7f7f7, 0xf5f5f5 -> Role.SURFACE_VARIANT;
+                    case 0x232323, 0x242424, 0x303030, 0x2c2c2c, 0x2e2e2e, 0x333333, 0x404040, 0xf7f7f7, 0xf5f5f5 -> Role.SURFACE_VARIANT;
                     default -> null;
                 };
             } else if (use != Use.BACKGROUND && text) {
@@ -53,7 +53,7 @@ public final class MonetColorPolicy {
 
     private static boolean neutral(int rgb) {
         return switch (rgb) {
-            case 0x000000, 0x111111, 0x191919, 0x1a1a1a, 0x1e1e1e, 0x202020, 0x232323, 0x2c2c2c, 0x2e2e2e, 0x333333, 0x404040,
+            case 0x000000, 0x111111, 0x191919, 0x1a1a1a, 0x1e1e1e, 0x202020, 0x232323, 0x242424, 0x303030, 0x2c2c2c, 0x2e2e2e, 0x333333, 0x404040,
                     0x353535, 0x666666, 0x777777, 0x7f7f7f, 0x808080, 0x888888, 0x999999,
                     0xb2b2b2, 0xbfbfbf, 0xe5e5e5, 0xededed, 0xf5f5f5, 0xf7f7f7, 0xfefefe, 0xffffff -> true;
             default -> false;

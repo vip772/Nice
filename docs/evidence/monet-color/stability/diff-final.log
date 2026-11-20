@@ -1,0 +1,4 @@
+Command: git diff --check
+
+Actual exit code: 0
+Expected exit code: 0

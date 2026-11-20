@@ -52,6 +52,7 @@ def main():
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
     suites.add_argument("--coverage-only", action="store_true", help="run only the native coverage and resource regressions")
+    suites.add_argument("--stability", choices=("all", "first-draw", "rebind", "retire", "clipped"), help="run timing and recycling regressions independently")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -80,6 +81,9 @@ def main():
                 return result.returncode
             print("PASS Monet coverage/resource checks against production code; Android/ART/rendering/performance remain unverified")
             return 0
+        if options.stability:
+            arguments = [] if options.stability == "all" else [options.stability]
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetStabilityChecks", *arguments]).returncode
         window_args = ["--window-only"] if options.window_only else []
         result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetRuntimeChecks", *window_args])
         if result.returncode:
