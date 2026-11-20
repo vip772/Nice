@@ -79,6 +79,9 @@ internal class AnalysisRecipientPicker(
                 text = ""
                 contentDescription = "选择 $label"
                 isChecked = false
+                // Keep the 48dp layout and row touch target; only reduce the checkbox drawing.
+                scaleX = CHECKBOX_VISUAL_SCALE
+                scaleY = CHECKBOX_VISUAL_SCALE
                 buttonTintList = ColorStateList(
                     arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                     intArrayOf(style.accent(activity), style.mutedColor(activity)),
@@ -143,6 +146,7 @@ internal class AnalysisRecipientPicker(
     private fun dp(value: Int) = ConversationAnalysisReportDialog.dp(activity, value)
 
     companion object {
+        private const val CHECKBOX_VISUAL_SCALE = 0.6f
         const val MAX_ROWS = 400
         const val MAX_SELECTED = 9
     }

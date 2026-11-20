@@ -9,7 +9,8 @@ def extend(fixtures):
     f['android/os/Bundle.java'] = f['android/os/Bundle.java'].replace('public class Bundle extends BaseBundle implements Parcelable {','public class Bundle extends BaseBundle implements Parcelable {public Bundle(){}public Bundle(Bundle other){putAll(other);}')
     f['android/util/DisplayMetrics.java'] = 'package android.util;public class DisplayMetrics {public float density=1,scaledDensity=1;public int widthPixels=1080,heightPixels=1920;}'
     f['android/view/View.java'] = f['android/view/View.java'].replace('public class View implements ViewParent {','''public class View implements ViewParent {
- public void setBackgroundColor(int color){} public void setMinimumHeight(int h){}public void setClipToOutline(boolean v){}public void setSelected(boolean v){}public boolean isSelected(){return false;}
+ private float scaleX=1f,scaleY=1f;public void setScaleX(float value){scaleX=value;}public float getScaleX(){return scaleX;}public void setScaleY(float value){scaleY=value;}public float getScaleY(){return scaleY;}
+  public void setBackgroundColor(int color){} public void setMinimumHeight(int h){}public void setClipToOutline(boolean v){}public void setSelected(boolean v){}public boolean isSelected(){return false;}
  public boolean performClick(){if(mListenerInfo.mOnClickListener!=null){mListenerInfo.mOnClickListener.onClick(this);return true;}return false;}
  private boolean enabled=true;public boolean isEnabled(){return enabled;}public void setEnabled(boolean v){enabled=v;}
 ''').replace('VISIBLE=0,GONE=8','VISIBLE=0,INVISIBLE=4,GONE=8')

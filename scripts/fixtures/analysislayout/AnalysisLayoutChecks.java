@@ -173,7 +173,11 @@ public final class AnalysisLayoutChecks {
         check(rows.getChildCount()==12,"one row per recipient");
         for(int i=0;i<12;i++){
             var row=(ViewGroup)rows.getChildAt(i);check(row.getChildCount()==2&&row.getChildAt(0) instanceof TextView&&row.getChildAt(1) instanceof CheckBox,"left name followed by far-right native checkbox");
-            var name=(TextView)row.getChildAt(0);check(name.getMaxLines()==2&&name.getEllipsize()==android.text.TextUtils.TruncateAt.END,"large-font names wrap at most twice and truncate");
+            var name=(TextView)row.getChildAt(0);var checkbox=(CheckBox)row.getChildAt(1);
+            check(name.getMaxLines()==2&&name.getEllipsize()==android.text.TextUtils.TruncateAt.END,"large-font names wrap at most twice and truncate");
+            check(checkbox.getScaleX()==0.6f&&checkbox.getScaleY()==0.6f&&
+                checkbox.getLayoutParams().width==48&&checkbox.getLayoutParams().height==48,
+                "checkbox drawing is reduced while its original 48dp layout remains unchanged");
             check(((LinearLayout.LayoutParams)name.getLayoutParams()).weight==1f&&((LinearLayout.LayoutParams)row.getLayoutParams()).bottomMargin==8,"name expands and rows have spacing");
             check(row.getLayoutDirection()==View.LAYOUT_DIRECTION_LTR,"physical right checkbox does not mirror to left in RTL");
         }
