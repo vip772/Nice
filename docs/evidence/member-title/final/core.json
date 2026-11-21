@@ -1,0 +1,10 @@
+{
+  "name": "core",
+  "command": [
+    "python3",
+    "scripts/check_member_title_core.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 16.534,
+  "log": "core.log"
+}

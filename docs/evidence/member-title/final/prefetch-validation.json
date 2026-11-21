@@ -1,0 +1,40 @@
+{
+  "startedAt": "2026-11-21T07:09:29.035723+00:00",
+  "finishedAt": "2026-11-21T07:14:29.735436+00:00",
+  "baselineResults": "validation.json",
+  "deltaFromBaseline": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/membertitle/MemberTitleServices.kt",
+    "scripts/fixtures/membertitle/installation/MemberTitleInstallationChecks.kt"
+  ],
+  "retainedEvidence": "Other baseline suites remain valid: their feature behavior and interfaces did not change. Final runtime sources recompile below.",
+  "inputCount": 1183,
+  "changedDuringChecks": [],
+  "negativeControl": "../prefetch-old.log",
+  "results": [
+    {
+      "name": "installation",
+      "command": [
+        "python3",
+        "scripts/check_member_title_installation.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 74.681,
+      "log": "prefetch-installation.log"
+    },
+    {
+      "name": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 294.59,
+      "log": "prefetch-sdk.log"
+    }
+  ],
+  "boundaries": [
+    "JVM platform/native doubles",
+    "SDK/API102 types, not ART or R8",
+    "No phone or CI operation"
+  ]
+}

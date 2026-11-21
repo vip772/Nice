@@ -48,6 +48,22 @@ public final class ConfigStore {
         notifyCommitted();
         return reply;
     }
+    /** A host editor merges only its selected member under the same configuration lock. */
+    public android.os.Bundle updateMemberTitle(MemberTitleConfigProtocol.Request request) throws IOException {
+        requireWorker();
+        android.os.Bundle reply = new android.os.Bundle();
+        synchronized (LOCK) {
+            var values = MemberTitleConfigProtocol.apply(readLocked(), request);
+            if (values == null) {
+                reply.putBoolean("ok", false); reply.putBoolean("conflict", true);
+                return reply;
+            }
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+            reply.putBoolean("ok", true);
+        }
+        notifyCommitted();
+        return reply;
+    }
     /** Host writer may update only its own validated user settings. */
     public void updatePinnedGroups(android.os.Bundle changes) throws IOException {
         requireWorker();

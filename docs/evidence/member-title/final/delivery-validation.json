@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-11-21T07:21:51.626350+00:00",
+  "finishedAt": "2026-11-21T07:23:02.151284+00:00",
+  "reason": "Remove an unnecessary workflow-file edit refused by existing OAuth scope; run the portable Java regressions through the existing project check script.",
+  "deltaFromPrefetchValidation": [
+    ".github/workflows/android.yml",
+    "scripts/check_project.py"
+  ],
+  "runtimeAndAppSourcesChanged": false,
+  "workflowMatchesRemote": true,
+  "inputCount": 1183,
+  "changedDuringChecks": [],
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 70.525,
+  "log": "delivery-project.log",
+  "priorResults": [
+    "validation.json",
+    "prefetch-validation.json"
+  ]
+}

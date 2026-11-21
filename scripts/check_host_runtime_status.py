@@ -22,6 +22,7 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
+ 'com/nice/mm/runtime/host/membertitle/MemberTitleServices.java': 'package com.nice.mm.runtime.host.membertitle;public final class MemberTitleServices {public static volatile java.util.Map<String,Object> lastConfiguration=java.util.Map.of();public static void configure(java.util.Map<String,Object> configuration){lastConfiguration=java.util.Map.copyOf(configuration);}}',
  'com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisRuntimeConfig.java': 'package com.nice.mm.runtime.host.conversationanalysis;public final class ConversationAnalysisRuntimeConfig {public static void configure(android.os.Bundle values){}}',
  'com/nice/mm/runtime/host/groupbar/GroupBarServices.java': 'package com.nice.mm.runtime.host.groupbar;public final class GroupBarServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/sidepanel/PanelServices.java': 'package com.nice.mm.runtime.host.sidepanel;public final class PanelServices {public static void configure(java.util.Map<String,Object> configuration){}}',
@@ -146,7 +147,9 @@ public class HostStatusChecks {
   check(status().getString("state").equals("部分功能异常"));
   check(status().getString("feature.auto_transfer").equals("FAILED"));
   check(status().getString("framework").equals("fixture") && status().getString("hostCode").equals("3180"));
-  RuntimeFeatures.unavailable=false;refresh(runtime);
+  check("DISABLED".equals(status().getString("feature.member_title")));
+   check(Boolean.FALSE.equals(com.nice.mm.runtime.host.membertitle.MemberTitleServices.lastConfiguration.get(MemberTitleSettings.ENABLED.id())));
+   RuntimeFeatures.unavailable=false;refresh(runtime);
   check(RuntimeFeatures.attempts==2&&status().getString("state").equals("已加载"));
   check(status().getString("feature.auto_transfer").equals("ENABLED"));
   check(status().getString("framework").equals("fixture") && status().getString("hostVersion").equals("8.0.78"));

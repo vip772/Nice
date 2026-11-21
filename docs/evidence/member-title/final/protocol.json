@@ -1,0 +1,10 @@
+{
+  "name": "protocol",
+  "command": [
+    "python3",
+    "scripts/check_member_title_protocol.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 16.12,
+  "log": "protocol.log"
+}

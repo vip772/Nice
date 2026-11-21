@@ -1,0 +1,2 @@
+PASS member-title core defaults, rules, Unicode, ARGB, bounded codec and config backup
+PASS member-title roomdata roles, malformed inputs, capacity and immutable result

@@ -1,0 +1,10 @@
+{
+  "name": "monet",
+  "command": [
+    "python3",
+    "scripts/check_monet.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 30.971,
+  "log": "monet.log"
+}

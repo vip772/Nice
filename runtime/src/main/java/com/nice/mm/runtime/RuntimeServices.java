@@ -255,7 +255,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
-            throw new IllegalArgumentException("Pinned-group database writes are observation only");
+            throw new IllegalArgumentException("Shared database writes are observation only");
         if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
         if (SharedDatabaseQueries.accepts(method, feature)) return databaseQueries.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
@@ -267,7 +267,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
-            throw new IllegalArgumentException("Pinned-group database writes are observation only");
+            throw new IllegalArgumentException("Shared database writes are observation only");
         return modifyExclusive(method, feature, callback);
     }
     /** Reserve before installing; unreviewed modifying adapters cannot overwrite each other. */

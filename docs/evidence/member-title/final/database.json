@@ -1,0 +1,10 @@
+{
+  "name": "database",
+  "command": [
+    "python3",
+    "scripts/check_member_title_database.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 4.401,
+  "log": "database.log"
+}

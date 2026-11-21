@@ -160,6 +160,7 @@ public final class HostRuntime implements AutoCloseable {
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
             features.apply(configuration, version);
+            com.nice.mm.runtime.host.membertitle.MemberTitleServices.configure(configuration);
             com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(configuration);
             com.nice.mm.runtime.host.home.HomeServices.configure(configuration);
             com.nice.mm.runtime.host.sidepanel.PanelServices.configure(configuration);

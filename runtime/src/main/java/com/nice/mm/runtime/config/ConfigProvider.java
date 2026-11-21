@@ -97,6 +97,8 @@ public final class ConfigProvider extends ContentProvider {
                     Bundle home = new Bundle(); home.putBoolean("ok", true); return home;
                 case AnalysisConfigProtocol.METHOD:
                     return new ConfigStore(context).updateAnalysis(AnalysisConfigProtocol.decode(extras));
+                case MemberTitleConfigProtocol.METHOD:
+                    return new ConfigStore(context).updateMemberTitle(MemberTitleConfigProtocol.decode(extras));
                 case "snapshot":
                     return new ConfigStore(context).hostSnapshot();
                 default: throw new IllegalArgumentException("Unsupported method");

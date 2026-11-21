@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Exact writes: chat recall, SNS table transform, payment, then read-only group observation. */
+/** Exact writes: chat recall, SNS table transform, payment, then ordered read-only group observations. */
 final class SharedDatabaseWrites {
     @FunctionalInterface
     interface Installer {
@@ -29,6 +29,15 @@ final class SharedDatabaseWrites {
         Callback(String feature, FeatureInterceptor action) {
             this.feature = feature;
             this.action = action;
+        }
+
+        Callback(String feature, Consumer<FeatureInvocation> observer) {
+            this.feature = feature;
+            this.action = call -> {
+                Object result = call.proceed();
+                if (active) observer.accept(readOnlyInvocation(call, result));
+                return result;
+            };
         }
     }
 
@@ -53,7 +62,7 @@ final class SharedDatabaseWrites {
         this.errors = errors;
     }
 
-    /** Existing modifying owners only; pinned groups never receive a modifying invocation. */
+    /** Existing modifying owners only. Group observers receive a read-only invocation. */
     static boolean accepts(Executable method, String feature) {
         int operation = operation(method);
         return operation != 0 && (feature.equals("auto_redpacket")
@@ -62,7 +71,7 @@ final class SharedDatabaseWrites {
     }
 
     static boolean acceptsAfter(Executable method, String feature) {
-        return feature.equals("pinned_groups") && operation(method) != 0;
+        return ("pinned_groups".equals(feature) || "member_title".equals(feature)) && operation(method) != 0;
     }
 
     private static int operation(Executable executable) {
@@ -85,28 +94,28 @@ final class SharedDatabaseWrites {
     AutoCloseable after(Executable method, String feature, Consumer<FeatureInvocation> observer) throws Exception {
         Objects.requireNonNull(observer);
         if (!acceptsAfter(method, feature)) throw new IllegalArgumentException("Unsupported database observer");
-        return register(method, feature, call -> {
-            Object result = call.proceed();
-            observer.accept(new FeatureInvocation() {
-                public Object receiver() { return call.receiver(); }
-                public Object argument(int index) { return call.argument(index); }
-                public int argumentCount() { return call.argumentCount(); }
-                public Object result() { return result; }
-                public void argument(int index, Object value) { throw readOnly(); }
-                public Object proceed() { throw readOnly(); }
-                public Object proceedWith(Object receiver, Object[] args) { throw readOnly(); }
-                private UnsupportedOperationException readOnly() {
-                    return new UnsupportedOperationException("Database observation is read-only");
-                }
-            });
-            return result;
-        });
+        return register(method, new Callback(feature, observer));
+    }
+
+    private static FeatureInvocation readOnlyInvocation(FeatureInvocation call, Object result) {
+        return new FeatureInvocation() {
+            public Object receiver() { return call.receiver(); }
+            public Object argument(int index) { return call.argument(index); }
+            public int argumentCount() { return call.argumentCount(); }
+            public Object result() { return result; }
+            public void argument(int index, Object value) { throw readOnly(); }
+            public Object proceed() { throw readOnly(); }
+            public Object proceedWith(Object receiver, Object[] args) { throw readOnly(); }
+            private UnsupportedOperationException readOnly() {
+                return new UnsupportedOperationException("Database observation is read-only");
+            }
+        };
     }
 
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor action) throws Exception {
         Objects.requireNonNull(action);
         if (!accepts(method, feature)) throw new IllegalArgumentException("Unsupported database write owner or target");
-        return register(method, feature, action);
+        return register(method, new Callback(feature, action));
     }
 
     private static int order(String feature) {
@@ -114,13 +123,15 @@ final class SharedDatabaseWrites {
             case "anti_recall" -> 0;
             case "sns_anti_recall" -> 1;
             case "auto_redpacket" -> 2;
-            case "pinned_groups" -> 3;
+            // After observers unwind in reverse order, so pinned groups observe the result first.
+            case "member_title" -> 3;
+            case "pinned_groups" -> 4;
             default -> throw new IllegalArgumentException("Unsupported database owner");
         };
     }
 
-    private AutoCloseable register(Executable method, String feature, FeatureInterceptor action) throws Exception {
-        Callback callback = new Callback(feature, action);
+    private AutoCloseable register(Executable method, Callback callback) throws Exception {
+        String feature = callback.feature;
         AutoCloseable permit = handles.reserve(feature, 1);
         AutoCloseable paymentPermit;
         try {

@@ -1,0 +1,10 @@
+{
+  "name": "pinned",
+  "command": [
+    "python3",
+    "scripts/check_pinned_groups.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 289.542,
+  "log": "pinned.log"
+}

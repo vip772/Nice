@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.IllegalStateException: prefetched nickname lost its title before attachment
+	at com.nice.mm.runtime.host.membertitle.Harness.prefetchedViewCompletes(MemberTitleInstallationChecks.kt:291)
+	at com.nice.mm.runtime.host.membertitle.MemberTitleInstallationChecksKt.main(MemberTitleInstallationChecks.kt:53)
+	at com.nice.mm.runtime.host.membertitle.MemberTitleInstallationChecksKt.main(MemberTitleInstallationChecks.kt)
+
+Expected old-production failure: Command '['java', '-cp', '/tmp/nice-member-title-installation-h5e20lab:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar', 'com.nice.mm.runtime.host.membertitle.MemberTitleInstallationChecksKt']' returned non-zero exit status 1.

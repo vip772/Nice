@@ -1,0 +1,10 @@
+{
+  "name": "sns",
+  "command": [
+    "python3",
+    "scripts/check_sns_recall.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 323.556,
+  "log": "sns.log"
+}

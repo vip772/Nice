@@ -1,0 +1,10 @@
+{
+  "name": "installation",
+  "command": [
+    "python3",
+    "scripts/check_member_title_installation.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 45.833,
+  "log": "installation.log"
+}

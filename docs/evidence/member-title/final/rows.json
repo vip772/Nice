@@ -1,0 +1,10 @@
+{
+  "name": "rows",
+  "command": [
+    "python3",
+    "scripts/check_member_title_rows.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 39.227,
+  "log": "rows.log"
+}

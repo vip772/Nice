@@ -92,6 +92,11 @@ public final class FeatureDefinitions {
             RemoveRestrictionsSettings.ROUTE, RemoveRestrictionsSettings.TYPING,
             List.copyOf(RemoveRestrictionsSettings.SWITCHES), Set.of("com.tencent.mm"), Set.of(3180L), 20,
             RemoveRestrictionsSettings.SWITCHES, new FeatureBudget(14, 15, 0, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(
+            MemberTitleSettings.ID, MemberTitleSettings.TITLE,
+            "群聊功能 群员头衔 群成员头衔 群主 管理员 群员 自定义头衔 头衔颜色 渐变",
+            MemberTitleSettings.ROUTE, MemberTitleSettings.ENABLED, MemberTitleSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 20,
+            new FeatureBudget(2, 20, 3, 0, 3, 5, 4 * 1024 * 1024, 1, 9, 0)), new FeatureDefinition(
             ConversationAnalysisSettings.ID, ConversationAnalysisSettings.TITLE,
             "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
             ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,

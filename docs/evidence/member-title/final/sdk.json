@@ -1,0 +1,10 @@
+{
+  "name": "sdk",
+  "command": [
+    "python3",
+    "scripts/check_payment_joint_sdk.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 302.598,
+  "log": "sdk.log"
+}

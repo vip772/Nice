@@ -1,0 +1,135 @@
+{
+  "startedAt": "2026-11-21T06:51:41.797848+00:00",
+  "finishedAt": "2026-11-21T07:04:18.761580+00:00",
+  "inputCount": 1183,
+  "changedInputs": [],
+  "baseline": "19226a54cbed99fe6525136fd22b484002a6f581",
+  "results": [
+    {
+      "name": "compose",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 296.666,
+      "log": "compose.log"
+    },
+    {
+      "name": "core",
+      "command": [
+        "python3",
+        "scripts/check_member_title_core.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 16.534,
+      "log": "core.log"
+    },
+    {
+      "name": "database",
+      "command": [
+        "python3",
+        "scripts/check_member_title_database.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 4.401,
+      "log": "database.log"
+    },
+    {
+      "name": "host-status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 12.639,
+      "log": "host-status.log"
+    },
+    {
+      "name": "installation",
+      "command": [
+        "python3",
+        "scripts/check_member_title_installation.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 45.833,
+      "log": "installation.log"
+    },
+    {
+      "name": "monet",
+      "command": [
+        "python3",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 30.971,
+      "log": "monet.log"
+    },
+    {
+      "name": "pinned",
+      "command": [
+        "python3",
+        "scripts/check_pinned_groups.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 289.542,
+      "log": "pinned.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 111.499,
+      "log": "project.log"
+    },
+    {
+      "name": "protocol",
+      "command": [
+        "python3",
+        "scripts/check_member_title_protocol.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 16.12,
+      "log": "protocol.log"
+    },
+    {
+      "name": "rows",
+      "command": [
+        "python3",
+        "scripts/check_member_title_rows.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 39.227,
+      "log": "rows.log"
+    },
+    {
+      "name": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 302.598,
+      "log": "sdk.log"
+    },
+    {
+      "name": "sns",
+      "command": [
+        "python3",
+        "scripts/check_sns_recall.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 323.556,
+      "log": "sns.log"
+    }
+  ],
+  "boundaries": [
+    "No Gradle or APK",
+    "No phone operation or CI tracking",
+    "JVM platform/native doubles",
+    "No ART, R8, pixels or device performance acceptance"
+  ]
+}

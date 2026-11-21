@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.AntiRecallSettings
+import com.nice.mm.core.feature.MemberTitleSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
 import com.nice.mm.core.feature.MonetSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
@@ -81,6 +82,10 @@ internal object FeatureScreens {
             MessageForwardPage(model)
             return
         }
+        if (route == MemberTitleSettings.ROUTE) {
+            MemberTitlePage(model)
+            return
+        }
         if (route == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE ||
             route.startsWith(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE + "/")) {
             ConversationAnalysisPage(model, route.substringAfter('/', ""), navigate)
@@ -152,6 +157,11 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.GROUP) {
+                OutlinedCard(onClick = { navigate(MemberTitleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(MemberTitleSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
