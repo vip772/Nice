@@ -1,0 +1,59 @@
+{
+  "versionName": "8.0.78",
+  "versionCode": 3180,
+  "scope": "Read-only entry/layout/wrapper and native cancellation declarations; no host source copied or ART claim",
+  "files": {
+    "smali_classes10/com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.smali": {
+      "sha256": "2caeda3fecc95351c41ca42b04508b5f63331df883bce84b1acb1007c32e4291",
+      "methods": [
+        {
+          "declaration": ".method public onLayout(ZIIII)V",
+          "line": 463
+        },
+        {
+          "declaration": ".method public setVisibility(I)V",
+          "line": 961
+        }
+      ]
+    },
+    "smali_classes14/com/tencent/mm/ui/widget/MMNeat7extView.smali": {
+      "sha256": "6e4b42ab68333a65b765dc143071825835ac0fcf1eb0996126765a5a7d28d13f",
+      "methods": [
+        {
+          "declaration": ".method public setBackground(Landroid/graphics/drawable/Drawable;)V",
+          "line": 611
+        },
+        {
+          "declaration": ".method public setBackgroundResource(I)V",
+          "line": 648
+        },
+        {
+          "declaration": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "line": 413
+        }
+      ]
+    },
+    "smali_classes11/com/tencent/mm/ui/chatting/ChattingUIFragment.smali": {
+      "sha256": "a6dbdf9ef5e68b525dc1de1949bd84ec0f829c77c52160e9cfa864528b9fea29",
+      "methods": [
+        {
+          "declaration": ".method public r1()V",
+          "line": 4395
+        }
+      ]
+    },
+    "smali_classes11/com/tencent/mm/ui/chatting/component/fg.smali": {
+      "sha256": "0188603e06e618b42d2dd3284f736faf069f6da1a61a23435475ad6a75934068",
+      "methods": []
+    },
+    "smali_classes11/com/tencent/mm/ui/chatting/component/pg.smali": {
+      "sha256": "c107baf2b8fd55238cda7ac9dc833c508de5e5892782469aebb28794c53a8ccf",
+      "methods": [
+        {
+          "declaration": ".method public onPreDraw()Z",
+          "line": 36
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "monet-final",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_monet.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 9.02,
+  "inputCount": 1173,
+  "changedInputs": [],
+  "log": "docs/evidence/monet-color/first-visible/monet-final.log"
+}

@@ -1,0 +1,9 @@
+Production sources: Git e534e48d9492076f4f09c9d3c2f501c00e490052 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+FAIL late: the draw after native late backgrounds must use all paired theme colors, earlyListener=false
+FAIL hidden: cached hidden chat must be themed on its first visible draw, hiddenFrame=false
+FAIL quota: refused completion never polls the next frame
+PASS native cancellation, foreign observer and stopped-window frame isolation
+Exception in thread "main" java.lang.AssertionError: first-visible failed groups=3
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetFirstVisibleChecks.main(MonetFirstVisibleChecks.java:31)

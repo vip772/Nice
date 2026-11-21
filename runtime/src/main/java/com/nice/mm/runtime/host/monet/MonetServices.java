@@ -191,6 +191,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         WeakReference<ViewGroup> chatList;
         final ArrayList<WeakReference<View>> chatChildren = new ArrayList<>();
         int chatChildCount = -1;
+        WeakReference<ViewGroup> layoutChatList;
+        boolean chatShown, completingPreDraw;
         boolean stopped;
         int status, navigation, appliedStatus, appliedNavigation, originalLightFlags, appliedLightFlags;
         boolean applied;
@@ -391,6 +393,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         installTabSelectionObservation();
         if (bubbles && text) {
             installChatLayoutObservation();
+            installPreDrawCompletionObservation();
             feature.after(View.class.getDeclaredMethod("setBackgroundResource", int.class), this::packetResourceWritten);
         }
         installNativeControlHooks();
@@ -433,10 +436,48 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
     }
 
+    private void installPreDrawCompletionObservation() throws Exception {
+        // AOSP dispatch returns only after the complete listener snapshot. Listeners added by
+        // later native callbacks are otherwise deferred to the next frame.
+        Method dispatch = ViewTreeObserver.class.getDeclaredMethod("dispatchOnPreDraw");
+        if (dispatch.getReturnType() != boolean.class || java.lang.reflect.Modifier.isStatic(dispatch.getModifiers()))
+            throw new NoSuchMethodException("ViewTreeObserver pre-draw completion contract");
+        feature.after(dispatch, this::completePreDraw);
+    }
+
+    private void completePreDraw(com.nice.mm.core.feature.FeatureInvocation call) {
+        if (!active() || !onMain() || writing != 0 || drawingBatch || !Boolean.FALSE.equals(call.result())
+                || !(call.receiver() instanceof ViewTreeObserver observer)) return;
+        for (int index = 0; index < windows.size(); index++) {
+            Bars owner = windows.get(index);
+            View decor = owner.decor.get();
+            if (owner.stopped || decor == null || decor.getViewTreeObserver() != observer) continue;
+            ViewGroup chat = owner.layoutChatList == null ? null : owner.layoutChatList.get();
+            boolean shown = chat != null && chat.getRootView() == decor && chat.isShown();
+            boolean entered = shown && !owner.chatShown;
+            owner.chatShown = shown;
+            // No tree walk or new task on a stable frame, or merely because a refused root
+            // remains queued. Only a new native write or a real hidden-to-shown entry retries.
+            if (!entered && owner.beforeDraw == null) return;
+            owner.completingPreDraw = true;
+            try {
+                if (entered) enqueue(chat, owner);
+                removeDraw(owner);
+                if (drawBatch(owner) && shown) rememberChatChildren(owner, chat);
+            } catch (RuntimeException failure) { feature.report(failure); }
+            finally { owner.completingPreDraw = false; }
+            return;
+        }
+    }
+
     private void applyChatLayout(ViewGroup list) {
-        if (!list.isShown() || !inChat(list) || foreign(list)) return;
+        if (!list.isAttachedToWindow() || !inChat(list) || foreign(list)) return;
         Bars owner = resolveWindow(list);
         if (owner == null || owner.stopped) return;
+        if (owner.layoutChatList == null || owner.layoutChatList.get() != list)
+            owner.layoutChatList = new WeakReference<>(list);
+        owner.chatShown = list.isShown();
+        if (!owner.chatShown) return;
         View decor = owner.decor.get();
         if (chatChildrenChanged(owner, list)) {
             // RecyclerView may attach/detach cached children without onViewAdded/onViewRemoved.
@@ -967,6 +1008,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void scheduleDraw(Bars owner, View decor) {
+        if (owner.completingPreDraw) return; // This batch is painted before the current draw.
         ViewTreeObserver observer = decor.getViewTreeObserver();
         if (owner.beforeDraw != null && owner.drawObserver.get() == observer && observer.isAlive()) return;
         removeDraw(owner);
@@ -974,7 +1016,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         owner.beforeDraw = () -> {
             removeDraw(owner);
             if (active() && onMain() && !owner.stopped) {
-                try { drawBatch(owner); }
+                try {
+                    // A later listener may reveal this list in the same dispatch, even when
+                    // there was no intervening hidden frame or another native layout.
+                    ViewGroup chat = owner.layoutChatList == null ? null : owner.layoutChatList.get();
+                    View windowRoot = owner.decor.get();
+                    owner.chatShown = chat != null && windowRoot != null
+                            && chat.getRootView() == windowRoot && chat.isShown();
+                    drawBatch(owner);
+                }
                 catch (RuntimeException failure) { feature.report(failure); }
             }
             return true;
@@ -1073,6 +1123,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             owner.chatChildren.clear();
             owner.chatList = null;
             owner.chatChildCount = -1;
+            owner.layoutChatList = null;
+            owner.chatShown = false;
         }
     }
 

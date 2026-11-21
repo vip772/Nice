@@ -1,0 +1,169 @@
+{
+  "base": "e534e48d9492076f4f09c9d3c2f501c00e490052",
+  "versionName": "1.0.92",
+  "versionCode": 101,
+  "newRegressionGroups": 4,
+  "oldProductionExitCode": 1,
+  "oldFailedGroups": [
+    "late",
+    "hidden",
+    "quota"
+  ],
+  "oldPassedGroups": [
+    "boundaries"
+  ],
+  "finalVerification": [
+    {
+      "name": "monet-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 9.02,
+      "inputCount": 1173,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/first-visible/monet-final.log",
+      "expected": 0
+    },
+    {
+      "name": "project-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 36.202,
+      "inputCount": 1173,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/first-visible/project-final.log",
+      "expected": 0
+    },
+    {
+      "name": "old-production-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e534e48",
+        "--first-visible",
+        "all"
+      ],
+      "exitCode": 1,
+      "elapsedSeconds": 7.821,
+      "inputCount": 1173,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/first-visible/old-production-final.log",
+      "expected": 1
+    },
+    {
+      "name": "integration-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_integration.py",
+        "--deps",
+        "/data/data/com.termux/files/usr/tmp/nice-monet-scroll-validation/deps",
+        "--work",
+        "/data/data/com.termux/files/usr/tmp/nice-monet-first-visible-validation/integration-final"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 228.901,
+      "inputCount": 1173,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/first-visible/integration-final.log",
+      "expected": 0
+    }
+  ],
+  "frozenInputCount": 1173,
+  "changedInputs": [],
+  "sdkJavaSources": 408,
+  "sdkKotlinSources": 220,
+  "integrationInputCount": 1054,
+  "nativeContractVerification": {
+    "command": [
+      "python3",
+      "-B",
+      "scripts/check_monet_host_contracts.py",
+      "--host-root",
+      "/storage/emulated/0/Download/wechat8078_decoded",
+      "--record",
+      "docs/evidence/monet-color/first-visible/native-3180.json"
+    ],
+    "exitCode": 0,
+    "smaliContracts": 6,
+    "resourceIds": 13,
+    "frozenFiles": 23,
+    "additionalChatEntryFiles": 5,
+    "scope": "Decoded source/resource read-only verification; no original APK or ART execution"
+  },
+  "nativeConsumers": [
+    "ImmersiveRuntimeRegressionChecks",
+    "ImmersiveBackgroundResumeChecks",
+    "ImmersiveFirstChatChecks",
+    "MonetTabSharingChecks"
+  ],
+  "resourceBounds": {
+    "journalBytes": 4194304,
+    "weakViewRecords": 2048,
+    "recordBaseBytes": 1024,
+    "sharedQueuedRoots": 32,
+    "clippedRootsPerWindow": 32,
+    "visibleBatch": 384,
+    "depth": 48,
+    "retirementSlice": 48,
+    "traversalChecks": 4096,
+    "weakWindows": 16,
+    "modifyingTargets": 18,
+    "successfulObservations": 8,
+    "genericHandles": 29,
+    "defaultPhysicalTargets": 26
+  },
+  "newObservation": {
+    "declaringClass": "android.view.ViewTreeObserver",
+    "loader": "boot/platform",
+    "signature": "public final boolean dispatchOnPreDraw()",
+    "phase": "successful after",
+    "condition": "bubbles && text",
+    "hostResult": "unchanged; complete only when result is false",
+    "sameTargetProductionOwners": [],
+    "sharedAdapterChanges": [],
+    "budgetDelta": {
+      "afterTargets": 1,
+      "handles": 1
+    }
+  },
+  "workCounts": {
+    "lateListenerOrders": 2,
+    "entriesPerListenerOrder": 24,
+    "bubblesPerEntry": 48,
+    "cleanFrames": 120,
+    "cleanRowVisibilityReads": 0,
+    "newResourceLoads": 0,
+    "hiddenFrameModes": 2,
+    "hiddenEntriesPerMode": 24,
+    "quotaRows": 120,
+    "quotaPrefixWrites": 0,
+    "quotaDeferredCallbacks": 0
+  },
+  "deviceAcceptance": {
+    "version1_0_91Scroll": "user_confirmed_improved",
+    "version1_0_91FirstChat": "user_reported_failure",
+    "version1_0_92FirstChatPixels": "pending_user_retest",
+    "ART_R8": "unverified",
+    "quantifiedFrameTimes": "unverified",
+    "longTermCPU_GC_Memory": "unverified"
+  },
+  "boundaries": [
+    "No Gradle/APK",
+    "No phone or WeChat operation",
+    "No CI tracking",
+    "SDK compilation has no production substitutes; runtime platform/native bodies are explicit JVM doubles",
+    "AOSP completion snapshot contract and decoded WeChat declarations are source evidence; OEM and ART execution unverified"
+  ],
+  "initialFailure": "Quota fixture counted its own native attach listener. Removed that listener before counting pending Monet callbacks; unchanged assertions applied to both old and new production.",
+  "toolWarning": "Jansi Linux libc.so.6 unavailable in Termux; compiler fell back and exited 0"
+}

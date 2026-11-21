@@ -23,7 +23,7 @@ import java.util.function.Function;
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
     private static final int MODIFY_TARGETS = 18;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 7; // Includes chat layout and packet resource completion.
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 8; // Includes the whole pre-draw completion observation.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -183,7 +183,7 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 18 modifiers/7 successful observers, state lists, image/root/payment exclusions, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 18 modifiers/8 successful observers, state lists, image/root/payment exclusions, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();

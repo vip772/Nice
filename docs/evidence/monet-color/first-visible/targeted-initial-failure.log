@@ -1,0 +1,10 @@
+Output excerpt of python3 -B scripts/check_monet.py --first-visible all (exit 1), before the quota fixture removed its own native listener:
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS 24 entries x two listener orders, first draw paired colors, 120 clean frames without scans
+PASS 24 hidden-cache entries without another layout, attach or Activity resume
+FAIL quota: refused completion never polls the next frame
+PASS native cancellation and stopped-window frame isolation
+Exception in thread "main" java.lang.AssertionError: first-visible failed groups=1
+
+Fixture correction: remove the test-owned native attach listener before counting pending Monet callbacks. The assertions remain unchanged. Final checks use the corrected fixture for both archived production and the working tree.

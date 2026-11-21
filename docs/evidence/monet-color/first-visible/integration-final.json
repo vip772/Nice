@@ -1,0 +1,17 @@
+{
+  "name": "integration-final",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_monet_integration.py",
+    "--deps",
+    "/data/data/com.termux/files/usr/tmp/nice-monet-scroll-validation/deps",
+    "--work",
+    "/data/data/com.termux/files/usr/tmp/nice-monet-first-visible-validation/integration-final"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 228.901,
+  "inputCount": 1173,
+  "changedInputs": [],
+  "log": "docs/evidence/monet-color/first-visible/integration-final.log"
+}

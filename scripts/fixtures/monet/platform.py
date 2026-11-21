@@ -241,7 +241,13 @@ public class NeatTextView extends View {
   public void addOnPreDrawListener(OnPreDrawListener listener){listeners.add(listener);PENDING.add(this);}
   public void removeOnPreDrawListener(OnPreDrawListener listener){listeners.remove(listener);if(listeners.isEmpty())PENDING.remove(this);}
   public static int pending(){return PENDING.stream().mapToInt(o->o.listeners.size()).sum();}
-  public void draw(){for(var listener:List.copyOf(listeners))if(!listener.onPreDraw())throw new AssertionError("draw must not be blocked");}
+  public final boolean dispatchOnPreDraw(){try{
+   var method=ViewTreeObserver.class.getDeclaredMethod("dispatchOnPreDraw");
+   return (Boolean)fixture.Hooks.invoke(fixture.Hooks.installed.get(method),method,this,new Object[0],args->{
+    boolean cancelled=false;for(var listener:List.copyOf(listeners))cancelled|=!listener.onPreDraw();return cancelled;
+   });
+  }catch(Throwable failure){return (Boolean)fixture.Hooks.fail(failure);}}
+  public void draw(){if(dispatchOnPreDraw())throw new AssertionError("draw must not be blocked");}
   public static void drawAll(){for(var observer:List.copyOf(PENDING))observer.draw();}
  }''',
  "android/view/ViewParent.java":"package android.view; public interface ViewParent {}",

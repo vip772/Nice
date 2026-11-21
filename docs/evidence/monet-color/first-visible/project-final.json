@@ -1,0 +1,13 @@
+{
+  "name": "project-final",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_project.py"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 36.202,
+  "inputCount": 1173,
+  "changedInputs": [],
+  "log": "docs/evidence/monet-color/first-visible/project-final.log"
+}

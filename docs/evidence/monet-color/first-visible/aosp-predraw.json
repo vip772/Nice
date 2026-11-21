@@ -1,0 +1,9 @@
+{
+  "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-16.0.0_r1/core/java/android/view/ViewTreeObserver.java?format=TEXT",
+  "sha256": "e7a310db1805b5cf94e3df72e9a5d59e283841a0b92732b493d013f05dbc8e01",
+  "signature": "public final boolean dispatchOnPreDraw()",
+  "dispatchBody": "public final boolean dispatchOnPreDraw() {\n        mLastDispatchOnPreDrawCanceledReason = null;\n        boolean cancelDraw = false;\n        final CopyOnWriteArray<OnPreDrawListener> listeners = mOnPreDrawListeners;\n        if (listeners != null && listeners.size() > 0) {\n            CopyOnWriteArray.Access<OnPreDrawListener> access = listeners.start();\n            try {\n                int count = access.size();\n                for (int i = 0; i < count; i++) {\n                    final OnPreDrawListener preDrawListener = access.get(i);\n                    final boolean listenerCanceledDraw = !(preDrawListener.onPreDraw());\n                    cancelDraw |= listenerCanceledDraw;\n                    if (listenerCanceledDraw) {\n                        final String className = preDrawListener.getClass().getName();\n                        if (mLastDispatchOnPreDrawCanceledReason == null) {\n                            mLastDispatchOnPreDrawCanceledReason = new StringBuilder(className);\n                        } else {\n                            mLastDispatchOnPreDrawCanceledReason.append(\"|\").append(className);\n                        }\n                    }\n                }\n            } finally {\n                listeners.end();\n            }\n        }\n        return cancelDraw;\n    }",
+  "sourceLine": 1169,
+  "meaning": "false permits drawing; added listeners do not join the active CopyOnWriteArray snapshot",
+  "scope": "AOSP Android 16 source contract; OEM/ART execution not tested"
+}
