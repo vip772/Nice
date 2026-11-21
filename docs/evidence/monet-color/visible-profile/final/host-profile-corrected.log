@@ -1,0 +1,3 @@
+COMMAND ["python3", "-B", "docs/evidence/monet-color/visible-profile/verify_profile_contracts.py", "--apk", "/storage/emulated/0/微信/微信8078.apk", "--dex", "/tmp/wechat8078_dex/classes8.dex", "--output", "/tmp/nice-visible-profile-contracts-final.json"]
+PASS actual APK identity, resource aliases, four patch encoded color/alpha contracts, native bytecode references, old production exclusion and profile-layout mismatch
+EXIT 0

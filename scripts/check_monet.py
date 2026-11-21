@@ -59,6 +59,8 @@ def main():
     suites.add_argument("--chat-presentation", choices=("me", "layout", "cards", "layout-batch", "layout-offscreen", "layout-quota"), help="run a single chat presentation regression")
     suites.add_argument("--performance", choices=("all", "cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll"), help="run bounded-work and cold-window regressions; not device frame measurements")
     suites.add_argument("--first-visible", choices=("all", "late", "hidden", "quota", "boundaries"), help="sample draw colors after the entire native pre-draw dispatch")
+    suites.add_argument("--translated-entry", choices=("all", "animation", "reuse", "quota"), help="record attached chat rows before native off-window translation reveal")
+    suites.add_argument("--profile-bands", action="store_true", help="verify exact ContactInfoUI two-band backgrounds and paired foregrounds")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -91,10 +93,14 @@ def main():
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
         if module_theme and (options.module_theme or not any((options.window_only, options.coverage_only,
                 options.stability, options.missed_surface, options.chat_presentation,
-                options.performance, options.first_visible, options.scene_boundary))):
+                options.performance, options.first_visible, options.scene_boundary, options.translated_entry, options.profile_bands))):
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetUiThemeChecks"], check=True)
         if options.module_theme:
             return 0
+        if options.profile_bands:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetProfileBandChecks"]).returncode
+        if options.translated_entry:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks", options.translated_entry]).returncode
         if options.scene_boundary:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks", options.scene_boundary]).returncode
         if options.chat_presentation:
@@ -122,6 +128,8 @@ def main():
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetPerformanceChecks", "all"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetFirstVisibleChecks", "all"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks", "all"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks", "all"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetProfileBandChecks"], check=True)
     print("PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified")
     return 0
 

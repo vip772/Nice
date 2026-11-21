@@ -1,0 +1,106 @@
+<RelativeLayout gravity(0x010100af)=0x00000031[type=0x11] id(0x010100d0)=@id/cf9(0x7f0a15f7) background(0x010100d4)=@color/a9e(0x7f060b5d) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+  <ImageView id(0x010100d0)=@id/cai(0x7f0a14f4) background(0x010100d4)=@drawable/b8k(0x7f0817f6) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] layout_marginTop(0x010100f8)=0x00002001[type=0x05] layout_alignTop(0x01010188)=@id/cf5(0x7f0a15f3) layout_alignBottom(0x0101018a)=@id/cf5(0x7f0a15f3) importantForAccessibility(0x010103aa)=0x00000002[type=0x10]>
+  </ImageView>
+  <View id(0x010100d0)=@id/d0v(0x7f0a1a47) background(0x010100d4)=@color/FG_3(0x7f0600e3) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0x00000100[type=0x05] layout_marginLeft(0x010100f7)=@dimen/cn(0x7f07011c) layout_alignBottom(0x0101018a)=@id/cf5(0x7f0a15f3)>
+  </View>
+  <LinearLayout gravity(0x010100af)=0x00000031[type=0x11] orientation(0x010100c4)=0x00000001[type=0x10] id(0x010100d0)=@id/cf5(0x7f0a15f3) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/cn(0x7f07011c) paddingBottom(0x010100d9)=@dimen/d7(0x7f070140) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+    <LinearLayout gravity(0x010100af)=0x00000030[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cez(0x7f0a15ed) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+      <com.tencent.mm.plugin.patmsg.ui.AvatarPatTipImageView layout_gravity(0x010100b3)=0x00000001[type=0x11] id(0x010100d0)=@id/cey(0x7f0a15ec) layout_width(0x010100f4)=@dimen/dn(0x7f070159) layout_height(0x010100f5)=@dimen/dn(0x7f070159) layout_marginRight(0x010100f9)=0x00000601[type=0x05] src(0x01010119)=@drawable/bhm(0x7f0805e1) contentDescription(0x01010273)=@string/a6x(0x7f10069b)>
+      </com.tencent.mm.plugin.patmsg.ui.AvatarPatTipImageView>
+      <LinearLayout gravity(0x010100af)=0x00000030[type=0x11] orientation(0x010100c4)=0x00000001[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+        <LinearLayout gravity(0x010100af)=0x00000010[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+          <com.tencent.mm.ui.widget.MMNeat7extView textSize(0x01010095)=@dimen/h3(0x7f070232) textColor(0x01010098)=@color/fa(0x7f0603a3) gravity(0x010100af)=0x00000003[type=0x11] id(0x010100d0)=@id/cf8(0x7f0a15f6) layout_width(0x010100f4)=0xfffffffe[type=0x10] text(0x0101014f)="{nickname}" singleLine(0x0101015d)=0x00000000[type=0x12] style=@style/ix(0x7f12022f)>
+          </com.tencent.mm.ui.widget.MMNeat7extView>
+          <ImageView id(0x010100d0)=@id/cfc(0x7f0a15fb) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginLeft(0x010100f7)=@dimen/j8(0x7f070331) src(0x01010119)=@raw/ic_sex_male(0x7f1104c9)>
+          </ImageView>
+          <com.tencent.mm.ui.widget.imageview.WeImageView layout_gravity(0x010100b3)=0x00000010[type=0x11] id(0x010100d0)=@id/v_7(0x7f0a4e39) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0x00001801[type=0x05] layout_height(0x010100f5)=0x00001201[type=0x05] layout_marginLeft(0x010100f7)=0x00000401[type=0x05] src(0x01010119)=@drawable/des(0x7f080ea5) iconColor(0x7f0402ae)=@color/a9e(0x7f060b5d)>
+          </com.tencent.mm.ui.widget.imageview.WeImageView>
+          <View layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=0x00000101[type=0x05] layout_weight(0x01010181)=0x3f800000[type=0x04]>
+          </View>
+          <LinearLayout gravity(0x010100af)=0x00000010[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+            <ImageView id(0x010100d0)=@id/ceu(0x7f0a15e8) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginLeft(0x010100f7)=@dimen/bl(0x7f0700d1) src(0x01010119)=@raw/circle_notreceive(0x7f110215)>
+            </ImageView>
+            <ImageView id(0x010100d0)=@id/cet(0x7f0a15e7) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginLeft(0x010100f7)=@dimen/bl(0x7f0700d1) src(0x01010119)=@raw/circle_notvisible(0x7f110216)>
+            </ImageView>
+            <ImageView id(0x010100d0)=@id/cev(0x7f0a15e9) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=@dimen/cz(0x7f070133) layout_height(0x010100f5)=@dimen/cz(0x7f070133) layout_marginLeft(0x010100f7)=@dimen/bl(0x7f0700d1) src(0x01010119)=@raw/star_mark(0x7f110b55)>
+            </ImageView>
+            <ImageView id(0x010100d0)=@id/cer(0x7f0a15e5) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=@dimen/cz(0x7f070133) layout_height(0x010100f5)=@dimen/cz(0x7f070133) layout_marginLeft(0x010100f7)=@dimen/cn(0x7f07011c) src(0x01010119)=@drawable/bu_(0x7f08009c)>
+            </ImageView>
+          </LinearLayout>
+        </LinearLayout>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/a7(0x7f060176) id(0x010100d0)=@id/ceq(0x7f0a15e1) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) visibility(0x010100dc)=0x00000002[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) style=@style/ix(0x7f12022f)>
+        </TextView>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) ellipsize(0x010100ab)=0x00000003[type=0x10] id(0x010100d0)=@id/cf7(0x7f0a15f5) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) text(0x0101014f)=@string/bfi(0x7f1010fb) singleLine(0x0101015d)=0x00000000[type=0x12] lineSpacingExtra(0x01010217)=@dimen/bl(0x7f0700d1) style=@style/ix(0x7f12022f)>
+        </TextView>
+        <LinearLayout gravity(0x010100af)=0x00000010[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cap(0x7f0a14fc) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/dv(0x7f070163)>
+          <ImageView id(0x010100d0)=@id/can(0x7f0a14fa) layout_width(0x010100f4)=@dimen/c9(0x7f0700fe) layout_height(0x010100f5)=@dimen/c9(0x7f0700fe)>
+          </ImageView>
+          <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) ellipsize(0x010100ab)=0x00000003[type=0x10] id(0x010100d0)=@id/cao(0x7f0a14fb) layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] text(0x0101014f)="" lines(0x01010154)=0x00000001[type=0x10] layout_marginStart(0x010103b5)=@dimen/bl(0x7f0700d1)>
+          </TextView>
+        </LinearLayout>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) id(0x010100d0)=@id/cf0(0x7f0a15ee) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) visibility(0x010100dc)=0x00000002[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) text(0x0101014f)=@string/bct(0x7f10107c) style=@style/ix(0x7f12022f)>
+        </TextView>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) id(0x010100d0)=@id/cff(0x7f0a15fe) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) text(0x0101014f)=@string/ui(0x7f100444) maxLines(0x01010153)=0x00000003[type=0x10] singleLine(0x0101015d)=0x00000000[type=0x12] style=@style/ix(0x7f12022f)>
+        </TextView>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) id(0x010100d0)=@id/cfd(0x7f0a15fc) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) singleLine(0x0101015d)=0x00000000[type=0x12] style=@style/ix(0x7f12022f)>
+        </TextView>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) ellipsize(0x010100ab)=0x00000003[type=0x10] id(0x010100d0)=@id/cf2(0x7f0a15f0) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) text(0x0101014f)=@string/bd9(0x7f10108c) maxLines(0x01010153)=0x00000002[type=0x10] singleLine(0x0101015d)=0x00000000[type=0x12] lineSpacingExtra(0x01010217)=@dimen/bl(0x7f0700d1) style=@style/ix(0x7f12022f)>
+        </TextView>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) ellipsize(0x010100ab)=0x00000003[type=0x10] id(0x010100d0)=@id/cf6(0x7f0a15f4) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) focusable(0x010100da)=0xffffffff[type=0x12] visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) text(0x0101014f)=@string/bew(0x7f1010df) maxLines(0x01010153)=0x00000002[type=0x10] singleLine(0x0101015d)=0x00000000[type=0x12] lineSpacingExtra(0x01010217)=@dimen/bl(0x7f0700d1) style=@style/ix(0x7f12022f)>
+        </TextView>
+        <TextView textSize(0x01010095)=@dimen/gz(0x7f07022c) textColor(0x01010098)=@color/jj(0x7f060491) ellipsize(0x010100ab)=0x00000003[type=0x10] id(0x010100d0)=@id/cfe(0x7f0a15fd) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/bl(0x7f0700d1) text(0x0101014f)=@string/bhn(0x7f10116f) maxLines(0x01010153)=0x00000002[type=0x10] singleLine(0x0101015d)=0x00000000[type=0x12] lineSpacingExtra(0x01010217)=@dimen/bl(0x7f0700d1) style=@style/ix(0x7f12022f)>
+        </TextView>
+        <LinearLayout orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/bz(0x7f0a0065) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/dv(0x7f070163) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/dv(0x7f070163)>
+          <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/ff(0x7f0603a9) id(0x010100d0)=@id/lu3(0x7f0a5946) background(0x010100d4)=@drawable/q6(0x7f0805a2) layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] text(0x0101014f)=@string/bf9(0x7f1010ef) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+          </TextView>
+          <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/ff(0x7f0603a9) id(0x010100d0)=@id/jp_(0x7f0a4a32) background(0x010100d4)=@drawable/q6(0x7f0805a2) layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginLeft(0x010100f7)=@dimen/cn(0x7f07011c) text(0x0101014f)=@string/hhq(0x7f104639) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+          </TextView>
+        </LinearLayout>
+      </LinearLayout>
+    </LinearLayout>
+    <View id(0x010100d0)=@id/cf4(0x7f0a15f2) background(0x010100d4)=@color/vt(0x7f0607b2) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0x00000100[type=0x05] layout_marginTop(0x010100f8)=@dimen/cz(0x7f070133)>
+    </View>
+    <com.tencent.mm.pluginsdk.ui.preference.FMessageListView gravity(0x010100af)=0x00000010[type=0x11] orientation(0x010100c4)=0x00000001[type=0x10] id(0x010100d0)=@id/cf3(0x7f0a15f1) background(0x010100d4)=@drawable/adk(0x7f080cec) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingTop(0x010100d7)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/cn(0x7f07011c) paddingBottom(0x010100d9)=@dimen/cn(0x7f07011c) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/cn(0x7f07011c)>
+      <TextView textSize(0x01010095)=@dimen/h2(0x7f070231) textColor(0x01010098)=@color/aa_(0x7f060bf6) id(0x010100d0)=@id/ccw(0x7f0a157c) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] text(0x0101014f)="fdsSDAFSADFfds">
+      </TextView>
+    </com.tencent.mm.pluginsdk.ui.preference.FMessageListView>
+    <com.tencent.mm.pluginsdk.ui.preference.VerifyRecordListView gravity(0x010100af)=0x00000010[type=0x11] orientation(0x010100c4)=0x00000001[type=0x10] id(0x010100d0)=@id/t3d(0x7f0a15ff) background(0x010100d4)=@drawable/adk(0x7f080cec) paddingLeft(0x010100d6)=@dimen/cn(0x7f07011c) paddingTop(0x010100d7)=@dimen/cn(0x7f07011c) paddingRight(0x010100d8)=@dimen/cn(0x7f07011c) paddingBottom(0x010100d9)=@dimen/cn(0x7f07011c) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginTop(0x010100f8)=@dimen/cn(0x7f07011c)>
+    </com.tencent.mm.pluginsdk.ui.preference.VerifyRecordListView>
+    <View background(0x010100d4)=@color/vt(0x7f0607b2) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0x00000100[type=0x05] layout_marginTop(0x010100f8)=@dimen/d7(0x7f070140)>
+    </View>
+    <LinearLayout gravity(0x010100af)=0x00000001[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+      <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cf_(0x7f0a15f8) background(0x010100d4)=@drawable/q6(0x7f0805a2) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+        <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/fp(0x7f0603b4) gravity(0x010100af)=0x00000010[type=0x11] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] text(0x0101014f)=@string/bgv(0x7f101150)>
+        </TextView>
+      </LinearLayout>
+      <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cex(0x7f0a15eb) background(0x010100d4)=@drawable/q6(0x7f0805a2) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+        <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/fp(0x7f0603b4) gravity(0x010100af)=0x00000010[type=0x11] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] text(0x0101014f)=@string/bbh(0x7f101009)>
+        </TextView>
+      </LinearLayout>
+      <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cf1(0x7f0a15ef) background(0x010100d4)=@drawable/q6(0x7f0805a2) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+        <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/a31(0x7f0609b7) gravity(0x010100af)=0x00000010[type=0x11] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] text(0x0101014f)=@string/boj(0x7f1012eb)>
+        </TextView>
+      </LinearLayout>
+      <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cew(0x7f0a15ea) background(0x010100d4)=@drawable/q6(0x7f0805a2) layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+        <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/fp(0x7f0603b4) gravity(0x010100af)=0x00000010[type=0x11] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] text(0x0101014f)=@string/bj7(0x7f1011cf)>
+        </TextView>
+      </LinearLayout>
+      <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cfb(0x7f0a15fa) background(0x010100d4)=@drawable/q6(0x7f0805a2) layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+        <com.tencent.mm.ui.widget.imageview.WeImageView id(0x010100d0)=@id/cfa(0x7f0a15f9) background(0x010100d4)=@color/a9e(0x7f060b5d) clickable(0x010100e5)=0x00000000[type=0x12] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] src(0x01010119)=@raw/profile_chat_icon(0x7f110a55) iconColor(0x7f0402ae)=@color/m(0x7f060083)>
+        </com.tencent.mm.ui.widget.imageview.WeImageView>
+        <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/fp(0x7f0603b4) gravity(0x010100af)=0x00000010[type=0x11] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] layout_marginLeft(0x010100f7)=@dimen/dv(0x7f070163) text(0x0101014f)=@string/hnh(0x7f104749)>
+        </TextView>
+      </LinearLayout>
+      <View background(0x010100d4)=@color/vt(0x7f0607b2) layout_width(0x010100f4)=0x00000100[type=0x05] layout_height(0x010100f5)=0xffffffff[type=0x10] layout_marginTop(0x010100f8)=@dimen/dv(0x7f070163) layout_marginBottom(0x010100fa)=@dimen/dv(0x7f070163)>
+      </View>
+      <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/cfh(0x7f0a1601) background(0x010100d4)=@drawable/q6(0x7f0805a2) layout_width(0x010100f4)=0x00000001[type=0x05] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_weight(0x01010181)=0x3f800000[type=0x04]>
+        <com.tencent.mm.ui.widget.imageview.WeImageView id(0x010100d0)=@id/cfg(0x7f0a1600) background(0x010100d4)=@color/a9e(0x7f060b5d) clickable(0x010100e5)=0x00000000[type=0x12] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] src(0x01010119)=@raw/phone_video_regular(0x7f110a19) iconColor(0x7f0402ae)=@color/m(0x7f060083)>
+        </com.tencent.mm.ui.widget.imageview.WeImageView>
+        <TextView textSize(0x01010095)=@dimen/ia(0x7f070274) textColor(0x01010098)=@color/fp(0x7f0603b4) gravity(0x010100af)=0x00000010[type=0x11] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] layout_marginLeft(0x010100f7)=@dimen/dv(0x7f070163) text(0x0101014f)=@string/ho3(0x7f104769)>
+        </TextView>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+  <View id(0x010100d0)=@id/ovx(0x7f0a6f81) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_alignTop(0x01010188)=@id/cf5(0x7f0a15f3) layout_alignBottom(0x0101018a)=@id/cf5(0x7f0a15f3)>
+  </View>
+</RelativeLayout>

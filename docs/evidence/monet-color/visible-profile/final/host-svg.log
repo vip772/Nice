@@ -1,0 +1,5 @@
+COMMAND ["python3", "-B", "docs/evidence/monet-color/visible-profile/verify_svg_3180.py", "--check-aosp"]
+PASS WeChat 8.0.78 (3180) APK, 3 DEX entries, 6 decoded files and 55 line markers
+PASS 4 inherited getter checks
+PASS Android 16 PorterDuffColorFilter equality and Drawable getter defaults
+EXIT 0

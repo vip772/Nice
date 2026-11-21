@@ -1,0 +1,4 @@
+<PreferenceScreen>
+  <com.tencent.mm.pluginsdk.ui.applet.ContactListExpandPreference key(0x7f040314)="contact_list_cache">
+  </com.tencent.mm.pluginsdk.ui.applet.ContactListExpandPreference>
+</PreferenceScreen>

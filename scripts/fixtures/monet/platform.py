@@ -104,9 +104,9 @@ public final class Hooks {
 "android/graphics/ColorFilter.java":"package android.graphics;public class ColorFilter {}",
 "android/graphics/ColorMatrixColorFilter.java":"package android.graphics;public class ColorMatrixColorFilter extends ColorFilter {public final float[] matrix;public ColorMatrixColorFilter(float[] v){matrix=v.clone();}}",
 "android/graphics/PorterDuff.java":"package android.graphics;public final class PorterDuff {public enum Mode {SRC_IN,SRC_ATOP,MULTIPLY,SCREEN,ADD}}",
-"android/graphics/PorterDuffColorFilter.java":"package android.graphics;public class PorterDuffColorFilter extends ColorFilter {public final int color;public final PorterDuff.Mode mode;public PorterDuffColorFilter(int c,PorterDuff.Mode m){color=c;mode=m;}}",
+"android/graphics/PorterDuffColorFilter.java":"package android.graphics;public class PorterDuffColorFilter extends ColorFilter {public final int color;public final PorterDuff.Mode mode;public PorterDuffColorFilter(int c,PorterDuff.Mode m){color=c;mode=m;}@Override public boolean equals(Object other){return other instanceof PorterDuffColorFilter f&&color==f.color&&mode==f.mode;}@Override public int hashCode(){return color*31+mode.hashCode();}}",
 "android/graphics/Bitmap.java":"package android.graphics;public class Bitmap {}",
-"android/graphics/Paint.java":"package android.graphics;public class Paint {private int color;private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
+"android/graphics/Paint.java":"package android.graphics;public class Paint {private int color,alpha=255;public void setAlpha(int value){alpha=value;}public int getAlpha(){return alpha;}private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
 "com/tencent/mm/ui/LauncherUI.java":'''package com.tencent.mm.ui;public class LauncherUI extends android.app.Activity {
  public static LauncherUI current;
  public LauncherUI(android.app.Application a){this(a,null);}public LauncherUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);current=this;}
@@ -279,9 +279,9 @@ public class NeatTextView extends View {
  private final Context context;private final Map<Integer,Object> tags=new HashMap<>();private Drawable background,foreground;private ColorStateList tint,foregroundTint;private ViewGroup parent;
  private android.os.IBinder windowToken;private int id=-1,l,t,r,b,visibility=VISIBLE,systemUiFlags;private boolean enabled=true;
  public boolean failBackground,fixtureFailBackgroundAfterWrite;public View(Context c){context=c;}public Context getContext(){return context;}public Resources getResources(){return context.getResources();}
- public int fixtureMonetStateWrites,fixtureParentReads;
+ public int fixtureMonetStateWrites,fixtureParentReads,fixtureBackgroundReads,fixtureInvalidations;
  public Object getTag(int key){return tags.get(key);}public void setTag(int key,Object value){if(value==null)tags.remove(key);else {tags.put(key,value);if(key==0x7e0f4e41)fixtureMonetStateWrites++;}}public int tags(){return tags.size();}
- public ViewParent getParent(){fixtureParentReads++;return parent;} public android.graphics.PorterDuff.Mode fixtureTintMode; public android.graphics.PorterDuff.Mode getBackgroundTintMode(){return fixtureTintMode;} public android.graphics.PorterDuff.Mode getForegroundTintMode(){return fixtureTintMode;} public void setBackgroundTintMode(android.graphics.PorterDuff.Mode mode){fixtureTintMode=mode;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){return background;}
+ public ViewParent getParent(){fixtureParentReads++;return parent;} public android.graphics.PorterDuff.Mode fixtureTintMode; public android.graphics.PorterDuff.Mode getBackgroundTintMode(){return fixtureTintMode;} public android.graphics.PorterDuff.Mode getForegroundTintMode(){return fixtureTintMode;} public void setBackgroundTintMode(android.graphics.PorterDuff.Mode mode){fixtureTintMode=mode;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){fixtureBackgroundReads++;return background;}
  public void setBackground(Drawable value){Hooks.call(View.class,"setBackground",Drawable.class,this,value,a->{setBackgroundDrawable((Drawable)a[0]);return null;});}
  public void setBackgroundDrawable(Drawable value){Hooks.call(View.class,"setBackgroundDrawable",Drawable.class,this,value,a->{if(failBackground)throw new IllegalStateException("background fixture failure");if(background!=null)background.setCallback(null);background=(Drawable)a[0];if(background!=null)background.setCallback(this);if(fixtureFailBackgroundAfterWrite)throw new IllegalStateException("partial background write");return null;});}
  public void setBackgroundColor(int value){Hooks.call(View.class,"setBackgroundColor",int.class,this,value,a->{if(background instanceof ColorDrawable color)color.setColor((Integer)a[0]);else background=new ColorDrawable((Integer)a[0]);return null;});}
@@ -292,7 +292,7 @@ public class NeatTextView extends View {
   public void setForeground(Drawable value){Hooks.call(View.class,"setForeground",Drawable.class,this,value,a->{if(foreground!=null)foreground.setCallback(null);foreground=(Drawable)a[0];if(foreground!=null)foreground.setCallback(this);if(fixtureFailForegroundAfterWrite)throw new IllegalStateException("partial foreground write");return null;});}
   public ColorStateList getForegroundTintList(){return foregroundTint;}public void setForegroundTintList(ColorStateList value){Hooks.call(View.class,"setForegroundTintList",ColorStateList.class,this,value,a->{foregroundTint=(ColorStateList)a[0];return null;});}
  public void setSystemUiVisibility(int flags){systemUiFlags=flags;}public int getSystemUiVisibility(){return systemUiFlags;}
- public int[] getDrawableState(){return new int[]{enabled?16842910:-16842910};}public void invalidate(){}public void setId(int id){this.id=id;}public int getId(){return id;}
+ public int[] getDrawableState(){return new int[]{enabled?16842910:-16842910};}public void invalidate(){fixtureInvalidations++;}public void setId(int id){this.id=id;}public int getId(){return id;}
  @SuppressWarnings("unchecked") public final <T extends View>T findViewById(int id){return (T)findViewTraversal(id);}
  protected View findViewTraversal(int id){return this.id==id?this:null;}
  private final ViewTreeObserver observer=new ViewTreeObserver();public boolean fixtureOffscreen;public int fixtureVisibleRectReads;
@@ -340,6 +340,13 @@ public class NeatTextView extends View {
  public void removeView(View view){remove("removeView",view);}public void removeViewImmediate(View view){remove("removeViewImmediate",view);}
  private void remove(String name,View view){Hooks.call(WindowManagerImpl.class,name,View.class,this,view,a->{if(fixtureRemoveFailure!=null)throw fixtureRemoveFailure;((View)a[0]).setWindowToken(null);WindowManagerGlobal.getInstance().fixtureRemove((View)a[0]);return null;});}
 }''',
+"th5/b.java":'''package th5;public class b extends android.graphics.drawable.Drawable {
+ public final android.graphics.Paint d=new android.graphics.Paint();
+ public void setColorFilter(android.graphics.ColorFilter filter){d.setColorFilter(filter);}
+ public void setAlpha(int alpha){d.setAlpha(alpha);}
+}''',
+"th5/d.java":"package th5;public class d extends b {}",
+"android/widget/LinearLayout.java":"package android.widget; public class LinearLayout extends android.view.ViewGroup {public LinearLayout(android.content.Context c){super(c);}}",
 "android/widget/RelativeLayout.java":"package android.widget; public class RelativeLayout extends android.view.ViewGroup {public RelativeLayout(android.content.Context c){super(c);}}",
 "com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.java":'''package com.tencent.mm.pluginsdk.ui.tools;
  import fixture.Hooks;

@@ -1,0 +1,57 @@
+{
+  "scope": "静态核对微信 3180 SVG 资源加载、资料页按钮绑定及滤镜存储。实机加载分支和像素待验。",
+  "versionName": "8.0.78",
+  "versionCode": 3180,
+  "apk": {
+    "device_path": "/storage/emulated/0/微信/微信8078.apk",
+    "size_bytes": 280614450,
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+    "dex_sha256": {
+      "classes6.dex": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "classes8.dex": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "classes14.dex": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225"
+    }
+  },
+  "decoded_root": "/storage/emulated/0/Download/wechat8078_decoded",
+  "verification": "python3 -B docs/evidence/monet-color/visible-profile/verify_svg_3180.py",
+  "contracts": {
+    "binding": "ButtonPreference.T 从 TypedArray 取得图形并保存为 Q。B 先用 zk.f(Q,M) 写原生滤镜和透明度，再调用 ImageView.setImageDrawable(Q)。已核实的发消息及音视频动作使用 raw SVG。",
+    "loader": "微信 Resources 的 getDrawableForDensity 两个重载可将 SVG 委派给 th5.a.e。该方法的 JNI 渲染分支和 Java 分支均创建 th5.d(Picture,int)。Java 缓存按原始 ID 或缩放键保存 Picture，每次返回新 Drawable。",
+    "instance": "th5.d 的构造调用 th5.b，父类为每个实例创建独立 final Paint d。子类的 ConstantState 持有 Picture。",
+    "readback": "th5.d 与 th5.b 均继承平台 Drawable.getColorFilter 和 getAlpha 默认实现。实际值在 th5.b.d:Paint。setColorFilter 始终先写 Paint，绑定后可调用 View.setLayerPaint，未绑定分支才另存 e。setAlpha 写同一个 Paint。",
+    "native_filter": "zk.f 对非零颜色将滤镜 ARGB 的 alpha 补满，构造 SRC_ATOP，经 mutate().setColorFilter 写入。原始颜色 alpha 单独交给 Drawable.setAlpha。",
+    "matching": "公开的 PorterDuffColorFilter.equals(Object) 检查相同运行时类、精确 ARGB 与 Porter-Duff mode。预建标准滤镜匹配可避免访问平台隐藏的 getColor/getMode。宿主后写及恢复仍使用实际滤镜对象身份判断。"
+  },
+  "aosp": {
+    "porter_duff": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-16.0.0_r1/graphics/java/android/graphics/PorterDuffColorFilter.java",
+    "drawable": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-16.0.0_r1/graphics/java/android/graphics/drawable/Drawable.java"
+  },
+  "files": {
+    "smali_classes6/com/tencent/mm/ui/zk.smali": {
+      "sha256": "cbf8d481898133abf0cfeb097ab65336e076104f6430858ea745f02fc0b992fa",
+      "marks": {"351": ".method public static f(Landroid/graphics/drawable/Drawable;I)Landroid/graphics/drawable/Drawable;", "358": "const v0, 0xffffff", "362": "const/high16 v1, -0x1000000", "364": "or-int/2addr v0, v1", "372": "Landroid/graphics/Color;->alpha(I)I", "378": "Landroid/graphics/PorterDuff$Mode;->SRC_ATOP:", "380": "Landroid/graphics/PorterDuffColorFilter;-><init>(ILandroid/graphics/PorterDuff$Mode;)V", "382": "->mutate()Landroid/graphics/drawable/Drawable;", "386": "->setColorFilter(Landroid/graphics/ColorFilter;)V", "390": "->setAlpha(I)V"}
+    },
+    "smali_classes8/com/tencent/mm/ui/base/preference/ButtonPreference.smali": {
+      "sha256": "6298f4a53d4860fe9c00a633417b9138ed63fa6369cff50a538d8c0dd9b9f690",
+      "marks": {"75": ".method public B(Landroid/view/View;)V", "114": "->Q:Landroid/graphics/drawable/Drawable;", "116": "->M:I", "118": "Lcom/tencent/mm/ui/zk;->f(Landroid/graphics/drawable/Drawable;I)Landroid/graphics/drawable/Drawable;", "120": "->setImageDrawable(Landroid/graphics/drawable/Drawable;)V", "229": "Landroid/content/res/TypedArray;->getDrawable(I)Landroid/graphics/drawable/Drawable;", "233": "->Q:Landroid/graphics/drawable/Drawable;"}
+    },
+    "smali_classes14/le5/j.smali": {
+      "sha256": "9b142f918c50beb52147b44200fbd841bf0a3fcee57f9f0e1b5ee3598b91276f",
+      "marks": {"2": ".super Landroid/content/res/Resources;", "1817": ".method public getDrawableForDensity(II)Landroid/graphics/drawable/Drawable;", "1837": "Lth5/a;->e(Landroid/content/res/Resources;IF)Landroid/graphics/drawable/Drawable;", "1865": ".method public getDrawableForDensity(IILandroid/content/res/Resources$Theme;)Landroid/graphics/drawable/Drawable;", "1885": "Lth5/a;->e(Landroid/content/res/Resources;IF)Landroid/graphics/drawable/Drawable;"}
+    },
+    "smali_classes14/th5/a.smali": {
+      "sha256": "170e2ca59da2c979ba5f835f743ad25abbd44784bc5bdb7772f8e9efbb5f9b75",
+      "marks": {"548": ".method public static e(Landroid/content/res/Resources;IF)Landroid/graphics/drawable/Drawable;", "779": "Lcom/tencent/mm/svg/WeChatSVG;->parse(Ljava/lang/String;)J", "871": "Lcom/tencent/mm/svg/WeChatSVG;->renderViewPort(JLandroid/graphics/Canvas;FF)I", "879": "new-instance v0, Lth5/d;", "1077": "check-cast v3, Landroid/graphics/Picture;", "1089": "ConcurrentHashMap;->put", "1092": "new-instance p0, Lth5/d;", "1094": "Lth5/d;-><init>(Landroid/graphics/Picture;I)V", "1111": "check-cast v2, Landroid/graphics/Picture;", "1127": "ConcurrentHashMap;->put", "1130": "new-instance p0, Lth5/d;", "1132": "Lth5/d;-><init>(Landroid/graphics/Picture;I)V"}
+    },
+    "smali_classes14/th5/b.smali": {
+      "sha256": "f0471ad4445d841c1701cbe7235e0bfc36e583018e4229ab692bdc1821fbb732",
+      "marks": {"1": ".class public abstract Lth5/b;", "2": ".super Landroid/graphics/drawable/Drawable;", "13": ".field public final d:Landroid/graphics/Paint;", "15": ".field public e:Landroid/graphics/ColorFilter;", "25": ".method public constructor <init>(IIFI)V", "42": "new-instance v0, Landroid/graphics/Paint;", "46": "iput-object v0, p0, Lth5/b;->d:Landroid/graphics/Paint;", "304": ".method public setAlpha(I)V", "309": "Landroid/graphics/Paint;->setAlpha(I)V", "342": ".method public setColorFilter(Landroid/graphics/ColorFilter;)V", "347": "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;", "356": "Landroid/view/View;->setLayerPaint(Landroid/graphics/Paint;)V", "378": "if-nez v1, :cond_1", "380": "iput-object p1, p0, Lth5/b;->e:Landroid/graphics/ColorFilter;"},
+      "absent_methods": ["getColorFilter()Landroid/graphics/ColorFilter;", "getAlpha()I"]
+    },
+    "smali_classes14/th5/d.smali": {
+      "sha256": "efd2b6e2eafccdd51ab99f40ba8548953c6a7a2824f07a9fe9ed779f97146f18",
+      "marks": {"1": ".class public Lth5/d;", "2": ".super Lth5/b;", "11": ".method public constructor <init>(Landroid/graphics/Picture;I)V", "42": "Lth5/b;-><init>(IIFI)V", "46": "Lth5/c;-><init>(Landroid/graphics/Picture;I)V", "544": ".method public getConstantState()Landroid/graphics/drawable/Drawable$ConstantState;", "547": "->i:Lth5/c;"},
+      "absent_methods": ["getColorFilter()Landroid/graphics/ColorFilter;", "getAlpha()I"]
+    }
+  }
+}

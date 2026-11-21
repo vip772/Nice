@@ -1,0 +1,114 @@
+COMMAND ["python3", "-B", "scripts/check_project.py"]
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS two features/four independent default-off switches, 16 states, complete local/backup restore, legacy migration, search and no plus-menu setting
+PASS analysis default-off/catalog, 14 settings local/backup round-trip, two secret exclusions, prior-schema migration, capacities and settings-only no-hook-reinstall
+PASS SNS wire malformed/duplicate/UTF8/unknown field preservation; timeline/profile literal-safe and idempotent SQL transformations, disjoint-table pass-through
+PASS 100 deterministic close/cancel handoffs: no queued work after close, both futures cancelled, zero queue/owner residue
+PASS real executor dequeue-before-run: cancellation releases unclaimed task, late run executes no body
+PASS non-cooperative running work retains charge/reopen gate; queued cancellation does not cancel independent owner
+PASS Future completion before run-finally retains task ownership and original failure
+PASS task self-close and executor rejection: no deadlock, queued body blocked, no leaked reservation
+PASS pinned group default-off metadata/catalog, five complete backup settings, old Nice migration and numeric/text capacity bounds
+PASS: three SNS fake features default off, searchable, independent, fully backed up and migrated
+PASS side/immersive default-off, unique metadata, finite numeric limits, full backup/local roundtrip, old-schema migration and independent home weather
+PASS homepage default-off/catalog, eight-contact limits, attachment safety, all-settings local/backup roundtrip and previous schema migration
+PASS one-key termination default-off, activation/count, local/backup roundtrip and previous schema migration
+PASS game result default-off activation/count/search, all 72 mode/result combinations, full persistence/backup and previous Nice schema migration
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, search catalog, logging and SNS defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS 128 feature declarations/registry generations and independent partitions; undeclared/duplicate/envelope refusal; 1024-setting persistence/backup round-trips; cross-cache entry quotas; capability final/orphan cleanup retry; unsupported state; lock-free native install/close race and failed unhook retry. No native Hook/performance acceptance
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS custom balance: source amount rules, all eight switch combinations, one catalog entry, nine-key backup round-trip, old backup defaults, invalid and corrupt input rejection
+PASS profile settings: five independent activators, ten backup settings, previous-version migration, Unicode tails, colors, validation and search
+PASS message details settings: default off, fourteen complete backup settings, three positions, previous-version migration, capacity validation and search
+PASS all six media settings: default-off, searchable routes, INCLUDE, full codec backup/persistence roundtrip, four enabled catalog entries, prior-schema migration and corrupt/capacity validation
+PASS swipe default off, two independent switches, searchable route, INCLUDE backup/persistence and prior-schema migration
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse
+PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations
+PASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race
+PASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget
+PASS: retired wish local/backup decode preserves other settings, rejects retired writes and invalid data
+PASS: production reply capacity two-owner 64-chain/4MiB bounds, independent 32-chain/2MiB quotas, both release orders and byte-rejection count rollback
+PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge
+PASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation
+PASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion
+PASS: statistics refusal/conflict recovery, bounded timed retries, ambiguous counter no-repeat, idempotent amount retry, stale/duplicate receipts, close and capacities
+PASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close
+PASS plugin default-off selection/config backup, UTF8 catalog, symlink escape, size/entry/process/encoding refusal
+PASS plugin display order/config backup and exact old startup migration; full ZIP/Dex/So/empty directory, links/traversal/count/size/cancellation refusal, existing output preservation and safe recursive deletion
+PASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)
+PASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation
+PASS: javac parsed 42 actual payment Java sources; no type or host integration verification
+PASS member-title core defaults, rules, Unicode, ARGB, bounded codec and config backup
+PASS member-title roomdata roles, malformed inputs, capacity and immutable result
+PASS member-title Bundle fields, per-member compare-and-merge, disabled rejection, reset and backup
+PASS production shared writes on nine targets and 720 reopen sequences; pinned then title, native once, rejection, in-flight close and retry
+PASS real Monet policy: neutral chrome/containers, independent tint/link switches, alpha, semantic/media protection and paired bubble foregrounds
+PASS production Drawable adapter compiles against Android SDK
+PASS actual MonetDrawableTheme: 12 cases (including three selector variants)
+PASS actual MonetDrawableTheme: Android 8.1 int[] gradient contract
+SDK signatures and JVM Drawable properties passed. Android ART and rendering remain unverified.
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS module theme snapshot, source, mode, gates, alpha, contrast and launch transport
+PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/11 successful observers, state lists, embedded-content and module-root protection, handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate
+Window probe [resume]: decor=Application/fffaf9ff middle=ContextWrapper/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=42 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fffaf9ff middle=Application/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=42 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+Journal probe: children=1161 bytes=8704/4194304 entries=7 rejected=0 tail=fff5f4fe/ff1d1c23
+PASS no-op labels, empty containers and untinted images leave room for the last eligible view under 4 MiB
+PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close
+PASS trusted 3180 incoming/outgoing NinePatch selector clones, chat boundary, shared-template identity, padding, contrast and native restoration
+PASS 20 Me fill cases: light/dark, exact list hierarchy, padding, both handoff orders and native restore
+PASS WeChat 3180 rounded receive/send bubbles: light/dark, fractional DPI, rebind, exclusions and restore
+PASS Me story light/dark layers, both bands, null transition and immersive handoff
+PASS verified payment and general card skins, artwork and native rebind/restore
+PASS chat layout full batch, consumed roots, no duplicate pre-draw scan and late setters
+PASS attached, shown chat rows prepare before viewport entry, ordinary clipping stays event-driven
+PASS layout quota refusal writes zero rows, retains the root without polling and retries all rows after release
+PASS real chat fallback ImageView content, opaque wallpaper protection and image handoff suspend/resume/compare restoration
+PASS native TabIconView paint filters, one-call reload, stable repeated-resume identity and compare restoration without bitmap mutation
+PASS exact native chat/actionbar successful repaint signals preserve host input and execute queued rendering without resource loads
+PASS ColorDrawable in-place native rewrite refresh and color-aware compare restoration preserve later host writes
+First draw themed rows: 120/120
+PASS direct color/drawable/null row rewrites before draw without Activity resume
+PASS detached descendant retirement over 80 retained holders; journal returns to baseline
+PASS clipped, scrolling, stopped/resumed windows without idle polling
+PASS actual title layers, controller bypass, both handoff orders and failed detached restore ownership
+PASS 60 failed retirements terminate, quota rejection never paints a prefix, and clipped overflow responds to layout
+PASS null-current StateListDrawable fails closed without Monet crash
+PASS text color mapping cache invalidates on native background and role changes
+PASS cold launcher/decor-context and active chat windows before bootstrap; foreign window rejected
+PASS 120 semantic rows / 24 repeated writes: zero temporary journal states or queued work
+PASS 24 cached-row detach/rebind cycles and immediate reattachment without unrelated journal scans
+PASS 64 dirty bubble roots coalesce within the chat subtree and leave unrelated content unvisited
+PASS 64 clipped roots retain viewport entry coverage without unrelated full-window scans
+PASS chat canvas in-place native color updates, retint and compare-only restoration
+PASS 80 repeated setters reuse mapping and preserve semantic updates
+PASS 24 raw recycler attach/detach cycles: synchronous paired color, targeted recovery, no growth
+PASS translucent system bars, late opaque native update and latest-baseline restoration
+PASS partial Neat/background/title writes preserve rollback and native failure diagnostics
+PASS GONE-only clip overflow: 120 scroll events schedule zero work, layout visibility change still themes
+PASS 24 entries x two listener orders, first draw paired colors, 120 clean frames without scans
+PASS 24 hidden-cache entries x two hidden-frame modes without another layout, attach or Activity resume
+PASS late completion quota refusal: no prefix, no polling, actual layout retries
+PASS native cancellation, foreign observer and stopped-window frame isolation
+PASS stale-visible direct attach: 24 entries; JVM display-list input ordering, not pixels
+PASS late OnDraw writes and native exception identity; JVM inputs, not HWUI pixels
+PASS 20 deferred-attachment dialog/popup cycles, independent cleanup and native removal failures
+PASS background/foreground tint ownership transfer, clear and replaced-leaf restoration
+PASS direct canvas source/in-place writes and partial setter restoration
+PASS worker media/main-thread shape invalidation overlap and 120 media-only events without scans
+PASS light/dark tinted controls, paired foregrounds and vector-to-media source restoration
+PASS light/dark off-window entry recordings: both bubble sides, cached translation reveal, hidden/detached/sibling protection and 120 clean frames
+PASS light/dark 24 reopen/fast-recycle and new/history insert cycles; paired roles, retirement and native restore
+PASS translated-entry quota refusal: zero prefix, no polling and real-event retry

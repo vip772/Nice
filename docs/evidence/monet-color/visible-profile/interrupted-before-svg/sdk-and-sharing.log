@@ -1,0 +1,1 @@
+COMMAND ["python3", "-B", "scripts/check_immersive_first_chat.py"]

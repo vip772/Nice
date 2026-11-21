@@ -1,0 +1,18 @@
+<com.tencent.mm.ui.ProfileDispatchTouchEventLayout id(0x010100d0)=@id/jlw(0x7f0a49b4) background(0x010100d4)=@color/jf(0x7f06048c) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10]>
+  <LinearLayout orientation(0x010100c4)=0x00000001[type=0x10] id(0x010100d0)=@id/jlv(0x7f0a49b3) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10]>
+    <RelativeLayout id(0x010100d0)=@id/l2z(0x7f0a5406) background(0x010100d4)=0xfffa9d3b[type=0x1d] visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+      <ImageView id(0x010100d0)=@id/l2x(0x7f0a5404) layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginRight(0x010100f9)=0x00000a01[type=0x05] layout_alignParentRight(0x0101018d)=0xffffffff[type=0x12] layout_centerVertical(0x01010191)=0xffffffff[type=0x12]>
+      </ImageView>
+      <TextView textSize(0x01010095)=0x00000f01[type=0x05] textColor(0x01010098)=@color/ab0(0x7f060c35) ellipsize(0x010100ab)=0x00000003[type=0x10] gravity(0x010100af)=0x00000003[type=0x11] id(0x010100d0)=@id/l2y(0x7f0a5405) paddingLeft(0x010100d6)=@dimen/i_(0x7f070273) paddingTop(0x010100d7)=@dimen/i_(0x7f070273) paddingRight(0x010100d8)=0x00000401[type=0x05] paddingBottom(0x010100d9)=@dimen/i_(0x7f070273) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_toLeftOf(0x01010182)=@id/l2x(0x7f0a5404)>
+      </TextView>
+    </RelativeLayout>
+    <RelativeLayout layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] layout_weight(0x01010181)=0x3f800000[type=0x04]>
+      <com.tencent.mm.ui.widget.listview.PullDownListView id(0x010100d0)=@0x0102000a cacheColorHint(0x01010101)=0x00000000[type=0x1c] layout_alignParentTop(0x0101018c)=0xffffffff[type=0x12] layout_centerHorizontal(0x01010190)=0xffffffff[type=0x12] overScrollMode(0x010102c1)=0x00000002[type=0x10] style=@style/js(0x7f120260)>
+      </com.tencent.mm.ui.widget.listview.PullDownListView>
+      <View id(0x010100d0)=@id/aur(0x7f0a0a5d) background(0x010100d4)=@drawable/j0(0x7f08031f) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=@dimen/dj(0x7f070154) layout_alignParentBottom(0x0101018e)=0xffffffff[type=0x12]>
+      </View>
+    </RelativeLayout>
+    <FrameLayout id(0x010100d0)=@id/l2v(0x7f0a5401) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10]>
+    </FrameLayout>
+  </LinearLayout>
+</com.tencent.mm.ui.ProfileDispatchTouchEventLayout>

@@ -1,0 +1,134 @@
+{
+  "source": "/storage/emulated/0/微信/微信8078.apk",
+  "resources_arsc_sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6",
+  "scope": "Static APK resources, not live hierarchy or selected runtime configuration.",
+  "resources": [
+    {
+      "id": "0x7f060157",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "Link_100",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xff576b95"
+    },
+    {
+      "id": "0x7f060157",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "Link_100",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xff7d90a9"
+    },
+    {
+      "id": "0x7f0603b4",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "fp",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x01",
+      "data": "0x7f060157"
+    },
+    {
+      "id": "0x7f0a15fa",
+      "package": "com.tencent.mm",
+      "type": "id",
+      "name": "cfb",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x12",
+      "data": "0x00000000"
+    },
+    {
+      "id": "0x7f0a38f8",
+      "package": "com.tencent.mm",
+      "type": "id",
+      "name": "h5n",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x12",
+      "data": "0x00000000"
+    },
+    {
+      "id": "0x7f0a6943",
+      "package": "com.tencent.mm",
+      "type": "id",
+      "name": "o3b",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x12",
+      "data": "0x00000000"
+    },
+    {
+      "id": "0x7f0e15ac",
+      "package": "com.tencent.mm",
+      "type": "layout",
+      "name": "byv",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x000023fc",
+      "value": "r/p/byv.xml"
+    },
+    {
+      "id": "0x7f0e17c1",
+      "package": "com.tencent.mm",
+      "type": "layout",
+      "name": "c_e",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x000025e0",
+      "value": "r/p/c_e.xml"
+    },
+    {
+      "id": "0x7f110a19",
+      "package": "com.tencent.mm",
+      "type": "raw",
+      "name": "phone_video_regular",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x000036c0",
+      "value": "res/raw/phone_video_regular.svg"
+    },
+    {
+      "id": "0x7f110a55",
+      "package": "com.tencent.mm",
+      "type": "raw",
+      "name": "profile_chat_icon",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x000036fb",
+      "value": "res/raw/profile_chat_icon.svg"
+    },
+    {
+      "id": "0x7f15002b",
+      "package": "com.tencent.mm",
+      "type": "xml",
+      "name": "a9",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00003979",
+      "value": "r/b/a9.xml"
+    },
+    {
+      "id": "0x7f15005c",
+      "package": "com.tencent.mm",
+      "type": "xml",
+      "name": "b8",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x000039a4",
+      "value": "r/b/b8.xml"
+    }
+  ],
+  "style_attributes": []
+}

@@ -1,0 +1,249 @@
+{
+  "source": "/storage/emulated/0/微信/微信8078.apk",
+  "resources_arsc_sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6",
+  "scope": "Static APK resources, not live hierarchy or selected runtime configuration.",
+  "resources": [
+    {
+      "id": "0x7f0403fb",
+      "package": "com.tencent.mm",
+      "type": "attr",
+      "name": "hf",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "parent": "0x00000000",
+      "values": [
+        {
+          "name": "0x01000000",
+          "value_type": "0x10",
+          "data": "0x00000001"
+        }
+      ]
+    },
+    {
+      "id": "0x7f0403fc",
+      "package": "com.tencent.mm",
+      "type": "attr",
+      "name": "hg",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "parent": "0x00000000",
+      "values": [
+        {
+          "name": "0x01000000",
+          "value_type": "0x10",
+          "data": "0x00000001"
+        }
+      ]
+    },
+    {
+      "id": "0x7f060008",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "a",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xffededed"
+    },
+    {
+      "id": "0x7f060008",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "a",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xff111111"
+    },
+    {
+      "id": "0x7f06000c",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "c",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xffffffff"
+    },
+    {
+      "id": "0x7f06000c",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "c",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xff191919"
+    },
+    {
+      "id": "0x7f060019",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "BW_0_Alpha_0_1",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0x1a000000"
+    },
+    {
+      "id": "0x7f060019",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "BW_0_Alpha_0_1",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0x0dffffff"
+    },
+    {
+      "id": "0x7f0600e3",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "FG_3",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0x1a000000"
+    },
+    {
+      "id": "0x7f0600e3",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "FG_3",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0x0dffffff"
+    },
+    {
+      "id": "0x7f0607b2",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "vt",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x01",
+      "data": "0x7f060019"
+    },
+    {
+      "id": "0x7f060b5d",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "a9e",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0x00000000"
+    },
+    {
+      "id": "0x7f08118a",
+      "package": "com.tencent.mm",
+      "type": "drawable",
+      "name": "anz",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00000c3e",
+      "value": "r/z/anz.9.png"
+    },
+    {
+      "id": "0x7f08118b",
+      "package": "com.tencent.mm",
+      "type": "drawable",
+      "name": "ao0",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00000c3f",
+      "value": "r/z/ao0.9.png"
+    },
+    {
+      "id": "0x7f08118c",
+      "package": "com.tencent.mm",
+      "type": "drawable",
+      "name": "ao1",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00000c40",
+      "value": "r/z/ao1.9.png"
+    },
+    {
+      "id": "0x7f08118d",
+      "package": "com.tencent.mm",
+      "type": "drawable",
+      "name": "ao2",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00000c41",
+      "value": "r/z/ao2.9.png"
+    },
+    {
+      "id": "0x7f0817f6",
+      "package": "com.tencent.mm",
+      "type": "drawable",
+      "name": "b8k",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00000fd2",
+      "value": "r/z/b8k.xml"
+    },
+    {
+      "id": "0x7f0e054e",
+      "package": "com.tencent.mm",
+      "type": "layout",
+      "name": "dpx",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x03",
+      "data": "0x00001595",
+      "value": "r/p/dpx.xml"
+    }
+  ],
+  "style_attributes": [
+    {
+      "id": "0x7f120023",
+      "package": "com.tencent.mm",
+      "type": "style",
+      "name": "a3",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "parent": "0x7f120027",
+      "values": [
+        {
+          "name": "0x7f0403fb",
+          "value_type": "0x01",
+          "data": "0x7f08118b"
+        },
+        {
+          "name": "0x7f0403fc",
+          "value_type": "0x01",
+          "data": "0x7f08118d"
+        }
+      ]
+    },
+    {
+      "id": "0x7f120028",
+      "package": "com.tencent.mm",
+      "type": "style",
+      "name": "a8",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "parent": "0x7f120027",
+      "values": [
+        {
+          "name": "0x7f0403fb",
+          "value_type": "0x01",
+          "data": "0x7f08118a"
+        },
+        {
+          "name": "0x7f0403fc",
+          "value_type": "0x01",
+          "data": "0x7f08118c"
+        }
+      ]
+    }
+  ]
+}

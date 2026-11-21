@@ -1,0 +1,8 @@
+COMMAND ["python3", "-B", "scripts/check_monet.py", "--production-revision", "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad", "--profile-bands"]
+Production sources: Git c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: friend-profile list must theme the actual shared upper-white/lower-gray patch
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetProfileBandChecks.run(MonetProfileBandChecks.java:72)
+	at com.nice.mm.runtime.host.monet.MonetProfileBandChecks.main(MonetProfileBandChecks.java:38)
+EXIT 1

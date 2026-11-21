@@ -1,0 +1,9 @@
+COMMAND ["python3", "-B", "scripts/check_monet.py", "--production-revision", "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad", "--translated-entry", "reuse"]
+Production sources: Git c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: cached reopen/rebind must prepare the new side before off-window recording
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.paired(MonetTranslatedEntryChecks.java:62)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.reuse(MonetTranslatedEntryChecks.java:129)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.main(MonetTranslatedEntryChecks.java:24)
+EXIT 1

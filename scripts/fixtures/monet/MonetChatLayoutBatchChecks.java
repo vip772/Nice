@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.monet;
 
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.view.View;
@@ -16,7 +17,7 @@ import java.util.Collection;
 
 import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check;
 
-/** Layout and pre-draw share one visible, quota-admitted batch; no simulated device timing. */
+/** Layout and pre-draw share one quota-admitted batch for visible views and attached, shown chat. */
 final class MonetChatLayoutBatchChecks {
     private static final int NATIVE_BUBBLE = 0xff95ec69;
     private static final int ROWS = 120;
@@ -82,6 +83,10 @@ final class MonetChatLayoutBatchChecks {
                 && bubble.tags() > 0;
     }
 
+    private static int backgroundReads(Collection<MMNeat7extView> rows) {
+        return rows.stream().mapToInt(row -> row.fixtureBackgroundReads).sum();
+    }
+
     private static int pendingRoots(MonetRuntimeChecks.Case c) throws ReflectiveOperationException {
         Object state = c.root.getTag(0x7e0f4e41);
         check(state != null, "enabled decor exposes its actual Monet owner");
@@ -103,23 +108,28 @@ final class MonetChatLayoutBatchChecks {
                 rows.add(bubble);
                 subtree.addView(bubble);
             }
-            var hidden = bubble(c);
-            hidden.setVisibility(View.GONE);
-            subtree.addView(hidden);
+            var gone = bubble(c);
+            gone.setVisibility(View.GONE);
+            subtree.addView(gone);
+            var invisible = bubble(c);
+            invisible.setVisibility(View.INVISIBLE);
+            subtree.addView(invisible);
             int loads = c.app.getResources().drawableLoads;
             int[] layouts = {0};
             list.nativeLayout = () -> { layouts[0]++; list.addView(subtree); };
             list.onLayout(true, 0, 0, 100, 100);
-            check(layouts[0] == 1 && subtree.getChildCount() == ROWS + 1, "native layout attaches each row exactly once");
+            check(layouts[0] == 1 && subtree.getChildCount() == ROWS + 2, "native layout attaches each row exactly once");
             check(rows.stream().allMatch(MonetChatLayoutBatchChecks::themed), "layout returns with the complete 120-row admitted batch themed");
-            check(untouched(hidden), "GONE cached row remains native and unowned");
+            check(untouched(gone) && untouched(invisible), "GONE and INVISIBLE cached rows remain native and unowned");
             check(pendingRoots(c) == 0, "successful synchronous layout consumes the queued root");
             check(ViewTreeObserver.pending() == 0 && Handler.pending() == 0, "successful layout removes its pre-draw without continuation work");
-            check(rows.stream().allMatch(row -> row.fixtureVisibleRectReads == 1), "layout uses the shared visible-rect admission walk once");
+            check(rows.stream().allMatch(row -> row.fixtureMonetStateWrites == 1), "layout acquires one state per prepared row");
+            int preparedReads = backgroundReads(rows);
             list.nativeLayout = () -> layouts[0]++;
             list.onLayout(false, 0, 0, 100, 100);
             c.root.getViewTreeObserver().draw();
-            check(layouts[0] == 2 && rows.stream().allMatch(row -> row.fixtureVisibleRectReads == 1), "clean layout and following pre-draw never scan the consumed subtree again");
+            check(layouts[0] == 2 && backgroundReads(rows) == preparedReads,
+                    "clean layout and following pre-draw never scan the consumed subtree again");
 
             MMNeat7extView late = rows.get(ROWS - 1);
             late.setTextColor(0xff333333);
@@ -127,10 +137,13 @@ final class MonetChatLayoutBatchChecks {
             late.setBackground(background());
             check(color(late) == NATIVE_BUBBLE && pendingRoots(c) == 1 && ViewTreeObserver.pending() == 1,
                     "late background setter queues fresh work after layout consumed the old root");
+            int lateReads = late.fixtureBackgroundReads;
+            int otherReads = backgroundReads(rows.subList(0, ROWS - 1));
             c.root.getViewTreeObserver().draw();
+            check(late.fixtureBackgroundReads > lateReads && backgroundReads(rows.subList(0, ROWS - 1)) == otherReads,
+                    "late setter processes just its row and leaves unrelated backgrounds unread");
             check(themed(late) && pendingRoots(c) == 0 && ViewTreeObserver.pending() == 0,
                     "late background setter is completely themed by its own pre-draw");
-            check(late.fixtureVisibleRectReads == 2 && rows.get(0).fixtureVisibleRectReads == 1, "late setter does not rescan unrelated rows");
             check(c.app.getResources().drawableLoads == loads, "shared layout path performs no resource decode");
             check(c.resources.errors.isEmpty(), "normal layout reports no capacity or callback failure");
             c.disable();
@@ -152,26 +165,41 @@ final class MonetChatLayoutBatchChecks {
             list.nativeLayout = () -> { layouts[0]++; list.addView(subtree); };
             list.onLayout(true, 0, 0, 100, 100);
             check(offscreen.isAttachedToWindow() && offscreen.isShown(), "offscreen fixture is attached and visible by flag");
-            check(themed(visible) && untouched(offscreen), "layout respects global clipping instead of styling an attached offscreen row");
+            check(themed(visible) && themed(offscreen), "layout prepares both attached and shown chat rows before recording");
             var observer = c.root.getViewTreeObserver();
-            check(pendingRoots(c) == 0 && ViewTreeObserver.pending() == 0 && observer.visibilityWatches() == 2,
-                    "offscreen row is watched by events after consuming the successful batch");
+            check(pendingRoots(c) == 0 && ViewTreeObserver.pending() == 0 && observer.visibilityWatches() == 0,
+                    "prepared rows need no visibility watch or follow-up draw");
+            var rows = java.util.List.of(visible, offscreen);
+            int preparedReads = backgroundReads(rows);
             observer.draw();
-            check(visible.fixtureVisibleRectReads == 1 && offscreen.fixtureVisibleRectReads == 1, "offscreen batch leaves no duplicate pre-draw scan");
             offscreen.fixtureOffscreen = false;
             observer.scroll();
-            check(pendingRoots(c) == 1 && ViewTreeObserver.pending() == 1, "viewport entry queues the previously clipped row");
+            check(pendingRoots(c) == 0 && ViewTreeObserver.pending() == 0, "viewport entry schedules no work for the prepared chat row");
             list.nativeLayout = () -> layouts[0]++;
             list.onLayout(false, 0, 0, 100, 100);
-            check(layouts[0] == 2 && themed(offscreen), "later layout themes the entering row before returning");
-            check(pendingRoots(c) == 0 && ViewTreeObserver.pending() == 0 && observer.visibilityWatches() == 0,
-                    "entering-row layout consumes fresh root and retires visibility watches");
-            int reads = offscreen.fixtureVisibleRectReads;
             observer.draw();
-            check(offscreen.fixtureVisibleRectReads == reads && visible.fixtureVisibleRectReads == 1, "entering-row success never repeats the unrelated or consumed walk");
+            check(layouts[0] == 2 && backgroundReads(rows) == preparedReads,
+                    "clean layout, viewport entry and draws leave the chat holder untouched");
+
+            var ordinary = new View(c.app);
+            var nativeBackground = new ColorDrawable(0xffffffff);
+            ordinary.setBackground(nativeBackground);
+            ordinary.fixtureOffscreen = true;
+            c.root.addView(ordinary);
+            observer.draw();
+            check(ordinary.getBackground() == nativeBackground && ordinary.tags() == 0 && observer.visibilityWatches() == 2,
+                    "ordinary offscreen view retains its native background under the visibility watch");
+            ordinary.fixtureOffscreen = false;
+            observer.scroll();
+            check(pendingRoots(c) == 1 && ViewTreeObserver.pending() == 1, "ordinary viewport entry queues the clipped view");
+            observer.draw();
+            check(MonetRuntimeChecks.color(ordinary) == PALETTE.color(Role.SURFACE) && observer.visibilityWatches() == 0,
+                    "ordinary viewport entry paints through its own event");
+            check(backgroundReads(rows) == preparedReads,
+                    "ordinary clipping and entry do not rescan either prepared chat row");
             check(c.resources.errors.isEmpty(), "attached offscreen flow reports no failure");
         }
-        System.out.println("PASS attached offscreen chat rows stay native until viewport entry and one admitted layout");
+        System.out.println("PASS attached, shown chat rows prepare before viewport entry, ordinary clipping stays event-driven");
     }
 
     private static void quotaRetry() throws Exception {
@@ -181,6 +209,7 @@ final class MonetChatLayoutBatchChecks {
             var rows = new ArrayList<MMNeat7extView>();
             for (int i = 0; i < ROWS; i++) {
                 var bubble = bubble(c);
+                bubble.fixtureOffscreen = i % 2 != 0;
                 rows.add(bubble);
                 subtree.addView(bubble);
             }
@@ -201,12 +230,17 @@ final class MonetChatLayoutBatchChecks {
                 check(c.resources.cacheBytes.used() == heldBytes && c.resources.cacheEntries.used() == baselineEntries,
                         "quota refusal retains no partial state or property charge");
                 check(pendingRoots(c) == 1 && ViewTreeObserver.pending() == 1, "quota refusal preserves root and scheduled pre-draw fallback");
+                int layoutReads = backgroundReads(rows);
                 observer.draw();
+                check(backgroundReads(rows) > layoutReads, "pre-draw retries the held root");
                 check(rows.stream().allMatch(MonetChatLayoutBatchChecks::untouched) && pendingRoots(c) == 1,
                         "a refused pre-draw also keeps the full native batch queued for an event-driven retry");
                 for (int i = 0; i < rows.size(); i++) check(rows.get(i).getBackground() == nativeBackgrounds.get(i),
                         "refused pre-draw never replaces a native drawable");
-                check(ViewTreeObserver.pending() == 0 && Handler.pending() == 0, "quota refusal never polls or schedules continuation frames");
+                int refusedReads = backgroundReads(rows);
+                for (int frame = 0; frame < 24; frame++) observer.draw();
+                check(backgroundReads(rows) == refusedReads && ViewTreeObserver.pending() == 0 && Handler.pending() == 0,
+                        "quota refusal leaves stable frames free of holder scans and continuation work");
             }
             check(c.resources.cacheBytes.used() == baselineBytes, "releasing the held quota returns exactly to baseline");
             list.nativeLayout = () -> layouts[0]++;
@@ -215,9 +249,9 @@ final class MonetChatLayoutBatchChecks {
                     "quota release and a later layout retry the retained root and theme every row together");
             check(pendingRoots(c) == 0 && ViewTreeObserver.pending() == 0 && Handler.pending() == 0,
                     "successful quota retry consumes its root and all duplicate work");
-            int reads = rows.get(0).fixtureVisibleRectReads;
+            int appliedReads = backgroundReads(rows);
             observer.draw();
-            check(rows.stream().allMatch(row -> row.fixtureVisibleRectReads == reads), "successful retry leaves no follow-up batch scan");
+            check(backgroundReads(rows) == appliedReads, "successful retry leaves no follow-up batch scan");
             check(!c.resources.errors.isEmpty(), "quota refusal is reported through the existing bounded diagnostic");
             c.disable();
             check(rows.stream().allMatch(row -> color(row) == NATIVE_BUBBLE && row.tags() == 0), "disable restores and releases every row after the successful retry");

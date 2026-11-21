@@ -1,0 +1,260 @@
+{
+  "startedAt": "2026-11-21T13:53:46.313965+00:00",
+  "finishedAt": "2026-11-21T14:00:53.618691+00:00",
+  "baseline": "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+  "inputCount": 1231,
+  "changedInputs": [],
+  "results": [
+    {
+      "name": "project",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_project.py"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        0
+      ],
+      "expectedOldFailure": null,
+      "passed": true,
+      "elapsedSeconds": 123.974,
+      "log": "project.log"
+    },
+    {
+      "name": "sdk-and-sharing",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_immersive_first_chat.py"
+        ],
+        [
+          "python3",
+          "-B",
+          "scripts/check_monet_tab_sharing.py",
+          "--work",
+          "/tmp/nice-visible-profile-final-1095"
+        ]
+      ],
+      "environment": {
+        "NICE_CHAT_WORK": "/tmp/nice-visible-profile-final-1095"
+      },
+      "exitCodes": [
+        0,
+        0
+      ],
+      "expectedOldFailure": null,
+      "passed": true,
+      "elapsedSeconds": 188.481,
+      "log": "sdk-and-sharing.log"
+    },
+    {
+      "name": "profile-extension",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_profile_extension.py"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        0
+      ],
+      "expectedOldFailure": null,
+      "passed": true,
+      "elapsedSeconds": 140.802,
+      "log": "profile-extension.log"
+    },
+    {
+      "name": "host-chat-entry",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "docs/evidence/monet-color/visible-profile/verify_chat_entry_3180.py"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        0
+      ],
+      "expectedOldFailure": null,
+      "passed": true,
+      "elapsedSeconds": 1.266,
+      "log": "host-chat-entry.log"
+    },
+    {
+      "name": "host-svg",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "docs/evidence/monet-color/visible-profile/verify_svg_3180.py",
+          "--check-aosp"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        0
+      ],
+      "expectedOldFailure": null,
+      "passed": true,
+      "elapsedSeconds": 4.085,
+      "log": "host-svg.log"
+    },
+    {
+      "name": "host-profile-corrected",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "docs/evidence/monet-color/visible-profile/verify_profile_contracts.py",
+          "--apk",
+          "/storage/emulated/0/微信/微信8078.apk",
+          "--dex",
+          "/tmp/wechat8078_dex/classes8.dex",
+          "--output",
+          "/tmp/nice-visible-profile-contracts-final.json"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        0
+      ],
+      "expectedOldFailure": null,
+      "passed": true,
+      "elapsedSeconds": 3.301,
+      "log": "host-profile-corrected.log"
+    },
+    {
+      "name": "old-animation",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_monet.py",
+          "--production-revision",
+          "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+          "--translated-entry",
+          "animation"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        1
+      ],
+      "expectedOldFailure": "first off-window recording",
+      "passed": true,
+      "elapsedSeconds": 13.835,
+      "log": "old-animation.log"
+    },
+    {
+      "name": "old-reuse",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_monet.py",
+          "--production-revision",
+          "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+          "--translated-entry",
+          "reuse"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        1
+      ],
+      "expectedOldFailure": "cached reopen/rebind",
+      "passed": true,
+      "elapsedSeconds": 17.155,
+      "log": "old-reuse.log"
+    },
+    {
+      "name": "old-quota",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_monet.py",
+          "--production-revision",
+          "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+          "--translated-entry",
+          "quota"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        1
+      ],
+      "expectedOldFailure": "real layout retries",
+      "passed": true,
+      "elapsedSeconds": 12.528,
+      "log": "old-quota.log"
+    },
+    {
+      "name": "old-profile",
+      "commands": [
+        [
+          "python3",
+          "-B",
+          "scripts/check_monet.py",
+          "--production-revision",
+          "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+          "--profile-bands"
+        ]
+      ],
+      "environment": {},
+      "exitCodes": [
+        1
+      ],
+      "expectedOldFailure": "friend-profile list must theme",
+      "passed": true,
+      "elapsedSeconds": 14.334,
+      "log": "old-profile.log"
+    }
+  ],
+  "allPassed": true,
+  "boundaries": [
+    "JVM Android/native doubles",
+    "SDK/API102 type checking",
+    "Static current APK contracts",
+    "No Gradle/APK build",
+    "No phone/CI operations",
+    "ART/R8/pixels/device performance pending"
+  ],
+  "corrections": [
+    {
+      "reason": "The first static contract invocation omitted required CLI arguments and exited 2 before assertions; corrected invocation rerun against identical production and fixture sources.",
+      "initialResult": {
+        "name": "host-profile",
+        "commands": [
+          [
+            "python3",
+            "-B",
+            "docs/evidence/monet-color/visible-profile/verify_profile_contracts.py"
+          ]
+        ],
+        "environment": {},
+        "exitCodes": [
+          2
+        ],
+        "expectedOldFailure": null,
+        "passed": false,
+        "elapsedSeconds": 0.331,
+        "log": "host-profile.log"
+      },
+      "postCheckChangedInputs": [
+        "docs/evidence/monet-color/visible-profile/run_validation.py"
+      ],
+      "beforeSha256": "24dda99aeb643c8c97692bda4210fb75cd2eb4dccb2d6fb12878cb2839bc3285",
+      "afterSha256": "fed606032e3185e3e0597c508951f8fd8539404e5aad87217b61f02bc6813f65"
+    }
+  ],
+  "deliveryInputs": "delivery-inputs.json",
+  "deliveryInputCount": 1231
+}

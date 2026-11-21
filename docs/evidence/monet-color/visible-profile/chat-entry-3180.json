@@ -1,0 +1,90 @@
+{
+  "scope": "微信 8.0.78（3180）进聊横移、子树绘制和原生动画回调的定位记录。实机表现待验证。",
+  "versionName": "8.0.78",
+  "versionCode": 3180,
+  "apk": {
+    "device_path": "/storage/emulated/0/微信/微信8078.apk",
+    "size_bytes": 280614450,
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+    "dex_sha256": {
+      "classes10.dex": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5",
+      "classes11.dex": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "classes14.dex": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+      "classes17.dex": "7f2767e8b7b50eff1af7cff9a2d06f77be5f88b0f253e8d4a0f9351d64f839c3"
+    }
+  },
+  "decoded_root": "/storage/emulated/0/Download/wechat8078_decoded",
+  "verification": "python3 docs/evidence/monet-color/visible-profile/verify_chat_entry_3180.py",
+  "sequence": {
+    "entry": "Launcher 的 sf.a() 与 BaseConversationUI 的 c0.a() 将 TestTimeForChatting 显示并设置接近一屏宽度的横移。两条分支都以窗口宽度或屏幕宽度减 0.1f。",
+    "recording": "TestTimeForChatting.dispatchDraw(Canvas) 先调用父类绘制子树。装有入口回调时，随后通过 View.post 提交 od，od 再调用 qd.a()。",
+    "reveal": "Launcher 中 tf.a() 安装 ol，ol 在宿主就绪后启动入场动画，nl.onAnimationStart 调用 NewChattingTabUI.b() 将容器横移归零。BaseConversationUI 中通过 w、v 和 x 到达 access$800()，也将横移归零。",
+    "platform_boundary": "容器属性横移可以改变显示位置而复用子树显示列表。原生方法的顺序与本地夹具可核查，实际设备上的显示列表复用和首帧像素待验。"
+  },
+  "files": {
+    "smali_classes11/com/tencent/mm/ui/sf.smali": {
+      "sha256": "5addd827af485921112d742f3882c8ed96ec30daad38bbbfcb27d3779bdd7243",
+      "marks": {"23": ".method public a()V", "195": "->c:Lcom/tencent/mm/ui/tools/TestTimeForChatting;", "197": "->setVisibility(I)V", "209": "->getWidth()I", "225": "->widthPixels:I", "249": "const v4, 0x3dcccccd", "251": "sub-float/2addr v2, v4", "253": "->setTranslationX(F)V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/conversation/c0.smali": {
+      "sha256": "43c77c8c2df97e1e1ba43e70f04921ea0dbdf7b5b100607375a4b76a97f82bf7",
+      "marks": {"23": ".method public a()V", "149": "->getWidth()I", "163": "->widthPixels:I", "183": "->access$000(Lcom/tencent/mm/ui/conversation/BaseConversationUI;)Lcom/tencent/mm/ui/tools/TestTimeForChatting;", "187": "const v4, 0x3dcccccd", "189": "sub-float/2addr v1, v4", "191": "->setTranslationX(F)V", "197": "->setVisibility(I)V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/tools/TestTimeForChatting.smali": {
+      "sha256": "b838d7ad1acd1ee4f78397a25ad7981191c4358ab932c5cbdbcad723b0b4e88d",
+      "marks": {"97": ".method public dispatchDraw(Landroid/graphics/Canvas;)V", "107": "invoke-super {p0, p1}, Lcom/tencent/mm/ui/widget/DrawnCallBackLinearLayout;->dispatchDraw(Landroid/graphics/Canvas;)V", "149": "->e:Lcom/tencent/mm/ui/tools/qd;", "153": "new-instance p1, Lcom/tencent/mm/ui/tools/od;", "157": "->post(Ljava/lang/Runnable;)Z", "223": ".method public setOndispatchDraw(Lcom/tencent/mm/ui/tools/qd;)V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/tools/od.smali": {
+      "sha256": "9d7fc9c52317210b6864b8c59fd6bb40f3a7ebe40573f28adbb4948fa0de618a",
+      "marks": {"26": ".method public run()V", "31": "->e:Lcom/tencent/mm/ui/tools/qd;", "35": "invoke-interface {v0}, Lcom/tencent/mm/ui/tools/qd;->a()V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/tf.smali": {
+      "sha256": "21de84f071dc41df7b6ef3ded1e061d067a62da896a3530e81d981ed73f9ece7",
+      "marks": {"26": ".method public a()V", "47": "new-instance v2, Lcom/tencent/mm/ui/nl;", "51": "->setAnimationListener(Landroid/view/animation/Animation$AnimationListener;)V", "60": "new-instance v2, Lcom/tencent/mm/ui/ol;", "64": "->setOndispatchDraw(Lcom/tencent/mm/ui/tools/qd;)V", "72": "const-wide/16 v2, 0x5dc", "74": "->i(Ljava/lang/Runnable;J)V"}
+    },
+    "smali_classes17/com/tencent/mm/ui/ol.smali": {
+      "sha256": "17a6727fb30e7179c8f20453114593cf28a91a1d82fd53630e6398fa08fbe957",
+      "marks": {"26": ".method public a()V", "35": "->Z0()Z", "153": "->I0(J)V", "193": "->startAnimation(Landroid/view/animation/Animation;)V", "206": "->startAnimation(Landroid/view/animation/Animation;)V", "213": "->setOndispatchDraw(Lcom/tencent/mm/ui/tools/qd;)V"}
+    },
+    "smali_classes17/com/tencent/mm/ui/nl.smali": {
+      "sha256": "d80e8c1cad6d7f82db365dd8c9cc175b57047a8037dec62c933cf4adb9eab4f5",
+      "marks": {"97": ".method public onAnimationStart(Landroid/view/animation/Animation;)V", "104": "Lcom/tencent/mm/ui/NewChattingTabUI;->b(Lcom/tencent/mm/ui/NewChattingTabUI;)V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/NewChattingTabUI.smali": {
+      "sha256": "ca74fa0b659552e19f7e2528cba739610203c0ed36a48a77817dd2fcc8e6570e",
+      "marks": {"117": ".method public static b(Lcom/tencent/mm/ui/NewChattingTabUI;)V", "148": "->c:Lcom/tencent/mm/ui/tools/TestTimeForChatting;", "152": "const/4 v1, 0x0", "154": "invoke-virtual {v0, v1}, Landroid/view/View;->setTranslationX(F)V", "158": "Lcom/tencent/mm/ui/tools/TestTimeForChatting;->f()V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/conversation/w.smali": {
+      "sha256": "ae7c87abb1433f5bf230ac6924ff217910ee679622d01d223528ded76f13f436",
+      "marks": {"26": ".method public a()V", "43": "new-instance v2, Lcom/tencent/mm/ui/conversation/v;", "47": "->setOndispatchDraw(Lcom/tencent/mm/ui/tools/qd;)V", "56": "->access$800(Lcom/tencent/mm/ui/conversation/BaseConversationUI;)V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/conversation/v.smali": {
+      "sha256": "e3be03826f12fa6fb32602f81c2486248028f3b80c80c03aeec05c814c38fcd3",
+      "marks": {"26": ".method public a()V", "64": "->Z0()Z", "123": "->startChattingViewAnimation()V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/conversation/x.smali": {
+      "sha256": "9ad074fcc80ce373efed0fb9574e34b47fb9b43a63dae37b8b1eb61d5bc77fd3",
+      "marks": {"56": ".method public onAnimationStart(Landroid/view/animation/Animation;)V", "89": "->access$800(Lcom/tencent/mm/ui/conversation/BaseConversationUI;)V"}
+    },
+    "smali_classes11/com/tencent/mm/ui/conversation/BaseConversationUI.smali": {
+      "sha256": "ed2bb899006e2a9cbe29a45a62f22725e6f269e208885680cd7c061f1a0ddf0b",
+      "marks": {"1233": ".method public static access$800(Lcom/tencent/mm/ui/conversation/BaseConversationUI;)V", "1236": "->chattingView:Lcom/tencent/mm/ui/tools/TestTimeForChatting;", "1238": "const/4 v1, 0x0", "1240": "invoke-virtual {v0, v1}, Landroid/view/View;->setTranslationX(F)V", "1244": "Lcom/tencent/mm/ui/tools/TestTimeForChatting;->f()V", "3955": ".method public startChattingViewAnimation()V", "3976": "new-instance v1, Lcom/tencent/mm/ui/conversation/x;", "3980": "->setAnimationListener(Landroid/view/animation/Animation$AnimationListener;)V", "3999": "->startAnimation(Landroid/view/animation/Animation;)V", "4012": "->startAnimation(Landroid/view/animation/Animation;)V"}
+    },
+    "smali_classes10/com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.smali": {
+      "sha256": "2caeda3fecc95351c41ca42b04508b5f63331df883bce84b1acb1007c32e4291",
+      "marks": {"2": ".super Landroidx/recyclerview/widget/RecyclerView;", "463": ".method public onLayout(ZIIII)V", "468": "Landroidx/recyclerview/widget/RecyclerView;->onLayout(ZIIII)V"}
+    },
+    "smali_classes11/com/tencent/mm/pluginsdk/ui/tools/ScrollControlRecyclerView.smali": {
+      "sha256": "ce8f77694a1a4412c66d2f9ff24e1e623b697be3dd6e3af343e24f00c777ef75",
+      "marks": {"2": ".super Lcom/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView;", "130": ".method public onDraw(Landroid/graphics/Canvas;)V", "281": "Landroidx/recyclerview/widget/RecyclerView;->onDraw(Landroid/graphics/Canvas;)V"}
+    },
+    "smali_classes17/androidx/recyclerview/widget/RecyclerView.smali": {
+      "sha256": "d5f521aab83029c8c9b2a762a85eb0510e77451dc675b420816f9673025821fa",
+      "marks": {"3236": ".method V()V", "3241": "RV FullInvalidate", "3305": "RV PartialInvalidate", "6494": ".method public draw(Landroid/graphics/Canvas;)V", "6497": "invoke-super {p0, p1}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V", "6520": "->onDrawOver(Landroid/graphics/Canvas;Landroidx/recyclerview/widget/RecyclerView;Landroidx/recyclerview/widget/h3;)V", "8668": ".method public onDraw(Landroid/graphics/Canvas;)V", "8692": "->onDraw(Landroid/graphics/Canvas;Landroidx/recyclerview/widget/RecyclerView;Landroidx/recyclerview/widget/h3;)V"}
+    },
+    "smali_classes14/com/tencent/mm/ui/widget/MMNeat7extView.smali": {
+      "sha256": "6e4b42ab68333a65b765dc143071825835ac0fcf1eb0996126765a5a7d28d13f",
+      "marks": {"611": ".method public setBackground(Landroid/graphics/drawable/Drawable;)V", "614": "invoke-super {p0, p1}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V", "642": "Landroid/widget/TextView;->setPadding(IIII)V", "648": ".method public setBackgroundResource(I)V", "651": "invoke-super {p0, p1}, Landroid/view/View;->setBackgroundResource(I)V", "679": "Landroid/widget/TextView;->setPadding(IIII)V"}
+    }
+  }
+}

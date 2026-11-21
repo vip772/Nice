@@ -1,0 +1,11 @@
+COMMAND ["python3", "-B", "scripts/check_monet.py", "--production-revision", "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad", "--translated-entry", "quota"]
+Production sources: Git c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: real layout retries the admitted full off-window batch
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.paired(MonetTranslatedEntryChecks.java:62)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.lambda$quota$10(MonetTranslatedEntryChecks.java:166)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.quota(MonetTranslatedEntryChecks.java:166)
+	at com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks.main(MonetTranslatedEntryChecks.java:25)
+EXIT 1

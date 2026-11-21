@@ -1,0 +1,8 @@
+<LinearLayout orientation(0x010100c4)=0x00000000[type=0x10] id(0x010100d0)=@id/m7k(0x7f0a5ba2) background(0x010100d4)=@drawable/azm(0x7f081508) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10]>
+  <LinearLayout gravity(0x010100af)=0x00000011[type=0x11] orientation(0x010100c4)=0x00000000[type=0x10] background(0x010100d4)=?attr/gp(0x7f040397) layout_width(0x010100f4)=0xffffffff[type=0x10] layout_height(0x010100f5)=0xffffffff[type=0x10] minHeight(0x01010140)=@dimen/b1(0x7f0700b3)>
+    <ImageView id(0x010100d0)=@id/h5n(0x7f0a38f8) visibility(0x010100dc)=0x00000002[type=0x10] layout_width(0x010100f4)=0xfffffffe[type=0x10] layout_height(0x010100f5)=0xfffffffe[type=0x10] layout_marginRight(0x010100f9)=@dimen/dv(0x7f070163)>
+    </ImageView>
+    <TextView id(0x010100d0)=@id/o3b(0x7f0a6943) style=@style/s5(0x7f120472)>
+    </TextView>
+  </LinearLayout>
+</LinearLayout>

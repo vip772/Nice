@@ -1,0 +1,180 @@
+{
+  "recorded_at": "2026-11-21T13:34:27.886095+00:00",
+  "baseline": "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+  "scope": "Independent static profile APK/source-contract audit; production writes and JVM/runtime acceptance belong to implementing agent.",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/inspect_apk_resources.py",
+        "--apk",
+        "/storage/emulated/0/微信/微信8078.apk",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/apk",
+        "--ids",
+        "0x7f06000c",
+        "0x7f060008",
+        "0x7f060019",
+        "0x7f0817f6",
+        "0x7f060b5d",
+        "0x7f0600e3",
+        "0x7f0607b2",
+        "0x7f0e054e",
+        "0x7f0403fb",
+        "0x7f0403fc",
+        "--style-attrs",
+        "0x7f0403fb",
+        "0x7f0403fc",
+        "--follow-references",
+        "--xml",
+        "r/p/a2l.xml",
+        "r/z/b8k.xml",
+        "r/p/dpx.xml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.134,
+      "stdout": "{\"entry\": \"r/p/a2l.xml\", \"sha256\": \"23fd01338e57d763fb4b15e17f38bafd4ebd29933419524fe085ddf22c02d7b4\", \"output\": \"r_p_a2l.xml.txt\"}\n{\"entry\": \"r/z/b8k.xml\", \"sha256\": \"4ec5c4f63d585b4f8d620edad743d2ddd1dd2e6585eaddf5a5b0e4ed4ef321e1\", \"output\": \"r_z_b8k.xml.txt\"}\n{\"entry\": \"r/p/dpx.xml\", \"sha256\": \"b7b9a09003558c14321555eb596ba65f2749a24728a74765102d977280c66c4c\", \"output\": \"r_p_dpx.xml.txt\"}\n{\"resource_count\": 73886, \"selected_records\": 18, \"output\": \"/root/workspace/Nice/docs/evidence/monet-color/visible-profile/apk\"}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "java",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/InspectProfilePatchPixels.java",
+        "/storage/emulated/0/微信/微信8078.apk"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.391,
+      "stdout": "Wrote and parsed apk/patch-pixels.json",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/verify_profile_contracts.py",
+        "--apk",
+        "/storage/emulated/0/微信/微信8078.apk",
+        "--dex",
+        "/tmp/wechat8078_dex/classes8.dex",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/native-contract.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.743,
+      "stdout": "PASS actual APK identity, resource aliases, four patch encoded color/alpha contracts, native bytecode references, old production exclusion and profile-layout mismatch",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; paths=[Path('docs/evidence/monet-color/visible-profile')/name for name in ['inspect_apk_resources.py','verify_profile_contracts.py']]; [compile(p.read_text(),str(p),'exec') for p in paths]; print('PASS Python syntax')"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.152,
+      "stdout": "PASS Python syntax",
+      "stderr": ""
+    }
+  ],
+  "all_exit_zero": true,
+  "input_and_evidence_sha256": {
+    "inspect_apk_resources.py": "edeace008e7951faec5b49cf96af1a696a4ff8fc6ef00435c3437eacedc069b5",
+    "InspectProfilePatchPixels.java": "e8c6a49033f68af7a0793f672d08f26f63fdf5063218ee693aeb9d16cbcb415b",
+    "verify_profile_contracts.py": "039bc2402495dba7598cc40e8168e544a444b2a04b35cb740186dccab832a299",
+    "PROFILE_REVIEW.md": "58d539255e0c47975d7d7ee59c13e7e1d648f7466fd549b60aa29a4e4bdb8e08",
+    "native-contract.json": "f51b13111d16afae234699d4a2a37bac3af0ecf82ca0b091ed4cd264ab76c6b1",
+    "apk/resources.json": "adbe24b87faa9a96f323341b5cb0609f4c4f29e275ea24ff30ce5bd0bf451690",
+    "apk/r_p_a2l.xml.txt": "884e47a8d78ff9e6decdb5663aa31612d04b63449345ffc5f83a13b381f95ad5",
+    "apk/r_p_dpx.xml.txt": "d2846b76976521596cbb463a511880833c4eb87c9c3d79c92b7b43449c1f55c3",
+    "apk/r_z_b8k.xml.txt": "7c1597a731be2460e9eb4c49652d666792be484dc26d9cf28201ef3065ec7f63",
+    "apk/patch-pixels.json": "c0e4b217a3a32ebbc0af1ca9459d44489fca0a6399b19a24ae66b802caaf4a7b",
+    "apk/actions/resources.json": "76526530034111f4f33a1c43aa544d5ecb356ef88789592970083a31b92f7eaf",
+    "apk/actions/r_b_b8.xml.txt": "dfab146f3949cdade662a7adc61c8126877dfeb36efa2e4afbcbbbb0fc23e07e",
+    "apk/actions/r_p_c_e.xml.txt": "90aa5c722f27a951714b7120170a35af95ae9a3a87a6ea98fc64e18014a3d643"
+  },
+  "initial_tool_boundary": {
+    "dexsql_rejected_combined_method_and_class": {
+      "exit_code": 2,
+      "resolution": "Use separate mutually exclusive selections; no production or assertions modified."
+    },
+    "gray_png_getRGB": "ImageIO converted encoded grayscale; final pixel tool uses raw Raster samples for PNG type 0/4."
+  },
+  "not_run": [
+    "Gradle",
+    "APK build",
+    "device operations",
+    "CI tracking",
+    "HWUI screenshots",
+    "ART/R8",
+    "device performance"
+  ],
+  "supplementary_action_commands": [
+    {
+      "command": [
+        "python3",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/inspect_apk_resources.py",
+        "--apk",
+        "/storage/emulated/0/微信/微信8078.apk",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/apk/actions",
+        "--ids",
+        "0x7f15002b",
+        "0x7f15005c",
+        "0x7f0e17c1",
+        "0x7f0e15ac",
+        "0x7f0603b4",
+        "0x7f0a15fa",
+        "0x7f0a38f8",
+        "0x7f0a6943",
+        "0x7f110a55",
+        "0x7f110a19",
+        "--follow-references",
+        "--xml",
+        "r/b/b8.xml",
+        "r/p/c_e.xml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.978,
+      "stdout": "{\"entry\": \"r/b/b8.xml\", \"sha256\": \"e036392dbdb11251e40b9ac47832fda78281fe6c63746bb046ccb1906cdb59ab\", \"output\": \"r_b_b8.xml.txt\"}\n{\"entry\": \"r/p/c_e.xml\", \"sha256\": \"3b8e6a538a7fe811d7ef81b76aa09804637a231c4fcdae3386595a2317aa8665\", \"output\": \"r_p_c_e.xml.txt\"}\n{\"resource_count\": 73886, \"selected_records\": 12, \"output\": \"/root/workspace/Nice/docs/evidence/monet-color/visible-profile/apk/actions\"}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/verify_profile_contracts.py",
+        "--apk",
+        "/storage/emulated/0/微信/微信8078.apk",
+        "--dex",
+        "/tmp/wechat8078_dex/classes8.dex",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/monet-color/visible-profile/native-contract.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.756,
+      "stdout": "PASS actual APK identity, resource aliases, four patch encoded color/alpha contracts, native bytecode references, old production exclusion and profile-layout mismatch",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "javap",
+        "-classpath",
+        "/usr/lib/android-sdk/platforms/android-36/android.jar",
+        "android.graphics.PorterDuffColorFilter"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.737,
+      "stdout": "Compiled from \"PorterDuffColorFilter.java\"\npublic class android.graphics.PorterDuffColorFilter extends android.graphics.ColorFilter {\n  public android.graphics.PorterDuffColorFilter(int, android.graphics.PorterDuff$Mode);\n  public boolean equals(java.lang.Object);\n  public int hashCode();\n}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; paths=[Path('docs/evidence/monet-color/visible-profile')/name for name in ['inspect_apk_resources.py','verify_profile_contracts.py']]; [compile(p.read_text(),str(p),'exec') for p in paths]; print('PASS Python syntax')"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.093,
+      "stdout": "PASS Python syntax",
+      "stderr": ""
+    }
+  ]
+}

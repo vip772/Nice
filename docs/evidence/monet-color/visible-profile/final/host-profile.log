@@ -1,0 +1,5 @@
+COMMAND ["python3", "-B", "docs/evidence/monet-color/visible-profile/verify_profile_contracts.py"]
+usage: verify_profile_contracts.py [-h] --apk APK --dex DEX --output OUTPUT
+                                   [--color-dex COLOR_DEX]
+verify_profile_contracts.py: error: the following arguments are required: --apk, --dex, --output
+EXIT 2

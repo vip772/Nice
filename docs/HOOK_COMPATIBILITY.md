@@ -1,3 +1,5 @@
+> 1.0.95莫奈离屏首录／资料页：不新增或替换Hook、不改共享入口和预算。现有整批遍历只对已验证attached/shown聊天子树提前准备；资料页精确dpx结构接入既有hg/hf背景，动作蓝与th5.d/th5.b Paint仅在实际可证语义下比较恢复。背景after／沉浸交接、实际原生SVG和双向生命周期、本地关联验证与实机性能边界见[本轮审查](evidence/monet-color/visible-profile/REVIEW.md)。31修改／11after、4MiB／2048／32保持。
+
 > 1.0.94莫奈完整UI修复：新增13个精确修改与3个ImageView成功观察，31修改／11after／45句柄；WindowManager独立根与父窗token、attachViewToParent、dispatchOnDraw、颜色叶失效和tint交接均有受管理所有权。模块快照经各自生命周期刷新，RuntimeServices独占及共享白名单保持，4MiB／2048／32不扩大。目标、旧生产失败、本地关联验证和ART／像素／性能边界见[完整审查](evidence/monet-color/complete-ui/REVIEW.md)。
 
 > 1.0.88莫奈稳定性：移除setBackground／setBackgroundResource两个修改包装，改与沉浸共享View.setBackgroundDrawable(Drawable)／setBackgroundColor(int)成功观察；新增onViewRemoved(View)受管理回收；MMActivity.setActionbarColor观察替换成实际ha.p0(int)。18修改／5after，不改共享白名单／RuntimeServices，host执行一次、原异常、两序80轮及失败卸载计费均有回归；标题层在沉浸捕获前交接。见[稳定性审查](evidence/monet-color/stability/REVIEW.md)。

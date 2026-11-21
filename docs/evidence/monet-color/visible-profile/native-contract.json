@@ -1,0 +1,109 @@
+{
+  "scope": "Static APK/DEX/baseline contracts only. No live hierarchy, HWUI pixels, ART, R8 or performance acceptance.",
+  "baseline": "c0dbde8ae686b94a9fc21b1c04f1d459f0d133ad",
+  "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "resources_arsc_sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6",
+  "classes8_dex_sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+  "classes6_dex_sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+  "icon_color_method": {
+    "descriptor": "Lcom/tencent/mm/ui/zk;->f(Landroid/graphics/drawable/Drawable;I)Landroid/graphics/drawable/Drawable;",
+    "decoded_text_sha256": "007766889fd1e7ea5143f66fb38bf2c8b93bdc1975310d45b467502f87894539",
+    "decoded_line_count": 28,
+    "semantics": "mutate().setColorFilter(new PorterDuffColorFilter(opaque RGB,SRC_ATOP)); drawable alpha is original color alpha; no custom Paint field."
+  },
+  "profile_action_contract": {
+    "preference_xml": "r/b/b8.xml",
+    "layout": "r/p/c_e.xml",
+    "root": "LinearLayout/0x7f0a5ba2; send-only root rewritten to 0x7f0a15fa",
+    "inner": "unnumbered LinearLayout",
+    "title": "TextView/0x7f0a6943",
+    "icon": "ImageView/0x7f0a38f8",
+    "original_color": "color/fp->Link_100: default #ff576b95, night #ff7d90a9",
+    "semantic_scope": "Native profile ButtonPreference action rows; default root is shared by voip, say-hi, add/accept actions, not unique to voip.",
+    "icon_boundary": "Raw host SVG has an explicit SRC_ATOP color filter. IMAGE tint alone has not been shown to supersede this filter. Public SDK36 PorterDuffColorFilter lacks color/mode getters."
+  },
+  "dexsql_version": "dexsql 0.1.1",
+  "decoded_methods": [
+    {
+      "purpose": "ordinary_and_story_background",
+      "descriptor": "Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->x7()V",
+      "decoded_text_sha256": "3a1ac36b91ca1c819988b65d5a1d7800637a0628aa1faf6d8a707d5542e89a6e",
+      "decoded_line_count": 196
+    },
+    {
+      "purpose": "story_setup",
+      "descriptor": "Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->t7()V",
+      "decoded_text_sha256": "5344f9b407b77c14c94e1f6bec47001a47e3796a83c4c2eb647d0879b72d2b8c",
+      "decoded_line_count": 164
+    },
+    {
+      "purpose": "main_layout",
+      "descriptor": "Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->getLayoutView()Landroid/view/View;",
+      "decoded_text_sha256": "74522560793d9dd4d1556b1ab33befa831b398106c6eceaccc305b5956811f5e",
+      "decoded_line_count": 20
+    },
+    {
+      "purpose": "header_bind",
+      "descriptor": "Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;->B(Landroid/view/View;)V",
+      "decoded_text_sha256": "57c566a83c26933642cb35692390585278038d6a1530142bc3de82c65de01330",
+      "decoded_line_count": 1553
+    },
+    {
+      "purpose": "header_holder",
+      "descriptor": "Lqy3/ab;-><init>(Lcom/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference;Landroid/view/View;)V",
+      "decoded_text_sha256": "759bd6960ad107df73a27eeb5e413ec95223be59658676276b21f6d08f77548f",
+      "decoded_line_count": 430
+    },
+    {
+      "purpose": "action_config",
+      "descriptor": "Lcom/tencent/mm/plugin/profile/m0;->Q(Lcom/tencent/mm/ui/base/preference/q;Lcom/tencent/mm/storage/y3;ZI)Z",
+      "decoded_text_sha256": "e8bfa0771c01c509603eb3ee988c0629a52b0d34929195d213b4631e3d54b0c2",
+      "decoded_line_count": 1825
+    },
+    {
+      "purpose": "action_bind",
+      "descriptor": "Lcom/tencent/mm/ui/base/preference/ButtonPreference;->B(Landroid/view/View;)V",
+      "decoded_text_sha256": "d259347b5ac4cd9cbdba6b5b1eacd47bc797f381b312f401be33a2178878685e",
+      "decoded_line_count": 51
+    },
+    {
+      "purpose": "action_create",
+      "descriptor": "Lcom/tencent/mm/ui/base/preference/ButtonPreference;->C(Landroid/view/ViewGroup;)Landroid/view/View;",
+      "decoded_text_sha256": "123282cf69a5b66ee2028cbd6aac948f56356e55000a344c0482bac43ac8830c",
+      "decoded_line_count": 15
+    }
+  ],
+  "layouts": [
+    {
+      "entry": "r/p/a2l.xml",
+      "sha256": "23fd01338e57d763fb4b15e17f38bafd4ebd29933419524fe085ddf22c02d7b4"
+    },
+    {
+      "entry": "r/p/dpx.xml",
+      "sha256": "b7b9a09003558c14321555eb596ba65f2749a24728a74765102d977280c66c4c"
+    },
+    {
+      "entry": "r/z/b8k.xml",
+      "sha256": "4ec5c4f63d585b4f8d620edad743d2ddd1dd2e6585eaddf5a5b0e4ed4ef321e1"
+    }
+  ],
+  "baseline_sources": [
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+      "sha256": "3210a4467dce587cae55ba5bc543faaf57c991951873fbb3a36eb11bc4f7b6e6"
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetDrawableTheme.java",
+      "sha256": "7a1a79516b96ad69d3e45d708872bf5edc4b5a41750209cb7ee9fd91e9ba1f2e"
+    }
+  ],
+  "observed_contracts": {
+    "ordinary_profile": "ContactInfoUI.x7 no active story branch uses el.d(context, attr/hg=0x7f0403fc), assigned to field s:PullDownListView.",
+    "story_profile": "ContactInfoUI.x7 can use attr/hf=0x7f0403fb or clear s background; t7 also sets hf then may clear it.",
+    "profile_layout": "ProfileDispatchTouchEventLayout/jlw(0x7f0a49b4) > LinearLayout/jlv(0x7f0a49b3) > unnumbered RelativeLayout > exact PullDownListView/android.R.id.list.",
+    "head_shape": "a2l has transparent root color/a9e; image/0x7f0a14f4 has shape b8k whose solid color/c is white or night #191919. This is not evidence of bitmap avatar recoloring.",
+    "old_gate": "Known patch hashes are already registered, but only isMeList admits BACKGROUND and the two-tone story patch. That root is 0x7f0a5403, unlike profile root 0x7f0a49b4.",
+    "opaque_boundary": "ao1/ao2 are opaque in every encoded pixel; anz/ao0 contain 184 fully transparent rows and must not make an unconditional effective-background claim."
+  },
+  "result": "PASS actual APK identity, resource aliases, four patch encoded color/alpha contracts, native bytecode references, old production exclusion and profile-layout mismatch"
+}

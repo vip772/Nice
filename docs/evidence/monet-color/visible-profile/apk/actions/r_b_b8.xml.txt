@@ -1,0 +1,64 @@
+<PreferenceScreen>
+  <com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference key(0x7f040314)="contact_profile_header_normal" layout(0x7f04032a)=@layout/a2l(0x7f0e0567)>
+  </com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference>
+  <PreferenceSmallCategory key(0x7f040314)="contact_profile_set_des_category">
+  </PreferenceSmallCategory>
+  <KeyValuePreference key(0x7f040314)="contact_profile_setting_desc" layout(0x7f04032a)=@layout/byv(0x7f0e15ac)>
+  </KeyValuePreference>
+  <com.tencent.mm.plugin.profile.ui.FriendProfilePreference key(0x7f040314)="contact_profile_info_profile" layout(0x7f04032a)=@layout/byv(0x7f0e15ac)>
+  </com.tencent.mm.plugin.profile.ui.FriendProfilePreference>
+  <KeyValuePreference key(0x7f040314)="contact_profile_setting_permission" layout(0x7f04032a)=@layout/byv(0x7f0e15ac)>
+  </KeyValuePreference>
+  <PreferenceSmallCategory key(0x7f040314)="contact_info_category_1">
+  </PreferenceSmallCategory>
+  <KeyValuePreference key(0x7f040314)="contact_info_signature" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/bhc(0x7f101164)>
+  </KeyValuePreference>
+  <com.tencent.mm.pluginsdk.ui.preference.SnsPreference key(0x7f040314)="contact_profile_sns" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/bhd(0x7f101165)>
+  </com.tencent.mm.pluginsdk.ui.preference.SnsPreference>
+  <PreferenceSmallCategory key(0x7f040314)="contact_info_category_1_openim">
+  </PreferenceSmallCategory>
+  <com.tencent.mm.pluginsdk.ui.preference.FinderPreference key(0x7f040314)="contact_profile_finder" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/cfj(0x7f101920)>
+  </com.tencent.mm.pluginsdk.ui.preference.FinderPreference>
+  <com.tencent.mm.pluginsdk.ui.preference.FinderRecentLikePreference key(0x7f040314)="contact_profile_finder_recent_like" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/cg3(0x7f101938)>
+  </com.tencent.mm.pluginsdk.ui.preference.FinderRecentLikePreference>
+  <KeyValuePreference key(0x7f040314)="contact_profile_source" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/biq(0x7f1011bb)>
+  </KeyValuePreference>
+  <KeyValuePreference key(0x7f040314)="contact_info_invite_source" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/be5(0x7f1010c2)>
+  </KeyValuePreference>
+  <PreferenceSmallCategory key(0x7f040314)="line1">
+  </PreferenceSmallCategory>
+  <KeyValuePreference key(0x7f040314)="contact_profile_info_from" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title(0x7f0405c3)=@string/m_x(0x7f104566)>
+  </KeyValuePreference>
+  <com.tencent.mm.ui.base.preference.ButtonPreference btn_icon(0x7f0400d6)=@raw/profile_chat_icon(0x7f110a55) btn_title(0x7f0400d7)=@string/hnh(0x7f104749) icon_color(0x7f0402be)=@color/fp(0x7f0603b4) key(0x7f040314)="contact_profile_send" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title_color(0x7f0405d1)=@color/fp(0x7f0603b4)>
+  </com.tencent.mm.ui.base.preference.ButtonPreference>
+  <com.tencent.mm.ui.base.preference.ButtonPreference btn_title(0x7f0400d7)=@string/bgv(0x7f101150) key(0x7f040314)="contact_profile_say_hi" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title_color(0x7f0405d1)=@color/fp(0x7f0603b4)>
+  </com.tencent.mm.ui.base.preference.ButtonPreference>
+  <com.tencent.mm.ui.base.preference.ButtonPreference btn_icon(0x7f0400d6)=@raw/phone_video_regular(0x7f110a19) btn_title(0x7f0400d7)=@string/ho3(0x7f104769) icon_color(0x7f0402be)=@color/fp(0x7f0603b4) key(0x7f040314)="contact_profile_voip" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title_color(0x7f0405d1)=@color/fp(0x7f0603b4)>
+  </com.tencent.mm.ui.base.preference.ButtonPreference>
+  <com.tencent.mm.ui.base.preference.ButtonPreference btn_title(0x7f0400d7)=@string/bbh(0x7f101009) key(0x7f040314)="contact_profile_add_contact" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title_color(0x7f0405d1)=@color/fp(0x7f0603b4)>
+  </com.tencent.mm.ui.base.preference.ButtonPreference>
+  <com.tencent.mm.ui.base.preference.ButtonPreference btn_title(0x7f0400d7)=@string/bj7(0x7f1011cf) key(0x7f040314)="contact_profile_accept_contact" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title_color(0x7f0405d1)=@color/fp(0x7f0603b4)>
+  </com.tencent.mm.ui.base.preference.ButtonPreference>
+  <com.tencent.mm.ui.base.preference.ButtonPreference btn_title(0x7f0400d7)=@string/bj8(0x7f1011d0) key(0x7f040314)="contact_profile_accept_contact_by_wework" layout(0x7f04032a)=@layout/byv(0x7f0e15ac) title_color(0x7f0405d1)=@color/fp(0x7f0603b4)>
+  </com.tencent.mm.ui.base.preference.ButtonPreference>
+  <PreferenceSmallCategory key(0x7f040314)="line6">
+  </PreferenceSmallCategory>
+  <PreferenceSmallCategory key(0x7f040314)="line7">
+  </PreferenceSmallCategory>
+  <com.tencent.mm.ui.base.preference.TextPreference key(0x7f040314)="contact_profile_has_forward_hint">
+  </com.tencent.mm.ui.base.preference.TextPreference>
+  <PreferenceSmallCategory key(0x7f040314)="line2">
+  </PreferenceSmallCategory>
+  <PreferenceSmallCategory key(0x7f040314)="line4">
+  </PreferenceSmallCategory>
+  <com.tencent.mm.ui.base.preference.TextPreference key(0x7f040314)="contact_profile_hint">
+  </com.tencent.mm.ui.base.preference.TextPreference>
+  <com.tencent.mm.ui.base.preference.PreferenceCategory key(0x7f040314)="line3">
+  </com.tencent.mm.ui.base.preference.PreferenceCategory>
+  <com.tencent.mm.plugin.profile.ui.MultiButtonPreference key(0x7f040314)="contact_profile_multi_button">
+  </com.tencent.mm.plugin.profile.ui.MultiButtonPreference>
+  <com.tencent.mm.ui.base.preference.PreferenceCategory key(0x7f040314)="line5">
+  </com.tencent.mm.ui.base.preference.PreferenceCategory>
+  <com.tencent.mm.ui.base.preference.TextPreference key(0x7f040314)="contact_profile_wechat_info">
+  </com.tencent.mm.ui.base.preference.TextPreference>
+</PreferenceScreen>
