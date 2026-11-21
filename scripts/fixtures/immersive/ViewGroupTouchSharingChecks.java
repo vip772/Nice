@@ -225,8 +225,8 @@ public final class ViewGroupTouchSharingChecks {
       observation.close();
       empty(services);
       var handles = (ResourceBudget) field(services, RuntimeServices.class, "handles");
-      long limit =
-          new FeatureResourcePlan(FeatureDefinitions.all()).handlePartitions().get(DETAILS);
+      var plan = new FeatureResourcePlan(FeatureDefinitions.all());
+      long limit = plan.handlePartitions().get(DETAILS);
       var full = handles.reserve(DETAILS, limit);
       refuses(() -> services.modify(TARGET, DETAILS, FeatureInvocation::proceed));
       check(
@@ -234,7 +234,8 @@ public final class ViewGroupTouchSharingChecks {
           "Caller quota rejects before physical install");
       full.close();
       empty(services);
-      full = handles.reserve("view_group_touch_sharing", 1);
+      String adapter = "view_group_touch_sharing";
+      full = handles.reserve(adapter, plan.handlePartitions().get(adapter));
       refuses(() -> services.modify(TARGET, DETAILS, FeatureInvocation::proceed));
       check(targets(services).size() == 0, "Adapter handle refusal rolls back physical slot");
       full.close();

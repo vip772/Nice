@@ -1,0 +1,453 @@
+{
+  "versionName": "8.0.78",
+  "versionCode": 3180,
+  "apk": {
+    "path": "/storage/emulated/0/微信/微信8078.apk",
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+    "size": 280614450,
+    "dex_sha256": {
+      "classes11.dex": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "classes16.dex": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3"
+    },
+    "resources_arsc_sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6"
+  },
+  "scope": "Read-only original APK/DexSQL/resource identities. No live hierarchy, pixels, ART, R8, or performance acceptance.",
+  "field_declarations": [
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "e",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->e:Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "i",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->i:Landroid/widget/LinearLayout;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "n",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->n:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "o",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->o:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "p",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->p:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "q",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->q:Landroid/widget/TextView;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "r",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->r:Lcom/tencent/mm/ui/widget/imageview/WeImageView;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "s",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->s:Lcom/tencent/mm/ui/widget/imageview/WeImageView;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+      "x",
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->x:I",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+      "B",
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;->B:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+      "C",
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;->C:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+      "F",
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;->F:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+      "i",
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;->i:Lcom/tencent/mm/plugin/taskbar/ui/s;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+      "m",
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;->m:Lcom/tencent/mm/plugin/taskbar/ui/r;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+      "s",
+      "Lcom/tencent/mm/ui/conversation/ConversationListView;->s:I",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+      "H2",
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->H2:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+      "K2",
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->K2:Landroid/view/View;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+      "Y2",
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->Y2:Lcom/tencent/mm/plugin/taskbar/ui/s;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+      "Z2",
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->Z2:Lcom/tencent/mm/plugin/taskbar/ui/r;",
+      "1"
+    ],
+    [
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+      "v2",
+      "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->v2:I",
+      "1"
+    ]
+  ],
+  "fake_p_references": [
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->d(Landroid/content/Context;)V",
+      "put"
+    ],
+    [
+      "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->o()V",
+      "get"
+    ]
+  ],
+  "methods": {
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->d(Landroid/content/Context;)V": {
+      "body_sha256": "d5753deff8dd874b896c6618cde94e2b19830a799581242b597155fd7b612a59",
+      "body_lines": 210,
+      "required_tokens": [
+        "0x7f0e1ca4",
+        "0x7f0e1ca5",
+        "0x7f0a1620",
+        "->o:Landroid/view/View;",
+        "->p:Landroid/view/View;",
+        "0x1020014",
+        "->q:Landroid/widget/TextView;",
+        "0x7f0a5d37",
+        "0x7f0a52d7",
+        "->addView(Landroid/view/View;II)V"
+      ]
+    },
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setActionBar(Landroid/view/View;)V": {
+      "body_sha256": "f4dd368c913b13be44a4782adca49a65f94684622112c5107c020250e932e88e",
+      "body_lines": 8,
+      "required_tokens": [
+        "->n:Landroid/view/View;",
+        "->p()V"
+      ]
+    },
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->p()V": {
+      "body_sha256": "cddc843cbef1c1752af899e3cd8cb10e2ea736c96869d914deca45940c201d71",
+      "body_lines": 88,
+      "required_tokens": [
+        "->n:Landroid/view/View;",
+        "->getLocationOnScreen([I)V",
+        "updateFakeActionBarLeftMargin",
+        "->o:Landroid/view/View;",
+        "->setVisibility(I)V"
+      ]
+    },
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->o()V": {
+      "body_sha256": "5ddcc1456e38356ab22432d9f0b10ea065a37665e785bc047099177cb5990ad4",
+      "body_lines": 155,
+      "required_tokens": [
+        "->p:Landroid/view/View;",
+        "Landroid/widget/FrameLayout$LayoutParams;",
+        "->setMargins(IIII)V",
+        "->o:Landroid/view/View;",
+        "updateActionBarSafeArea",
+        "->setVisibility(I)V"
+      ]
+    },
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->q(I)V": {
+      "body_sha256": "0277ecc3cc260bf3e9c6b49a7b6482f20db804754067b760130da2746cfe26f3",
+      "body_lines": 23,
+      "required_tokens": [
+        "->x:I",
+        "->i:Landroid/widget/LinearLayout;",
+        "->topMargin:I",
+        "->z:Lcom/tencent/mm/plugin/appbrand/widget/desktop/AppBrandDesktopContainerView;"
+      ]
+    },
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->onMeasure(II)V": {
+      "body_sha256": "53dbc8787214b5eb004c6e1670e897b4f8a516529b2fb72f2d3842b7ceb25f90",
+      "body_lines": 82,
+      "required_tokens": [
+        "->F:Z",
+        "->H:I",
+        "->I:I",
+        "->J:I",
+        "Landroid/widget/RelativeLayout;->onMeasure(II)V"
+      ]
+    },
+    "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->h(Landroid/content/res/Configuration;)V": {
+      "body_sha256": "392f1ec5b1e249b2fa931b40e7dd582dc73c6e3e1f7118a9a56d4f7fac7e7e90",
+      "body_lines": 111,
+      "required_tokens": [
+        "->o:Landroid/view/View;",
+        "->setVisibility(I)V",
+        "Lcom/tencent/mm/plugin/taskbar/ui/r0;",
+        "->postDelayed(Ljava/lang/Runnable;J)Z"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/ConversationListView;->y()V": {
+      "body_sha256": "1c2d9f6adc6d77ee8796725c9dc265c2f40c9863081c94685af26c73b6e878d9",
+      "body_lines": 116,
+      "required_tokens": [
+        "0x7f0a00d4",
+        "->C:Landroid/view/View;",
+        "0x7f0a6bf2",
+        "->F:Landroid/view/View;"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/ConversationListView;->onScroll(Landroid/widget/AbsListView;III)V": {
+      "body_sha256": "e30bb37509b9bd06491b48f936dc336833f2784b8f10789a642bfa0dcd1c91e7",
+      "body_lines": 262,
+      "required_tokens": [
+        "->C:Landroid/view/View;",
+        "->setTranslationY(F)V",
+        "->s:I",
+        "->I:I"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/ConversationListView;->C()V": {
+      "body_sha256": "cb7fb224d284cf3a3411b0f3cba44ffe3ccf4bed0c1c72133fad07b8461323c4",
+      "body_lines": 63,
+      "required_tokens": [
+        "->s:I",
+        "Lcom/tencent/mm/plugin/taskbar/ui/b0;->n:I",
+        "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->q(I)V"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->v1()V": {
+      "body_sha256": "2379becccac0f2c03584e184aece84f85e7a74a807e4dcedcead852fa590dfc9",
+      "body_lines": 83,
+      "required_tokens": [
+        "0x7f0a00d4",
+        "->H2:Landroid/view/View;",
+        "0x7f0a6bf2",
+        "->K2:Landroid/view/View;"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->y1()V": {
+      "body_sha256": "1f6b9413bbd0419fd0e6e3e9b4b0cf42ac8dc0489bd3a712eded149334acf055",
+      "body_lines": 61,
+      "required_tokens": [
+        "->v2:I",
+        "Lcom/tencent/mm/plugin/taskbar/ui/b0;->n:I",
+        "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->q(I)V"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->u1()V": {
+      "body_sha256": "033273503dd314d3ee3b2cf5c2688145f01ac46d66e8c47ba319a6af1ca6c967",
+      "body_lines": 58,
+      "required_tokens": [
+        "->H2:Landroid/view/View;",
+        "->setTranslationY(F)V",
+        "->setVisibility(I)V"
+      ]
+    },
+    "Lpo5/y;->onScrolled(Landroidx/recyclerview/widget/RecyclerView;II)V": {
+      "body_sha256": "e9d8b96ed3d7368b7323781f7dc0a3bfbbadf4617f0a063fb5165fdf54657f9d",
+      "body_lines": 300,
+      "required_tokens": [
+        "->H2:Landroid/view/View;",
+        "->setTranslationY(F)V",
+        "->v2:I",
+        "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->m(FII)V"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/ConversationListView;->getFirstHeaderVisible()I": {
+      "body_sha256": "878e96f5cba4e52f7e03821f11f7917ebf4e12be835f48734eda4504a9b30d9c",
+      "body_lines": 49,
+      "required_tokens": [
+        "->i:Lcom/tencent/mm/plugin/taskbar/ui/s;",
+        "FixedViewInfo;->view:Landroid/view/View;",
+        "->getVisibility()I"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/p3;->M(Lhu5/k;)V": {
+      "body_sha256": "becc4ae4c1a645ffa98dcb225696ed7b05d84ce6143757c66005e6f37c78d95b",
+      "body_lines": 68,
+      "required_tokens": [
+        "->a:Lcom/tencent/mm/ui/conversation/ConversationListView;",
+        "new-instance",
+        "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+        "->i:Lcom/tencent/mm/plugin/taskbar/ui/s;",
+        "->addHeaderView(Landroid/view/View;)V"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->w1(Lhu5/k;)V": {
+      "body_sha256": "e0f903c0345e20820df94ee98d29a2bcc65e2e3e38a70a5e2bfec1d03a0f9844",
+      "body_lines": 90,
+      "required_tokens": [
+        "new-instance",
+        "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;",
+        "->Y2:Lcom/tencent/mm/plugin/taskbar/ui/s;",
+        "->addHeaderView(Landroid/view/View;)V"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->getFirstHeaderVisible()I": {
+      "body_sha256": "a87fce43652b6dc529f665cdbe63e11080bd049b6edeedab2fc9d03d02a0c08f",
+      "body_lines": 54,
+      "required_tokens": [
+        "->Y2:Lcom/tencent/mm/plugin/taskbar/ui/s;",
+        "->n0(I)Lvv5/w;",
+        "->getVisibility()I"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/MainUI;->J0()V": {
+      "body_sha256": "9fb0c5aaa134047d5e8672d9f3445f4786cb382abfd5c9bd882a02b185722c7a",
+      "body_lines": 59,
+      "required_tokens": [
+        "initListViewPadding actionBarHeight",
+        "->z()Z",
+        "->F0(II)V"
+      ]
+    },
+    "Lcom/tencent/mm/ui/conversation/MainUI;->F0(II)V": {
+      "body_sha256": "f75ee24e45cc015df5df8197d7609799a394fdbe1bf221b8142608e1adeef889",
+      "body_lines": 84,
+      "required_tokens": [
+        "->topMargin:I",
+        "->r:Landroid/view/View;",
+        "setStatusBarMaskView height"
+      ]
+    }
+  },
+  "layouts": {
+    "cxv": {
+      "resource_id": "0x7f0e1ca4",
+      "entry": "r/p/cxv.xml",
+      "sha256": "394d0fae2a54b91da5bf70644c264bdfc984896da8928baf589cc662a5860ca0",
+      "decoded_sha256": "43d65e5330dd867fa537786e1d49ce9320108ced5e81b78f54676aab2091a19e"
+    },
+    "cxw": {
+      "resource_id": "0x7f0e1ca5",
+      "entry": "r/p/cxw.xml",
+      "sha256": "2a534e7d5a85e8cc710ce1beb3e6c352c1e2a8a29eabf3cb761fb7e6ca14d63c",
+      "decoded_sha256": "fcf4cf303203489a1e30360f39ffef708392c7be6a20129ea0a46dfacd3c6d1d"
+    },
+    "bvn": {
+      "resource_id": "0x7f0e14b3",
+      "entry": "r/p/bvn.xml",
+      "sha256": "36bd8cc9ff122c9b3859e279805858b35dc494e42cf4bbe5a53d113962ead3f4",
+      "decoded_sha256": "6db0066a125cc23d26516f410c36274ed1ef11e85b4bb905ec2fa94a4de95a0d"
+    },
+    "bn": {
+      "resource_id": "0x7f0e0078",
+      "entry": "r/p/bn.xml",
+      "sha256": "9919de3e285641f3480eac6607ad395a220c55bc7966837545631b00d773320c",
+      "decoded_sha256": "9104ad5e7ad234f6b6cf9d73d3daf0ddbeb7b2626a76c092852253c89c406fd9"
+    }
+  },
+  "resource_records": {
+    "0x7f0e1ca4": [
+      {
+        "id": "0x7f0e1ca4",
+        "package": "com.tencent.mm",
+        "type": "layout",
+        "name": "cxv",
+        "config": "unspecified",
+        "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "value_type": "0x03",
+        "data": "0x00002a3f",
+        "value": "r/p/cxv.xml"
+      }
+    ],
+    "0x7f0e1ca5": [
+      {
+        "id": "0x7f0e1ca5",
+        "package": "com.tencent.mm",
+        "type": "layout",
+        "name": "cxw",
+        "config": "unspecified",
+        "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "value_type": "0x03",
+        "data": "0x00002a40",
+        "value": "r/p/cxw.xml"
+      }
+    ],
+    "0x7f0e14b3": [
+      {
+        "id": "0x7f0e14b3",
+        "package": "com.tencent.mm",
+        "type": "layout",
+        "name": "bvn",
+        "config": "unspecified",
+        "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "value_type": "0x03",
+        "data": "0x00002322",
+        "value": "r/p/bvn.xml"
+      }
+    ],
+    "0x7f0e0078": [
+      {
+        "id": "0x7f0e0078",
+        "package": "com.tencent.mm",
+        "type": "layout",
+        "name": "bn",
+        "config": "unspecified",
+        "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "value_type": "0x03",
+        "data": "0x00001146",
+        "value": "r/p/bn.xml"
+      }
+    ],
+    "0x7f07049b": [
+      {
+        "id": "0x7f07049b",
+        "package": "com.tencent.mm",
+        "type": "dimen",
+        "name": "ma",
+        "config": "unspecified",
+        "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "value_type": "0x05",
+        "data": "0x00003801"
+      }
+    ]
+  },
+  "identity": {
+    "fixed_title": "ConversationListView.C / ConversationRecyclerView.H2 resolves root id/ei=0x7f0a00d4 (ActionBarContainer); TaskBarContainer.n is assigned this View by setActionBar(View).",
+    "scrollable_copy": "TaskBarContainer.o is the separately inflated cxw FrameLayout; .p is its RelativeLayout/id/cg7=0x7f0a1620. .q text, .r search and .s plus are children of that separate layout.",
+    "exact_lookup": "Worker-resolve TaskBarContainer.p:View and o:View. Validate p exact RelativeLayout/id0x1620, p.parent === o, o.parent FrameLayout/id0x047a under same exact TaskBarContainer; never infer from arbitrary matching text or top title id.",
+    "geometry": "cxw root is FrameLayout: fake RelativeLayout p is 56dp and overlays sibling TaskBarBottomView/wi (56dp), it is not a separate linear row. Its cxv FrameLayout/wk host is independently fixed at dimen/ma=56dp. GONE removes p from layout; changing p height to zero alone does not collapse the sibling/parent (nor should the TaskBar header be globally collapsed).",
+    "offset": "TaskBarContainer.q(I) updates x and i.topMargin plus desktop.z.d.topMargin only. Native list C / recycler y1 synchronizes s/v2 and animController.n then calls q; no dependency on fake p/o measured height.",
+    "host_rewrites": "p field is only assigned by d and read by safe-area o; direct whole-APK field access query found no native visibility setter through p. o wrapper is independently shown by p()/o() and hidden during configuration h(); showing o does not override a GONE p.",
+    "minimal_reversible_scope": "Suppress only verified fake p with an owner-scoped reversible visibility lease while pinned groups active; retain true fixed n/C/H2 and bar, TaskBarView/BottomView, wrapper geometry, open state, selection/offset callbacks. Existing sidepanel writes to the same p require shared lease semantics; do not restore VISIBLE while another owner still suppresses it.",
+    "neighbours": "Do not remove entire TaskBarContainer or native header, force-close appbrand, hide fixed title anchors ez/hb/ih/ei, clear homepage extension headers, or change immersive backgrounds. Unknown owner/tree mismatch rejects suppression. Touch, animation, multiwindow and pixel geometry remain device tests."
+  }
+}

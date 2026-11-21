@@ -27,6 +27,37 @@ public interface SharedPreferences {
  public void addHeaderView(android.view.View v,Object data,boolean selectable){headers++;owned.add(v);v.parent(this);}
  public boolean removeHeaderView(android.view.View v){if(failRemove)throw new IllegalStateException("header removal fixture");if(owned.remove(v)){headers--;v.parent(null);return true;}return false;}
 }'''
+    result['android/widget/RelativeLayout.java'] = '''package android.widget;
+import android.content.Context;
+import android.view.ViewGroup;
+public class RelativeLayout extends ViewGroup {
+    public RelativeLayout(Context context) { super(context); }
+}'''
+    result['com/tencent/mm/plugin/taskbar/ui/s.java'] = 'package com.tencent.mm.plugin.taskbar.ui; public interface s {}'
+    result['com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java'] = '''package com.tencent.mm.plugin.taskbar.ui;
+import android.content.Context;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.RelativeLayout;
+public class TaskBarContainer extends RelativeLayout implements s {
+    public View o, p;
+    public TaskBarContainer(Context context) {
+        super(context);
+        RelativeLayout root = new RelativeLayout(context);
+        FrameLayout bottomHost = new FrameLayout(context);
+        bottomHost.setId(0x7f0a047a);
+        FrameLayout wrapper = new FrameLayout(context);
+        RelativeLayout title = new RelativeLayout(context);
+        title.setId(0x7f0a1620);
+        wrapper.addView(title);
+        bottomHost.addView(wrapper);
+        root.addView(bottomHost);
+        addView(root);
+        o = wrapper;
+        p = title;
+    }
+    public void q(int size) {}
+}'''
     result['com/tencent/mm/ui/conversation/ConversationListView.java'] = 'package com.tencent.mm.ui.conversation;public class ConversationListView extends android.widget.ListView {public int attaches;public ConversationListView(android.content.Context c){super(c);}public void onAttachedToWindow(){attaches++;}}'
     result['com/tencent/mm/ui/conversation/o2.java'] = '''package com.tencent.mm.ui.conversation;public class o2 extends android.widget.BaseAdapter {
  public android.view.View received;public int calls;public boolean failing;public android.view.View getView(int p,android.view.View v,android.view.ViewGroup parent){calls++;received=v;if(failing)throw new IllegalStateException("host view failure");return v;}}

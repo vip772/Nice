@@ -17,6 +17,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
+import com.nice.mm.runtime.host.home.HomeScrollTitleSuppression
 import com.nice.mm.runtime.host.sidepanel.PanelLog as HLog
 import com.nice.mm.runtime.host.sidepanel.PanelReflection as KavaReflector
 import com.nice.mm.runtime.host.sidepanel.PanelServices as FeatureContext
@@ -38,8 +39,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     private val handler = context.main
     private val sessions = Collections.synchronizedMap(WeakHashMap<Activity, Session>())
 
-    private val scrollTitleSessions = WeakHashMap<View, Session>()
-    private var restoringScrollTitles = false
+    private var scrollTitleContract: HomeScrollTitleSuppression.Contract? = null
     private val prefs = context.preferences
     private val listener =
         android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -73,19 +73,13 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         val launcher =
             KavaReflector.loadClass("com.tencent.mm.ui.LauncherUI", context.hostClassLoader())
                 ?: return
+        scrollTitleContract = runCatching {
+            HomeScrollTitleSuppression.Contract(context.hostClassLoader())
+        }.onFailure(context.feature::report).getOrNull()
         context.feature.modify(
             View::class.java.getDeclaredMethod("setVisibility", Int::class.javaPrimitiveType!!)
         ) { call ->
-            if (!isActive() || Looper.myLooper() != Looper.getMainLooper())
-                return@modify call.proceed()
-            val view = call.receiver() as? View
-            val session =
-                if (isActive() && !restoringScrollTitles) scrollTitleSessions[view] else null
-            if (session != null && view != null) {
-                session.recordScrollTitleVisibility(view, call.argument(0) as Int)
-                if (session.hideScrollTitle()) call.argument(0, View.GONE)
-            }
-            call.proceed()
+            if (isActive()) HomeScrollTitleSuppression.intercept(call) else call.proceed()
         }
         hook(launcher, "onCreate", arrayOf(Bundle::class.java)) {
             (it.thisObject as? Activity)?.let(::attach)
@@ -232,7 +226,6 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                 context.feature.report(error)
             }
         }
-        if (sessions.isEmpty()) scrollTitleSessions.clear()
         failure?.let { throw it }
     }
 
@@ -366,26 +359,11 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         private val replacedTitles = WeakHashMap<View, Int>()
-        private val scrollTitles = WeakHashMap<View, Int>()
+        private var scrollTitleLease: HomeScrollTitleSuppression.Lease? = null
 
-        fun hideScrollTitle(): Boolean =
-            attached && isWechatTab() && HomeSidePanelSettings.enabled(prefs)
-
-        fun recordScrollTitleVisibility(view: View, requested: Int) {
-            scrollTitles[view] = requested
-        }
-
-        private fun restoreScrollTitles() {
-            restoringScrollTitles = true
-            try {
-                scrollTitles.entries.toList().forEach { (view, requested) ->
-                    scrollTitleSessions.remove(view)
-                    view.visibility = requested
-                }
-                scrollTitles.clear()
-            } finally {
-                restoringScrollTitles = false
-            }
+        private fun restoreScrollTitle() {
+            scrollTitleLease?.close()
+            scrollTitleLease = null
         }
 
         private fun restoreTitles() {
@@ -436,36 +414,34 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             if (title.visibility != View.INVISIBLE) title.visibility = View.INVISIBLE
         }
 
-        private fun updateScrollableTitle(visible: Boolean) {
-            if (!HomeSidePanelSettings.enabled(prefs)) {
-                restoreScrollTitles()
+        private fun updateScrollableTitle() {
+            val contract = scrollTitleContract ?: return
+            val current = scrollTitleLease?.row()
+            if (current?.isAttachedToWindow == true && current.rootView === decor) {
+                scrollTitleLease?.ensure()
                 return
             }
-            if (!visible) return
-            fun walk(view: View, inTaskBar: Boolean, depth: Int) {
-                if (depth > 24) return
-                val task =
-                    inTaskBar ||
-                        view.javaClass.name == "com.tencent.mm.plugin.taskbar.ui.TaskBarContainer"
-                // 8078 cxw.xml：1620是重复文字及搜索/加号控件行，限定TaskBar子树。
-                if (task && view.id == 0x7f0a1620 && view is RelativeLayout) {
-                    if (!scrollTitles.containsKey(view)) {
-                        scrollTitles[view] = view.visibility
-                        scrollTitleSessions[view] = this@Session
-                    }
-                    if (view.visibility != View.GONE) {
-                        restoringScrollTitles = true
-                        try {
-                            view.visibility = View.GONE
-                        } finally {
-                            restoringScrollTitles = false
-                        }
+
+            // The TaskBar header may be outside the attached child set while scrolled.
+            // Reuse the existing layout-driven discovery while a title is unbound.
+            fun find(view: View, depth: Int): View? {
+                if (depth > 24) return null
+                if (contract.isTaskBar(view)) return contract.row(view)
+                if (view is ViewGroup) {
+                    for (index in 0 until view.childCount) {
+                        find(view.getChildAt(index), depth + 1)?.let { return it }
                     }
                 }
-                if (view is ViewGroup)
-                    for (i in 0 until view.childCount) walk(view.getChildAt(i), task, depth + 1)
+                return null
             }
-            walk(decor, false, 0)
+            val row = find(decor, 0) ?: return
+            if (row !== current) {
+                restoreScrollTitle()
+                scrollTitleLease = HomeScrollTitleSuppression.acquire(
+                    row, HomeScrollTitleSuppression.Owner.SIDE_PANEL,
+                )
+            }
+            scrollTitleLease?.ensure()
         }
 
         private fun sizeHeader(): Boolean {
@@ -601,7 +577,8 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             val edgeEnabled = homeVisible && !showProfile()
             drawer.setEdgeEnabled(edgeEnabled)
             if (header != null && header?.parent == null) header = null
-            val headerVisible = enabled && isWechatTab() && (!chatVisible || retainsHomeTitle())
+            val wechatTab = enabled && isWechatTab()
+            val headerVisible = wechatTab && (!chatVisible || retainsHomeTitle())
             if (headerVisible && !chatVisible) ensureHeader()
             val profileVisible = headerVisible && showProfile()
             val headerReady = if (headerVisible) sizeHeader() else false
@@ -627,9 +604,14 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                 if (homeVisible) loadAvatar()
             }
             if (status?.text?.toString() != "在线") status?.text = "在线"
-            if (stateChanged || now >= titleScanAt) {
+            if (!wechatTab) {
+                if (scrollTitleLease != null) {
+                    runCatching { restoreScrollTitle() }.onFailure(context.feature::report)
+                }
+                titleScanAt = 0L
+            } else if (headerVisible && (stateChanged || now >= titleScanAt)) {
                 titleScanAt = now + 1000L
-                updateScrollableTitle(headerVisible)
+                runCatching { updateScrollableTitle() }.onFailure(context.feature::report)
             }
             if (Build.VERSION.SDK_INT >= 29 && lastEdgeEnabled != edgeEnabled) {
                 decor.setSystemGestureExclusionRects(
@@ -662,7 +644,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             drawer.detach()
             effectTarget = null
             effectContent = null
-            restoreScrollTitles()
+            restoreScrollTitle()
             restoreTitles()
             (header?.parent as? ViewGroup)?.removeView(header)
             header = null

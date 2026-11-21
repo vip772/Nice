@@ -1,3 +1,5 @@
+> Nice 1.0.97（106）修复置顶分组下方的滚动副标题。根据微信 8.0.78（3180）的 APK 定位副标题，保留固定标题、分组栏与原生列表定位。置顶分组和首页侧屏分别持有隐藏状态，最后一个持有者关闭后恢复宿主可见性。详见[修复记录](docs/evidence/pinned-groups/scroll-title/REVIEW.md)。
+
 > Nice 1.0.96（105）：修复群员头衔设置页重复verticalScroll与共享Page无限高度测量冲突；移除内层滚动，保留全部草稿／保存／开关与宿主业务。真实Foundation滚动节点、旧02659cd生产对照及路由／独立弹窗／输入边界见[本轮审查](docs/evidence/member-title/page-open/REVIEW.md)，source-only守卫接入现有项目检查。无Hook／预算／任务变更；页面实际触摸／绘制与Android/R8仍待复测。未Gradle/APK、不操作手机或清缓存、不追踪CI，统一中文提交推送。
 
 > Nice 1.0.95（104）：按3180实际离屏横移／首录／posted入场链修复气泡闪原色，已确认聊天列表附着且显示的子树提前整批准入，固定祖先表复用，稳定帧不重扫；资料页dpx精确结构接入已验证hg／hf九宫格，区分opaque双色与透明Story。原生动作蓝及th5.d/th5.b的Paint滤镜按实际身份／alpha比较恢复，补显式失效与弱视图回收；保留媒体和用户色。无新增Hook／任务／轮询，31修改／11after及4MiB／2048／32保持；旧生产四场景失败、本地验证和像素／ART／性能待验边界见[本轮审查](docs/evidence/monet-color/visible-profile/REVIEW.md)。未Gradle/APK、不操作手机、不追踪CI，统一中文提交推送。

@@ -8,6 +8,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import com.nice.mm.runtime.host.home.HomeScrollTitleSuppression
+import java.lang.reflect.Field
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.WeakHashMap
@@ -19,6 +21,9 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
     private val worker = context.worker
     private val hooks = ArrayList<AutoCloseable>()
     private val sessions = WeakHashMap<View, Session>()
+    private lateinit var scrollTitleContract: HomeScrollTitleSuppression.Contract
+    private lateinit var listTaskBarField: Field
+    private lateinit var recyclerTaskBarField: Field
     private var homepageSourceTypes = emptyList<Class<*>>()
 
     private fun isHomepageSource(value: Any): Boolean = homepageSourceTypes.any {
@@ -117,6 +122,12 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 return true
             val loader = context.hostClassLoader()
             fun type(name: String) = Class.forName(name, false, loader)
+            val list = type("com.tencent.mm.ui.conversation.ConversationListView")
+            val recycler = type("com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")
+            val taskBar = type("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer")
+            scrollTitleContract = HomeScrollTitleSuppression.Contract(loader)
+            listTaskBarField = scrollTitleContract.listTaskBarField(list, "i")
+            recyclerTaskBarField = scrollTitleContract.listTaskBarField(recycler, "Y2")
             val source = type("jo5.e")
             val row = type("jo5.z")
             val conversation =
@@ -232,7 +243,6 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                         },
                     )
             }
-            val list = type("com.tencent.mm.ui.conversation.ConversationListView")
             hookAttach(list, "setAdapter", ListAdapter::class.java)
             hookAttach(list, "onAttachedToWindow")
             fun nativeListHook(
@@ -273,7 +283,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             // consumers must see the same reserved offset, not the temporary native base.
             val taskBarResize =
                 GroupBarReflection.findMethodRecursive(
-                    type("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer"),
+                    taskBar,
                     "q",
                     Int::class.javaPrimitiveType!!,
                 ) ?: error("Missing TaskBarContainer.q")
@@ -344,7 +354,6 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 Int::class.javaPrimitiveType!!,
                 after = { it.syncHeaderVisibility() },
             )
-            val recycler = type("com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")
             hookFooterSpace(recycler, "j1")
             hookAttach(recycler, "setAdapter", type("androidx.recyclerview.widget.f2"))
             hookAttach(recycler, "onAttachedToWindow")
@@ -649,6 +658,9 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 .apply { isAccessible = true }
         private val reserveHeight = (44 * view.resources.displayMetrics.density + .5f).toInt()
         private var hasVisibleGroups = false
+        private var scrollTitleLease: HomeScrollTitleSuppression.Lease? = null
+        private var scrollTitleFailed = false
+        private val taskBarField = if (isNativeList) listTaskBarField else recyclerTaskBarField
         private var nativeOffsetUpdating = false
         private var offsetAppliedDuringUpdate = false
         private var initialAlignmentPending = true
@@ -676,6 +688,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         private val parentPosition = IntArray(2)
         private val positionListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             if (!disposed) {
+                // A late native header insertion requests layout before becoming visible.
+                bindScrollTitle()
                 positionDirty = true
                 if (bar.visibility == View.VISIBLE) safePosition()
             }
@@ -859,8 +873,47 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             parent.viewTreeObserver.addOnPreDrawListener(preDrawListener)
         }
 
+        private fun bindScrollTitle() {
+            if (scrollTitleFailed || destroyed || !enabled || !hasVisibleGroups ||
+                scrollTitleLease != null
+            ) return
+            val list = viewRef.get() ?: return
+            try {
+                val taskBar = taskBarField.get(list) ?: return
+                val row = scrollTitleContract.row(taskBar)
+                if (row == null) {
+                    // These fields are assigned after construction and only once per list.
+                    scrollTitleFailed = true
+                    return
+                }
+                val lease = HomeScrollTitleSuppression.acquire(
+                    row, HomeScrollTitleSuppression.Owner.PINNED_GROUPS,
+                )
+                scrollTitleLease = lease
+                lease.ensure()
+            } catch (failure: Exception) {
+                scrollTitleFailed = true
+                context.feature.report(failure)
+                releaseScrollTitleSafely()
+            }
+        }
+
+        private fun releaseScrollTitle() {
+            scrollTitleLease?.close()
+            scrollTitleLease = null
+        }
+
+        private fun releaseScrollTitleSafely() {
+            try {
+                releaseScrollTitle()
+            } catch (failure: Exception) {
+                context.feature.report(failure)
+            }
+        }
+
         fun refreshPosition() {
             if (!disposed) {
+                bindScrollTitle()
                 safePosition()
                 syncHeaderVisibility()
             }
@@ -952,7 +1005,12 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             val list = viewRef.get() ?: return
             hasVisibleGroups = groups.any { it.enabled }
             val visible = enabled && hasVisibleGroups
-            if (!visible) bar.visibility = View.GONE
+            if (visible) bindScrollTitle()
+            else {
+                releaseScrollTitleSafely()
+                scrollTitleFailed = false
+                bar.visibility = View.GONE
+            }
             strip.removeAllViews()
             val floating = prefs.getInt(GroupBarStore.STYLE, 0) == 1
             val alpha = opacity()
@@ -1303,6 +1361,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
 
         fun dispose() {
             if (disposed) return
+            releaseScrollTitle()
             pendingSwitchReset = false
             main.removeCallbacks(resetAfterData)
             main.removeCallbacks(drainReload)
