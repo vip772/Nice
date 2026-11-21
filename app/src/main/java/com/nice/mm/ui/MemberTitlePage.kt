@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -22,7 +20,7 @@ import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.MemberTitleSettings as S
 import com.nice.mm.core.membertitle.MemberTitleModel
 
-/** Settings page for the independent group-member title feature. */
+/** Settings content measured inside the shared Page scroll owner. */
 @Composable
 internal fun MemberTitlePage(model: SettingsModel) {
     val savedOwner = model.value(S.OWNER_TITLE)
@@ -49,7 +47,7 @@ internal fun MemberTitlePage(model: SettingsModel) {
     var customTextColor by remember(savedCustomTextColor) { mutableStateOf(savedCustomTextColor) }
 
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)

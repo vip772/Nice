@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_project.py"
+  ],
+  "exitCode": 0,
+  "expectedOldFailure": false,
+  "passed": true,
+  "elapsedSeconds": 128.31,
+  "inputCount": 810,
+  "changedInputs": [],
+  "finishedAt": "2026-11-21T14:31:42.494827+00:00",
+  "log": "project.log"
+}

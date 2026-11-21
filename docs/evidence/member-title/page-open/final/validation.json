@@ -1,0 +1,82 @@
+{
+  "baseline": "02659cd778218994251cec963ccdaee1894464ed",
+  "finishedAt": "2026-11-21T14:38:24.115883+00:00",
+  "results": {
+    "compose": {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exitCode": 0,
+      "expectedOldFailure": false,
+      "passed": true,
+      "elapsedSeconds": 225.387,
+      "inputCount": 810,
+      "changedInputs": [],
+      "finishedAt": "2026-11-21T14:27:16.304142+00:00",
+      "log": "compose.log"
+    },
+    "project": {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "expectedOldFailure": false,
+      "passed": true,
+      "elapsedSeconds": 128.31,
+      "inputCount": 810,
+      "changedInputs": [],
+      "finishedAt": "2026-11-21T14:31:42.494827+00:00",
+      "log": "project.log"
+    },
+    "page": {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_member_title_page.py"
+      ],
+      "exitCode": 0,
+      "expectedOldFailure": false,
+      "passed": true,
+      "elapsedSeconds": 41.147,
+      "inputCount": 810,
+      "changedInputs": [],
+      "finishedAt": "2026-11-21T14:37:51.495455+00:00",
+      "log": "page.log"
+    },
+    "old-page": {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_member_title_page.py",
+        "--production-revision",
+        "02659cd778218994251cec963ccdaee1894464ed"
+      ],
+      "exitCode": 1,
+      "expectedOldFailure": true,
+      "passed": true,
+      "elapsedSeconds": 40.208,
+      "inputCount": 810,
+      "changedInputs": [],
+      "finishedAt": "2026-11-21T14:37:50.553737+00:00",
+      "log": "old-page.log"
+    }
+  },
+  "productionInputCount": 810,
+  "deliveryInputCount": 814,
+  "changedProductionInputs": [],
+  "foundation": {
+    "version": "1.8.0",
+    "aarSha256": "65baff71c77bda622a21202c9bbc7427568fe6ffaec89430dbf74ef37716da54"
+  },
+  "allPassed": true,
+  "boundaries": [
+    "Actual AndroidX ScrollNode and constraint guard",
+    "Synthetic child sizes and in-memory SettingsModel callback sink",
+    "Production modifier/route/callback extraction",
+    "No Android window, touch, pixels, R8 or device performance acceptance"
+  ]
+}

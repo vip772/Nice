@@ -53,3 +53,6 @@ subprocess.run(["python3", str(root / "scripts/check_payment_java_syntax.py")], 
 for suite in ("check_member_title_core.py", "check_member_title_protocol.py", "check_member_title_database.py",
               "check_monet_policy.py", "check_monet_drawables.py", "check_monet.py"):
     subprocess.run(["python3", str(root / "scripts" / suite)], check=True)
+
+# Check page scroll ownership before SDK compilation; no Kotlin/AndroidX cache is required.
+subprocess.run(["python3", str(root / "scripts/check_member_title_page.py"), "--source-only"], check=True)

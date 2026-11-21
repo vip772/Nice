@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_member_title_page.py",
+    "--production-revision",
+    "02659cd778218994251cec963ccdaee1894464ed"
+  ],
+  "exitCode": 1,
+  "expectedOldFailure": true,
+  "passed": true,
+  "elapsedSeconds": 40.208,
+  "inputCount": 810,
+  "changedInputs": [],
+  "finishedAt": "2026-11-21T14:37:50.553737+00:00",
+  "log": "old-page.log"
+}

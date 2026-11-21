@@ -1,3 +1,5 @@
+> Nice 1.0.96（105）：修复群员头衔设置页重复verticalScroll与共享Page无限高度测量冲突；移除内层滚动，保留全部草稿／保存／开关与宿主业务。真实Foundation滚动节点、旧02659cd生产对照及路由／独立弹窗／输入边界见[本轮审查](docs/evidence/member-title/page-open/REVIEW.md)，source-only守卫接入现有项目检查。无Hook／预算／任务变更；页面实际触摸／绘制与Android/R8仍待复测。未Gradle/APK、不操作手机或清缓存、不追踪CI，统一中文提交推送。
+
 > Nice 1.0.95（104）：按3180实际离屏横移／首录／posted入场链修复气泡闪原色，已确认聊天列表附着且显示的子树提前整批准入，固定祖先表复用，稳定帧不重扫；资料页dpx精确结构接入已验证hg／hf九宫格，区分opaque双色与透明Story。原生动作蓝及th5.d/th5.b的Paint滤镜按实际身份／alpha比较恢复，补显式失效与弱视图回收；保留媒体和用户色。无新增Hook／任务／轮询，31修改／11after及4MiB／2048／32保持；旧生产四场景失败、本地验证和像素／ART／性能待验边界见[本轮审查](docs/evidence/monet-color/visible-profile/REVIEW.md)。未Gradle/APK、不操作手机、不追踪CI，统一中文提交推送。
 
 > Nice 1.0.94（103）：修复莫奈缓存聊天同帧挂回与原生OnDraw晚写，补齐独立弹窗首次挂载和token子窗、资料页多层背景、控件tint交接、聊天画布直接写入及模块自绘配色；首页／侧屏天气、日历、音乐、置顶分组、分析与Nice各级页面接入共享语义色板。保留图片、用户自定义色及透明度，未知自绘和窗口归属不冒认覆盖。31修改／11after，4MiB／2048弱视图／32根保持；旧生产四场景失败对照、最终本地验证与待实机边界见[功能说明](docs/MONET_COLOR.md)及[完整审查](docs/evidence/monet-color/complete-ui/REVIEW.md)。未Gradle/APK、不操作手机、不追踪CI，统一中文提交推送。
