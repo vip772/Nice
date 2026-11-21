@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.message
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.os.Binder
 import android.os.Bundle
 import android.os.Handler
@@ -141,10 +142,10 @@ internal class MessageContentBridge(
             }
         }
         try {
-            source.startActivity(Intent().setClassName("com.nice.mm", "com.nice.mm.MessageDetailsActivity")
+            source.startActivity(MonetUiTheme.attach(Intent().setClassName("com.nice.mm", "com.nice.mm.MessageDetailsActivity")
                 .putExtras(Bundle().apply { putBinder("com.nice.mm.HOST_SESSION", hostSession) })
                 .putExtra("details", ReceiverTransport.remote(receiver))
-                .addFlags(if (source is android.app.Activity) 0 else Intent.FLAG_ACTIVITY_NEW_TASK))
+                .addFlags(if (source is android.app.Activity) 0 else Intent.FLAG_ACTIVITY_NEW_TASK)))
         } catch (failure: RuntimeException) {
             token = null; releaseSnapshot(); resources.cancel(expireKey); context.report(failure)
         }

@@ -32,6 +32,7 @@ import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.ui.theme.NiceTheme
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 
 /** Ephemeral operation only: no contacts or selections enter saved state or settings. */
@@ -98,7 +99,8 @@ class ForwardActivity : ComponentActivity() {
         window.setBackgroundDrawableResource(android.R.color.transparent)
         enableEdgeToEdge()
         request(0)
-        setContent { NiceTheme { ForwardSurface() } }
+        val theme = MonetUiTheme.fromIntent(intent)
+        setContent { NiceTheme(theme) { ForwardSurface() } }
     }
 
     private fun fail(message: String) {
@@ -394,7 +396,7 @@ class ForwardActivity : ComponentActivity() {
                         Text(
                             choice.subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (checked) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

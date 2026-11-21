@@ -1,3 +1,5 @@
+> 1.0.94莫奈完整UI修复：新增13个精确修改与3个ImageView成功观察，31修改／11after／45句柄；WindowManager独立根与父窗token、attachViewToParent、dispatchOnDraw、颜色叶失效和tint交接均有受管理所有权。模块快照经各自生命周期刷新，RuntimeServices独占及共享白名单保持，4MiB／2048／32不扩大。目标、旧生产失败、本地关联验证和ART／像素／性能边界见[完整审查](evidence/monet-color/complete-ui/REVIEW.md)。
+
 > 1.0.88莫奈稳定性：移除setBackground／setBackgroundResource两个修改包装，改与沉浸共享View.setBackgroundDrawable(Drawable)／setBackgroundColor(int)成功观察；新增onViewRemoved(View)受管理回收；MMActivity.setActionbarColor观察替换成实际ha.p0(int)。18修改／5after，不改共享白名单／RuntimeServices，host执行一次、原异常、两序80轮及失败卸载计费均有回归；标题层在沉浸捕获前交接。见[稳定性审查](evidence/monet-color/stability/REVIEW.md)。
 
 > 1.0.87莫奈覆盖：新增MMSwitchBtn.setOffColor／setEnabled、WeImageView.setIconColor、NeatTextView.setTextColor、TabIconView.a(IIIZ)五个独占修改；新增v2.A0与MMActivity.setActionbarColor成功观察，原setTo保持。未HookCanvas／全局资源／点击或改变修改白名单；沉浸聊天图像内容单独交接。实际3180声明、预算19修改／3after、生命周期及共存证据见[覆盖审查](evidence/monet-color/coverage/REVIEW.md)。

@@ -47,6 +47,15 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     private val closed = AtomicBoolean()
     private val cleaned = AtomicBoolean()
     private var runtime: HomeSidePanelRuntime? = null
+    @Volatile private var colorSnapshot = com.nice.mm.runtime.host.monet.MonetUiTheme.snapshot()
+    private val repaint = Runnable { if (isActive()) runtime?.refreshTheme() }
+    private fun applyTheme() {
+        val next = com.nice.mm.runtime.host.monet.MonetUiTheme.snapshot()
+        if (next === colorSnapshot) return
+        main.removeCallbacks(repaint)
+        if (main.post(repaint)) colorSnapshot = next
+    }
+
     private var activity = WeakReference<Activity>(null)
     private val connections =
         java.util.Collections.newSetFromMap(
@@ -405,6 +414,8 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
         internal fun require() = currentWork.get() ?: requireNotNull(active)
 
+        @JvmStatic fun refreshTheme() { active?.takeIf { it.isActive() }?.applyTheme() }
+
         @JvmStatic
         fun configure(values: Map<String, Any>) {
             active
@@ -414,6 +425,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                         S.ALL_SETTINGS.associate {
                             it.id().substring(S.ID.length + 1) to values.getValue(it.id())
                         }
+                    owner.applyTheme()
                     if (next != owner.preferences.all) owner.configureValues(next)
                 }
         }

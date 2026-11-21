@@ -50,6 +50,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--production-revision", help="compile actual production code from this Git commit")
     suites = parser.add_mutually_exclusive_group()
+    suites.add_argument("--scene-boundary", choices=("all", "stale", "draw", "windows", "controls"), help="record JVM display-list inputs after native pre-draw/on-draw, not pixels")
+    suites.add_argument("--module-theme", action="store_true", help="run module theme source and intent transport checks")
     suites.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
     suites.add_argument("--coverage-only", action="store_true", help="run only the native coverage and resource regressions")
     suites.add_argument("--stability", choices=("all", "first-draw", "rebind", "retire", "clipped"), help="run timing and recycling regressions independently")
@@ -67,10 +69,18 @@ def main():
             path.write_text(source, encoding="utf-8")
         production = production_root(output, options.production_revision)
         sources = sorted((production / CORE).rglob("*.java"))
-        sources += sorted((production / PRODUCTION[1]).glob("*.java"))
-        sources += [production / PRODUCTION[2]]
+        module_theme_source = production / PRODUCTION[1] / "MonetUiTheme.java"
+        module_theme = module_theme_source.is_file()
+        if options.module_theme and not module_theme:
+            parser.error("selected revision has no module theme implementation")
+        if options.module_theme:
+            sources += [module_theme_source, FIXTURE / "MonetUiThemeChecks.java"]
+        else:
+            sources += sorted((production / PRODUCTION[1]).glob("*.java"))
+            sources += [production / PRODUCTION[2]]
+            sources += sorted(path for path in FIXTURE.glob("*.java")
+                              if path.name != "MonetUiThemeChecks.java" or module_theme)
         sources += sorted(generated.rglob("*.java"))
-        sources += sorted(FIXTURE.glob("*.java"))
         sources += [ROOT / "core/src/test/java/com/nice/mm/core/MonetSettingChecks.java"]
         arguments = output / "javac.args"
         arguments.write_text("\n".join('"' + str(path) + '"' for path in sources), encoding="utf-8")
@@ -79,6 +89,14 @@ def main():
         java = ["java", "-ea", "-cp", str(output)]
         if not options.window_only:
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
+        if module_theme and (options.module_theme or not any((options.window_only, options.coverage_only,
+                options.stability, options.missed_surface, options.chat_presentation,
+                options.performance, options.first_visible, options.scene_boundary))):
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetUiThemeChecks"], check=True)
+        if options.module_theme:
+            return 0
+        if options.scene_boundary:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks", options.scene_boundary]).returncode
         if options.chat_presentation:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetChatPresentationChecks", options.chat_presentation]).returncode
         if options.performance:
@@ -103,6 +121,7 @@ def main():
         if not options.window_only:
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetPerformanceChecks", "all"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetFirstVisibleChecks", "all"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks", "all"], check=True)
     print("PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified")
     return 0
 

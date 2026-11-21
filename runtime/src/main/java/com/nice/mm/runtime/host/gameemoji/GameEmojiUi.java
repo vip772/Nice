@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.gameemoji;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
+import com.nice.mm.runtime.host.monet.MonetUiTheme;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
@@ -82,9 +83,9 @@ public final class GameEmojiUi implements AutoCloseable, Application.ActivityLif
         try {
             Bundle extras = new Bundle();
             extras.putBinder("com.nice.mm.HOST_SESSION", session);
-            activity.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.GameEmojiActivity")
+            activity.startActivity(MonetUiTheme.attach(new Intent().setClassName("com.nice.mm", "com.nice.mm.GameEmojiActivity")
                     .putExtras(extras).putExtra("game_type", request.type)
-                    .putExtra("game_reply", ReceiverTransport.remote(reply)).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+                    .putExtra("game_reply", ReceiverTransport.remote(reply)).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)));
         } catch (RuntimeException failure) {
             context.report(failure);
             complete(request, -1);

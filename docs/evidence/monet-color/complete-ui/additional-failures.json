@@ -1,0 +1,13 @@
+{
+  "tint": {
+    "source": "tint-before-fix.log",
+    "exitCode": 1,
+    "scope": "working tree before the later tint-ownership patch"
+  },
+  "bitmapDensity": {
+    "source": "subagent tool conversation output; no independent raw log file",
+    "exitCode": 1,
+    "assertion": "expected 0x20, got 0x10",
+    "scope": "working tree Drawable adapter before target-density preservation"
+  }
+}

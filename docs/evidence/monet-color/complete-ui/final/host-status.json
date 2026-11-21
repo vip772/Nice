@@ -1,0 +1,14 @@
+{
+  "name": "host-status",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_host_runtime_status.py"
+  ],
+  "exitCode": 0,
+  "subcommandExitCodes": [
+    0
+  ],
+  "elapsedSeconds": 13.122,
+  "log": "host-status.log"
+}

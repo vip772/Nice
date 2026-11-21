@@ -13,6 +13,8 @@ import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.DexQuery
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.runtime.host.monet.MonetServices
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -203,7 +205,7 @@ internal class ProfileHeader(
                         previous?.text == rows[index].text &&
                         previous.color == rows[index].color &&
                         (!rows[index].color.isNullOrBlank() ||
-                            row.textColors == template.textColors) &&
+                            MonetServices.nativeTextColors(row) == MonetServices.nativeTextColors(template)) &&
                         matchesTemplate(row, template)
                 }
         )
@@ -219,7 +221,7 @@ internal class ProfileHeader(
                             template.layoutParams as LinearLayout.LayoutParams
                         )
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, template.textSize)
-                    setTextColor(template.textColors)
+                    setTextColor(MonetServices.nativeTextColors(template))
                     typeface = template.typeface
                     gravity = template.gravity
                     includeFontPadding = template.includeFontPadding
@@ -292,6 +294,7 @@ internal class ProfileHeader(
                 .split(',')
                 .mapNotNull { runCatching { Color.parseColor(it.trim()) }.getOrNull() }
                 .take(3)
+        MonetUiTheme.protectForeground(view, parts.isNotEmpty())
         if (parts.isEmpty()) return
         val singleColor = parts.all { it == parts[0] }
         view.paint.shader =

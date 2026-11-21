@@ -12,6 +12,7 @@ import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -68,6 +69,15 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     @Volatile private var activity = WeakReference<Activity>(null)
     @Volatile private var cleanupQueued = false
     private val revision = java.util.concurrent.atomic.AtomicLong()
+    @Volatile private var colorSnapshot = MonetUiTheme.snapshot()
+    private val repaint = Runnable { if (isActive()) runtime?.refreshTheme() }
+
+    private fun applyTheme() {
+        val next = MonetUiTheme.snapshot()
+        if (next === colorSnapshot) return
+        main.removeCallbacks(repaint)
+        if (main.post(repaint)) colorSnapshot = next
+    }
     private val lifecycle =
         object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(value: Activity, state: Bundle?) = Unit
@@ -230,8 +240,14 @@ private constructor(internal val feature: FeatureContext, internal val applicati
         }
 
         @JvmStatic
+        fun refreshTheme() { active?.takeIf { it.isActive() }?.applyTheme() }
+
+        @JvmStatic
         fun configure(values: Map<String, Any>) {
-            active?.takeIf { it.isActive() }?.applyConfiguration(values)
+            active?.takeIf { it.isActive() }?.let { current ->
+                current.applyTheme()
+                current.applyConfiguration(values)
+            }
         }
 
         internal fun of(@Suppress("UNUSED_PARAMETER") context: Context) = requireNotNull(active)

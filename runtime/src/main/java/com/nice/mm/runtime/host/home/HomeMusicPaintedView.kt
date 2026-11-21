@@ -4,8 +4,8 @@ import android.content.Context
 import android.graphics.*
 import android.view.MotionEvent
 import android.view.View
-import java.net.HttpURLConnection
-import java.net.URL
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import kotlin.math.*
 
 /** Decoration is procedural. Text, portrait, spectrum and controls are separate live layers. */
@@ -17,8 +17,54 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     private val covers = HomeServices.of(c).covers
     private val meteorPaint=Paint(Paint.ANTI_ALIAS_FLAG).apply {strokeCap=Paint.Cap.ROUND}
     private val meteorMatrix=Matrix()
-    private val meteorShader=LinearGradient(0f,0f,1f,0f,0x00FF7A1A,0xFFFFB02E.toInt(),Shader.TileMode.CLAMP)
+    private var meteorShader=LinearGradient(0f,0f,1f,0f,0x00FF7A1A,0xFFFFB02E.toInt(),Shader.TileMode.CLAMP)
     private val p=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private var theme: MonetUiTheme.Colors? = null
+    private var opaqueChrome = true
+
+    private fun role(role: Role, original: Int): Int = theme?.color(role, original) ?: original
+
+    private fun surface(role: Role, original: Int): Int =
+        if (opaqueChrome) role(role, original) else original
+
+    private fun originalShell(): Int = if (style == 2) 0xff303331.toInt() else 0xff111313.toInt()
+
+    private fun label(original: Int, muted: Boolean = false, inControls: Boolean = false): Int {
+        if (!opaqueChrome || theme == null) return original
+        val base = originalShell()
+        val changed = surface(Role.SURFACE, base)
+        val originalPanel = if (style == 2) 0xaab3bbb3.toInt() else 0x773e4140
+        val panel = if (inControls) surface(Role.SURFACE_VARIANT, originalPanel) else 0
+        val before = if (inControls) composite(originalPanel, base) else base
+        val after = if (inControls) composite(panel, changed) else changed
+        val ink = role(if (muted) Role.ON_SURFACE_VARIANT else Role.ON_SURFACE, original)
+        return MonetUiTheme.readable(ink, original, after, before)
+    }
+
+    private fun composite(foreground: Int, background: Int): Int {
+        val alpha = foreground ushr 24
+        var output = 0xff000000.toInt()
+        for (shift in 0..16 step 8) {
+            val above = foreground ushr shift and 255
+            val below = background ushr shift and 255
+            output = output or (((above * alpha + below * (255 - alpha) + 127) / 255) shl shift)
+        }
+        return output
+    }
+
+    private fun updateTheme(palette: MonetUiTheme.Colors?, hasOpaqueChrome: Boolean) {
+        if (theme === palette && opaqueChrome == hasOpaqueChrome) return
+        theme = palette
+        opaqueChrome = hasOpaqueChrome
+        // Keep one decoration per view. The custom photo and cover use their own caches.
+        decoration = null
+        barGradient = null
+        spectrumGradient = null
+        orbitShader = null
+        meteorShader = LinearGradient(0f, 0f, 1f, 0f,
+            role(Role.PRIMARY, 0x00ff7a1a), role(Role.PRIMARY, 0xffffb02e.toInt()), Shader.TileMode.CLAMP)
+    }
     private val portraitClip=Path()
     private val portraitSource=Rect()
     private val portraitTarget=RectF()
@@ -155,30 +201,31 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         sx=w/360f;sy=h/(if(full)720f else 209f);hits.clear();val s=cachedState?.takeUnless{needsRefresh}?:state().also{cachedState=it};loadCover(s.coverUrl)
         if(style in 2..3&&!s.playing){portraitAngle=0f;rotationFrameAt=0L}
         val alpha=HomeExtensionSettings.preferences(context).getInt(HomeExtensionSettings.MUSIC_ALPHA,100).coerceIn(0,100)*255/100
+        updateTheme(MonetUiTheme.current(context), full || (alpha == 255 && cardBackground == null))
         if(!full&&style==2){
             val rect=RectF(0f,0f,w,h)
             val image=cardBackground
             if(image!=null){backgroundDrawable?.let{it.bounds=Rect(0,0,width,height);it.alpha=alpha;it.draw(canvas)}}
-            else fill(canvas,rect,Color.argb(alpha,48,51,49),14*sx)
+            else fill(canvas,rect,surface(Role.SURFACE,Color.argb(alpha,48,51,49)),14*sx)
             styleTwoHome(canvas,s)
             return
         }
-        if(decoration?.width!=width||decoration?.height!=height||decorationStyle!=style){decoration=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).also{val bg=Canvas(it);if(style==2)graffiti(bg,w,h)else vinylBackground(bg,w,h)};decorationStyle=style};p.alpha=alpha;decoration?.let{canvas.drawBitmap(it,0f,0f,p)};p.alpha=255
+        if(decoration?.width!=width||decoration?.height!=height||decorationStyle!=style){decoration=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).also{val bg=Canvas(it);if(style==2)graffiti(bg,w,h)else vinylBackground(bg,w,h)};decorationStyle=style};bitmapPaint.alpha=alpha;decoration?.let{canvas.drawBitmap(it,0f,0f,bitmapPaint)};bitmapPaint.alpha=255
         if(full){
-            if(style==2){drawPortrait(canvas,112*sx,187*sy,51*sx);text(canvas,s.title,50*sx,524*sy,23*sx,83*sx,Color.BLACK);text(canvas,"${time(s.position)} / ${time(s.duration)}",50*sx,546*sy,12*sx,105*sx,Color.BLACK);spectrum(canvas,s,RectF(159*sx,501*sy,289*sx,546*sy));tools(canvas,s,384*sy,Color.BLACK)}
-            else{drawPortrait(canvas,180*sx,204*sy,vinylPortraitRadius());text(canvas,s.title,180*sx,408*sy,29*sx,290*sx,Color.WHITE,true);text(canvas,"${time(s.position)} / ${time(s.duration)}",180*sx,438*sy,15*sx,290*sx,Color.WHITE,true);lyrics(canvas,s);tools(canvas,s,682*sy,Color.WHITE)}
-            icon(canvas,"⌕","search",326*sx,if(style==3)57*sy else 35*sy,23*sx,Color.WHITE)
+            if(style==2){drawPortrait(canvas,112*sx,187*sy,51*sx);text(canvas,s.title,50*sx,524*sy,23*sx,83*sx,label(Color.BLACK, inControls = true));text(canvas,"${time(s.position)} / ${time(s.duration)}",50*sx,546*sy,12*sx,105*sx,label(Color.BLACK, muted = true, inControls = true));spectrum(canvas,s,RectF(159*sx,501*sy,289*sx,546*sy));tools(canvas,s,384*sy,label(Color.BLACK))}
+            else{drawPortrait(canvas,180*sx,204*sy,vinylPortraitRadius());text(canvas,s.title,180*sx,408*sy,29*sx,290*sx,label(Color.WHITE, inControls = true),true);text(canvas,"${time(s.position)} / ${time(s.duration)}",180*sx,438*sy,15*sx,290*sx,label(Color.WHITE, muted = true, inControls = true),true);lyrics(canvas,s);tools(canvas,s,682*sy,label(Color.WHITE))}
+            icon(canvas,"⌕","search",326*sx,if(style==3)57*sy else 35*sy,23*sx,label(Color.WHITE))
             if(style==3)spectrum(canvas,s,RectF(18*sx,9*sy,342*sx,29*sy))
             val py=if(style==2)568*sy else 582*sy;drawProgress(canvas,s,43*sx,317*sx,py,style==2)
             val cy=if(style==2)605*sy else 634*sy;controls(canvas,s,cy,style==2)
         }else{
             drawPortrait(canvas,if(style==2)89*sx else 93*sx,if(style==2)105*sy else 116*sy,if(style==2)32*sx else vinylPortraitRadius())
             val left=if(style==2)143*sx else 171*sx;val top=if(style==2)86*sy else 87*sy
-            text(canvas,s.title,left,top,if(style==2)15*sx else 17*sx,if(style==2)53*sx else 134*sx,if(style==2)Color.BLACK else Color.WHITE)
-            text(canvas,"${time(s.position)} / ${time(s.duration)}",left,top+15*sx,9*sx,136*sx,if(style==2)Color.BLACK else Color.WHITE)
+            text(canvas,s.title,left,top,if(style==2)15*sx else 17*sx,if(style==2)53*sx else 134*sx,label(Color.WHITE))
+            text(canvas,"${time(s.position)} / ${time(s.duration)}",left,top+15*sx,9*sx,136*sx,label(Color.WHITE, muted = true))
             spectrum(canvas,s,if(style==2)RectF(202*sx,68*sy,292*sx,99*sy)else RectF(31*sx,22*sy,329*sx,36*sy))
             drawProgress(canvas,s,left,317*sx,if(style==2)109*sy else 116*sy,style==2)
-            val y=if(style==2)133*sy else 145*sy;val color=if(style==2)Color.BLACK else Color.WHITE
+            val y=if(style==2)133*sy else 145*sy;val color=label(Color.WHITE)
             icon(canvas,"|◀","previous",if(style==2)187*sx else 204*sx,y,19*sx,color)
             val x=if(style==2)220*sx else 246*sx;playIcon(canvas,s,x,y,if(style==2)20*sx else 18*sx,style==2)
             icon(canvas,"▶|","next",if(style==2)253*sx else 288*sx,y,19*sx,color)
@@ -196,12 +243,12 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         drawPortrait(canvas,coverCx,coverCy,radius)
         drawCoverOrbit(canvas,coverCx,coverCy,radius)
         val infoLeft=108*sx;val infoRight=width-112*sx
-        text(canvas,s.title,infoLeft,coverCy-14*sy,15*sx,(infoRight-infoLeft).coerceAtLeast(20f),Color.WHITE)
-        text(canvas,s.artist.ifBlank{"${time(s.position)} / ${time(s.duration)}"},infoLeft,coverCy+17*sy,11*sx,(infoRight-infoLeft).coerceAtLeast(20f),0xFFE2E6E4.toInt())
+        text(canvas,s.title,infoLeft,coverCy-14*sy,15*sx,(infoRight-infoLeft).coerceAtLeast(20f),label(Color.WHITE))
+        text(canvas,s.artist.ifBlank{"${time(s.position)} / ${time(s.duration)}"},infoLeft,coverCy+17*sy,11*sx,(infoRight-infoLeft).coerceAtLeast(20f),label(0xFFE2E6E4.toInt(), muted = true))
         val controlX=width-82*sx+15*resources.displayMetrics.density;val gap=25*sx;val controlY=coverCy
-        icon(canvas,"|◀","previous",controlX-gap,controlY,15*sx,Color.WHITE)
+        icon(canvas,"|◀","previous",controlX-gap,controlY,15*sx,label(Color.WHITE))
         playIcon(canvas,s,controlX,controlY,15*sx,false)
-        icon(canvas,"▶|","next",controlX+gap,controlY,15*sx,Color.WHITE)
+        icon(canvas,"▶|","next",controlX+gap,controlY,15*sx,label(Color.WHITE))
         val py=height-22*sy
         val singerBottom=coverCy+17*sy+3*sx
         val spectrumTop=maxOf(singerBottom,controlY+18*sx)+3*density
@@ -209,10 +256,10 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         drawMirroredSpectrum(canvas,s,infoLeft,controlX,spectrumTop,spectrumBottom)
         val left=65*sx;val right=width-65*sx
         drawProgress(canvas,s,left,right,py,true)
-        text(canvas,time(s.position),15*sx,py+3*sx,9*sx,42*sx,Color.WHITE)
+        text(canvas,time(s.position),15*sx,py+3*sx,9*sx,42*sx,label(Color.WHITE))
         p.textSize=9*sx;p.typeface=boldTypeface
         val total=time(s.duration)
-        text(canvas,total,width-15*sx-p.measureText(total),py+3*sx,9*sx,p.measureText(total)+sx,Color.WHITE)
+        text(canvas,total,width-15*sx-p.measureText(total),py+3*sx,9*sx,p.measureText(total)+sx,label(Color.WHITE))
         if(s.playing){
             val x=left+(right-left)*(if(s.duration>0)s.position.toFloat()/s.duration else 0f).coerceIn(0f,1f)
             val tail=(18+6*sin(animationPhase*2*PI).toFloat())*sx
@@ -232,10 +279,10 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         val d=resources.displayMetrics.density
         // The core stroke's inner edge sits 1dp outside the image.
         val ringRadius=radius+2.5f*d
-        if(orbitX!=x||orbitY!=y||orbitRadius!=ringRadius){
+        if(orbitShader==null||orbitX!=x||orbitY!=y||orbitRadius!=ringRadius){
             orbitX=x;orbitY=y;orbitRadius=ringRadius
             orbitOutline.reset();orbitOutline.addCircle(x,y,ringRadius,Path.Direction.CW);orbitMeasure.setPath(orbitOutline,true)
-            orbitShader=SweepGradient(x,y,intArrayOf(0xFFFF304F.toInt(),0xFFBA40FF.toInt(),0xFF357CFF.toInt(),0xFFFF304F.toInt()),floatArrayOf(0f,1f/3f,2f/3f,1f))
+            orbitShader=SweepGradient(x,y,intArrayOf(role(Role.PRIMARY, 0xffff304f.toInt()), role(Role.SECONDARY, 0xffba40ff.toInt()), role(Role.PRIMARY_CONTAINER, 0xff357cff.toInt()), role(Role.PRIMARY, 0xffff304f.toInt())),floatArrayOf(0f,1f/3f,2f/3f,1f))
         }
         val phase=animationPhase
         orbitMatrix.setRotate(phase*360f,x,y);orbitShader?.setLocalMatrix(orbitMatrix);orbitPaint.shader=orbitShader
@@ -248,9 +295,9 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     private var spectrumLeft=-1f;private var spectrumRight=-1f
     private fun drawMirroredSpectrum(c:Canvas,s:MusicPaintState,left:Float,right:Float,top:Float,bottom:Float){
         if(!s.playing||bottom<=top||right<=left)return
-        if(spectrumLeft!=left||spectrumRight!=right){
+        if(spectrumGradient==null||spectrumLeft!=left||spectrumRight!=right){
             spectrumLeft=left;spectrumRight=right
-            spectrumGradient=LinearGradient(left,0f,right,0f,intArrayOf(0xFF12CAFF.toInt(),0xFFB7F2FF.toInt(),0xFFE8EEFF.toInt(),0xFFCE70FF.toInt(),0xFFFF69DC.toInt()),floatArrayOf(0f,.3f,.5f,.75f,1f),Shader.TileMode.CLAMP)
+            spectrumGradient=LinearGradient(left,0f,right,0f,intArrayOf(role(Role.PRIMARY, 0xff12caff.toInt()), role(Role.SECONDARY_CONTAINER, 0xffb7f2ff.toInt()), role(Role.ON_SURFACE, 0xffe8eeff.toInt()), role(Role.PRIMARY_CONTAINER, 0xffce70ff.toInt()), role(Role.SECONDARY, 0xffff69dc.toInt())),floatArrayOf(0f,.3f,.5f,.75f,1f),Shader.TileMode.CLAMP)
         }
         val center=(top+bottom)/2;val maxHeight=(bottom-top)/2
         val count=48;val step=(right-left)/count
@@ -269,31 +316,31 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     }
     override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int){super.onSizeChanged(w,h,oldw,oldh);backgroundTransform?.updateMatrix()}
     private fun graffiti(c:Canvas,w:Float,h:Float){
-        fill(c,RectF(0f,0f,w,h),0xFF303331.toInt(),14*sx)
-        texture(c,w,h,0x225E625D)
+        fill(c,RectF(0f,0f,w,h),surface(Role.SURFACE, originalShell()),14*sx)
+        texture(c,w,h,surface(Role.OUTLINE, 0x225e625d))
         val save=c.save();c.scale(sx,sy)
         // Fixed paths form the paint and paper decoration, never sample player components.
         val pink=Path().apply{moveTo(29f,if(full)102f else 48f);cubicTo(78f,if(full)149f else 76f,130f,if(full)90f else 34f,169f,if(full)139f else 74f);cubicTo(105f,if(full)112f else 45f,65f,if(full)200f else 117f,24f,if(full)155f else 89f)}
-        stroke(c,pink,0xFFFF16AB.toInt(),if(full)18f else 12f)
+        stroke(c,pink,role(Role.SECONDARY, 0xffff16ab.toInt()),if(full)18f else 12f)
         val cyan=Path().apply{moveTo(111f,if(full)116f else 48f);cubicTo(238f,if(full)124f else 84f,287f,if(full)343f else 168f,180f,if(full)355f else 146f);cubicTo(229f,if(full)254f else 79f,70f,if(full)262f else 136f,68f,if(full)305f else 148f)}
-        stroke(c,cyan,0xFF00F2E7.toInt(),if(full)24f else 15f)
-        val rnd=java.util.Random(19);for(i in 0..95){p.color=if(i%2==0)0xFFFC149B.toInt()else 0xFF02D6CF.toInt();val x=20+rnd.nextFloat()*315;val y=if(full)80+rnd.nextFloat()*310 else 35+rnd.nextFloat()*135;c.drawCircle(x,y,0.5f+rnd.nextFloat()*2,p)}
-        val paper=Path().apply{moveTo(27f,if(full)94f else 46f);lineTo(132f,if(full)79f else 35f);lineTo(170f,if(full)279f else 149f);lineTo(146f,if(full)285f else 154f);lineTo(137f,if(full)279f else 150f);lineTo(128f,if(full)289f else 158f);lineTo(40f,if(full)307f else 165f);close()};p.color=0xFFDFE2D6.toInt();c.drawPath(paper,p)
-        p.color=0xFF66695C.toInt();for(i in 0..65){val x=40+rnd.nextFloat()*80;val y=if(full)104+rnd.nextFloat()*174 else 53+rnd.nextFloat()*93;c.drawCircle(x,y,0.35f,p)}
-        fill(c,if(full)RectF(37f,463f,322f,648f)else RectF(139f,62f,323f,161f),0xAAB3BBB3.toInt(),if(full)19f else 10f)
-        p.style=Paint.Style.STROKE;p.strokeWidth=0.8f;p.color=0x88FFFFFF.toInt();c.drawRoundRect(if(full)RectF(37f,463f,322f,648f)else RectF(139f,62f,323f,161f),if(full)19f else 10f,if(full)19f else 10f,p);p.style=Paint.Style.FILL
+        stroke(c,cyan,role(Role.PRIMARY, 0xff00f2e7.toInt()),if(full)24f else 15f)
+        val rnd=java.util.Random(19);for(i in 0..95){p.color=if(i%2==0)role(Role.SECONDARY, 0xfffc149b.toInt())else role(Role.PRIMARY, 0xff02d6cf.toInt());val x=20+rnd.nextFloat()*315;val y=if(full)80+rnd.nextFloat()*310 else 35+rnd.nextFloat()*135;c.drawCircle(x,y,0.5f+rnd.nextFloat()*2,p)}
+        val paper=Path().apply{moveTo(27f,if(full)94f else 46f);lineTo(132f,if(full)79f else 35f);lineTo(170f,if(full)279f else 149f);lineTo(146f,if(full)285f else 154f);lineTo(137f,if(full)279f else 150f);lineTo(128f,if(full)289f else 158f);lineTo(40f,if(full)307f else 165f);close()};p.color=surface(Role.SURFACE_VARIANT, 0xffdfe2d6.toInt());c.drawPath(paper,p)
+        p.color=surface(Role.OUTLINE, 0xff66695c.toInt());for(i in 0..65){val x=40+rnd.nextFloat()*80;val y=if(full)104+rnd.nextFloat()*174 else 53+rnd.nextFloat()*93;c.drawCircle(x,y,0.35f,p)}
+        fill(c,if(full)RectF(37f,463f,322f,648f)else RectF(139f,62f,323f,161f),surface(Role.SURFACE_VARIANT, 0xaab3bbb3.toInt()),if(full)19f else 10f)
+        p.style=Paint.Style.STROKE;p.strokeWidth=0.8f;p.color=surface(Role.OUTLINE, 0x88ffffff.toInt());c.drawRoundRect(if(full)RectF(37f,463f,322f,648f)else RectF(139f,62f,323f,161f),if(full)19f else 10f,if(full)19f else 10f,p);p.style=Paint.Style.FILL
         // Neon brush mark and hand-drawn signature flourish are purely decoration.
-        val lime=Path().apply{moveTo(280f,if(full)631f else 150f);lineTo(313f,if(full)614f else 137f);lineTo(295f,if(full)652f else 166f);lineTo(337f,if(full)633f else 145f)};stroke(c,lime,0xFFBDFF00.toInt(),if(full)10f else 7f)
-        val ink=Path().apply{moveTo(17f,if(full)361f else 162f);cubicTo(37f,if(full)305f else 128f,45f,if(full)388f else 189f,65f,if(full)345f else 157f);cubicTo(64f,if(full)383f else 191f,80f,if(full)323f else 151f,104f,if(full)362f else 174f)};stroke(c,ink,Color.WHITE,2f)
+        val lime=Path().apply{moveTo(280f,if(full)631f else 150f);lineTo(313f,if(full)614f else 137f);lineTo(295f,if(full)652f else 166f);lineTo(337f,if(full)633f else 145f)};stroke(c,lime,role(Role.PRIMARY, 0xffbdff00.toInt()),if(full)10f else 7f)
+        val ink=Path().apply{moveTo(17f,if(full)361f else 162f);cubicTo(37f,if(full)305f else 128f,45f,if(full)388f else 189f,65f,if(full)345f else 157f);cubicTo(64f,if(full)383f else 191f,80f,if(full)323f else 151f,104f,if(full)362f else 174f)};stroke(c,ink,label(Color.WHITE),2f)
         c.restoreToCount(save)
     }
     private fun vinylBackground(c:Canvas,w:Float,h:Float){
-        fill(c,RectF(0f,0f,w,h),0xFF111313.toInt(),12*sx);texture(c,w,h,0x333E4140)
+        fill(c,RectF(0f,0f,w,h),surface(Role.SURFACE, originalShell()),12*sx);texture(c,w,h,surface(Role.OUTLINE, 0x333e4140))
         val cx=if(full)180*sx else 93*sx;val cy=if(full)204*sy else 116*sy;val radius=if(full)min(153*sx,153*sy) else 68*sx
-        p.shader=RadialGradient(cx,cy,radius,intArrayOf(0xFF343635.toInt(),0xFF070808.toInt(),0xFF333534.toInt(),0xFF060707.toInt()),floatArrayOf(0f,0.49f,0.73f,1f),Shader.TileMode.CLAMP);c.drawCircle(cx,cy,radius,p);p.shader=null
-        p.style=Paint.Style.STROKE;p.strokeWidth=0.6f*sx;for(i in 0..68){p.color=if(i%3==0)0xFF424543.toInt()else 0xFF252827.toInt();c.drawCircle(cx,cy,radius*(0.48f+i*0.0073f),p)};p.style=Paint.Style.FILL
+        p.shader=RadialGradient(cx,cy,radius,intArrayOf(surface(Role.SURFACE_VARIANT, 0xff343635.toInt()), surface(Role.BACKGROUND, 0xff070808.toInt()), surface(Role.SURFACE_VARIANT, 0xff333534.toInt()), surface(Role.BACKGROUND, 0xff060707.toInt())),floatArrayOf(0f,0.49f,0.73f,1f),Shader.TileMode.CLAMP);c.drawCircle(cx,cy,radius,p);p.shader=null
+        p.style=Paint.Style.STROKE;p.strokeWidth=0.6f*sx;for(i in 0..68){p.color=if(i%3==0)surface(Role.OUTLINE, 0xff424543.toInt())else surface(Role.SURFACE_VARIANT, 0xff252827.toInt());c.drawCircle(cx,cy,radius*(0.48f+i*0.0073f),p)};p.style=Paint.Style.FILL
 
-        if(full){fill(c,RectF(34*sx,373*sy,326*sx,555*sy),0x773E4140,19*sx);p.color=0x447B817C;p.style=Paint.Style.STROKE;p.strokeWidth=sx;c.drawRoundRect(RectF(34*sx,373*sy,326*sx,555*sy),19*sx,19*sx,p);p.style=Paint.Style.FILL}
+        if(full){fill(c,RectF(34*sx,373*sy,326*sx,555*sy),surface(Role.SURFACE_VARIANT, 0x773e4140),19*sx);p.color=surface(Role.OUTLINE, 0x447b817c);p.style=Paint.Style.STROKE;p.strokeWidth=sx;c.drawRoundRect(RectF(34*sx,373*sy,326*sx,555*sy),19*sx,19*sx,p);p.style=Paint.Style.FILL}
     }
     private fun texture(c:Canvas,w:Float,h:Float,color:Int){val r=java.util.Random(71);p.color=color;for(i in 0..1800){val x=r.nextFloat()*w;val y=r.nextFloat()*h;c.drawCircle(x,y,0.25f+0.35f*sx,p)}}
     // The retained upper arm ends at the first bend. Account for its round cap,
@@ -307,9 +354,9 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     private fun drawVinylArm(c:Canvas){
         val tx=if(full)315*sx else 149*sx;val ty=if(full)91*sy else 61*sy
         val arm=Path().apply{moveTo(tx,ty);lineTo(tx-2*sx,ty+27*sx)}
-        stroke(c,arm,0xFF949694.toInt(),3*sx);p.color=0xFF686B68.toInt();c.drawCircle(tx,ty,5*sx,p)
+        stroke(c,arm,role(Role.OUTLINE, 0xff949694.toInt()),3*sx);p.color=surface(Role.SURFACE_VARIANT, 0xff686b68.toInt());c.drawCircle(tx,ty,5*sx,p)
     }
-    private fun drawPortrait(c:Canvas,x:Float,y:Float,r:Float){val save=c.save();portraitClip.reset();portraitClip.addCircle(x,y,r,Path.Direction.CW);c.clipPath(portraitClip);if(style==3||style==2&&!full)c.rotate(portraitAngle,x,y);val b=portrait;if(b!=null){val n=min(b.width,b.height);p.color=Color.WHITE;portraitSource.set((b.width-n)/2,(b.height-n)/2,(b.width+n)/2,(b.height+n)/2);portraitTarget.set(x-r,y-r,x+r,y+r);c.drawBitmap(b,portraitSource,portraitTarget,p)}else{p.color=0xFF535A57.toInt();c.drawCircle(x,y,r,p);p.color=0xFFB7C0BB.toInt();c.drawCircle(x,y-r*0.23f,r*0.25f,p);portraitTarget.set(x-r*0.55f,y+r*0.08f,x+r*0.55f,y+r*0.86f);c.drawOval(portraitTarget,p)};c.restoreToCount(save);if(style==3)drawVinylArm(c)}
+    private fun drawPortrait(c:Canvas,x:Float,y:Float,r:Float){val save=c.save();portraitClip.reset();portraitClip.addCircle(x,y,r,Path.Direction.CW);c.clipPath(portraitClip);if(style==3||style==2&&!full)c.rotate(portraitAngle,x,y);val b=portrait;if(b!=null){val n=min(b.width,b.height);p.color=Color.WHITE;portraitSource.set((b.width-n)/2,(b.height-n)/2,(b.width+n)/2,(b.height+n)/2);portraitTarget.set(x-r,y-r,x+r,y+r);c.drawBitmap(b,portraitSource,portraitTarget,bitmapPaint)}else{p.color=surface(Role.SURFACE_VARIANT, 0xff535a57.toInt());c.drawCircle(x,y,r,p);p.color=label(0xffb7c0bb.toInt());c.drawCircle(x,y-r*0.23f,r*0.25f,p);portraitTarget.set(x-r*0.55f,y+r*0.08f,x+r*0.55f,y+r*0.86f);c.drawOval(portraitTarget,p)};c.restoreToCount(save);if(style==3)drawVinylArm(c)}
     private fun loadCover(url:String){
         if(custom)return
         // A cached replacement must also invalidate an older in-flight download.
@@ -327,24 +374,37 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     }
 
     private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float,max:Float,color:Int,center:Boolean=false){p.shader=null;p.color=color;p.typeface=boldTypeface;p.textSize=size;textPaint.set(p);val t=android.text.TextUtils.ellipsize(s,textPaint,max,android.text.TextUtils.TruncateAt.END).toString();c.drawText(t,if(center)x-p.measureText(t)/2 else x,y,p)}
-    private fun spectrum(c:Canvas,s:MusicPaintState,area:RectF){if(barGradient==null||barGradientLeft!=area.left||barGradientRight!=area.right){barGradientLeft=area.left;barGradientRight=area.right;barGradient=LinearGradient(area.left,0f,area.right,0f,if(style==2)intArrayOf(0xFFFF109A.toInt(),0xFF08F6DE.toInt())else intArrayOf(0xFFC2FF00.toInt(),0xFF00FFD9.toInt(),0xFFFF139C.toInt()),null,Shader.TileMode.CLAMP)};p.shader=barGradient;for(i in 0..63){val value=if(s.playing)s.spectrum.getOrElse(i){0f}else 0f;val bw=area.width()/64;val hh=max(sx,value*area.height());c.drawRect(area.left+i*bw,area.bottom-hh,area.left+(i+0.65f)*bw,area.bottom,p)};p.shader=null}
+    private fun spectrum(c:Canvas,s:MusicPaintState,area:RectF){if(barGradient==null||barGradientLeft!=area.left||barGradientRight!=area.right){barGradientLeft=area.left;barGradientRight=area.right;barGradient=LinearGradient(area.left,0f,area.right,0f,if(style==2)intArrayOf(role(Role.SECONDARY, 0xffff109a.toInt()), role(Role.PRIMARY, 0xff08f6de.toInt()))else intArrayOf(role(Role.PRIMARY, 0xffc2ff00.toInt()), role(Role.SECONDARY, 0xff00ffd9.toInt()), role(Role.PRIMARY_CONTAINER, 0xffff139c.toInt())),null,Shader.TileMode.CLAMP)};p.shader=barGradient;for(i in 0..63){val value=if(s.playing)s.spectrum.getOrElse(i){0f}else 0f;val bw=area.width()/64;val hh=max(sx,value*area.height());c.drawRect(area.left+i*bw,area.bottom-hh,area.left+(i+0.65f)*bw,area.bottom,p)};p.shader=null}
     private fun drawProgress(c:Canvas,s:MusicPaintState,left:Float,right:Float,y:Float,lime:Boolean){
         progress.set(left,y-14*sx,right,y+14*sx)
-        p.shader=null;p.color=if(style==2&&!full)0xAAFFFFFF.toInt()else 0xFF777D79.toInt()
+        p.shader=null;p.color=role(Role.OUTLINE, if(style==2&&!full)0xaaffffff.toInt() else 0xff777d79.toInt())
         progressTrack.set(left,y-sx,right,y+sx);c.drawRoundRect(progressTrack,sx,sx,p)
         val x=left+(right-left)*(if(s.duration>0)s.position.toFloat()/s.duration else 0f).coerceIn(0f,1f)
-        p.color=if(style==2&&!full)0xFFFFA12A.toInt() else if(lime)0xFFABFF00.toInt()else Color.WHITE
+        p.color=role(Role.PRIMARY, if(style==2&&!full)0xffffa12a.toInt() else if(lime)0xffabff00.toInt() else Color.WHITE)
         progressTrack.set(left,y-sx,x,y+sx);c.drawRoundRect(progressTrack,sx,sx,p);if(style!=2||full)c.drawCircle(x,y,2.5f*sx,p)
-        if(full){text(c,time(s.position),left,y+16*sx,9*sx,70*sx,Color.LTGRAY);text(c,time(s.duration),right-35*sx,y+16*sx,9*sx,45*sx,Color.LTGRAY)}
+        if(full){text(c,time(s.position),left,y+16*sx,9*sx,70*sx,label(Color.LTGRAY, muted = true, inControls = style == 2));text(c,time(s.duration),right-35*sx,y+16*sx,9*sx,45*sx,label(Color.LTGRAY, muted = true, inControls = style == 2))}
     }
 
     private fun icon(c:Canvas,key:String,act:String,x:Float,y:Float,size:Float,color:Int){val bounds=size/0.52f;val v=icons.getOrPut(key){MusicIcon(context,key)};v.setTextColor(color);if(v.width!=bounds.toInt()||v.height!=bounds.toInt())v.layout(0,0,bounds.toInt(),bounds.toInt());val save=c.save();c.translate(x-bounds/2,y-bounds/2);v.draw(c);c.restoreToCount(save);val hit=max(18*sx,size*0.7f);val index=hits.size;val entry=hitPool.getOrNull(index)?.takeIf{it.second==act}?: (RectF() to act).also{if(index<hitPool.size)hitPool[index]=it else hitPool.add(it)};entry.first.set(x-hit,y-hit,x+hit,y+hit);hits.add(entry)}
-    private fun playIcon(c:Canvas,s:MusicPaintState,x:Float,y:Float,r:Float,dark:Boolean){p.color=if(dark)Color.BLACK else Color.WHITE;if(dark)c.drawCircle(x,y,r,p)else{p.style=Paint.Style.STROKE;p.strokeWidth=1.5f*sx;c.drawCircle(x,y,r,p);p.style=Paint.Style.FILL};icon(c,if(s.playing)"Ⅱ"else"▶","play",x,y,r*0.9f,if(dark)0xFFB4FF00.toInt()else Color.WHITE)}
+    private fun playIcon(c: Canvas, s: MusicPaintState, x: Float, y: Float, r: Float, dark: Boolean) {
+        val fill = if (dark) Role.PRIMARY else Role.ON_SURFACE
+        p.color = if (dark) role(fill, Color.BLACK) else label(Color.WHITE)
+        if (dark) c.drawCircle(x, y, r, p) else {
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 1.5f * sx
+            c.drawCircle(x, y, r, p)
+            p.style = Paint.Style.FILL
+        }
+        val original = 0xffb4ff00.toInt()
+        val glyph = if (dark) MonetUiTheme.readable(role(Role.ON_PRIMARY, original), original, p.color, Color.BLACK)
+            else label(Color.WHITE)
+        icon(c, if (s.playing) "Ⅱ" else "▶", "play", x, y, r * .9f, glyph)
+    }
     private fun favoriteIcon(c:Canvas,s:MusicPaintState,x:Float,y:Float,size:Float,color:Int){
         icon(c,if(s.favorite)"♥" else "♡","favorite",x,y,size,if(s.favorite)Color.RED else color)
     }
     private fun controls(c:Canvas,s:MusicPaintState,y:Float,dark:Boolean){
-        val color=if(dark)Color.BLACK else Color.WHITE
+        val color=label(if(dark) Color.BLACK else Color.WHITE, inControls = dark)
         icon(c,"|◀","previous",(if(style==2)64f else 107f)*sx,y,25*sx,color)
         playIcon(c,s,(if(style==2)132f else 180f)*sx,y,25*sx,dark)
         icon(c,"▶|","next",(if(style==2)200f else 253f)*sx,y,25*sx,color)
@@ -362,7 +422,7 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
             }
         }
     }
-    private fun lyrics(c:Canvas,s:MusicPaintState){if(lyricSource!=s.lyric){lyricSource=s.lyric;lines=HomeMusicLyrics.parse(s.lyric);scroll=-1f;lastPosition=-1};val save=c.save();c.clipRect(43*sx,461*sy,317*sx,544*sy);if(lines.isEmpty())text(c,"暂无同步歌词",180*sx,495*sy,16*sx,260*sx,Color.LTGRAY,true)else{val index=HomeMusicLyrics.indexAt(lines,s.position);if(lastPosition<0||abs(lastPosition-s.position)>1500||index<scroll||!s.playing)scroll=index.toFloat()else scroll+=(index-scroll)*0.09f;lastPosition=s.position;for(i in max(0,floor(scroll).toInt()-1)..min(lines.lastIndex,ceil(scroll).toInt()+2))text(c,lines[i].second,180*sx,489*sy+(i-scroll)*35*sy,17*sx,263*sx,if(i==index)Color.WHITE else Color.LTGRAY,true)};c.restoreToCount(save)}
+    private fun lyrics(c:Canvas,s:MusicPaintState){if(lyricSource!=s.lyric){lyricSource=s.lyric;lines=HomeMusicLyrics.parse(s.lyric);scroll=-1f;lastPosition=-1};val save=c.save();c.clipRect(43*sx,461*sy,317*sx,544*sy);if(lines.isEmpty())text(c,"暂无同步歌词",180*sx,495*sy,16*sx,260*sx,label(Color.LTGRAY, muted = true, inControls = true),true)else{val index=HomeMusicLyrics.indexAt(lines,s.position);if(lastPosition<0||abs(lastPosition-s.position)>1500||index<scroll||!s.playing)scroll=index.toFloat()else scroll+=(index-scroll)*0.09f;lastPosition=s.position;for(i in max(0,floor(scroll).toInt()-1)..min(lines.lastIndex,ceil(scroll).toInt()+2))text(c,lines[i].second,180*sx,489*sy+(i-scroll)*35*sy,17*sx,263*sx,if(i==index)label(Color.WHITE, inControls = true) else label(Color.LTGRAY, muted = true, inControls = true),true)};c.restoreToCount(save)}
     override fun onTouchEvent(e:MotionEvent):Boolean{
         if(!full&&backgroundTransform!=null){
             if(e.actionMasked==MotionEvent.ACTION_DOWN)backgroundTouch=!progress.contains(e.x,e.y)&&hits.none{it.first.contains(e.x,e.y)}

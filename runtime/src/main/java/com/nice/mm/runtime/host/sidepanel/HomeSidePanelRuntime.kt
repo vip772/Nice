@@ -236,6 +236,10 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         failure?.let { throw it }
     }
 
+    fun refreshTheme() {
+        if (isActive()) sessions.values.toList().forEach { it.refreshTheme() }
+    }
+
     fun refreshCards() {
         postActive {
             sessions.values.toList().forEach {
@@ -298,6 +302,8 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             effectContent = text
             if (!nativeTitles.containsKey(target)) nativeTitles[target] = target.foreground
         }
+
+        fun refreshTheme() { drawer.refreshTheme() }
 
         fun refreshShortcuts() {
             drawer.refreshShortcuts()

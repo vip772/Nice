@@ -1,5 +1,7 @@
 package com.nice.mm.runtime.host.sidepanel
 
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
@@ -80,13 +82,14 @@ internal class HomeSidePanelDrawer(
     private var disposed = false
     private var dragCard: View? = null
     private var renderedNight: Boolean? = null
+    private var renderedTheme: MonetUiTheme.Colors? = null
     private val screen = FrameLayout(activity)
 
     fun setActive(value: Boolean) {
         if (disposed || !services.isActive()) return
         active = value
         if (value && opened) refreshLunar()
-        if (value && renderedNight != night()) renderPage()
+        if (value && themeChanged()) renderPage()
         updateEffects()
     }
 
@@ -178,6 +181,10 @@ internal class HomeSidePanelDrawer(
         if (!value && opened) close(false)
     }
 
+    fun refreshTheme() {
+        if (!disposed && services.isActive() && opened && themeChanged()) renderPage()
+    }
+
     fun refreshAll() {
         if (disposed || !services.isActive()) return
         loadImages()
@@ -214,7 +221,7 @@ internal class HomeSidePanelDrawer(
         scrim.animate().cancel()
         opened = true
         refreshLunar()
-        if (renderedNight != night() || renderedShortcuts != HomeSidePanelSettings.shortcuts(prefs))
+        if (themeChanged() || renderedShortcuts != HomeSidePanelSettings.shortcuts(prefs))
             renderPage()
         updateEffects()
         resizeRoot(open = true)
@@ -277,7 +284,7 @@ internal class HomeSidePanelDrawer(
 
     private fun buildPanel() {
         panel.orientation = LinearLayout.VERTICAL
-        panel.setBackgroundColor(color(if (night()) "#111413" else "#F5FAF7"))
+        panel.setBackgroundColor(themePage())
         panel.clipChildren = true
         panel.setPadding(0, 0, 0, 0)
         panel.addView(View(activity), LinearLayout.LayoutParams(-1, statusBarHeight()))
@@ -354,7 +361,7 @@ internal class HomeSidePanelDrawer(
                 }
             }
                 ?: android.graphics.drawable.ColorDrawable(
-                    color(if (night()) "#111413" else "#F5FAF7")
+                    themePage()
                 )
         drawable.alpha =
             (prefs.getFloat(SidePanelAppearance.OPACITY, 1f).coerceIn(0f, 1f) * 255).toInt()
@@ -394,6 +401,7 @@ internal class HomeSidePanelDrawer(
         photoViews.clear()
         lunarLabel = null
         renderedNight = night()
+        renderedTheme = MonetUiTheme.current(activity)
         val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         screen.addView(column, FrameLayout.LayoutParams(-1, -1))
         val scroll =
@@ -460,7 +468,7 @@ internal class HomeSidePanelDrawer(
                 val height = dp(SidePanelAppearance.photoHeight(prefs, id))
                 val photoCard =
                     FrameLayout(activity).apply {
-                        background = rounded(if (night()) "#1B211E" else "#FFFFFF", 16)
+                        background = rounded(themeCard(), 16)
                         clipToOutline = true
                         outlineProvider = ViewOutlineProvider.BACKGROUND
                     }
@@ -527,7 +535,7 @@ internal class HomeSidePanelDrawer(
         LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            background = rounded(if (night()) "#1B211E" else "#FFFFFF", 16)
+            background = rounded(themeCard(), 16)
         }
 
     private fun installCardDrag(card: View) {
@@ -699,7 +707,7 @@ internal class HomeSidePanelDrawer(
                         orientation = LinearLayout.VERTICAL
                         gravity = Gravity.CENTER
                         setPadding(dp(2), dp(10), dp(2), dp(10))
-                        background = ripple(if (night()) "#1B211E" else "#FFFFFF")
+                        background = ripple(themeCard())
                         setTag(SHORTCUT_TAG, item.id)
                         setOnClickListener {
                             if (!HomeSidePanelPageLauncher.openShortcut(activity, item, services))
@@ -884,7 +892,7 @@ internal class HomeSidePanelDrawer(
     private fun settleOpen() {
         opened = true
         refreshLunar()
-        if (renderedNight != night() || renderedShortcuts != HomeSidePanelSettings.shortcuts(prefs))
+        if (themeChanged() || renderedShortcuts != HomeSidePanelSettings.shortcuts(prefs))
             renderPage()
         updateEffects()
         scrim.visibility = View.VISIBLE
@@ -930,11 +938,23 @@ internal class HomeSidePanelDrawer(
 
     private fun color(value: String): Int = Color.parseColor(value)
 
-    private fun themeTitle(): Int = color(if (night()) "#F2F4F2" else "#1C1F1C")
+    private fun themeChanged() = renderedNight != night() || renderedTheme !== MonetUiTheme.current(activity)
 
-    private fun themeSub(): Int = color(if (night()) "#9AA39A" else "#6B736C")
+    private fun themePage(): Int = MonetUiTheme.color(
+        activity, Role.BACKGROUND, color(if (night()) "#111413" else "#F5FAF7"),
+    )
 
-    private fun themeAccent(): Int = color(if (night()) "#63DCC8" else "#006B5E")
+    private fun originalCard() = color(if (night()) "#1B211E" else "#FFFFFF")
+
+    private fun themeCard(): Int = MonetUiTheme.color(activity, Role.SURFACE, originalCard())
+
+    private fun themeTitle(): Int = cardLabel(Role.ON_SURFACE, color(if (night()) "#F2F4F2" else "#1C1F1C"))
+
+    private fun themeSub(): Int = cardLabel(Role.ON_SURFACE_VARIANT, color(if (night()) "#9AA39A" else "#6B736C"))
+
+    private fun cardLabel(role: Role, original: Int): Int = MonetUiTheme.readable(
+        MonetUiTheme.color(activity, role, original), original, themeCard(), originalCard(),
+    )
 
     private fun rounded(fill: String, radius: Int, stroke: String? = null): GradientDrawable =
         GradientDrawable().apply {
@@ -959,9 +979,11 @@ internal class HomeSidePanelDrawer(
 
     private fun oval(fill: String): GradientDrawable = oval(color(fill))
 
-    private fun ripple(fill: String): RippleDrawable =
+    private fun ripple(fill: Int): RippleDrawable =
         RippleDrawable(
-            ColorStateList.valueOf(if (night()) color("#33FFFFFF") else color("#1F000000")),
+            ColorStateList.valueOf(MonetUiTheme.color(
+                activity, Role.PRIMARY, if (night()) color("#33FFFFFF") else color("#1F000000"),
+            )),
             rounded(fill, 16),
             null,
         )

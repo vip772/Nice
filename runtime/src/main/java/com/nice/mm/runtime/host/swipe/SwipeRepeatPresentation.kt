@@ -16,10 +16,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 
 /** Nice theme presentation with the source fingerprint geometry and guarded confirmation. */
 internal object SwipeRepeatPresentation {
     private fun themeColor(context: Context, dark: Boolean, role: String): Int {
+        val original = originalColor(context, dark, role)
+        val mappedRole = when (role) {
+            "onPrimary" -> Role.ON_PRIMARY
+            "container" -> Role.PRIMARY_CONTAINER
+            "secondary" -> Role.SECONDARY
+            else -> Role.PRIMARY
+        }
+        return MonetUiTheme.color(context, mappedRole, original)
+    }
+
+    private fun originalColor(context: Context, dark: Boolean, role: String): Int {
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             val (palette, lightTone, darkTone) = when (role) {
                 "onPrimary" -> Triple("accent1", 0, 800)
@@ -101,7 +114,13 @@ internal object SwipeRepeatPresentation {
     /** Local vector strokes, with no bitmap cache, animation, sensor or authentication. */
     private class FingerprintView(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = themeColor(context, night(context), "onPrimary")
+            val dark = night(context)
+            val original = originalColor(context, dark, "onPrimary")
+            val preferred = themeColor(context, dark, "onPrimary")
+            val primary = themeColor(context, dark, "primary")
+            val secondary = themeColor(context, dark, "secondary")
+            val primaryText = MonetUiTheme.readable(preferred, original, primary, originalColor(context, dark, "primary"))
+            color = MonetUiTheme.readable(primaryText, original, secondary, originalColor(context, dark, "secondary"))
             style = Paint.Style.STROKE
             strokeWidth = 1.25f
             strokeCap = Paint.Cap.ROUND

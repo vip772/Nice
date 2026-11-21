@@ -74,6 +74,11 @@ public final class MonetTabSharingChecks {
         if (type == int.class) return index;
         if (type == android.graphics.drawable.Drawable.class)
             return index == 0 ? null : new android.graphics.drawable.ColorDrawable(0xffededed);
+        if (type == android.graphics.Bitmap.class) {
+            if (index == 0) return null;
+            try { return type.getConstructor(int.class, int.class, int.class).newInstance(1, 1, 0xffabcdef); }
+            catch (ReflectiveOperationException failure) { throw new AssertionError("explicit JVM Bitmap declaration", failure); }
+        }
         throw new AssertionError("unhandled observer argument: " + type.getName());
     }
 
@@ -160,7 +165,10 @@ public final class MonetTabSharingChecks {
                                     "native observer preserves exact integer/Drawable/null argument identity");
                             if (target.getParameterTypes()[0] == int.class)
                                 check(call.argument(0) instanceof Integer, "native integer argument retained");
-                            else check(call.argument(0) == null || call.argument(0) instanceof android.graphics.drawable.Drawable,
+                            else if (target.getParameterTypes()[0] == android.graphics.Bitmap.class)
+                                 check(call.argument(0) == null || call.argument(0) instanceof android.graphics.Bitmap,
+                                         "native Bitmap or null argument retained without content retention");
+                             else check(call.argument(0) == null || call.argument(0) instanceof android.graphics.drawable.Drawable,
                                     "native Drawable or null argument retained");
                             check(call.result() == null, "void native result retained");
                             try { call.argument(0, 9); throw new AssertionError("observer changed argument"); }
@@ -258,7 +266,7 @@ public final class MonetTabSharingChecks {
                 }
             }
         }
-        System.out.println("PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, three physical hooks/six independent subscriptions, exact integer/Drawable/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence");
+        System.out.println("PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, five physical hooks/ten independent subscriptions, exact integer/Drawable/Bitmap/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence");
     }
 
     private static void failedCleanupAndInstall() throws Throwable {
@@ -306,7 +314,7 @@ public final class MonetTabSharingChecks {
                 }
             }
         }
-        System.out.println("PASS three-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of three native install positions x both owners rolls back and reopens with zero residue");
+        System.out.println("PASS five-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of five native install positions x both owners rolls back and reopens with zero residue");
     }
 
     public static void main(String[] args) throws Throwable {
@@ -314,7 +322,9 @@ public final class MonetTabSharingChecks {
                 MonetTabSharingChecks.class.getClassLoader());
         targets = List.of(tab.getDeclaredMethod("setTo", int.class),
                 android.view.View.class.getDeclaredMethod("setBackgroundDrawable", android.graphics.drawable.Drawable.class),
-                android.view.View.class.getDeclaredMethod("setBackgroundColor", int.class));
+                android.view.View.class.getDeclaredMethod("setBackgroundColor", int.class),
+                 android.widget.ImageView.class.getDeclaredMethod("setImageDrawable", android.graphics.drawable.Drawable.class),
+                 android.widget.ImageView.class.getDeclaredMethod("setImageBitmap", android.graphics.Bitmap.class));
         for (Method target : targets) {
             check(target.getReturnType() == void.class && !Modifier.isStatic(target.getModifiers())
                     && Modifier.isPublic(target.getModifiers()), "exact public instance success-observation signature: " + target);
@@ -322,7 +332,7 @@ public final class MonetTabSharingChecks {
         check(definition(MONET).budget().afterTargets() >= 5
                         && definition(MONET).budget().afterTargets() >= targets.size()
                         && definition(IMMERSIVE).budget().afterTargets() == 96,
-                "actual metadata admits three shared targets plus current native Monet-only observers");
+                "actual metadata admits five shared targets plus current native Monet-only observers");
         bothOrders();
         failedCleanupAndInstall();
         System.out.println("Boundary: declaration graph and API102 Chain are JVM doubles. This executes real shared managers only, not either complete renderer, ART, pixels or performance.");

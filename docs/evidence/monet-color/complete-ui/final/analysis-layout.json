@@ -1,0 +1,14 @@
+{
+  "name": "analysis-layout",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_analysis_layout.py"
+  ],
+  "exitCode": 0,
+  "subcommandExitCodes": [
+    0
+  ],
+  "elapsedSeconds": 233.071,
+  "log": "analysis-layout.log"
+}

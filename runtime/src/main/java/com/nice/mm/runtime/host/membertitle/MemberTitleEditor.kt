@@ -23,6 +23,8 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.core.membertitle.MemberTitleEntries
 import com.nice.mm.core.membertitle.MemberTitleModel
 import java.lang.ref.WeakReference
@@ -496,6 +498,23 @@ internal class MemberTitleEditor(
         }
 
     private fun color(activity: Activity, dark: Boolean, role: String): Int {
+        val original = originalColor(activity, dark, role)
+        val colors = MonetUiTheme.current(activity) ?: return original
+        val semantic = when (role) {
+            "surface" -> Role.SURFACE
+            "card", "input" -> Role.SURFACE_VARIANT
+            "onSurface" -> Role.ON_SURFACE
+            "muted" -> Role.ON_SURFACE_VARIANT
+            "container" -> Role.PRIMARY_CONTAINER
+            else -> Role.PRIMARY
+        }
+        val preferred = colors.color(semantic, original)
+        if (role != "onSurface" && role != "muted" && role != "primary") return preferred
+        val backing = originalColor(activity, dark, "surface")
+        return MonetUiTheme.readable(preferred, original, colors.color(Role.SURFACE, backing), backing)
+    }
+
+    private fun originalColor(activity: Activity, dark: Boolean, role: String): Int {
         if (Build.VERSION.SDK_INT >= 31) {
             val resource = when (role) {
                 "surface" -> "system_neutral1_${if (dark) 900 else 50}"

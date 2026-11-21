@@ -1,0 +1,14 @@
+{
+  "name": "home-side",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_home_side.py"
+  ],
+  "exitCode": 0,
+  "subcommandExitCodes": [
+    0
+  ],
+  "elapsedSeconds": 0.786,
+  "log": "home-side.log"
+}

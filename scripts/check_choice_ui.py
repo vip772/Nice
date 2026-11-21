@@ -73,6 +73,9 @@ java = {
  public void finish(){finishing=true;finishes++;}public void onCreate(android.os.Bundle b){}public void onResume(){}public void onDestroy(){}
  public boolean dispatchTouchEvent(android.view.MotionEvent e){return false;}public boolean dispatchKeyEvent(android.view.KeyEvent e){return false;}}''',
 'androidx/activity/ComponentActivity.java': 'package androidx.activity;public class ComponentActivity extends android.app.Activity {}',
+'com/nice/mm/runtime/host/monet/MonetUiTheme.java': '''package com.nice.mm.runtime.host.monet;public final class MonetUiTheme {
+ public static final class Snapshot {} public static Snapshot fromIntent(android.content.Intent intent){return null;}
+}''',
 'com/nice/mm/runtime/config/ReceiverTransport.java': '''package com.nice.mm.runtime.config;public class ReceiverTransport {
  public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}''',
 }
@@ -88,7 +91,7 @@ operator fun <T> MutableState<T>.setValue(owner: Any?, property: KProperty<*>, n
 fun androidx.activity.ComponentActivity.setContent(content: () -> Unit) { content() }
 fun BackHandler(onBack: () -> Unit) { com.nice.mm.ChoiceUiChecks.back = onBack }
 ''',
-'Theme.kt': 'package com.nice.mm.ui.theme\nfun NiceTheme(content: () -> Unit) { content() }\n',
+'Theme.kt': 'package com.nice.mm.ui.theme\nfun NiceTheme(snapshot: com.nice.mm.runtime.host.monet.MonetUiTheme.Snapshot? = null, content: () -> Unit) { content() }\n',
 'Overlay.kt': '''package com.nice.mm.ui.choice
 internal fun CapsuleChoiceOverlay(choices: List<CapsuleChoice>, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
  com.nice.mm.ChoiceUiChecks.options = choices

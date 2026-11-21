@@ -22,6 +22,7 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
+ 'com/nice/mm/runtime/host/monet/MonetUiTheme.java': 'package com.nice.mm.runtime.host.monet;public final class MonetUiTheme {public static volatile boolean fail;public static volatile java.util.Map<String,Object> configuration=java.util.Map.of();public static void configure(android.app.Application app,java.util.Map<String,Object> values){if(fail)throw new IllegalStateException("fixture palette unavailable");configuration=java.util.Map.copyOf(values);}public static void clear(){configuration=java.util.Map.of();}}',
  'com/nice/mm/runtime/host/membertitle/MemberTitleServices.java': 'package com.nice.mm.runtime.host.membertitle;public final class MemberTitleServices {public static volatile java.util.Map<String,Object> lastConfiguration=java.util.Map.of();public static void configure(java.util.Map<String,Object> configuration){lastConfiguration=java.util.Map.copyOf(configuration);}}',
  'com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisRuntimeConfig.java': 'package com.nice.mm.runtime.host.conversationanalysis;public final class ConversationAnalysisRuntimeConfig {public static void configure(android.os.Bundle values){}}',
  'com/nice/mm/runtime/host/groupbar/GroupBarServices.java': 'package com.nice.mm.runtime.host.groupbar;public final class GroupBarServices {public static void configure(java.util.Map<String,Object> configuration){}}',
@@ -161,7 +162,11 @@ public class HostStatusChecks {
   var last=budget.getClass().getDeclaredField("last");last.setAccessible(true);
   last.setLong(budget,System.nanoTime()+TimeUnit.MINUTES.toNanos(1));
   var previousLogs=status().getStringArrayList("logs");
-  int before=resolver.reports.size();for(int i=0;i<20;i++)refresh(runtime);
+  com.nice.mm.runtime.host.monet.MonetUiTheme.fail=true;refresh(runtime);
+   check(!HostRecoverySignals.needed.getAsBoolean() && "ENABLED".equals(status().getString("feature.auto_transfer")));
+   check(com.nice.mm.runtime.host.monet.MonetUiTheme.configuration.isEmpty());
+   com.nice.mm.runtime.host.monet.MonetUiTheme.fail=false;refresh(runtime);
+   int before=resolver.reports.size();for(int i=0;i<20;i++)refresh(runtime);
   check(resolver.reports.size()==before&&RuntimeFeatures.attempts==2);
   resolver.configFail=true;refresh(runtime);check(HostRecoverySignals.needed.getAsBoolean());
   if (!"加载或功能异常".equals(status().getString("state")) ||

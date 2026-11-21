@@ -1,5 +1,7 @@
 package com.nice.mm.runtime.host.home
 
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
@@ -34,6 +36,15 @@ internal class HomeMusic(private val services: HomeServices) {
     fun setListener(l:()->Unit){listeners+=l}; fun removeListener(l:()->Unit){listeners-=l}
     private fun changed()=main.post{playerSampleAt=0L;if(lyricView!=null){main.removeCallbacks(lyricTick);main.post(lyricTick)};listeners.toList().forEach{it()}}
     private fun dp(c:Context,n:Int)=(n*c.resources.displayMetrics.density).toInt()
+    private fun playerChrome(context: Context) = MonetUiTheme.color(context, Role.SURFACE, 0xff102330.toInt())
+
+    private fun playerText(context: Context, original: Int, subdued: Boolean = false): Int {
+        val role = if (subdued) Role.ON_SURFACE_VARIANT else Role.ON_SURFACE
+        return MonetUiTheme.readable(
+            MonetUiTheme.color(context, role, original), original, playerChrome(context), 0xff102330.toInt(),
+        )
+    }
+
     private fun rounded(c:Context,color:Int,r:Int=18)=GradientDrawable().apply{setColor(color);cornerRadius=dp(c,r).toFloat()}
     private fun txt(c:Context,s:String,size:Float,color:Int=Color.WHITE)=TextView(c).apply{text=s;textSize=size;setTextColor(color);maxLines=1;ellipsize=android.text.TextUtils.TruncateAt.END}
     private fun storeSong(c:Context,s:HomeMusicSong){prefs(c).edit().putString("title",s.title).putString("artist",s.artist).putString("url",s.playUrl).putString("cover",s.coverUrl).putString("lyric",s.lyric).putString("source",s.source).putString("source_id",s.sourceId).apply()}
@@ -66,7 +77,7 @@ internal class HomeMusic(private val services: HomeServices) {
     fun search(c:Context,query:String,callback:(HomeMusicSong?)->Unit)=searchAll(query){songs->songs.firstOrNull()?.let{storeSong(c,it)};callback(songs.firstOrNull())}
     private fun play(c:Context,s:HomeMusicSong){if(!services.isActive() || !prefs(c).getBoolean(HomeExtensionSettings.MUSIC,false))return;val request=++selection;if(s.playUrl.isBlank()){toast(c,"正在获取播放地址…");worker.execute{val resolved=HomeMusicSources.resolve(s);main.post{if(request!=selection)return@post;if(resolved==null)toast(c,"该歌曲暂无可用播放地址")else play(c,resolved)}};return};if(sameSong(s,current)&&player!=null){if(preparing)return;runCatching{if(playing){player?.pause();playing=false}else if(player?.isPlaying==false){player?.start();playing=true;if(visualizer==null)player?.let{captureSpectrum(c,it)}};changed()}.onFailure{toast(c,"播放器正在准备，请稍后再试")};return};releaseSpectrum();runCatching{player?.release()};current=s;storeSong(c,s);changed();playing=false;preparing=true;val mp=MediaPlayer();player=mp;runCatching{if(Build.VERSION.SDK_INT>=21)mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.playUrl);mp.setOnSeekCompleteListener{if(player===it)changed()};mp.setOnPreparedListener{if(player!==it || !services.isActive() || !prefs(c).getBoolean(HomeExtensionSettings.MUSIC,false))return@setOnPreparedListener;preparing=false;it.start();playing=true;captureSpectrum(c,it);changed();updateLyric(s)};mp.setOnCompletionListener{releaseSpectrum();playing=false;changed();if(favorites(c).isNotEmpty())next(c)};mp.setOnErrorListener{failed,_,_->if(player!==failed)return@setOnErrorListener true;preparing=false;playing=false;releaseSpectrum();player?.release();player=null;changed();toast(c,"该音源暂时无法播放");true};mp.prepareAsync()}.onFailure{preparing=false;player=null;mp.release();toast(c,"播放地址失效或网络不可用")}}
     private fun toast(c:Context,s:String){main.post{Toast.makeText(c,s,Toast.LENGTH_SHORT).show()}}
-    private fun iconButton(c:Context,s:String,action:()->Unit)=MusicIcon(c,s).apply{contentDescription=when(s){"☷"->"其他版本";"♫"->"音质";"◷"->"定时";"▤"->"悬浮歌词";"☰"->"收藏夹";"⌕"->"搜索";else->s};background=rounded(c,0x22FFFFFF,12);setOnClickListener{action()}}
+    private fun iconButton(c:Context,s:String,theme:Boolean=false,action:()->Unit)=MusicIcon(c,s).apply{if(theme)setTextColor(playerText(c,Color.WHITE));contentDescription=when(s){"☷"->"其他版本";"♫"->"音质";"◷"->"定时";"▤"->"悬浮歌词";"☰"->"收藏夹";"⌕"->"搜索";else->s};background=rounded(c,0x22FFFFFF,12);setOnClickListener{action()}}
     private fun spaced(c:Context)=LinearLayout.LayoutParams(0,dp(c,56),1f).apply{setMargins(dp(c,4),0,dp(c,4),0)}
     fun card(c:Context,compact:Boolean=false):LinearLayout{val alpha=prefs(c).getInt(HomeExtensionSettings.MUSIC_ALPHA,100).coerceIn(0,100)*255/100;val root=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,16),dp(c,14),dp(c,16),dp(c,14));background=rounded(c,if(style(c) in 2..3)Color.TRANSPARENT else Color.argb(alpha,29,29,31),22)};if(style(c) in 2..3)root.setPadding(0,0,0,0);if(style(c)==2)root.tag="home_music_style2";root.setOnClickListener{showPlayer(c)};val render={if(style(c) in 2..3&&root.childCount>0){root.invalidate()}else{root.removeAllViews();root.addView(when(style(c)){2->styleTwo(c,false,root).also{(it as HomeMusicPaintedView).homeCompact=compact};3->styleThree(c,false,root);else->styleOne(c,compact,root)})}};render();root.addOnAttachStateChangeListener(object:View.OnAttachStateChangeListener{override fun onViewAttachedToWindow(v:View){setListener(render)};override fun onViewDetachedFromWindow(v:View){removeListener(render)}});return root}
     private fun releaseSpectrum(){runCatching{visualizer?.release()};visualizer=null;spectrum=FloatArray(64)}
@@ -140,7 +151,7 @@ internal class HomeMusic(private val services: HomeServices) {
         "favorites"->openSheet(c,favorites(c),"我的收藏");"versions"->versions(c);"quality"->quality(c,song);"timer"->timer(c);"lyrics"->toggleLyricWindow(c,song)
         "shuffle"->{shuffle=!shuffle;toast(c,if(shuffle)"随机播放已开启"else"顺序播放已开启")}
     }},{fraction->if(!preparing)runCatching{player?.let{if(it.duration>0){it.seekTo((it.duration*fraction).toInt());changed()}}}})
-    private fun showStyleTwoPlayer(c:Context){if(playing&&visualizer==null)player?.let{captureSpectrum(c,it)};val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);val host=LinearLayout(c).apply{setBackgroundColor(0xFF242625.toInt());gravity=Gravity.CENTER};host.addView(styleTwo(c,true,host),LinearLayout.LayoutParams(-1,-1));dialog.setContentView(host);dialog.show();dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.window?.setLayout(-1,-1)}
+    private fun showStyleTwoPlayer(c:Context){if(playing&&visualizer==null)player?.let{captureSpectrum(c,it)};val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);val host=LinearLayout(c).apply{setBackgroundColor(MonetUiTheme.color(c, Role.BACKGROUND, 0xFF242625.toInt()));gravity=Gravity.CENTER};host.addView(styleTwo(c,true,host),LinearLayout.LayoutParams(-1,-1));dialog.setContentView(host);dialog.show();dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.window?.setLayout(-1,-1)}
     private fun styleThree(c:Context,full:Boolean,host:LinearLayout):View=HomeMusicPaintedView(c,3,full,{
         paintState(c)
     },{key->val song=current?:load(c);when(key){
@@ -150,9 +161,9 @@ internal class HomeMusic(private val services: HomeServices) {
         "favorites"->openSheet(c,favorites(c),"我的收藏",allowRemove=true);"versions"->versions(c);"quality"->quality(c,song);"timer"->timer(c);"lyrics"->toggleLyricWindow(c,song)
         "shuffle"->{shuffle=!shuffle;toast(c,if(shuffle)"随机播放已开启"else"顺序播放已开启")}
     }},{fraction->if(!preparing)runCatching{player?.let{if(it.duration>0){it.seekTo((it.duration*fraction).toInt());changed()}}}})
-    private fun showStyleThreePlayer(c:Context){if(playing&&visualizer==null)player?.let{captureSpectrum(c,it)};val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);val host=LinearLayout(c).apply{setBackgroundColor(Color.BLACK);gravity=Gravity.CENTER};host.addView(styleThree(c,true,host),LinearLayout.LayoutParams(-1,-1));dialog.setContentView(host);dialog.show();dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.window?.setLayout(-1,-1)}
+    private fun showStyleThreePlayer(c:Context){if(playing&&visualizer==null)player?.let{captureSpectrum(c,it)};val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);val host=LinearLayout(c).apply{setBackgroundColor(MonetUiTheme.color(c, Role.BACKGROUND, Color.BLACK));gravity=Gravity.CENTER};host.addView(styleThree(c,true,host),LinearLayout.LayoutParams(-1,-1));dialog.setContentView(host);dialog.show();dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.window?.setLayout(-1,-1)}
     private fun styleOne(c:Context,compact:Boolean,root:LinearLayout):View{val s=current?:load(c);val box=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL};val header=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL};header.addView(txt(c,s?.title?:"点击搜索音乐",if(compact)19f else 24f),LinearLayout.LayoutParams(0,-2,1f));header.addView(iconButton(c,"⌕"){searchSheet(c,root)},LinearLayout.LayoutParams(dp(c,44),dp(c,44)));header.addView(txt(c,"${s?.artist.orEmpty()}  ·  ${s?.source?:"QQ音乐"}",13f,0xFFAAAAAE.toInt()));box.addView(header);val row=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL;setPadding(0,dp(c,12),0,dp(c,8))};val art=ImageView(c).apply{scaleType=ImageView.ScaleType.CENTER_CROP;background=rounded(c,0xFF343438.toInt(),14)};val size=if(compact)64 else 96;row.addView(art,LinearLayout.LayoutParams(dp(c,size),dp(c,size)).apply{rightMargin=dp(c,14)});s?.let{loadCover(art,it.coverUrl)};val info=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL};info.addView(txt(c,s?.title?:"搜索并播放音乐",if(compact)17f else 21f));info.addView(txt(c,s?.artist?:"",13f,0xFFAAAAAE.toInt()));row.addView(info,LinearLayout.LayoutParams(0,-2,1f));box.addView(row);val controls=LinearLayout(c).apply{gravity=Gravity.CENTER;setPadding(0,dp(c,8),0,dp(c,8))};controls.addView(iconButton(c,"|◀"){previous(c)},LinearLayout.LayoutParams(dp(c,48),dp(c,48)).apply{rightMargin=dp(c,18)});controls.addView(iconButton(c,if(playing)"Ⅱ" else "▶"){if(s!=null)play(c,s)else searchSheet(c,root)},LinearLayout.LayoutParams(dp(c,58),dp(c,58)));controls.addView(iconButton(c,"▶|"){next(c)},LinearLayout.LayoutParams(dp(c,48),dp(c,48)).apply{leftMargin=dp(c,18)});box.addView(controls);val seek=SeekBar(c).apply{progressTintList=android.content.res.ColorStateList.valueOf(Color.WHITE);thumbTintList=android.content.res.ColorStateList.valueOf(Color.WHITE)};bindSeek(seek,null);box.addView(seek);val footer=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL};footer.addView(txt(c,if(playing)"播放中" else "已暂停",12f,0xFFAAAAAE.toInt()),LinearLayout.LayoutParams(0,-2,1f));footer.addView(iconButton(c,"☰"){openSheet(c,favorites(c),"我的收藏")},LinearLayout.LayoutParams(dp(c,46),dp(c,42)));box.addView(footer);return box}
-    private fun playerActions(c:Context,s:HomeMusicSong?,host:LinearLayout):View{val wrap=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL};val action=LinearLayout(c).apply{gravity=Gravity.CENTER};action.addView(iconButton(c,"☷"){versions(c)},spaced(c));action.addView(iconButton(c,"♫"){quality(c,s)},spaced(c));action.addView(iconButton(c,"◷"){timer(c)},spaced(c));action.addView(iconButton(c,"▤"){toggleLyricWindow(c,s)},spaced(c));wrap.addView(action);val seek=SeekBar(c).apply{progressTintList=android.content.res.ColorStateList.valueOf(Color.WHITE);thumbTintList=android.content.res.ColorStateList.valueOf(Color.WHITE)};wrap.addView(seek);val times=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL};val now=txt(c,"00:00",12f);val total=txt(c,"00:00",12f);times.addView(now,LinearLayout.LayoutParams(0,-2,1f));times.addView(total.apply{gravity=Gravity.END},LinearLayout.LayoutParams(0,-2,1f));wrap.addView(times);val controls=LinearLayout(c).apply{gravity=Gravity.CENTER};controls.addView(iconButton(c,if(s!=null&&isFavorite(c,s))"♥" else "♡"){s?.let{toggleFavorite(c,it)}}.apply{setTextColor(if(s!=null&&isFavorite(c,s))Color.RED else Color.WHITE)} ,spaced(c));controls.addView(iconButton(c,"|◀"){previous(c)},spaced(c));controls.addView(iconButton(c,if(playing)"Ⅱ" else "▶"){s?.let{play(c,it)}},spaced(c));controls.addView(iconButton(c,"▶|"){next(c)},spaced(c));controls.addView(iconButton(c,"☰"){openSheet(c,favorites(c),"我的收藏")},spaced(c));wrap.addView(controls);var lastSecond=-1;var lastDuration=-1;bindSeek(seek,c){position,duration->
+    private fun playerActions(c:Context,s:HomeMusicSong?,host:LinearLayout,theme:Boolean=false):View{val wrap=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL};val action=LinearLayout(c).apply{gravity=Gravity.CENTER};action.addView(iconButton(c,"☷",theme){versions(c)},spaced(c));action.addView(iconButton(c,"♫",theme){quality(c,s)},spaced(c));action.addView(iconButton(c,"◷",theme){timer(c)},spaced(c));action.addView(iconButton(c,"▤",theme){toggleLyricWindow(c,s)},spaced(c));wrap.addView(action);val seek=SeekBar(c).apply{progressTintList=android.content.res.ColorStateList.valueOf(if(theme)playerText(c,Color.WHITE) else Color.WHITE);thumbTintList=android.content.res.ColorStateList.valueOf(if(theme)playerText(c,Color.WHITE) else Color.WHITE)};wrap.addView(seek);val times=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL};val now=txt(c,"00:00",12f,if(theme)playerText(c,Color.WHITE) else Color.WHITE);val total=txt(c,"00:00",12f,if(theme)playerText(c,Color.WHITE) else Color.WHITE);times.addView(now,LinearLayout.LayoutParams(0,-2,1f));times.addView(total.apply{gravity=Gravity.END},LinearLayout.LayoutParams(0,-2,1f));wrap.addView(times);val controls=LinearLayout(c).apply{gravity=Gravity.CENTER};controls.addView(iconButton(c,if(s!=null&&isFavorite(c,s))"♥" else "♡",theme){s?.let{toggleFavorite(c,it)}}.apply{setTextColor(if(s!=null&&isFavorite(c,s))Color.RED else if(theme)playerText(c,Color.WHITE) else Color.WHITE)} ,spaced(c));controls.addView(iconButton(c,"|◀",theme){previous(c)},spaced(c));controls.addView(iconButton(c,if(playing)"Ⅱ" else "▶",theme){s?.let{play(c,it)}},spaced(c));controls.addView(iconButton(c,"▶|",theme){next(c)},spaced(c));controls.addView(iconButton(c,"☰",theme){openSheet(c,favorites(c),"我的收藏")},spaced(c));wrap.addView(controls);var lastSecond=-1;var lastDuration=-1;bindSeek(seek,c){position,duration->
         if(lastSecond!=position/1000){lastSecond=position/1000;now.text=time(position)}
         if(lastDuration!=duration/1000){lastDuration=duration/1000;total.text=time(duration)}
     };return wrap}
@@ -191,23 +202,23 @@ internal class HomeMusic(private val services: HomeServices) {
     private fun time(ms:Int):String{val t=(ms/1000).coerceAtLeast(0);return "%02d:%02d".format(t/60,t%60)}
     private fun openSheet(c:Context,songs:List<HomeMusicSong>,title:String,allowRemove:Boolean=false){
         val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val root=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,16),dp(c,18),dp(c,20));background=rounded(c,0xFF102330.toInt(),22)}
+        val root=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,16),dp(c,18),dp(c,20));background=rounded(c,playerChrome(c),22)}
         val head=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL}
-        head.addView(txt(c,title,20f),LinearLayout.LayoutParams(0,-2,1f))
-        head.addView(iconButton(c,"×"){dialog.dismiss()},LinearLayout.LayoutParams(dp(c,44),dp(c,44)));root.addView(head)
+        head.addView(txt(c,title,20f,playerText(c,Color.WHITE)),LinearLayout.LayoutParams(0,-2,1f))
+        head.addView(iconButton(c,"×",theme=true){dialog.dismiss()},LinearLayout.LayoutParams(dp(c,44),dp(c,44)));root.addView(head)
         val list=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL}
         val displayed=songs.toMutableList()
         fun render(){
             list.removeAllViews()
-            if(displayed.isEmpty())list.addView(txt(c,"暂无歌曲",15f,0xFFB7C2C9.toInt()))
+            if(displayed.isEmpty())list.addView(txt(c,"暂无歌曲",15f,playerText(c,0xFFB7C2C9.toInt(),true)))
             displayed.forEach{song->
                 val startPlayback={storeSong(c,song);play(c,song);dialog.dismiss()}
                 val row=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL;setPadding(dp(c,8),dp(c,10),dp(c,8),dp(c,10));setOnClickListener{startPlayback()}}
                 val text=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL}
-                text.addView(txt(c,song.title,16f));text.addView(txt(c,"${song.artist} · ${song.source}",12f,0xFFB7C2C9.toInt()))
+                text.addView(txt(c,song.title,16f,playerText(c,Color.WHITE)));text.addView(txt(c,"${song.artist} · ${song.source}",12f,playerText(c,0xFFB7C2C9.toInt(),true)))
                 row.addView(text,LinearLayout.LayoutParams(0,-2,1f))
-                row.addView(iconButton(c,"▶"){startPlayback()},LinearLayout.LayoutParams(dp(c,44),dp(c,48)))
-                if(allowRemove)row.addView(iconButton(c,"remove"){
+                row.addView(iconButton(c,"▶",theme=true){startPlayback()},LinearLayout.LayoutParams(dp(c,44),dp(c,48)))
+                if(allowRemove)row.addView(iconButton(c,"remove",theme=true){
                     val latest=favorites(c);latest.removeAll{sameSong(it,song)};saveFavorites(c,latest)
                     displayed.removeAll{sameSong(it,song)};changed();render()
                 }.apply{contentDescription="移出收藏夹"},LinearLayout.LayoutParams(dp(c,44),dp(c,48)).apply{leftMargin=dp(c,12)})
@@ -269,7 +280,7 @@ internal class HomeMusic(private val services: HomeServices) {
     }
     private fun searchSheet(c:Context,host:LinearLayout){
         val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val page=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,16),dp(c,18),dp(c,18));background=rounded(c,0xFF102330.toInt(),22)}
+        val page=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,16),dp(c,18),dp(c,18));background=rounded(c,playerChrome(c),22)}
         val sourceKeys=listOf(HomeMusicAggregate.CHANNEL,"QQ音乐","网易云","酷我","咪咕")
         val sourceLabels=listOf("聚合音乐","QQ音乐","网易云音乐","酷我音乐","咪咕音乐")
         var selectedSource=0
@@ -302,7 +313,7 @@ internal class HomeMusic(private val services: HomeServices) {
         bar.addView(input,LinearLayout.LayoutParams(0,dp(c,48),1f))
         bar.addView(searchButton,LinearLayout.LayoutParams(dp(c,48),dp(c,48)))
         page.addView(bar,LinearLayout.LayoutParams(-1,dp(c,48)))
-        val status=txt(c,"搜索 聚合音乐 的歌曲（最多 80 首）",13f,0xFFB7C2C9.toInt()).apply{setPadding(0,dp(c,12),0,dp(c,8))};page.addView(status)
+        val status=txt(c,"搜索 聚合音乐 的歌曲（最多 80 首）",13f,playerText(c,0xFFB7C2C9.toInt(),true)).apply{setPadding(0,dp(c,12),0,dp(c,8))};page.addView(status)
         val results=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL};page.addView(ScrollView(c).apply{addView(results)},LinearLayout.LayoutParams(-1,0,1f))
         var generation=0
         sourceButtons.forEachIndexed{index,button->button.setOnClickListener{
@@ -340,9 +351,9 @@ internal class HomeMusic(private val services: HomeServices) {
     private fun versions(c:Context){val s=current?:load(c);if(s==null){toast(c,"请先选择歌曲");return};toast(c,"正在搜索其他版本…");searchAll(s.title){openSheet(c,it,"${s.title} · 其他版本")}}
     private fun showPlayer(c:Context){if(style(c)==3){showStyleThreePlayer(c);return};if(style(c)==2){showStyleTwoPlayer(c);return};
         val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val page=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,12),dp(c,18),dp(c,20));setBackgroundColor(0xFF102330.toInt())}
-        val render={page.removeAllViews();val s=current?:load(c);val top=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL};top.addView(iconButton(c,"×"){dialog.dismiss()},LinearLayout.LayoutParams(dp(c,48),dp(c,48)));top.addView(txt(c,s?.title?:"音乐播放器",20f),LinearLayout.LayoutParams(0,-2,1f));top.addView(iconButton(c,"⌕"){searchSheet(c,page)},LinearLayout.LayoutParams(dp(c,48),dp(c,48)));page.addView(top)
-            val cover=ImageView(c).apply{scaleType=ImageView.ScaleType.FIT_CENTER;setPadding(dp(c,12),dp(c,16),dp(c,12),dp(c,16))};s?.let{loadCover(cover,it.coverUrl)};page.addView(cover,LinearLayout.LayoutParams(-1,0,1f));page.addView(txt(c,s?.artist.orEmpty(),16f).apply{gravity=Gravity.CENTER});page.addView(playerActions(c,s,page))}
+        val page=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,12),dp(c,18),dp(c,20));setBackgroundColor(playerChrome(c))}
+        val render={page.removeAllViews();val s=current?:load(c);val top=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL};top.addView(iconButton(c,"×",theme=true){dialog.dismiss()},LinearLayout.LayoutParams(dp(c,48),dp(c,48)));top.addView(txt(c,s?.title?:"音乐播放器",20f,playerText(c,Color.WHITE)),LinearLayout.LayoutParams(0,-2,1f));top.addView(iconButton(c,"⌕",theme=true){searchSheet(c,page)},LinearLayout.LayoutParams(dp(c,48),dp(c,48)));page.addView(top)
+            val cover=ImageView(c).apply{scaleType=ImageView.ScaleType.FIT_CENTER;setPadding(dp(c,12),dp(c,16),dp(c,12),dp(c,16))};s?.let{loadCover(cover,it.coverUrl)};page.addView(cover,LinearLayout.LayoutParams(-1,0,1f));page.addView(txt(c,s?.artist.orEmpty(),16f,playerText(c,Color.WHITE)).apply{gravity=Gravity.CENTER});page.addView(playerActions(c,s,page,theme=true))}
         render();setListener(render);dialog.setOnDismissListener{removeListener(render)};dialog.setContentView(page);dialog.show();dialog.window?.setLayout(-1,-1)
     }
     private fun timer(c:Context){val options=arrayOf("关闭定时","5分钟","10分钟","15分钟","30分钟","45分钟","60分钟");HomeAlertBuilder(c, services).setTitle("停止播放倒计时").setItems(options){_,i->timerTask?.let{main.removeCallbacks(it)};timerTask=null;if(i>0){val r=Runnable{runCatching{player?.pause()};playing=false;changed();toast(c,"定时结束，已停止播放")};timerTask=r;toast(c,"将在${options[i]}后停止播放");main.postDelayed(r,intArrayOf(0,5,10,15,30,45,60)[i]*60_000L)}}.show()}

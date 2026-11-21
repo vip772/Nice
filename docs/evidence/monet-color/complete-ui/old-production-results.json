@@ -1,0 +1,58 @@
+[
+  {
+    "suite": "stale",
+    "command": [
+      "python3",
+      "-B",
+      "scripts/check_monet.py",
+      "--production-revision",
+      "6b3f458",
+      "--scene-boundary",
+      "stale"
+    ],
+    "exitCode": 1,
+    "log": "old-production-stale.log"
+  },
+  {
+    "suite": "draw",
+    "command": [
+      "python3",
+      "-B",
+      "scripts/check_monet.py",
+      "--production-revision",
+      "6b3f458",
+      "--scene-boundary",
+      "draw"
+    ],
+    "exitCode": 1,
+    "log": "old-production-draw.log"
+  },
+  {
+    "suite": "windows",
+    "command": [
+      "python3",
+      "-B",
+      "scripts/check_monet.py",
+      "--production-revision",
+      "6b3f458",
+      "--scene-boundary",
+      "windows"
+    ],
+    "exitCode": 1,
+    "log": "old-production-windows.log"
+  },
+  {
+    "suite": "controls",
+    "command": [
+      "python3",
+      "-B",
+      "scripts/check_monet.py",
+      "--production-revision",
+      "6b3f458",
+      "--scene-boundary",
+      "controls"
+    ],
+    "exitCode": 1,
+    "log": "old-production-controls.log"
+  }
+]

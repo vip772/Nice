@@ -1,0 +1,195 @@
+{
+  "startedAt": "2026-11-21T12:10:46.419432+00:00",
+  "finishedAt": "2026-11-21T12:26:06.610915+00:00",
+  "baseline": "6b3f458fc5c2ae8618c35db80f6871e708342ed9",
+  "inputCount": 1193,
+  "changedInputs": [],
+  "results": [
+    {
+      "name": "analysis-layout",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_analysis_layout.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 233.071,
+      "log": "analysis-layout.log"
+    },
+    {
+      "name": "choice-ui",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_choice_ui.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 23.813,
+      "log": "choice-ui.log"
+    },
+    {
+      "name": "compose",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 212.037,
+      "log": "compose.log"
+    },
+    {
+      "name": "home-extension",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_home_extension.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 204.996,
+      "log": "home-extension.log"
+    },
+    {
+      "name": "home-side",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_home_side.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 0.786,
+      "log": "home-side.log"
+    },
+    {
+      "name": "host-contracts",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_host_contracts.py",
+        "--host-root",
+        "/storage/emulated/0/Download/wechat8078_decoded",
+        "--record",
+        "docs/evidence/monet-color/complete-ui/host-3180.json"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 0.703,
+      "log": "host-contracts.log"
+    },
+    {
+      "name": "host-status",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 13.122,
+      "log": "host-status.log"
+    },
+    {
+      "name": "member-installation",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_member_title_installation.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 28.42,
+      "log": "member-installation.log"
+    },
+    {
+      "name": "pinned",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_pinned_groups.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 268.325,
+      "log": "pinned.log"
+    },
+    {
+      "name": "profile",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_profile_extension.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 258.33,
+      "log": "profile.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0
+      ],
+      "elapsedSeconds": 136.936,
+      "log": "project.log"
+    },
+    {
+      "name": "sdk-and-sharing",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exitCode": 0,
+      "subcommandExitCodes": [
+        0,
+        0
+      ],
+      "elapsedSeconds": 278.901,
+      "log": "sdk-and-sharing.log",
+      "sharingCommand": [
+        "python3",
+        "-B",
+        "scripts/check_monet_tab_sharing.py",
+        "--work",
+        "/tmp/nice-monet-final-sdk-20261121"
+      ]
+    }
+  ],
+  "boundaries": [
+    "No Gradle/APK",
+    "No phone or CI operation",
+    "Android/host JVM doubles in behavior regressions",
+    "No device pixels, ART, R8 or performance acceptance"
+  ]
+}

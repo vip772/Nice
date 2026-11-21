@@ -1,0 +1,7 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: nonopaque tint takes ownership of native fill and stroke before drawing: foreground=false
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.tintTransitions(MonetSceneBoundaryChecks.java:211)
+	at com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.controls(MonetSceneBoundaryChecks.java:194)
+	at com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.main(MonetSceneBoundaryChecks.java:272)

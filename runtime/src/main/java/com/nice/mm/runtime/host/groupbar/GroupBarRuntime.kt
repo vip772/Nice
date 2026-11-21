@@ -929,6 +929,25 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                     .onFailure { GroupBarLog.e("[Nice:PinnedGroups] 原生重载失败", it) }
         }
 
+        private fun opacity(): Int =
+            (100 - prefs.getInt(GroupBarStore.ALPHA, 0).coerceIn(0, 100)) * 255 / 100
+
+        fun refreshTheme() {
+            val list = viewRef.get() ?: return
+            if (disposed || bar.parent == null) return
+            val alpha = opacity()
+            val fill = GroupBarPalette.surface(list, alpha)
+            val shape = bar.background as? GradientDrawable
+            if (shape != null && shape.color?.defaultColor != fill) shape.setColor(fill)
+            val activeColor = GroupBarPalette.primary(list, alpha)
+            val normalColor = GroupBarPalette.onSurface(list, alpha)
+            for (index in 0 until strip.childCount) {
+                val label = strip.getChildAt(index) as? TextView ?: continue
+                val wanted = if (label.tag == selected) activeColor else normalColor
+                if (label.currentTextColor != wanted) label.setTextColor(wanted)
+            }
+        }
+
         fun render() {
             val list = viewRef.get() ?: return
             hasVisibleGroups = groups.any { it.enabled }
@@ -936,7 +955,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             if (!visible) bar.visibility = View.GONE
             strip.removeAllViews()
             val floating = prefs.getInt(GroupBarStore.STYLE, 0) == 1
-            val alpha = ((100 - prefs.getInt(GroupBarStore.ALPHA, 0).coerceIn(0, 100)) * 255 / 100)
+            val alpha = opacity()
             bar.background =
                 GradientDrawable().apply {
                     setColor(GroupBarPalette.surface(list, alpha))
@@ -961,12 +980,13 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 val text =
                     TextView(list.context).apply {
                         this.text = group.name
+                        tag = group.id
                         textSize = 14f
                         gravity = Gravity.CENTER
                         isSingleLine = true
                         setTextColor(
-                            if (group.id == selected) GroupBarPalette.primary(list)
-                            else GroupBarPalette.onSurface(list)
+                            if (group.id == selected) GroupBarPalette.primary(list, alpha)
+                            else GroupBarPalette.onSurface(list, alpha)
                         )
                         setOnClickListener {
                             if (selected != group.id) {
@@ -975,8 +995,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                                         as TextView)
                                     .setTextColor(
                                         if (visibleGroups.getOrNull(i)?.id == selected)
-                                            GroupBarPalette.primary(list)
-                                        else GroupBarPalette.onSurface(list)
+                                            GroupBarPalette.primary(list, alpha)
+                                        else GroupBarPalette.onSurface(list, alpha)
                                     )
                             }
                         }
@@ -1348,9 +1368,14 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         failure?.let { throw it }
     }
 
+    fun refreshTheme() {
+        if (!destroyed) sessions.values.forEach { it.refreshTheme() }
+    }
+
     fun resumed(activity: Activity) {
         if (destroyed) return
         watchHomepage(activity)
+        refreshTheme()
         loadContacts()
     }
 

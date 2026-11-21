@@ -159,6 +159,14 @@ public final class HostRuntime implements AutoCloseable {
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
+            try {
+                if (version == 3180L) com.nice.mm.runtime.host.monet.MonetUiTheme.configure(context, configuration);
+                else com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
+            } catch (RuntimeException failure) {
+                com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
+                reportError("monet.ui", failure);
+            }
+            if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
             features.apply(configuration, version);
             com.nice.mm.runtime.host.membertitle.MemberTitleServices.configure(configuration);
             com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(configuration);
@@ -174,6 +182,7 @@ public final class HostRuntime implements AutoCloseable {
         } catch (Exception failure) {
             configurationUnavailable = true;
             // Configuration failure disables features; host resume can retry without polling.
+            com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null);
             features.close();
             reportError("config.connect", failure);
@@ -298,6 +307,7 @@ public final class HostRuntime implements AutoCloseable {
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;
+        com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
         control.close();
     }
     private void cleanup() {

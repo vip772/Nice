@@ -8,6 +8,8 @@ import android.os.Looper
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import org.json.JSONObject
 import java.net.URL
 import java.net.URLEncoder
@@ -196,6 +198,8 @@ internal class HomeWeather(private val services: HomeServices) {
         var weekPage = false
         var swipePage: (Boolean) -> Unit = {}
         val density = context.resources.displayMetrics.density
+        val surfaceAlpha = prefs.getInt("weather_alpha", 100).coerceIn(0, 100) * 255 / 100
+        val cardBackground = GradientDrawable().apply { cornerRadius = 24 * density }
         fun dp(value: Int) = (value * density + .5f).toInt()
         val panel: LinearLayout = object : LinearLayout(context) {
             private var downX = 0f
@@ -235,17 +239,27 @@ internal class HomeWeather(private val services: HomeServices) {
             orientation = LinearLayout.VERTICAL
             val d = resources.displayMetrics.density
             setPadding(((if(compact) 12 else 20)*d).toInt(), (18*d).toInt(), ((if(compact) 12 else 20)*d).toInt(), (16*d).toInt())
-            background = GradientDrawable().apply {
-                cornerRadius = 24*d
-                setColor(Color.argb(prefs.getInt("weather_alpha", 100).coerceIn(0,100)*255/100, 255, 255, 255))
-            }
+            background = cardBackground
             layoutParams = LinearLayout.LayoutParams(-1,-2).apply { setMargins((12*d).toInt(),(5*d).toInt(),(12*d).toInt(),(5*d).toInt()) }
-        }
-        fun text(value: String, size: Float, dim: Boolean = false) = TextView(context).apply {
-            text = value; textSize = size; setTextColor(if (dim) 0xFF777777.toInt() else 0xFF23272D.toInt())
         }
         fun weatherIcon(code: Int) = when(code) { 100 -> "☀"; 150 -> "☾"; in 101..104,in 151..154 -> "☁"; in 300..399 -> if(code in 302..304) "ϟ" else "☂"; in 400..499 -> "❄"; else -> "≋" }
         fun render(data: JSONObject?, stale: Boolean = false) {
+            val theme = MonetUiTheme.current(context)
+            val surface = if (surfaceAlpha == 0) Color.WHITE else theme?.color(Role.SURFACE, Color.WHITE) ?: Color.WHITE
+            val fill = (surfaceAlpha shl 24) or (surface and 0x00ffffff)
+            if (cardBackground.color?.defaultColor != fill) cardBackground.setColor(fill)
+            fun ink(role: Role, original: Int) = MonetUiTheme.readable(
+                theme?.color(role, original) ?: original, original, surface, Color.WHITE,
+            )
+            val primaryInk = ink(Role.ON_SURFACE, 0xFF23272D.toInt())
+            val muted = ink(Role.ON_SURFACE_VARIANT, 0xFF777777.toInt())
+            val divider = theme?.color(Role.DIVIDER, 0xFFE8E8E8.toInt()) ?: 0xFFE8E8E8.toInt()
+            val ripple = theme?.color(Role.PRIMARY, 0x22777777) ?: 0x22777777
+            fun text(value: String, size: Float, dim: Boolean = false) = TextView(context).apply {
+                text = value
+                textSize = size
+                setTextColor(if (dim) muted else primaryInk)
+            }
             swipePage = { next -> weekPage=next; render(data,stale) }
             panel.removeAllViews()
             val heading = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -266,11 +280,11 @@ internal class HomeWeather(private val services: HomeServices) {
             // Keep the location action immediately before the city in both layouts.
             val cityRow = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
             cityRow.addView(android.widget.ImageButton(context).apply {
-                setImageDrawable(WeatherLocationDrawable(0xFF777777.toInt()))
+                setImageDrawable(WeatherLocationDrawable(muted))
                 scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
                 setPadding(dp(14), dp(13), dp(14), dp(13))
                 background = android.graphics.drawable.RippleDrawable(
-                    android.content.res.ColorStateList.valueOf(0x22777777), null,
+                    android.content.res.ColorStateList.valueOf(ripple), null,
                     GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
                 )
                 contentDescription = if (locateOnRefresh) "定位并刷新天气" else "刷新当前地区天气"
@@ -358,7 +372,7 @@ val sky = LinearLayout(context).apply {
                 if (!compact) body.addView(advice,LinearLayout.LayoutParams(0,-2,7f))
                 panel.addView(body)
                 if (compact) panel.addView(advice)
-                panel.addView(android.view.View(context).apply { setBackgroundColor(0xFFE8E8E8.toInt()) },LinearLayout.LayoutParams(-1,1))
+                panel.addView(android.view.View(context).apply { setBackgroundColor(divider) },LinearLayout.LayoutParams(-1,1))
                 val stats=LinearLayout(context).apply { gravity=Gravity.CENTER_VERTICAL; setPadding(0,dp(18),0,dp(6)) }
                 val values=listOf(
                     Triple("🌡", "${daily.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()}° / ${daily.getJSONArray("temperature_2m_min").getDouble(0).roundToInt()}°", "最高 / 最低"),
@@ -366,7 +380,7 @@ val sky = LinearLayout(context).apply {
                     Triple("≋", "${String.format(java.util.Locale.ROOT,"%.1f",wind)} km/h", "风速")
                 )
                 values.forEachIndexed { index, (symbol,value,label) ->
-                    if(index>0) stats.addView(android.view.View(context).apply { setBackgroundColor(0xFFE8E8E8.toInt()) },LinearLayout.LayoutParams(dp(1),dp(36)))
+                    if(index>0) stats.addView(android.view.View(context).apply { setBackgroundColor(divider) },LinearLayout.LayoutParams(dp(1),dp(36)))
                     stats.addView(LinearLayout(context).apply {
                         orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
                         addView(text("$symbol $value",if(compact) 11f else 14f).apply {

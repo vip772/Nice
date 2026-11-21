@@ -140,7 +140,11 @@ final class MonetWindowChecks {
             middle.addView(nested);
             c.root.addView(middle);
             var web = new WebView(new ContextWrapper(c.app));
-            var excluded = List.<ViewGroup>of(web, new WalletPanel(c.activity), new NiceRoots.GroupBar(c.app),
+            var walletPanel = new WalletPanel(c.activity);
+            walletPanel.setBackground(new ColorDrawable(SURFACE));
+            walletPanel.addView(label(c.activity));
+            nested.addView(walletPanel);
+            var excluded = List.<ViewGroup>of(web, new NiceRoots.GroupBar(c.app),
                     new NiceRoots.Home(c.activity), new NiceRoots.SidePanel(new ContextWrapper(c.app)));
             for (ViewGroup boundary : excluded) {
                 boundary.setBackground(new ColorDrawable(SURFACE));
@@ -148,6 +152,7 @@ final class MonetWindowChecks {
                 nested.addView(boundary);
             }
             var wallet = new WalletUI(c.app, new ContextWrapper(c.app));
+            wallet.getWindow().getDecorView().setBackground(new ColorDrawable(BACKDROP));
             TextView walletLabel = label(new ContextWrapper(wallet));
             ((ViewGroup) wallet.getWindow().getDecorView()).addView(walletLabel);
             var notResumed = new LauncherUI(c.app, c.app);
@@ -168,7 +173,9 @@ final class MonetWindowChecks {
                 check(color(boundary) == SURFACE && boundary.tags() == 0, "excluded root claimed: " + boundary.getClass());
                 assertNative((TextView) boundary.getChildAt(0), "excluded root's native-looking child claimed: " + boundary.getClass());
             }
-            assertNative(walletLabel, "payment window must not be claimed just because its context shares the host Application");
+            check(color(walletPanel) != SURFACE, "payment chrome container is eligible independently of its page name");
+            assertThemed((TextView)walletPanel.getChildAt(0), "payment chrome label should be colored");
+            assertThemed(walletLabel, "resumed payment window has explicit ownership while its embedded media stays protected");
             assertNative(otherWindow, "eligible but unregistered second window must not be claimed");
             assertNative(detached, "Activity context cannot grant ownership to a detached control");
             nested.removeView(valid);

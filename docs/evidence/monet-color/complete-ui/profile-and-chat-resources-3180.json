@@ -1,0 +1,112 @@
+{
+  "versionCode": 3180,
+  "versionName": "8.0.78",
+  "scope": "Read-only resource shapes and native draw declarations, not runtime pixels or a complete APK equivalence claim",
+  "files": {
+    "res/drawable/b8k.xml": {
+      "sha256": "aa0a605ba45226a6610f619c5df6a37bef95daffd571858d115cbd178677d87d"
+    },
+    "res/drawable/adk.xml": {
+      "sha256": "e5473f3e568614a7247c088ec3491ac87acdc30febd0d5faa1a9eaab8fd3f227"
+    },
+    "res/drawable/q6.xml": {
+      "sha256": "8ea74daccbeae375d3629ec5ea5b3ffdfcb6403472c0f2bfe63fe776df81bc18"
+    },
+    "res/values/colors.xml": {
+      "sha256": "ddd5a36f59d4aee83d75ab7fbd607ba60a19ee933d4e7f8c88edc5ab26bcc42b"
+    },
+    "res/values-night/colors.xml": {
+      "sha256": "99ebd352dc6ab31632b98bcdb3deb0e48a6b743d70c938910c55bf1e7aa92fb0"
+    },
+    "smali_classes10/com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.smali": {
+      "sha256": "2caeda3fecc95351c41ca42b04508b5f63331df883bce84b1acb1007c32e4291"
+    },
+    "smali_classes14/com/tencent/mm/ui/widget/MMNeat7extView.smali": {
+      "sha256": "6e4b42ab68333a65b765dc143071825835ac0fcf1eb0996126765a5a7d28d13f"
+    }
+  },
+  "resources": {
+    "b8k": {
+      "id": "0x7f0817f6",
+      "drawableType": "shape",
+      "children": [
+        {
+          "type": "solid",
+          "attributes": {
+            "color": "@color/c"
+          }
+        },
+        {
+          "type": "corners",
+          "attributes": {
+            "topLeftRadius": "@dimen/c9",
+            "topRightRadius": "@dimen/c9"
+          }
+        }
+      ]
+    },
+    "adk": {
+      "id": "0x7f080cec",
+      "drawableType": "shape",
+      "children": [
+        {
+          "type": "solid",
+          "attributes": {
+            "color": "#09111111"
+          }
+        },
+        {
+          "type": "corners",
+          "attributes": {
+            "radius": "6.0dp"
+          }
+        },
+        {
+          "type": "stroke",
+          "attributes": {
+            "width": "1.0dp",
+            "color": "@color/vt"
+          }
+        }
+      ]
+    },
+    "q6": {
+      "id": "0x7f0805a2",
+      "drawableType": "selector",
+      "children": [
+        {
+          "type": "item",
+          "attributes": {
+            "state_pressed": "true",
+            "drawable": "@color/vt"
+          }
+        },
+        {
+          "type": "item",
+          "attributes": {
+            "state_focused": "true",
+            "drawable": "@color/vt"
+          }
+        },
+        {
+          "type": "item",
+          "attributes": {
+            "drawable": "@drawable/ap3"
+          }
+        }
+      ]
+    }
+  },
+  "res/values/colors.xml": {
+    "c": "#ffffffff",
+    "FG_3": "#1a000000",
+    "vt": "@color/BW_0_Alpha_0_1",
+    "a9e": "#00000000"
+  },
+  "res/values-night/colors.xml": {
+    "c": "#ff191919",
+    "FG_3": "#0dffffff",
+    "vt": null,
+    "a9e": null
+  }
+}

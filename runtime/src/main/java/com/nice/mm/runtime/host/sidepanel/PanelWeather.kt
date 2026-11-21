@@ -7,6 +7,8 @@ import android.os.Looper
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.net.URL
 import java.net.URLEncoder
 import kotlin.math.roundToInt
@@ -326,6 +328,8 @@ internal class PanelWeather(private val services: PanelServices) {
         var weekPage = false
         var swipePage: (Boolean) -> Unit = {}
         val density = context.resources.displayMetrics.density
+        val surfaceAlpha = prefs.getInt("weather_alpha", 100).coerceIn(0, 100) * 255 / 100
+        val cardBackground = GradientDrawable().apply { cornerRadius = 24 * density }
         fun dp(value: Int) = (value * density + .5f).toInt()
         val panel: LinearLayout =
             object : LinearLayout(context) {
@@ -397,18 +401,7 @@ internal class PanelWeather(private val services: PanelServices) {
                         ((if (compact) 12 else 20) * d).toInt(),
                         (16 * d).toInt(),
                     )
-                    background =
-                        GradientDrawable().apply {
-                            cornerRadius = 24 * d
-                            setColor(
-                                Color.argb(
-                                    prefs.getInt("weather_alpha", 100).coerceIn(0, 100) * 255 / 100,
-                                    255,
-                                    255,
-                                    255,
-                                )
-                            )
-                        }
+                    background = cardBackground
                     layoutParams =
                         LinearLayout.LayoutParams(-1, -2).apply {
                             setMargins(
@@ -419,12 +412,6 @@ internal class PanelWeather(private val services: PanelServices) {
                             )
                         }
                 }
-        fun text(value: String, size: Float, dim: Boolean = false) =
-            TextView(context).apply {
-                text = value
-                textSize = size
-                setTextColor(if (dim) 0xFF777777.toInt() else 0xFF23272D.toInt())
-            }
         fun weatherIcon(code: Int) =
             when (code) {
                 100 -> "☀"
@@ -436,6 +423,22 @@ internal class PanelWeather(private val services: PanelServices) {
                 else -> "≋"
             }
         fun render(data: JSONObject?, stale: Boolean = false) {
+            val theme = MonetUiTheme.current(context)
+            val surface = if (surfaceAlpha == 0) Color.WHITE else theme?.color(Role.SURFACE, Color.WHITE) ?: Color.WHITE
+            val fill = (surfaceAlpha shl 24) or (surface and 0x00ffffff)
+            if (cardBackground.color?.defaultColor != fill) cardBackground.setColor(fill)
+            fun ink(role: Role, original: Int) = MonetUiTheme.readable(
+                theme?.color(role, original) ?: original, original, surface, Color.WHITE,
+            )
+            val primaryInk = ink(Role.ON_SURFACE, 0xFF23272D.toInt())
+            val muted = ink(Role.ON_SURFACE_VARIANT, 0xFF777777.toInt())
+            val divider = theme?.color(Role.DIVIDER, 0xFFE8E8E8.toInt()) ?: 0xFFE8E8E8.toInt()
+            val ripple = theme?.color(Role.PRIMARY, 0x22777777) ?: 0x22777777
+            fun text(value: String, size: Float, dim: Boolean = false) = TextView(context).apply {
+                text = value
+                textSize = size
+                setTextColor(if (dim) muted else primaryInk)
+            }
             swipePage = { next ->
                 weekPage = next
                 render(data, stale)
@@ -468,12 +471,12 @@ internal class PanelWeather(private val services: PanelServices) {
             val cityRow = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
             cityRow.addView(
                 android.widget.ImageButton(context).apply {
-                    setImageDrawable(WeatherLocationDrawable(0xFF777777.toInt()))
+                    setImageDrawable(WeatherLocationDrawable(muted))
                     scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
                     setPadding(dp(14), dp(13), dp(14), dp(13))
                     background =
                         android.graphics.drawable.RippleDrawable(
-                            android.content.res.ColorStateList.valueOf(0x22777777),
+                            android.content.res.ColorStateList.valueOf(ripple),
                             null,
                             GradientDrawable().apply {
                                 shape = GradientDrawable.OVAL
@@ -617,7 +620,7 @@ internal class PanelWeather(private val services: PanelServices) {
                 panel.addView(body)
                 if (compact) panel.addView(advice)
                 panel.addView(
-                    android.view.View(context).apply { setBackgroundColor(0xFFE8E8E8.toInt()) },
+                    android.view.View(context).apply { setBackgroundColor(divider) },
                     LinearLayout.LayoutParams(-1, 1),
                 )
                 val stats =
@@ -643,7 +646,7 @@ internal class PanelWeather(private val services: PanelServices) {
                     if (index > 0)
                         stats.addView(
                             android.view.View(context).apply {
-                                setBackgroundColor(0xFFE8E8E8.toInt())
+                                setBackgroundColor(divider)
                             },
                             LinearLayout.LayoutParams(dp(1), dp(36)),
                         )

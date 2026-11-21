@@ -13,6 +13,7 @@ import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.nice.mm.runtime.config.ConfigStore
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.core.config.ConfigSchema
 import com.nice.mm.core.feature.ScriptPluginSettings
 import com.nice.mm.runtime.plugin.PluginProtocol
@@ -32,6 +33,11 @@ import java.util.concurrent.TimeUnit
 class SettingsModel(application: Application) : AndroidViewModel(application) {
     var configuration by mutableStateOf<Map<String, Any>>(ConfigStore.SCHEMA.defaults())
         private set
+    var monetTheme by mutableStateOf<MonetUiTheme.Snapshot?>(null)
+        private set
+    var monetThemeResolved by mutableStateOf(false)
+        private set
+
     fun resetMessageDetails() {
         if (cleared || busy) return
         val defaults = com.nice.mm.core.feature.MessageDetailsSettings.ALL_SETTINGS.associate { it.id() to it.defaultValue() }
@@ -373,6 +379,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                 try {
                     action()
                     val configuration = if (refreshConfiguration) store.read() else null
+                    val theme = configuration?.let {
+                        try { MonetUiTheme.resolve(getApplication<Application>(), it) }
+                        catch (_: RuntimeException) { null }
+                    }
                     val activeFeatures = configuration?.let { FeatureCatalog.enabled(ConfigStore.SCHEMA, it) }.orEmpty()
                     // Diagnostics are optional after a successful action/configuration read.
                     val snapshot = if (status) try {
@@ -385,6 +395,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     if (!cleared) main.post {
                         if (!cleared) {
                             if (configuration != null) {
+                                monetTheme = theme
+                                monetThemeResolved = true
                                 confirmedConfiguration = configuration
                                 loaded = true
                                 if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
@@ -417,6 +429,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                 } catch (_: Exception) {
                     if (!cleared) main.post {
                         if (!cleared) {
+                            monetThemeResolved = true
                             pluginDeletePending = null
                             configuration = confirmedConfiguration + pendingUpdates
                             enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
@@ -431,6 +444,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         } catch (_: RejectedExecutionException) {
+            monetThemeResolved = true
             operating = false
             busy = false
             pluginDeletePending = null

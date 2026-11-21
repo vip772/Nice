@@ -3,6 +3,7 @@ package com.nice.mm.runtime.platform;
 import android.app.Activity;
 import android.os.ResultReceiver;
 import android.content.Intent;
+import com.nice.mm.runtime.host.monet.MonetUiTheme;
 import com.nice.mm.runtime.config.ReceiverTransport;
 import android.app.Application;
 import android.os.Bundle;
@@ -117,9 +118,9 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         try {
             Bundle session = new Bundle();
             session.putBinder("com.nice.mm.HOST_SESSION", hostSession);
-            activity.startActivity(new Intent().putExtras(session).setClassName("com.nice.mm", "com.nice.mm.EmojiChoiceActivity")
+            activity.startActivity(MonetUiTheme.attach(new Intent().putExtras(session).setClassName("com.nice.mm", "com.nice.mm.EmojiChoiceActivity")
                     .putExtra("choice", ReceiverTransport.remote(reply))
-                    .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+                    .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)));
         } catch (RuntimeException failure) {
             current = null;
             context.report(failure);

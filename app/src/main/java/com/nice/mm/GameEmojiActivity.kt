@@ -13,6 +13,7 @@ import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.ui.choice.CapsuleChoiceOverlay
 import com.nice.mm.ui.choice.CapsuleChoices
 import com.nice.mm.ui.theme.NiceTheme
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 
 /** Transparent shared capsules. Close before replying so later send choices never overlap. */
 class GameEmojiActivity : ComponentActivity() {
@@ -47,8 +48,9 @@ class GameEmojiActivity : ComponentActivity() {
             override fun onReceiveResult(code: Int, data: Bundle?) { page.get()?.complete(-1) }
         }
         receiver.send(100, Bundle().apply { putParcelable("dismiss", ReceiverTransport.remote(dismiss)) })
+        val theme = MonetUiTheme.fromIntent(intent)
         setContent {
-            NiceTheme {
+            NiceTheme(theme) {
                 BackHandler { complete(-1) }
                 if (choicesVisible) CapsuleChoiceOverlay(
                     choices = choices,

@@ -1,0 +1,6 @@
+Production sources: Git 6b3f458fc5c2ae8618c35db80f6871e708342ed9 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: stale chatShown=true: same-dispatch hidden direct attach must be paired before display-list recording
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.stale(MonetSceneBoundaryChecks.java:58)
+	at com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.main(MonetSceneBoundaryChecks.java:342)

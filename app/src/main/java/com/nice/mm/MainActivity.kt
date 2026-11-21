@@ -26,7 +26,9 @@ class MainActivity : ComponentActivity() {
         connectHost(intent)
         requestedRoute = intent?.getStringExtra("com.nice.mm.ROUTE")
         enableEdgeToEdge()
-        setContent { NiceTheme { NiceApp(model, requestedRoute) } }
+        setContent {
+            if (model.monetThemeResolved) NiceTheme(model.monetTheme) { NiceApp(model, requestedRoute) }
+        }
     }
     @Suppress("DEPRECATION")
     private fun connectHost(source: Intent?) {

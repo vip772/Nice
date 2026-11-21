@@ -421,9 +421,9 @@ public final class MonetPerformanceChecks {
                     var row = new TextView(c.activity);
                     row.setBackground(new ColorDrawable(0xffffffff));
                     c.root.addView(row);
-                    row.fixtureFailBackgroundAfterWrite = true;
+                    row.getBackground().fixtureFailInvalidation = true;
                     c.enable();
-                    row.fixtureFailBackgroundAfterWrite = false;
+                    row.getBackground().fixtureFailInvalidation = false;
                     c.disable();
                     check(((ColorDrawable) row.getBackground()).getColor() == 0xffffffff,
                             "background written before a native exception must remain reversible");

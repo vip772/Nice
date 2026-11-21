@@ -17,6 +17,8 @@ import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.io.File
 import java.util.WeakHashMap
 import java.util.concurrent.RejectedExecutionException
@@ -462,8 +464,19 @@ internal object ConversationAnalysisReportDialog {
                 android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
                     android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
             attributes = layout
-            statusBarColor = pageColor(activity)
-            navigationBarColor = pageColor(activity)
+            val original = originalPageColor(activity)
+            val status = MonetUiTheme.color(activity, Role.STATUS_BAR, original)
+            val navigation = MonetUiTheme.color(activity, Role.NAVIGATION_BAR, original)
+            statusBarColor = status
+            navigationBarColor = navigation
+            if (MonetUiTheme.current(activity)?.systemBars() == true) {
+                val statusLight = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                val navigationLight = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                var flags = decorView.systemUiVisibility and (statusLight or navigationLight).inv()
+                if (MonetUiTheme.readable(Color.BLACK, Color.BLACK, status, 0) == Color.BLACK) flags = flags or statusLight
+                if (MonetUiTheme.readable(Color.BLACK, Color.BLACK, navigation, 0) == Color.BLACK) flags = flags or navigationLight
+                decorView.systemUiVisibility = flags
+            }
         }
     }
 
@@ -472,7 +485,11 @@ internal object ConversationAnalysisReportDialog {
             text = label
             gravity = Gravity.CENTER
             textSize = 14f
-            setTextColor(Color.WHITE)
+            val originalFill = originalAccent(activity)
+            val foreground = if (color == accent(activity))
+                MonetUiTheme.readable(MonetUiTheme.color(activity, Role.ON_PRIMARY, Color.WHITE), Color.WHITE, color, originalFill)
+            else Color.WHITE
+            setTextColor(foreground)
             background = rounded(color, dp(activity, 14))
             setPadding(dp(activity, 8), 0, dp(activity, 8), 0)
         }
@@ -510,21 +527,33 @@ internal object ConversationAnalysisReportDialog {
         activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
 
-    internal fun pageColor(activity: Activity) =
+    private fun originalPageColor(activity: Activity) =
         if (dark(activity)) Color.rgb(224, 242, 255) else Color.rgb(255, 235, 244)
 
-    internal fun cardColor(activity: Activity) =
-        if (dark(activity)) Color.rgb(242, 250, 255) else Color.WHITE
+    internal fun pageColor(activity: Activity) = MonetUiTheme.color(activity, Role.BACKGROUND, originalPageColor(activity))
 
-    internal fun panelColor(activity: Activity) =
-        if (dark(activity)) Color.rgb(205, 231, 249) else Color.rgb(255, 214, 231)
+    internal fun cardColor(activity: Activity) = MonetUiTheme.color(
+        activity, Role.SURFACE, if (dark(activity)) Color.rgb(242, 250, 255) else Color.WHITE,
+    )
 
-    internal fun foreground(activity: Activity) = Color.rgb(35, 45, 60)
+    internal fun panelColor(activity: Activity) = MonetUiTheme.color(
+        activity, Role.SURFACE_VARIANT,
+        if (dark(activity)) Color.rgb(205, 231, 249) else Color.rgb(255, 214, 231),
+    )
 
-    internal fun mutedColor(activity: Activity) = Color.rgb(105, 120, 140)
+    internal fun foreground(activity: Activity) = labelColor(activity, Role.ON_SURFACE, Color.rgb(35, 45, 60))
 
-    internal fun accent(activity: Activity) =
+    internal fun mutedColor(activity: Activity) = labelColor(activity, Role.ON_SURFACE_VARIANT, Color.rgb(105, 120, 140))
+
+    private fun originalAccent(activity: Activity) =
         if (dark(activity)) Color.rgb(58, 130, 190) else Color.rgb(210, 65, 125)
+
+    internal fun accent(activity: Activity) = labelColor(activity, Role.PRIMARY, originalAccent(activity))
+
+    private fun labelColor(activity: Activity, role: Role, original: Int): Int {
+        val colors = MonetUiTheme.current(activity) ?: return original
+        return MonetUiTheme.readable(colors.color(role, original), original, pageColor(activity), originalPageColor(activity))
+    }
 
     internal fun rounded(color: Int, radius: Int) =
         GradientDrawable().apply {

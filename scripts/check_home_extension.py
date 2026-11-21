@@ -59,12 +59,14 @@ def run(work):
     paths.extend(root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
         'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
     for folder in ('balance', 'message', 'forward', 'gameemoji', 'terminate', 'home'):
-        paths.extend((root / 'scripts/fixtures' / folder).glob('*.java'))
+        # SNS fake's standalone native driver is not part of homepage installer behavior.
+        paths.extend(path for path in (root / 'scripts/fixtures' / folder).glob('*.java')
+                     if path.name != 'SnsFakeSharedChecks.java')
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
-    xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
-    runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
+    xml_candidates = list(Path('/root/.gradle/caches').glob('**/kxml*.jar'))
+    runtime_cp = ':'.join(map(str, [*xml_candidates, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
     subprocess.run(['java', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
         '-Dnice.install.files=' + str(work / 'host-files'), '-Dnice.profile.files=' + str(work / 'profile-files'),
         '-cp', runtime_cp, 'com.nice.mm.runtime.HomeExtensionChecks'], check=True, timeout=120)

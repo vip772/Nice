@@ -1,8 +1,9 @@
 package com.nice.mm.runtime.host.groupbar
 
-import android.graphics.Color
 import android.view.View
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.BudgetCache
 import java.lang.reflect.Field
@@ -46,28 +47,43 @@ internal object GroupBarPalette {
         return if (id == 0) fallback else view.context.getColor(id)
     }
 
-    fun primary(view: View): Int =
-        system(
+    fun primary(view: View, alpha: Int): Int {
+        val fallback = system(
             view,
             if (dark(view)) "system_accent1_200" else "system_accent1_600",
             if (dark(view)) 0xffffb866.toInt() else 0xff8b5000.toInt(),
         )
+        return label(view, Role.PRIMARY, fallback, alpha)
+    }
 
-    fun onSurface(view: View): Int =
-        system(
+    fun onSurface(view: View, alpha: Int): Int {
+        val fallback = system(
             view,
             if (dark(view)) "system_neutral1_100" else "system_neutral1_900",
             if (dark(view)) 0xffe6e1e5.toInt() else 0xff1c1b1f.toInt(),
         )
+        return label(view, Role.ON_SURFACE, fallback, alpha)
+    }
+
+    private fun label(view: View, role: Role, fallback: Int, alpha: Int): Int {
+        val colors = MonetUiTheme.current(view.context) ?: return fallback
+        if (alpha != 255) return fallback
+        val originalSurface = originalSurface(view)
+        return MonetUiTheme.readable(
+            colors.color(role, fallback), fallback, colors.color(Role.SURFACE, originalSurface), originalSurface,
+        )
+    }
+
+    private fun originalSurface(view: View): Int = system(
+        view,
+        if (dark(view)) "system_neutral1_900" else "system_neutral1_10",
+        if (dark(view)) 0xff1c1b1f.toInt() else 0xfffffbfe.toInt(),
+    )
 
     fun surface(view: View, alpha: Int): Int {
-        val color =
-            system(
-                view,
-                if (dark(view)) "system_neutral1_900" else "system_neutral1_10",
-                if (dark(view)) 0xff1c1b1f.toInt() else 0xfffffbfe.toInt(),
-            )
-        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+        val original = (originalSurface(view) and 0x00ffffff) or (alpha shl 24)
+        // The bar's backdrop is unknown when it exposes the native rows or an immersive image.
+        return if (alpha == 255) MonetUiTheme.color(view.context, Role.SURFACE, original) else original
     }
 }
 

@@ -1,0 +1,21 @@
+{
+  "source": "user-provided WeChat 8.0.78 APK, read-only",
+  "inventoryRecords": [
+    "custom-balance/host-target-inventory.json",
+    "home-side/host-3180-inventory.json",
+    "home-extension/host-3180-inventory.json",
+    "home-extension/header-repair/host-3180-inventory.json",
+    "quick-terminate/host-3180-inventory.json"
+  ],
+  "hashVerifiedFiles": {
+    "classes13.dex": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+    "classes14.dex": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "classes3.dex": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea",
+    "classes11.dex": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "classes16.dex": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+    "classes6.dex": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+    "classes9.dex": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+    "classes8.dex": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+  },
+  "operation": "restored only missing temporary DEX inputs; no source assertions changed"
+}

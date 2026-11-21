@@ -1,5 +1,7 @@
 package com.nice.mm.runtime.host.home
 
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.app.Activity
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -54,6 +56,9 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     }
 
     fun mediaReady() { sessions.values.toList().forEach { it.mediaReady() } }
+    internal fun refreshTheme() {
+        if (!destroyed) sessions.values.toList().forEach { it.safeRender() }
+    }
     fun resumed(activity: Activity) {
         if (destroyed || activity.javaClass.name != "com.tencent.mm.ui.LauncherUI") return
         attachVisibleLists()
@@ -327,7 +332,15 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         fun mediaReady() { renderedSignature = null; cardCache.clear(); safeRender() }
         private var contactsDirty = false
         private var loadedAt = 0L
-        private val textForegroundColor: Int get() = if (dark()) Color.WHITE else Color.rgb(35, 39, 45)
+        private var renderedTheme: MonetUiTheme.Colors? = null
+        private fun cardSurface(): Int = if (dark()) 0xff202328.toInt() else Color.WHITE
+        private val textForegroundColor: Int
+            get() {
+                val original = if (dark()) Color.WHITE else Color.rgb(35, 39, 45)
+                val theme = renderedTheme ?: return original
+                return MonetUiTheme.readable(theme.color(Role.ON_SURFACE, original), original,
+                    theme.color(Role.SURFACE, cardSurface()), cardSurface())
+            }
         private fun dark() = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         private fun dp(value: Int) = (value * ctx.resources.displayMetrics.density).toInt()
         private fun text(value: String, size: Float = 14f) = TextView(ctx).apply {
@@ -339,8 +352,10 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
             setPadding(dp(if(compactCard) 6 else 14), dp(10), dp(if(compactCard) 6 else 14), dp(10))
             background = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
-                val color = if (dark()) 0x202328 else 0xFFFFFF
-                setColor((prefs.getInt(alphaKey, 75).coerceIn(0, 100) * 255 / 100 shl 24) or color)
+                val opaque = cardSurface()
+                val color = renderedTheme?.color(Role.SURFACE, opaque) ?: opaque
+                val alpha = prefs.getInt(alphaKey, 75).coerceIn(0, 100) * 255 / 100
+                setColor((alpha shl 24) or (color and 0x00ffffff))
             }
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(12), dp(5), dp(12), dp(5)) }
         }
@@ -364,6 +379,14 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         }
         private fun render() {
             if (destroyed || !services.isActive()) return
+            val theme = MonetUiTheme.current(ctx)
+            if (renderedTheme !== theme) {
+                renderedTheme = theme
+                renderedSignature = null
+                cardCache.remove("calendar")
+                cardCache.remove("contacts")
+                cardCache.remove("weather")
+            }
             val date = LocalDate.now()
             if (today != date) { today = date; week = date }
             renderConfig = prefs.all.filterKeys { it !in musicDataKeys }
@@ -485,8 +508,11 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                 column.addView(dayView.apply {
                     contentDescription = date.toString()
                     if (date == today) {
-                        setTextColor(Color.WHITE)
-                        background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xFF07A86A.toInt()) }
+                        val originalFill = 0xFF07A86A.toInt()
+                        val fill = renderedTheme?.color(Role.PRIMARY, originalFill) ?: originalFill
+                        val ink = renderedTheme?.color(Role.ON_PRIMARY, Color.WHITE) ?: Color.WHITE
+                        setTextColor(MonetUiTheme.readable(ink, Color.WHITE, fill, originalFill))
+                        background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(fill) }
                     }
                 }, LinearLayout.LayoutParams(if(compactCard) -1 else dp(36), dp(36)))
                 val lunar = android.icu.util.ChineseCalendar().apply { timeInMillis = date.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }

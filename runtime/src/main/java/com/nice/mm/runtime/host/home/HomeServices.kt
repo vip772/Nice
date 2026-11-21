@@ -44,6 +44,15 @@ class HomeServices private constructor(internal val feature: FeatureContext, int
     internal val covers = HomeBitmapCache(feature, "cover", 4 * 1024 * 1024)
     private val connections = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<HttpURLConnection, Boolean>())
     private var runtime: HomeExtensionRuntime? = null
+    @Volatile private var colorSnapshot = com.nice.mm.runtime.host.monet.MonetUiTheme.snapshot()
+    private val repaint = Runnable { if (isActive()) runtime?.refreshTheme() }
+    private fun applyTheme() {
+        val next = com.nice.mm.runtime.host.monet.MonetUiTheme.snapshot()
+        if (next === colorSnapshot) return
+        main.removeCallbacks(repaint)
+        if (main.post(repaint)) colorSnapshot = next
+    }
+
     private val closed = AtomicBoolean()
     private val cleaned = AtomicBoolean()
     @Volatile private var activity = WeakReference<Activity>(null)
@@ -246,8 +255,10 @@ class HomeServices private constructor(internal val feature: FeatureContext, int
         }
         internal fun of(@Suppress("UNUSED_PARAMETER") context: Context): HomeServices = currentWork.get() ?: requireNotNull(active)
         internal fun require() = currentWork.get() ?: requireNotNull(active)
+        @JvmStatic fun refreshTheme() { active?.takeIf { it.isActive() }?.applyTheme() }
         @JvmStatic fun configure(values: Map<String, Any>) {
             active?.takeIf { it.isActive() }?.let { owner ->
+                owner.applyTheme()
                 owner.applyConfiguration(S.ALL_SETTINGS.associate { it.id().substring(S.ID.length + 1) to values.getValue(it.id()) })
             }
         }

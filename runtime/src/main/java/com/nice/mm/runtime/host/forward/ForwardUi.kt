@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.forward
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.os.Binder
 import android.os.Bundle
 import android.os.Handler
@@ -157,9 +158,9 @@ internal class ForwardUi(private val context: FeatureContext,
             }
         }
         try {
-            activity.startActivity(Intent().setClassName("com.nice.mm", "com.nice.mm.ForwardActivity")
+            activity.startActivity(MonetUiTheme.attach(Intent().setClassName("com.nice.mm", "com.nice.mm.ForwardActivity")
                 .putExtras(Bundle().apply { putBinder("com.nice.mm.HOST_SESSION", session) })
-                .putExtra("forward", ReceiverTransport.remote(receiver)))
+                .putExtra("forward", ReceiverTransport.remote(receiver))))
         } catch (error: RuntimeException) {
             release(connection, true)
             context.report(error)

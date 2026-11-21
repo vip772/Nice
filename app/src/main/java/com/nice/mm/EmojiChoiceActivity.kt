@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import com.nice.mm.ui.choice.CapsuleChoiceOverlay
 import com.nice.mm.ui.choice.CapsuleChoices
 import com.nice.mm.ui.theme.NiceTheme
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 
 /** Translucent Compose surface; no host theme or framework AlertDialog is involved. */
 class EmojiChoiceActivity : ComponentActivity() {
@@ -35,8 +36,9 @@ class EmojiChoiceActivity : ComponentActivity() {
         target.send(2, Bundle().apply {
             putParcelable("dismiss", com.nice.mm.runtime.config.ReceiverTransport.remote(dismiss))
         })
+        val theme = MonetUiTheme.fromIntent(intent)
         setContent {
-            NiceTheme {
+            NiceTheme(theme) {
                 BackHandler { finishChoice(-1) }
                 CapsuleChoiceOverlay(
                     choices = CapsuleChoices.mention,

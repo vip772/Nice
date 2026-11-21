@@ -1,0 +1,14 @@
+{
+  "name": "member-installation",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_member_title_installation.py"
+  ],
+  "exitCode": 0,
+  "subcommandExitCodes": [
+    0
+  ],
+  "elapsedSeconds": 28.42,
+  "log": "member-installation.log"
+}

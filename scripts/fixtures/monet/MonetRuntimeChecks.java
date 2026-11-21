@@ -22,8 +22,8 @@ import java.util.function.Function;
 /** Actual production owner/core registry; Android APIs and native interception are explicit doubles. */
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
-    private static final int MODIFY_TARGETS = 18;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 8; // Includes the whole pre-draw completion observation.
+    private static final int MODIFY_TARGETS = 31;
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 11; // Includes draw windows, image-source and pre-draw observations.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -183,7 +183,7 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 18 modifiers/8 successful observers, state lists, image/root/payment exclusions, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/11 successful observers, state lists, embedded-content and module-root protection, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
@@ -209,8 +209,16 @@ public final class MonetRuntimeChecks {
             check(text(protectedLabel)==0xff000000,"protected owner subtree excluded");
             check(protectedLabel.tags()==0,"protected subtree never owned");
             var payment = new com.tencent.mm.plugin.wallet.WalletUI(c.app);
+            payment.getWindow().getDecorView().setBackground(new ColorDrawable(0xffededed));
             TextView paymentLabel=new TextView(payment);((ViewGroup)payment.getWindow().getDecorView()).addView(paymentLabel);
-            c.app.resume(payment);c.pump();check(paymentLabel.tags()==0,"payment activity excluded");
+            ImageView paymentPhoto = new ImageView(payment);
+            Drawable content = new BitmapDrawable(); paymentPhoto.setImageDrawable(content);
+            paymentPhoto.setImageTintList(ColorStateList.valueOf(0xff07c160));
+            ((ViewGroup)payment.getWindow().getDecorView()).addView(paymentPhoto);
+            c.app.resume(payment); c.pump();
+            check(text(paymentLabel) != 0xff000000, "payment Activity chrome is themed without excluding the entire page");
+            check(paymentPhoto.getDrawable() == content && paymentPhoto.getImageTintList().getDefaultColor() == 0xff07c160,
+                    "payment content and its native tint remain unchanged");
             int before=Hooks.calls.getOrDefault(TEXT,0);
             label.setTextColor(0xff333333);
             check(Hooks.calls.get(TEXT)==before+1,"setter host exactly once");
@@ -324,7 +332,7 @@ public final class MonetRuntimeChecks {
             c.app.getResources().getConfiguration().uiMode=Configuration.UI_MODE_NIGHT_YES;
             c.app.configure();c.app.resume(c.activity);c.pump();
             check(MonetPalette.contrast(text(label),color(c.root))>=4.5,"night label contrast");
-            check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),true).color(MonetPalette.Role.BACKGROUND),"AUTO follows host configuration");
+            check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),true).color(MonetPalette.Role.BACKGROUND),"AUTO follows host configuration: actual=" + Integer.toHexString(color(c.root)) + ", expected=" + Integer.toHexString(MonetPalette.custom(MonetPalette.parseSeed("#008877"),true).color(MonetPalette.Role.BACKGROUND)));
             c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);c.registry.apply(c.configuration,3180);c.pump();
             check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),false).color(MonetPalette.Role.BACKGROUND),"forced light mode");
             for(int cycle=0;cycle<24;cycle++){c.disable();check(label.tags()==0,"repeat close tag cleared");c.enable();}
@@ -426,8 +434,14 @@ public final class MonetRuntimeChecks {
         try(Case c=new Case()) {
             TextView tinted=new TextView(c.activity);tinted.setBackground(new ColorDrawable(0xffffffff));
             tinted.setBackgroundTintList(ColorStateList.valueOf(0xff000000));tinted.setTextColor(0xffffffff);c.root.addView(tinted);
+            TextView unknown=new TextView(c.activity);unknown.setBackground(new ColorDrawable(0xffffffff));
+            unknown.setBackgroundTintList(ColorStateList.valueOf(0xff000000));unknown.setBackgroundTintMode(android.graphics.PorterDuff.Mode.MULTIPLY);
+            unknown.setTextColor(0xffffffff);c.root.addView(unknown);
             c.enable();
-            check(text(tinted)==0xffffffff,"unknown tint overlay never uses predicted untinted background for text contrast");
+            check(MonetPalette.contrast(text(tinted), tinted.getBackgroundTintList().getDefaultColor())>=4.5,
+                    "known tint surface is paired with readable text");
+            check(text(unknown)==0xffffffff && unknown.getBackgroundTintList().getDefaultColor()==0xff000000,
+                    "unknown blend overlay preserves its native tint and foreground together");
         }
     }
 
@@ -439,13 +453,13 @@ public final class MonetRuntimeChecks {
             c.disable();check(text(label)==0xffdb3028 && label.getBackground()==image,"restore never overwrites later foreign write");
             c.enable();
             View surface=new View(c.activity);surface.setBackground(new ColorDrawable(0xffffffff));c.root.addView(surface);c.pump();
-            surface.failBackground=true;
+            ((ColorDrawable) surface.getBackground()).fixtureFailInvalidation=true;
             c.configuration.put(MonetSettings.ENABLED.id(),false);c.registry.apply(c.configuration,3180);Handler.drain();
             check(c.resources.owned.used()!=0,"failed UI cleanup retains reservation");
             int installs=c.resources.installs;
             c.configuration.put(MonetSettings.ENABLED.id(),true);c.registry.apply(c.configuration,3180);Handler.drain();
             check(c.resources.installs==installs && Hooks.installed.isEmpty(),"pending old UI cleanup blocks a new generation");
-            surface.failBackground=false;c.configuration.put(MonetSettings.ENABLED.id(),false);
+            ((ColorDrawable) surface.getBackground()).fixtureFailInvalidation=false;c.configuration.put(MonetSettings.ENABLED.id(),false);
             c.registry.apply(c.configuration,3180);Handler.drain();c.registry.apply(c.configuration,3180);Handler.drain();
             check(color(surface)==0xffffffff,"cleanup retry restores source");
             check(c.resources.owned.used()==0,"cleanup retry releases reservation");

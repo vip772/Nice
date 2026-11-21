@@ -1,0 +1,22 @@
+{
+  "name": "sdk-and-sharing",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_immersive_first_chat.py"
+  ],
+  "exitCode": 0,
+  "subcommandExitCodes": [
+    0,
+    0
+  ],
+  "elapsedSeconds": 278.901,
+  "log": "sdk-and-sharing.log",
+  "sharingCommand": [
+    "python3",
+    "-B",
+    "scripts/check_monet_tab_sharing.py",
+    "--work",
+    "/tmp/nice-monet-final-sdk-20261121"
+  ]
+}

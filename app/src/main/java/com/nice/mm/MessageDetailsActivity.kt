@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.ui.theme.NiceTheme
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 
 /** Ephemeral host snapshot. Chat content never enters settings, saved state, logs or storage. */
@@ -78,7 +79,8 @@ class MessageDetailsActivity : ComponentActivity() {
             })
             main.postDelayed(timeout, 10_000)
         } catch (_: RuntimeException) { status = "消息详情连接失败" }
-        setContent { NiceTheme { DetailsSurface() } }
+        val theme = MonetUiTheme.fromIntent(intent)
+        setContent { NiceTheme(theme) { DetailsSurface() } }
     }
 
     private fun receive(data: Bundle) {

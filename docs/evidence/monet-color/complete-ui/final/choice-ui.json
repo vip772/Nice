@@ -1,0 +1,14 @@
+{
+  "name": "choice-ui",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_choice_ui.py"
+  ],
+  "exitCode": 0,
+  "subcommandExitCodes": [
+    0
+  ],
+  "elapsedSeconds": 23.813,
+  "log": "choice-ui.log"
+}
