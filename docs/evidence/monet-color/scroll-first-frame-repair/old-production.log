@@ -1,0 +1,19 @@
+Production sources: Git b8978da9af3d75a9e968633a4af4f9f9126e545d (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+FAIL cold-window: chat layout must theme an already active window before asynchronous launcher bootstrap, separate=false
+FAIL neutral: unmapped semantic rows never allocate or attach a transient Monet journal state
+FAIL retire: retiring one cached row must not scan 120 unrelated live records; parent reads=240
+FAIL queue: dirty-root overflow merges inside the affected chat list, never into an unrelated window subtree
+FAIL clips: clip overflow only rechecks the affected container
+FAIL image: disable never overwrites an in-place native update to the themed chat canvas
+FAIL setter: stable setter reuses its existing mapping; only native ColorStateList allocation remains, allocations=240
+FAIL attach: directly attached cached chat row must be themed when layout returns
+FAIL bars: translucent bars keep native color, alpha and icon policy
+FAIL partial-neat: partial Neat write must restore the native foreground field
+FAIL partial-background: background written before a native exception must remain reversible
+FAIL partial-chrome: title layer written before a native exception must remain reversible
+FAIL partial: partial native write restoration failures=3
+FAIL hidden-scroll: GONE-only overflow must not schedule a batch on scrolling
+Exception in thread "main" java.lang.AssertionError: bounded-work/cold-window regression failures=11
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetPerformanceChecks.main(MonetPerformanceChecks.java:39)

@@ -1,0 +1,144 @@
+{
+  "base": "b8978da9af3d75a9e968633a4af4f9f9126e545d",
+  "versionName": "1.0.91",
+  "versionCode": 100,
+  "newRegressionGroups": 11,
+  "oldProductionExitCode": 1,
+  "oldFailedGroups": [
+    "cold-window",
+    "neutral",
+    "retire",
+    "queue",
+    "clips",
+    "image",
+    "setter",
+    "attach",
+    "bars",
+    "partial",
+    "hidden-scroll"
+  ],
+  "partialWriteFailedSubcases": [
+    "neat",
+    "background",
+    "chrome"
+  ],
+  "finalVerification": [
+    {
+      "name": "monet-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "expected": 0,
+      "exitCode": 0,
+      "elapsedSeconds": 93.55,
+      "inputCount": 1172,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/scroll-first-frame-repair/monet-final.log"
+    },
+    {
+      "name": "project-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "expected": 0,
+      "exitCode": 0,
+      "elapsedSeconds": 198.077,
+      "inputCount": 1172,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/scroll-first-frame-repair/project-final.log"
+    },
+    {
+      "name": "old-production-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "b8978da",
+        "--performance",
+        "all"
+      ],
+      "expected": 1,
+      "exitCode": 1,
+      "elapsedSeconds": 78.511,
+      "inputCount": 1172,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/scroll-first-frame-repair/old-production-final.log"
+    },
+    {
+      "name": "integration-final",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_integration.py",
+        "--deps",
+        "/data/data/com.termux/files/usr/tmp/nice-monet-scroll-validation/deps",
+        "--work",
+        "/data/data/com.termux/files/usr/tmp/nice-monet-scroll-validation/integration-final"
+      ],
+      "expected": 0,
+      "exitCode": 0,
+      "elapsedSeconds": 300.745,
+      "inputCount": 1172,
+      "changedInputs": [],
+      "log": "docs/evidence/monet-color/scroll-first-frame-repair/integration-final.log"
+    }
+  ],
+  "frozenInputCount": 1172,
+  "changedInputs": [],
+  "sdkJavaSources": 408,
+  "sdkKotlinSources": 220,
+  "integrationInputCount": 1051,
+  "nativeConsumers": [
+    "ImmersiveRuntimeRegressionChecks",
+    "ImmersiveBackgroundResumeChecks",
+    "ImmersiveFirstChatChecks",
+    "MonetTabSharingChecks"
+  ],
+  "resourceBounds": {
+    "journalBytes": 4194304,
+    "weakViewRecords": 2048,
+    "recordBaseBytes": 1024,
+    "sharedQueuedRoots": 32,
+    "clippedRootsPerWindow": 32,
+    "visibleBatch": 384,
+    "depth": 48,
+    "retirementSlice": 48,
+    "traversalChecks": 4096,
+    "modifyingTargets": 18,
+    "successfulObservations": 7
+  },
+  "workCounts": {
+    "repeatedSetterCalls": 80,
+    "oldColorStateListAllocations": 240,
+    "newNativeColorStateListAllocations": 80,
+    "oldUnrelatedParentReadsForOneRetirement": 240,
+    "newUnrelatedParentReads": 0,
+    "goneOnlyScrollEvents": 120,
+    "goneOnlyScheduledWork": 0,
+    "directAttachDetachCycles": 24
+  },
+  "deviceAcceptance": {
+    "oldUserFeedback": "scroll jank and native-then-themed bubbles reported as failures",
+    "newScrollFrameTimes": "pending_user_retest",
+    "newFirstChatPixels": "pending_user_retest",
+    "ART_R8": "unverified",
+    "longTermCPU_GC_Memory": "unverified"
+  },
+  "boundaries": [
+    "No Gradle/APK",
+    "No phone or WeChat operation",
+    "No CI tracking",
+    "Retained host declarations; raw DEX not revalidated",
+    "SDK compilation has no production substitutes; runtime bodies are explicit JVM doubles"
+  ],
+  "initialFailures": [
+    "Candidate gate initially missed immersive-first suspended owner; restored original regression unchanged",
+    "Integration driver initially missed original fixtures.update(balance()) before compilation; merge restored"
+  ],
+  "toolWarning": "Jansi Linux libc.so.6 unavailable in Termux; compiler fell back and exited 0"
+}

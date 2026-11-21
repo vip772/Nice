@@ -1,0 +1,46 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS real Monet owner/core: native-dispatch doubles, 18 modifiers/7 successful observers, state lists, image/root/payment exclusions, handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate
+Window probe [resume]: decor=Application/fffaf9ff middle=ContextWrapper/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=25 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fffaf9ff middle=Application/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=25 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+Journal probe: children=1161 bytes=7168/4194304 entries=6 rejected=0 tail=fff5f4fe/ff1d1c23
+PASS no-op labels, empty containers and untinted images leave room for the last eligible view under 4 MiB
+PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close
+PASS trusted 3180 incoming/outgoing NinePatch selector clones, chat boundary, shared-template identity, padding, contrast and native restoration
+PASS 20 Me fill cases: light/dark, exact list hierarchy, padding, both handoff orders and native restore
+PASS WeChat 3180 rounded receive/send bubbles: light/dark, fractional DPI, rebind, exclusions and restore
+PASS Me story light/dark layers, both bands, null transition and immersive handoff
+PASS verified payment and general card skins, artwork and native rebind/restore
+PASS chat layout full batch, consumed roots, no duplicate pre-draw scan and late setters
+PASS attached offscreen chat rows stay native until viewport entry and one admitted layout
+PASS layout quota refusal writes zero rows, retains the root without polling and retries all rows after release
+PASS real chat fallback ImageView content, opaque wallpaper protection and image handoff suspend/resume/compare restoration
+PASS native TabIconView paint filters, one-call reload, stable repeated-resume identity and compare restoration without bitmap mutation
+PASS exact native chat/actionbar successful repaint signals preserve host input and execute queued rendering without resource loads
+PASS ColorDrawable in-place native rewrite refresh and color-aware compare restoration preserve later host writes
+First draw themed rows: 120/120
+PASS direct color/drawable/null row rewrites before draw without Activity resume
+PASS detached descendant retirement over 80 retained holders; journal returns to baseline
+PASS clipped, scrolling, stopped/resumed windows without idle polling
+PASS actual title layers, controller bypass, both handoff orders and failed detached restore ownership
+PASS 60 failed retirements terminate, quota rejection never paints a prefix, and clipped overflow responds to layout
+PASS null-current StateListDrawable fails closed without Monet crash
+PASS text color mapping cache invalidates on native background and role changes
+PASS cold launcher/decor-context and active chat windows before bootstrap; foreign window rejected
+PASS 120 semantic rows / 24 repeated writes: zero temporary journal states or queued work
+PASS 24 cached-row detach/rebind cycles and immediate reattachment without unrelated journal scans
+PASS 64 dirty bubble roots coalesce within the chat subtree and leave unrelated content unvisited
+PASS 64 clipped roots retain viewport entry coverage without unrelated full-window scans
+PASS chat canvas in-place native color updates, retint and compare-only restoration
+PASS 80 repeated setters reuse mapping and preserve semantic updates
+PASS 24 raw recycler attach/detach cycles: synchronous paired color, targeted recovery, no growth
+PASS translucent system bars, late opaque native update and latest-baseline restoration
+PASS partial Neat/background/title writes preserve rollback and native failure diagnostics
+PASS GONE-only clip overflow: 120 scroll events schedule zero work, layout visibility change still themes
+PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified

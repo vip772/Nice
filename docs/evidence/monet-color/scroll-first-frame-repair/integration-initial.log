@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/Nice/scripts/check_monet_integration.py", line 104, in <module>
+    main()
+    ~~~~^^
+  File "/data/data/com.termux/files/home/Nice/scripts/check_monet_integration.py", line 70, in main
+    exec(compile(ast.Module(selected, type_ignores=[]), str(consumer), "exec"), namespace)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/home/Nice/scripts/check_immersive_first_chat.py", line 34, in <module>
+    fixtures = first_chat(immersive(home(terminate(game(forward(swipe(message(profile(base_extend(fixtures, root))))))))))
+                                                                                      ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/home/Nice/scripts/balance_coexistence_fixtures.py", line 47, in extend
+    activity = result['android/app/Activity.java']
+               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'android/app/Activity.java'

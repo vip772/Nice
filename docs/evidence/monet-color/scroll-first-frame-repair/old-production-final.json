@@ -1,0 +1,18 @@
+{
+  "name": "old-production-final",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_monet.py",
+    "--production-revision",
+    "b8978da",
+    "--performance",
+    "all"
+  ],
+  "expected": 1,
+  "exitCode": 1,
+  "elapsedSeconds": 78.511,
+  "inputCount": 1172,
+  "changedInputs": [],
+  "log": "docs/evidence/monet-color/scroll-first-frame-repair/old-production-final.log"
+}

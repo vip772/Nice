@@ -1,0 +1,14 @@
+{
+  "name": "project-final",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_project.py"
+  ],
+  "expected": 0,
+  "exitCode": 0,
+  "elapsedSeconds": 198.077,
+  "inputCount": 1172,
+  "changedInputs": [],
+  "log": "docs/evidence/monet-color/scroll-first-frame-repair/project-final.log"
+}

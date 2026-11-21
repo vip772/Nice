@@ -1,0 +1,6 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: resume re-applies own semantic background
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.handoverOrders(MonetRuntimeChecks.java:254)
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.main(MonetRuntimeChecks.java:174)

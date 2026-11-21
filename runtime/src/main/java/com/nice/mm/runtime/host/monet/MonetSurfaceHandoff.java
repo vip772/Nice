@@ -37,7 +37,7 @@ public final class MonetSurfaceHandoff {
 
     static boolean bind(View view, Owner owner) {
         Token token = token(view);
-        token.owner = new WeakReference<>(owner);
+        if (token.owner.get() != owner) token.owner = new WeakReference<>(owner);
         return !token.background;
     }
 

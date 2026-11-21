@@ -1,0 +1,65 @@
+{
+  "sdkPlatform": {
+    "url": "https://dl.google.com/android/repository/platform-36-ext19_r01.zip",
+    "size": 66057671,
+    "sha1": "52e240c229cf2ad561ee262ebdfff266e180c585"
+  },
+  "api102Coordinate": "io.github.libxposed:api:102.0.0@aar",
+  "kotlinCompiler": "2.4.0",
+  "artifacts": {
+    "android-36.jar": {
+      "bytes": 27783499,
+      "sha256": "2642c84655ceb87e009f04b279b4c60edcc1a869de80c707322f6c3da3b687fd"
+    },
+    "api102.aar": {
+      "bytes": 30582,
+      "sha256": "423484a6e1807e7a423c4b88fcd8176d104318259d91791877fed88fe91479d0"
+    },
+    "api102.jar": {
+      "bytes": 17065,
+      "sha256": "a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985"
+    },
+    "json.jar": {
+      "bytes": 78332,
+      "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+    },
+    "kotlin-libs/annotations-13.0.jar": {
+      "bytes": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    "kotlin-libs/annotations-23.0.0.jar": {
+      "bytes": 29371,
+      "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
+    },
+    "kotlin-libs/kotlin-build-tools-api-2.4.0.jar": {
+      "bytes": 310931,
+      "sha256": "66917335497f9ab75a36c34b3d90bad2bc8dc256c34b2413ecd0c9467fcf597d"
+    },
+    "kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar": {
+      "bytes": 60351320,
+      "sha256": "c2b25e8c1c93ec416ba4327f5e31eaec0f0c8847241b9353e294b8db9dce564f"
+    },
+    "kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar": {
+      "bytes": 381838,
+      "sha256": "383093af5e078435b60043d19bfa83eb6191be0f4d13a28fb1c8a0f3ab24fe66"
+    },
+    "kotlin-libs/kotlin-reflect-1.6.10.jar": {
+      "bytes": 3038560,
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    "kotlin-libs/kotlin-script-runtime-2.4.0.jar": {
+      "bytes": 46564,
+      "sha256": "196e8ecbf63daf477e34e67c2f871ee232ae7bf8b377432d876d1bbf9d273de3"
+    },
+    "kotlin-libs/kotlin-stdlib-2.4.0.jar": {
+      "bytes": 1841929,
+      "sha256": "ccb14ff83fabcb11458b798dbc9824748ccdffeec79c9aba789e6ed1cda86b1c"
+    },
+    "kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar": {
+      "bytes": 1548360,
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    }
+  },
+  "storage": "Temporary tool dependencies remain outside the checkout; only hashes and public metadata are committed",
+  "operations": "Direct Java/Kotlin compiler only; no Gradle/APK/phone/CI operations"
+}

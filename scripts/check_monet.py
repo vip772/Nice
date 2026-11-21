@@ -55,6 +55,7 @@ def main():
     suites.add_argument("--stability", choices=("all", "first-draw", "rebind", "retire", "clipped"), help="run timing and recycling regressions independently")
     suites.add_argument("--missed-surface", choices=("me", "chat"), help="run a single verified host surface regression")
     suites.add_argument("--chat-presentation", choices=("me", "layout", "cards", "layout-batch", "layout-offscreen", "layout-quota"), help="run a single chat presentation regression")
+    suites.add_argument("--performance", choices=("all", "cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll"), help="run bounded-work and cold-window regressions; not device frame measurements")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -79,6 +80,8 @@ def main():
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
         if options.chat_presentation:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetChatPresentationChecks", options.chat_presentation]).returncode
+        if options.performance:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetPerformanceChecks", options.performance]).returncode
         if options.missed_surface:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetMissedSurfaceChecks", options.missed_surface]).returncode
         if options.coverage_only:
@@ -94,6 +97,8 @@ def main():
         result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetRuntimeChecks", *window_args])
         if result.returncode:
             return result.returncode
+        if not options.window_only:
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetPerformanceChecks", "all"], check=True)
     print("PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified")
     return 0
 

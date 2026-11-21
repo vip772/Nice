@@ -1,0 +1,14 @@
+{
+  "name": "monet-final",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/check_monet.py"
+  ],
+  "expected": 0,
+  "exitCode": 0,
+  "elapsedSeconds": 93.55,
+  "inputCount": 1172,
+  "changedInputs": [],
+  "log": "docs/evidence/monet-color/scroll-first-frame-repair/monet-final.log"
+}
