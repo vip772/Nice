@@ -40,6 +40,16 @@ public final class ControlChecks {
         } finally { release.countDown(); control.close(); }
         check(control.awaitTermination(3, TimeUnit.SECONDS));
         check(order.equals(Arrays.asList(0,1,2,3,4,5)) && errors.get() == 1 && cleanup.get() == 1);
+        AtomicInteger afterError = new AtomicInteger(), errorReports = new AtomicInteger();
+        CountDownLatch errorDone = new CountDownLatch(1);
+        ControlScheduler errorIsolation = new ControlScheduler(2, afterError::incrementAndGet,
+                failure -> { errorReports.incrementAndGet(); throw new AssertionError("diagnostic failure"); });
+        errorIsolation.submit(null, () -> { throw new AssertionError("accepted command linkage"); });
+        errorIsolation.submit(null, () -> { afterError.incrementAndGet(); errorDone.countDown(); });
+        check(errorDone.await(3, TimeUnit.SECONDS));
+        errorIsolation.close();
+        check(errorIsolation.awaitTermination(3, TimeUnit.SECONDS));
+        check(afterError.get() == 2 && errorReports.get() == 1 && errorIsolation.pendingCount() == 0);
         for (int i = 0; i < 100; i++) {
             AtomicInteger count = new AtomicInteger();
             ControlScheduler idle = new ControlScheduler(1, count::incrementAndGet, failure -> {});

@@ -19,7 +19,11 @@ def extend(fixtures, *, worker_sender=True):
 public class WxRecyclerAdapter {public java.util.ArrayList<Object> data=new java.util.ArrayList<>();
  public void F0(vv5.s0 holder,int position,java.util.List<Object> payload){}public Object getItem(int index){return data.get(index);}}'''
     result['com/tencent/mm/ui/chatting/adapter/k.java'] = '''package com.tencent.mm.ui.chatting.adapter;
-public class k extends com.tencent.mm.view.recyclerview.WxRecyclerAdapter {public void E0(vv5.s0 holder,int position){}}'''
+public class k extends com.tencent.mm.view.recyclerview.WxRecyclerAdapter {
+  public int nullAt=-1,throwAt=-1,getItemCalls;
+  public void E0(vv5.s0 holder,int position){}
+  @Override public Object getItem(int index){getItemCalls++;if(index==nullAt)return null;if(index==throwAt)throw new IllegalStateException("Synthetic getter failure");return super.getItem(index);}
+}'''
     result['pc5/rq0.java'] = 'package pc5;public class rq0 {public int I;}'
     result['com/tencent/mm/plugin/record/ui/h0.java'] = '''package com.tencent.mm.plugin.record.ui;
 public class h0 extends android.widget.BaseAdapter {public Object item=new pc5.rq0();public Object getItem(int i){return item;}

@@ -1,0 +1,301 @@
+{
+  "baseline": "27d6df4b2ebb41bf0e6d1c75ff00fece80ff4786",
+  "version": "1.0.90 (99)",
+  "results": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS plugin default-off selection/config backup, UTF8 catalog, symlink escape, size/entry/process/encoding refusal",
+        "PASS plugin display order/config backup and exact old startup migration; full ZIP/Dex/So/empty directory, links/traversal/count/size/cancellation refusal, existing output preservation and safe recursive deletion",
+        "PASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)",
+        "PASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation",
+        "PASS: javac parsed 42 actual payment Java sources; no type or host integration verification",
+        "PASS: business feature resource guardrails and prohibited-code fixtures",
+        "PASS: XML, application identity and initial source boundary guardrails",
+        "PASS: no launcher or LSP settings entry, retired sample feature"
+      ],
+      "outputSha256": "91abbbd0769087a171ecb8a900380f1f36d1bfa762127c99ab4e03b1284d7d37"
+    },
+    {
+      "name": "control",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_control_errors.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close"
+      ],
+      "outputSha256": "841e1dfb23282df352dd398e509198c9ce5d04e2ad3449eb51886ef18e5e8159"
+    },
+    {
+      "name": "settings",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_log_clear_model.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS queued host reload preserves logs arriving after the clear snapshot",
+        "PASS export reads status once and writes UTF-8 without refreshing configuration",
+        "PASS mandatory export status and output failures still fail",
+        "PASS busy user operations report feedback without enqueuing or writing",
+        "PASS task rejection recovers and a closed page ignores late publication",
+        "PASS static UI: log page displays operation feedback",
+        "PASS static UI: log page marks unavailable diagnostics",
+        "PASS unchanged operation/reload/log methods and static LogPage wiring; worker/provider/streams are explicit doubles, no device or rendering claim"
+      ],
+      "outputSha256": "dffdd10215254d0baf3b286c9715e3e4c56eeaa47bba2665f1e46e8b8061cdbc"
+    },
+    {
+      "name": "logging",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_logging.py",
+        "--json-jar",
+        "/tmp/join-json-20240303.jar"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS: configuration lock, bounded logging, backup/reset, state without config read, stale notification suppression, and corrupt config/history faults"
+      ],
+      "outputSha256": "7c567776c4102a61b6622e7a7eeecca69bad274f54e15d469e8efbab967b8dc7"
+    },
+    {
+      "name": "host-status",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS production HostRuntime + real control/registry + RuntimeDiagnostics: startup failure, failed-feature truth, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance"
+      ],
+      "outputSha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17"
+    },
+    {
+      "name": "restore",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS actual ConfigStore raw/ZIP rejects unknown, wrong-policy and trailing presence before writes; non-default config/media preserved; explicit-empty and retired-wish migration retained",
+        "PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution"
+      ],
+      "outputSha256": "317f7ee5ddcc67a3124fc72d01e0068094baf1e863300d0f8985cc9a08df873c"
+    },
+    {
+      "name": "transfer-restore",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_transfer_restore.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS actual ConfigStore raw/ZIP rejects unknown, wrong-policy and trailing presence before writes; non-default config/media preserved; explicit-empty and retired-wish migration retained",
+        "PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution",
+        "PASS transfer and redpacket archive settings/media together; transfer disable leaves every redpacket key unchanged; malformed transfer rule rejected atomically; platform and SQLite doubles, not reinstall/device acceptance"
+      ],
+      "outputSha256": "c8720a90097149f5088206fcafcce19388334114984e6d782f916c3e7464d967"
+    },
+    {
+      "name": "archive",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_payment_backup_archive.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS homepage enabled/contact/effect/five attachment slots and binary media archive roundtrip",
+        "PASS pre-removal wish archive restores other configuration/media and drops retired fields/presence",
+        "PASS real configured archive/definition and real Session 67-resource rollback at every acquisition, reopen and idempotent close; synthetic handles, not native installer",
+        "PASS real archive configuration/media roundtrip, unknown entry and path traversal rejection"
+      ],
+      "outputSha256": "56191c4e047706d2fa55b30c3198c5f6e2df7a0dfcea8bec96964d36f531e4f3"
+    },
+    {
+      "name": "analysis-sql",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_conversation_analysis_sql.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS 截图好友生产SQL：有效好友／备注／本人保留，非好友、黑名单、已删、系统号、公众号与群聊排除，200行硬上限",
+        "PASS 群聊汇总、排行、文本采样、截图群聊查询使用生产 SQL，报告移除七项"
+      ],
+      "outputSha256": "22c3f8a60a8c9a7777ba04ea4a500d0151b3866d86083db51ba6a3bd6f6d8341"
+    },
+    {
+      "name": "monet",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS direct color/drawable/null row rewrites before draw without Activity resume",
+        "PASS detached descendant retirement over 80 retained holders; journal returns to baseline",
+        "PASS clipped, scrolling, stopped/resumed windows without idle polling",
+        "PASS actual title layers, controller bypass, both handoff orders and failed detached restore ownership",
+        "PASS 60 failed retirements terminate, quota rejection never paints a prefix, and clipped overflow responds to layout",
+        "PASS null-current StateListDrawable fails closed without Monet crash",
+        "PASS text color mapping cache invalidates on native background and role changes",
+        "PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified"
+      ],
+      "outputSha256": "8d07e7356c69d8e3c331c85a36c46487d4ca9177b60c42de2d7e7f78a77880c0"
+    },
+    {
+      "name": "sharing",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet_tab_sharing.py",
+        "--work",
+        "/tmp/nice-stability-sealed"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS retained 3180 declaration: LauncherUIBottomTabView.setTo(int):void instance/public; raw DEX is not revalidated",
+        "PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, three physical hooks/six independent subscriptions, exact integer/Drawable/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence",
+        "PASS three-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of three native install positions x both owners rolls back and reopens with zero residue",
+        "Boundary: declaration graph and API102 Chain are JVM doubles. This executes real shared managers only, not either complete renderer, ART, pixels or performance.",
+        "PASS actual current core and RuntimeServices exact-target after sharing; no Gradle/APK/device/CI operation"
+      ],
+      "outputSha256": "011e314bd913e47444528703444d12aa254c8305c49cb6daf748d503f9c206f5"
+    },
+    {
+      "name": "home",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_runtime_feature_optimizations.py",
+        "--work",
+        "/tmp/nice-stability-sealed",
+        "--suite",
+        "home",
+        "--scenario",
+        "full"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS enabled photo card visible placeholder, live disable/hide and re-enable/render on the mounted native header",
+        "PASS production serial persistence retains failed batches, latest edit wins, complete batch and no idle write loop",
+        "PASS all three physical observation install failures rollback/recovery and platform unregister failure retained/retried",
+        "PASS production classic music progress: no paused/hidden/unfocused polling, visible/focus resume, one tick and detach observer cleanup",
+        "PASS location unregister failure retains generation, retry releases the original listener",
+        "PASS homepage plus eleven related consumers including game/termination: 121 physical targets with native jo5.y0 header mounted, both enable/close orders and 80 full graph reopens with zero residual resources",
+        "PASS homepage/existing reverse installation failure, retained physical handle identities and independent recovery/cleanup",
+        "PASS focused production checks; retained SDK/host doubles, no ART/pixels/performance acceptance"
+      ],
+      "outputSha256": "93730906d5c7588c89ccdb946a235aaff9730c778aa72b862997b0453128101a"
+    },
+    {
+      "name": "music",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_runtime_feature_optimizations.py",
+        "--work",
+        "/tmp/nice-stability-sealed",
+        "--suite",
+        "music"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "                                  ^",
+        "/root/workspace/Nice/scripts/fixtures/home-optimization/HomeMusicLoadChecks.java:30: warning: Unsafe is internal proprietary API and may be removed in a future release",
+        "        Object view = ((sun.misc.Unsafe) unsafeField.get(null)).allocateInstance(type);",
+        "                                ^",
+        "2 warnings",
+        "PASS music custom photo reuse, changed-reference reload and removal",
+        "PASS music cache-hit cover invalidates an older in-flight completion",
+        "PASS focused production checks; retained SDK/host doubles, no ART/pixels/performance acceptance"
+      ],
+      "outputSha256": "ca845a6ab28791c1634eb738a290e4ed891e6c55198835fb2187afa74bcb06e5"
+    },
+    {
+      "name": "records",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_runtime_feature_optimizations.py",
+        "--work",
+        "/tmp/nice-stability-sealed",
+        "--suite",
+        "records"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "Production source: current working tree",
+        "PASS SNS forward ID snapshots: stable immutable lookups, unsigned/account isolation, successful publication, persistence/account failure and clear",
+        "PASS focused production checks; retained SDK/host doubles, no ART/pixels/performance acceptance"
+      ],
+      "outputSha256": "b54516aa8588bd6d3368be0caac0e0df0775be98997ce9dc0d784df9841b5065"
+    },
+    {
+      "name": "discarded-diagnostics",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_runtime_feature_optimizations.py",
+        "--work",
+        "/tmp/nice-stability-sealed",
+        "--suite",
+        "diagnostics"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:529:71: warning: no cast needed.",
+        "                            val activity = services.currentActivity() as? Activity",
+        "                                                                      ^^^^^^^^^^^^",
+        "runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:619:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'HomeContacts.Contact'.",
+        "                            Contact(id, item!!.displayName().ifBlank { id },",
+        "                                            ^^",
+        "PASS compiled homepage has no discarded timing; compiled groupbar has no no-op warning call",
+        "PASS focused production checks; retained SDK/host doubles, no ART/pixels/performance acceptance"
+      ],
+      "outputSha256": "fd2adefa247c1be9f3db34469838229d43d2ab159326820d9e9eb43fe60ad4e5"
+    },
+    {
+      "name": "plugin-engine",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_plugin_script.py"
+      ],
+      "exitCode": 0,
+      "summary": [
+        "PASS real BeanShell load/unload/message/resume/missing callbacks, local state, 20 reopen cycles, process/file/network/thread/reflection/internal-access denial",
+        "PASS non-cooperative real BeanShell loop terminates with its process; JVM process boundary is not Android isolated-service acceptance"
+      ],
+      "outputSha256": "c0cc66767bc5de950cdca8c8be053ab19f702b97040caa6e5f4805b4aa4087aa"
+    }
+  ],
+  "boundaries": [
+    "JVM Android/host doubles",
+    "retained SDK reused only by focused runners",
+    "no Gradle/APK/ART/R8/device/CI"
+  ],
+  "complete": true,
+  "inputCount": 1124,
+  "changedInputs": [],
+  "allExpectedPassed": true
+}

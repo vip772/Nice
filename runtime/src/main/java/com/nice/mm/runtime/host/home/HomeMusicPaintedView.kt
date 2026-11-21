@@ -48,6 +48,8 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     private var needsRefresh=true
     private var customGeneration=0
     private var customLoading=false
+    private var customReference:String?=null
+    private var coverRequested=false
     private var cachedState:MusicPaintState?=null
     private val textPaint=android.text.TextPaint()
     private val boldTypeface=Typeface.create("sans-serif",Typeface.BOLD)
@@ -114,25 +116,30 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     }
     private fun loadCustomPortrait(attempt:Int=0){
         val slot=if(style==2)HomeExtensionSettings.MUSIC_AVATAR_SLOT else HomeExtensionSettings.MUSIC_THREE_AVATAR_SLOT
+        val reference=HomeImages.reference(context,slot)
+        if(customLoading||reference==customReference)return
         customLoading=true
         val request=++customGeneration
-        worker.execute{
-            val exists=HomeImages.hasImage(context,slot)
+        try { worker.execute{
+            val exists=reference.isNotBlank()
             val bitmap=runCatching{HomeImages.load(context,slot)}.getOrNull()
             services.main.post{
                 if(!isAttachedToWindow||customGeneration!=request)return@post
-                if(bitmap!=null){portrait=bitmap;custom=true;coverKey=""}
-                else if(!exists&&custom){custom=false;portrait=null;coverKey=""}
-                customLoading=false;needsRefresh=true;resumeFrames()
+                customLoading=false
+                if(reference!=HomeImages.reference(context,slot)){loadCustomPortrait();return@post}
+                if(bitmap!=null){generation++;portrait=bitmap;custom=true;coverKey="";coverRequested=false}
+                else if(!exists&&custom){generation++;custom=false;portrait=null;coverKey="";coverRequested=false}
+                if(bitmap!=null||!exists)customReference=reference
+                needsRefresh=true;resumeFrames()
                 if(exists&&bitmap==null&&attempt<2)services.main.postDelayed({if(isAttachedToWindow&&customGeneration==request)loadCustomPortrait(attempt+1)},1000L*(attempt+1))
             }
-        }
+        } } catch(failure:java.util.concurrent.RejectedExecutionException){customLoading=false;services.feature.report(failure)}
     }
     override fun onDetachedFromWindow(){
         backgroundTransform?.detach();backgroundTransform=null;backgroundDrawable=null
         music.removeListener(changed)
         observer?.takeIf{it.isAlive}?.removeOnScrollChangedListener(scrollListener);observer=null
-        removeCallbacks(frame);scheduled=false;rotationFrameAt=0L;animationFrameAt=0L;generation++;customGeneration++;backgroundGeneration++;customLoading=false;backgroundLoading=false;coverKey="";cachedState=null;decoration=null;cardBackground=null;portrait=null;custom=false;backgroundRevision=-1L
+        removeCallbacks(frame);scheduled=false;rotationFrameAt=0L;animationFrameAt=0L;generation++;customGeneration++;backgroundGeneration++;customLoading=false;customReference=null;backgroundLoading=false;coverKey="";coverRequested=false;cachedState=null;decoration=null;cardBackground=null;portrait=null;custom=false;backgroundRevision=-1L
         super.onDetachedFromWindow()
     }
     override fun onLayout(changed:Boolean,left:Int,top:Int,right:Int,bottom:Int){super.onLayout(changed,left,top,right,bottom);resumeFrames()}
@@ -305,22 +312,18 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
     private fun drawPortrait(c:Canvas,x:Float,y:Float,r:Float){val save=c.save();portraitClip.reset();portraitClip.addCircle(x,y,r,Path.Direction.CW);c.clipPath(portraitClip);if(style==3||style==2&&!full)c.rotate(portraitAngle,x,y);val b=portrait;if(b!=null){val n=min(b.width,b.height);p.color=Color.WHITE;portraitSource.set((b.width-n)/2,(b.height-n)/2,(b.width+n)/2,(b.height+n)/2);portraitTarget.set(x-r,y-r,x+r,y+r);c.drawBitmap(b,portraitSource,portraitTarget,p)}else{p.color=0xFF535A57.toInt();c.drawCircle(x,y,r,p);p.color=0xFFB7C0BB.toInt();c.drawCircle(x,y-r*0.23f,r*0.25f,p);portraitTarget.set(x-r*0.55f,y+r*0.08f,x+r*0.55f,y+r*0.86f);c.drawOval(portraitTarget,p)};c.restoreToCount(save);if(style==3)drawVinylArm(c)}
     private fun loadCover(url:String){
         if(custom)return
-        // Cache lookup is immediate, even while the optional custom photo is checked.
-        // This lets a new player window draw the existing album art on its first frame.
-        covers.get(url)?.let{bitmap->
-            if(!custom){portrait=bitmap;coverKey=url}
-            return
-        }
-        if(customLoading||url==coverKey)return
-        coverKey=url
-        val request=++generation
-        if(url.isBlank())return
-        worker.execute{
+        // A cached replacement must also invalidate an older in-flight download.
+        if(url!=coverKey){coverKey=url;generation++;coverRequested=false}
+        // Cache lookup remains immediate while the optional custom photo is checked.
+        covers.get(url)?.let{bitmap->portrait=bitmap;return}
+        if(customLoading||coverRequested||url.isBlank())return
+        val request=generation
+        coverRequested=true
+        try { worker.execute{
+            // HomeDownloads publishes its result to the owner cache before UI delivery.
             val bitmap = HomeDownloads.bitmap(services, url)
-            // Publish before posting to the original view, which may already be detached.
-            if(bitmap!=null)covers.put(url,bitmap)
             services.main.post{if(isAttachedToWindow&&generation==request&&!custom){if(bitmap!=null)portrait=bitmap;invalidate()}}
-        }
+        } } catch(failure:java.util.concurrent.RejectedExecutionException){coverRequested=false;services.feature.report(failure)}
     }
 
     private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float,max:Float,color:Int,center:Boolean=false){p.shader=null;p.color=color;p.typeface=boldTypeface;p.textSize=size;textPaint.set(p);val t=android.text.TextUtils.ellipsize(s,textPaint,max,android.text.TextUtils.TruncateAt.END).toString();c.drawText(t,if(center)x-p.measureText(t)/2 else x,y,p)}

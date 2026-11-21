@@ -1,11 +1,22 @@
 """Execute the production analysis SQL against synthetic SQLite data."""
+import argparse
 import json
 from pathlib import Path
 import re
 import sqlite3
+import subprocess
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java').read_text()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--production-revision', help='execute actual archived HostDirectory SQL')
+options = parser.parse_args()
+relative = Path('runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java')
+if options.production_revision:
+    revision = subprocess.check_output(['git', 'rev-parse', '--verify', '--end-of-options',
+                                        options.production_revision + '^{commit}'], cwd=root, text=True).strip()
+    source = subprocess.check_output(['git', 'show', f'{revision}:{relative}'], cwd=root, text=True)
+else:
+    source = (root / relative).read_text()
 
 def query(method, **bindings):
     body = source[source.index(' ' + method + '('):]
@@ -33,9 +44,19 @@ with sqlite3.connect(':memory:') as db:
     ])
     db.executemany('INSERT INTO rcontact VALUES (?, ?, ?)', [(group, '群备注', '群原名'), ('friend', '', '好友')])
     db.execute('INSERT INTO chatroom VALUES (?)', [group])
-    summary = db.execute(query('analysisSummary'), (group, 'self', 'self', group, 100, 125)).fetchone()
-    assert summary[:3] == (6, 4, 3), summary
-    assert db.execute(query('analysisSummary'), (group, 'self', 'self', group, 130, 140)).fetchone()[:3] == (6, 0, 0)
+    summary_query = query('analysisSummary')
+    # Execute old and current SQL so the control fails on actual output columns, not bind arity.
+    def summary_args(start, end):
+        return (group, 'self', group, start, end) if summary_query.count('?') == 5 else (group, 'self', 'self', group, start, end)
+    summary_cursor = db.execute(summary_query, summary_args(100, 125))
+    assert [column[0] for column in summary_cursor.description] == ['historyTotal', 'periodTotal', 'speakers'], 'Unconsumed summary aggregates still queried'
+    assert summary_cursor.fetchone() == (6, 4, 3)
+    assert summary_query.count('COUNT(DISTINCT') == 1 and 'SUM(' not in summary_query
+    assert db.execute(summary_query, (group, 'self', group, 130, 140)).fetchone() == (6, 0, 0)
+    api = (root / 'runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisHostApi.kt').read_text()
+    assert 'groupMemberCount(talker)' in api
+    for unused in ('textCount', 'questionCount', 'laughCount', 'activeMembers'):
+        assert unused not in summary_query and f'n("{unused}")' not in api
     ranking = db.execute(query('analysisRanking'), ('self', group, 100, 125)).fetchall()
     assert ranking[0] == ('alice', 2) and dict(ranking) == {'alice': 2, 'bob': 1, 'self': 1}, ranking
     sample = db.execute(query('analysisMessages', limit=2), (group, 100, 125)).fetchall()

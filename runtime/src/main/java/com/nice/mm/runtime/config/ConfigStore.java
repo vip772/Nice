@@ -132,13 +132,25 @@ public final class ConfigStore {
             return ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false);
         }
     }
-    /** Serialize the logging decision with setting updates; reports after disable cannot append events. */
+    /** Serialize only reports that may append history with setting updates. */
     public void report(android.os.Bundle report) throws IOException {
         requireWorker();
-        synchronized (LOCK) {
-            boolean enabled = Boolean.TRUE.equals(readLocked().get(ConfigSchema.LOGGING_ENABLED.id()));
-            new RuntimeDiagnostics(context).report(report, enabled);
+        RuntimeDiagnostics diagnostics = new RuntimeDiagnostics(context);
+        String event = report.getString("event", "");
+        final boolean accepted;
+        if (event.equals("loaded") || event.equals("error")) {
+            synchronized (LOCK) {
+                boolean enabled = false;
+                try { enabled = Boolean.TRUE.equals(readLocked().get(ConfigSchema.LOGGING_ENABLED.id())); }
+                catch (IOException | android.database.sqlite.SQLiteException | IllegalStateException | SecurityException unavailable) {
+                    /* Configuration may itself be the failure: publish health without appending history. */
+                }
+                accepted = diagnostics.report(report, enabled);
+            }
+        } else {
+            accepted = diagnostics.report(report, false);
         }
+        if (!accepted) return;
         try { context.getContentResolver().notifyChange(STATUS_URI, null); }
         catch (RuntimeException ignored) { /* The next foreground snapshot remains authoritative. */ }
     }
@@ -437,10 +449,20 @@ public final class ConfigStore {
         }
     }
 
+    /** Reject source-presence metadata that the live payment parsers would refuse. */
+    private static void validatePaymentPresence(Map<String, ?> values) throws IOException {
+        try {
+            com.nice.mm.core.feature.AutoRedPacketSettings.snapshot(values);
+            com.nice.mm.core.feature.AutoTransferSettings.snapshot(values);
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Invalid payment presence", invalid);
+        }
+    }
     /** Config replacement and removal of excluded runtime markers share one transaction. */
     private void replaceConfiguration(Map<String, ?> values) throws IOException {
         requireWorker();
         validatePaymentCollections(values);
+        validatePaymentPresence(values);
         byte[] bytes = ConfigCodec.encode(SCHEMA, values, false);
         synchronized (LOCK) {
             if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
@@ -464,6 +486,8 @@ public final class ConfigStore {
         if (!staging.mkdirs()) throw new IOException("Restore staging unavailable");
         try {
             var restored = PaymentBackupArchive.read(SCHEMA, buffered, staging);
+            validatePaymentCollections(restored.configuration());
+            validatePaymentPresence(restored.configuration());
             PaymentMediaStore media = new PaymentMediaStore(context);
             if (!PaymentMediaStore.referenceIds(restored.configuration()).equals(restored.attachments().keySet()))
                 throw new IOException("Archive attachments do not match configuration");

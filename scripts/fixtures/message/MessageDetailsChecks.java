@@ -147,6 +147,35 @@ public final class MessageDetailsChecks {
         }
         List<TextView> labels(){var found=new ArrayList<TextView>();for(int i=0;i<root.getChildCount();i++)if(root.getChildAt(i) instanceof TextView t&&t!=holder.timeTV)found.add(t);return found;}
     }
+    private static am5.d positionItem(long messageId) {
+        var message=new com.tencent.mm.storage.e9();
+        message.field_msgId=messageId;message.field_msgSvrId=messageId+100;message.field_type=1;
+        message.field_content="position message "+messageId;message.field_talker="room@chatroom";message.field_createTime=1700000000123L;
+        var item=new am5.d();item.d=new hn5.a();item.d.b=message;return item;
+    }
+    private static void positionAdapterFallbacks() throws Exception {
+        try(var s=new Session()) {
+            s.values.put(MessageDetailsSettings.FORMAT.id(),"${msgId}");s.set(ID,true);s.healthy();
+            var adapter=new com.tencent.mm.ui.chatting.adapter.k();
+            for(long id:new long[]{201,202,203,204})adapter.data.add(positionItem(id));
+            var full=adapter.getClass().getMethod("E0",vv5.s0.class,int.class);
+            Row[] rows={new Row(),new Row(),new Row(),new Row()};
+            for(int index=0;index<rows.length;index++) {
+                var row=rows[index];int position=index;
+                int before=adapter.getItemCalls;
+                adapter.nullAt=position==1||position==3?position:-1;
+                adapter.throwAt=position==2?position:-1;
+                mainThread(()->invoke(full,adapter,new Object[]{row.adapterHolder,position},()->null));
+                check(adapter.getItemCalls-before==1,"Each cached getter is invoked at most once for position "+position);
+                check(row.labels().size()==1&&row.labels().get(0).getText().toString().equals(Long.toString(201+position)),
+                        "Cached null position getter falls back to adapter data at "+position);
+            }
+            adapter.nullAt=-1;adapter.throwAt=-1;
+            s.set(ID,false);s.healthy();
+            for(Row row:rows)check(row.labels().isEmpty(),"Position fallback row cleans up");
+        }
+        System.out.println("PASS cached position getters: normal, null and throwing paths preserve ordered data-list fallback with one call");
+    }
     private static void bindings() throws Exception {
         try(var s=new Session()) {
             s.values.put(MessageDetailsSettings.FORMAT.id(),"${createTime}|${type}|${direction}|${msgId}");s.set(ID,true);s.healthy();
@@ -233,5 +262,5 @@ public final class MessageDetailsChecks {
         }
         System.out.println("PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary");
     }
-    public static void main(String[] args) throws Exception {lifecycle();rollback();bindings();bridgeCases();}
+    public static void main(String[] args) throws Exception {lifecycle();rollback();bindings();positionAdapterFallbacks();bridgeCases();}
 }

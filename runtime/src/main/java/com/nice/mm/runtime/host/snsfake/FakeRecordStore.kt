@@ -19,26 +19,39 @@ internal class FakeRecordStore(
     val account: String,
     private val sameAccount: () -> Boolean,
 ) {
+    private data class Records(val rows: JSONObject, val forwardIds: Set<Long>)
+
     private val keys = SnsFakeSettings.keys(context.id())
+    private val forwards = context.id() == SnsFakeSettings.FORWARD_ID
     private var raw = context.setting(keys.records())
-    @Volatile private var records = JSONObject(raw).optJSONObject(account) ?: JSONObject()
+    @Volatile private var records = prepare(JSONObject(raw).optJSONObject(account) ?: JSONObject())
     val enabled = context.setting(keys.enabled())
     val token = context.setting(keys.clear())
 
-    fun snapshot(): JSONObject = records
-    fun post(id: Long): JSONObject? = records.optJSONObject(java.lang.Long.toUnsignedString(id))
-    fun forwardIds(): Set<Long> = records.keys().asSequence().mapNotNull { it.toULongOrNull()?.toLong() }.toSet()
+    private fun prepare(rows: JSONObject): Records {
+        val ids = if (forwards) {
+            java.util.Collections.unmodifiableSet(
+                rows.keys().asSequence().mapNotNull { it.toULongOrNull()?.toLong() }.toSet()
+            )
+        } else emptySet()
+        return Records(rows, ids)
+    }
+
+    fun snapshot(): JSONObject = records.rows
+    fun post(id: Long): JSONObject? = records.rows.optJSONObject(java.lang.Long.toUnsignedString(id))
+    fun forwardIds(): Set<Long> = records.forwardIds
 
     /** Compare the entire owner partition, preserving other accounts and every other feature. */
     @Synchronized fun change(acknowledge: Boolean = false, mutation: (JSONObject) -> Unit) {
         HostEnvironment.requireWorker()
         check(context.isActive() && sameAccount())
         val root = JSONObject(raw)
-        val next = JSONObject(records.toString())
+        val next = JSONObject(records.rows.toString())
         mutation(next)
         if (next.length() == 0) root.remove(account) else root.put(account, next)
         val encoded = root.toString()
         check(keys.records().accepts(encoded)) { "Moments record capacity" }
+        val prepared = prepare(next)
         val request = Bundle().apply {
             putString("feature", context.id()); putString("before", raw); putString("after", encoded)
             putBoolean("enabled", enabled); putInt("token", token); putBoolean("acknowledge", acknowledge)
@@ -47,7 +60,7 @@ internal class FakeRecordStore(
         val result = application.contentResolver.call(ConfigStore.URI, SnsFakeConfigProtocol.METHOD, null, request)
         check(result?.getBoolean("ok") == true) { "Moments record transaction conflict" }
         raw = encoded
-        records = next
+        records = prepared
     }
     fun register(id: Long) = change { it.put(java.lang.Long.toUnsignedString(id), JSONObject()) }
     fun unregister(id: Long) = change { it.remove(java.lang.Long.toUnsignedString(id)) }

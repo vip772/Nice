@@ -22,6 +22,7 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
+ 'com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisRuntimeConfig.java': 'package com.nice.mm.runtime.host.conversationanalysis;public final class ConversationAnalysisRuntimeConfig {public static void configure(android.os.Bundle values){}}',
  'com/nice/mm/runtime/host/groupbar/GroupBarServices.java': 'package com.nice.mm.runtime.host.groupbar;public final class GroupBarServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/sidepanel/PanelServices.java': 'package com.nice.mm.runtime.host.sidepanel;public final class PanelServices {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/immersive/ImmersiveServices.java': 'package com.nice.mm.runtime.host.immersive;public final class ImmersiveServices {public static void configure(java.util.Map<String,Object> configuration){}}',
@@ -58,12 +59,14 @@ public final class ContentResolver {
  public volatile java.util.Map<String,Object> configuration=ConfigSchema.standard().defaults();
  public volatile String epoch="first";public volatile boolean configFail,reportFail;
  public final java.util.List<Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
+ public final java.util.concurrent.atomic.AtomicInteger snapshots=new java.util.concurrent.atomic.AtomicInteger();
  public android.database.ContentObserver observer;
  public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver observer){this.observer=observer;}
  public void unregisterContentObserver(android.database.ContentObserver observer){if(this.observer==observer)this.observer=null;}
  public Bundle call(Object uri,String method,String arg,Bundle data){
   Bundle reply=new Bundle();
   if(method.equals("snapshot")){
+   snapshots.incrementAndGet();
    if(configFail)throw new IllegalStateException("fixture config unavailable");
    try{reply.putByteArray("config",ConfigCodec.encode(ConfigSchema.standard(),configuration,true));}catch(java.io.IOException e){throw new IllegalStateException(e);}
    reply.putString("paymentEpoch",epoch);reply.putBoolean("ok",true);return reply;
@@ -122,6 +125,15 @@ public class HostStatusChecks {
   var control=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control");
   var latch=new CountDownLatch(1);control.submit(null,latch::countDown);check(latch.await(4,TimeUnit.SECONDS));
  }
+ @FunctionalInterface interface CheckedAction { void run() throws Exception; }
+ static void withWorkerHeld(com.nice.mm.core.lifecycle.ControlScheduler control, CheckedAction action)throws Exception {
+  var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+  control.submit(null,()->{
+   entered.countDown();try{check(release.await(4,TimeUnit.SECONDS));}
+   catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new AssertionError(interrupted);}
+  });
+  try{check(entered.await(4,TimeUnit.SECONDS));action.run();}finally{release.countDown();}
+ }
  static void refresh(HostRuntime runtime)throws Exception {HostRecoverySignals.refresh.run();flush(runtime);flush(runtime);}
  static Bundle status()throws Exception{return new RuntimeDiagnostics(new android.content.Context()).snapshot();}
  static Bundle report(String session,long started,long sequence,String event,String health){var b=new Bundle();b.putString("session",session);b.putLong("startedAt",started);b.putLong("sequence",sequence);b.putString("event",event);b.putString("state",health);return b;}
@@ -141,17 +153,57 @@ public class HostStatusChecks {
   check(status().getStringArrayList("logs").size()==2); // original load + error retained, state update isn't a routine log
   check(!HostRecoverySignals.needed.getAsBoolean());
   var error=HostRuntime.class.getDeclaredMethod("enqueueError",String.class,Throwable.class);error.setAccessible(true);
-  // A queued startup error arrives after successful retry: current registry health must win.
-  error.invoke(runtime,"feature.lifecycle",new IllegalStateException());flush(runtime);
-  check(status().getString("state").equals("已加载"));
+  var budget=(com.nice.mm.core.lifecycle.ErrorBudget)field(runtime,"errorBudget");
+  // Pin the just-spent budget so a slow test machine cannot reopen the window.
+  var last=budget.getClass().getDeclaredField("last");last.setAccessible(true);
+  last.setLong(budget,System.nanoTime()+TimeUnit.MINUTES.toNanos(1));
+  var previousLogs=status().getStringArrayList("logs");
   int before=resolver.reports.size();for(int i=0;i<20;i++)refresh(runtime);
   check(resolver.reports.size()==before&&RuntimeFeatures.attempts==2);
   resolver.configFail=true;refresh(runtime);check(HostRecoverySignals.needed.getAsBoolean());
+  if (!"加载或功能异常".equals(status().getString("state")) ||
+          !"DISABLED".equals(status().getString("feature.auto_transfer")))
+   throw new AssertionError("Error budget suppressed actual configuration failure state");
+  check(previousLogs.equals(status().getStringArrayList("logs")));
+  check(resolver.reports.size()==before+1&&resolver.reports.get(before).getString("event").equals("state"));
+  refresh(runtime);check(resolver.reports.size()==before+1); // Same outage, no repeated health write.
   resolver.configFail=false;refresh(runtime);check(status().getString("state").equals("已加载"));
+  check(resolver.reports.size()==before+2);
+  // A delayed error describing an earlier generation must publish current health only.
+  var admitted=budget.getClass().getDeclaredField("admitted");admitted.setAccessible(true);admitted.setBoolean(budget,false);
+  error.invoke(runtime,"feature.lifecycle",new IllegalStateException("fixture message must not be logged"));flush(runtime);
+  check(status().getString("state").equals("已加载"));
+  var recoveredLogs=status().getStringArrayList("logs");
+  check(recoveredLogs.size()==previousLogs.size()+1 && recoveredLogs.stream().noneMatch(line->line.contains("fixture message")));
   // Reset generation reopens redpacket owner but keeps transfer installation unchanged.
   resolver.epoch="second";refresh(runtime);check(RuntimeFeatures.attempts==3);
-  runtime.close();var control=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control");check(control.awaitTermination(4,TimeUnit.SECONDS));
+
+  var control=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control");
+  var connect=HostRuntime.class.getDeclaredMethod("connectFromSettings",android.os.ResultReceiver.class);connect.setAccessible(true);
+  var replyCode=new java.util.concurrent.atomic.AtomicInteger(-1);
+  connect.invoke(runtime,new android.os.ResultReceiver(null) {
+   @Override protected void onReceiveResult(int result,Bundle ignored){replyCode.set(result);}
+  });
+  flush(runtime);check(replyCode.get()==0);
+  int reads=resolver.snapshots.get();
+  withWorkerHeld(control, () -> {
+   resolver.observer.onChange(false);
+   for(int i=0;i<20;i++)connect.invoke(runtime,(Object)null);
+   if (control.pendingCount()!=1) throw new AssertionError("Observer and reply-less refresh did not coalesce");
+  });
+  flush(runtime);check(resolver.snapshots.get()==reads+1);
+
+  int reportsAtClose=resolver.reports.size();
+  withWorkerHeld(control, () -> {
+   admitted.setBoolean(budget,false);
+   error.invoke(runtime,"feature.lifecycle",new IllegalStateException());
+   check(control.pendingCount()==1);
+   runtime.close();
+  });
+  check(control.awaitTermination(4,TimeUnit.SECONDS));
   check(resolver.observer==null);
+  if (resolver.reports.size()!=reportsAtClose || !"已加载".equals(status().getString("state")))
+   throw new AssertionError("Queued diagnostic wrote after close");
   // Storage ordering: old reports never overwrite a newer report/session; current errors still persist.
   var diagnostics=new RuntimeDiagnostics(new android.content.Context());var accept=RuntimeDiagnostics.class.getDeclaredMethod("report",Bundle.class,boolean.class);accept.setAccessible(true);
   for(var feature:FeatureDefinitions.all()) {

@@ -1,0 +1,81 @@
+{
+  "sourceCounts": {
+    "core": {
+      "java": 87,
+      "kotlin": 0,
+      "total": 87
+    },
+    "runtime": {
+      "java": 174,
+      "kotlin": 220,
+      "total": 394
+    },
+    "app": {
+      "java": 1,
+      "kotlin": 64,
+      "total": 65
+    },
+    "script-engine": {
+      "java": 147,
+      "kotlin": 0,
+      "total": 147
+    }
+  },
+  "runtimeFeatureBindings": 28,
+  "scope": "All production entries screened; detailed call-chain review prioritizes lifecycle, callbacks, configuration, diagnostics and UI hot paths; no proof of absence of defects.",
+  "messageCompilation": {
+    "command": [
+      "/usr/local/bin/python3",
+      "scripts/check_message_details.py",
+      "--skip-unavailable-host-dex",
+      "--skip-kxml-parser-smoke"
+    ],
+    "exit_code": 0,
+    "input_files": 633,
+    "changed_inputs": [],
+    "elapsed_seconds": 114.9
+  },
+  "messageBaseline": {
+    "command": [
+      "/usr/local/bin/python3",
+      "scripts/check_message_details.py",
+      "--production-revision",
+      "27d6df4",
+      "--expect-adapter-regression",
+      "--skip-unavailable-host-dex",
+      "--skip-kxml-parser-smoke"
+    ],
+    "exit_code": 0,
+    "raw_baseline_exit_code": 1,
+    "revision": "27d6df4b2ebb41bf0e6d1c75ff00fece80ff4786",
+    "baseline_source_sha256": "68a5a0476792073462840b9260470cf8d596d47072c0326584dff640cd03861d",
+    "input_files": 633,
+    "changed_inputs": [],
+    "elapsed_seconds": 119.5
+  },
+  "messageSkipped": [
+    "Missing frozen WeChat DEX byte revalidation",
+    "KXML XML parser runtime smoke"
+  ],
+  "finalComposeCompilation": {
+    "command": ["python3", "-B", "scripts/check_payment_page_sdk.py"],
+    "exitCode": 0,
+    "scope": "All app/runtime Kotlin and setting UI/routes via SDK/Compose compiler; Java source symbol inputs; no Gradle/APK/R8",
+    "warningsPresent": true
+  },
+  "priorComposeInputs": {
+    "count": 695,
+    "changesSinceSuccessfulCompile": [
+      "app/build.gradle.kts"
+    ],
+    "expectedMetadataOnlyChange": "app/build.gradle.kts version 1.0.89/98 -> 1.0.90/99"
+  },
+  "deviceAndBuildBoundaries": [
+    "No Gradle",
+    "No APK",
+    "No Android/R8 or ART acceptance",
+    "No phone operation",
+    "No CI tracking",
+    "No measured CPU/frame/GC/memory benefit"
+  ]
+}

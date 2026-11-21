@@ -64,11 +64,7 @@ internal class AnalysisHostApi(
             n("historyTotal"),
             n("periodTotal").toInt(),
             n("speakers").toInt(),
-            n("textCount").toInt(),
-            n("questionCount").toInt(),
-            n("laughCount").toInt(),
             groupMemberCount(talker),
-            n("activeMembers").toInt(),
         )
     }
 

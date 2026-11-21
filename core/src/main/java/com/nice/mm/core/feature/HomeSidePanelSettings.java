@@ -11,6 +11,13 @@ public final class HomeSidePanelSettings {
     public static final SettingKey<Boolean> ENABLE = key("enable", Boolean.class, false, v -> true);
     public static final SettingKey<Boolean> SHOW_PROFILE =
             key("show_profile", Boolean.class, true, v -> true);
+    public static String limitSignature(String value) {
+        Objects.requireNonNull(value);
+        int end = Math.min(120, value.length());
+        if (end > 0 && end < value.length() && Character.isHighSurrogate(value.charAt(end - 1)) &&
+                Character.isLowSurrogate(value.charAt(end))) end--;
+        return value.substring(0, end);
+    }
     public static final SettingKey<String> SIGNATURE =
             key("signature", String.class, "Nice 快捷面板", v -> v.length() <= 120);
     public static final SettingKey<String> SHORTCUTS =

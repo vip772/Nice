@@ -26,6 +26,10 @@ internal fun LogPage(model: SettingsModel, modifier: Modifier) {
 
     Page(modifier) {
         Text("运行日志", style = MaterialTheme.typography.headlineLarge)
+        if (model.message.isNotBlank()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
+        if (model.diagnosticsUnavailable) {
+            Text("运行状态暂不可用，以下保留最近反馈，请稍后刷新。", style = MaterialTheme.typography.bodyMedium)
+        }
         ListItem(
             headlineContent = { Text("开启日志") },
             trailingContent = {

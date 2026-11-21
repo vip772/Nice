@@ -54,7 +54,7 @@ def main():
     suites.add_argument("--coverage-only", action="store_true", help="run only the native coverage and resource regressions")
     suites.add_argument("--stability", choices=("all", "first-draw", "rebind", "retire", "clipped"), help="run timing and recycling regressions independently")
     suites.add_argument("--missed-surface", choices=("me", "chat"), help="run a single verified host surface regression")
-    suites.add_argument("--chat-presentation", choices=("me", "layout", "cards"), help="run a single chat presentation regression")
+    suites.add_argument("--chat-presentation", choices=("me", "layout", "cards", "layout-batch", "layout-offscreen", "layout-quota"), help="run a single chat presentation regression")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)

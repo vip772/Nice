@@ -129,7 +129,7 @@ internal class MessageDetailsRuntime(
     private val recursiveFieldCache = MessageConcurrentMap<Class<*>, List<Field>>()
     private val recursiveMethodCache = MessageConcurrentMap<Class<*>, List<Method>>()
     private val holderRootFieldCache = MessageConcurrentMap<Class<*>, Field>()
-    private val itemMethodCache = MessageConcurrentMap<Class<*>, Method>()
+    private val itemMethodCache = MessageConcurrentMap<Class<*>, List<Method>>()
     private val itemListFieldCache = MessageConcurrentMap<Class<*>, Field>()
     private val holderTimeFieldCache = MessageConcurrentMap<Class<*>, Field>()
     private val holderAvatarFieldCache = MessageConcurrentMap<Class<*>, Field>()
@@ -141,7 +141,6 @@ internal class MessageDetailsRuntime(
     private val messageAccessorCache = MessageConcurrentMap<MessageAccessorKey, MessageAccessor>()
     private val nativeMessageClassCache = MessageConcurrentMap<Class<*>, Boolean>()
     private val messageNestedFieldCache = MessageConcurrentMap<Class<*>, List<Field>>()
-    private val messageDetailsFailureKeys = messageConcurrentSet<String>()
     private val messageDetailsLabels = Collections.newSetFromMap(MessageWeakMap<TextView, Boolean>())
     private val messageDetailsBindings = MessageWeakMap<TextView, WeakReference<MessageDetailsBinding>>()
     private val avatarDetailsSpacings = MessageWeakMap<RelativeLayout, AvatarDetailsSpacing>()
@@ -207,7 +206,7 @@ internal class MessageDetailsRuntime(
                             holderAvatarFieldCache, holderClickAreaFieldCache, holderMainContainerMethodCache,
                             holderContentFieldCache, noticeContentIds, messageAccessorCache, nativeMessageClassCache,
                             messageNestedFieldCache).forEach { it.clear() }
-                        holderWithoutMainContainerMethod.clear(); messageDetailsFailureKeys.clear()
+                        holderWithoutMainContainerMethod.clear()
                         hookedMethods.clear(); hookedClasses.clear(); tailTouchMethods.clear()
                         cleanupFinished = true
                     }
@@ -381,7 +380,6 @@ internal class MessageDetailsRuntime(
         if (nativeMessage == null) {
             if (attempt >= MESSAGE_DETAILS_MAX_RETRY) {
                 removeTaggedMessageDetailsViews(root)
-                logMessageDetailsFailure("message", holder, root)
             }
             scheduleMessageDetailsRetry(root, bindObject, args, attempt, holder)
             return false
@@ -417,7 +415,6 @@ internal class MessageDetailsRuntime(
                 }
             } else {
                 if (attempt >= MESSAGE_DETAILS_MAX_RETRY) {
-                    logMessageDetailsFailure("layout", viewTag, root)
                     val retryArgs = args?.copyOf()
                     val token = messageDetailsBindToken(root)
                     messageDetailsPendingLayout.observe(root) {
@@ -439,21 +436,6 @@ internal class MessageDetailsRuntime(
         // Adapter args[1] is a position; payloads and recycled holder fields are not messages.
         if (item is Number || item is Collection<*>) return null
         return resolveNativeMessage(item)
-    }
-
-    private fun logMessageDetailsFailure(reason: String, holder: Any, root: View) {
-        val position = messageDetailsConfig.position
-        val key = "$reason|${holder.javaClass.name}|$position"
-        if (!messageDetailsFailureKeys.add(key)) return
-        val hasTime = findHolderTextView(holder, "timeTV", holderTimeFieldCache) != null
-        val hasAvatar = findHolderAvatarView(holder) != null || findChattingAvatarView(root) != null
-        val hasClickArea = findHolderView(holder, "clickArea", holderClickAreaFieldCache) != null
-        logger(
-            "消息详情绑定失败 reason=$reason holder=${holder.javaClass.name} " +
-                "root=${root.javaClass.name} position=$position " +
-                "time=$hasTime avatar=$hasAvatar clickArea=$hasClickArea",
-            null
-        )
     }
 
     private fun scheduleMessageDetailsRetry(
@@ -1667,21 +1649,30 @@ internal class MessageDetailsRuntime(
 
     private fun adapterItem(adapter: Any, position: Int): Any? {
         if (position < 0) return null
-        itemMethodCache[adapter.javaClass]?.let { return KavaReflector.invoke(it, adapter, position) }
-        var current: Class<*>? = adapter.javaClass
+        for (method in adapterItemMethods(adapter.javaClass)) {
+            KavaReflector.invoke(method, adapter, position)?.let { return it }
+        }
+        return adapterListItem(adapter, position)
+    }
+
+    /** Cache the ordered virtual getter candidates, including the empty plan. */
+    private fun adapterItemMethods(clazz: Class<*>): List<Method> {
+        itemMethodCache[clazz]?.let { return it }
+        val methods = ArrayList<Method>(4)
+        var current: Class<*>? = clazz
         while (current != null && current != Any::class.java) {
             val method = declaredMethods(current).firstOrNull {
                 it.parameterTypes.size == 1 &&
                     (it.parameterTypes[0] == Integer.TYPE || it.parameterTypes[0] == Int::class.java) &&
                     (it.name == "J0" || it.name == "getItem" || it.name == "get")
             }
-            if (method != null) {
-                itemMethodCache[adapter.javaClass] = method
-                KavaReflector.invoke(method, adapter, position)?.let { return it }
-            }
+            if (method != null && methods.none {
+                    it.name == method.name && it.parameterTypes.contentEquals(method.parameterTypes)
+                }) methods.add(method)
             current = current.superclass
         }
-        return adapterListItem(adapter, position)
+        val snapshot = methods.toList()
+        return itemMethodCache.putIfAbsent(clazz, snapshot) ?: snapshot
     }
 
     private fun adapterListItem(adapter: Any, position: Int): Any? {

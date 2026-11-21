@@ -14,7 +14,6 @@ import android.widget.*
 import java.lang.ref.WeakReference
 import java.net.URL
 import java.net.HttpURLConnection
-import android.os.SystemClock
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.WeakHashMap
@@ -78,11 +77,12 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     private fun scheduleAttach(list: ListView) {
         if (Looper.myLooper() != Looper.getMainLooper() || destroyed || pendingAttach.size >= 2 || !pendingAttach.add(list)) return
         (list.context as? Activity)?.let(services::rememberActivity)
-        main.post {
+        val accepted = main.post {
             pendingAttach.remove(list)
             // Never change header indices while WeChat initializes its own title/task headers.
             if (!destroyed && list.adapter != null && list.isAttachedToWindow) attach(list)
         }
+        if (!accepted) pendingAttach.remove(list)
     }
     private fun attach(list: ListView) {
         if (destroyed || !services.isActive()) return
@@ -171,7 +171,6 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         avatarRequests[url] = mutableListOf(callback)
         try { avatarWorker.execute {
             if (destroyed || !services.isActive()) return@execute
-            val started = SystemClock.uptimeMillis()
             val result = runCatching {
                 val disk = java.io.File(avatarDisk, java.security.MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) } + ".jpg")
                 val cached = if (disk.isFile) BitmapFactory.decodeFile(disk.path) else null
@@ -204,7 +203,7 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                 val callbacks = avatarRequests.remove(url).orEmpty()
                 if (!destroyed) {
                     result.getOrNull()?.let { avatars.put(url, it) }
-                    result.exceptionOrNull()?.let { HomeLog.e("[Nice:HomeExtension] 头像加载失败，耗时=${SystemClock.uptimeMillis() - started}ms", it) }
+                    result.exceptionOrNull()?.let { HomeLog.e("[Nice:HomeExtension] 头像加载失败", it) }
                     callbacks.forEach { callback ->
                         runCatching { callback(result.getOrNull()) }
                             .onFailure { HomeLog.e("[Nice:HomeExtension] 头像回调失败", it) }
@@ -348,19 +347,20 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         fun safeRender() {
             if (destroyed || !services.isActive() || renderQueued) return
             renderQueued = true
-            main.post {
+            val accepted = main.post {
                 renderQueued = false
                 if (!destroyed && !refreshing) {
                     refreshing = true
-                    val started = SystemClock.uptimeMillis()
-                    try { render() } catch (error: Throwable) { HomeLog.e("[Nice:HomeExtension] 刷新失败", error) }
-                    finally {
+                    try {
+                        render()
+                    } catch (error: Throwable) {
+                        HomeLog.e("[Nice:HomeExtension] 刷新失败", error)
+                    } finally {
                         refreshing = false
-                        val elapsed = SystemClock.uptimeMillis() - started
-                        if (elapsed > 100) HomeLog.e("[Nice:HomeExtension] 首页刷新耗时=${elapsed}ms")
                     }
                 }
             }
+            if (!accepted) renderQueued = false
         }
         private fun render() {
             if (destroyed || !services.isActive()) return

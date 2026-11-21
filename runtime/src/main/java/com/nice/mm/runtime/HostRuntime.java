@@ -128,13 +128,15 @@ public final class HostRuntime implements AutoCloseable {
         }
     }
     private void connectFromSettings(android.os.ResultReceiver reply) {
+        if (reply == null) {
+            // A committed edit also notifies the config observer. Coalesce the two signals.
+            requestRefresh();
+            return;
+        }
         try {
-            control.submit(null, () -> {
-                boolean connected = !closed.get() && refresh();
-                if (reply != null) reply.send(connected ? 0 : 1, null);
-            });
+            control.submit(null, () -> reply.send(!closed.get() && refresh() ? 0 : 1, null));
         } catch (RejectedExecutionException rejected) {
-            if (reply != null) reply.send(1, null);
+            reply.send(1, null);
         }
     }
     private boolean refresh() {
@@ -189,15 +191,17 @@ public final class HostRuntime implements AutoCloseable {
     }
     /** State is current registry/config health. Error history cannot overwrite a recovered generation. */
     private void publishStatus() {
+        if (closed.get()) return;
         var states = features.states();
         String health = currentHealth(states);
-        if (loadedReported && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)) return;
+        boolean initialLoad = !loadedReported && !configurationUnavailable;
+        if (!initialLoad && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)) return;
         try {
-            Bundle status = !loadedReported && hostInfo != null ? loadStatus(hostInfo) : new Bundle();
-            status.putString("event", loadedReported ? "state" : "loaded");
+            Bundle status = initialLoad && hostInfo != null ? loadStatus(hostInfo) : new Bundle();
+            status.putString("event", initialLoad ? "loaded" : "state");
             putHealth(status, states, health);
             if (send(status)) {
-                loadedReported = true;
+                loadedReported |= initialLoad;
                 reportedStates = states;
                 reportedHealth = health;
                 reportPending = false;
@@ -205,7 +209,7 @@ public final class HostRuntime implements AutoCloseable {
         } catch (RuntimeException failure) {
             // Optional diagnostic metadata must never disable functioning business installations.
             reportPending = true;
-            api.log(android.util.Log.ERROR, "Nice", "Module status metadata unavailable: " + failure.getClass().getSimpleName());
+            logDiagnostic("Module status metadata unavailable: " + failure.getClass().getSimpleName());
         }
     }
     private void putHealth(Bundle status, java.util.Map<String, String> states, String health) {
@@ -242,10 +246,12 @@ public final class HostRuntime implements AutoCloseable {
         catch (RejectedExecutionException ignored) { /* Bounded diagnostics never block a host callback. */ }
     }
     private void reportError(String stage, Throwable failure) {
-        if (!errorBudget.acquire(System.nanoTime())) return;
-        reportErrorAccepted(stage, failure);
+        if (closed.get()) return;
+        if (errorBudget.acquire(System.nanoTime())) reportErrorAccepted(stage, failure);
+        else publishStatus(); // Limit historical errors, never hide a change in actual health.
     }
     private void reportErrorAccepted(String stage, Throwable failure) {
+        if (closed.get()) return; // A queued diagnostic may reach the worker after close().
         // Messages can contain host content. Emit only reason classes and module code locations.
         StringBuilder reason = new StringBuilder(stage).append(": ").append(failure.getClass().getSimpleName());
         Throwable cause = failure.getCause();
@@ -266,9 +272,11 @@ public final class HostRuntime implements AutoCloseable {
         if (send(status)) {
             reportedStates = states;
             reportedHealth = health;
+            if (loadedReported) reportPending = false;
         }
     }
     private boolean send(Bundle status) {
+        if (closed.get()) return false;
         status.putString("session", reportSession);
         status.putLong("startedAt", reportStartedAt);
         status.putLong("startedElapsed", reportStartedElapsed);
@@ -279,9 +287,13 @@ public final class HostRuntime implements AutoCloseable {
                 throw new IllegalStateException("Status report rejected");
             return true;
         }
-        catch (RuntimeException unavailable) { reportPending = true; api.log(android.util.Log.ERROR, "Nice", "Module status reporting unavailable: "
+        catch (RuntimeException unavailable) { reportPending = true; logDiagnostic("Module status reporting unavailable: "
                     + status.getString("event") + " / " + status.getString("reason", "")
                     + " / " + unavailable.getClass().getSimpleName()); return false; }
+    }
+    private void logDiagnostic(String summary) {
+        try { api.log(android.util.Log.ERROR, "Nice", summary); }
+        catch (RuntimeException | LinkageError ignored) { /* Fallback reporting cannot break business refresh. */ }
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;

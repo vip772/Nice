@@ -396,31 +396,23 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!list.isShown() || !inChat(list) || foreign(list)) return;
         Bars owner = windowFor(list);
         if (owner == null || owner.stopped) return;
-        Activity activity = owner.activity.get();
         View decor = owner.decor.get();
-        if (activity == null || decor == null) return;
-        if (applyChatChildren(list, activity, decor, 0, MAX_CHAT_LAYOUT_NODES) == 0) enqueue(list, owner);
+        if (decor == null || !hasPendingChatRoot(owner, decor, list)) return;
+        // The host just completed row binding. Consume the exact queued window batch now using
+        // the same visibility walk and all-or-nothing quota admission as OnPreDraw. Do not make
+        // a second unbudgeted walk of the RecyclerView subtree; roots are consumed only on success.
+        if (drawBatch(owner)) removeDraw(owner);
     }
 
-    private int applyChatChildren(View view, Activity activity, View decor, int depth, int remaining) {
-        if (remaining == 0) return 0;
-        remaining--;
-        if (!active() || depth > MAX_CHAT_LAYOUT_DEPTH || view.getVisibility() != View.VISIBLE || foreignNode(view))
-            return remaining;
-        if (depth != 0 && colorCandidate(view)) {
-            try {
-                State state = bind(view, activity, decor);
-                if (state != null) apply(view, state);
-            } catch (RuntimeException failure) { feature.report(failure); }
+    private boolean hasPendingChatRoot(Bars owner, View decor, View list) {
+        for (Root root : roots) {
+            if (root.windowRoot.get() != decor) continue;
+            View dirty = root.view.get();
+            if (dirty != null && (withinWindow(dirty, list) || withinWindow(list, dirty))) return true;
         }
-        if (view instanceof ViewGroup group) {
-            for (int i = 0; remaining > 0 && i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                if (child != null) remaining = applyChatChildren(child, activity, decor, depth + 1, remaining);
-            }
-        }
-        return remaining;
+        return false;
     }
+
 
     private void installNativeControlHooks() throws Exception {
         feature.modify(switchOffSetter, call -> {
@@ -909,12 +901,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return false;
     }
 
-    private void drawBatch(Bars owner) {
+    private boolean drawBatch(Bars owner) {
         Activity activity = owner.activity.get();
         View decor = owner.decor.get();
         if (activity == null || decor == null || !eligible(activity)
-                || activity.getWindow().getDecorView() != decor) return;
+                || activity.getWindow().getDecorView() != decor) return false;
         var batch = new ArrayList<View>();
+        var batchRoots = new ArrayList<Root>();
+        var staleRoots = new IdentityHashMap<Root, Boolean>();
+
         var included = new IdentityHashMap<View, Boolean>();
         var stack = new ArrayDeque<Node>();
         Rect bounds = new Rect();
@@ -923,9 +918,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         for (var iterator = roots.iterator(); iterator.hasNext();) {
             Root root = iterator.next();
             if (root.windowRoot.get() != decor) continue;
-            iterator.remove();
             View first = root.view.get();
-            if (overflow || first == null || !withinWindow(first, decor) || foreign(first)) continue;
+            if (first == null || !withinWindow(first, decor) || foreign(first)) {
+                staleRoots.put(root, Boolean.TRUE);
+                continue;
+            }
+            batchRoots.add(root);
+            if (overflow) continue;
             if (first == decor) {
                 owner.clipped.clear();
                 owner.clippedOverflow = false;
@@ -935,8 +934,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 Node node = stack.peek();
                 if (node.child == -1) {
                     if (++inspected > MAX_TRAVERSAL) { overflow = true; break; }
-                    if (stack.size() > MAX_DEPTH || foreignNode(node.view)
-                            || included.put(node.view, Boolean.TRUE) != null) {
+                    if (stack.size() > MAX_DEPTH) { overflow = true; break; }
+                    if (foreignNode(node.view) || included.put(node.view, Boolean.TRUE) != null) {
                         stack.pop();
                         continue;
                     }
@@ -960,9 +959,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
         updateVisibilityWatch(owner, decor);
         // Preflight the entire visible batch. An oversized hierarchy never starts a partial sweep.
-        if (overflow) { reportLimit(Limit.DRAW); return; }
+        if (overflow) { reportLimit(Limit.DRAW); return false; }
         prune();
-        if (!admitBatch(batch)) return;
+        if (!admitBatch(batch)) return false;
+        roots.removeIf(root -> staleRoots.containsKey(root) || batchRoots.contains(root));
         applyBars(activity);
         for (View view : batch) {
             if (!active() || !withinWindow(view, decor)) continue;
@@ -971,6 +971,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (state != null) apply(view, state);
             } catch (RuntimeException failure) { feature.report(failure); }
         }
+        return true;
     }
 
     private boolean admitBatch(List<View> batch) {

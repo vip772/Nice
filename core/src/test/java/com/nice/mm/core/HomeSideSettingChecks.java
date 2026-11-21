@@ -29,6 +29,15 @@ public final class HomeSideSettingChecks {
         check(!HomeSidePanelSettings.BACKGROUND.accepts("/sdcard/private.jpg"));
         check(!HomeSidePanelSettings.PANEL_OPACITY.accepts("NaN"));
         check(!HomeSidePanelSettings.PANEL_OPACITY.accepts("1.01"));
+        String signature = "你".repeat(119) + "😀";
+        String limited = HomeSidePanelSettings.limitSignature(signature);
+        check(limited.length() == 119 && !Character.isSurrogate(limited.charAt(limited.length() - 1)));
+        var signatureValues = new HashMap<String, Object>(schema.defaults());
+        signatureValues.put(HomeSidePanelSettings.SIGNATURE.id(), limited);
+        var signatureRoundTrip = ConfigCodec.decode(schema,
+                ConfigCodec.encode(schema, signatureValues, true), true);
+        check(limited.equals(signatureRoundTrip.get(HomeSidePanelSettings.SIGNATURE.id())));
+        check(HomeSidePanelSettings.limitSignature("😀".repeat(60)).codePointCount(0, 120) == 60);
         check(!ImmersiveSettings.WECHAT_OPACITY.accepts("0.09"));
         var values = new HashMap<String, Object>(schema.defaults());
         values.put(HomeSidePanelSettings.ENABLE.id(), true);

@@ -255,17 +255,13 @@ public final class HostDirectory implements AutoCloseable {
         Object db = databaseIdentity();
         String sender = "CASE WHEN isSend=1 THEN ? WHEN instr(content, ':'||char(10))>0 THEN substr(content,1,instr(content,':'||char(10))-1) WHEN instr(content,':')>0 THEN substr(content,1,instr(content,':')-1) ELSE NULL END";
         String sql = "SELECT (SELECT COUNT(*) FROM message WHERE talker=?) AS historyTotal,"
-                + "COUNT(*) AS periodTotal,COUNT(DISTINCT " + sender + ") AS speakers,"
-                + "SUM(CASE WHEN content IS NOT NULL AND length(content)>0 THEN 1 ELSE 0 END) AS textCount,"
-                + "SUM(CASE WHEN instr(content,'?')>0 OR instr(content,'？')>0 THEN 1 ELSE 0 END) AS questionCount,"
-                + "SUM(CASE WHEN instr(content,'哈哈')>0 OR instr(content,'笑')>0 THEN 1 ELSE 0 END) AS laughCount,"
-                + "COUNT(DISTINCT " + sender + ") AS activeMembers FROM message "
+                + "COUNT(*) AS periodTotal,COUNT(DISTINCT " + sender + ") AS speakers FROM message "
                 + "WHERE talker=? AND type NOT IN (10000) AND createTime>=? AND createTime<=?";
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql,
-                new String[]{talker, self, self, talker, Long.toString(start), Long.toString(end)})) {
+                new String[]{talker, self, talker, Long.toString(start), Long.toString(end)})) {
             if (cursor == null || !cursor.moveToFirst()) return java.util.Map.of();
             java.util.LinkedHashMap<String, Object> row = new java.util.LinkedHashMap<>();
-            for (String name : new String[]{"historyTotal", "periodTotal", "speakers", "textCount", "questionCount", "laughCount", "activeMembers"}) {
+            for (String name : new String[]{"historyTotal", "periodTotal", "speakers"}) {
                 int index = cursor.getColumnIndexOrThrow(name);
                 row.put(name, cursor.isNull(index) ? 0L : cursor.getLong(index));
             }

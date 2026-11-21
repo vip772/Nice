@@ -1,0 +1,191 @@
+{
+  "productionRevision": "27d6df4b2ebb41bf0e6d1c75ff00fece80ff4786",
+  "allExpectedFailures": true,
+  "results": [
+    {
+      "name": "control",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_control_errors.py",
+        "--production-revision",
+        "27d6df4"
+      ],
+      "environment": {},
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "accepted command linkage",
+      "summary": [
+        "Exception in thread \"main\" java.lang.AssertionError",
+        "\tat com.nice.mm.core.ControlChecks.check(ControlChecks.java:9)",
+        "\tat com.nice.mm.core.ControlChecks.main(ControlChecks.java:49)",
+        "Traceback (most recent call last):",
+        "  File \"/root/workspace/Nice/scripts/check_control_errors.py\", line 26, in <module>",
+        "    subprocess.run(['java', '-ea', '-cp', str(output), 'com.nice.mm.core.ControlChecks'], check=True, timeout=30)",
+        "  File \"/opt/python/lib/python3.12/subprocess.py\", line 571, in run",
+        "    raise CalledProcessError(retcode, process.args,",
+        "subprocess.CalledProcessError: Command '['java', '-ea', '-cp', '/tmp/nice-control-errors-mzbi53d1', 'com.nice.mm.core.ControlChecks']' returned non-zero exit status 1."
+      ],
+      "outputSha256": "6fc45a9769bd8b82eeecbdbd1c01fb12b4d4fccc44f3e7a7d5c5df2c1847bcc5"
+    },
+    {
+      "name": "settings",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_log_clear_model.py",
+        "--production-revision",
+        "27d6df4"
+      ],
+      "environment": {},
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "FAIL",
+      "summary": [
+        "FAIL export reads status once and writes UTF-8 without refreshing configuration: IllegalStateException: export read status 2 times",
+        "PASS mandatory export status and output failures still fail",
+        "FAIL busy user operations report feedback without enqueuing or writing: IllegalStateException: Check failed.",
+        "PASS task rejection recovers and a closed page ignores late publication",
+        "Exception in thread \"main\" java.lang.IllegalStateException: 9 model regressions failed",
+        "\tat LogClearModelChecksKt.main(LogClearModelChecks.kt:419)",
+        "\tat LogClearModelChecksKt.main(LogClearModelChecks.kt)",
+        "FAIL static UI: log page displays operation feedback",
+        "FAIL static UI: log page marks unavailable diagnostics"
+      ],
+      "outputSha256": "ccaa776e96f0cca0a27e434d3960e6227ac25124d429e96ff013e30abcfa8914"
+    },
+    {
+      "name": "restore",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "environment": {
+        "NICE_RESTORE_REVISION": "27d6df4"
+      },
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "Invalid payment presence accepted",
+      "summary": [
+        "Exception in thread \"main\" java.lang.AssertionError: Invalid payment presence accepted: auto_redpacket.present=hb_unknown zip=false",
+        "\tat RestoreValidationChecks.reject(RestoreValidationChecks.java:35)",
+        "\tat RestoreValidationChecks.main(RestoreValidationChecks.java:64)",
+        "Traceback (most recent call last):",
+        "  File \"/root/workspace/Nice/scripts/check_payment_restore_runtime.py\", line 52, in <module>",
+        "    subprocess.run(['java', '-cp', tmp + ':' + jar, 'RestoreValidationChecks'], check=True, timeout=30)",
+        "  File \"/opt/python/lib/python3.12/subprocess.py\", line 571, in run",
+        "    raise CalledProcessError(retcode, process.args,",
+        "subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-restore-3f4auzf0:/tmp/join-json-20240303.jar', 'RestoreValidationChecks']' returned non-zero exit status 1."
+      ],
+      "outputSha256": "fd5738b94fd0b1e5676e11a2a2b0977c75c5107b2a3c2a84b57ce3567d19322d"
+    },
+    {
+      "name": "analysis",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_conversation_analysis_sql.py",
+        "--production-revision",
+        "27d6df4"
+      ],
+      "environment": {},
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "Unconsumed summary aggregates still queried",
+      "summary": [
+        "Traceback (most recent call last):",
+        "  File \"/root/workspace/Nice/scripts/check_conversation_analysis_sql.py\", line 52, in <module>",
+        "    assert [column[0] for column in summary_cursor.description] == ['historyTotal', 'periodTotal', 'speakers'], 'Unconsumed summary aggregates still queried'",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: Unconsumed summary aggregates still queried"
+      ],
+      "outputSha256": "5d39930640a4d09afd6f198b5a7d8eac676166ddb77815c5cea75527c2204655"
+    },
+    {
+      "name": "monet-batch",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "27d6df4",
+        "--chat-presentation",
+        "layout-batch"
+      ],
+      "environment": {},
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "successful synchronous layout consumes the queued root",
+      "summary": [
+        "Production sources: Git 27d6df4b2ebb41bf0e6d1c75ff00fece80ff4786 (archived core/runtime; current JVM fixtures)",
+        "PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs",
+        "Exception in thread \"main\" java.lang.AssertionError: successful synchronous layout consumes the queued root",
+        "\tat com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatLayoutBatchChecks.normal(MonetChatLayoutBatchChecks.java:116)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatLayoutBatchChecks.main(MonetChatLayoutBatchChecks.java:35)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatPresentationChecks.main(MonetChatPresentationChecks.java:36)"
+      ],
+      "outputSha256": "7e782cf36bd2f3b480316d0b792e4666bc78676796da7da11d750609d9cf812b"
+    },
+    {
+      "name": "monet-offscreen",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "27d6df4",
+        "--chat-presentation",
+        "layout-offscreen"
+      ],
+      "environment": {},
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "layout respects global clipping instead of styling an attached offscreen row",
+      "summary": [
+        "Production sources: Git 27d6df4b2ebb41bf0e6d1c75ff00fece80ff4786 (archived core/runtime; current JVM fixtures)",
+        "PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs",
+        "Exception in thread \"main\" java.lang.AssertionError: layout respects global clipping instead of styling an attached offscreen row",
+        "\tat com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatLayoutBatchChecks.attachedOffscreen(MonetChatLayoutBatchChecks.java:155)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatLayoutBatchChecks.main(MonetChatLayoutBatchChecks.java:36)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatPresentationChecks.main(MonetChatPresentationChecks.java:36)"
+      ],
+      "outputSha256": "b46fefde20cb9419904ac2476959911c3b26615be87fda0632091ee93f736540"
+    },
+    {
+      "name": "monet-quota",
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "27d6df4",
+        "--chat-presentation",
+        "layout-quota"
+      ],
+      "environment": {},
+      "expectedExit": 1,
+      "exitCode": 1,
+      "expectedFailureObserved": true,
+      "failure": "quota-refused layout must leave the entire batch unwritten",
+      "summary": [
+        "Production sources: Git 27d6df4b2ebb41bf0e6d1c75ff00fece80ff4786 (archived core/runtime; current JVM fixtures)",
+        "PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs",
+        "Exception in thread \"main\" java.lang.AssertionError: quota-refused layout must leave the entire batch unwritten, never a colored prefix",
+        "\tat com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatLayoutBatchChecks.quotaRetry(MonetChatLayoutBatchChecks.java:198)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatLayoutBatchChecks.main(MonetChatLayoutBatchChecks.java:37)",
+        "\tat com.nice.mm.runtime.host.monet.MonetChatPresentationChecks.main(MonetChatPresentationChecks.java:36)"
+      ],
+      "outputSha256": "a8a96de742bd95113cce4176730d06f555a9ce6e68e78e4217ccce14a88ebcd6"
+    }
+  ]
+}

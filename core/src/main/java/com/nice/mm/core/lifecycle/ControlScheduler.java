@@ -72,8 +72,11 @@ public final class ControlScheduler implements AutoCloseable {
     }
     private void runIsolated(Runnable work) {
         try { work.run(); }
-        catch (Exception failure) {
-            try { errors.accept(failure); } catch (RuntimeException ignored) { }
+        catch (VirtualMachineError | ThreadDeath fatal) { throw fatal; }
+        catch (Throwable failure) {
+            try { errors.accept(failure); }
+            catch (VirtualMachineError | ThreadDeath fatal) { throw fatal; }
+            catch (Throwable ignored) { /* A broken diagnostic consumer cannot strand cleanup. */ }
         }
     }
     /** No wait, retry thread or queue slot is needed for close. Accepted commands run before cleanup. */

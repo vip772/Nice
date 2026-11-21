@@ -1,18 +1,37 @@
-"""Execute real SettingsModel operation/clear/reload bodies with deterministic dependency doubles.
-No Compose pixel claim: production method bodies are extracted unchanged, queues/provider are fixtures.
+"""Run unchanged SettingsModel operation/reload/log methods with queued dependency doubles.
+The LogPage check is static wiring only, not Compose rendering or a device test.
 """
+import argparse
 from pathlib import Path
 import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'app/src/main/java/com/nice/mm/SettingsModel.kt').read_text()
-operate = source[source.index('    private fun operate('):source.index('    fun connectionFailed()')]
-reload = source[source.index('    private fun drainReload()'):source.index('    fun savePaymentSettings(')]
-clear = source[source.index('    fun clearLogs()'):source.index('    fun exportLogs(')]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--production-revision', help='use SettingsModel and UI sources at this Git revision')
+options = parser.parse_args()
+
+
+def production(relative):
+    if options.production_revision:
+        return subprocess.check_output(['git', 'show', f'{options.production_revision}:{relative}'], cwd=root, text=True)
+    return (root / relative).read_text()
+
+
+def section(source, start, end):
+    first = source.index(start)
+    return source[first:source.index(end, first)]
+
+
+app = 'app/src/main/java/com/nice/mm/'
+source = production(app + 'SettingsModel.kt')
+operate = section(source, '    private fun operate(', '    fun connectionFailed()')
+reload = section(source, '    private fun drainReload()', '    fun savePaymentSettings(')
+logs = section(source, '    fun updateLoggingEnabled(', '    fun restore(')
 fixture = (root / 'scripts/fixtures/settings/LogClearModelChecks.kt').read_text()
-fixture = 'import com.nice.mm.core.feature.ScriptPluginSettings\n' + fixture.replace('/* PRODUCTION_METHODS */', operate + reload + clear)
-with tempfile.TemporaryDirectory(prefix='nice-log-clear-') as temporary:
+fixture = fixture.replace('/* PRODUCTION_METHODS */', operate + reload + logs)
+
+with tempfile.TemporaryDirectory(prefix='nice-log-model-') as temporary:
     work = Path(temporary)
     core = list((root / 'core/src/main/java').rglob('*.java'))
     subprocess.run(['javac', '--release', '17', '-d', str(work), *map(str, core)], check=True)
@@ -24,5 +43,15 @@ with tempfile.TemporaryDirectory(prefix='nice-log-clear-') as temporary:
                     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
                     '-jvm-target', '17', '-classpath', str(work) + ':' + str(stdlib),
                     '-d', str(work), str(path)], check=True)
-    subprocess.run(['java', '-cp', str(work) + ':' + str(stdlib), 'LogClearModelChecksKt'], check=True)
-print('PASS extracted production model timing; queued provider/platform bodies are explicit doubles, UI/device flash remains acceptance')
+    result = subprocess.run(['java', '-cp', str(work) + ':' + str(stdlib), 'LogClearModelChecksKt'])
+
+logs_page = production(app + 'ui/LogPage.kt')
+ui_checks = {
+    'log page displays operation feedback': 'Text(model.message' in logs_page,
+    'log page marks unavailable diagnostics': 'if (model.diagnosticsUnavailable)' in logs_page,
+}
+for test, passed in ui_checks.items():
+    print(f'{"PASS" if passed else "FAIL"} static UI: {test}')
+if result.returncode or not all(ui_checks.values()):
+    raise SystemExit(1)
+print('PASS unchanged operation/reload/log methods and static LogPage wiring; worker/provider/streams are explicit doubles, no device or rendering claim')

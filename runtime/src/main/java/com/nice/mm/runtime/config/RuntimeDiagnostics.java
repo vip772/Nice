@@ -29,7 +29,8 @@ public final class RuntimeDiagnostics {
         file = new AtomicFile(new File(context.getFilesDir(), "runtime-status.json"));
     }
 
-    void report(Bundle report, boolean loggingEnabled) throws IOException {
+    /** Returns false when the report belongs to an older session or sequence. */
+    boolean report(Bundle report, boolean loggingEnabled) throws IOException {
         String event = report.getString("event", "");
         if (!event.equals("loaded") && !event.equals("error") && !event.equals("state"))
             throw new IllegalArgumentException("Unsupported event");
@@ -44,17 +45,17 @@ public final class RuntimeDiagnostics {
                         throw new IllegalArgumentException("Invalid status sequence");
                     long started = report.getLong("startedAt");
                     boolean sameSession = session.equals(status.optString("session"));
-                    if (started < status.optLong("startedAt")) return;
-                    if (sameSession && report.getLong("sequence") <= status.optLong("sequence")) return;
+                    if (started < status.optLong("startedAt")) return false;
+                    if (sameSession && report.getLong("sequence") <= status.optLong("sequence")) return false;
                     if (!sameSession && started == status.optLong("startedAt") &&
-                            report.getLong("startedElapsed") <= status.optLong("startedElapsed")) return;
+                            report.getLong("startedElapsed") <= status.optLong("startedElapsed")) return false;
                     // Start a fresh snapshot rather than mix metadata from different host processes.
                     if (!sameSession) status = new JSONObject();
                     status.put("session", session);
                     status.put("startedAt", started);
                     status.put("startedElapsed", report.getLong("startedElapsed"));
                     status.put("sequence", report.getLong("sequence"));
-                } else if (!status.optString("session").isEmpty()) return;
+                } else if (!status.optString("session").isEmpty()) return false;
                 for (String field : FIELDS) {
                     String value = report.getString(field);
                     if (value != null) status.put(field, bounded(value, 512));
@@ -89,37 +90,37 @@ public final class RuntimeDiagnostics {
                     next.put(now + " | " + detail);
                     root.put("events", next);
                 }
-                byte[] bytes = root.toString().getBytes(StandardCharsets.UTF_8);
-                if (bytes.length > MAX_BYTES) throw new IOException("Diagnostics capacity exceeded");
-                FileOutputStream output = null;
-                try {
-                    output = file.startWrite(); output.write(bytes); file.finishWrite(output);
-                } catch (IOException | RuntimeException failure) {
-                    if (output != null) file.failWrite(output);
-                    throw failure;
-                }
+                write(root);
+                return true;
             } catch (JSONException failure) { throw new IOException("Diagnostics format invalid", failure); }
         }
     }
 
     public void clearEvents() throws IOException {
         synchronized (LOCK) {
-            try {
-                JSONObject root = read();
-                root.put("events", new JSONArray());
-                byte[] bytes = root.toString().getBytes(StandardCharsets.UTF_8);
-                FileOutputStream output = null;
-                try {
-                    output = file.startWrite();
-                    output.write(bytes);
-                    file.finishWrite(output);
-                } catch (IOException | RuntimeException failure) {
-                    if (output != null) file.failWrite(output);
-                    throw failure;
-                }
-            } catch (JSONException failure) {
-                throw new IOException("Diagnostics format invalid", failure);
+            JSONObject root;
+            try { root = read(); }
+            catch (JSONException malformed) {
+                // An explicit clear can repair a malformed document. Read I/O errors still fail.
+                root = new JSONObject();
             }
+            try { root.put("events", new JSONArray()); }
+            catch (JSONException impossible) { throw new IOException("Diagnostics format invalid", impossible); }
+            write(root);
+        }
+    }
+
+    private void write(JSONObject root) throws IOException {
+        byte[] bytes = root.toString().getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > MAX_BYTES) throw new IOException("Diagnostics capacity exceeded");
+        FileOutputStream output = null;
+        try {
+            output = file.startWrite();
+            output.write(bytes);
+            file.finishWrite(output);
+        } catch (IOException | RuntimeException failure) {
+            if (output != null) file.failWrite(output);
+            throw failure;
         }
     }
 

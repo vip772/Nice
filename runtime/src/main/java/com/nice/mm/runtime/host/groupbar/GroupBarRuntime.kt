@@ -559,13 +559,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
     private fun attach(view: View) {
         if (!view.isAttachedToWindow || destroyed) return
         runCatching {
-            val parent = view.parent as? RelativeLayout
-            if (parent == null) {
-                GroupBarLog.w(
-                    "[Nice:PinnedGroups] 首页容器不匹配: list=${view.javaClass.name} parent=${view.parent?.javaClass?.name}"
-                )
-                return
-            }
+            val parent = view.parent as? RelativeLayout ?: return
             var adapter: Any =
                 if (view is ListView) view.adapter ?: return
                 else
@@ -573,10 +567,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                         ?.invoke(view) ?: return
             while (adapter is HeaderViewListAdapter) adapter = adapter.wrappedAdapter ?: return
             val reset = GroupBarReflection.findMethodRecursive(adapter.javaClass, "S2")
-            if (reset == null || reset.returnType != Void.TYPE) {
-                GroupBarLog.w("[Nice:PinnedGroups] 首页适配器无重载入口: ${adapter.javaClass.name}")
-                return
-            }
+            if (reset == null || reset.returnType != Void.TYPE) return
             reset.isAccessible = true
             if (!sessions.containsKey(view)) {
                 val root = view.rootView

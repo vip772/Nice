@@ -132,6 +132,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var diagnostics by mutableStateOf(Bundle())
         private set
+    var diagnosticsUnavailable by mutableStateOf(false)
+        private set
     var message by mutableStateOf("")
         private set
     var busy by mutableStateOf(false)
@@ -351,37 +353,59 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
 
     init { reload() }
 
-    private fun operate(success: String, blocking: Boolean = true, status: Boolean = blocking, completed: (() -> Unit)? = null, action: () -> Unit) {
-        if (operating || cleared) return
+    private fun operate(
+        success: String,
+        blocking: Boolean = true,
+        status: Boolean = blocking,
+        refreshConfiguration: Boolean = true,
+        completed: (() -> Unit)? = null,
+        action: () -> Unit
+    ) {
+        if (cleared) return
+        if (operating) {
+            if (success.isNotBlank()) message = "已有操作正在处理，请稍后重试。"
+            return
+        }
         operating = true
         busy = blocking
         try {
             worker.execute {
                 try {
                     action()
-                    val configuration = store.read()
-                    val activeFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
-                    val enabled = configuration[ConfigSchema.LOGGING_ENABLED.id()] == true
-                    val snapshot = if (status) getApplication<Application>().contentResolver
-                        .call(ConfigStore.URI, "status", null, null) ?: error("诊断读取失败") else null
-                    check(snapshot == null || snapshot.getBoolean("ok")) { "诊断读取失败" }
+                    val configuration = if (refreshConfiguration) store.read() else null
+                    val activeFeatures = configuration?.let { FeatureCatalog.enabled(ConfigStore.SCHEMA, it) }.orEmpty()
+                    // Diagnostics are optional after a successful action/configuration read.
+                    val snapshot = if (status) try {
+                        getApplication<Application>().contentResolver
+                            .call(ConfigStore.URI, "status", null, null)?.takeIf { it.getBoolean("ok") }
+                    } catch (_: Exception) {
+                        null
+                    } else null
+                    val statusUnavailable = status && snapshot == null
                     if (!cleared) main.post {
                         if (!cleared) {
-                            confirmedConfiguration = configuration
-                            loaded = true
-                            if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
-                                this.configuration[it.id()] != configuration[it.id()]
-                            }) pluginRefreshPending = true
-                            this.configuration = configuration + pendingUpdates
-                            enabledFeatures = if (pendingUpdates.isEmpty()) activeFeatures else
-                                FeatureCatalog.enabled(ConfigStore.SCHEMA, this.configuration)
+                            if (configuration != null) {
+                                confirmedConfiguration = configuration
+                                loaded = true
+                                if (listOf(ScriptPluginSettings.ENABLED, ScriptPluginSettings.SELECTED).any {
+                                    this.configuration[it.id()] != configuration[it.id()]
+                                }) pluginRefreshPending = true
+                                this.configuration = configuration + pendingUpdates
+                                enabledFeatures = if (pendingUpdates.isEmpty()) activeFeatures else
+                                    FeatureCatalog.enabled(ConfigStore.SCHEMA, this.configuration)
+                                loggingEnabled = configuration[ConfigSchema.LOGGING_ENABLED.id()] == true
+                            }
                             if (snapshot != null) {
                                 if (diagnostics.getString("feature.script_plugins") != snapshot.getString("feature.script_plugins"))
                                     pluginRefreshPending = true
                                 diagnostics = snapshot
                             }
-                            loggingEnabled = enabled
-                            message = success
+                            if (status) diagnosticsUnavailable = statusUnavailable
+                            message = when {
+                                statusUnavailable && success.isBlank() -> "配置已刷新；运行状态暂不可用。"
+                                statusUnavailable -> "$success；运行状态暂不可用。"
+                                else -> success
+                            }
                             busy = false
                             operating = false
                             completed?.invoke()
@@ -617,12 +641,12 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun updateLoggingEnabled(enabled: Boolean) = operate(if (enabled) "日志已开启" else "日志已关闭") {
         store.update(ConfigSchema.LOGGING_ENABLED.id(), enabled)
     }
-    fun clearLogs() = operate("日志已清空", blocking = false, status = true) {
+    fun clearLogs() = operate("日志已清空", blocking = false, status = true, refreshConfiguration = false) {
         val result = getApplication<Application>().contentResolver
             .call(ConfigStore.URI, "clear-logs", null, null) ?: error("日志清空失败")
         check(result.getBoolean("ok")) { "日志清空失败" }
     }
-    fun exportLogs(uri: Uri) = operate("日志导出成功") {
+    fun exportLogs(uri: Uri) = operate("日志导出成功", status = false, refreshConfiguration = false) {
         val snapshot = getApplication<Application>().contentResolver
             .call(ConfigStore.URI, "status", null, null) ?: error("日志读取失败")
         check(snapshot.getBoolean("ok")) { "日志读取失败" }

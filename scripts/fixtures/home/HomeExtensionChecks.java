@@ -277,5 +277,5 @@ public final class HomeExtensionChecks {
         }finally{failTarget=null;failAt=-1;}
         System.out.println("PASS homepage/existing reverse installation failure, retained physical handle identities and independent recovery/cleanup");
     }
-    public static void main(String[]args)throws Exception{HomeSurfaceSharingChecks.run();SideOwnerChecks.run();com.nice.mm.runtime.host.home.HomeWeatherCredentialChecks.run();HomeAttachmentChecks.run();HomeDataChecks.run();lifecycle();headers();nativeHomepageAdapter();photoCard();persistence();failures();musicTicks();locations();combinations();reverseFailures();}
+    public static void main(String[]args)throws Exception{HomeQueueRejectionChecks.main(new String[0]);HomeSurfaceSharingChecks.run();SideOwnerChecks.run();com.nice.mm.runtime.host.home.HomeWeatherCredentialChecks.run();HomeAttachmentChecks.run();HomeDataChecks.run();lifecycle();headers();nativeHomepageAdapter();photoCard();persistence();failures();musicTicks();locations();combinations();reverseFailures();}
 }

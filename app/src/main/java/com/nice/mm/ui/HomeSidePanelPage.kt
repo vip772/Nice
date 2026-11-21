@@ -264,7 +264,7 @@ private fun SideText(model: SettingsModel, key: SettingKey<String>, title: Strin
             text = {
                 OutlinedTextField(
                     draft,
-                    { draft = it.take(120) },
+                    { draft = S.limitSignature(it) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             },

@@ -121,6 +121,4 @@ internal class GroupBarSqlCache(feature: FeatureContext) {
 internal object GroupBarLog {
     fun e(@Suppress("UNUSED_PARAMETER") stage: String, failure: Throwable) =
         GroupBarServices.current()?.feature?.report(failure) ?: Unit
-
-    fun w(@Suppress("UNUSED_PARAMETER") stage: String) = Unit
 }

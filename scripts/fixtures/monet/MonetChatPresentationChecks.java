@@ -32,6 +32,10 @@ final class MonetChatPresentationChecks {
             case "me" -> meLayers();
             case "layout" -> layout(false);
             case "cards" -> layout(true);
+            case "layout-batch", "layout-offscreen", "layout-quota" -> {
+                try { MonetChatLayoutBatchChecks.main(args); }
+                catch (Exception failure) { throw new AssertionError(failure); }
+            }
             default -> throw new IllegalArgumentException("unexpected test");
         }
     }
@@ -40,6 +44,7 @@ final class MonetChatPresentationChecks {
         meLayers();
         layout(false);
         layout(true);
+        MonetChatLayoutBatchChecks.run();
     }
 
     private static MonetPalette configure(MonetRuntimeChecks.Case c, boolean dark) {

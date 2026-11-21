@@ -262,9 +262,9 @@ public class NeatTextView extends View {
  public int[] getDrawableState(){return new int[]{enabled?16842910:-16842910};}public void invalidate(){}public void setId(int id){this.id=id;}public int getId(){return id;}
  @SuppressWarnings("unchecked") public final <T extends View>T findViewById(int id){return (T)findViewTraversal(id);}
  protected View findViewTraversal(int id){return this.id==id?this:null;}
- private final ViewTreeObserver observer=new ViewTreeObserver();public boolean fixtureOffscreen;
+ private final ViewTreeObserver observer=new ViewTreeObserver();public boolean fixtureOffscreen;public int fixtureVisibleRectReads;
  public ViewTreeObserver getViewTreeObserver(){return getRootView().observer;}
- public boolean getGlobalVisibleRect(android.graphics.Rect bounds){return isShown()&&!fixtureOffscreen;}
+ public boolean getGlobalVisibleRect(android.graphics.Rect bounds){fixtureVisibleRectReads++;return isShown()&&!fixtureOffscreen;}
  public void postInvalidateOnAnimation(){}
  public View getRootView(){View root=this;while(root.parent!=null)root=root.parent;return root;}
  public android.os.IBinder getWindowToken(){return getRootView().windowToken;}

@@ -105,7 +105,13 @@ public class AtomicFile {
     private final File file;
     public AtomicFile(File file) { this.file=file; }
     public File getBaseFile() { return file; }
-    public FileInputStream openRead() throws IOException { return new FileInputStream(file); }
+    public static final java.util.concurrent.atomic.AtomicInteger configReads = new java.util.concurrent.atomic.AtomicInteger();
+    public static volatile boolean refuseDiagnosticsRead;
+    public FileInputStream openRead() throws IOException {
+        if (file.getName().equals("nice-config-v2.bin")) configReads.incrementAndGet();
+        if (refuseDiagnosticsRead && file.getName().equals("runtime-status.json")) throw new IOException("Fixture read refused");
+        return new FileInputStream(file);
+    }
     public FileOutputStream startWrite() throws IOException { return new FileOutputStream(file+".new"); }
     public void finishWrite(FileOutputStream out) throws IOException {
         out.close(); Files.move(Path.of(file+".new"),file.toPath(),StandardCopyOption.REPLACE_EXISTING);
@@ -126,6 +132,56 @@ public final class LoggingChecks {
         Bundle report=new Bundle(); report.putString("event",event);
         report.putString("framework","test"); report.putString("reason","test.error"); return report;
     }
+    private static Bundle sequenced(String event, String session, long startedAt, long sequence, String health) {
+        Bundle report = event(event);
+        report.putString("session", session);
+        report.putLong("startedAt", startedAt);
+        report.putLong("sequence", sequence);
+        report.putString("state", health);
+        return report;
+    }
+
+    private static void checkDiagnostics(Context context, ConfigStore store, RuntimeDiagnostics diagnostics) throws Exception {
+        String session = "11111111-1111-1111-1111-111111111111";
+        List<String> previous = diagnostics.snapshot().getStringArrayList("logs");
+        int configReads = android.util.AtomicFile.configReads.get();
+        int before = android.content.ContentResolver.notifications;
+        store.report(sequenced("state", session, 100, 2, "等待微信初始化"));
+        if (android.util.AtomicFile.configReads.get() != configReads)
+            throw new AssertionError("State-only report reopened configuration");
+        check(android.content.ContentResolver.notifications == before + 1);
+        store.report(sequenced("error", session, 100, 1, "加载或功能异常"));
+        store.report(sequenced("error", "22222222-2222-2222-2222-222222222222", 99, 99, "加载或功能异常"));
+        if (android.content.ContentResolver.notifications != before + 1)
+            throw new AssertionError("Stale reports woke status observers");
+        check("等待微信初始化".equals(diagnostics.snapshot().getString("state")));
+        check(previous.equals(diagnostics.snapshot().getStringArrayList("logs")));
+
+        var config = context.getFilesDir().toPath().resolve("nice-config-v2.bin");
+        byte[] invalid = {0, 1, 2};
+        java.nio.file.Files.write(config, invalid);
+        try { store.read(); throw new AssertionError("Fixture configuration is valid"); }
+        catch (IOException expected) { }
+        store.report(sequenced("loaded", session, 100, 3, "部分功能异常"));
+        check("部分功能异常".equals(diagnostics.snapshot().getString("state")));
+        store.report(sequenced("error", session, 100, 4, "加载或功能异常"));
+        check("加载或功能异常".equals(diagnostics.snapshot().getString("state")));
+        check(previous.equals(diagnostics.snapshot().getStringArrayList("logs")));
+        check(Arrays.equals(invalid, java.nio.file.Files.readAllBytes(config)));
+
+        android.util.AtomicFile.refuseDiagnosticsRead = true;
+        try { diagnostics.clearEvents(); throw new AssertionError("Read I/O failure was swallowed"); }
+        catch (IOException expected) { }
+        finally { android.util.AtomicFile.refuseDiagnosticsRead = false; }
+        check(previous.equals(diagnostics.snapshot().getStringArrayList("logs")));
+        var log = context.getFilesDir().toPath().resolve("runtime-status.json");
+        java.nio.file.Files.writeString(log, "{");
+        diagnostics.clearEvents();
+        check(diagnostics.snapshot().getStringArrayList("logs").isEmpty());
+        store.report(sequenced("state", session, 100, 5, "已加载"));
+        check("已加载".equals(diagnostics.snapshot().getString("state")));
+    }
+
     public static void main(String[] args) throws Exception {
         Context context=new Context(new File(args[0]));
         ConfigStore store=new ConfigStore(context);
@@ -191,10 +247,23 @@ public final class LoggingChecks {
         store.reset(); check(Boolean.FALSE.equals(store.read().get(key)));
         store.restore(new ByteArrayInputStream(backup.toByteArray()));
         check(Boolean.TRUE.equals(store.read().get(key)));
-        System.out.println("PASS: worker-only configuration, out-of-lock observer reentry, single commit notification/no failed-write notification, actual report persistence, disabled concurrent reports, preserved status/history, clear/re-enable, 64-event bound, backup/reset/restore");
+        checkDiagnostics(context, store, diagnostics);
+        System.out.println("PASS: configuration lock, bounded logging, backup/reset, state without config read, stale notification suppression, and corrupt config/history faults");
     }
-}'''
+}''',
+    'android/database/sqlite/SQLiteException.java': '''package android.database.sqlite;
+public class SQLiteException extends RuntimeException { private static final long serialVersionUID = 1L; }''',
+    'com/nice/mm/runtime/host/groupbar/GroupBarStore.java': '''package com.nice.mm.runtime.host.groupbar;
+public final class GroupBarStore {
+    public static void validate(String text) {
+        if (!text.equals("[]")) throw new AssertionError("Group validation outside logging suite");
+    }
+}''',
 }
+# Extend the local Bundle only; other suites reuse the literal and add their own getters.
+fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('    public void putInt', '''    public boolean getBoolean(String key) { return Boolean.TRUE.equals(values.get(key)); }
+    public int getInt(String key) { return values.get(key) instanceof Number number ? number.intValue() : 0; }
+    public void putInt''')
 with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
     work = Path(directory)
     for name, content in fixtures.items():
@@ -205,7 +274,8 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
     sources += list((root / 'core/src/main/java').rglob('*.java'))
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/config' / name
                 for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java',
-                             'PaymentMediaStore.java', 'PaymentBackupArchive.java']]
+                             'PaymentMediaStore.java', 'PaymentBackupArchive.java',
+                             'AnalysisConfigProtocol.java', 'SnsFakeConfigProtocol.java']]
     classes = work / 'classes'
     classes.mkdir()
     data = work / 'data'
