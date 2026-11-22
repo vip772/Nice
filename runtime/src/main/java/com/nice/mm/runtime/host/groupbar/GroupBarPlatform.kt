@@ -67,10 +67,11 @@ internal object GroupBarPalette {
 
     private fun label(view: View, role: Role, fallback: Int, alpha: Int): Int {
         val colors = MonetUiTheme.current(view.context) ?: return fallback
-        if (alpha != 255) return fallback
         val originalSurface = originalSurface(view)
+        val preferred = colors.color(role, fallback)
+        if (alpha != 255) return (preferred and 0x00ffffff) or (alpha shl 24)
         return MonetUiTheme.readable(
-            colors.color(role, fallback), fallback, colors.color(Role.SURFACE, originalSurface), originalSurface,
+            preferred, fallback, colors.color(Role.SURFACE, originalSurface), originalSurface,
         )
     }
 
@@ -81,9 +82,9 @@ internal object GroupBarPalette {
     )
 
     fun surface(view: View, alpha: Int): Int {
-        val original = (originalSurface(view) and 0x00ffffff) or (alpha shl 24)
-        // The bar's backdrop is unknown when it exposes the native rows or an immersive image.
-        return if (alpha == 255) MonetUiTheme.color(view.context, Role.SURFACE, original) else original
+        val original = originalSurface(view)
+        val preferred = MonetUiTheme.color(view.context, Role.SURFACE, original)
+        return (preferred and 0x00ffffff) or (alpha shl 24)
     }
 }
 

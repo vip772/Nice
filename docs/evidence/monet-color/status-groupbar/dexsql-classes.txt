@@ -1,0 +1,329 @@
++---------+--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------+
+| file_id | descriptor                                                                                 | superclass_descriptor                                                            |
++---------+--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------+
+| 10      | Lcom/tencent/mm/autogen/events/ScrollChattingUIConversationListEvent;                      | Lcom/tencent/mm/sdk/event/IEvent;                                                |
+| 0       | Lcom/tencent/mm/autogen/events/TaskBarDataUpdateEvent;                                     | Lcom/tencent/mm/sdk/event/IEvent;                                                |
+| 8       | Lcom/tencent/mm/autogen/mmdata/rpt/AppBrandTaskBar_AppearStruct;                           | Lu44/a;                                                                          |
+| 8       | Lcom/tencent/mm/autogen/mmdata/rpt/AppBrandTaskBar_ClickStruct;                            | Lu44/a;                                                                          |
+| 7       | Lcom/tencent/mm/autogen/mmdata/rpt/AppBrandTaskBar_CloseStruct;                            | Lu44/a;                                                                          |
+| 8       | Lcom/tencent/mm/autogen/mmdata/rpt/AppBrandTaskBar_Feed_AddDeleteStruct;                   | Lu44/a;                                                                          |
+| 8       | Lcom/tencent/mm/autogen/mmdata/rpt/AppBrandTaskBar_Feed_AppearStruct;                      | Lu44/a;                                                                          |
+| 5       | Lcom/tencent/mm/boot/svg/code/drawable/appbrand_taskbar_load_progress;                     | Lsh5/c;                                                                          |
+| 5       | Lcom/tencent/mm/boot/svg/code/drawable/audio_panel_taskbar_icon_audio_new;                 | Lsh5/c;                                                                          |
+| 5       | Lcom/tencent/mm/boot/svg/code/drawable/audio_panel_taskbar_icon_music_new;                 | Lsh5/c;                                                                          |
+| 3       | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarBaseView;                    | Landroid/widget/RelativeLayout;                                                  |
+| 3       | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarViewRecommendMusicList;      | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarBaseView;          |
+| 3       | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarViewRecommendV2;             | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarBaseView;          |
+| 3       | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarViewV4;                      | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarBaseView;          |
+| 3       | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarViewV5;                      | Lcom/tencent/mm/plugin/ball/audio_panel/view/AudioPanelTaskBarBaseView;          |
+| 3       | Lcom/tencent/mm/plugin/brandservice/conversation/ui/BizFansConversationListUI;             | Lcom/tencent/mm/ui/MMActivity;                                                   |
+| 9       | Lcom/tencent/mm/plugin/taskbar/api/GyroView;                                               | Landroid/view/View;                                                              |
+| 13      | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;                                       | Landroid/view/View;                                                              |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer$$a;                                     | Ljava/lang/Object;                                                               |
+| 2       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer$1;                                      | Lcom/tencent/mm/sdk/event/IListener;                                             |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;                                        | Landroid/widget/RelativeLayout;                                                  |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView$$a;                                          | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView$$b;                                          | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView$$c;                                          | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView$$d;                                          | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView$2;                                           | Lcom/tencent/mm/sdk/event/IListener;                                             |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarView;                                             | Landroidx/recyclerview/widget/RecyclerView;                                      |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarViewPresenter$homeTabChangedListener$1;           | Lcom/tencent/mm/sdk/event/IListener;                                             |
+| 2       | Lcom/tencent/mm/plugin/taskbar/ui/TaskBarViewPresenter$taskBarUpdateEventListener$1;       | Lcom/tencent/mm/sdk/event/IListener;                                             |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/a0;                                                      | Ljava/lang/Enum;                                                                 |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/a1;                                                      | Landroid/animation/AnimatorListenerAdapter;                                      |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/a2;                                                      | Landroidx/recyclerview/widget/p2;                                                |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/a;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/b0$$a;                                                   | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/b0$$b;                                                   | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/b0;                                                      | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/b1;                                                      | Landroid/animation/AnimatorListenerAdapter;                                      |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/b2;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/b;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/c0;                                                      | Lq36/b;                                                                          |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/c1;                                                      | Landroid/animation/AnimatorListenerAdapter;                                      |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/c2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/c;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/d0;                                                      | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/d1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/d2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/d;                                                       | Ljava/lang/Enum;                                                                 |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/dynamicbackground/DynamicBgServiceImpl;                  | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/e0;                                                      | Lq36/b;                                                                          |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/e1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/e2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/e;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/f0;                                                      | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/f1;                                                      | Landroidx/recyclerview/widget/o3;                                                |
+| 2       | Lcom/tencent/mm/plugin/taskbar/ui/f2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/f;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/g0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/g1;                                                      | Ljava/lang/Object;                                                               |
+| 2       | Lcom/tencent/mm/plugin/taskbar/ui/g2;                                                      | Lkotlin/jvm/internal/q;                                                          |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/g;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/h0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/h1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/h2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/h;                                                       | Ljava/lang/Enum;                                                                 |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/i0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/i1;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/i2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/i;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/j0;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/j1;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/j2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/j;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/k0;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/k1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/k2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/k;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/l0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/l1;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/l2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/l;                                                       | Ljava/lang/Enum;                                                                 |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/m0;                                                      | Ljava/lang/Object;                                                               |
+| 0       | Lcom/tencent/mm/plugin/taskbar/ui/m1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/m2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/m;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/n0;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/n1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/n2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/n;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/o0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/o1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/o2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/o;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/p0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/p1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/p2;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/p;                                                       | Ljava/lang/Enum;                                                                 |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/q0;                                                      | Ljava/lang/Object;                                                               |
+| 3       | Lcom/tencent/mm/plugin/taskbar/ui/q1;                                                      | Landroidx/recyclerview/widget/w2;                                                |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/q2;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/q;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/r0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/r1;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/r2;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/r;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/s0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/s1;                                                      | Landroidx/recyclerview/widget/LinearLayoutManager;                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/s2;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/s;                                                       | Ljava/lang/Object;                                                               |
+| 4       | Lcom/tencent/mm/plugin/taskbar/ui/section/other/TaskBarSectionOtherView$layoutManager$1;   | Landroidx/recyclerview/widget/GridLayoutManager;                                 |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/section/weapp/TaskBarSectionCommonUsedWeAppRecyclerView; | Lcom/tencent/mm/plugin/taskbar/ui/section/weapp/TaskBarSectionWeAppRecyclerView; |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/section/weapp/TaskBarSectionMyWeAppRecyclerView;         | Lcom/tencent/mm/plugin/taskbar/ui/section/weapp/TaskBarSectionWeAppRecyclerView; |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/section/weapp/TaskBarSectionWeAppRecyclerView;           | Lcom/tencent/mm/plugin/appbrand/widget/desktop/DragRecyclerView;                 |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/t0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/t1;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/t2;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/t;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/u0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/u1;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/u2;                                                      | Ljava/lang/Object;                                                               |
+| 2       | Lcom/tencent/mm/plugin/taskbar/ui/u;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/v0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/v1;                                                      | Ljava/lang/Object;                                                               |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/v2;                                                      | Ljava/lang/Enum;                                                                 |
+| 2       | Lcom/tencent/mm/plugin/taskbar/ui/v;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/w0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/w1;                                                      | Ljava/lang/Object;                                                               |
+| 4       | Lcom/tencent/mm/plugin/taskbar/ui/w;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/x0;                                                      | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/x1;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/x;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/y0;                                                      | Landroid/animation/AnimatorListenerAdapter;                                      |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/y1;                                                      | Ljava/lang/Object;                                                               |
+| 14      | Lcom/tencent/mm/plugin/taskbar/ui/y;                                                       | Ljava/lang/Object;                                                               |
+| 11      | Lcom/tencent/mm/plugin/taskbar/ui/z0;                                                      | Landroid/animation/AnimatorListenerAdapter;                                      |
+| 7       | Lcom/tencent/mm/plugin/taskbar/ui/z1;                                                      | Landroidx/recyclerview/widget/f2;                                                |
+| 12      | Lcom/tencent/mm/plugin/taskbar/ui/z;                                                       | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/ui/conversation/ConversationListView$$a;                                   | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/ui/conversation/ConversationListView$$b;                                   | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/ui/conversation/ConversationListView$$c;                                   | Ljava/lang/Object;                                                               |
+| 7       | Lcom/tencent/mm/ui/conversation/ConversationListView$1;                                    | Lcom/tencent/mm/sdk/event/IListener;                                             |
+| 7       | Lcom/tencent/mm/ui/conversation/ConversationListView;                                      | Landroid/widget/ListView;                                                        |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$codec$2;                             | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$1$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$2$1$1;                         | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$2$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$3$1$1;                         | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$3$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$4$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$5$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$6$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$7$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$8$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion$setUp$9$1;                           | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi$Companion;                                     | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApi;                                               | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/biz/ConversationListApiCodec;                                          | Lio/flutter/plugin/common/StandardMessageCodec;                                  |
+| 0       | Lcom/tencent/pigeon/biz/ConversationListCallbackApi$Companion$codec$2;                     | Lkotlin/jvm/internal/q;                                                          |
+| 0       | Lcom/tencent/pigeon/biz/ConversationListCallbackApi$Companion;                             | Ljava/lang/Object;                                                               |
+| 0       | Lcom/tencent/pigeon/biz/ConversationListCallbackApi$reloadData$1;                          | Ljava/lang/Object;                                                               |
+| 0       | Lcom/tencent/pigeon/biz/ConversationListCallbackApi;                                       | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrandServiceConversationListPigeonKt;                    | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$codec$2;                | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$1$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$2$1$1;            | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$2$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$3$1$1;            | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$3$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$4$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$5$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$6$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion$setUp$7$1;              | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi$Companion;                        | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApi;                                  | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListApiCodec;                             | Lio/flutter/plugin/common/StandardMessageCodec;                                  |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListCallbackApi$Companion$codec$2;        | Lkotlin/jvm/internal/q;                                                          |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListCallbackApi$Companion;                | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListCallbackApi$reloadData$1;             | Ljava/lang/Object;                                                               |
+| 16      | Lcom/tencent/pigeon/brand_service/BrsConversationListCallbackApi;                          | Ljava/lang/Object;                                                               |
++---------+--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| descriptor                                                                                                                                                               |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;-><clinit>()V                                                                                                            |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;-><init>()V                                                                                                              |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->E0(Ljava/lang/String;JZ)V                                                                                              |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->S4()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->U2()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->V5(Z)V                                                                                                                 |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->W2()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->f(ILqf5/a1;Ljava/lang/Object;)V                                                                                        |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->finish()V                                                                                                              |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->getBottomView()Landroid/view/View;                                                                                     |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->getForceOrientation()I                                                                                                 |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->getIdentString()Lxf5/b;                                                                                                |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->getLayoutView()Landroid/view/View;                                                                                     |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->getResourceId()I                                                                                                       |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->h7(I)V                                                                                                                 |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->i7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->importUIComponents()Ljava/util/Set;                                                                                    |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->initView()V                                                                                                            |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->j1()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->j7(Landroid/view/View;Lqy3/u2;)Landroid/view/View;                                                                     |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->k6()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->k7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->l7()Lop4/i0;                                                                                                           |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->m7(Ljava/lang/String;)V                                                                                                |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->n7(Ljava/lang/String;)V                                                                                                |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->o7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onActivityResult(IILandroid/content/Intent;)V                                                                          |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onBackPressed()V                                                                                                       |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onConfigurationChanged(Landroid/content/res/Configuration;)V                                                           |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onCreate(Landroid/os/Bundle;)V                                                                                         |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onDestroy()V                                                                                                           |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onNotifyChange(Ljava/lang/String;Lqf5/w0;)V                                                                            |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onPause()V                                                                                                             |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onPreferenceTreeClick(Lcom/tencent/mm/ui/base/preference/q;Lcom/tencent/mm/ui/base/preference/Preference;)Z            |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onPrepareOptionsMenu(Landroid/view/Menu;)Z                                                                             |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onRequestPermissionsResult(I[Ljava/lang/String;[I)V                                                                    |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onRestart()V                                                                                                           |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onResume()V                                                                                                            |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onSceneEnd(IILjava/lang/String;Lcom/tencent/mm/modelbase/m1;)V                                                         |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onStart()V                                                                                                             |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onStop()V                                                                                                              |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->r7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->s2()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->s7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->superImportUIComponents(Ljava/util/HashSet;)V                                                                          |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->t7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->v1()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->v7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->w7(Ljava/lang/String;)V                                                                                                |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->x7()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->y1()V                                                                                                                  |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V                                                      |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V                                                     |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;->a(I)V                                                                                                              |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;->onDraw(Landroid/graphics/Canvas;)V                                                                                 |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;->setDrawColor(I)V                                                                                                   |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;->setTopRoundRadius(I)V                                                                                              |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;-><init>(Landroid/content/Context;)V                                                                                  |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V                                                       |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V                                                      |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->a(Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;Lcom/tencent/mm/autogen/events/UpdateMainActionBarViewEvent;)V |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->b()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->d(Landroid/content/Context;)V                                                                                       |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->e()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->f(Z)V                                                                                                               |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->g(Z)V                                                                                                               |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getAnimationScrollOffset()I                                                                                         |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getBackUpFooterRect()Landroid/graphics/Rect;                                                                        |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getBackgroundGLSurfaceContainer()Lcom/tencent/mm/plugin/multitask/ui/bg/DynamicBgContainer;                         |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getBackgroundGLSurfaceView()Landroid/view/View;                                                                     |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getBackgroundGradientView()Landroid/view/View;                                                                      |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getDesktopContainerView()Lcom/tencent/mm/plugin/appbrand/widget/desktop/AppBrandDesktopContainerView;               |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getExtraBottomHeight()I                                                                                             |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getRootLayout()Landroid/widget/LinearLayout;                                                                        |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getTaskBarView()Lcom/tencent/mm/plugin/taskbar/ui/u;                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->getViewHeight()I                                                                                                    |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->h(Landroid/content/res/Configuration;)V                                                                             |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->i()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->k()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->l()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->m(FII)V                                                                                                             |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->n()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->o()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->onAttachedToWindow()V                                                                                               |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->onDetachedFromWindow()V                                                                                             |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->onMeasure(II)V                                                                                                      |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z                                                             |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->p()V                                                                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->q(I)V                                                                                                               |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setActionBar(Landroid/view/View;)V                                                                                  |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setActionBarTitle(Ljava/lang/String;)V                                                                              |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setActivity(Lcom/tencent/mm/ui/MMFragmentActivity;)V                                                                |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setAnimController(Lcom/tencent/mm/plugin/taskbar/ui/r;)V                                                            |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setDynamicBackgroundView(Landroid/view/View;)V                                                                      |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setExtraBottomHeight(I)V                                                                                            |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setFixedHeight(Z)V                                                                                                  |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->setFoldBanner(Landroid/view/View;)V                                                                                 |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;-><clinit>()V                                                                                                      |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V                                                    |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->K(I)V                                                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->M(Z)V                                                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->N(I)I                                                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->O()V                                                                                                             |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->P(Z)Z                                                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->Q()V                                                                                                             |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->R()V                                                                                                             |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->S(IZ)V                                                                                                           |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->T(IZZ)V                                                                                                          |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                                                                         |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->dispatchSystemUiVisibilityChanged(I)V                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->getDrawnStatusBarHeight()I                                                                                       |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->onAttachedToWindow()V                                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->onLayout(ZIIII)V                                                                                                 |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->requestLayout()V                                                                                                 |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->setLayoutFrozen(Z)V                                                                                              |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->setStatusBarColor(I)V                                                                                            |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->setWillNotDraw(Z)V                                                                                               |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->v6(I)V                                                                                                           |
+| Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->willNotDraw()Z                                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;)V                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V                                                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V                                                       |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/i;)V                               |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->K(I)V                                                                                                                |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->U(Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;)Lnt5/o4;                                                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                                                                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->W(Lnt5/q;Le3/d;Z)I                                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->X()V                                                                                                                 |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->Y()V                                                                                                                 |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                                                                             |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getDisableNavigationBarContrastEnforced()Z                                                                           |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getEffectiveStrategy()Lnt5/q;                                                                                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getHierarchyAnalyzer()Lnt5/o4;                                                                                       |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getNavigationBarBackgroundColor()I                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getNavigationBarStrategy()Lnt5/q;                                                                                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getStatusBarStrategy()Lnt5/r;                                                                                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->onDetachedFromWindow()V                                                                                              |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->onLayout(ZIIII)V                                                                                                     |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                                                                            |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setDisableNavigationBarContrastEnforced(Z)V                                                                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarBackgroundColor(I)V                                                                                  |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarStrategy(Lnt5/q;)V                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setStatusBarStrategy(Lnt5/r;)V                                                                                       |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

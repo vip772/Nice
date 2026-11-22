@@ -400,6 +400,9 @@ for package, kind in [("groupbar", "GroupBar"), ("home", "HomeExtension"), ("sid
     SOURCES[f"com/nice/mm/runtime/host/{package}/{kind}Surface.java"] = f'''package com.nice.mm.runtime.host.{package};
 public final class {kind}Surface {{ public interface Root {{}} public static boolean contains(android.view.View v){{while(v!=null){{if(v instanceof Root)return true;v=v.getParent() instanceof android.view.View parent?parent:null;}}return false;}} }}'''
 
+SOURCES["com/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout.java"] = '''package com.tencent.mm.ui.statusbar; public class DrawStatusBarFrameLayout extends android.view.ViewGroup {public static boolean v=true;private int i=0xffededed,h=24,m;private boolean n;private android.graphics.Paint g=new android.graphics.Paint();public int original=0xffededed;public DrawStatusBarFrameLayout(android.content.Context c){super(c);}public void T(int color,boolean foreground,boolean overlay){try{var m=DrawStatusBarFrameLayout.class.getDeclaredMethod("T",int.class,boolean.class,boolean.class);fixture.Hooks.invoke(fixture.Hooks.installed.get(m),m,this,new Object[]{color,foreground,overlay},a->{original=(Integer)a[0];i=original;n=(Boolean)a[1];return null;});}catch(Throwable t){if(t instanceof RuntimeException e)throw e;if(t instanceof Error e)throw e;throw new RuntimeException(t);}}public int backgroundColor(){return i;}public boolean foregroundMode(){return n;}}'''
+SOURCES["com/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout.java"] = "package com.tencent.mm.ui.widget; public class EdgeToEdgeWrapperLayout extends com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout {public EdgeToEdgeWrapperLayout(android.content.Context c){super(c);}}"
+
 # Reuse the independently verified Android drawable API doubles, preserving the host,
 # Intent int[] transport and all Monet fixture counters above. No production substitution.
 import importlib.util as _importlib

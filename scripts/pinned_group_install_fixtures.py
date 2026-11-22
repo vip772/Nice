@@ -15,34 +15,46 @@ from home_extension_fixtures import extend as home
 
 def extend(root):
     def prefix(name, stop):
-     p=root/'scripts'/name;nodes=[]
-     for n in ast.parse(p.read_text()).body:
-      if isinstance(n,ast.With):break
-      if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==stop for t in n.targets):break
-      nodes.append(n)
-     d={'__file__':str(p)};exec(compile(ast.Module(nodes,type_ignores=[]),str(p),'exec'),d);return d
-    ns=prefix('check_payment_installation_budget.py','java');f=ns['fixtures']
-    f.update(balance());f=home(terminate(game(forward(swipe(details(profile(base_extend(f,root))))))))
-    f['com/nice/mm/runtime/host/HostDirectory.java']='''package com.nice.mm.runtime.host;public class HostDirectory implements AutoCloseable {public static final Wrapper wrapper=new Wrapper();public static final com.tencent.wcdb.compat.SQLiteDatabase db=new com.tencent.wcdb.compat.SQLiteDatabase();public static boolean ready=true,accountReady=true,writeReady=true;public String account(){return accountReady?"fixture-account":"";}public Object databaseIdentity(){if(!ready)throw new com.nice.mm.core.host.HostNotReadyException();return wrapper;}public Object writeDatabaseIdentity(){return writeReady?db:null;}public void close(){}public static class Wrapper {public android.database.Cursor B(String sql,String[] args){return null;}}}'''
-    f['android/content/pm/PackageManager.java']='package android.content.pm;public class PackageManager {public PackageInfo getPackageInfo(String name,int flags){return new PackageInfo();}}'
-    f['android/content/pm/PackageInfo.java']='package android.content.pm;public class PackageInfo {public String versionName="8.0.78";public int versionCode=3180;public long getLongVersionCode(){return 3180;}}'
-    # Context already declares PackageManager in the reviewed shared fixture.
-    f['android/widget/ListView.java']=f['android/widget/ListView.java'].replace('public int headers,sets;','public void setSelection(int value){}public int headers,sets;')
-    f['android/view/ViewGroup.java']=f['android/view/ViewGroup.java'].replace('public class ViewGroup extends','public class ViewGroup extends')
+        p = root / 'scripts' / name
+        nodes = []
+        for n in ast.parse(p.read_text()).body:
+            if isinstance(n, ast.With):
+                break
+            if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == stop for t in n.targets):
+                break
+            nodes.append(n)
+        d = {'__file__': str(p)}
+        exec(compile(ast.Module(nodes, type_ignores=[]), str(p), 'exec'), d)
+        return d
+
+    ns = prefix('check_payment_installation_budget.py', 'java')
+    f = ns['fixtures']
+    f.update(balance())
+    f = home(terminate(game(forward(swipe(details(profile(base_extend(f, root))))))))
+    f['android/os/Looper.java'] = 'package android.os;public final class Looper {private static final Looper MAIN=new Looper();public static boolean fixtureMainThread;public static Looper getMainLooper(){return MAIN;}public static Looper myLooper(){return fixtureMainThread?MAIN:null;}public static void onMain(Runnable r){r.run();}}'
+    f['com/tencent/mm/plugin/taskbar/ui/TaskBarBottomView.java'] = (root / 'runtime/src/test/java/com/tencent/mm/plugin/taskbar/ui/TaskBarBottomView.java').read_text()
+    f['com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java'] = '''package com.tencent.mm.plugin.taskbar.ui;public class TaskBarContainer extends android.widget.RelativeLayout implements s {public android.view.View o,p;public TaskBarBottomView y;public TaskBarContainer(android.content.Context c){super(c);android.widget.RelativeLayout root=new android.widget.RelativeLayout(c);android.widget.FrameLayout host=new android.widget.FrameLayout(c);host.setId(0x7f0a047a);android.widget.FrameLayout wrap=new android.widget.FrameLayout(c);android.widget.RelativeLayout title=new android.widget.RelativeLayout(c);title.setId(0x7f0a1620);wrap.addView(title);y=new TaskBarBottomView(c);wrap.addView(y);host.addView(wrap);root.addView(host);addView(root);o=wrap;p=title;}public void q(int size){}}'''
+    f['com/nice/mm/runtime/host/HostDirectory.java'] = '''package com.nice.mm.runtime.host;public class HostDirectory implements AutoCloseable {public static final Wrapper wrapper=new Wrapper();public static final com.tencent.wcdb.compat.SQLiteDatabase db=new com.tencent.wcdb.compat.SQLiteDatabase();public static boolean ready=true,accountReady=true,writeReady=true;public String account(){return accountReady?"fixture-account":"";}public Object databaseIdentity(){if(!ready)throw new com.nice.mm.core.host.HostNotReadyException();return wrapper;}public Object writeDatabaseIdentity(){return writeReady?db:null;}public void close(){}public static class Wrapper {public android.database.Cursor B(String sql,String[] args){return null;}}}'''
+    f['android/content/pm/PackageManager.java'] = 'package android.content.pm;public class PackageManager {public PackageInfo getPackageInfo(String name,int flags){return new PackageInfo();}}'
+    f['android/content/pm/PackageInfo.java'] = 'package android.content.pm;public class PackageInfo {public String versionName="8.0.78";public int versionCode=3180;public long getLongVersionCode(){return 3180;}}'
+    f['android/widget/ListView.java'] = f['android/widget/ListView.java'].replace('public int headers,sets;', 'public void setSelection(int value){}public int headers,sets;')
+    f['android/view/ViewGroup.java'] = f['android/view/ViewGroup.java'].replace('public class ViewGroup extends', 'public class ViewGroup extends')
     if 'dispatchTouchEvent(' not in f['android/view/ViewGroup.java']:
-     t=f['android/view/ViewGroup.java'];f['android/view/ViewGroup.java']=t[:t.rfind('}')]+ 'public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}'+t[t.rfind('}'):]
-    f['com/tencent/mm/ui/conversation/ConversationListView.java']='''package com.tencent.mm.ui.conversation;public class ConversationListView extends android.widget.ListView {public com.tencent.mm.plugin.taskbar.ui.s i; public ConversationListView(android.content.Context c){super(c);}public void onAttachedToWindow(){}public float g(int a,int b,boolean c){return 1;}public void C(){}public void o(){}public void q(int a,int b){}public void onScroll(android.widget.AbsListView l,int a,int b,int c){}public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}}'''
-    f['androidx/recyclerview/widget/f2.java']='package androidx.recyclerview.widget;public class f2 {}'
-    f['com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java']='''package com.tencent.mm.ui.conversation.recycler;public class ConversationRecyclerView extends android.view.ViewGroup {public com.tencent.mm.plugin.taskbar.ui.s Y2; public ConversationRecyclerView(android.content.Context c){super(c);}public void onAttachedToWindow(){}public void setAdapter(androidx.recyclerview.widget.f2 a){}public float j1(int a,int b,boolean c){return 1;}public void y1(){}public void setSelectionWithOffset(int p){}public void o(){}public void q(int a,int b){}public void u1(){}public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}}'''
-    f['com/tencent/mm/ui/conversation/MainUI.java']='package com.tencent.mm.ui.conversation;public class MainUI {public void onResume(){}public void F0(int a,int b){}}'
-    for name in ('m0','n0'):
-     f['jo5/'+name+'.java']='package jo5;public class '+name+' {}'
-    f['jo5/z.java']='package jo5;public class z {public com.tencent.mm.storage.k4 d;}'
-    f['jo5/e.java']='package jo5;public class e {public n0 g(m0 value){return new n0();}public boolean l(z row){return true;}}'
-    f['jo5/y.java']='package jo5;public class y extends e {}'
-    f['po5/l.java']='package po5;public class l extends jo5.e {}'
-    f['com/tencent/mm/storage/k4.java']='package com.tencent.mm.storage;public class k4 {public String field_username,field_parentRef;public int field_unReadCount;}'
-    for name in ('com/tencent/wcdb/database/SQLiteDatabase.java','com/tencent/wcdb/compat/SQLiteDatabase.java','android/database/sqlite/SQLiteDatabase.java'):
-     t=f[name];t=t[:t.rfind('}')]+ 'public android.database.Cursor rawQuery(String sql,String[] args){return null;}' +t[t.rfind('}'):];f[name]=t
-    f['com/nice/mm/runtime/CustomBalanceRuntimeChecks.java']='package com.nice.mm.runtime;public class CustomBalanceRuntimeChecks {public static Object dispatch(java.lang.reflect.Method m,Object owner,Object...args){throw new AssertionError("Unrelated wallet fixture must not execute");}}'
+        t = f['android/view/ViewGroup.java']
+        f['android/view/ViewGroup.java'] = t[:t.rfind('}')] + 'public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}' + t[t.rfind('}'):]
+    f['com/tencent/mm/ui/conversation/ConversationListView.java'] = '''package com.tencent.mm.ui.conversation;public class ConversationListView extends android.widget.ListView {public com.tencent.mm.plugin.taskbar.ui.s i; public ConversationListView(android.content.Context c){super(c);}public void onAttachedToWindow(){}public float g(int a,int b,boolean c){return 1;}public void C(){}public void o(){}public void q(int a,int b){}public void onScroll(android.widget.AbsListView l,int a,int b,int c){}public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}}'''
+    f['androidx/recyclerview/widget/f2.java'] = 'package androidx.recyclerview.widget;public class f2 {}'
+    f['com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java'] = '''package com.tencent.mm.ui.conversation.recycler;public class ConversationRecyclerView extends android.view.ViewGroup {public com.tencent.mm.plugin.taskbar.ui.s Y2; public ConversationRecyclerView(android.content.Context c){super(c);}public void onAttachedToWindow(){}public void setAdapter(androidx.recyclerview.widget.f2 a){}public float j1(int a,int b,boolean c){return 1;}public void y1(){}public void setSelectionWithOffset(int p){}public void o(){}public void q(int a,int b){}public void u1(){}public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}}'''
+    f['com/tencent/mm/ui/conversation/MainUI.java'] = 'package com.tencent.mm.ui.conversation;public class MainUI {public void onResume(){}public void F0(int a,int b){}}'
+    for name in ('m0', 'n0'):
+        f['jo5/' + name + '.java'] = 'package jo5;public class ' + name + ' {}'
+    f['jo5/z.java'] = 'package jo5;public class z {public com.tencent.mm.storage.k4 d;}'
+    f['jo5/e.java'] = 'package jo5;public class e {public n0 g(m0 value){return new n0();}public boolean l(z row){return true;}}'
+    f['jo5/y.java'] = 'package jo5;public class y extends e {}'
+    f['po5/l.java'] = 'package po5;public class l extends jo5.e {}'
+    f['com/tencent/mm/storage/k4.java'] = 'package com.tencent.mm.storage;public class k4 {public String field_username,field_parentRef;public int field_unReadCount;}'
+    for name in ('com/tencent/wcdb/database/SQLiteDatabase.java', 'com/tencent/wcdb/compat/SQLiteDatabase.java', 'android/database/sqlite/SQLiteDatabase.java'):
+        t = f[name]
+        f[name] = t[:t.rfind('}')] + 'public android.database.Cursor rawQuery(String sql,String[] args){return null;}' + t[t.rfind('}'):]
+    f['com/nice/mm/runtime/CustomBalanceRuntimeChecks.java'] = 'package com.nice.mm.runtime;public class CustomBalanceRuntimeChecks {public static Object dispatch(java.lang.reflect.Method m,Object owner,Object...args){throw new AssertionError("Unrelated wallet fixture must not execute");}}'
     return f

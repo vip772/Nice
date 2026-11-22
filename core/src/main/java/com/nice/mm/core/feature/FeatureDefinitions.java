@@ -14,7 +14,7 @@ public final class FeatureDefinitions {
             MonetSettings.ID, MonetSettings.TITLE, "美化功能 莫奈取色 动态配色 系统壁纸 自定义主题色 微信控件",
             MonetSettings.ROUTE, MonetSettings.ENABLED, MonetSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 48,
-            new FeatureBudget(31, 45, 3, 0, 1, 20480, 4 * 1024 * 1024, 0, 11, 0)), new FeatureDefinition(
+            new FeatureBudget(31, 46, 3, 0, 1, 20480, 4 * 1024 * 1024, 0, 12, 0)), new FeatureDefinition(
             SnsAntiRecallSettings.ID, SnsAntiRecallSettings.TITLE, "朋友圈 动态 评论 防撤回 已删除 自定义提示 旧版个人主页",
             SnsAntiRecallSettings.ROUTE, SnsAntiRecallSettings.ENABLED, SnsAntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, SnsAntiRecallSettings.ACTIVATION_SWITCHES,
@@ -37,7 +37,7 @@ public final class FeatureDefinitions {
             PinnedGroupSettings.ID, PinnedGroupSettings.TITLE, "聊天功能 置顶分组 分组横栏 顶部聊天分组 固定分组 自定义分组 标准分组 悬浮分组",
             PinnedGroupSettings.ROUTE, PinnedGroupSettings.ENABLED, PinnedGroupSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 80,
-            new FeatureBudget(48, 80, 8, 0, 4, 65, 4 * 1024 * 1024, 1, 20, 0)), new FeatureDefinition(
+            new FeatureBudget(49, 81, 8, 0, 4, 65, 4 * 1024 * 1024, 1, 20, 0)), new FeatureDefinition(
             HomeSidePanelSettings.ID, HomeSidePanelSettings.TITLE, "美化功能 首页侧屏 首页侧边栏 头像 电弧 天气 图片 快捷入口",
             HomeSidePanelSettings.ROUTE, HomeSidePanelSettings.ENABLE, HomeSidePanelSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32,
@@ -113,6 +113,11 @@ public final class FeatureDefinitions {
             MessageDetailsSettings.ROUTE, MessageDetailsSettings.ENABLED, MessageDetailsSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32,
             new FeatureBudget(8, 32, 8, 0, 2, 8, 6 * 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
+            MessageMenuExtensionSettings.ID, MessageMenuExtensionSettings.TITLE,
+            "聊天功能 消息菜单扩展 长按消息 菜单网格 5列 6列 7列 8列 3排 4排 5排",
+            MessageMenuExtensionSettings.ROUTE, MessageMenuExtensionSettings.ENABLED,
+            MessageMenuExtensionSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 24,
+            new FeatureBudget(3, 24, 24, 0, 0, 0, 0, 0, 0, 0)), new FeatureDefinition(
             AutoCacheSettings.ID, "自动缓存", "聊天功能 自动类扩展 图片 视频 文件 PDF 文档 下载 缓存 适用聊天",
             AutoCacheSettings.ROUTE, AutoCacheSettings.ENABLED, AutoCacheSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 8,

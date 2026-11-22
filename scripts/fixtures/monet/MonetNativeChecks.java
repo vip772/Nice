@@ -8,6 +8,8 @@ import android.widget.TextView;
 import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetSettings;
 import com.tencent.mm.ui.TabIconView;
+import com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout;
+import com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout;
 import com.tencent.mm.ui.chatting.ChattingImageBGView;
 import com.tencent.mm.ui.widget.MMSwitchBtn;
 import com.tencent.mm.ui.widget.imageview.WeImageView;
@@ -24,7 +26,7 @@ final class MonetNativeChecks {
     private static final int NATIVE_SURFACE = 0xffffffff;
     private static final int CHAT_BACKGROUND_ID = 0x7f0a0f66;
     private static final int CHAT_MASK_ID = 0x7f0a0867;
-    private static final Method SWITCH_TOGGLE, SWITCH_OFF_COLOR, SWITCH_ENABLED, WE_ICON_COLOR, NEAT_TEXT, CHAT_BITMAP;
+    private static final Method SWITCH_TOGGLE, SWITCH_OFF_COLOR, SWITCH_ENABLED, WE_ICON_COLOR, NEAT_TEXT, CHAT_BITMAP, STATUS_WRITE;
 
     static {
         try {
@@ -34,6 +36,7 @@ final class MonetNativeChecks {
             WE_ICON_COLOR = WeImageView.class.getMethod("setIconColor", int.class);
             NEAT_TEXT = NeatTextView.class.getMethod("setTextColor", int.class);
             CHAT_BITMAP = ChattingImageBGView.class.getMethod("setImageBitmap", Bitmap.class);
+            STATUS_WRITE = DrawStatusBarFrameLayout.class.getMethod("T", int.class, boolean.class, boolean.class);
         } catch (ReflectiveOperationException failure) {
             throw new ExceptionInInitializerError(failure);
         }
@@ -47,6 +50,12 @@ final class MonetNativeChecks {
             c.configuration.put(MonetSettings.SEED.id(), "#6750A4");
             c.configuration.put(MonetSettings.MODE.id(), MonetSettings.LIGHT);
 
+            var statusFrame = new DrawStatusBarFrameLayout(c.activity);
+            statusFrame.T(0xffededed, false, true);
+            c.root.addView(statusFrame);
+            var edgeFrame = new EdgeToEdgeWrapperLayout(c.activity);
+            edgeFrame.T(0xffededed, false, true);
+            c.root.addView(edgeFrame);
             var surface = new View(c.activity);
             surface.setBackground(new ColorDrawable(NATIVE_SURFACE));
             c.root.addView(surface);
@@ -91,6 +100,14 @@ final class MonetNativeChecks {
             check(Hooks.installed.containsKey(WE_ICON_COLOR), "WeImageView icon-color setter is explicitly managed");
             check(Hooks.installed.containsKey(NEAT_TEXT), "NeatTextView direct-canvas text setter is explicitly managed");
             check(!Hooks.installed.containsKey(CHAT_BITMAP), "ChattingImageBGView wallpaper bitmap setter must stay outside color interception");
+            check(Hooks.installed.containsKey(STATUS_WRITE), "verified native status painter writer is observed");
+            int statusColor = MonetPalette.custom(0xff6750a4, false).color(MonetPalette.Role.STATUS_BAR);
+            check(statusFrame.backgroundColor() == statusColor && edgeFrame.backgroundColor() == statusColor,
+                    "opaque regular and edge-to-edge status paints both follow status role");
+            int writes = Hooks.calls.getOrDefault(STATUS_WRITE, 0);
+            statusFrame.T(0xffededed, false, true);
+            check(Hooks.calls.getOrDefault(STATUS_WRITE, 0) == writes + 1 && statusFrame.backgroundColor() == statusColor,
+                    "late native status writer runs once then refreshes managed paint");
             check(c.resources.modifying.used() == c.resources.definition.budget().modifyingTargets(),
                     "all exact modifiers are owned and charged to the declared modifier budget");
             check(Hooks.installed.size() == c.resources.modifying.used() + c.resources.definition.budget().afterTargets(),
@@ -112,6 +129,11 @@ final class MonetNativeChecks {
             check(chatBackground.getImageBitmap() == chatMedia && chatBackground.getImageTintList() == null
                             && chatBackground.imageCalls == 1,
                     "ChattingImageBGView custom wallpaper bitmap is excluded from color tinting");
+            edgeFrame.T(0xffededed, true, true);
+            check(edgeFrame.backgroundColor() == 0xffededed,
+                    "foreground overlay mode retains native background for edge-to-edge contrast");
+            edgeFrame.T(0xffededed, false, true);
+            check(edgeFrame.backgroundColor() == statusColor, "native mode transition reapplies status surface");
             check(MonetRuntimeChecks.color(chatMask) == 0x99000000, "native wallpaper scrim retains original color and alpha");
 
             int mappedOff = switchView.B, mappedOn = switchView.C;
@@ -152,6 +174,8 @@ final class MonetNativeChecks {
                     "disable restores both NeatTextView foreground consumers");
             check(tabIcon.getImageBitmap() == tabBitmap && chatBackground.getImageBitmap() == chatMedia,
                     "close never rewrites opaque tab/chat media");
+            check(statusFrame.backgroundColor() == 0xffededed && edgeFrame.backgroundColor() == 0xffededed,
+                    "disable compare-restores native status paints");
         }
         System.out.println("PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close");
         trustedBubbleResources();

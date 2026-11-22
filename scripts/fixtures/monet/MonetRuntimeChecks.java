@@ -183,7 +183,7 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/11 successful observers, state lists, embedded-content and module-root protection, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/12 successful observers, state lists, embedded-content and module-root protection, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
@@ -248,6 +248,7 @@ public final class MonetRuntimeChecks {
     private static void handoverOrders() throws Throwable {
         for (boolean immersiveFirst : List.of(false,true)) try (Case c=new Case()) {
             View surface=new View(c.activity);surface.setBackground(new ColorDrawable(0xffffffff));c.root.addView(surface);
+            var nativeStatus=new com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout(c.activity);c.root.addView(nativeStatus);
             if(immersiveFirst)MonetSurfaceHandoff.suspendBackground(surface);
             c.enable();
             if(immersiveFirst)check(color(surface)==0xffffffff,"existing immersive suspension respected");
@@ -261,12 +262,15 @@ public final class MonetRuntimeChecks {
             surface.setBackground(new ColorDrawable(0xffffffff));MonetSurfaceHandoff.resumeBackground(surface);c.pump();
             check(color(surface)!=0xffffffff,"resume re-applies own semantic background");
             int originalStatus=0xffededed;
+            if(!immersiveFirst) check(nativeStatus.backgroundColor()!=0xffededed,"Monet applies native drawn status fill");
             MonetSurfaceHandoff.suspendBars(c.activity);
+            check(nativeStatus.backgroundColor()==0xffededed,"immersive handoff compare-restores native drawn status fill");
             check(c.activity.getWindow().getStatusBarColor()==originalStatus,"system bar handoff restores native before snapshot");
             c.activity.getWindow().setStatusBarColor(0);c.app.resume(c.activity);c.pump();
             check(c.activity.getWindow().getStatusBarColor()==0,"immersive transparent bar preserved");
             c.activity.getWindow().setStatusBarColor(originalStatus);MonetSurfaceHandoff.resumeBars(c.activity);c.pump();
             check(c.activity.getWindow().getStatusBarColor()!=originalStatus,"bar resumed independent owner");
+            if(!immersiveFirst) check(nativeStatus.backgroundColor()!=0xffededed,"native drawn status fill resumes after immersive owner");
             c.disable();check(color(surface)==0xffffffff,"close restores after handoff");
         }
     }

@@ -1,0 +1,18 @@
++---------+--------------------------------+----------------------------------------+
+| file_id | descriptor                     | superclass_descriptor                  |
++---------+--------------------------------+----------------------------------------+
+| 7       | Lcom/tencent/mm/ui/ha;         | Ljava/lang/Object;                     |
+| 7       | Lcom/tencent/mm/ui/MMActivity; | Lcom/tencent/mm/ui/MMFragmentActivity; |
++---------+--------------------------------+----------------------------------------+
++--------------------------------------------------+------------+
+| method                                           | long_value |
++--------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/MMActivity;->initSwipeBack()V | 0          |
+| Lcom/tencent/mm/ui/MMActivity;->initSwipeBack()V | 2131374600 |
+| Lcom/tencent/mm/ui/MMActivity;->initSwipeBack()V | 16384      |
+| Lcom/tencent/mm/ui/MMActivity;->initSwipeBack()V | 1          |
+| Lcom/tencent/mm/ui/MMActivity;->initSwipeBack()V | 0          |
+| Lcom/tencent/mm/ui/MMActivity;->initSwipeBack()V | -1         |
+| Lcom/tencent/mm/ui/ha;->H0(I)V                   | 2131374600 |
+| Lcom/tencent/mm/ui/ha;->H0(I)V                   | 0          |
++--------------------------------------------------+------------+

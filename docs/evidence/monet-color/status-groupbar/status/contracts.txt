@@ -1,0 +1,33 @@
++---------+-----------+--------------------------------------------------------+-----------+------------+------------------------------------------------------------------------------------+----------+--------------+
+| file_id | class_idx | class_descriptor                                       | field_idx | field_name | field_descriptor                                                                   | kind     | access_flags |
++---------+-----------+--------------------------------------------------------+-----------+------------+------------------------------------------------------------------------------------+----------+--------------+
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22393     | v          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->v:Z                        | static   | 25           |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22378     | d          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->d:Ljava/lang/Runnable;     | instance | 17           |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22379     | e          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->e:Lis5/o;                  | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22380     | f          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->f:Landroid/app/Activity;   | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22381     | g          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->g:Landroid/graphics/Paint; | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22382     | h          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->h:I                        | instance | 65           |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22383     | i          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->i:I                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22384     | m          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->m:I                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22385     | n          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->n:Z                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22386     | o          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->o:Z                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22387     | p          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->p:Z                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22388     | q          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->q:Z                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22389     | r          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->r:Z                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22390     | s          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->s:[I                       | instance | 17           |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22391     | t          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->t:I                        | instance | 1            |
+| 14      | 11355     | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; | 22392     | u          | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;->u:Lis5/g;                  | instance | 1            |
++---------+-----------+--------------------------------------------------------+-----------+------------+------------------------------------------------------------------------------------+----------+--------------+
++--------------------------------------------------+---------------------------------------------------+
+| descriptor                                       | superclass_descriptor                             |
++--------------------------------------------------+---------------------------------------------------+
+| Lcom/tencent/mm/chatroom/ui/ChatroomInfoUI;      | Lcom/tencent/mm/ui/base/preference/MMPreference;  |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI; | Lcom/tencent/mm/ui/base/preference/MMPreference;  |
+| Lcom/tencent/mm/ui/base/preference/MMPreference; | Lcom/tencent/mm/plugin/mvvmbase/BaseMvvmActivity; |
++--------------------------------------------------+---------------------------------------------------+
++----------------------------------------------------------------------------------+--------------------------------------------------------------------+
+| method                                                                           | callee                                                             |
++----------------------------------------------------------------------------------+--------------------------------------------------------------------+
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->onCreate(Landroid/os/Bundle;)V | Lcom/tencent/mm/ui/MMActivity;->customfixStatusbar(Z)V             |
+| Lcom/tencent/mm/plugin/profile/ui/ContactInfoUI;->x7()V                          | Lcom/tencent/mm/ui/MMActivity;->setStatusBarShowStrategy(Lnt5/r;)V |
++----------------------------------------------------------------------------------+--------------------------------------------------------------------+

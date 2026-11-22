@@ -22,6 +22,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
     private val hooks = ArrayList<AutoCloseable>()
     private val sessions = WeakHashMap<View, Session>()
     private lateinit var scrollTitleContract: HomeScrollTitleSuppression.Contract
+    private lateinit var backdropContract: GroupBarBackdrop.Companion.Contract
     private lateinit var listTaskBarField: Field
     private lateinit var recyclerTaskBarField: Field
     private var homepageSourceTypes = emptyList<Class<*>>()
@@ -126,6 +127,14 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             val recycler = type("com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")
             val taskBar = type("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer")
             scrollTitleContract = HomeScrollTitleSuppression.Contract(loader)
+            backdropContract = GroupBarBackdrop.Companion.Contract(taskBar)
+            val drawColor = Class.forName("com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView", false, loader)
+                .getDeclaredMethod("setDrawColor", Int::class.javaPrimitiveType)
+            hooks += context.hooks.hook(drawColor, object : GroupBarHook() {
+                override fun beforeHookedMethod(param: GroupBarCall) {
+                    GroupBarBackdrop.intercept(param)
+                }
+            })
             listTaskBarField = scrollTitleContract.listTaskBarField(list, "i")
             recyclerTaskBarField = scrollTitleContract.listTaskBarField(recycler, "Y2")
             val source = type("jo5.e")
@@ -661,6 +670,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         private var scrollTitleLease: HomeScrollTitleSuppression.Lease? = null
         private var scrollTitleFailed = false
         private val taskBarField = if (isNativeList) listTaskBarField else recyclerTaskBarField
+        private var backdrop: GroupBarBackdrop? = null
+        private var backdropAttempted = false
         private var nativeOffsetUpdating = false
         private var offsetAppliedDuringUpdate = false
         private var initialAlignmentPending = true
@@ -873,6 +884,30 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             parent.viewTreeObserver.addOnPreDrawListener(preDrawListener)
         }
 
+        private fun bindBackdrop() {
+            if (backdrop != null || backdropAttempted || !enabled || !hasVisibleGroups || destroyed) return
+            val list = viewRef.get() ?: return
+            backdropAttempted = true
+            try {
+                val taskBar = taskBarField.get(list) ?: return
+                backdrop = backdropContract.forTaskBar(taskBar)
+            } catch (failure: Exception) {
+                context.feature.report(failure)
+                releaseBackdrop()
+            }
+        }
+
+        private fun releaseBackdrop() {
+            val owner = backdrop ?: return
+            try { owner.close() }
+            catch (failure: Exception) { context.feature.report(failure) }
+            backdrop = null
+        }
+
+        private fun syncBackdropVisible(visible: Boolean) {
+            if (visible) bindBackdrop() else backdrop?.setVisible(false)
+        }
+
         private fun bindScrollTitle() {
             if (scrollTitleFailed || destroyed || !enabled || !hasVisibleGroups ||
                 scrollTitleLease != null
@@ -1005,8 +1040,11 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             val list = viewRef.get() ?: return
             hasVisibleGroups = groups.any { it.enabled }
             val visible = enabled && hasVisibleGroups
-            if (visible) bindScrollTitle()
-            else {
+            if (visible) {
+                bindScrollTitle()
+                bindBackdrop()
+            } else {
+                releaseBackdrop()
                 releaseScrollTitleSafely()
                 scrollTitleFailed = false
                 bar.visibility = View.GONE
@@ -1328,9 +1366,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 if (visible && stableTitleTop != null && !initialAlignmentPending && listReady)
                     View.VISIBLE
                 else View.INVISIBLE
-            if (bar.visibility != visibility) {
-                bar.visibility = visibility
-            }
+            if (bar.visibility != visibility) bar.visibility = visibility
+            syncBackdropVisible(visibility == View.VISIBLE)
         }
 
         private fun restoreAvoidance() {
@@ -1361,6 +1398,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
 
         fun dispose() {
             if (disposed) return
+            releaseBackdrop()
             releaseScrollTitle()
             pendingSwitchReset = false
             main.removeCallbacks(resetAfterData)

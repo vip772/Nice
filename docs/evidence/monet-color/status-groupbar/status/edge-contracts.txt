@@ -1,0 +1,34 @@
++---------+----------------------------------------------------+--------------------------------------------------------+
+| file_id | descriptor                                         | superclass_descriptor                                  |
++---------+----------------------------------------------------+--------------------------------------------------------+
+| 13      | Lnt5/r;                                            | Ljava/lang/Enum;                                       |
+| 14      | Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout; | Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout; |
++---------+----------------------------------------------------+--------------------------------------------------------+
++--------------------------------------------------------------------------------------------------------------------------------------------+
+| descriptor                                                                                                                                 |
++--------------------------------------------------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;)V                                                     |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V                         |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/i;)V |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->K(I)V                                                                                  |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->U(Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;)Lnt5/o4;                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->W(Lnt5/q;Le3/d;Z)I                                                                     |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->X()V                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->Y()V                                                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                                               |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getDisableNavigationBarContrastEnforced()Z                                             |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getEffectiveStrategy()Lnt5/q;                                                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getHierarchyAnalyzer()Lnt5/o4;                                                         |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getNavigationBarBackgroundColor()I                                                     |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getNavigationBarStrategy()Lnt5/q;                                                      |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getStatusBarStrategy()Lnt5/r;                                                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->onDetachedFromWindow()V                                                                |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->onLayout(ZIIII)V                                                                       |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                                              |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setDisableNavigationBarContrastEnforced(Z)V                                            |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarBackgroundColor(I)V                                                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarStrategy(Lnt5/q;)V                                                     |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setStatusBarStrategy(Lnt5/r;)V                                                         |
++--------------------------------------------------------------------------------------------------------------------------------------------+

@@ -89,7 +89,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private enum Property { TEXT, HINT, LINK, NEAT_TEXT, IMAGE, BUTTON, PROGRESS, INDETERMINATE, PROGRESS_BACKGROUND, THUMB, TRACK,
         BACKGROUND_TINT, FOREGROUND_TINT, COMPOUND_TINT }
-    private enum NativeColor { SWITCH_OFF, SWITCH_ON, SWITCH_KNOB, ICON, TAB_SELECTED, TAB_UNSELECTED }
+    private enum NativeColor { SWITCH_OFF, SWITCH_ON, SWITCH_KNOB, ICON, TAB_SELECTED, TAB_UNSELECTED, STATUS_BACKGROUND }
     private record Change(ColorStateList original, ColorStateList applied, MonetPalette palette,
                           MonetColorPolicy.Use use, int effectiveBackground) { }
     private record NativeChange(int original, int applied) { }
@@ -213,7 +213,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         boolean chatShown, chatStructureDirty, boundaryDirty, completingPreDraw;
         boolean stopped;
         int status, navigation, appliedStatus, appliedNavigation, originalLightFlags, appliedLightFlags;
-        boolean applied;
+        boolean applied, appliedDrawnStatus;
+        WeakReference<View> drawnStatusFrame;
         MonetPalette palette;
         Bars(Activity activity, View decor) {
             this(activity, decor, activity.getWindow().getDecorView() == decor ? activity.getWindow() : null);
@@ -271,7 +272,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Method launcherAccessor;
     private record ProfileSvgAccess(Class<?> type, Field paint) { }
     private final ProfileSvgAccess profileSvg;
-    private final Class<?> switchType, iconType, neatType, tabIconType;
+    private final Class<?> switchType, iconType, neatType, tabIconType, statusFrameType, edgeStatusFrameType;
+    private final Field statusBackground, statusForegroundMode, statusHeight, statusSupported;
+    private final Method statusColorWrite;
     private final Field switchOff, switchOn, switchKnob, tabSelectedPaint, tabUnselectedPaint;
     private final Method switchOffSetter, iconColorSetter, iconColorGetter, neatColorSetter, tabIconInit, neatRefresh, neatWrapped;
     private final Field ninePatch;
@@ -363,6 +366,20 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         for (int i=0; i<chromeFields.length; i++)
             if (chromeFields[i].getType() != Drawable.class || chromeSetters[i].getReturnType() != void.class)
                 throw new NoSuchFieldException("3180 ActionBarContainer native drawable contract");
+        statusFrameType = Class.forName("com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout", false, application.getClassLoader());
+        edgeStatusFrameType = Class.forName("com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout", false, application.getClassLoader());
+        if (edgeStatusFrameType.getSuperclass() != statusFrameType)
+            throw new NoSuchFieldException("3180 edge status bar parent");
+        statusBackground = field(statusFrameType, "i");
+        statusForegroundMode = field(statusFrameType, "n");
+        statusHeight = field(statusFrameType, "h");
+        statusSupported = field(statusFrameType, "v");
+        statusColorWrite = statusFrameType.getDeclaredMethod("T", int.class, boolean.class, boolean.class);
+        if (!ViewGroup.class.isAssignableFrom(statusFrameType) || statusBackground.getType() != int.class
+                || statusForegroundMode.getType() != boolean.class || statusHeight.getType() != int.class
+                || statusSupported.getType() != boolean.class || !java.lang.reflect.Modifier.isStatic(statusSupported.getModifiers())
+                || statusColorWrite.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(statusColorWrite.getModifiers()))
+            throw new NoSuchFieldException("3180 drawn status bar contract");
         profileSvg = accents && text ? resolveProfileSvg() : null;
         ninePatch = resolveNinePatchField();
         trustedBackgrounds = loadTrustedBackgrounds();
@@ -779,6 +796,17 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         // Exact native completion signals; platform background writes use shared success observations.
         feature.after(chatFallback, call -> { if (active() && onMain()) refreshKnownWindows(); });
         feature.after(actionBarColor, call -> { if (active() && onMain()) refreshKnownWindows(); });
+        // 3180 routes S()/setStatusBarColor()/ha.H0() through this sole runtime field writer.
+        // Observe success without changing its cached request, icon strategy or overlay logic.
+        feature.after(statusColorWrite, call -> {
+            if (!systemBars || !active() || !onMain() || writing != 0 || !(call.receiver() instanceof View view)
+                    || !statusFrame(view)) return;
+            State state = ownedState(view);
+            if (state != null && ownsWindow(view, state) && !foreign(view)) {
+                try { applyStatusFrame(view, state, palette(view)); }
+                catch (ReflectiveOperationException failure) { feature.report(failure); }
+            } else if (view.isAttachedToWindow()) refresh(view);
+        });
     }
 
     private void refreshKnownWindows() {
@@ -816,9 +844,43 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         view.invalidate();
     }
 
+    private boolean statusFrame(View view) {
+        return systemBars && (view.getClass() == statusFrameType || view.getClass() == edgeStatusFrameType);
+    }
+
+    private boolean opaqueStatusFrame(View view) throws IllegalAccessException {
+        // dispatchDraw paints field i only in background mode; foreground mode draws field m instead.
+        return !statusForegroundMode.getBoolean(view) && statusSupported.getBoolean(null) && statusHeight.getInt(view) > 0
+                && (statusBackground.getInt(view) >>> 24) == 255;
+    }
+
+    private void restoreStatusFrame(View view, State state) throws IllegalAccessException {
+        if (state == null || state.nativeColors == null) return;
+        NativeChange change = state.nativeColors.changes.get(NativeColor.STATUS_BACKGROUND);
+        if (change != null && statusBackground.getInt(view) == change.applied()) {
+            statusBackground.setInt(view, change.original());
+            view.invalidate();
+        }
+        discardNative(state, NativeColor.STATUS_BACKGROUND);
+    }
+
+    private void applyStatusFrame(View view, State state, MonetPalette palette) throws ReflectiveOperationException {
+        if (!statusFrame(view)) return;
+        Bars owner = windowFor(view);
+        if (owner == null || !owner.primary) return;
+        if (owner.drawnStatusFrame == null || owner.drawnStatusFrame.get() != view)
+            owner.drawnStatusFrame = new WeakReference<>(view);
+        if (MonetSurfaceHandoff.barsSuspended(owner.decor.get()) || !opaqueStatusFrame(view)) {
+            restoreStatusFrame(view, state);
+            return;
+        }
+        nativeInteger(view, state, NativeColor.STATUS_BACKGROUND, statusBackground, palette.color(Role.STATUS_BAR));
+    }
+
     private void applyNative(View view, State state, MonetPalette palette) {
         if (view instanceof ImageView image) applyProfileIcon(image, state, palette);
         try {
+            applyStatusFrame(view, state, palette);
             if (switchType.isInstance(view) && accents) {
                 nativeInteger(view, state, NativeColor.SWITCH_OFF, switchOff, palette.color(Role.OUTLINE));
                 nativeInteger(view, state, NativeColor.SWITCH_ON, switchOn, palette.color(Role.PRIMARY));
@@ -951,7 +1013,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     if (change != null && key == NativeColor.ICON) {
                         if ((Integer) iconColorGetter.invoke(view) == change.applied()) iconColorSetter.invoke(view, change.original());
                     } else if (change != null) {
-                        Field field = key == NativeColor.SWITCH_OFF ? switchOff : key == NativeColor.SWITCH_ON ? switchOn : switchKnob;
+                        Field field = key == NativeColor.STATUS_BACKGROUND ? statusBackground
+                                : key == NativeColor.SWITCH_OFF ? switchOff : key == NativeColor.SWITCH_ON ? switchOn : switchKnob;
                         if (field.getInt(view) == change.applied()) field.setInt(view, change.original());
                     }
                 }
@@ -1661,8 +1724,6 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             prune();
             if (!admitBatch(visibleBatch)) return false;
             roots.removeIf(batchRoots::contains);
-            try { if (owner.primary) applyBars(activity); }
-            catch (RuntimeException failure) { feature.report(failure); }
             for (View view : visibleBatch) {
                 if (!active() || !withinWindow(view, decor)) continue;
                 try {
@@ -1670,6 +1731,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     if (state != null) apply(view, state);
                 } catch (RuntimeException failure) { feature.report(failure); }
             }
+            // Pair icons after the admitted native status fill is known, including transparent Windows.
+            try { if (owner.primary) applyBars(activity); }
+            catch (RuntimeException failure) { feature.report(failure); }
             return true;
         } finally {
             visibleBatch.clear();
@@ -1719,6 +1783,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             }
             if (view instanceof SeekBar || view instanceof Switch) bytes += missingProperty(state, Property.THUMB);
             if (view instanceof Switch) bytes += missingProperty(state, Property.TRACK);
+            if (statusFrame(view)) bytes += missingNative(state, NativeColor.STATUS_BACKGROUND);
             if (switchType.isInstance(view)) bytes += missingNative(state, NativeColor.SWITCH_OFF)
                     + missingNative(state, NativeColor.SWITCH_ON) + missingNative(state, NativeColor.SWITCH_KNOB);
             if (iconType.isInstance(view)) bytes += missingNative(state, NativeColor.ICON);
@@ -1767,6 +1832,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         // hand the surface back. This small paid record is released once the handoff ends.
         if (MonetSurfaceHandoff.backgroundSuspended(view) || MonetSurfaceHandoff.imageSuspended(view)) return true;
         MonetPalette palette = palette(view);
+        if (statusFrame(view)) return true;
         if (surfaces && text && (isMeList(view) || isMeListHost(view))) return true;
         if (backgroundChanges(view, view.getBackground(), palette)) return true;
         if (view.getForegroundTintList() == null && shapePlan(view.getForeground(), null, palette) != null) return true;
@@ -2803,11 +2869,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!systemBars || MonetSurfaceHandoff.barsSuspended(activity.getWindow().getDecorView())) return;
         MonetPalette palette = palette(activity.getWindow().getDecorView());
         int lightMask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        if (bars.applied && bars.palette == palette
+        boolean drawnStatus = ownsDrawnStatus(bars);
+        if (bars.applied && bars.palette == palette && bars.appliedDrawnStatus == drawnStatus
                 && activity.getWindow().getStatusBarColor() == bars.appliedStatus
                 && activity.getWindow().getNavigationBarColor() == bars.appliedNavigation
                 && (activity.getWindow().getDecorView().getSystemUiVisibility() & lightMask) == bars.appliedLightFlags) return;
-        if (bars.applied) releaseBars(activity);
+        if (bars.applied) releaseWindowBars(activity, bars);
         bars.status = activity.getWindow().getStatusBarColor();
         bars.navigation = activity.getWindow().getNavigationBarColor();
         bars.palette = palette;
@@ -2816,42 +2883,72 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         bars.appliedLightFlags = palette.isDark() ? 0 : lightMask;
         bars.appliedStatus = (bars.status >>> 24) == 255 ? palette.color(Role.STATUS_BAR) : bars.status;
         bars.appliedNavigation = (bars.navigation >>> 24) == 255 ? palette.color(Role.NAVIGATION_BAR) : bars.navigation;
+        bars.appliedDrawnStatus = drawnStatus;
         bars.applied = true; // Mark the captured baseline before the first fallible native write.
         if (bars.status != bars.appliedStatus) activity.getWindow().setStatusBarColor(bars.appliedStatus);
         if (bars.navigation != bars.appliedNavigation) activity.getWindow().setNavigationBarColor(bars.appliedNavigation);
-        // Transparent bars keep the host's icon policy because their real content is outside this owner.
-        int mask = ((bars.appliedStatus >>> 24) == 255 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0)
+        // Transparent Windows pair icons only when our verified opaque native fill is underneath.
+        int mask = ((bars.appliedStatus >>> 24) == 255 || drawnStatus ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0)
                 | ((bars.appliedNavigation >>> 24) == 255 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
         bars.appliedLightFlags = (bars.originalLightFlags & ~mask) | (bars.appliedLightFlags & mask);
         decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~lightMask) | bars.appliedLightFlags);
         bars.applied = true;
     }
 
+    private boolean ownsDrawnStatus(Bars bars) {
+        View frame = bars.drawnStatusFrame == null ? null : bars.drawnStatusFrame.get();
+        if (frame == null || !frame.isShown() || !withinWindow(frame, bars.decor.get())) return false;
+        State state = ownedState(frame);
+        NativeChange change = state == null || state.nativeColors == null ? null
+                : state.nativeColors.changes.get(NativeColor.STATUS_BACKGROUND);
+        try { return change != null && opaqueStatusFrame(frame) && statusBackground.getInt(frame) == change.applied(); }
+        catch (IllegalAccessException failure) { throw new IllegalStateException("Native status fill", failure); }
+    }
+
     @Override public void releaseBars(Activity activity) {
+        RuntimeException failure = null;
+        // Handoff is infrequent and bounded by the existing weak journal, never a per-frame scan.
+        for (State state : List.copyOf(journal)) {
+            View view = state.view.get();
+            if (view == null || state.activity.get() != activity || !statusFrame(view)) continue;
+            try { restoreStatusFrame(view, state); }
+            catch (ReflectiveOperationException | RuntimeException error) {
+                if (failure == null) failure = new IllegalStateException("Native status restore", error);
+                else failure.addSuppressed(error);
+            }
+        }
         for (Bars bars : windows) {
             if (!bars.primary || bars.activity.get() != activity || !bars.applied) continue;
-            RuntimeException failure = null;
-            try {
-                if (activity.getWindow().getStatusBarColor() == bars.appliedStatus)
-                    activity.getWindow().setStatusBarColor(bars.status);
-            } catch (RuntimeException error) { failure = error; }
-            try {
-                if (activity.getWindow().getNavigationBarColor() == bars.appliedNavigation)
-                    activity.getWindow().setNavigationBarColor(bars.navigation);
-            } catch (RuntimeException error) {
+            try { releaseWindowBars(activity, bars); }
+            catch (RuntimeException error) {
                 if (failure == null) failure = error; else failure.addSuppressed(error);
             }
-            try {
-                View decor = activity.getWindow().getDecorView();
-                int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                if ((decor.getSystemUiVisibility() & mask) == bars.appliedLightFlags)
-                    decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~mask) | bars.originalLightFlags);
-            } catch (RuntimeException error) {
-                if (failure == null) failure = error; else failure.addSuppressed(error);
-            }
-            if (failure != null) throw failure;
-            bars.applied = false;
         }
+        if (failure != null) throw failure;
+    }
+
+    private void releaseWindowBars(Activity activity, Bars bars) {
+        RuntimeException failure = null;
+        try {
+            if (activity.getWindow().getStatusBarColor() == bars.appliedStatus)
+                activity.getWindow().setStatusBarColor(bars.status);
+        } catch (RuntimeException error) { failure = error; }
+        try {
+            if (activity.getWindow().getNavigationBarColor() == bars.appliedNavigation)
+                activity.getWindow().setNavigationBarColor(bars.navigation);
+        } catch (RuntimeException error) {
+            if (failure == null) failure = error; else failure.addSuppressed(error);
+        }
+        try {
+            View decor = activity.getWindow().getDecorView();
+            int mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            if ((decor.getSystemUiVisibility() & mask) == bars.appliedLightFlags)
+                decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~mask) | bars.originalLightFlags);
+        } catch (RuntimeException error) {
+            if (failure == null) failure = error; else failure.addSuppressed(error);
+        }
+        if (failure != null) throw failure;
+        bars.applied = false;
     }
 
     private MonetPalette palette(View view) {

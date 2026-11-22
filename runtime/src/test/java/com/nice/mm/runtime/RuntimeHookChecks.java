@@ -378,6 +378,12 @@ public class RuntimeHookChecks {
                 case "proceed", "proceedWith" -> {
                     if (operation.getName().equals("proceedWith") && java.lang.reflect.Modifier.isStatic(method.getModifiers()))
                         throw new IllegalArgumentException("API102 static call cannot replace receiver");
+                    Object[] actual = values == null || values.length == 0 ? args : (Object[]) values[values.length - 1];
+                    if (receiver != null && method.getName().equals("setDrawColor")
+                            && method.getDeclaringClass().getName().equals("com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView")) {
+                        receiver.getClass().getMethod("nativeSetDrawColor", int.class).invoke(receiver, actual[0]);
+                        yield null;
+                    }
                     yield method.invoke(receiver,
                             values == null || values.length == 0 ? args : (Object[]) values[values.length - 1]);
                 }

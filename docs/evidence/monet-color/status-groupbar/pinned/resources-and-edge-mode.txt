@@ -1,0 +1,46 @@
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+
+| method                                                                                                                                                           | long_value |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | 2131099867 |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | 2131099718 |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                                                                   | 2131100423 |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->w()V                                                                                                                      | 2131099656 |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->y(F)V                                                                                                                     | 2131099656 |
+| Lcom/tencent/mm/plugin/taskbar/ui/r0;->run()V                                                                                                                    | 2131100800 |
+| Lcom/tencent/mm/plugin/taskbar/ui/r0;->run()V                                                                                                                    | 2131101972 |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+
++--------------------------------------------------------------------------------------------------------------------+------------+-----------------------------------------------------------+
+| method                                                                                                             | string_idx | value                                                     |
++--------------------------------------------------------------------------------------------------------------------+------------+-----------------------------------------------------------+
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;)V                             | 45516      | context                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V  | 45516      | context                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V | 45516      | context                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 42371      | applyStatusBarHeight targetPaddingLeft=                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 3899       | , effectiveStrategy=                                      |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 0          |                                                           |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 42368      | applyStatusBarHeight mStatusBarHeight:                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 4525       | , mNavigationBarHeight:                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 5212       | , statusBarStrategy:                                      |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 4649       | , navigationBarStrategy:                                  |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 34159      | MicroMsg.EdgeToEdgeWrapperLayout                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 2192       |  targetPaddingTop=                                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 5285       | , targetPaddingRight=                                     |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 1805       |  mTargetPaddingBottom=                                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 42369      | applyStatusBarHeight setPadding e=                        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->V(IIILe3/d;)V                                                  | 65706      | setNavigationBarContrastEnforced:                         |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->X()V                                                           | 34159      | MicroMsg.EdgeToEdgeWrapperLayout                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->X()V                                                           | 61621      | postHierarchyDetection not AUTO_DETECT                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->X()V                                                           | 61620      | postHierarchyDetection hierarchyDetectionScheduled        |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->X()V                                                           | 61619      | postHierarchyDetection View invalid                       |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                       | 43528      | canvas                                                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                       | 34159      | MicroMsg.EdgeToEdgeWrapperLayout                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                       | 47326      | drawNavigationBarBackground NULL paint                    |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->dispatchDraw(Landroid/graphics/Canvas;)V                       | 47327      | drawNavigationBarBackground navigationBarBackgroundColor= |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                      | 60180      | onSystemBarHeightChange top:                              |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                      | 3595       | , bottom:                                                 |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                      | 5356       | , tpBottom:                                               |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                      | 2191       |  systemInsets=                                            |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->r4(IIILe3/d;Landroid/view/WindowInsets;)V                      | 34159      | MicroMsg.EdgeToEdgeWrapperLayout                          |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarStrategy(Lnt5/q;)V                             | 6501       | <set-?>                                                   |
+| Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setStatusBarStrategy(Lnt5/r;)V                                 | 6501       | <set-?>                                                   |
++--------------------------------------------------------------------------------------------------------------------+------------+-----------------------------------------------------------+

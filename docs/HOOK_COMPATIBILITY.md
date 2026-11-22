@@ -1,5 +1,7 @@
 > 1.0.97 的置顶分组和首页侧屏共享副标题可见性记录。首页侧屏沿用 `View.setVisibility(int):void`，仅处理主线程上已验证并取得隐藏记录的副标题。宿主调用执行一次，最后一个持有者负责比较恢复。Hook 目标、共享名单和资源额度保持现有声明。原生链路与验证边界见[修复记录](evidence/pinned-groups/scroll-title/REVIEW.md)。
 
+> 本轮莫奈状态区／置顶分组：按微信8.0.78/3180 DexSQL 实际合同新增 `DrawStatusBarFrameLayout.T(IZZ):void` 的单一成功观察，字段 `i/n/h/v` 仅用于已登记主窗口的背景模式判断；边到边 `EdgeToEdgeWrapperLayout` 只在直接继承合同成立时接入。新增 native 状态背景资源后，莫奈预算为49修改／12成功观察；状态栏、沉浸交接、后写比较恢复保持宿主一次执行。置顶分组绑定 `TaskBarContainer.y` → `TaskBarBottomView`、ID `0x7f0a0478` 及 `setDrawColor(I):void`，由置顶分组独占该精确绘制 setter，两个列表 owner 共享底色状态，最后一个关闭后恢复。详细 DexSQL、回归与实机边界见[本轮审查](evidence/monet-color/status-groupbar/REVIEW.md)。
+
 > 1.0.95莫奈离屏首录／资料页：不新增或替换Hook、不改共享入口和预算。现有整批遍历只对已验证attached/shown聊天子树提前准备；资料页精确dpx结构接入既有hg/hf背景，动作蓝与th5.d/th5.b Paint仅在实际可证语义下比较恢复。背景after／沉浸交接、实际原生SVG和双向生命周期、本地关联验证与实机性能边界见[本轮审查](evidence/monet-color/visible-profile/REVIEW.md)。31修改／11after、4MiB／2048／32保持。
 
 > 1.0.94莫奈完整UI修复：新增13个精确修改与3个ImageView成功观察，31修改／11after／45句柄；WindowManager独立根与父窗token、attachViewToParent、dispatchOnDraw、颜色叶失效和tint交接均有受管理所有权。模块快照经各自生命周期刷新，RuntimeServices独占及共享白名单保持，4MiB／2048／32不扩大。目标、旧生产失败、本地关联验证和ART／像素／性能边界见[完整审查](evidence/monet-color/complete-ui/REVIEW.md)。

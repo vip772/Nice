@@ -14,6 +14,7 @@ import java.util.*;
 /** Production installer and owner; Android/native/database bodies are explicitly JVM fixtures. */
 public final class PinnedGroupInstallChecks {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
+    private static void check(boolean value, String reason) { if (!value) throw new AssertionError(reason); }
     private static Object active() throws Exception {
         Field field = GroupBarServices.class.getDeclaredField("active"); field.setAccessible(true); return field.get(null);
     }
@@ -24,6 +25,44 @@ public final class PinnedGroupInstallChecks {
             Thread.sleep(2);
         }
         throw new AssertionError("Pending pinned-group resources " + registry.states());
+    }
+    private static void backdropChecks(Application application) throws Exception {
+        android.os.Looper.fixtureMainThread = true;
+        try {
+        var first = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
+        var type = Class.forName("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer");
+        Class<?> contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
+        var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
+        Object binding = constructor.newInstance(type);
+        var method = contract.getDeclaredMethod("forTaskBar", Object.class); method.setAccessible(true);
+        AutoCloseable a = (AutoCloseable) method.invoke(binding, first);
+        AutoCloseable b = (AutoCloseable) method.invoke(binding, first);
+        check(first.y.fixtureColor() == 0xffd8d8d8);
+        first.y.setDrawColor(0xff123456);
+        check(first.y.fixtureColor() == 0xff123456 && first.y.nativeWrites == 1,
+                "hidden backdrop preserves original host writes");
+        var setVisible = a.getClass().getDeclaredMethod("setVisible", boolean.class); setVisible.setAccessible(true);
+        setVisible.invoke(a, true);
+        check(first.y.fixtureColor() == 0x00123456 && first.y.nativeWrites == 2,
+                "visible pinned owner removes only the native painter fill");
+        first.y.setDrawColor(0xff345678);
+        check(first.y.fixtureColor() == 0x00345678 && first.y.nativeWrites == 3,
+                "native runtime repaint remains transparent and executes once");
+        setVisible.invoke(b, true);
+        setVisible.invoke(a, false);
+        check(first.y.fixtureColor() == 0x00345678,
+                "closing one of two visible owners does not restore beneath the other");
+        setVisible.invoke(b, false);
+        check(first.y.fixtureColor() == 0xff345678 && first.y.nativeWrites == 4,
+                "last owner compare-restores latest native color");
+        setVisible.invoke(a, true);
+        first.y.setDrawColor(0xff778899);
+        first.y.nativeSetDrawColor(0xffaabbcc);
+        setVisible.invoke(a, false);
+        check(first.y.fixtureColor() == 0xffaabbcc,
+                "external host paint write is preserved by compare-before-restore");
+        a.close(); b.close();
+        } finally { android.os.Looper.fixtureMainThread = false; }
     }
     public static void main(String[] args) throws Exception {
         FeatureDefinition definition = RuntimeHookChecks.definition("pinned_groups");
@@ -39,6 +78,7 @@ public final class PinnedGroupInstallChecks {
             config.put(PinnedGroupSettings.ENABLED.id(), true);
             registry.apply(config, 3180);
             check(registry.states().get("pinned_groups").equals("ENABLED"));
+            backdropChecks(new Application());
             Object previous = active();
             check(previous != null && RuntimeHookChecks.hooks.size() > 20 && RuntimeHookChecks.hooks.size() < 60);
             int count = RuntimeHookChecks.hooks.size();
