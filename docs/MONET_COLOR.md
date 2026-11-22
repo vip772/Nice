@@ -3,7 +3,7 @@
 
 > 本轮已修复启动窗口准入、导航区绘制、置顶分组背景可见性及色板层次。后续针对设置页换色返场、分组栏可见前色板同步和日志中的两个队列/遍历异常又完成源码修复；SDK/API102 与 JVM 回归通过，新增修复尚待实机复验。微信 8.0.78/3180 的 269 个 Canvas 候选类已完成直接方法索引，269 个候选均已记录初步绘制语义。部分路径的调用方、颜色来源和运行时可达性仍待核实。详见[本轮审查](evidence/monet-color/systematic-review/REVIEW.md)。
 
-当前仓库版本 Nice 1.0.98（107），入口「功能 → 美化功能 → 莫奈取色」，独立、默认关闭，仅适配微信8.0.78（3180）主进程。
+当前仓库版本 Nice 1.0.99（108），入口「功能 → 美化功能 → 莫奈取色」，独立、默认关闭，仅适配微信8.0.78（3180）主进程。
 
 本版按当前微信APK定位离屏入聊首录与资料页承托层漏色：已确认、已附着且显示的聊天行在入场位移显现前整批准备；好友资料页的双色及透明九宫格、原生动作蓝和SVG Paint配对接入。本轮继续按微信8.0.78/3180 DexSQL 证据补齐资料页顶部 `DrawStatusBarFrameLayout`／`EdgeToEdgeWrapperLayout` 自绘状态区，并让置顶分组的 `TaskBarBottomView` 底色参与透明交接和莫奈语义色。详见[本轮修复审查](evidence/monet-color/status-groupbar/REVIEW.md)及[资料页审查](evidence/monet-color/visible-profile/REVIEW.md)；此前[1.0.94完整UI审查](evidence/monet-color/complete-ui/REVIEW.md)与[1.0.92预绘制修复](evidence/monet-color/first-visible/REVIEW.md)保留历史范围。新版真实首帧像素、ART／R8及长期流畅度仍待实机验收。
 

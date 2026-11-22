@@ -235,6 +235,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final ArrayList<State> journal = new ArrayList<>();
     private final ReferenceQueue<View> collectedViews = new ReferenceQueue<>();
     private final ArrayList<Bars> windows = new ArrayList<>();
+    private final ArrayList<WeakReference<Activity>> activeActivities = new ArrayList<>(16);
     private final ArrayDeque<Root> roots = new ArrayDeque<>();
     private final ArrayList<View> visibleBatch = new ArrayList<>(MAX_VISIBLE_BATCH);
     private final ArrayList<Root> batchRoots = new ArrayList<>(MAX_ROOTS);
@@ -470,9 +471,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void start() throws Exception {
         Application.ActivityLifecycleCallbacks lifecycle = new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) { }
-            @Override public void onActivityStarted(Activity a) { activatePage(a); }
+            @Override public void onActivityStarted(Activity a) {
+                if (active() && eligible(a)) rememberActiveActivity(a);
+                activatePage(a);
+            }
             @Override public void onActivityResumed(Activity a) {
                 if (active() && eligible(a)) {
+                    rememberActiveActivity(a);
                     activatePage(a);
                     requestPalette();
                 }
@@ -483,7 +488,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
             @Override public void onActivityDestroyed(Activity a) {
-                if (active()) forget(a);
+                if (active()) {
+                    forget(a);
+                    activeActivities.removeIf(reference -> reference.get() == null || reference.get() == a);
+                }
             }
         };
         feature.listen(() -> {
@@ -857,6 +865,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         // Exact native completion signals; platform background writes use shared success observations.
         feature.after(chatFallback, call -> { if (active() && onMain()) refreshKnownWindows(); });
         feature.after(actionBarColor, call -> { if (active() && onMain()) refreshKnownWindows(); });
+        // Activity-owned window changes are observed by existing host lifecycle and paint signals.
         // 3180 routes S()/setStatusBarColor()/ha.H0() through this sole runtime field writer.
         // Observe success without changing its cached request, icon strategy or overlay logic.
         feature.after(statusColorWrite, call -> {
@@ -882,13 +891,43 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
     }
 
+    private void refreshActiveWindows() {
+        for (var iterator = activeActivities.iterator(); iterator.hasNext();) {
+            Activity activity = iterator.next().get();
+            if (activity == null || activity.isDestroyed() || activity.isFinishing()) {
+                iterator.remove();
+                continue;
+            }
+            if (!eligible(activity)) continue;
+            View decor = activity.getWindow().getDecorView();
+            Bars owner = windowFor(decor);
+            if (owner == null) owner = registerWindow(activity, decor, activity.getWindow());
+            if (owner != null) {
+                owner.stopped = false;
+                watchWindowSize(owner, decor);
+                enqueue(decor, owner);
+                for (Bars child : windows) {
+                    if (child == owner || child.primary || child.activity.get() != activity || child.stopped) continue;
+                    View childDecor = child.decor.get();
+                    if (childDecor != null && childDecor.isAttachedToWindow()) enqueue(childDecor, child);
+                }
+            }
+        }
+    }
+    private void rememberActiveActivity(Activity activity) {
+        activeActivities.removeIf(reference -> reference.get() == null || reference.get() == activity);
+        if (activeActivities.size() >= 16) activeActivities.remove(0);
+        activeActivities.add(new WeakReference<>(activity));
+    }
     private void refreshConfiguredWindows() {
         for (Bars window : List.copyOf(windows)) {
+            if (window.stopped) continue;
             View decor = window.decor.get();
             if (validRegisteredWindow(window.activity.get(), decor)) enqueue(decor, window);
         }
     }
     private void refreshKnownWindows() {
+        if (!activeActivities.isEmpty()) refreshActiveWindows();
         for (Bars window : List.copyOf(windows)) {
             Activity activity = window.activity.get();
             if (!window.stopped && window.primary && validRegisteredWindow(activity, window.decor.get()))
@@ -1547,7 +1586,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void backgroundWritten(View view) {
-        if (writing != 0 || !onMain() || !active() || !view.isAttachedToWindow() || !text || (!surfaces && !accents && !bubbles)
+        if (writing != 0 || !onMain() || !active()) return;
+        if (view instanceof ViewGroup list && list.isAttachedToWindow()
+                && isChatListType(list) && !foreign(list)) refreshActiveWindows();
+        if (!view.isAttachedToWindow() || !text || (!surfaces && !accents && !bubbles)
                 || MonetSurfaceHandoff.backgroundSuspended(view)) return;
         Drawable background = view.getBackground();
         if (ownedState(view) == null && !backgroundChanges(view, background, palette(view))) return;

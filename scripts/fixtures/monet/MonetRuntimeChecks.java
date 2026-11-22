@@ -177,6 +177,7 @@ public final class MonetRuntimeChecks {
         systemPaletteRefresh();
         settingsReturnAndQueuePressure();
         windowConfigurationRecovery();
+        searchEntryAndMultiWindowRecovery();
         missingSystemAndCustomIdle();
         paletteFailureDoesNotPoll();
         workerRefusalRecovery();
@@ -391,6 +392,55 @@ public final class MonetRuntimeChecks {
         System.out.println("PASS live settings return, stopped-window callback and cross-window queue compaction");
     }
 
+    private static void searchEntryAndMultiWindowRecovery() throws Throwable {
+        try (Case c = new Case()) {
+            c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            c.enable();
+            c.app.resume(c.activity); c.pump();
+            var searchChat = new com.tencent.mm.ui.chatting.ChattingUI(c.app);
+            var chatRoot = (ViewGroup) searchChat.getWindow().getDecorView();
+            var list = new com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView(searchChat);
+            list.setId(0x7f0a0f73);
+            list.setBackground(new ColorDrawable(0xffededed));
+            var outgoing = new TextView(searchChat);
+            outgoing.setBackground(new ColorDrawable(0xff07c160));
+            outgoing.setTextColor(0xffffffff);
+            list.addView(outgoing);
+            chatRoot.addView(list);
+            c.app.resume(searchChat); c.pump();
+            check(color(outgoing) != 0xff07c160 && text(outgoing) != 0xffffffff,
+                    "FTS-selected ChattingUI gets themed on its first attached layout");
+            c.app.stop(searchChat); c.pump();
+            c.app.activityConfiguration(searchChat);
+            outgoing.setBackground(new ColorDrawable(0xff07c160));
+            outgoing.setTextColor(0xffffffff);
+            searchChat.onConfigurationChanged(new android.content.res.Configuration());
+            c.pump();
+            check(color(outgoing) != 0xff07c160 && text(outgoing) != 0xffffffff,
+                    "Activity-owned resize rebinds the search-entered chat and visible bubble");
+            check(color(list) != 0xffededed, "chat list surface remains themed after Activity-owned resize");
+            c.disable();
+            check(color(outgoing) == 0xff07c160 && text(outgoing) == 0xffffffff,
+                    "search-entry bubble native state restores on feature close");
+        }
+        try (Case c = new Case()) {
+            c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            c.enable();
+            var profile = new com.tencent.mm.plugin.profile.ui.ContactInfoUI(c.app);
+            var profileRoot = (ViewGroup) profile.getWindow().getDecorView();
+            View surface = new View(profile);
+            surface.setBackground(new ColorDrawable(0xffededed));
+            profileRoot.addView(surface);
+            c.app.resume(profile); c.pump();
+            int expected = color(surface);
+            c.app.stop(profile); c.pump();
+            surface.setBackground(new ColorDrawable(0xffededed));
+            c.app.activityMultiWindow(profile, true); c.pump();
+            check(color(surface) == expected && color(surface) != 0xffededed,
+                    "ContactInfoUI-style profile surface restores after floated-window return");
+        }
+        System.out.println("PASS search-entered ChattingUI, chat bubble and profile multi-window recovery");
+    }
     private static void windowConfigurationRecovery() throws Throwable {
         try (Case c = new Case()) {
             c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
@@ -398,7 +448,7 @@ public final class MonetRuntimeChecks {
             ViewGroup profileRoot = (ViewGroup) profile.getWindow().getDecorView();
             profileRoot.setBackground(new ColorDrawable(0xffededed));
             c.enable(); c.app.resume(profile); c.pump();
-            int expected = color(c.root);
+            int expected = color(profileRoot);
             check(expected != 0xffededed && color(profileRoot) == expected, "windows start themed");
             for (int resize = 0; resize < 2; resize++) {
                 c.app.configure(); // unchanged palette/night and no start/resume;
@@ -414,7 +464,16 @@ public final class MonetRuntimeChecks {
             c.app.stop(profile); c.pump();
             c.app.configure(); c.pump();
             check(color(profileRoot) == 0xffededed && profileRoot.fixtureLayoutWatches() == 0,
-                    "configuration does not revive a stopped window or retain its size listener");
+                    "application configuration does not revive a stopped window or retain its size listener");
+            profileRoot.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+            c.app.activityConfiguration(profile); c.pump();
+            check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
+                    "Activity-owned configuration change restores its stopped window without resume: color=" + Integer.toHexString(color(profileRoot)) + " expected=" + Integer.toHexString(expected) + " watches=" + profileRoot.fixtureLayoutWatches());
+            c.app.stop(profile); c.pump();
+            profileRoot.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+            c.app.activityMultiWindow(profile, true); c.pump();
+            check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
+                    "multi-window transition reactivates current decor without resume");
             c.app.resume(profile); c.pump();
             check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
                     "returning window is themed and watches decor bounds exactly once");

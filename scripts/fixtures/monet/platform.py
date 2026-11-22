@@ -92,6 +92,8 @@ public final class Hooks {
  public void registerComponentCallbacks(ComponentCallbacks x){components.add(x);}public void unregisterComponentCallbacks(ComponentCallbacks x){components.remove(x);}
  public int resumeCount;
  public void resume(Activity a){resumeCount++;for(var x:List.copyOf(lifecycles))x.onActivityResumed(a);}public void configure(){for(var x:List.copyOf(components))x.onConfigurationChanged(getResources().getConfiguration());}
+ public void activityConfiguration(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStarted(a);a.onConfigurationChanged(new android.content.res.Configuration());}
+ public void activityMultiWindow(Activity a,boolean enabled){for(var x:List.copyOf(lifecycles))x.onActivityStarted(a);a.onMultiWindowModeChanged(enabled);}
  public void stop(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStopped(a);}
  public void destroy(Activity a){a.destroyed=true;for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);a.getWindow().detachDecor();}
 }''',
@@ -100,6 +102,9 @@ public final class Hooks {
  public Activity(Application a){this(a,null);}public Activity(Application a,Context decorContext){super(a);app=a;window=new Window(decorContext==null?this:decorContext);}
  public Application getApplication(){return app;}public Window getWindow(){return window;}public boolean isDestroyed(){return destroyed;}public boolean isFinishing(){return finishing;}
  public <T extends View> T findViewById(int id){return window.getDecorView().findViewById(id);}
+public void onConfigurationChanged(android.content.res.Configuration configuration){}
+ public void onMultiWindowModeChanged(boolean enabled){}
+
 }''',
 "android/graphics/ColorFilter.java":"package android.graphics;public class ColorFilter {}",
 "android/graphics/ColorMatrixColorFilter.java":"package android.graphics;public class ColorMatrixColorFilter extends ColorFilter {public final float[] matrix;public ColorMatrixColorFilter(float[] v){matrix=v.clone();}}",
@@ -107,6 +112,8 @@ public final class Hooks {
 "android/graphics/PorterDuffColorFilter.java":"package android.graphics;public class PorterDuffColorFilter extends ColorFilter {public final int color;public final PorterDuff.Mode mode;public PorterDuffColorFilter(int c,PorterDuff.Mode m){color=c;mode=m;}@Override public boolean equals(Object other){return other instanceof PorterDuffColorFilter f&&color==f.color&&mode==f.mode;}@Override public int hashCode(){return color*31+mode.hashCode();}}",
 "android/graphics/Bitmap.java":"package android.graphics;public class Bitmap {}",
 "android/graphics/Paint.java":"package android.graphics;public class Paint {private int color,alpha=255;public void setAlpha(int value){alpha=value;}public int getAlpha(){return alpha;}private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
+"com/tencent/mm/ui/chatting/ChattingUI.java":"package com.tencent.mm.ui.chatting;public class ChattingUI extends android.app.Activity {public ChattingUI(android.app.Application app){super(app);}}",
+"com/tencent/mm/plugin/profile/ui/ContactInfoUI.java":"package com.tencent.mm.plugin.profile.ui;public class ContactInfoUI extends android.app.Activity {public ContactInfoUI(android.app.Application app){super(app);}}",
 "com/tencent/mm/ui/LauncherUI.java":'''package com.tencent.mm.ui;public class LauncherUI extends android.app.Activity {
  public static LauncherUI current;
  public LauncherUI(android.app.Application a){this(a,null);}public LauncherUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);current=this;}
