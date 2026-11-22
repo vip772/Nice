@@ -289,8 +289,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Field[] chromeFields;
     private final Method[] chromeSetters;
     private final boolean surfaces, accents, text, bubbles, systemBars;
-    private final String source, mode;
-    private final int seed;
+    private record PaletteSettings(String source, String mode, int seed) { }
+    private record ResolvedPalette(PaletteSettings settings, MonetPalette light, MonetPalette dark) { }
+    private static volatile MonetServices installed;
+    private volatile ResolvedPalette requestedPalette;
+    private ResolvedPalette currentPalette;
+    private final Runnable applyPalette = this::applyRequestedPalette;
     private final AtomicBoolean palettePending = new AtomicBoolean();
     private volatile MonetPalette light, dark;
     private volatile boolean closed, cleaned;
@@ -317,9 +321,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         text = feature.setting(MonetSettings.TEXT);
         bubbles = feature.setting(MonetSettings.BUBBLES);
         systemBars = feature.setting(MonetSettings.SYSTEM_BARS);
-        source = feature.setting(MonetSettings.SOURCE);
-        mode = feature.setting(MonetSettings.MODE);
-        seed = MonetPalette.parseSeed(feature.setting(MonetSettings.SEED));
+        PaletteSettings settings = new PaletteSettings(feature.setting(MonetSettings.SOURCE),
+                feature.setting(MonetSettings.MODE), MonetPalette.parseSeed(feature.setting(MonetSettings.SEED)));
         // Exact stable platform fields are resolved once on the control worker. Unknown layouts fail closed.
         windowManagerType = Class.forName("android.view.WindowManagerImpl", false, View.class.getClassLoader());
         managerParentWindow = field(windowManagerType, "mParentWindow");
@@ -410,8 +413,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (bubbles && text) chatSkins = loadChatSkins();
         hostMode = application.getResources().getConfiguration().uiMode;
 
-        light = resolvePalette(false);
-        dark = resolvePalette(true);
+        currentPalette = requestedPalette = resolvePalettes(settings);
+        light = currentPalette.light();
+        dark = currentPalette.dark();
         lightMapper = new PaletteMapper(light); darkMapper = new PaletteMapper(dark);
     }
 
@@ -419,6 +423,33 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         MonetServices owner = new MonetServices(feature, application);
         feature.own(owner);
         owner.start();
+        installed = owner;
+    }
+    /** Called by the host control worker after applying the validated configuration. */
+    public static void configurePalette(Application application, Map<String, Object> config) {
+        MonetServices owner = installed;
+        if (owner == null || owner.application != application || !owner.active()) return;
+        PaletteSettings settings = new PaletteSettings((String) config.get(MonetSettings.SOURCE.id()),
+                (String) config.get(MonetSettings.MODE.id()), MonetPalette.parseSeed((String) config.get(MonetSettings.SEED.id())));
+        if (!settings.equals(owner.requestedPalette.settings())) owner.publishPalette(owner.resolvePalettes(settings));
+    }
+    private synchronized void publishPalette(ResolvedPalette palette) {
+        if (!active()) return;
+        requestedPalette = palette;
+        main.removeCallbacks(applyPalette);
+        main.post(applyPalette);
+    }
+    private void applyRequestedPalette() {
+        if (!active()) return;
+        ResolvedPalette next = requestedPalette;
+        if (next == currentPalette) return;
+        currentPalette = next;
+        if (!light.equals(next.light())) { light = next.light(); lightMapper = new PaletteMapper(light); }
+        if (!dark.equals(next.dark())) { dark = next.dark(); darkMapper = new PaletteMapper(dark); }
+        for (Bars owner : List.copyOf(windows)) {
+            View root = owner.decor.get();
+            if (validRegisteredWindow(owner.activity.get(), root)) enqueue(root, owner);
+        }
     }
 
     /** Copy native template colours, never another feature's temporary theme result. */
@@ -845,9 +876,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void refreshKnownWindows() {
-        for (Bars window : windows) {
+        for (Bars window : List.copyOf(windows)) {
             Activity activity = window.activity.get();
-            if (activity != null && eligible(activity)) refreshPage(activity);
+            if (!window.stopped && window.primary && validRegisteredWindow(activity, window.decor.get()))
+                enqueue(window.decor.get(), window);
         }
     }
 
@@ -1330,7 +1362,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
         if (owner == null) return;
         if (lifecycle) {
-            for (Bars window : windows) if (window.activity.get() == activity) {
+            for (Bars window : List.copyOf(windows)) if (window.activity.get() == activity) {
                 window.stopped = false;
                 View root = window.decor.get();
                 if (root != null) enqueue(root, window);
@@ -1566,13 +1598,31 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (queued != null) merged = commonRoot(merged, queued, decor);
             }
             roots.removeIf(root -> !root.retiring && root.windowRoot.get() == decor);
-            if (rootCount() >= MAX_ROOTS) { reportLimit(Limit.QUEUE); return; }
             view = merged;
+            if (rootCount() >= MAX_ROOTS) compactPendingRoots(decor);
         }
         roots.addLast(new Root(view, activity, decor));
         scheduleDraw(owner, decor);
     }
 
+    private void compactPendingRoots(View requestedDecor) {
+        // At most 16 registered windows can contribute paint work. Collapse each to
+        // one decor and let the already scheduled bounded journal sweep retire old roots.
+        if (retiringRoot != null) { clearRetiredRoot(); retirementDirty = true; }
+        roots.removeIf(root -> {
+            if (!root.retiring) return false;
+            retirementDirty = true;
+            return true;
+        });
+        for (Bars owner : windows) {
+            View decor = owner.decor.get();
+            if (decor == null || decor == requestedDecor || owner.stopped) continue;
+            if (roots.removeIf(root -> root.windowRoot.get() == decor)) {
+                roots.addLast(new Root(decor, owner.activity.get(), decor));
+                scheduleDraw(owner, decor);
+            }
+        }
+    }
     private void scheduleDraw(Bars owner, View decor) {
         if (owner.completingPreDraw) return; // This batch is painted before the current draw.
         ViewTreeObserver observer = decor.getViewTreeObserver();
@@ -3037,11 +3087,16 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private MonetPalette palette(View view) {
         boolean night = (view.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
+        String mode = currentPalette.settings().mode();
         return mode.equals("DARK") || mode.equals("AUTO") && night ? dark : light;
     }
 
-    private MonetPalette resolvePalette(boolean night) {
-        if (!source.equals("SYSTEM") || Build.VERSION.SDK_INT < 31) return MonetPalette.custom(seed, night);
+    private ResolvedPalette resolvePalettes(PaletteSettings settings) {
+        return new ResolvedPalette(settings, resolvePalette(settings, false), resolvePalette(settings, true));
+    }
+    private MonetPalette resolvePalette(PaletteSettings settings, boolean night) {
+        int seed = settings.seed();
+        if (!settings.source().equals("SYSTEM") || Build.VERSION.SDK_INT < 31) return MonetPalette.custom(seed, night);
         EnumMap<Role, Integer> resolved = new EnumMap<>(Role.class);
         for (Role role : Role.values()) {
             String name = MonetPalette.systemColorName(role, night);
@@ -3057,7 +3112,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!active()) return;
         int requestedMode = application.getResources().getConfiguration().uiMode;
         boolean hostModeChanged = requestedMode != hostMode;
-        if ((!hostModeChanged && (!source.equals(MonetSettings.SYSTEM) || Build.VERSION.SDK_INT < 31))
+        ResolvedPalette requested = requestedPalette;
+        if ((!hostModeChanged && (!requested.settings().source().equals(MonetSettings.SYSTEM) || Build.VERSION.SDK_INT < 31))
                 || !palettePending.compareAndSet(false, true)) return;
         try {
             feature.submit(() -> {
@@ -3067,8 +3123,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     com.nice.mm.runtime.host.groupbar.GroupBarServices.refreshTheme();
                     com.nice.mm.runtime.host.home.HomeServices.refreshTheme();
                     com.nice.mm.runtime.host.sidepanel.PanelServices.refreshTheme();
-                    MonetPalette nextLight = resolvePalette(false), nextDark = resolvePalette(true);
-                    boolean changed = hostModeChanged || !same(light, nextLight) || !same(dark, nextDark);
+                    ResolvedPalette next = resolvePalettes(requested.settings());
+                    boolean changed = hostModeChanged || !requested.equals(next);
                     if (!active() || !changed) return;
                     if (hostModeChanged) {
                         trustedBackgrounds = loadTrustedBackgrounds();
@@ -3076,26 +3132,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         if (chatSkins != null) chatSkins = loadChatSkins();
                     }
                     hostMode = requestedMode;
-                    light = nextLight;
-                    dark = nextDark;
-                    lightMapper = new PaletteMapper(nextLight); darkMapper = new PaletteMapper(nextDark);
-                    main.post(feature.guard(() -> {
-                        for (Bars bars : windows) {
-                            View root = bars.decor.get();
-                            if (validRegisteredWindow(bars.activity.get(), root)) enqueue(root, bars);
-                        }
-                    }));
+                    synchronized (this) {
+                        if (requested == requestedPalette) publishPalette(next);
+                    }
                 } finally { palettePending.set(false); }
             });
         } catch (RejectedExecutionException failure) {
             palettePending.set(false);
             feature.report(failure);
         }
-    }
-
-    private static boolean same(MonetPalette a, MonetPalette b) {
-        for (Role role : Role.values()) if (a.color(role) != b.color(role)) return false;
-        return true;
     }
 
     private MonetColorPolicy.Use use(View view, State state, Property property) {
@@ -3347,7 +3392,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (failure != null) throw failure;
     }
 
-    private enum Limit { WINDOWS, QUEUE, DRAW, VIEWS, BYTES, CACHE }
+    private enum Limit { WINDOWS, DRAW, VIEWS, BYTES, CACHE }
 
     private void reportLimit(Limit reason) {
         int bit = 1 << reason.ordinal();
@@ -3355,7 +3400,6 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         reportedLimits |= bit;
         RejectedExecutionException failure = switch (reason) {
             case WINDOWS -> new WindowCapacityExceeded();
-            case QUEUE -> new QueueCapacityExceeded();
             case DRAW -> new VisibleBatchExceeded();
             case VIEWS -> new ViewCapacityExceeded();
             case BYTES -> new JournalBytesExceeded();
@@ -3365,7 +3409,6 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private static final class WindowCapacityExceeded extends RejectedExecutionException { }
-    private static final class QueueCapacityExceeded extends RejectedExecutionException { }
     private static final class VisibleBatchExceeded extends RejectedExecutionException { }
     private static final class ViewCapacityExceeded extends RejectedExecutionException { }
     private static final class JournalBytesExceeded extends RejectedExecutionException { }
@@ -3373,8 +3416,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private static boolean onMain() { return Looper.myLooper() == Looper.getMainLooper(); }
 
-    @Override public void close() {
+    @Override public synchronized void close() {
         closed = true;
+        if (installed == this) installed = null;
         main.removeCallbacksAndMessages(null);
         if (cleaned) return;
         Throwable previous = cleanupFailure;

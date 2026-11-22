@@ -175,6 +175,7 @@ public final class MonetRuntimeChecks {
         systemBarOwnership();
         configurationAndNight();
         systemPaletteRefresh();
+        settingsReturnAndQueuePressure();
         missingSystemAndCustomIdle();
         paletteFailureDoesNotPoll();
         workerRefusalRecovery();
@@ -331,17 +332,62 @@ public final class MonetRuntimeChecks {
             c.configuration.put(MonetSettings.SOURCE.id(),MonetSettings.CUSTOM);
             c.configuration.put(MonetSettings.SEED.id(),"#6750A4");c.enable();
             int first=color(c.root);
-            c.configuration.put(MonetSettings.SEED.id(),"#008877");c.registry.apply(c.configuration,3180);c.pump();
-            check(color(c.root)!=first,"configuration reinstallation changes palette");
+            int installs = c.resources.installs;
+            c.configuration.put(MonetSettings.SEED.id(), "#008877");
+            c.registry.apply(c.configuration, 3180);
+            MonetServices.configurePalette(c.app, c.configuration);
+            check(color(c.root) == first && c.resources.installs == installs,
+                    "palette edit must preserve the applied color and installed hook graph until draw");
+            c.pump();
+            check(color(c.root) != first, "live configuration changes palette");
             c.app.getResources().getConfiguration().uiMode=Configuration.UI_MODE_NIGHT_YES;
             c.app.configure();c.app.resume(c.activity);c.pump();
             check(MonetPalette.contrast(text(label),color(c.root))>=4.5,"night label contrast");
             check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),true).color(MonetPalette.Role.BACKGROUND),"AUTO follows host configuration: actual=" + Integer.toHexString(color(c.root)) + ", expected=" + Integer.toHexString(MonetPalette.custom(MonetPalette.parseSeed("#008877"),true).color(MonetPalette.Role.BACKGROUND)));
-            c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);c.registry.apply(c.configuration,3180);c.pump();
+            c.configuration.put(MonetSettings.MODE.id(),MonetSettings.LIGHT);c.registry.apply(c.configuration,3180);
+            MonetServices.configurePalette(c.app, c.configuration); c.pump();
             check(color(c.root)==MonetPalette.custom(MonetPalette.parseSeed("#008877"),false).color(MonetPalette.Role.BACKGROUND),"forced light mode");
             for(int cycle=0;cycle<24;cycle++){c.disable();check(label.tags()==0,"repeat close tag cleared");c.enable();}
             check(Hooks.installed.size()==PHYSICAL_TARGETS,"repeat install no graph growth");
         }
+    }
+
+    private static void settingsReturnAndQueuePressure() throws Throwable {
+        try (Case c = new Case()) {
+            c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            var settings = new com.tencent.mm.ui.MMActivity(c.app);
+            var settingsRoot = (ViewGroup) settings.getWindow().getDecorView();
+            settingsRoot.setBackground(new ColorDrawable(0xffededed));
+            c.enable();
+            c.app.resume(settings);
+            c.pump();
+            c.app.stop(settings);
+            new com.tencent.mm.ui.ha().p0(0xffededed);
+            c.configuration.put(MonetSettings.SEED.id(), "#008877");
+            c.registry.apply(c.configuration, 3180);
+            MonetServices.configurePalette(c.app, c.configuration);
+            c.app.resume(settings);
+            Handler.drain();
+            ViewTreeObserver.drawAll();
+            check(color(settingsRoot) == MonetPalette.custom(0xff008877, false).color(MonetPalette.Role.BACKGROUND),
+                    "settings uses the latest palette on its first returning draw");
+            var pending = new ArrayList<View>();
+            for (int i = 0; i < 32; i++) {
+                View child = new View(c.activity);
+                child.setBackground(new ColorDrawable(0xffffffff));
+                c.root.addView(child);
+                pending.add(child);
+            }
+            View last = new View(settings);
+            last.setBackground(new ColorDrawable(0xffffffff));
+            settingsRoot.addView(last);
+            check(pendingRootCount(c.root) <= 32, "global pending-root limit is preserved");
+            ViewTreeObserver.drawAll();
+            check(color(last) != 0xffffffff && pending.stream().noneMatch(view -> color(view) == 0xffffffff),
+                    "queue pressure retains work for both windows");
+            check(c.resources.errors.isEmpty(), "settings return and full queue produce no errors: " + c.resources.errors);
+        }
+        System.out.println("PASS live settings return, stopped-window callback and cross-window queue compaction");
     }
 
     private static void systemColors(Application application, int seed) {

@@ -6,6 +6,7 @@ import android.database.DataSetObserver
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.view.ViewGroup
 import android.widget.*
 import com.nice.mm.runtime.host.home.HomeScrollTitleSuppression
@@ -1024,9 +1025,11 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         private fun opacity(): Int =
             (100 - prefs.getInt(GroupBarStore.ALPHA, 0).coerceIn(0, 100)) * 255 / 100
 
+        private var paintedTheme: MonetUiTheme.Colors? = null
         fun refreshTheme() {
             val list = viewRef.get() ?: return
             if (disposed || bar.parent == null) return
+            val theme = MonetUiTheme.current(list.context)
             val alpha = opacity()
             val fill = GroupBarPalette.surface(list, alpha)
             val shape = bar.background as? GradientDrawable
@@ -1038,6 +1041,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 val wanted = if (label.tag == selected) activeColor else normalColor
                 if (label.currentTextColor != wanted) label.setTextColor(wanted)
             }
+            paintedTheme = theme
         }
 
         fun render() {
@@ -1371,8 +1375,16 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 if (visible && stableTitleTop != null && !initialAlignmentPending && listReady)
                     View.VISIBLE
                 else View.INVISIBLE
-            if (bar.visibility != visibility) bar.visibility = visibility
-            syncBackdropVisible(visibility == View.VISIBLE)
+            if (visibility == View.VISIBLE) {
+                // The native title can become drawable before the posted palette callback.
+                val list = viewRef.get()
+                if (list != null && paintedTheme !== MonetUiTheme.current(list.context)) refreshTheme()
+                syncBackdropVisible(true)
+                if (bar.visibility != View.VISIBLE) bar.visibility = View.VISIBLE
+            } else {
+                if (bar.visibility != visibility) bar.visibility = visibility
+                syncBackdropVisible(false)
+            }
         }
 
         private fun restoreAvoidance() {

@@ -115,8 +115,8 @@
     },
     {
       "class": "Lau5/c;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Text selection grip",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -138,8 +138,8 @@
     },
     {
       "class": "Lau5/j;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Text insertion handle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -161,8 +161,8 @@
     },
     {
       "class": "Lb76/u;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Transformed glyph",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -183,8 +183,8 @@
     },
     {
       "class": "Lbu2/l;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Finder member list annotation",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -205,8 +205,8 @@
     },
     {
       "class": "Lci2/b;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Finder feed diagnostic rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -279,8 +279,8 @@
     },
     {
       "class": "Lcom/tencent/cloud/huiyan/view/HuiYanReflectLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Reflect-screen fill",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -295,8 +295,8 @@
     },
     {
       "class": "Lcom/tencent/cloud/huiyan/view/LoadingFrontAnimatorView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Animated loading illustration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -322,8 +322,8 @@
     },
     {
       "class": "Lcom/tencent/map/craft/card/QMCCameraPlayButton$PlayIconView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Map camera play glyph",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -344,8 +344,8 @@
     },
     {
       "class": "Lcom/tencent/map/craft/card/QMCTransitTopologyView$ArrowView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Map transit arrow",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -373,8 +373,8 @@
     },
     {
       "class": "Lcom/tencent/mapsdk/internal/qq;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Map compositing mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -405,8 +405,8 @@
     },
     {
       "class": "Lcom/tencent/mm/chatroom/ui/LargeTouchableAreasItemView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Selected item overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -421,8 +421,8 @@
     },
     {
       "class": "Lcom/tencent/mm/chatroom/ui/d4;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Chatroom list separator",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -443,8 +443,8 @@
     },
     {
       "class": "Lcom/tencent/mm/chatroom/ui/le;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Calendar day and marker layers",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -469,8 +469,8 @@
     },
     {
       "class": "Lcom/tencent/mm/chatroom/ui/r4;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Chatroom list decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -570,8 +570,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ecs/rich_text/EcsRichTextButtonView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rich text button overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -585,8 +585,8 @@
     },
     {
       "class": "Lcom/tencent/mm/feature/chatbot/brand/ui/view/FadeEdgeLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Child fade compositing",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -602,8 +602,8 @@
     },
     {
       "class": "Lcom/tencent/mm/feature/ecs/card/view/EcsShopCardAvatarContainerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Shop avatar frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -625,8 +625,8 @@
     },
     {
       "class": "Lcom/tencent/mm/feature/ecs/card/view/EcsShopCardPosterView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Translucent shop poster overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -648,8 +648,8 @@
     },
     {
       "class": "Lcom/tencent/mm/live/core/view/DebugCanvasView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live debug stroke",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -684,8 +684,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/panel/clip/ClipStorylineCursor;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Timeline clip cursor",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -708,8 +708,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/panel/clip/timeline/TimelineAdapterInnerContainer;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Timeline thumbnails",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -728,8 +728,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/AdjustSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Adjustment track and thumb",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -751,8 +751,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/MJSlidingTabLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Tab label selection",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -766,8 +766,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/MJWaveformView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Media waveform and play progress",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -791,8 +791,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/SectionSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Section slider and labels",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -809,8 +809,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/wheel_picker/HorizontalScaleWheelPicker;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Speed wheel marks and labels",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -836,8 +836,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/shoot_composing/FlashMaskView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Camera flash overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -852,8 +852,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/shoot_composing/crop/CropDrawView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Crop guide and label",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -876,8 +876,8 @@
     },
     {
       "class": "Lcom/tencent/mm/mj_publisher/finder/widgets/MCProgressImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Progress image ring",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -893,8 +893,8 @@
     },
     {
       "class": "Lcom/tencent/mm/open_voice_control/debug/A2AVolumeBarView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Debug volume bar",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1017,8 +1017,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/appbrand/keylogger/stepview/VerticalStepViewIndicator;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Step indicator",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1176,8 +1176,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/brandservice/ui/profile/BizDragHeaderView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Clipped brand header fill",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1192,8 +1192,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/card/ui/v2/CardLabelTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Card label background",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1208,8 +1208,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/card/ui/view/CircularImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rounded card bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1228,8 +1228,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/card/widget/CardTagTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Card tag frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1244,8 +1244,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/component/editor/model/nativenote/manager/WXRTEditText;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rich note editor highlight",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1267,8 +1267,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/downloader_app/ui/AppIconView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "App icon compositing",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1295,8 +1295,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/downloader_app/ui/ProgressImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Download image progress",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1312,8 +1312,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorClipView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Emoji editor viewport guides",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1335,8 +1335,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorEditableText;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Emoji editor text paths",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1373,8 +1373,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorTrimView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Emoji editor trim timeline",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1397,8 +1397,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/EditorOutsideView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Editor exterior mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1421,8 +1421,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/EmojiEditorItemView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Emoji item guides",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1441,8 +1441,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/TextEditorItemView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Editor text preview",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1477,8 +1477,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/exdevice/ui/ExdeviceStepChartView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Step chart data and labels",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1510,8 +1510,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/facedetect/views/FaceDetectDecorView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Face detection cover",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1533,8 +1533,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/facedetect/views/FaceNumberItemView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Face verification image layer",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1565,8 +1565,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/facedetectaction/ui/FaceActionMask;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Face action overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1585,8 +1585,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/convert/PathView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Three-point path",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1614,8 +1614,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/mic/view/PotholingImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live image cutout",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1640,8 +1640,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/util/CommonCircleIndicator;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Selection circle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1656,8 +1656,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderGradientAlphaImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live image gradient alpha",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1673,8 +1673,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveAvatarGroupLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Avatar overlap cutouts",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1692,8 +1692,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveCommentRecyclerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live comment fade rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1732,8 +1732,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveSkewView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live image transform",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1749,8 +1749,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/view/SiriBubbleView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Voice bubble layers",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1778,8 +1778,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/view/wd;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live rounded gradient",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1793,8 +1793,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/widget/FinderLiveAnchorHeaderEcMarqueeView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live header fade",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1813,8 +1813,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/live/widget/bulletcommet/FlashFlightConstraintLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live animation bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1831,8 +1831,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/megavideo/topstory/DoubleLayerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Transformed media layers",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1846,8 +1846,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/nearby/ui/special/view/FrameworkCircleAnimView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Animated circle bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1864,8 +1864,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/ui/slideprofile/debug/SlideProfileDebugHudView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Slide debug HUD",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1888,8 +1888,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/AppMsgShopCardImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Shop image overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1911,8 +1911,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/FadeNeatTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Neat text fade",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1931,8 +1931,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/FinderLikeDrawer;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Highlight region draw",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1949,8 +1949,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/FinderLiveShoppingCouponView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live coupon styling",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1972,8 +1972,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/FinderStrokeShadowTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Text stroke and shadow composition",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -1990,8 +1990,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/LiveMarqueeTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Scrolling live text and edge fade",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2043,8 +2043,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/ShopCardAvatarContainerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Finder shop avatar frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2066,8 +2066,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/finder/view/image/FinderRoundedBorderImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Clipped image border",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2120,8 +2120,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/flash/view/BlurView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Circular image blur",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2138,8 +2138,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/flash/view/FaceFlashReflectMask;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Flash reflect overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2167,8 +2167,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/flash/view/FaceReflectMask;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Reflect progress and mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2196,8 +2196,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/flash/view/ReflectProgressCircleView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Reflect progress arc",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2212,8 +2212,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/fts/ui/e3;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Search list stroke",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2228,8 +2228,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/fts/ui/voice/EducationGradientMask;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Voice search guidance fade",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2243,8 +2243,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/fts/ui/z1;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Search list edge stroke",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2259,8 +2259,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/gallery/view/TouchableGalleryScrollBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Gallery scrollbar focus indicator",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2296,8 +2296,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/game/commlib/view/CycleProgressView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Game circular progress",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2363,8 +2363,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/game/widget/TextProgressBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Game progress text",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2382,8 +2382,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/game/widget/TextViewWithBorder;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rounded game label frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2398,8 +2398,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/ipcall/ui/IPCallCountryCodeScrollbar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Country index labels",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2420,8 +2420,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/lite/ui/LivePhotoTrimSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Live Photo trim timeline",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2448,8 +2448,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/location/ui/PoiPoint;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Location marker layers",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2471,8 +2471,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/location/ui/VolumeMeter;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Location voice volume indicator",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2487,8 +2487,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/luckymoney/f2f/ui/LuckyAvatarParticleView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Particle overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2509,8 +2509,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/luckymoney/ui/FixedAlignRightLabelEditText;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Right-aligned editor label",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2525,8 +2525,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/masssend/ui/MassMaskAnimLinearLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Animated rounded overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2540,8 +2540,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mmsight/segment/EditSliderSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Edit trim guide",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2570,8 +2570,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mmsight/segment/SegmentClipWindow;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Segment trim window",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2593,8 +2593,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mmsight/segment/SliderSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Capture trim mask and cursor",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2644,8 +2644,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mmsight/ui/progressbar/MMSightProgressBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Capture progress points",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2699,8 +2699,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/music/ui/view/MusicPlayerLyricView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Lyric text and highlight",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2718,8 +2718,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mv/ui/view/FrameListView2;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Music video frame strip",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2770,8 +2770,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mv/ui/view/SliderSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Music video trim guide",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2807,8 +2807,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mv/ui/widget/MvFrameListView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Music video timeline thumbnails",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2825,8 +2825,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/mv/ui/widget/RangeSliderView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Music track selection range",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2852,8 +2852,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/palm/ui/PalmPrintVerifyMask;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Palm guide mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2884,8 +2884,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/profile/l0;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Profile label shape",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2907,8 +2907,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/profile/ui/tab/view/BizProfilePicTabRecyclerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Profile photo list gradient",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2923,8 +2923,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/profile/ui/tab/view/GradientBackgroundRecyclerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Profile list gradient",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2939,8 +2939,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/progress/HorizontalSubProgressBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Recording segment progress",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2968,8 +2968,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/zoom/ZoomFactorRulerContainer;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Camera zoom ruler fade",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2983,8 +2983,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/zoom/ZoomFactorRulerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Zoom ruler marks",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -2999,8 +2999,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/RecordBubbleView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Translucent recording bubble",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3021,8 +3021,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/WxCropOperationLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Crop operation overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3078,8 +3078,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/AudioWaveView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Stateful editor audio waveform",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3122,8 +3122,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/EditorFrameView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Editor frame outline",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3147,8 +3147,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/PhotoEditText;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Photo editor text paths",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3179,8 +3179,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/RoundCornerAudioWaveView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rounded editor waveform",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3208,8 +3208,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/music/component/MusicClipRangeBarView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Music range selection",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3255,8 +3255,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/remittance/mobile/ui/w;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Remittance list decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3277,8 +3277,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/scanner/ui/StrokedImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Scanner image frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3294,8 +3294,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/scanner/view/MultiRectView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Scanner multi-region guides",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3319,8 +3319,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/scanner/view/RectView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Scanner guide and bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3338,8 +3338,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/scanner/view/RoundedCornerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rounded scanner guide",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3360,8 +3360,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/scanner/view/ScanProductDetectRectView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Product scan overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3397,8 +3397,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ad/timeline/item/flipcard/AlphaMaskLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad flip-card alpha mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3421,8 +3421,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ad/widget/adscratchcard/AdScratchCoverView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad scratch cover",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3447,8 +3447,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ad/widget/danmuview/AdBulletScreenView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad bullet-screen bitmap layer",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3471,8 +3471,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ad/widget/dragad/AdDragViewContainer;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad drag overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3488,8 +3488,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ad/widget/twistad/RoundBorderView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rounded ad frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3504,8 +3504,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/chart/view/RadarDataLayer;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad radar data series",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3548,8 +3548,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/chart/view/RadarGrid;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad radar grid and labels",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3625,8 +3625,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/widget/CircularImageView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Ad avatar border and selector",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3752,8 +3752,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsDrawGestureView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Moments gesture overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3783,8 +3783,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsRatioView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Moments aspect-ratio guide",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3799,8 +3799,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsTextProgressBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Moments progress label",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3815,8 +3815,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/sport/ui/SportChartView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Sport chart layers",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3866,8 +3866,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/vlog/ui/plugin/timecrop/TimeCropSliderSeekBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Video trim mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3896,8 +3896,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/vlog/ui/thumb/EditFrameListView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Vlog edit thumbnail strip",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3922,8 +3922,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/vlog/ui/thumb/FrameListView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Vlog track thumbnail strip",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3949,8 +3949,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/vlog/ui/timelineeditor/view/TimelineEditorDragRectView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Timeline drag rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -3987,8 +3987,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/vlog/ui/widget/FinderPreviewView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Vlog preview guides",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4046,8 +4046,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/voiceprint/ui/VoicePrintVolumeMeter;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Voiceprint volume indicator",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4062,8 +4062,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/walletlock/gesture/ui/widget/PatternLockView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Pattern feedback rendering",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4092,8 +4092,8 @@
     },
     {
       "class": "Lcom/tencent/mm/plugin/websearch/view/CircleToSearchCropperView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Search crop overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4216,8 +4216,8 @@
     },
     {
       "class": "Lcom/tencent/mm/pluginsdk/ui/chat/jh;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Shadowed chat circle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4232,8 +4232,8 @@
     },
     {
       "class": "Lcom/tencent/mm/pluginsdk/ui/chat/q9;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Text layout decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4254,8 +4254,8 @@
     },
     {
       "class": "Lcom/tencent/mm/pluginsdk/ui/tools/ScrollControlRecyclerView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Scroll overlay rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4354,8 +4354,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ui/BorderNumView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Outlined numeric label",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4487,8 +4487,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ui/chatting/SendDataToDeviceProgressBar;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Transfer progress arc",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4687,8 +4687,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ui/tools/MaskImageButton;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rounded image-button overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4749,8 +4749,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ui/widget/VolumeMeter;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Voice volume indicator",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4789,8 +4789,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ui/widget/cedit/edit/CustomTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Stateful custom text selection",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -4816,8 +4816,8 @@
     },
     {
       "class": "Lcom/tencent/mm/ui/widget/cropview/BorderView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Crop guide frame",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5016,8 +5016,8 @@
     },
     {
       "class": "Lcom/tencent/mm/view/item/FloatLayerItem;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Floating layer clear region",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5034,8 +5034,8 @@
     },
     {
       "class": "Lcom/tencent/mm/wallet_core/keyboard/WcPayKeyboardAnimationActionButton;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Stateful keyboard label",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5058,8 +5058,8 @@
     },
     {
       "class": "Lcom/tencent/mm/wepicker/view/PickerTextView;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Translated picker text region",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5152,8 +5152,8 @@
     },
     {
       "class": "Lcom/tencent/youtu/ytagreflectlivecheck/ui/YTReflectLayout;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Reflect rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5175,8 +5175,8 @@
     },
     {
       "class": "Lcom/tenpay/android/wechat/TempSecureEditText;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Payment field display",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5269,8 +5269,8 @@
     },
     {
       "class": "Lcom/tenpay/android/wechat/TenpaySecureEditText;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Payment format display",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5363,8 +5363,8 @@
     },
     {
       "class": "Lcq3/b;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Multitask swipe-back preview with fallback icon",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5379,8 +5379,8 @@
     },
     {
       "class": "Lcq3/c;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Multitask swipe-back preview",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5395,8 +5395,8 @@
     },
     {
       "class": "Ldq3/b0;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Full-screen multitask transition mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5420,8 +5420,8 @@
     },
     {
       "class": "Ldz0/c;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Child-bound list rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5442,8 +5442,8 @@
     },
     {
       "class": "Lfq3/e;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rotated multitask preview",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5461,8 +5461,8 @@
     },
     {
       "class": "Lfs/j;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Bitmap overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5476,8 +5476,8 @@
     },
     {
       "class": "Lfs/s;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Voice recording cancellation overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5498,8 +5498,8 @@
     },
     {
       "class": "Lg11/m1;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Bitmap list decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5513,8 +5513,8 @@
     },
     {
       "class": "Lhz1/q;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Padded list rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5535,8 +5535,8 @@
     },
     {
       "class": "Lil4/q2;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Moments group sheet decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5572,8 +5572,8 @@
     },
     {
       "class": "Lj00/g;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Bitmap shadow layer",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5594,8 +5594,8 @@
     },
     {
       "class": "Lji5/m;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Clipped rotating gradient",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5613,8 +5613,8 @@
     },
     {
       "class": "Lju5/v;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Selectable text cursor handle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5636,8 +5636,8 @@
     },
     {
       "class": "Lk14/a;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Selection image preview",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5654,8 +5654,8 @@
     },
     {
       "class": "Lk24/c;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Text editor preview bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5683,8 +5683,8 @@
     },
     {
       "class": "Lk24/m;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Music lyric editor preview",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5701,8 +5701,8 @@
     },
     {
       "class": "Lk24/v;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Lyric editor preview layers",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5749,8 +5749,8 @@
     },
     {
       "class": "Lk75/b;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Native note editor handle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5772,8 +5772,8 @@
     },
     {
       "class": "Lml5/a;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Child-bound list fill",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5788,8 +5788,8 @@
     },
     {
       "class": "Lml5/b;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "List fill with item offsets",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5804,8 +5804,8 @@
     },
     {
       "class": "Lms2/l0;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Stateful circular marker",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5820,8 +5820,8 @@
     },
     {
       "class": "Lmu1/t2;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Floating-ball transition mask",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5837,8 +5837,8 @@
     },
     {
       "class": "Lnf3/o;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Item-type list decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5859,8 +5859,8 @@
     },
     {
       "class": "Lnf3/q5;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Item-count list decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5881,8 +5881,8 @@
     },
     {
       "class": "Lnm5/y2;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Child-edge line",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5897,8 +5897,8 @@
     },
     {
       "class": "Loi4/a;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Radar chart cover bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5912,8 +5912,8 @@
     },
     {
       "class": "Lon5/c0;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Configured width-aligned fill",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5934,8 +5934,8 @@
     },
     {
       "class": "Lon5/g;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Markdown interactive button",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5951,8 +5951,8 @@
     },
     {
       "class": "Lon5/k1;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Inline text span decoration",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5977,8 +5977,8 @@
     },
     {
       "class": "Lon5/n;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Horizontal content fade",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -5996,8 +5996,8 @@
     },
     {
       "class": "Loo/n;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Child-top list rectangle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6030,8 +6030,8 @@
     },
     {
       "class": "Lov5/g;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Multitalk preview bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6046,8 +6046,8 @@
     },
     {
       "class": "Lov5/h;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Transformed image board",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6066,8 +6066,8 @@
     },
     {
       "class": "Lov5/l;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Moments cover editor",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6088,8 +6088,8 @@
     },
     {
       "class": "Lov5/m;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Sticker editor board",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6106,8 +6106,8 @@
     },
     {
       "class": "Lov5/n;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Editor board fill",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6122,8 +6122,8 @@
     },
     {
       "class": "Lov5/o;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Transformed editable bitmap",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6141,8 +6141,8 @@
     },
     {
       "class": "Lq22/b;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Component editor handle",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6164,8 +6164,8 @@
     },
     {
       "class": "Lqv5/c;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Feature footer composition",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6203,8 +6203,8 @@
     },
     {
       "class": "Lr83/e;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Voice overlay diagnostic region",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6218,8 +6218,8 @@
     },
     {
       "class": "Lus3/e;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "List annotation with drawable",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6240,8 +6240,8 @@
     },
     {
       "class": "Lvv5/u0;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "List alpha or shader overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6256,8 +6256,8 @@
     },
     {
       "class": "Ly05/r1;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Wallet award scratch overlay",
       "new_canvas_adapter": "none",
       "methods": [
         {
@@ -6295,8 +6295,8 @@
     },
     {
       "class": "Ly30/a;",
-      "review_status": "PENDING_SEMANTIC_REVIEW",
-      "known_path": null,
+      "review_status": "PARTIAL_REVIEWED",
+      "known_path": "Rotated Path and label",
       "new_canvas_adapter": "none",
       "methods": [
         {

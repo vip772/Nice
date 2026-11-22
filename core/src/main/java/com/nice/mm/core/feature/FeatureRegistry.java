@@ -109,6 +109,13 @@ public final class FeatureRegistry implements AutoCloseable {
     private static boolean sameInstallation(FeatureDefinition definition, Map<String,Object> next,
                                             Map<String,Object> previous) {
         if (previous == null) return false;
+        if (MonetSettings.ID.equals(definition.id())) {
+            for (SettingKey<?> key : definition.settings()) {
+                if (key == MonetSettings.SEED || key == MonetSettings.SOURCE || key == MonetSettings.MODE) continue;
+                if (!Objects.equals(next.get(key.id()), previous.get(key.id()))) return false;
+            }
+            return true;
+        }
         if (MemberTitleSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(MemberTitleSettings.ENABLED.id()), previous.get(MemberTitleSettings.ENABLED.id()));
         if (PinnedGroupSettings.ID.equals(definition.id()))

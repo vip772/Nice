@@ -8,6 +8,7 @@ import com.nice.mm.core.host.HostCapabilities;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.groupbar.GroupBarServices;
+import com.nice.mm.runtime.host.monet.MonetUiTheme;
 import java.lang.reflect.*;
 import java.util.*;
 
@@ -92,6 +93,45 @@ public final class PinnedGroupInstallChecks {
             check(backdrop.get(session) == null, "actual Session releases background lease");
         } finally { android.os.Looper.fixtureMainThread = false; }
     }
+    private static void preVisiblePaletteSync(Application application) throws Exception {
+        android.os.Looper.fixtureMainThread = true;
+        try {
+            var container = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
+            Class<?> sessionType = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarRuntime$Session");
+            var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); unsafeField.setAccessible(true);
+            Object session = ((sun.misc.Unsafe) unsafeField.get(null)).allocateInstance(sessionType);
+            var viewRef = sessionType.getDeclaredField("viewRef"); viewRef.setAccessible(true);
+            viewRef.set(session, new java.lang.ref.WeakReference<>(container));
+            var barField = sessionType.getDeclaredField("bar"); barField.setAccessible(true);
+            android.view.View bar = new android.view.View(application);
+            container.addView(bar);
+            barField.set(session, bar);
+            var refresh = sessionType.getDeclaredMethod("refreshTheme"); refresh.setAccessible(true);
+            var painted = sessionType.getDeclaredField("paintedTheme"); painted.setAccessible(true);
+            painted.set(session, MonetUiTheme.current(application));
+            var contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
+            var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
+            Object binding = constructor.newInstance(container.getClass());
+            var forTaskBar = contract.getDeclaredMethod("forTaskBar", Object.class); forTaskBar.setAccessible(true);
+            AutoCloseable owner = (AutoCloseable) forTaskBar.invoke(binding, container);
+            var backdrop = sessionType.getDeclaredField("backdrop"); backdrop.setAccessible(true); backdrop.set(session, owner);
+            var sync = sessionType.getDeclaredMethod("syncHeaderVisibility"); sync.setAccessible(true);
+            MonetUiTheme.configure(application, Map.of("monet_color.enabled", true, "monet_color.source", "CUSTOM",
+                    "monet_color.seed", "#008877", "monet_color.mode", "LIGHT"));
+            var latest = MonetUiTheme.current(application);
+            var colors = latest.getClass().getDeclaredField("wire"); colors.setAccessible(true);
+            int themed = ((int[]) colors.get(latest))[3];
+            container.y.setDrawColor(0xff123456);
+            sync.invoke(session);
+            check(container.y.fixtureColor() == 0x00123456 && container.y.nativeWrites == 2,
+                    "native TaskBar color is transparent before visibility transition");
+            check(bar.getVisibility() == android.view.View.VISIBLE, "header becomes visible after palette sync");
+            check(painted.get(session) == latest, "latest published palette is recorded before header visibility");
+            check(themed != 0xff123456, "fixture palette differs from native TaskBar color");
+            owner.close();
+            MonetUiTheme.clear();
+        } finally { android.os.Looper.fixtureMainThread = false; }
+    }
     public static void main(String[] args) throws Exception {
         FeatureDefinition definition = RuntimeHookChecks.definition("pinned_groups");
         for (int cycle = 0; cycle < 25; cycle++) {
@@ -108,6 +148,7 @@ public final class PinnedGroupInstallChecks {
             check(registry.states().get("pinned_groups").equals("ENABLED"));
             backdropChecks(new Application());
             sessionBackdropChecks(new Application());
+            preVisiblePaletteSync(new Application());
             Object previous = active();
             check(previous != null && RuntimeHookChecks.hooks.size() > 20 && RuntimeHookChecks.hooks.size() < 60);
             int count = RuntimeHookChecks.hooks.size();
