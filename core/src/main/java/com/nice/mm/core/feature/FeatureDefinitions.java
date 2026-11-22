@@ -113,11 +113,6 @@ public final class FeatureDefinitions {
             MessageDetailsSettings.ROUTE, MessageDetailsSettings.ENABLED, MessageDetailsSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32,
             new FeatureBudget(8, 32, 8, 0, 2, 8, 6 * 1024 * 1024, 1, 0, 0)), new FeatureDefinition(
-            MessageMenuExtensionSettings.ID, MessageMenuExtensionSettings.TITLE,
-            "聊天功能 消息菜单扩展 长按消息 菜单网格 5列 6列 7列 8列 3排 4排 5排",
-            MessageMenuExtensionSettings.ROUTE, MessageMenuExtensionSettings.ENABLED,
-            MessageMenuExtensionSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 24,
-            new FeatureBudget(3, 24, 24, 0, 0, 0, 0, 0, 0, 0)), new FeatureDefinition(
             AutoCacheSettings.ID, "自动缓存", "聊天功能 自动类扩展 图片 视频 文件 PDF 文档 下载 缓存 适用聊天",
             AutoCacheSettings.ROUTE, AutoCacheSettings.ENABLED, AutoCacheSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 8,
