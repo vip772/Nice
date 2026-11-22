@@ -205,8 +205,11 @@ public final class MonetRuntimeChecks {
             check(MonetTrace.open(c.app) == null, "diagnostics default off");
             java.nio.file.Files.createFile(marker);
             java.nio.file.Files.setLastModifiedTime(marker,
-                    java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 60_000 * 11));
+                    java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 60_000 * 31));
             check(MonetTrace.open(c.app) == null, "old capture markers expire");
+            java.nio.file.Files.setLastModifiedTime(marker,
+                    java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 60_000 * 20));
+            check(MonetTrace.open(c.app) != null, "capture remains available after twenty minutes");
             java.nio.file.Files.setLastModifiedTime(marker,
                     java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
             c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
@@ -231,9 +234,15 @@ public final class MonetRuntimeChecks {
                         "diagnostic event observed: " + event);
             }
             var capped = MonetTrace.open(c.app);
-            for (int i = 0; i < 300; i++) capped.record(MonetTrace.NATIVE, "fixture", null, null, row, 0, 0);
-            check(lines.stream().filter(line -> line.contains("event=fixture ")).count() == 256, "capture budget bounds a stream");
-            check(lines.stream().anyMatch(line -> line.endsWith("stream=3 event=limit")), "capture reports truncation");
+            for (int i = 0; i < 10000; i++) capped.record(MonetTrace.NATIVE, "repeat", null, null, row, 0, 0);
+            check(lines.stream().filter(line -> line.contains("event=repeat ")).count() == 1, "repeat samples coalesce");
+            for (int i = 0; i < 5000; i++) capped.record(MonetTrace.NATIVE, "fixture", null, null, row, i, 0);
+            capped.record(MonetTrace.NATIVE, "reserved", null, null, row, 123, 0);
+            capped.record(MonetTrace.WINDOW, "configuration", c.activity, c.root, null, 1, 0);
+            check(lines.stream().anyMatch(line -> line.contains("event=reserved ")), "same-stream event reserve survives flood");
+            check(lines.stream().anyMatch(line -> line.contains("event=configuration ")), "window reserve survives flood");
+            check(lines.stream().filter(line -> line.contains("event=fixture ")).count() == 4096, "capture budget bounds a stream");
+            check(lines.stream().anyMatch(line -> line.endsWith("stream=3 event=limit source=fixture")), "capture reports truncation");
         } finally {
             java.nio.file.Files.deleteIfExists(marker);
             java.nio.file.Files.deleteIfExists(directory);
