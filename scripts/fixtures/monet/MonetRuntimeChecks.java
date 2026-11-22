@@ -23,7 +23,7 @@ import java.util.function.Function;
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
     private static final int MODIFY_TARGETS = 31;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 12; // Includes status painter, draw windows, image-source and pre-draw observations.
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 13; // Includes status painter, draw windows, image-source and pre-draw observations.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -183,7 +183,7 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/12 successful observers, state lists, embedded-content and module-root protection, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/13 successful observers, state lists, embedded-content and module-root protection, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
@@ -200,7 +200,7 @@ public final class MonetRuntimeChecks {
             TextView protectedLabel = new TextView(c.activity); ProtectedRoot protectedRoot = new ProtectedRoot(c.activity);protectedRoot.addView(protectedLabel);
             c.root.addView(label);c.root.addView(button);c.root.addView(image);c.root.addView(tint);c.root.addView(protectedRoot);
             c.enable();
-            check(c.registry.states().get(ID).equals("ENABLED"),"production installer enabled");
+            check(c.registry.states().get(ID).equals("ENABLED"),"production installer enabled: "+c.resources.errors);
             check(Hooks.installed.size()==PHYSICAL_TARGETS,"exact physical target graph");
             check(color(c.root)!=0xffededed && text(label)!=0xff000000,"native background and label mapped");
             check(MonetPalette.contrast(text(button),color(button))>=4.5,"paired accent button readability");

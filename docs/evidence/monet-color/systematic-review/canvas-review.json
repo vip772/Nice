@@ -1,0 +1,3489 @@
+[
+  {
+    "class": "Landroidx/appcompat/widget/SwitchCompat;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Track, thumb and stateful label",
+    "note": "onDraw draws separate track and thumb Drawables and resolves the label Paint from ColorStateList and drawable state. A label adapter must retain that state.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "9169129d051094869394b03e99a02269ce321fb3a70d803a4ac4a831bfc66649",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "420419dbc7ee19cb2543227666810932e74eb139976c6d15400c00300dc31157"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Landroidx/compose/ui/tooling/ComposeViewAdapter;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Compose tooling bounds",
+    "note": "dispatchDraw draws Paint-backed bounds from tooling metadata when the bounds flag is set.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "07c499035cf9a2009bcd3dfcfd753b91eea2fefcaa269b0215db1aaab2466a29",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "sha256": "fa46803240b32e1d6deca615378a8f2945810812b3ccb510e239c12ada3940ad"
+        },
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "b81c7f7e0df380687beedabda74e948e7a255b5c971aeac7d8df54d292093441"
+        },
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "265d29e2a7226df091eb9f84d5d93699a6f4661e92b46789792738a096f504a1"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Landroidx/constraintlayout/widget/ConstraintLayout;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Editor preview guidelines",
+    "note": "dispatchDraw draws its tagged child guidelines only after the isInEditMode check. This path belongs to layout preview.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "8bf6d045234ba17c5313e34b18258e435377fe9b0d725f587ade842b53d15fa3",
+      "methods": [
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "15161b33eaab1ca8325e42bb97f8b99d73235c02a1a47b2532cc7ea6a040e373"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Landroidx/constraintlayout/widget/Placeholder;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Layout preview glyph",
+    "note": "onDraw gates its background and placeholder glyph on isInEditMode.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "b0e8671d637cc423f3921c60e13b94f1e78db1c55e616720b381c164bf006997",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "637cb3137b488319fffc63422fca1b9721baa33891fbf05719756cc8c59c6bf3"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Landroidx/viewpager/widget/PagerTabStrip;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Tab indicator and full underline",
+    "note": "onDraw uses the indicator color with an alpha derived from the scroll offset and draws the optional full underline separately. Preserve the transition alpha and underline policy.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "c4827a101f640458246239cf96644f9f9c71f975b1424b2b49805ef77b16c296",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "sha256": "661e007416afece4469fdeadaa3222881f5bb050eef5adeff01ebed6d576d858"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "f3793e1dcf05d7dad45a6880d5a0046eb96421fe6bd09f71bad69b7ce382f429"
+        },
+        {
+          "signature": ".method public setTabIndicatorColor(I)V",
+          "sha256": "bcfebb3e6a3a434177f6962032768036f6de4ed6c500327442a45367e332e70a"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lau5/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lau5/j;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lb76/u;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lbu2/l;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lci2/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/davemorrissey/labs/subscaleview/view/SubsamplingScaleImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V",
+      "Lcom/davemorrissey/labs/subscaleview/view/SubsamplingScaleImageView;->drawBitmap(Landroid/graphics/Canvas;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Full-image and tile bitmap rendering",
+    "note": "onDraw and its drawBitmap helper pass full images, previews or image tiles to Canvas.drawBitmap. Keep their pixel path host-owned. Other draws remain pending.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "a73fa71eadf502078fb2968b1817a2a26fb0de6be7944ff5b4096aba4c8c6d1e",
+      "methods": [
+        {
+          "signature": ".method private drawBitmap(Landroid/graphics/Canvas;)V",
+          "sha256": "d9cb14b6ff40d49bd934dc19f733546ff47d1e5924a7edad35295e2fac287c63"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "9754e246ab556b0d05077f82c8506bd059e74b58744b6c13ac9a75ae4a7ba668"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/cloud/huiyan/view/HuiYanReflectLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/cloud/huiyan/view/LoadingFrontAnimatorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/map/craft/card/QMCCameraPlayButton$PlayIconView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/map/craft/card/QMCTransitTopologyView$ArrowView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mapsdk/internal/qq;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/LargeTouchableAreasItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/d4;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/le;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/r4;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatting/widget/RoundClipFrameLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Rounded clipping and overlays",
+    "note": "dispatchDraw clips child content and conditionally draws rectangular and rounded overlays. Keep the clipping and verify color provenance.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "c97123b57dccefbe1109ac8753523050cddd137bbe8a5ec601f99d3f196c9c13",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "381b2c5b4ff2caa40eec3ef95c033f4e422644badab4595189718a78724b4d6c"
+        },
+        {
+          "signature": ".method public final b()V",
+          "sha256": "ffb6ba70cc6bf0674f821d94cf6a43999a076bdf16432b570e31513771b1ee9f"
+        },
+        {
+          "signature": ".method public final c()V",
+          "sha256": "1947a1af55d786e0822e25f03b3100e37a4baf3bfe16d014e200bd322fdad4e9"
+        },
+        {
+          "signature": ".method public final d()V",
+          "sha256": "4570861682565396b6f0392166b0de5bf1b266e0068c2c6d60c5e1797f620150"
+        },
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "7ff8e7131f4d7bc14d9e31e5d9022c078d6b5dee9c11992fa33501276631c099"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/danmaku/render/NativeDanmakuView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Danmaku bitmap compositing",
+    "note": "dispatchDraw composites the rendered bitmap into a destination rectangle within a saved layer.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "1fc5e72d128b740da7d9d4f041fe6e0f8767f47f0d8b3262ac23eda4b94f3852",
+      "methods": [
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "6740618c4e24d13ae977194d445ce589ced5a3db17357ef9e31f66a7bfef52aa"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Resource-backed gradient",
+    "note": "The Paint uses a shader and onDraw paints the rectangle. Trace the gradient inputs independently of ordinary surface fills.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "56de192890580807e12443ef9bf330bc6f93c0ca7a8a801125ca90a55d79288f",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "33793d4f27f48a79fa8d4c171d849e618382caad2eea169a29e9a828134af757"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ecs/rich_text/EcsRichTextButtonView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/chatbot/brand/ui/view/FadeEdgeLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/ecs/card/view/EcsShopCardAvatarContainerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/ecs/card/view/EcsShopCardPosterView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/live/core/view/DebugCanvasView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/panel/clip/ClipStorylineCursor;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/panel/clip/timeline/TimelineAdapterInnerContainer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/AdjustSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/MJSlidingTabLayout;",
+    "calls": [
+      "Landroid/graphics/drawable/GradientDrawable;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/MJWaveformView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/SectionSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/wheel_picker/HorizontalScaleWheelPicker;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/shoot_composing/FlashMaskView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/shoot_composing/crop/CropDrawView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/widgets/MCProgressImageView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/open_voice_control/debug/A2AVolumeBarView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/picker/base/view/WheelView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Wheel picker text and dividers",
+    "note": "onDraw uses separate Paint instances for its text and dividers. Preserve selection contrast and independently configured divider color.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "7dc91742482f071d75edc0fe4cd90f3cc27dd9a21b4106d4eb0d9713ffd08702",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "sha256": "8f01536a305dab8758cf6424a9655747947734a4bd076479c815076c6d80950f"
+        },
+        {
+          "signature": ".method public e(I)Lcom/tencent/mm/picker/base/view/WheelView;",
+          "sha256": "b4a9d5cd71f9c0d723a1fa138a56cf26b0665d0bb930a5c8718594e450eb2111"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "299665f0ce9d9523a1f9c445604b95488914006a4b18b11d3bc2066d33a9180b"
+        },
+        {
+          "signature": ".method public setDividerColor(I)V",
+          "sha256": "feda3cf2d38bdac7d2f7ab386aaf4c11f4d017257421bc1444112e447254af80"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/canvas/widget/MCanvasView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Mini-program canvas bitmap",
+    "note": "onDraw composites a bitmap into the host canvas. Keep mini-program pixels unchanged.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "9f04eed08ace5b2b3c3cf4da8f24afb2574175c43a06d9ba3c581ecec8d596c6",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "69a339cc3942eb9c54fe6252a5c41759f5a7d5cc4db1f1c983d176ed4fac6856"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/game/preload/ui/BootstrapProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(ILandroid/graphics/PorterDuff$Mode;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "AppBrand preload graphics",
+    "note": "onDraw combines clipped paths, bitmaps and compositing operations. Keep this rendering host-owned.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "ad8590666f7588032a579a2fe4df2dff59355ffeb8b26b013e40b4f3d07ab923",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "a958c298c763255015334efabf27aafcc001d718c8704204cd3711faea715125"
+        },
+        {
+          "signature": ".method public setProgressColor(I)V",
+          "sha256": "69e0e4765044c052f377e2c84fe045286165998cac3e94dd322f469cd59c9a17"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/jsapi/video/danmu/DanmuView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Video overlay drawing",
+    "note": "onDraw draws overlay text, lines and canvas fills. Keep the video overlay host-owned.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "8b054c602db5bcec2dbd4b22e8120d2496177958e848df8eac34ea582806f1e8",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "6495ba7cd7d42cc6189af322a9100d3679f6a3204bfe3cc7467d2ec671ef864c"
+        },
+        {
+          "signature": ".method public setShowFps(Z)V",
+          "sha256": "f47f97f3f2764fa64b85d77c6db661f4d7430c415864d0bc289ada27080ca5b3"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/keylogger/stepview/VerticalStepViewIndicator;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/widget/actionbar/AppBrandCapsuleFrameLayoutWithHotspot;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "AppBrand capsule overlay",
+    "note": "onDraw includes a Canvas.drawColor fill. Keep the AppBrand drawing path host-owned.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "75dc04c90875f88e7402869e62d05b151366242a878cb2c691443973de2d7355",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "f90d7148ebc4adff629147ae48b95da99a16281aa660767423953757315cdd61"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/widget/picker/YANumberPicker;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "AppBrand picker text and dividers",
+    "note": "The picker exposes distinct divider, hint, normal and selected color setters. Preserve AppBrand ownership.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "fef77a612e9b644d20b5ec64ce820c3ea717190c1b8f9eaba0288e5fa6080940",
+      "methods": [
+        {
+          "signature": ".method public final k(Landroid/content/Context;)V",
+          "sha256": "7610feb34fe24cb4faf49f3fc723b0cc9b306ca87db69ab4a5b1e321b32defba"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "fa8d78a5d79c07271e6eaf587926373c787051b8c06a1f3a6fd295354509b2e7"
+        },
+        {
+          "signature": ".method public setDividerColor(I)V",
+          "sha256": "a8bf489bc2fcfcabb84fb394cc6b4369a155783b8492e445a7a2513cbc00e8bc"
+        },
+        {
+          "signature": ".method public setHintTextColor(I)V",
+          "sha256": "8efb999b91232b9ba828d17e3f83fba181551897a0f26720bcb8f06f32c8682d"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/ball/view/FloatBallRoundCornerFrameLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPaint(Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Rounded clip, mask and stroke",
+    "note": "dispatchDraw clips to a path and draws distinct fill and stroke operations. The mask setter updates fill Paint. Trace those roles separately.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "f44b320a29ba52a03a5a672d702323683e13372daab9833ded50ffc340a4255d",
+      "methods": [
+        {
+          "signature": ".method public final a(FI)V",
+          "sha256": "cdefa484f133bc1c409e0a606feabc6914cf65bd1dd74f19c6876274d50b1c21"
+        },
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "b63dfa527d47e99970fbe2a3c7010cca915edb7b4fa2b573d06afd8412236a2f"
+        },
+        {
+          "signature": ".method public draw(Landroid/graphics/Canvas;)V",
+          "sha256": "f6460f1d6548500b44293c75e4a804b0eacf71b36ded87d7876a4464db2dfb7d"
+        },
+        {
+          "signature": ".method public final setBackgroundColorMask(I)V",
+          "sha256": "d6bd45114e5144111264d2cd52944e1777457361eec0462e6a5a0aac0e8b15a6"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/battery/stats/chart/SimpleLineChart;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Chart series, labels and axes",
+    "note": "onDraw selects resource colors for separate Paint operations and draws chart text, axes and paths. Preserve chart-specific rendering pending role-level review.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "979a5ced9a80e37285baab2fc01ae0f11b2c04e963f6ef6b5098d568fabe88a5",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "bc662bc4c6729fb0898bd29ff31b5ef0e6a3975a0d41f6e395cde1890e3ff3b1"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/bizui/widget/BizTagTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Business tag fill",
+    "note": "setFillColor updates n and onDraw uses it for the rounded tag background. The callers and color provenance need review before changing this path.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "91c40e19ecf38ddf0b2542b565abfb2c926f602462d46acea6c30ea4753fa113",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "56fdb3e70cd0417f847e006898a115b94e999b20ff461a5b733937ab5a9c261f"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/brandservice/ui/profile/BizDragHeaderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/card/ui/v2/CardLabelTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/card/ui/view/CircularImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/card/widget/CardTagTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/component/editor/model/nativenote/manager/WXRTEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/downloader_app/ui/AppIconView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/downloader_app/ui/ProgressImageView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorClipView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorEditableText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorTextColorView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Emoji editor color swatch",
+    "note": "setColor writes h, which onDraw passes to Paint for the inner swatch. Preserve the editor color.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "5b825f124ce7fdc46ce46d141127ab935b9a63ccc92830659255c6b01e465f06",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "594777f8f26f900bd7db9f2722cd86d8c47cf4c7d4a86fc9bb31a4852121b75a"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorTrimView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/EditorOutsideView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/EmojiEditorItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/TextEditorItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/exdevice/ui/ExdeviceStepChartView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/facedetect/views/FaceDetectDecorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/facedetect/views/FaceNumberItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/facedetectaction/ui/FaceActionMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/convert/PathView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/mic/view/PotholingImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/util/CommonCircleIndicator;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderGradientAlphaImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveAvatarGroupLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveCommentRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveShadeView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Clipped live overlay",
+    "note": "onDraw clips before filling with field e. Review the shade color source and opacity before adapting it.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "9410145853ff131309c58a7490b6a02653c595fed35d86bdc5a13fca8ca8d6da",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "4bbcaeb2e8fee6d6f0f972cde9b5d2d4c8fd82c11e2b472ffa5bdabe25bafe0f"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveSkewView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/SiriBubbleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/wd;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/widget/FinderLiveAnchorHeaderEcMarqueeView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/widget/bulletcommet/FlashFlightConstraintLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/megavideo/topstory/DoubleLayerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/nearby/ui/special/view/FrameworkCircleAnimView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/ui/slideprofile/debug/SlideProfileDebugHudView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/AppMsgShopCardImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FadeNeatTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FinderLikeDrawer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FinderLiveShoppingCouponView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FinderStrokeShadowTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/LiveMarqueeTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/PageIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Finder page dots",
+    "note": "onDraw calculates per-dot geometry and interpolates between fields f and g before drawing. Preserve transition behavior while tracing color provenance.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "f9776c4e91264722d05c611f265f197562e5c02693463ba5c08fd7731662b1cc",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "3e6c88af1ebdcc318be27744d306fb2f4472c1d9c5c945ba8abda60f6231a52e"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/ShopCardAvatarContainerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/image/FinderRoundedBorderImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/indictor/FinderPageIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Finder page track and selection",
+    "note": "onDraw uses separate Paint instances d and e for the base and selected or transitioning segments. Resource and caller provenance remain open.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "d23f07b5edb29f58d76f9e7336ecb68f26031b6769ba3942c8c186268a692fdd",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "d8c2ac1ab8e58a215dc2090950820900f13bcfa4bd2c421c3c7dcf6d32e09de5"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "7556f20a843d2421e66521f2a5202a63bb3ae6c36bbc5c1907fc1ea61639500c"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/BlurView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/FaceFlashReflectMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V",
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/FaceReflectMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V",
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/ReflectProgressCircleView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/fts/ui/e3;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/fts/ui/voice/EducationGradientMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/fts/ui/z1;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/gallery/view/TouchableGalleryScrollBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/commlib/view/CycleProgressView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/media/TextViewWithBottomLine;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Text and underline",
+    "note": "The class resolves resource colors for text and a separate rounded underline. Keep the two color roles separate.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "054f0032076eb25567f2abe39a237dbd3bebbf4c1a553de703d010c545c0f816",
+      "methods": [
+        {
+          "signature": ".method public final b()V",
+          "sha256": "56bed10dbb23b96eb342b32d7b8f10bdbcc60b4aac5a5a314188baf228043e74"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "de3078095260cad8973cb4f34fc206adcb6b48f2ea069c20c46d36ec56ac139d"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/ui/GameRoundImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Rounded image compositing",
+    "note": "onDraw uses bitmap compositing and separately draws rounded shapes. Preserve the bitmap and compositing Paint.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "fccc50f4c60761dfb4c2855c2038bfa9ea574abc025583063c3bf32e008a5808",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "2794f9a23b9e055d8caa6e4bf58b2a2d63512940180521af793ec00ac03d3b69"
+        },
+        {
+          "signature": ".method public onSizeChanged(IIII)V",
+          "sha256": "b15854427c733cd6d34bca86e529d308553b449ec0b2d0ed86eed1920fc12dd4"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/widget/TextProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/widget/TextViewWithBorder;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/ipcall/ui/IPCallCountryCodeScrollbar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/lite/ui/LivePhotoTrimSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/location/ui/PoiPoint;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/location/ui/VolumeMeter;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/luckymoney/f2f/ui/LuckyAvatarParticleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/luckymoney/ui/FixedAlignRightLabelEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/masssend/ui/MassMaskAnimLinearLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/segment/EditSliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/segment/SegmentClipWindow;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/segment/SliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/ui/progressbar/MMSightProgressBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/music/ui/LyricView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Lyric contrast",
+    "note": "setLyricColor updates separate lyric Paint instances and applies distinct alpha. Preserve that distinction.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "4af13db232f0eea1e32017717165e74bcdb7c4a9a4968b36f2b4ce92d7bffecc",
+      "methods": [
+        {
+          "signature": ".method public final a()V",
+          "sha256": "a8c2d5231678e11542d1c71d73348480cb7065e1c3fbf060a86fd31cd5dcc15e"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "6c935eda9b9016d4bfcda745266be609551005f23fd246b96a553e1a1ecbf802"
+        },
+        {
+          "signature": ".method public setLyricColor(I)V",
+          "sha256": "2abe72ed98cb83789636052f12696d9abaf4444d5da6ab789ce1b4862434d230"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/music/ui/view/MusicPlayerLyricView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/view/FrameListView2;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/view/MusicMvMarqueeTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Marquee text paint",
+    "note": "setTextColor writes the Paint used by onDraw to draw the translated text twice. Caller ownership and role need review.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "61ca1509698539eb6e366e1182d3cb22d8eeff94b13529cef8d56d509145c82c",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "a99bf2544e3ad2265cceb9304c133ebc004e01c2ee89c9484616bb7ebddd9d00"
+        },
+        {
+          "signature": ".method public final setTextColor(I)V",
+          "sha256": "99158f93a88637cf87bd1665bb9b478e5a1d5a35af0ee1c7196ceba5bba32ffd"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/view/SliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/widget/MvFrameListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/widget/RangeSliderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/palm/ui/PalmPrintVerifyMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/profile/l0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/profile/ui/tab/view/BizProfilePicTabRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/profile/ui/tab/view/GradientBackgroundRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/progress/HorizontalSubProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/zoom/ZoomFactorRulerContainer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/zoom/ZoomFactorRulerView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/RecordBubbleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/WxCropOperationLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/AudioWaveView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/EditorFrameView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/PhotoEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/PhotoTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Photo editor text background",
+    "note": "setTextBackground stores the editor color in g and invalidates. onDraw feeds that field into Paint and draws the decoration path. Preserve the editor color.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "49b1242dfe296e0379c8d973573b97e50c3b902949a270cf0d36326f6429445a",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "e9ce737a372cbfc287322dbf389b3d5d67ff7e3e244e9e1414342c2d39442524"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/RoundCornerAudioWaveView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/music/component/MusicClipRangeBarView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/view/TextColorSelector;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Editor color swatches",
+    "note": "onDraw uses the palette array for inner swatches, with separate selection and outline geometry.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "2935a868bd280383d9eb7b5be0e5204c6a7940cbc94f616beab0342fd137c0a1",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "3ff065ea4de9d78a7e1c5d25cf85a9ad4ffd2017e5ea1e9302443a757139777a"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/remittance/mobile/ui/w;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/ui/StrokedImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/MultiRectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/RectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/RoundedCornerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/ScanProductDetectRectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/setting/ui/widget/FontSelectorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Font selector marks, thumb and labels",
+    "note": "onDraw draws the marks and thumb bitmap separately from resource-backed label text.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "84d5c42d59265086a5b0b9bc5c456fbccba57c0a5a6c5d5d13b97add43c8ac53",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "d2e5417c611f8f74912e604c56cf7a5543a5dae73f61bcc708bd902320d5e711"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/timeline/item/flipcard/AlphaMaskLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/adscratchcard/AdScratchCoverView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(ILandroid/graphics/PorterDuff$Mode;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/danmuview/AdBulletScreenView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/dragad/AdDragViewContainer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/twistad/RoundBorderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/chart/view/RadarDataLayer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/chart/view/RadarGrid;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/widget/CircularImageView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/MaskImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "SNS image overlays",
+    "note": "onDraw applies an ARGB mask, a rectangle and overlay text. Keep the combined host overlay pending review of its state and inputs.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "bc3f8f7a064d5dc795b9581d5ce2d4d923a7e796727277fa07d295f4d292a1a9",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "d185036bd8bc3e22ab887605f09e61388927ddf49224a87568c3cc2f83ad2eb7"
+        },
+        {
+          "signature": ".method public final p()V",
+          "sha256": "fe3cb3132fb5b24b746fd428cdcd28de60c632ef776249df09c102abe406b3ba"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/QTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "SNS custom text",
+    "note": "The setter updates the text paint. onDraw has multiple paint and text branches that require independent verification.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "8fc1d5760dd58735fbc1cf02ddac01fd40351e9480bfce72f1d607608df75f91",
+      "methods": [
+        {
+          "signature": ".method public final b()V",
+          "sha256": "956b27feb4170c1c3aa021cb919df3cc6037985359af0413a3041d4c17a91531"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "1e927dd276969f5bd4466c61c17d258dccf87c53cc3be3199920498c77ec7ed7"
+        },
+        {
+          "signature": ".method public setTextColor(I)V",
+          "sha256": "63d67d03f7b34c4fdda7e5564135f9bd150908d34b0985c4f149e49cabeba88b"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/TouchImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "SNS image overlay",
+    "note": "onDraw draws a rounded rectangle in the image view. The overlay state and color source require review before adaptation.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "b104a8d48857ce1b9055313b054c1eebfe767efe606889428b9b261aa2a903f6",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "5f78a5495a7426090989a32599edb6c1730cd57ddab8b0e2bc06779a86478eea"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/view/ImageIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "SNS image page dots",
+    "note": "onDraw selects different resource colors for current and other dots, with separate override resource IDs h and i. Preserve the selected state and override behavior.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "54b23ab0b8bfa89b6874915c2683117fd9f4028398c543437260c89983ca1b3a",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "b123445a4628f5e48edd192832366444262f687520426687f4450710e42de7ff"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsDrawGestureView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsRatioView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsTextProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sport/ui/SportChartView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "pinned owner transparency only",
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/plugin/timecrop/TimeCropSliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/thumb/EditFrameListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/thumb/FrameListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/timelineeditor/view/TimelineEditorDragRectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/widget/FinderPreviewView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/widget/PhotoMaskView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Photo preview mask outside visible band",
+    "note": "onDraw uses visible rectangle bounds for two mask rectangles. Keep the media mask host-owned.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "4b4ecb072ee0f7ad0dbea3bb0f6ee01f41e754551c1d8932342f475665bfa22e",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "sha256": "ddb82f220878d2b7432876328373768129ea6c6235ef207dc09dcf1522858d20"
+        },
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "467170a9d49d7ce367888e111f1376e2be50042aea36b63d3b67a2a9a1def84b"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "4df93a9de2bd76a8e61b525d10ce0088543e319979b1a1bb9a30125e7673c69c"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/voiceprint/ui/VoicePrintVolumeMeter;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/walletlock/gesture/ui/widget/PatternLockView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/websearch/view/CircleToSearchCropperView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/websearch/webview/BaseWebSearchWebView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Web search bitmap path",
+    "note": "The decoded draw entry uses Canvas.drawBitmap. Keep the WebView ownership boundary and do not infer DOM coverage.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "d92af335474def98d93eef78ba6e1f3afc3fe17cf1b44f57005b8030ec6710d2",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "bd8ef18ddb4cce8312a098c360734863067af11f04f28f7a5eb26913a0477cc5"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/webview/luggage/RedDotView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "WebView badge marker",
+    "note": "onDraw uses a dedicated Paint for the circular badge. Treat its color as a notification signal pending review of the host contract.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "d93769ee0761b610f693f2bf8c942175fb996a39e1fcdd5b0cc567c8ce5fe5da",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "96877343e46374b5f34f2c9a8493a2c279346ad7415ee13794e613a24167522e"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/webview/ui/tools/widget/FontChooserView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Web font selector",
+    "note": "The draw method separates tick marks, a thumb bitmap and resource-backed labels.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "f7eac84724c671917ba76c8724e5da5e3c6bfff96299b25c5be508681cee50cf",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "1b36cfbc62d6dc86a3b26179b53eb581bbd640299058632141f3b69d4ecaa5b1"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/wenote/model/nativenote/manager/WXRTEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Rich-text editor path",
+    "note": "The editor draws a Paint-backed path. Its ownership and relation to document content require further review.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "4283d684381e0ea2e87efe3e2a559ea9280af529be849e2c70d4531c7df8ca07",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "9330430f17b976bdd07cfb5b748578e370bde3771a10466c26bdb4862628d681"
+        },
+        {
+          "signature": ".method public final t()V",
+          "sha256": "9385ba81cae8f2350c741c6a4ee1c51d56fde1b89f073826864bd18c2f381a0c"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/ChattingUILayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Chat window inset fill",
+    "note": "fitSystemWindows resolves a host color into Paint and dispatchDraw uses it for an inset rectangle. Verify interaction with transparent bars and wallpapers before adapting.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "8447abee473aa2bb26233934cc146aadbcc7e001b8deea9e1185d9958491a484",
+      "methods": [
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "9fa7bd03a474081974e5a3955d0ae7786d5ea7517b29cf1681fad800f913a349"
+        },
+        {
+          "signature": ".method public fitSystemWindows(Landroid/graphics/Rect;)Z",
+          "sha256": "fc63e31101dc2e295cabbfda973ff94b4917ead8292f82d5bf3c501f0d33d5fb"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/jh;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/q9;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/tools/ScrollControlRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/transvoice/ui/RingView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Voice progress ring",
+    "note": "The base circle and progress arc share color field e. Preserve their separate draw operations and progress geometry.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "cf3470ca06cca0efc2444bae50735fc12e8ddd2c70caa354dd5ebf9966866384",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "0cbc3e98af1069f47481afdb036c1f29753ebcb92fc7a45e7a94a72c89bec117"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/transvoice/ui/SoundWaveView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Voice waveform",
+    "note": "The setWaveColor method updates Paint o, which draws the waveform bars. Keep the voice visualization under host control pending caller review.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "0af86de57578541d98d4d70f191995d152c989f9be1b77a3431f852257bcfaf0",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "07736c90b148e13708e67f18b6e954272061c42f7a6cccd6b63deffe9d39b61b"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "85a9d01227b5b0ac89cf99a90c983273644cbfe90e144d43e62d9e248b685370"
+        },
+        {
+          "signature": ".method public setWaveColor(I)V",
+          "sha256": "67a49f176dfc98e9dbf5269eb6ac4d590dfdee4095e7b63f1da0434366865e86"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/AddressView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/CharSequence;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;IIFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Stateful contact nickname and description Paint",
+    "note": "updateTextColors resolves the nickname ColorStateList against drawable state and writes displayNamePaint. onDraw draws contact text directly. Any future adapter must preserve state, avatar and description paths.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "508c120b5a3b7a2560fea44a3a17126b60e27a402dfee1c3c42653dc5c819dd5",
+      "methods": [
+        {
+          "signature": ".method private generateDescriptionPaint()Landroid/text/TextPaint;",
+          "sha256": "21cdc16401e923b487f04269702834bc749f16bccbac266fb4bc3f08bb8e7b7e"
+        },
+        {
+          "signature": ".method private generateOnePaint()Landroid/text/TextPaint;",
+          "sha256": "2dd52d3f5e4d92ec959f6442672c455f4cd7cce66edcf77a9eb8f3ac44c772d3"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "c1c23e1c1ec54bddf0e9f234cda21d67c1f2a0e939b9e57f9ac35535322ea720"
+        },
+        {
+          "signature": ".method public updateTextColors()V",
+          "sha256": "1f9925538466a9e22383fbc503e049664e42a49a8354622ff2c2557e47257621"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/BorderNumView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/FrostedContentView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Frosted RenderNode layers",
+    "note": "dispatchDraw records and composites render nodes, with separate color fills. Verify layer ownership before applying a palette.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "5a195ac26167303d46bea9031998cf20c6b227a5bf83b32b145dfc856ee13175",
+      "methods": [
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "40d797c4e552895ab4269c16cdcb2b81bc0b5d49bcbb9074f7b905b34cc8f6bf"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/TabIconView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "selected/unselected Paint",
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/base/MultiTouchImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Image bitmap and masks",
+    "note": "onDraw renders a bitmap with source and destination rectangles and draws additional mask rectangles. Keep image pixels and preview masks host-owned.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "ce02d212e65439d5866f3ab2bc847fad8239debaa8e7ef33e13e3fc020c76dce",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "6f983ceb9d26d0919985cb6efe4661118de739a31374f76b92ab7b91d22db912"
+        },
+        {
+          "signature": ".method public setImageBackgroundColor(I)V",
+          "sha256": "a31e3a91a60b644fcaa528fe14c968dd54030cc84fa91935fa8b7cb4143d6b20"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/base/NoMeasuredTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/CharSequence;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Stateful text and compound drawables",
+    "note": "Drawable-state changes resolve the text ColorStateList. onDraw uses the resulting color for direct text and also draws compound drawables and Layout content. Preserve state and treat these drawable paths separately.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "283b0622c7dc0088cc4bb2effb757f721452b1b93e344c11e5bb332a2aafd1c5",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "e0a78e3ee566e7c7fcdb09b0fdaec06fcc69f89e01463dd5b4c92242fc884665"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/base/VerticalScrollBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Index text and pressed marker",
+    "note": "Draw helpers separately render index text and circular marks. Inspect active and idle contrast together.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "9f83655b1fb4f361037fb941ced66406281db883fe9ca229a17ec44bf1546238",
+      "methods": [
+        {
+          "signature": ".method public a(Landroid/graphics/Canvas;FFFLandroid/graphics/Paint;I)V",
+          "sha256": "14642529dc6d48ccceb4336b2c5a99fd6add9fd9dbd2d04947ba021e5b5eb99f"
+        },
+        {
+          "signature": ".method public b(Landroid/graphics/Canvas;FFLandroid/graphics/Paint;IZ)V",
+          "sha256": "f2ea6f83cb68caedaa296063a0acdc34dd3b07ea77cb499c8cab56e6b56ab8e8"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "5092183247ecfad56aa683241d843fe1b100b6e68840a460e0fe80cebc37659f"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/SendDataToDeviceProgressBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/mvvmview/markdown/nativeview/selectable/SelectionHandleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Markdown selection handle",
+    "note": "The handle setter updates the Paint used for circles and rectangles. Keep it paired with selection feedback while checking its color provenance.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "09eb0b532911712611595662122887dbd0e77188dcb173b478b71b62493089ea",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "4abe36a5fab427188faac128de44da7dbf8ef18a1ecdbd8e31b69221f3b1ccca"
+        },
+        {
+          "signature": ".method public final setHandleColor(I)V",
+          "sha256": "bd68905494d87305ee6b2516b33db630f18d02e727ede2eb3a084e8629dac3b5"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/mvvmview/markdown/nativeview/selectable/SelectionOverlayView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Markdown selection overlay",
+    "note": "The highlight setter updates the Paint used for clipped selection rectangles. Keep the host selection color pending contrast and ownership checks.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "226c22019d663600828f1cb578b2dffd34fe50b227991e3c286886d9d05e2de3",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "6ecfcb787c96cbf0b499a208106c5a169d17d503924ea7f1508e4d02c5d08506"
+        },
+        {
+          "signature": ".method public final setHighlightColor(I)V",
+          "sha256": "134c07d06fd852cbd1c8bf8608e6674829d9c4835cfee4633fdb515ff016feba"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Conversation highlight and list fills",
+    "note": "The selected child highlight uses a separate Paint updated by setHighLightChildNew. The draw methods also contain other list fills. Preserve the highlight pending state and color provenance verification.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "56784629a622793d40946e6d9ebedc9e6e0e00d1de3355d69ce830fe5930a3f0",
+      "methods": [
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "996f3cabbc4b52e20a89b9db2ccbd165dc3eebea18273ba09fcb1e390bea5745"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "cb507746a542bb00414444b219717ec2ed6db1d3078c25069c880205b81099c6"
+        },
+        {
+          "signature": ".method public final r(Landroid/content/Context;)V",
+          "sha256": "21ca16ece2a0d7ea690854ff5e93c0c710eca8b86bf9e33279a0d757db53b110"
+        },
+        {
+          "signature": ".method public setHighLightChildNew(I)V",
+          "sha256": "d3f312d8b357383a186df7baf16349020f2321baf962c5441714131d2b45f37e"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Recycler conversation highlight and fills",
+    "note": "setHighLightChildNew resolves a host resource for the highlight Paint. Keep list fills and selection feedback separate.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "61a16e31feea59c9d31e2407da21ffb3cb7f214eca598d7af968dcd2964d7012",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "16f84fa3d0cebb9b3bf17744f2666fb05a4cc9cef3bd2d55930cb8104e33c56d"
+        },
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "b3da30052cd305bee52ee0c8662c93eabd467e7e98e75c8d3b0c27ec6c1b3a49"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "a0ffa58d5574cdb107191fb27b90ede1316385ca54fc9fd3d697f3656574d42e"
+        },
+        {
+          "signature": ".method public final setHighLightChildNew(I)V",
+          "sha256": "9ef62e97c6121d3f6353613ecd71ea4888456dcf961f373fdd76a831a1df314c"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/indicator/TitlePageIndicator;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/CharSequence;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Selected and unselected page titles",
+    "note": "onDraw resolves title text colors from o and p while applying page transition geometry. Trace callers before adapting either role.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "596c1649ae567830eac25a600c2cc6cda39545e565bb062fd9349f6fa138bdea",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "b7dd3b5194e788cc0ed2f645ffb3ebbf4f12cbebea31538ee16eb5100e3463b0"
+        },
+        {
+          "signature": ".method public setTextColor(I)V",
+          "sha256": "7256b7a3f51b817457bb516c68b4b174cdb42bbc7b49cbd6fd0ffabc00be3a1e"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "background i only; foreground retained",
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/tools/CustomFitTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Measured text lines and optional drawable",
+    "note": "onDraw writes fitted lines through a dedicated Paint and handles the optional companion drawable separately.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "8a70666a6a0868dbbb5f97f167f5eeb09eaf9afcc93813954a9837336b64bd4d",
+      "methods": [
+        {
+          "signature": ".method public d(Ljava/lang/String;IZII)V",
+          "sha256": "c67e6fdbeab181d51cee55bf913d3891f2e8b8a376e21e221687cb0d5cc5353b"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "e1c5527c0f952966e72c54ef94bcca2b78de9be5d65374dcc95ee25987527a96"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/tools/MaskImageButton;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Inherited status fill and own navigation fill",
+    "note": "Direct APK dispatchDraw confirms C is used for the navigation fill with the parent Paint and geometry y/z/A/B. The exact setter is observed by Monet. Other paths remain outside this finding.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "00bf92140b5383ae20444f07f67b08d69c36d3fd8656947fff1c9b5f751d1bc8",
+      "methods": [
+        {
+          "signature": ".method public dispatchDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "dc0b5fc15df744c4c61e1a42138cd5840eca621c9e185ea7999665a786f265a8"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/MMSwitchBtn;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "switch fields B/C/D",
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/VolumeMeter;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/WeSwitch;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Switch track, thumb and labels",
+    "note": "The draw path uses separate fills and text with enabled-state and animation alpha. Trace field assignments independently before adapting.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "76f6d47cbf68370840cf43ee1788d1d1541b77427a799a4dd62556be998724c1",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "afd1cd1fffd4788a3000f271996ed84eb31bfa24df1aab72076848ddccbbdd09"
+        },
+        {
+          "signature": ".method public onLayout(ZIIII)V",
+          "sha256": "c4117f963423eca1800bcc5231455aa11fc8e3a45ab1033b9adb515f5fca480a"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/cedit/edit/CustomTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/cropview/BorderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/happybubble/BubbleLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Bubble shape and shadow",
+    "note": "onDraw draws separate paths and the class exposes independent bubble and shadow color setters. Trace their inputs separately.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "5234b23ca311ac2083841d4dd6240aa3c97a9dcd462e245b41a776dbdea7d826",
+      "methods": [
+        {
+          "signature": ".method public final a()V",
+          "sha256": "5b8ead2f9be80cfe9dafc52dea5e8576648c4df889e4b7dbe6ce9a36ea2a609b"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "b5c4d8dd99068bc3434a0e0ff75da94cbb1f020b71788a90bd103fac480c4204"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/imageview/WeImageButton;",
+    "calls": [
+      "Landroid/graphics/drawable/Drawable;->setColorFilter(Landroid/graphics/ColorFilter;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Button icon filter and alpha",
+    "note": "onDraw uses SRC_ATOP and independent alpha. Button callers and drawable provenance remain open.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "ca632b9128d80a3d988fc6c86e71a590b5032b7a795d4a32f032a9de2f094ac1",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "07a1179f3c010683f9e0eebe88dd5b1f1183181fecb470b50939e5b8725dee56"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/imageview/WeImageView;",
+    "calls": [
+      "Landroid/graphics/drawable/Drawable;->setColorFilter(Landroid/graphics/ColorFilter;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Native icon filter and alpha",
+    "note": "onDraw clears or applies the drawable filter according to native flags and alpha. The existing exact adapter is limited to verified icon inputs.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "cfd8f27fe8877c6679defc816c171344280dee0a9e8a35f67fda7f6c0cd444dd",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "bccc0cf3798fa07db8c6102847b3cf66c1160eaeee6814af11bb314f7fb912cf"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/loading/MMProgressLoading;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Loading rings and progress arc",
+    "note": "onDraw reads a resource color and field e for distinct circle and arc operations. Preserve the resource and progress roles pending caller review.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "72bd9f62fc08cff3bc18b5d323bae1bec8613e177281a2d66f9e9dc7679d8055",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "23ed13f75db7fef3666201644460d226dd97779f2a32097a776801292d074029"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/progress/RoundCornerProgressBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Progress track and fill",
+    "note": "onDraw uses e and f for separate track and progress strokes. Their callers and assignments require review before selecting palette roles.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "41cee504f3e0a3544584dc1d6d35b25fc3f9938044b78e2fe84b4a931ac70e08",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "18e94d7534bef38836986803b14c54d719aa7016ce6fe9ea850f17596841407f"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/progress/RoundProgressBtn;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Progress circle, arc and markers",
+    "note": "onDraw uses distinct host fields for the circle and progress arc and conditionally draws markers. setProgressColor changes the arc color. Caller provenance remains open.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "5b2a18b396b187aa24faa94191fd18930c7fd95d4d8b5c8736cb1a00f10618b6",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "769dadea899f8f4a9f003c6e52dec6d896e62962427837d9372b9afd5cf7b8bc"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/seekbar/BothSidesSeekBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Range slider strokes",
+    "note": "The synchronized draw path sets its Paint color and draws separate line segments. Trace range and state roles before adapting.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "3e1bb7e6378bf1157c8b81b4010affeda66c2cae6e18e2a65072e84f96825d6f",
+      "methods": [
+        {
+          "signature": ".method public declared-synchronized onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "f54383d1fa7b336ed5a035c2d7c3dde41eb7bd4b14488dd68a44fbefba1f421a"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/textview/FadeEdgeTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Text fade shader",
+    "note": "onDraw applies a shader on the overflow path. Preserve the fade alpha when tracing its text color.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "7db900da2eed1b13bb2afcdd25cb325aaaf0563211a3f0bf924c11f21c851fcf",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "313efacb907257561c63a589e544e7cbc1a5064e467f030371de7d2b6ebf3472"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/textview/MMShadowTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Text background compositing",
+    "note": "onDraw combines a rounded rectangle with Paint transfer modes. Trace the background role separately from the text.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "cc0ef87132edd25220ab4f5e45115b6db51a84d143e280453da023ee91769a6d",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "ce52b5a401bf9f92310823aed0496aef2064bb942bb93afa7aec95531a4412f7"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/view/footer/SelectColorBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Original color swatches and their outline",
+    "note": "The constructor supplies a palette with optional resource override. onDraw uses i[] for swatch fills and a white outline with selection-dependent geometry. Keep this palette path host-owned.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "6d3ecc02caa988edac00fa07ad16308c1674187363b024148ea2f59e81549bc0",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "sha256": "665888f02691efa3f2de007cae33cf2df593e41c818be7a62af00a602e045c2f"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "e3177df9fa70621c476a538c569b8e68313deada2ea78cfe7fa362b4504b9616"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/mm/view/item/FloatLayerItem;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/wallet_core/keyboard/WcPayKeyboardAnimationActionButton;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/wepicker/view/PickerTextView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tencent/mm/zoomimage/ZoomImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Zoom preview path and stroke",
+    "note": "onDraw includes separate path and rounded draws. Preserve picture rendering and trace the explicit stroke setter independently.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "72406a2ebfd406f43841a122ccba4538144fcbda731d00890ff7b779e45ad4d2",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "bc8963118d66daf26b8a75dcad23ac4b9c62ecda91bf425c3adfad3de5867988"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "5a7c9e09bbe6845c21604f15ceafb09d61e96cdede33e67bbdc1fae7cf034172"
+        },
+        {
+          "signature": ".method public final setStrokeColor(I)V",
+          "sha256": "4e0e7e28ebb116dc685274a302644d7400760c4e4f03e271e91b8c0b538983b9"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText([CIIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Custom text, links and spans",
+    "note": "onDraw delegates to Layout or renders text runs and replacement spans. ForegroundColorSpan and ClickableSpan update their own drawing state. Keep the existing verified base-text handling separate from span colors.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "8770e009e53eb42e423a558ce7f84af7e014948051acf1d8c014d213cb96823d",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "0be991730c8f41f98254121d63cbcf3d8a91923c112d84585919cb91895a61f3"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/rtmp/ui/FocusIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Camera focus rectangle",
+    "note": "onDraw paints a focus rectangle. Preserve the camera feedback path.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "5e6fd551989bae45d563ac1c1593e3b2fe4dd92c672f7ade6adb8396c5470bcf",
+      "methods": [
+        {
+          "signature": ".method public constructor <init>(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+          "sha256": "467e3660c9b0dd48f850d9eb9a619e065d4d3078058206077a0c8eef8917c3b8"
+        },
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "311782f98a9b2924555705ed3b01c993f594f4f855566897d8bc423b8a6674d0"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lcom/tencent/youtu/ytagreflectlivecheck/ui/YTReflectLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tenpay/android/wechat/TempSecureEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcom/tenpay/android/wechat/TenpaySecureEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcq3/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lcq3/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Ldq3/b0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Ldz0/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lfq3/e;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lfs/j;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lfs/s;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lg11/m1;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lhz1/q;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lil4/q2;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lio/flutter/embedding/android/FlutterImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "Flutter frame bitmap",
+    "note": "onDraw submits a bitmap from the Flutter rendering path. Preserve the frame pixels.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "9320d31320a043d0d0d8329785085b555e4ac21733a8856004a413a664d01040",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "6d6418bb39b3727f464a9d74fecea3e8a87f9ac23b4ad2f934be64363f5845b1"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lj00/g;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lji5/m;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lju5/v;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lk14/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lk24/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lk24/m;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lk24/v;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lk75/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lml5/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lml5/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lms2/l0;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lmu1/t2;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lnf3/o;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lnf3/q5;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lnm5/y2;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Loi4/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lon5/c0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lon5/g;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lon5/k1;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lon5/n;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Loo/n;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lorg/libpag/PAGImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PARTIAL_REVIEWED",
+    "known_path": "PAG frame bitmap",
+    "note": "onDraw applies transformation matrices and draws a frame bitmap. Preserve animation pixels and transforms.",
+    "direct_evidence": {
+      "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+      "decoded_methods_sha256": "d0f869e62e5f1cb1355935681a5e0404e6b9def09269a4e63753959a31a789c3",
+      "methods": [
+        {
+          "signature": ".method public onDraw(Landroid/graphics/Canvas;)V",
+          "sha256": "211dc139b7b3c7df69161038f96dc721573a6bf9ccea983152e6a0f8dbbca560"
+        }
+      ]
+    }
+  },
+  {
+    "class": "Lov5/g;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lov5/h;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lov5/l;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lov5/m;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lov5/n;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lov5/o;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lq22/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lqv5/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lr83/e;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lus3/e;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Lvv5/u0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Ly05/r1;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  },
+  {
+    "class": "Ly30/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "known_path": null,
+    "note": "A Canvas call is a review candidate, not proof of UI chrome; media/chart/artwork must be classified from method bodies."
+  }
+]

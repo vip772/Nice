@@ -1,0 +1,14 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS cold launcher/decor-context and active chat windows before bootstrap; foreign window rejected
+PASS 120 semantic rows / 24 repeated writes: zero temporary journal states or queued work
+PASS 24 cached-row detach/rebind cycles and immediate reattachment without unrelated journal scans
+PASS 64 dirty bubble roots coalesce within the chat subtree and leave unrelated content unvisited
+PASS 64 clipped roots retain viewport entry coverage without unrelated full-window scans
+PASS chat canvas in-place native color updates, retint and compare-only restoration
+PASS 80 repeated setters reuse mapping and preserve semantic updates
+PASS 24 raw recycler attach/detach cycles: synchronous paired color, targeted recovery, no growth
+PASS translucent system bars, late opaque native update and latest-baseline restoration
+PASS partial Neat/background/title writes preserve rollback and native failure diagnostics
+PASS GONE-only clip overflow: 120 scroll events schedule zero work, layout visibility change still themes
+performance_exit=0

@@ -104,6 +104,29 @@ final class MonetNativeChecks {
             int statusColor = MonetPalette.custom(0xff6750a4, false).color(MonetPalette.Role.STATUS_BAR);
             check(statusFrame.backgroundColor() == statusColor && edgeFrame.backgroundColor() == statusColor,
                     "opaque regular and edge-to-edge status paints both follow status role");
+            int navigationColor = MonetPalette.custom(0xff6750a4, false).color(MonetPalette.Role.NAVIGATION_BAR);
+            check(edgeFrame.navigationColor() == navigationColor, "edge navigation painter receives separate semantic role");
+            edgeFrame.setNavigationBarBackgroundColor(0xfff7f7f7);
+            check(edgeFrame.navigationColor() == navigationColor, "late navigation painter update recolors synchronously");
+            edgeFrame.setNavigationBarBackgroundColor(0x33000000);
+            check(edgeFrame.navigationColor() == 0x33000000, "navigation scrim retains native alpha");
+            edgeFrame.setNavigationBarBackgroundColor(0xfff7f7f7);
+            c.activity.getWindow().setNavigationBarColor(0);
+            c.root.setSystemUiVisibility(c.root.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            edgeFrame.y = 0;
+            edgeFrame.setNavigationBarBackgroundColor(0xffededed);
+            check((c.root.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) == 0,
+                    "zero-area native rectangle preserves transparent-window icon policy");
+            edgeFrame.y = 24;
+            edgeFrame.setNavigationBarBackgroundColor(0xfff7f7f7);
+            check((c.root.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) != 0,
+                    "visible light native rectangle pairs dark navigation icons");
+            MonetSurfaceHandoff.suspendBars(c.activity);
+            check(edgeFrame.navigationColor() == 0xfff7f7f7, "immersive handoff restores latest native navigation color");
+            edgeFrame.setNavigationBarBackgroundColor(0xffdddddd);
+            check(edgeFrame.navigationColor() == 0xffdddddd, "suspended navigation writer remains host-owned");
+            MonetSurfaceHandoff.resumeBars(c.activity); c.pump();
+            check(edgeFrame.navigationColor() == navigationColor, "resume rethemes native navigation rectangle");
             int writes = Hooks.calls.getOrDefault(STATUS_WRITE, 0);
             statusFrame.T(0xffededed, false, true);
             check(Hooks.calls.getOrDefault(STATUS_WRITE, 0) == writes + 1 && statusFrame.backgroundColor() == statusColor,
@@ -174,6 +197,7 @@ final class MonetNativeChecks {
                     "disable restores both NeatTextView foreground consumers");
             check(tabIcon.getImageBitmap() == tabBitmap && chatBackground.getImageBitmap() == chatMedia,
                     "close never rewrites opaque tab/chat media");
+            check(edgeFrame.navigationColor() == 0xffdddddd, "disable restores latest navigation baseline after handoff");
             check(statusFrame.backgroundColor() == 0xffededed && edgeFrame.backgroundColor() == 0xffededed,
                     "disable compare-restores native status paints");
         }
@@ -184,8 +208,36 @@ final class MonetNativeChecks {
         chatImageHandoff();
         nativeTabPaints();
         nativeRepaintSignals();
+        navigationModes();
     }
 
+    private static void navigationModes() {
+        for (boolean dark : new boolean[]{false, true}) try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c); c.configuration.put(MonetSettings.MODE.id(), dark ? MonetSettings.DARK : MonetSettings.LIGHT);
+            c.activity.getWindow().setNavigationBarColor(0);
+            int original = dark ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0;
+            c.root.setSystemUiVisibility(original);
+            var edge = new EdgeToEdgeWrapperLayout(c.activity); c.root.addView(edge);
+            c.enable();
+            int wanted = MonetPalette.custom(0xff6750a4, dark).color(MonetPalette.Role.NAVIGATION_BAR);
+            check(edge.navigationColor() == wanted, "light/dark native navigation role");
+            check((c.root.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+                    == (dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR), "light/dark native navigation icon contrast");
+            edge.y = 0; edge.setNavigationBarBackgroundColor(0xffededed);
+            check((c.root.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) == original,
+                    "navigation rectangle disappearance restores native icon flags");
+            edge.fixtureInsets(20, 0); edge.z = 20; edge.setNavigationBarBackgroundColor(0xffededed);
+            check((c.root.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+                    == (dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR), "landscape left navigation rectangle pairs icons");
+            edge.fixtureInsets(0, 20); edge.A = 20; edge.setNavigationBarBackgroundColor(0xffededed);
+            check(edge.navigationColor() == wanted, "landscape right navigation rectangle stays themed");
+            c.disable();
+            check(edge.navigationColor() == 0xffededed &&
+                    (c.root.getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) == original,
+                    "light/dark disable restores native paint and flags");
+        }
+        System.out.println("PASS native navigation light/dark, zero-area, left/right geometry, icon pairing and compare restoration");
+    }
     private static void nativeRepaintSignals() {
         try(var c=new MonetRuntimeChecks.Case()) {
             custom(c);var palette=MonetPalette.custom(0xff6750a4,false);

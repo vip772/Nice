@@ -1,0 +1,2301 @@
+[
+  {
+    "class": "Landroidx/appcompat/widget/SwitchCompat;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Landroidx/compose/ui/tooling/ComposeViewAdapter;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Landroidx/constraintlayout/widget/ConstraintLayout;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Landroidx/constraintlayout/widget/Placeholder;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Landroidx/viewpager/widget/PagerTabStrip;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lau5/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lau5/j;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lb76/u;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lbu2/l;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lci2/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/davemorrissey/labs/subscaleview/view/SubsamplingScaleImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/cloud/huiyan/view/HuiYanReflectLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/cloud/huiyan/view/LoadingFrontAnimatorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/map/craft/card/QMCCameraPlayButton$PlayIconView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/map/craft/card/QMCTransitTopologyView$ArrowView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mapsdk/internal/qq;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/LargeTouchableAreasItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/d4;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/le;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatroom/ui/r4;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/chatting/widget/RoundClipFrameLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/danmaku/render/NativeDanmakuView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/dynamicbackground/view/GradientColorBackgroundView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ecs/rich_text/EcsRichTextButtonView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/chatbot/brand/ui/view/FadeEdgeLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/ecs/card/view/EcsShopCardAvatarContainerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/feature/ecs/card/view/EcsShopCardPosterView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/live/core/view/DebugCanvasView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/panel/clip/ClipStorylineCursor;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/panel/clip/timeline/TimelineAdapterInnerContainer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/AdjustSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/MJSlidingTabLayout;",
+    "calls": [
+      "Landroid/graphics/drawable/GradientDrawable;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/MJWaveformView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/SectionSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/movie_composing/widgets/wheel_picker/HorizontalScaleWheelPicker;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/shoot_composing/FlashMaskView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/shoot_composing/crop/CropDrawView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/mj_publisher/finder/widgets/MCProgressImageView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/open_voice_control/debug/A2AVolumeBarView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/picker/base/view/WheelView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/canvas/widget/MCanvasView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/game/preload/ui/BootstrapProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(ILandroid/graphics/PorterDuff$Mode;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/jsapi/video/danmu/DanmuView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/keylogger/stepview/VerticalStepViewIndicator;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/widget/actionbar/AppBrandCapsuleFrameLayoutWithHotspot;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/appbrand/widget/picker/YANumberPicker;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/ball/view/FloatBallRoundCornerFrameLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPaint(Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/battery/stats/chart/SimpleLineChart;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/bizui/widget/BizTagTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/brandservice/ui/profile/BizDragHeaderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/card/ui/v2/CardLabelTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/card/ui/view/CircularImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/card/widget/CardTagTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/component/editor/model/nativenote/manager/WXRTEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/downloader_app/ui/AppIconView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/downloader_app/ui/ProgressImageView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorClipView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorEditableText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorTextColorView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emoji/editor/widgets/EmojiEditorTrimView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/EditorOutsideView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/EmojiEditorItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/emojicapture/ui/editor/TextEditorItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/exdevice/ui/ExdeviceStepChartView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/facedetect/views/FaceDetectDecorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/facedetect/views/FaceNumberItemView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/facedetectaction/ui/FaceActionMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/convert/PathView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/mic/view/PotholingImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/util/CommonCircleIndicator;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderGradientAlphaImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveAvatarGroupLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveCommentRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveShadeView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/FinderLiveSkewView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/SiriBubbleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/view/wd;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/widget/FinderLiveAnchorHeaderEcMarqueeView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/live/widget/bulletcommet/FlashFlightConstraintLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/megavideo/topstory/DoubleLayerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/nearby/ui/special/view/FrameworkCircleAnimView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/ui/slideprofile/debug/SlideProfileDebugHudView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/AppMsgShopCardImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FadeNeatTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FinderLikeDrawer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FinderLiveShoppingCouponView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/FinderStrokeShadowTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/LiveMarqueeTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/PageIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/ShopCardAvatarContainerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/image/FinderRoundedBorderImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/finder/view/indictor/FinderPageIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/BlurView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/FaceFlashReflectMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V",
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/FaceReflectMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V",
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/flash/view/ReflectProgressCircleView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/fts/ui/e3;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/fts/ui/voice/EducationGradientMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/fts/ui/z1;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/gallery/view/TouchableGalleryScrollBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/commlib/view/CycleProgressView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/media/TextViewWithBottomLine;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/ui/GameRoundImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/widget/TextProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/game/widget/TextViewWithBorder;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/ipcall/ui/IPCallCountryCodeScrollbar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/lite/ui/LivePhotoTrimSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/location/ui/PoiPoint;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/location/ui/VolumeMeter;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/luckymoney/f2f/ui/LuckyAvatarParticleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/luckymoney/ui/FixedAlignRightLabelEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/masssend/ui/MassMaskAnimLinearLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/segment/EditSliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/segment/SegmentClipWindow;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/segment/SliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mmsight/ui/progressbar/MMSightProgressBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/music/ui/LyricView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/music/ui/view/MusicPlayerLyricView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/view/FrameListView2;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/view/MusicMvMarqueeTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/view/SliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/widget/MvFrameListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/mv/ui/widget/RangeSliderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/palm/ui/PalmPrintVerifyMask;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/profile/l0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/profile/ui/tab/view/BizProfilePicTabRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/profile/ui/tab/view/GradientBackgroundRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/progress/HorizontalSubProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/zoom/ZoomFactorRulerContainer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/plugin/zoom/ZoomFactorRulerView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/RecordBubbleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/WxCropOperationLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/AudioWaveView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/EditorFrameView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/PhotoEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/PhotoTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/RoundCornerAudioWaveView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/music/component/MusicClipRangeBarView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/recordvideo/ui/editor/view/TextColorSelector;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/remittance/mobile/ui/w;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/ui/StrokedImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/MultiRectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/RectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/RoundedCornerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/scanner/view/ScanProductDetectRectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/setting/ui/widget/FontSelectorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/timeline/item/flipcard/AlphaMaskLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/adscratchcard/AdScratchCoverView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(ILandroid/graphics/PorterDuff$Mode;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/danmuview/AdBulletScreenView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/dragad/AdDragViewContainer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ad/widget/twistad/RoundBorderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/chart/view/RadarDataLayer;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/chart/view/RadarGrid;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/widget/CircularImageView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/MaskImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/QTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/TouchImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/view/ImageIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsDrawGestureView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsRatioView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sns/ui/widget/SnsTextProgressBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/sport/ui/SportChartView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/taskbar/ui/TaskBarBottomView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/plugin/timecrop/TimeCropSliderSeekBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/thumb/EditFrameListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/thumb/FrameListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/timelineeditor/view/TimelineEditorDragRectView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/widget/FinderPreviewView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/vlog/ui/widget/PhotoMaskView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/voiceprint/ui/VoicePrintVolumeMeter;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/walletlock/gesture/ui/widget/PatternLockView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/websearch/view/CircleToSearchCropperView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/websearch/webview/BaseWebSearchWebView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/webview/luggage/RedDotView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/webview/ui/tools/widget/FontChooserView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/plugin/wenote/model/nativenote/manager/WXRTEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/ChattingUILayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/jh;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/q9;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/pluginsdk/ui/tools/ScrollControlRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/transvoice/ui/RingView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/transvoice/ui/SoundWaveView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(FFFFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/AddressView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/CharSequence;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;IIFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/BorderNumView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/FrostedContentView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/TabIconView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/base/MultiTouchImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/base/NoMeasuredTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/CharSequence;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/base/VerticalScrollBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/SendDataToDeviceProgressBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/mvvmview/markdown/nativeview/selectable/SelectionHandleView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/chatting/viewitems/mvvmview/markdown/nativeview/selectable/SelectionOverlayView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/ConversationListView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/indicator/TitlePageIndicator;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/CharSequence;IIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/tools/CustomFitTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/tools/MaskImageButton;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/MMSwitchBtn;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/VolumeMeter;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/WeSwitch;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/cedit/edit/CustomTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/cropview/BorderView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/happybubble/BubbleLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/imageview/WeImageButton;",
+    "calls": [
+      "Landroid/graphics/drawable/Drawable;->setColorFilter(Landroid/graphics/ColorFilter;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/imageview/WeImageView;",
+    "calls": [
+      "Landroid/graphics/drawable/Drawable;->setColorFilter(Landroid/graphics/ColorFilter;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/loading/MMProgressLoading;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/progress/RoundCornerProgressBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/progress/RoundProgressBtn;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/seekbar/BothSidesSeekBar;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/textview/FadeEdgeTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/ui/widget/textview/MMShadowTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/view/footer/SelectColorBar;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/view/item/FloatLayerItem;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/wallet_core/keyboard/WcPayKeyboardAnimationActionButton;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/wepicker/view/PickerTextView;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/mm/zoomimage/ZoomImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText([CIIFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/rtmp/ui/FocusIndicatorView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tencent/youtu/ytagreflectlivecheck/ui/YTReflectLayout;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColorFilter(Landroid/graphics/ColorFilter;)Landroid/graphics/ColorFilter;"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tenpay/android/wechat/TempSecureEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcom/tenpay/android/wechat/TenpaySecureEditText;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcq3/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lcq3/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Ldq3/b0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Ldz0/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lfq3/e;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lfs/j;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lfs/s;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lg11/m1;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lhz1/q;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lil4/q2;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lio/flutter/embedding/android/FlutterImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lj00/g;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lji5/m;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lju5/v;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lk14/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lk24/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lk24/m;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lk24/v;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lk75/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lml5/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lml5/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lms2/l0;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lmu1/t2;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lnf3/o;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lnf3/q5;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lnm5/y2;",
+    "calls": [
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Loi4/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lon5/c0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lon5/g;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lon5/k1;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lon5/n;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Loo/n;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lorg/libpag/PAGImageView;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lov5/g;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lov5/h;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lov5/l;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lov5/m;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lov5/n;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lov5/o;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lq22/b;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lqv5/c;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lr83/e;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lus3/e;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Lvv5/u0;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawRect(Landroid/graphics/RectF;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Paint;->setColor(I)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Ly05/r1;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  },
+  {
+    "class": "Ly30/a;",
+    "calls": [
+      "Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V",
+      "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+    ],
+    "status": "PENDING_SEMANTIC_REVIEW",
+    "note": "Static candidate discovery is not semantic review or runtime coverage."
+  }
+]

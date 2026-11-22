@@ -33,6 +33,7 @@ final class MonetWindowChecks {
 
     static void run() throws Throwable {
         var scenarios = List.of(
+                new Scenario("startup window retains native colors", MonetWindowChecks::startupWindow),
                 new Scenario("application decor after Activity resume", () -> decor(false)),
                 new Scenario("wrapped application decor at Launcher bootstrap", () -> decor(true)),
                 new Scenario("mixed context descendants and foreign boundaries", MonetWindowChecks::mixedTree),
@@ -52,6 +53,21 @@ final class MonetWindowChecks {
         if (aggregate.getSuppressed().length != 0) throw aggregate;
     }
 
+    private static void startupWindow() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            c.enable();
+            var splash = new com.tencent.mm.app.WeChatSplashActivity(c.app);
+            var root = (ViewGroup) splash.getWindow().getDecorView();
+            root.setBackground(new ColorDrawable(0xff000000));
+            var label = label(splash); root.addView(label);
+            int status = splash.getWindow().getStatusBarColor();
+            c.app.resume(splash); c.pump();
+            assertNative(label, "startup child must keep native colors");
+            check(color(root) == 0xff000000 && root.tags() == 0, "startup root must remain untouched");
+            check(splash.getWindow().getStatusBarColor() == status, "startup status bar must remain native");
+        }
+    }
     private static void custom(MonetRuntimeChecks.Case c) {
         c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
         c.configuration.put(MonetSettings.MODE.id(), MonetSettings.LIGHT);

@@ -112,6 +112,10 @@ public final class Hooks {
  public LauncherUI(android.app.Application a){this(a,null);}public LauncherUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);current=this;}
  public static LauncherUI getInstance(){return current;}
 }''',
+"com/tencent/mm/app/WeChatSplashActivity.java":"""package com.tencent.mm.app;
+public class WeChatSplashActivity extends android.app.Activity {
+ public WeChatSplashActivity(android.app.Application app){super(app);}
+}""",
 "com/tencent/mm/ui/LauncherUIBottomTabView.java":'''package com.tencent.mm.ui;
 import android.content.Context;import android.view.ViewGroup;import fixture.Hooks;import java.util.function.IntConsumer;
 public class LauncherUIBottomTabView extends ViewGroup {
@@ -298,7 +302,7 @@ public class NeatTextView extends View {
  private final ViewTreeObserver observer=new ViewTreeObserver();public boolean fixtureOffscreen;public int fixtureVisibleRectReads;
  public ViewTreeObserver getViewTreeObserver(){return getRootView().observer;}
  public boolean getGlobalVisibleRect(android.graphics.Rect bounds){fixtureVisibleRectReads++;return isShown()&&!fixtureOffscreen;}
- public void postInvalidateOnAnimation(){} public void invalidateDrawable(Drawable who){invalidate();}
+ public int getMeasuredWidth(){return 1080;}public int getMeasuredHeight(){return 1920;}public void postInvalidateOnAnimation(){} public void invalidateDrawable(Drawable who){invalidate();}
  public View getRootView(){View root=this;while(root.parent!=null)root=root.parent;return root;}
  private ViewGroup.LayoutParams layoutParams; public ViewGroup.LayoutParams getLayoutParams(){return layoutParams;} public void setLayoutParams(ViewGroup.LayoutParams value){layoutParams=value;} public Display getDisplay(){return isAttachedToWindow()?Display.DEFAULT:null;}
  public android.os.IBinder getWindowToken(){return getRootView().windowToken;}
@@ -401,7 +405,12 @@ for package, kind in [("groupbar", "GroupBar"), ("home", "HomeExtension"), ("sid
 public final class {kind}Surface {{ public interface Root {{}} public static boolean contains(android.view.View v){{while(v!=null){{if(v instanceof Root)return true;v=v.getParent() instanceof android.view.View parent?parent:null;}}return false;}} }}'''
 
 SOURCES["com/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout.java"] = '''package com.tencent.mm.ui.statusbar; public class DrawStatusBarFrameLayout extends android.view.ViewGroup {public static boolean v=true;private int i=0xffededed,h=24,m;private boolean n;private android.graphics.Paint g=new android.graphics.Paint();public int original=0xffededed;public DrawStatusBarFrameLayout(android.content.Context c){super(c);}public void T(int color,boolean foreground,boolean overlay){try{var m=DrawStatusBarFrameLayout.class.getDeclaredMethod("T",int.class,boolean.class,boolean.class);fixture.Hooks.invoke(fixture.Hooks.installed.get(m),m,this,new Object[]{color,foreground,overlay},a->{original=(Integer)a[0];i=original;n=(Boolean)a[1];return null;});}catch(Throwable t){if(t instanceof RuntimeException e)throw e;if(t instanceof Error e)throw e;throw new RuntimeException(t);}}public int backgroundColor(){return i;}public boolean foregroundMode(){return n;}}'''
-SOURCES["com/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout.java"] = "package com.tencent.mm.ui.widget; public class EdgeToEdgeWrapperLayout extends com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout {public EdgeToEdgeWrapperLayout(android.content.Context c){super(c);}}"
+SOURCES["com/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout.java"] = """package com.tencent.mm.ui.widget;
+public class EdgeToEdgeWrapperLayout extends com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout {
+ private int C=0xffededed; public int y=24,z,A; private e3.d B=new e3.d(); public EdgeToEdgeWrapperLayout(android.content.Context c){super(c);}
+ public int navigationColor(){return C;} public void fixtureInsets(int left,int right){B.a=left;B.c=right;}
+ public void setNavigationBarBackgroundColor(int color){fixture.Hooks.call(EdgeToEdgeWrapperLayout.class,"setNavigationBarBackgroundColor",int.class,this,color,a->{C=(Integer)a[0];return null;});}
+}"""
 
 # Reuse the independently verified Android drawable API doubles, preserving the host,
 # Intent int[] transport and all Monet fixture counters above. No production substitution.
@@ -427,3 +436,5 @@ SOURCES["android/text/method/MovementMethod.java"] = "package android.text.metho
 SOURCES["com/nice/mm/runtime/host/groupbar/GroupBarServices.java"] = "package com.nice.mm.runtime.host.groupbar;public class GroupBarServices {public static void refreshTheme(){}}"
 SOURCES["com/nice/mm/runtime/host/home/HomeServices.java"] = "package com.nice.mm.runtime.host.home;public class HomeServices {public static void refreshTheme(){}}"
 SOURCES["com/nice/mm/runtime/host/sidepanel/PanelServices.java"] = "package com.nice.mm.runtime.host.sidepanel;public class PanelServices {public static void refreshTheme(){}}"
+
+SOURCES["e3/d.java"] = "package e3; public final class d {public int a,c;}"

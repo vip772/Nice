@@ -1,0 +1,14 @@
+{
+  "apk": "/sdcard/Download/\u5fae\u4fe18078.apk",
+  "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "classes": 249909,
+  "transitive_families": {
+    "activities": 2047,
+    "fragments": 296,
+    "views": 3712,
+    "drawables": 126
+  },
+  "render_entrypoints": 2302,
+  "note": "Static discovery only, NOT verified rendering coverage. Framework anchors account for Android implementations outside DEX."
+}
+EXIT=0

@@ -12,6 +12,14 @@ public final class MonetColorPolicy {
 
     private MonetColorPolicy() { }
 
+    /** Verified 3180 startup windows own artwork and system-bar presentation. */
+    public static boolean startupPage(String name) {
+        return name.equals("com.tencent.mm.app.WeChatSplashActivity")
+                || name.equals("com.tencent.mm.app.WeChatSplashFallbackActivity")
+                || name.equals("com.tencent.mm.splash.SplashActivity")
+                || name.equals("com.tencent.mm.splash.SplashFallbackActivity")
+                || name.equals("com.tencent.mm.splash.SplashHackActivity");
+    }
     public static boolean excludedPage(String name) {
         for (String fragment : EXCLUDED) {
             for (int offset = 0, limit = name.length() - fragment.length(); offset <= limit; offset++)

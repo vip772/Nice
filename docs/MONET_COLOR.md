@@ -1,6 +1,8 @@
 # 莫奈取色
 
-当前版本 Nice 1.0.95（104），入口「功能 → 美化功能 → 莫奈取色」，独立、默认关闭，仅适配微信8.0.78（3180）主进程。
+> 本轮已修复启动窗口准入、导航区绘制、置顶分组背景可见性及色板层次。SDK/API102 与定向 JVM 回归通过。微信 8.0.78/3180 的 269 个 Canvas 候选类已完成直接方法索引，其中 73 个取得部分语义结论，196 个仍待核实，实机验收待执行。详见[本轮审查](evidence/monet-color/systematic-review/REVIEW.md)。
+
+当前仓库版本 Nice 1.0.97（106），入口「功能 → 美化功能 → 莫奈取色」，独立、默认关闭，仅适配微信8.0.78（3180）主进程。
 
 本版按当前微信APK定位离屏入聊首录与资料页承托层漏色：已确认、已附着且显示的聊天行在入场位移显现前整批准备；好友资料页的双色及透明九宫格、原生动作蓝和SVG Paint配对接入。本轮继续按微信8.0.78/3180 DexSQL 证据补齐资料页顶部 `DrawStatusBarFrameLayout`／`EdgeToEdgeWrapperLayout` 自绘状态区，并让置顶分组的 `TaskBarBottomView` 底色参与透明交接和莫奈语义色。详见[本轮修复审查](evidence/monet-color/status-groupbar/REVIEW.md)及[资料页审查](evidence/monet-color/visible-profile/REVIEW.md)；此前[1.0.94完整UI审查](evidence/monet-color/complete-ui/REVIEW.md)与[1.0.92预绘制修复](evidence/monet-color/first-visible/REVIEW.md)保留历史范围。新版真实首帧像素、ART／R8及长期流畅度仍待实机验收。
 
@@ -32,7 +34,7 @@
 
 ## 生命周期与开销
 
-全部Hook由FeatureContext管理，最大31修改／11成功观察、45通用句柄、3个转交句柄、单个调色任务。新增入口有真实预算，不改变RuntimeServices通用独占或修改共享白名单。
+全部 Hook 由 `FeatureContext` 管理。预算为 31 个修改目标、13 个成功观察、47 个通用句柄和 3 个转交句柄，总句柄上限为 49，调色任务上限为 1。
 
 - 4MiB颜色恢复账本、2048弱视图、16弱窗口、32共用绘制／退休根、384可见候选、48层及4096遍历上限保持。
 - 待绘批次先完整检查预算再应用，包含已确认聊天列表内已附着、显示但被入场位移裁剪的行；其他页面保留原可见裁剪。拒绝时零前缀、原生继续绘制，真实新事件才再试。极端复杂页面可能保持原色。

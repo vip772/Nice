@@ -99,6 +99,10 @@ public final class MonetSettingChecks {
         }
         var light = MonetPalette.custom(0xff6750a4, false);
         var dark = MonetPalette.custom(0xff6750a4, true);
+        for (boolean night : List.of(false, true)) {
+            check(!MonetPalette.systemColorName(Role.BACKGROUND, night).equals(
+                    MonetPalette.systemColorName(Role.SURFACE, night)), "system containers retain distinct tones");
+        }
         check(!light.equals(dark), "different modes");
         check(light.color(Role.PRIMARY) != MonetPalette.custom(0xff00ff00, false).color(Role.PRIMARY), "seed changes theme");
         check(MonetPalette.systemColorName(Role.PRIMARY, false).equals("system_accent1_600"), "light system accent");

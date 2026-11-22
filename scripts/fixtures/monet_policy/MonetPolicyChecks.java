@@ -9,6 +9,9 @@ public final class MonetPolicyChecks {
         if (!value) throw new AssertionError(message);
     }
     public static void main(String[] args) {
+        check(MonetColorPolicy.startupPage("com.tencent.mm.app.WeChatSplashActivity"), "splash must retain native presentation");
+        check(MonetColorPolicy.startupPage("com.tencent.mm.splash.SplashFallbackActivity"), "fallback splash boundary");
+        check(!MonetColorPolicy.startupPage("com.tencent.mm.ui.LauncherUI"), "home remains themed");
         int[] semantics = {0xffdb3028, 0xff123456, 0xffb00020, 0xfff59e0b, 0xff2468ac};
         for (boolean dark : new boolean[]{false, true}) {
             MonetPalette palette = MonetPalette.custom(0xff6750a4, dark);

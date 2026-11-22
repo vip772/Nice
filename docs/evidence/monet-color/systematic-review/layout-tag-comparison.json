@@ -1,0 +1,10 @@
+{
+  "resources_arsc_sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6",
+  "resource_ids": 7188,
+  "compiled_layouts": 7267,
+  "decoded_layouts": 7267,
+  "matching_layouts": 7267,
+  "compiled_only": 0,
+  "decoded_only": 0,
+  "comparison": "Multiset of resource names and ordered element tags. Attributes and exact configuration mappings are outside this comparison."
+}

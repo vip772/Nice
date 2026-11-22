@@ -1,0 +1,5 @@
+PASS production Drawable adapter compiles against Android SDK
+PASS actual MonetDrawableTheme: 12 cases (including three selector variants)
+PASS actual MonetDrawableTheme: Android 8.1 int[] gradient contract
+SDK signatures and JVM Drawable properties passed. Android ART and rendering remain unverified.
+EXIT=0

@@ -64,6 +64,34 @@ public final class PinnedGroupInstallChecks {
         a.close(); b.close();
         } finally { android.os.Looper.fixtureMainThread = false; }
     }
+    // Execute the real Session visibility/binding method, without constructing unrelated Android widgets.
+    private static void sessionBackdropChecks(Application application) throws Exception {
+        android.os.Looper.fixtureMainThread = true;
+        try {
+            Class<?> runtimeType = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarRuntime");
+            Class<?> sessionType = Class.forName(runtimeType.getName() + "$Session");
+            var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); unsafeField.setAccessible(true);
+            var allocator = (sun.misc.Unsafe) unsafeField.get(null);
+            Object session = allocator.allocateInstance(sessionType);
+            var first = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
+            Class<?> contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
+            var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
+            Object binding = constructor.newInstance(first.getClass());
+            var forTaskBar = contract.getDeclaredMethod("forTaskBar", Object.class); forTaskBar.setAccessible(true);
+            AutoCloseable owner = (AutoCloseable) forTaskBar.invoke(binding, first);
+            var backdrop = sessionType.getDeclaredField("backdrop"); backdrop.setAccessible(true); backdrop.set(session, owner);
+            var sync = sessionType.getDeclaredMethod("syncBackdropVisible", boolean.class); sync.setAccessible(true);
+            sync.invoke(session, true);
+            check(first.y.fixtureColor() == 0x00d8d8d8, "actual Session activates existing background owner");
+            int writes = first.y.nativeWrites;
+            for (int i = 0; i < 120; i++) sync.invoke(session, true);
+            check(first.y.nativeWrites == writes, "stable Session visibility causes no repeated native writes");
+            sync.invoke(session, false);
+            check(first.y.fixtureColor() == 0xffd8d8d8, "actual Session hides and restores background owner");
+            var release = sessionType.getDeclaredMethod("releaseBackdrop"); release.setAccessible(true); release.invoke(session);
+            check(backdrop.get(session) == null, "actual Session releases background lease");
+        } finally { android.os.Looper.fixtureMainThread = false; }
+    }
     public static void main(String[] args) throws Exception {
         FeatureDefinition definition = RuntimeHookChecks.definition("pinned_groups");
         for (int cycle = 0; cycle < 25; cycle++) {
@@ -79,6 +107,7 @@ public final class PinnedGroupInstallChecks {
             registry.apply(config, 3180);
             check(registry.states().get("pinned_groups").equals("ENABLED"));
             backdropChecks(new Application());
+            sessionBackdropChecks(new Application());
             Object previous = active();
             check(previous != null && RuntimeHookChecks.hooks.size() > 20 && RuntimeHookChecks.hooks.size() < 60);
             int count = RuntimeHookChecks.hooks.size();

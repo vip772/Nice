@@ -1,0 +1,20 @@
+Production sources: Git 70862bbfd1b7ab9bae43f5972d4e2fe85a35d4be (archived core/runtime; current JVM fixtures)
+FAIL window repair: startup window retains native colors: startup child must keep native colors
+Window probe [resume]: decor=Application/fffaf9ff middle=ContextWrapper/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=43 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fffaf9ff middle=Application/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=43 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+Exception in thread "main" java.lang.AssertionError: Monet window ownership regressions failed
+	at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:43)
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.main(MonetRuntimeChecks.java:169)
+	Suppressed: java.lang.AssertionError: startup child must keep native colors
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.assertNative(MonetWindowChecks.java:94)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.startupWindow(MonetWindowChecks.java:66)
+		at com.nice.mm.runtime.host.monet.MonetWindowChecks.run(MonetWindowChecks.java:46)
+		... 1 more
+baseline_exit=1

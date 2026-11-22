@@ -699,6 +699,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         private val parentPosition = IntArray(2)
         private val positionListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             if (!disposed) {
+                // Retry a missing native layer only on a real layout, never every pre-draw.
+                if (backdrop == null) backdropAttempted = false
                 // A late native header insertion requests layout before becoming visible.
                 bindScrollTitle()
                 positionDirty = true
@@ -898,6 +900,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         }
 
         private fun releaseBackdrop() {
+            backdropAttempted = false
             val owner = backdrop ?: return
             try { owner.close() }
             catch (failure: Exception) { context.feature.report(failure) }
@@ -905,7 +908,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         }
 
         private fun syncBackdropVisible(visible: Boolean) {
-            if (visible) bindBackdrop() else backdrop?.setVisible(false)
+            if (visible) bindBackdrop()
+            backdrop?.setVisible(visible)
         }
 
         private fun bindScrollTitle() {
@@ -1042,6 +1046,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             val visible = enabled && hasVisibleGroups
             if (visible) {
                 bindScrollTitle()
+                if (backdrop == null) backdropAttempted = false
                 bindBackdrop()
             } else {
                 releaseBackdrop()

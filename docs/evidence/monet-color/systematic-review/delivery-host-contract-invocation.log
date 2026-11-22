@@ -1,0 +1,4 @@
+usage: check_monet_host_contracts.py [-h] --host-root HOST_ROOT
+                                     [--record RECORD]
+check_monet_host_contracts.py: error: the following arguments are required: --host-root
+EXIT=2

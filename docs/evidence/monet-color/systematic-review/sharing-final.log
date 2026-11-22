@@ -1,0 +1,6 @@
+PASS retained 3180 declaration: LauncherUIBottomTabView.setTo(int):void instance/public; raw DEX is not revalidated
+PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, five physical hooks/ten independent subscriptions, exact integer/Drawable/Bitmap/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence
+PASS five-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of five native install positions x both owners rolls back and reopens with zero residue
+Boundary: declaration graph and API102 Chain are JVM doubles. This executes real shared managers only, not either complete renderer, ART, pixels or performance.
+PASS actual current core and RuntimeServices exact-target after sharing; no Gradle/APK/device/CI operation
+EXIT=0

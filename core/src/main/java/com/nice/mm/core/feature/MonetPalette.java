@@ -35,7 +35,8 @@ public final class MonetPalette {
     /** Shared Android 12+ resource mapping. Null means derive from another resolved role. */
     public static String systemColorName(Role role, boolean dark) {
         return switch (Objects.requireNonNull(role)) {
-            case BACKGROUND, SURFACE -> "system_neutral1_" + (dark ? "900" : "10");
+            case BACKGROUND -> "system_neutral1_" + (dark ? "1000" : "50");
+            case SURFACE -> "system_neutral1_" + (dark ? "900" : "10");
             case SURFACE_VARIANT -> "system_neutral2_" + (dark ? "700" : "100");
             case ON_SURFACE -> "system_neutral1_" + (dark ? "100" : "900");
             case ON_SURFACE_VARIANT -> "system_neutral2_" + (dark ? "200" : "700");
@@ -73,8 +74,8 @@ public final class MonetPalette {
         double secondary = Math.min(0.075, accent * 0.55);
         double neutral = Math.min(0.014, accent * 0.14);
         int[] colors = new int[Role.values().length];
-        put(colors, Role.BACKGROUND, tone(dark ? 0.16 : 0.985, neutral, hue));
-        put(colors, Role.SURFACE, tone(dark ? 0.20 : 0.97, neutral, hue));
+        put(colors, Role.BACKGROUND, tone(dark ? 0.16 : 0.97, neutral, hue));
+        put(colors, Role.SURFACE, tone(dark ? 0.20 : 0.985, neutral, hue));
         put(colors, Role.SURFACE_VARIANT, tone(dark ? 0.28 : 0.92, neutral * 1.8, hue));
         put(colors, Role.ON_SURFACE, tone(dark ? 0.93 : 0.23, neutral, hue));
         put(colors, Role.ON_SURFACE_VARIANT, tone(dark ? 0.80 : 0.39, neutral * 1.8, hue));

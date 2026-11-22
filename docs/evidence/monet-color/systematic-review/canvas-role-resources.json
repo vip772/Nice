@@ -1,0 +1,78 @@
+{
+  "source": "/sdcard/Download/微信8078.apk",
+  "resources_arsc_sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6",
+  "scope": "Static APK resources, not live hierarchy or selected runtime configuration.",
+  "resources": [
+    {
+      "id": "0x7f06000a",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "b",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xfff7f7f7"
+    },
+    {
+      "id": "0x7f06000a",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "b",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xff1e1e1e"
+    },
+    {
+      "id": "0x7f060036",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "BW_100_Alpha_0_0_5",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0x0dffffff"
+    },
+    {
+      "id": "0x7f060054",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "BW_90",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1d",
+      "data": "0xffe5e5e5"
+    },
+    {
+      "id": "0x7f060054",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "BW_90",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x01",
+      "data": "0x7f060036"
+    },
+    {
+      "id": "0x7f060179",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "Orange_100",
+      "config": "unspecified",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xfffa9d3b"
+    },
+    {
+      "id": "0x7f060179",
+      "package": "com.tencent.mm",
+      "type": "color",
+      "name": "Orange_100",
+      "config": "night",
+      "config_hex": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+      "value_type": "0x1c",
+      "data": "0xffc87d2f"
+    }
+  ],
+  "style_attributes": []
+}

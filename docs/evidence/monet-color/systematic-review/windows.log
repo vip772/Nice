@@ -1,0 +1,12 @@
+Production sources: working tree
+PASS window repair: startup window retains native colors
+Window probe [resume]: decor=Application/fffaf9ff middle=ContextWrapper/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=43 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fffaf9ff middle=Application/fff5f4fe childBg=fff5f4fe,fff5f4fe,fff5f4fe; hooks=43 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified
+windows_exit=0
