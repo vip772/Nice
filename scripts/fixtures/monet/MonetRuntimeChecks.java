@@ -170,6 +170,7 @@ public final class MonetRuntimeChecks {
             return;
         }
         check(args.length == 0, "unsupported fixture arguments");
+        diagnosticRecording();
         installationAndSetters();
         handoverOrders();
         systemBarOwnership();
@@ -192,6 +193,53 @@ public final class MonetRuntimeChecks {
         MonetWindowChecks.run();
         MonetCoverageChecks.run();
         MonetStabilityChecks.main(new String[0]);
+    }
+
+    private static void diagnosticRecording() throws Exception {
+        var directory = java.nio.file.Files.createTempDirectory("nice-monet-trace-fixture");
+        var marker = directory.resolve("nice-monet-trace");
+        var lines = android.util.Log.lines;
+        lines.clear();
+        try (Case c = new Case()) {
+            c.app.fixtureFilesDir = directory.toFile();
+            check(MonetTrace.open(c.app) == null, "diagnostics default off");
+            java.nio.file.Files.createFile(marker);
+            java.nio.file.Files.setLastModifiedTime(marker,
+                    java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 60_000 * 11));
+            check(MonetTrace.open(c.app) == null, "old capture markers expire");
+            java.nio.file.Files.setLastModifiedTime(marker,
+                    java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
+            c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            c.enable();
+            c.app.resume(c.activity);
+            var list = new ViewGroup(c.activity);
+            list.setId(0x7f0a0f73);
+            var row = new TextView(c.activity);
+            row.setId(0x7f0a0f77);
+            row.setBackground(new ColorDrawable(0xff07c160));
+            list.addView(row);
+            c.root.addView(list);
+            c.pump();
+            check(color(row) != 0xff07c160, "normal control receives theme with diagnostic enabled");
+            row.setBackground(new ColorDrawable(0xff07c160));
+            c.pump();
+            c.app.stop(c.activity);
+            c.pump();
+            for (String event : List.of("begin", "registered", "enqueue", "admitted", "before_apply", "after_apply",
+                    "background_write", "before_restore", "after_restore")) {
+                check(lines.stream().anyMatch(line -> line.contains("event=" + event + " ") || line.endsWith("event=" + event)),
+                        "diagnostic event observed: " + event);
+            }
+            var capped = MonetTrace.open(c.app);
+            for (int i = 0; i < 300; i++) capped.record(MonetTrace.NATIVE, "fixture", null, null, row, 0, 0);
+            check(lines.stream().filter(line -> line.contains("event=fixture ")).count() == 256, "capture budget bounds a stream");
+            check(lines.stream().anyMatch(line -> line.endsWith("stream=3 event=limit")), "capture reports truncation");
+        } finally {
+            java.nio.file.Files.deleteIfExists(marker);
+            java.nio.file.Files.deleteIfExists(directory);
+            lines.clear();
+        }
+        System.out.println("PASS Monet diagnostic opt-in, expiry, normal control, apply, native write, restore and event cap");
     }
 
     private static void installationAndSetters() throws Throwable {

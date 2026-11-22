@@ -233,6 +233,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private final FeatureContext feature;
     private final Application application;
+    private final MonetTrace trace;
     private final com.nice.mm.core.lifecycle.BudgetCache<Object, Boolean> journalBudget;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ArrayList<State> journal = new ArrayList<>();
@@ -316,6 +317,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private MonetServices(FeatureContext feature, Application application) throws Exception {
         this.feature = feature;
         this.application = application;
+        trace = MonetTrace.open(application);
         for (int i = 0; i < MAX_DEPTH; i++) {
             traversal[i] = new Node();
             retiredTraversal[i] = new RetiredNode();
@@ -473,12 +475,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private void start() throws Exception {
         Application.ActivityLifecycleCallbacks lifecycle = new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity a, Bundle b) { }
+            @Override public void onActivityCreated(Activity a, Bundle b) { traceWindow("created", a); }
             @Override public void onActivityStarted(Activity a) {
+                traceWindow("started", a);
                 if (active() && eligible(a)) rememberActiveActivity(a);
                 activatePage(a);
             }
             @Override public void onActivityResumed(Activity a) {
+                traceWindow("resumed", a);
                 if (active() && eligible(a)) {
                     rememberActiveActivity(a);
                     activatePage(a);
@@ -487,10 +491,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivityStopped(Activity a) {
+                traceWindow("stopped", a);
                 if (active() && onMain()) cancelDraw(a);
             }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
             @Override public void onActivityDestroyed(Activity a) {
+                traceWindow("destroyed", a);
                 if (active()) {
                     forget(a);
                     activeActivities.removeIf(reference -> reference.get() == null || reference.get() == a);
@@ -621,6 +627,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void imageContentWritten(Object receiver) {
         if (writing == 0 && active() && onMain() && receiver instanceof ImageView image
                 && image.isAttachedToWindow()) {
+            traceView(MonetTrace.NATIVE, "image_write", image, null);
             State state = ownedState(image);
             if (state != null && (state.profileIcon != null || state.chatImage != null || state.changes.containsKey(Property.IMAGE)
                     || state.nativeColors != null && state.nativeColors.changes.containsKey(NativeColor.ICON))) refresh(image);
@@ -728,6 +735,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         feature.after(method, call -> {
             if (!active() || !onMain() || !(call.receiver() instanceof Activity activity) || !eligible(activity)) return;
             View decor = activity.getWindow().peekDecorView();
+            traceWindow(callback, activity);
             if (decor != null && decor.isAttachedToWindow() && decor.isShown()) refreshPage(activity);
         });
     }
@@ -1303,6 +1311,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             callback = parent.getCallback();
         }
         if (!(callback instanceof View view) || !view.isAttachedToWindow()) return;
+        traceView(MonetTrace.NATIVE, "drawable_invalidate", view, null);
         State state = ownedState(view);
         if (state == null || !ownsWindow(view, state)) return;
         boolean changed = root == view.getBackground() && (state.shapeBackground != null
@@ -1588,6 +1597,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         Bars owner = new Bars(activity, decor, window);
         for (Bars prior : windows) if (prior.primary && prior.activity.get() == activity) owner.stopped = prior.stopped;
         windows.add(owner);
+        traceWindow("registered", activity);
         if (!owner.stopped) watchWindowSize(owner, decor);
         return owner;
     }
@@ -1628,6 +1638,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private void backgroundWritten(View view) {
         if (writing != 0 || !onMain() || !active()) return;
+        traceView(MonetTrace.NATIVE, "background_write", view, null);
         if (view instanceof ViewGroup list && list.isAttachedToWindow()
                 && isChatListType(list) && !foreign(list)) refreshActiveWindows();
         if (!view.isAttachedToWindow() || !text || (!surfaces && !accents && !bubbles)
@@ -1694,6 +1705,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void enqueue(View view, Bars owner) {
         View decor = owner.decor.get();
         Activity activity = owner.activity.get();
+        if (trace != null && activity != null && view == decor && (owner.stopped || !owner.boundaryDirty))
+            traceWindow(owner.stopped ? "enqueue_stopped" : "enqueue", activity);
         if (decor == null || activity == null || owner.stopped) return;
         owner.boundaryDirty = true;
         for (Root root : roots) {
@@ -1877,7 +1890,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (drawingBatch) return false;
         Activity activity = owner.activity.get();
         View decor = owner.decor.get();
-        if (!validRegisteredWindow(activity, decor)) return false;
+        if (!validRegisteredWindow(activity, decor)) {
+            traceBatch("invalid_owner", owner, 0, 0);
+            return false;
+        }
         drawingBatch = true;
         try {
             int inspected = 0;
@@ -1911,7 +1927,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     Node node = traversal[depth - 1];
                     if (node.child == -1) {
                         if (++inspected > MAX_TRAVERSAL) { overflow = true; break; }
-                        if (foreignNode(node.view)) { node.view = null; depth--; continue; }
+                        if (foreignNode(node.view)) {
+                            traceView(MonetTrace.BATCH, "target_foreign", node.view, null);
+                            node.view = null; depth--; continue;
+                        }
                         boolean shown = node.view.isShown();
                         boolean visible = shown && (node.chat || node.view.getGlobalVisibleRect(batchBounds));
                         // 3180 records TestTimeForChatting while its entry translation keeps the
@@ -1921,10 +1940,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         // their backgrounds and unrelated clipped branches retain normal clipping.
                         boolean chatPath = shown && !visible && batchChatPath.containsKey(node.view);
                         if (!shown || !visible && !node.chat && !chatPath) {
+                            traceView(MonetTrace.BATCH, shown ? "target_clipped" : "target_hidden", node.view, null);
                             rememberClipped(owner, node.view, shown);
                             node.view = null; depth--; continue;
                         }
-                        if (visible && colorCandidate(node.view)) {
+                        boolean candidate = visible && colorCandidate(node.view);
+                        if (visible && !candidate) traceView(MonetTrace.BATCH, "target_not_candidate", node.view, null);
+                        if (candidate) {
                             if (visibleBatch.size() >= MAX_VISIBLE_BATCH) { overflow = true; break; }
                             visibleBatch.add(node.view);
                         }
@@ -1941,15 +1963,27 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (!overflow && owner.clipRootScan) owner.clippedForScroll = owner.clipScrollSeen;
             if (!overflow && owner.clipRootScan && !owner.clipRootSeen) removeVisibilityWatch(owner);
             else updateVisibilityWatch(owner, decor);
-            if (overflow) { reportLimit(Limit.DRAW); return false; }
+            if (overflow) {
+                traceBatch("overflow", owner, inspected, visibleBatch.size());
+                reportLimit(Limit.DRAW);
+                return false;
+            }
             prune();
-            if (!admitBatch(visibleBatch)) return false;
+            if (!admitBatch(visibleBatch)) {
+                traceBatch("rejected", owner, inspected, visibleBatch.size());
+                return false;
+            }
+            traceBatch("admitted", owner, inspected, visibleBatch.size());
             roots.removeIf(batchRoots::contains);
             for (View view : visibleBatch) {
                 if (!active() || !withinWindow(view, decor)) continue;
                 try {
                     State state = bind(view, activity, decor);
-                    if (state != null) apply(view, state);
+                    if (state != null) {
+                        traceView(MonetTrace.APPLY, "before_apply", view, state);
+                        apply(view, state);
+                        traceView(MonetTrace.APPLY, "after_apply", view, state);
+                    } else traceView(MonetTrace.APPLY, "bind_failed", view, null);
                 } catch (RuntimeException failure) { feature.report(failure); }
             }
             // Pair icons after the admitted native status fill is known, including transparent Windows.
@@ -3025,9 +3059,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
         State state = ownedState(view);
         if (state == null) return;
+        traceView(MonetTrace.RESTORE, "before_release_background", view, state);
         releaseChrome(view, state);
         restoreShape(state, false);
-        if (state.background == null) return;
+        if (state.background == null) {
+            traceView(MonetTrace.RESTORE, "after_release_background", view, state);
+            return;
+        }
         Background background = state.background;
         if (backgroundStillOwned(view.getBackground(), background)) {
             writing++;
@@ -3039,6 +3077,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
         state.background = null;
         releaseCharge(state, state.backgroundCharge); state.backgroundCharge=null;
+        traceView(MonetTrace.RESTORE, "after_release_background", view, state);
     }
 
     private static boolean isChatCanvas(ImageView view) {
@@ -3483,6 +3522,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void restore(View view, State state) {
+        traceView(MonetTrace.RESTORE, "before_restore", view, state);
         RuntimeException failure = null;
         writing++;
         try {
@@ -3511,7 +3551,45 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 else failure.addSuppressed(error);
             }
         } finally { writing--; }
+        traceView(MonetTrace.RESTORE, "after_restore", view, state);
         if (failure != null) throw failure;
+    }
+
+    private void traceWindow(String event, Activity activity) {
+        if (trace == null || !onMain() || !trace.accepts(MonetTrace.WINDOW)) return;
+        View decor = activity.getWindow().peekDecorView();
+        int flags = decor == null ? 0 : 1 | (decor.isAttachedToWindow() ? 2 : 0) | (decor.isShown() ? 4 : 0);
+        for (Bars owner : windows) if (decor != null && owner.activity.get() == activity && owner.decor.get() == decor) {
+            flags |= owner.stopped ? 8 : 16;
+            break;
+        }
+        trace.record(MonetTrace.WINDOW, event, activity, decor, null, flags, windows.size());
+    }
+
+    private void traceBatch(String event, Bars owner, int inspected, int candidates) {
+        if (trace != null) trace.record(MonetTrace.BATCH, event, owner.activity.get(), owner.decor.get(),
+                owner.layoutChatList == null ? null : owner.layoutChatList.get(), inspected, candidates);
+    }
+
+    private void traceView(int stream, String event, View view, State previous) {
+        if (trace == null || !onMain() || !trace.accepts(stream)) return;
+        int id = view.getId();
+        if (id != CHAT_TEXT_BUBBLE_ID && id != CHAT_BACKGROUND_ID && id != CHAT_LAYOUT_ROOT_ID
+                && id != STANDALONE_CHAT_CONTAINER_ID && id != 0x7f0a0f73 && id != 0x7f0a49b3
+                && id != 0x7f0a49b4 && id != ME_ROOT_ID && id != ME_LIST_HOST_ID && id != ME_STORY_BACKDROP_ID
+                && (id != android.R.id.list || !isStoryList(view))) return;
+        State state = previous != null ? previous : ownedState(view);
+        Bars owner = state == null ? windowFor(view) : null;
+        Activity activity = state != null ? state.activity.get() : owner == null ? null : owner.activity.get();
+        Drawable background = view instanceof ImageView image && id == CHAT_BACKGROUND_ID
+                ? image.getDrawable() : view.getBackground();
+        boolean solid = background instanceof ColorDrawable || background instanceof GradientDrawable gradient && gradient.getColor() != null;
+        int flags = (state != null ? 1 : 0) | (view.isAttachedToWindow() ? 2 : 0)
+                | (state != null && hasWrites(state) ? 4 : 0) | (background != null ? 8 : 0) | (solid ? 16 : 0)
+                | (background != null && background.getColorFilter() != null ? 32 : 0)
+                | (state != null && state.background != null && backgroundStillOwned(background, state.background) ? 64 : 0)
+                | (MonetSurfaceHandoff.backgroundSuspended(view) ? 128 : 0);
+        trace.record(stream, event, activity, view.getRootView(), view, backgroundColor(background), flags, background);
     }
 
     private enum Limit { WINDOWS, DRAW, VIEWS, BYTES, CACHE }
@@ -3520,6 +3598,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         int bit = 1 << reason.ordinal();
         if ((reportedLimits & bit) != 0) return;
         reportedLimits |= bit;
+        if (trace != null && onMain()) trace.record(MonetTrace.BATCH, "limit_" + reason.name(), null, null, null, 0, 0);
         RejectedExecutionException failure = switch (reason) {
             case WINDOWS -> new WindowCapacityExceeded();
             case DRAW -> new VisibleBatchExceeded();

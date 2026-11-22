@@ -79,6 +79,7 @@ public final class Hooks {
  public int getColor(int id,Object theme){if(!colors.containsKey(id))throw new IllegalArgumentException("missing color");return colors.get(id);}
  public void color(String name,int value){int id=ids.computeIfAbsent(name,n->ids.size()+1);colors.put(id,value);}
 }''',
+"android/util/Log.java":"package android.util; public final class Log {public static final java.util.List<String> lines=new java.util.ArrayList<>(); public static int i(String tag,String text){lines.add(tag+\" \"+text);return 0;}}",
 "android/content/Context.java":'''package android.content; import android.content.res.Resources; public class Context {
  protected Resources resources=new Resources();public Resources getResources(){return resources;}public Resources.Theme getTheme(){return null;}public ClassLoader getClassLoader(){return getClass().getClassLoader();}public Context getApplicationContext(){return this;}
 }''',
@@ -87,6 +88,7 @@ public final class Hooks {
 }''',
 "android/app/Application.java":'''package android.app; import android.content.*;import android.os.Bundle;import java.util.*; public class Application extends Context {
  public interface ActivityLifecycleCallbacks {void onActivityCreated(Activity a,Bundle b);void onActivityStarted(Activity a);void onActivityResumed(Activity a);void onActivityPaused(Activity a);void onActivityStopped(Activity a);void onActivitySaveInstanceState(Activity a,Bundle b);void onActivityDestroyed(Activity a);}
+ public java.io.File fixtureFilesDir; public java.io.File getFilesDir(){return fixtureFilesDir!=null?fixtureFilesDir:new java.io.File(System.getProperty("java.io.tmpdir"), "nice-monet-inactive-fixture");}
  public final List<ActivityLifecycleCallbacks> lifecycles=new ArrayList<>();public final List<ComponentCallbacks> components=new ArrayList<>();
  public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks x){lifecycles.add(x);}public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks x){lifecycles.remove(x);}
  public void registerComponentCallbacks(ComponentCallbacks x){components.add(x);}public void unregisterComponentCallbacks(ComponentCallbacks x){components.remove(x);}
