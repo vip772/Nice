@@ -23,7 +23,7 @@ import java.util.function.Function;
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
     private static final int MODIFY_TARGETS = 31;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 11; // Includes draw windows, image-source and pre-draw observations.
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 12; // Includes status painter, draw windows, image-source and pre-draw observations.
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
