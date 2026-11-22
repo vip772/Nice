@@ -77,6 +77,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final int MAX_COLOR_STATES = 16;
     private static final int MAX_SELECTOR_STATES = 4;
     private static final int CHAT_LAYOUT_ROOT_ID = 0x7f0a0f67;
+    private static final int STANDALONE_CHAT_CONTAINER_ID = 0x7f0a49c5;
+    private static final String STANDALONE_CHAT_ACTIVITY = "com.tencent.mm.ui.chatting.ChattingUI";
     private static final int CHAT_TEXT_BUBBLE_ID = 0x7f0a0f77;
     private static final int CHAT_BACKGROUND_ID = 0x7f0a0f66;
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
@@ -211,6 +213,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         final ArrayList<WeakReference<View>> chatChildren = new ArrayList<>();
         int chatChildCount = -1;
         WeakReference<ViewGroup> layoutChatList;
+        WeakReference<View> pendingChatMount;
         boolean chatShown, chatStructureDirty, boundaryDirty, completingPreDraw;
         boolean stopped;
         int status, navigation, appliedStatus, appliedNavigation, originalLightFlags, appliedLightFlags;
@@ -513,6 +516,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             return () -> application.unregisterComponentCallbacks(configuration);
         });
         installWindowHooks();
+        installActivityWindowObservations();
         feature.modify(ViewGroup.class.getDeclaredMethod("attachViewToParent", View.class, int.class, ViewGroup.LayoutParams.class), call -> {
             Object result = call.proceed();
             if (writing == 0 && active() && onMain() && call.receiver() instanceof ViewGroup list && isChatListType(list)) {
@@ -530,13 +534,16 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             throw new NoSuchMethodException("ViewTreeObserver draw completion contract");
         feature.modify(draw, call -> {
             Object result = call.proceed(); // AOSP records display lists only after all native OnDraw listeners.
-            if (call.receiver() instanceof ViewTreeObserver observer) completeDraw(observer);
+            if (call.receiver() instanceof ViewTreeObserver observer) completeDraw(observer, true);
             return result;
         });
         // A prebuilt row subtree is processed as a unit on the next draw of its own window.
         feature.modify(ViewGroup.class.getDeclaredMethod("onViewAdded", View.class), call -> {
             Object result = call.proceed();
-            if (writing == 0 && active() && onMain() && call.argument(0) instanceof View child) refresh(child);
+            if (writing == 0 && active() && onMain() && call.argument(0) instanceof View child) {
+                refresh(child);
+                markStandaloneChatMount(child);
+            }
             return result;
         });
         feature.modify(ViewGroup.class.getDeclaredMethod("onViewRemoved", View.class), call -> {
@@ -664,10 +671,21 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private void completePreDraw(com.nice.mm.core.feature.FeatureInvocation call) {
         if (Boolean.FALSE.equals(call.result()) && call.receiver() instanceof ViewTreeObserver observer)
-            completeDraw(observer);
+            completeDraw(observer, false);
     }
 
-    private void completeDraw(ViewTreeObserver observer) {
+    private void markStandaloneChatMount(View child) {
+        if (!bubbles) return;
+        View parent = child.getParent() instanceof View view ? view : null;
+        if (parent == null || parent.getId() != STANDALONE_CHAT_CONTAINER_ID
+                || !child.isAttachedToWindow() || foreign(child)) return;
+        Bars owner = resolveWindow(child);
+        Activity activity = owner == null ? null : owner.activity.get();
+        if (activity != null && activity.getClass().getName().equals(STANDALONE_CHAT_ACTIVITY))
+            owner.pendingChatMount = new WeakReference<>(child);
+    }
+
+    private void completeDraw(ViewTreeObserver observer, boolean afterNativeDraw) {
         if (!active() || !onMain() || writing != 0 || drawingBatch) return;
         for (Bars owner : windows) {
             View decor = owner.decor.get();
@@ -677,10 +695,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             boolean entered = shown && !owner.chatShown;
             owner.chatShown = shown;
             // Refused batches remain queued but cannot turn clean frames into polling.
-            if (!entered && !owner.boundaryDirty && owner.beforeDraw == null) return;
+            View mounted = afterNativeDraw && owner.pendingChatMount != null ? owner.pendingChatMount.get() : null;
+            if (afterNativeDraw) owner.pendingChatMount = null;
+            if (!entered && !owner.boundaryDirty && owner.beforeDraw == null && mounted == null) return;
             owner.completingPreDraw = true;
             try {
                 if (entered || shown && owner.chatStructureDirty && owner.boundaryDirty) enqueue(chat, owner);
+                if (mounted != null && mounted.isShown() && mounted.getRootView() == decor) enqueue(mounted, owner);
                 owner.boundaryDirty = false;
                 removeDraw(owner);
                 consumeWindow(owner);
@@ -688,6 +709,27 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             finally { owner.completingPreDraw = false; }
             return;
         }
+    }
+
+    private void installActivityWindowObservations() throws Exception {
+        String launcher = "com.tencent.mm.ui.LauncherUI";
+        observeActivityWindow(launcher, "onMultiWindowModeChanged", boolean.class);
+        observeActivityWindow(launcher, "onConfigurationChanged", Configuration.class);
+        observeActivityWindow(STANDALONE_CHAT_ACTIVITY, "onConfigurationChanged", Configuration.class);
+        observeActivityWindow("com.tencent.mm.plugin.profile.ui.ContactInfoUI", "onConfigurationChanged", Configuration.class);
+    }
+
+    private void observeActivityWindow(String name, String callback, Class<?> parameter) throws Exception {
+        Class<?> type = Class.forName(name, false, application.getClassLoader());
+        Method method = type.getDeclaredMethod(callback, parameter);
+        if (!Activity.class.isAssignableFrom(type) || method.getReturnType() != void.class
+                || java.lang.reflect.Modifier.isStatic(method.getModifiers()))
+            throw new NoSuchMethodException(name + "." + callback);
+        feature.after(method, call -> {
+            if (!active() || !onMain() || !(call.receiver() instanceof Activity activity) || !eligible(activity)) return;
+            View decor = activity.getWindow().peekDecorView();
+            if (decor != null && decor.isAttachedToWindow() && decor.isShown()) refreshPage(activity);
+        });
     }
 
     private boolean consumeWindow(Bars owner) {
@@ -865,7 +907,6 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         // Exact native completion signals; platform background writes use shared success observations.
         feature.after(chatFallback, call -> { if (active() && onMain()) refreshKnownWindows(); });
         feature.after(actionBarColor, call -> { if (active() && onMain()) refreshKnownWindows(); });
-        // Activity-owned window changes are observed by existing host lifecycle and paint signals.
         // 3180 routes S()/setStatusBarColor()/ha.H0() through this sole runtime field writer.
         // Observe success without changing its cached request, icon strategy or overlay logic.
         feature.after(statusColorWrite, call -> {
@@ -1819,6 +1860,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             owner.chatList = null;
             owner.chatChildCount = -1;
             owner.layoutChatList = null;
+            owner.pendingChatMount = null;
             owner.chatShown = false;
         }
     }

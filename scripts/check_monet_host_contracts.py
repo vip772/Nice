@@ -12,6 +12,21 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = {
+    'smali_classes11/com/tencent/mm/ui/LauncherUI.smali': {
+        'super': 'Lcom/tencent/mm/plugin/secdata/ui/MMSecDataFragmentActivity;',
+        'methods': ['onConfigurationChanged(Landroid/content/res/Configuration;)V', 'onMultiWindowModeChanged(Z)V'],
+        'fields': [], 'body': ['Lcom/tencent/mm/autogen/events/MultiWindowModeChangedEvent;'],
+    },
+    'smali_classes11/com/tencent/mm/ui/chatting/ChattingUI.smali': {
+        'super': 'Lcom/tencent/mm/plugin/secdata/ui/MMSecDataFragmentActivity;',
+        'methods': ['onConfigurationChanged(Landroid/content/res/Configuration;)V', 'onCreate(Landroid/os/Bundle;)V'],
+        'fields': [], 'body': ['0x7f0a49c5', '->o7()Lcom/tencent/mm/ui/chatting/ChattingUIFragment;'],
+    },
+    'smali_classes8/com/tencent/mm/plugin/profile/ui/ContactInfoUI.smali': {
+        'super': 'Lcom/tencent/mm/ui/base/preference/MMPreference;',
+        'methods': ['onConfigurationChanged(Landroid/content/res/Configuration;)V', 't7()V', 'x7()V'],
+        'fields': [], 'body': ['->setBackground(Landroid/graphics/drawable/Drawable;)V'],
+    },
     'smali_classes10/com/tencent/mm/ui/widget/MMSwitchBtn.smali': {
         'super': 'Landroid/view/View;',
         'methods': ['onDraw(Landroid/graphics/Canvas;)V', 'setOffColor(I)V', 'setEnabled(Z)V', 'a(Z)V'],
@@ -46,6 +61,7 @@ CONTRACTS = {
     },
 }
 RESOURCE_IDS = {
+    ('id','jmc'): '0x7f0a49c5', ('layout','y_'): '0x7f0e0454',
     ('drawable','mh'): '0x7f0804b5', ('drawable','o_'): '0x7f08053c',
     ('drawable','bzp'): '0x7f080460', ('drawable','bzu'): '0x7f080495',
     ('drawable','bfj'): '0x7f080f80', ('drawable','c7x'): '0x7f080f81',
@@ -84,6 +100,8 @@ def main():
         evidence['files'][relative] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), **contract}
     public = {(entry.attrib['type'], entry.attrib['name']): entry.attrib['id'] for entry in ET.parse(host/'res/values/public.xml').getroot()}
     assert all(public.get(key) == value for key, value in RESOURCE_IDS.items())
+    chat_layout = ET.parse(host/'res/layout/y_.xml').getroot()
+    assert chat_layout.get('{http://schemas.android.com/apk/res/android}id') == '@id/jmc'
     for selector, leaf in [('mh', 'bzp'), ('o_', 'bzu')]:
         xml = ET.parse(host/f'res/drawable/{selector}.xml').getroot()
         assert xml.tag == 'selector' and any('@drawable/'+leaf == node.attrib.get('{http://schemas.android.com/apk/res/android}drawable') for node in xml)

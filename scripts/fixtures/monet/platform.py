@@ -92,8 +92,9 @@ public final class Hooks {
  public void registerComponentCallbacks(ComponentCallbacks x){components.add(x);}public void unregisterComponentCallbacks(ComponentCallbacks x){components.remove(x);}
  public int resumeCount;
  public void resume(Activity a){resumeCount++;for(var x:List.copyOf(lifecycles))x.onActivityResumed(a);}public void configure(){for(var x:List.copyOf(components))x.onConfigurationChanged(getResources().getConfiguration());}
- public void activityConfiguration(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStarted(a);a.onConfigurationChanged(new android.content.res.Configuration());}
- public void activityMultiWindow(Activity a,boolean enabled){for(var x:List.copyOf(lifecycles))x.onActivityStarted(a);a.onMultiWindowModeChanged(enabled);}
+ public void start(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStarted(a);}
+ public void activityConfiguration(Activity a){a.onConfigurationChanged(new android.content.res.Configuration());}
+ public void activityMultiWindow(Activity a,boolean enabled){a.onMultiWindowModeChanged(enabled);}
  public void stop(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStopped(a);}
  public void destroy(Activity a){a.destroyed=true;for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);a.getWindow().detachDecor();}
 }''',
@@ -112,12 +113,21 @@ public void onConfigurationChanged(android.content.res.Configuration configurati
 "android/graphics/PorterDuffColorFilter.java":"package android.graphics;public class PorterDuffColorFilter extends ColorFilter {public final int color;public final PorterDuff.Mode mode;public PorterDuffColorFilter(int c,PorterDuff.Mode m){color=c;mode=m;}@Override public boolean equals(Object other){return other instanceof PorterDuffColorFilter f&&color==f.color&&mode==f.mode;}@Override public int hashCode(){return color*31+mode.hashCode();}}",
 "android/graphics/Bitmap.java":"package android.graphics;public class Bitmap {}",
 "android/graphics/Paint.java":"package android.graphics;public class Paint {private int color,alpha=255;public void setAlpha(int value){alpha=value;}public int getAlpha(){return alpha;}private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
-"com/tencent/mm/ui/chatting/ChattingUI.java":"package com.tencent.mm.ui.chatting;public class ChattingUI extends android.app.Activity {public ChattingUI(android.app.Application app){super(app);}}",
-"com/tencent/mm/plugin/profile/ui/ContactInfoUI.java":"package com.tencent.mm.plugin.profile.ui;public class ContactInfoUI extends android.app.Activity {public ContactInfoUI(android.app.Application app){super(app);}}",
+"com/tencent/mm/ui/chatting/ChattingUI.java":'''package com.tencent.mm.ui.chatting;public class ChattingUI extends android.app.Activity {
+ public ChattingUI(android.app.Application app){super(app);}public Runnable nativeConfiguration=()->{};
+ @Override public void onConfigurationChanged(android.content.res.Configuration c){fixture.Hooks.call(ChattingUI.class,"onConfigurationChanged",android.content.res.Configuration.class,this,c,args->{nativeConfiguration.run();return null;});}
+}''',
+"com/tencent/mm/plugin/profile/ui/ContactInfoUI.java":'''package com.tencent.mm.plugin.profile.ui;public class ContactInfoUI extends android.app.Activity {
+ public ContactInfoUI(android.app.Application app){super(app);}public Runnable nativeConfiguration=()->{};
+ @Override public void onConfigurationChanged(android.content.res.Configuration c){fixture.Hooks.call(ContactInfoUI.class,"onConfigurationChanged",android.content.res.Configuration.class,this,c,args->{nativeConfiguration.run();return null;});}
+}''',
 "com/tencent/mm/ui/LauncherUI.java":'''package com.tencent.mm.ui;public class LauncherUI extends android.app.Activity {
  public static LauncherUI current;
  public LauncherUI(android.app.Application a){this(a,null);}public LauncherUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);current=this;}
  public static LauncherUI getInstance(){return current;}
+ public Runnable nativeWindowChange=()->{};
+ @Override public void onConfigurationChanged(android.content.res.Configuration c){fixture.Hooks.call(LauncherUI.class,"onConfigurationChanged",android.content.res.Configuration.class,this,c,args->{nativeWindowChange.run();return null;});}
+ @Override public void onMultiWindowModeChanged(boolean enabled){fixture.Hooks.call(LauncherUI.class,"onMultiWindowModeChanged",boolean.class,this,enabled,args->{nativeWindowChange.run();return null;});}
 }''',
 "com/tencent/mm/app/WeChatSplashActivity.java":"""package com.tencent.mm.app;
 public class WeChatSplashActivity extends android.app.Activity {

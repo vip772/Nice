@@ -23,7 +23,7 @@ import java.util.function.Function;
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
     private static final int MODIFY_TARGETS = 31;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 13; // Includes status painter, draw windows, image-source and pre-draw observations.
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 17;
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -186,7 +186,7 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/13 successful observers, state lists, embedded-content and module-root protection, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/17 successful observers, state lists, embedded-content and module-root protection, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
@@ -399,6 +399,11 @@ public final class MonetRuntimeChecks {
             c.app.resume(c.activity); c.pump();
             var searchChat = new com.tencent.mm.ui.chatting.ChattingUI(c.app);
             var chatRoot = (ViewGroup) searchChat.getWindow().getDecorView();
+            var container = new ViewGroup(searchChat);
+            container.setId(0x7f0a49c5);
+            chatRoot.addView(container);
+            c.app.start(searchChat);
+            c.app.resume(searchChat); c.pump();
             var list = new com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView(searchChat);
             list.setId(0x7f0a0f73);
             list.setBackground(new ColorDrawable(0xffededed));
@@ -406,15 +411,16 @@ public final class MonetRuntimeChecks {
             outgoing.setBackground(new ColorDrawable(0xff07c160));
             outgoing.setTextColor(0xffffffff);
             list.addView(outgoing);
-            chatRoot.addView(list);
-            c.app.resume(searchChat); c.pump();
+            container.addView(list);
+            var observer = chatRoot.getViewTreeObserver();
+            ViewTreeObserver.OnDrawListener nativeCommit = () -> outgoing.fixtureReplaceBackground(new ColorDrawable(0xff07c160));
+            observer.addOnDrawListener(nativeCommit);
+            ViewTreeObserver.drawAll();
+            observer.removeOnDrawListener(nativeCommit);
             check(color(outgoing) != 0xff07c160 && text(outgoing) != 0xffffffff,
                     "FTS-selected ChattingUI gets themed on its first attached layout");
-            c.app.stop(searchChat); c.pump();
+            searchChat.nativeConfiguration = () -> outgoing.fixtureReplaceBackground(new ColorDrawable(0xff07c160));
             c.app.activityConfiguration(searchChat);
-            outgoing.setBackground(new ColorDrawable(0xff07c160));
-            outgoing.setTextColor(0xffffffff);
-            searchChat.onConfigurationChanged(new android.content.res.Configuration());
             c.pump();
             check(color(outgoing) != 0xff07c160 && text(outgoing) != 0xffffffff,
                     "Activity-owned resize rebinds the search-entered chat and visible bubble");
@@ -433,9 +439,8 @@ public final class MonetRuntimeChecks {
             profileRoot.addView(surface);
             c.app.resume(profile); c.pump();
             int expected = color(surface);
-            c.app.stop(profile); c.pump();
-            surface.setBackground(new ColorDrawable(0xffededed));
-            c.app.activityMultiWindow(profile, true); c.pump();
+            profile.nativeConfiguration = () -> surface.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+            c.app.activityConfiguration(profile); c.pump();
             check(color(surface) == expected && color(surface) != 0xffededed,
                     "ContactInfoUI-style profile surface restores after floated-window return");
         }
@@ -465,15 +470,17 @@ public final class MonetRuntimeChecks {
             c.app.configure(); c.pump();
             check(color(profileRoot) == 0xffededed && profileRoot.fixtureLayoutWatches() == 0,
                     "application configuration does not revive a stopped window or retain its size listener");
-            profileRoot.fixtureReplaceBackground(new ColorDrawable(0xffededed));
-            c.app.activityConfiguration(profile); c.pump();
-            check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
-                    "Activity-owned configuration change restores its stopped window without resume: color=" + Integer.toHexString(color(profileRoot)) + " expected=" + Integer.toHexString(expected) + " watches=" + profileRoot.fixtureLayoutWatches());
-            c.app.stop(profile); c.pump();
-            profileRoot.fixtureReplaceBackground(new ColorDrawable(0xffededed));
-            c.app.activityMultiWindow(profile, true); c.pump();
-            check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
-                    "multi-window transition reactivates current decor without resume");
+            c.activity.nativeWindowChange = () -> c.root.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+            c.app.start(c.activity);
+            c.app.resume(c.activity); c.pump();
+            c.app.activityMultiWindow(c.activity, true); c.pump();
+            check(color(c.root) == expected, "entering freeform repaints after the native window callback");
+            int resumes = c.app.resumeCount;
+            c.app.activityMultiWindow(c.activity, false); c.pump();
+            check(color(c.root) == expected && c.app.resumeCount == resumes,
+                    "returning to fullscreen repaints without another resume");
+            check(color(profileRoot) == 0xffededed && profileRoot.fixtureLayoutWatches() == 0,
+                    "window transition never revives a different stopped page");
             c.app.resume(profile); c.pump();
             check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
                     "returning window is themed and watches decor bounds exactly once");
