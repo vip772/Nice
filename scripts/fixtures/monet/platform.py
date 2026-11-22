@@ -286,6 +286,13 @@ public class NeatTextView extends View {
  public int fixtureMonetStateWrites,fixtureParentReads,fixtureBackgroundReads,fixtureInvalidations;
  public Object getTag(int key){return tags.get(key);}public void setTag(int key,Object value){if(value==null)tags.remove(key);else {tags.put(key,value);if(key==0x7e0f4e41)fixtureMonetStateWrites++;}}public int tags(){return tags.size();}
  public ViewParent getParent(){fixtureParentReads++;return parent;} public android.graphics.PorterDuff.Mode fixtureTintMode; public android.graphics.PorterDuff.Mode getBackgroundTintMode(){return fixtureTintMode;} public android.graphics.PorterDuff.Mode getForegroundTintMode(){return fixtureTintMode;} public void setBackgroundTintMode(android.graphics.PorterDuff.Mode mode){fixtureTintMode=mode;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){fixtureBackgroundReads++;return background;}
+ public interface OnLayoutChangeListener {void onLayoutChange(View v,int l,int t,int r,int b,int pl,int pt,int pr,int pb);}
+ private final List<OnLayoutChangeListener> layouts=new ArrayList<>();
+ public void addOnLayoutChangeListener(OnLayoutChangeListener listener){layouts.add(listener);}
+ public void removeOnLayoutChangeListener(OnLayoutChangeListener listener){layouts.remove(listener);}
+ public int fixtureLayoutWatches(){return layouts.size();}
+ public void fixtureResize(int width,int height,int oldWidth,int oldHeight){for(var listener:List.copyOf(layouts))listener.onLayoutChange(this,0,0,width,height,0,0,oldWidth,oldHeight);}
+ public void fixtureReplaceBackground(Drawable value){if(background!=null)background.setCallback(null);background=value;if(value!=null)value.setCallback(this);}
  public void setBackground(Drawable value){Hooks.call(View.class,"setBackground",Drawable.class,this,value,a->{setBackgroundDrawable((Drawable)a[0]);return null;});}
  public void setBackgroundDrawable(Drawable value){Hooks.call(View.class,"setBackgroundDrawable",Drawable.class,this,value,a->{if(failBackground)throw new IllegalStateException("background fixture failure");if(background!=null)background.setCallback(null);background=(Drawable)a[0];if(background!=null)background.setCallback(this);if(fixtureFailBackgroundAfterWrite)throw new IllegalStateException("partial background write");return null;});}
  public void setBackgroundColor(int value){Hooks.call(View.class,"setBackgroundColor",int.class,this,value,a->{if(background instanceof ColorDrawable color)color.setColor((Integer)a[0]);else background=new ColorDrawable((Integer)a[0]);return null;});}

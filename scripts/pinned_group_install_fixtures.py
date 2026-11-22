@@ -34,6 +34,16 @@ def extend(root):
     f['android/os/Looper.java'] = 'package android.os;public final class Looper {private static final Looper MAIN=new Looper();public static boolean fixtureMainThread;public static Looper getMainLooper(){return MAIN;}public static Looper myLooper(){return fixtureMainThread?MAIN:null;}public static void onMain(Runnable r){r.run();}}'
     f['com/tencent/mm/plugin/taskbar/ui/TaskBarBottomView.java'] = (root / 'runtime/src/test/java/com/tencent/mm/plugin/taskbar/ui/TaskBarBottomView.java').read_text()
     f['com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java'] = '''package com.tencent.mm.plugin.taskbar.ui;public class TaskBarContainer extends android.widget.RelativeLayout implements s {public android.view.View o,p;public TaskBarBottomView y;public TaskBarContainer(android.content.Context c){super(c);android.widget.RelativeLayout root=new android.widget.RelativeLayout(c);android.widget.FrameLayout host=new android.widget.FrameLayout(c);host.setId(0x7f0a047a);android.widget.FrameLayout wrap=new android.widget.FrameLayout(c);android.widget.RelativeLayout title=new android.widget.RelativeLayout(c);title.setId(0x7f0a1620);wrap.addView(title);y=new TaskBarBottomView(c);wrap.addView(y);host.addView(wrap);root.addView(host);addView(root);o=wrap;p=title;}public void q(int size){}}'''
+    for name, api in {
+        'android/content/Context.java': 'public android.content.res.Resources.Theme getTheme(){return null;}',
+        'android/content/res/Resources.java': ('public static class Theme {} '
+            'public static class NotFoundException extends RuntimeException {} '
+            'public int getColor(int id,Theme theme){return 0;}'),
+        'android/content/Intent.java': ('public Intent putExtra(String key,int[] value){return this;} '
+            'public int[] getIntArrayExtra(String key){return null;}'),
+    }.items():
+        text = f[name]; split = text.rfind('}')
+        f[name] = text[:split] + api + text[split:]
     f['com/nice/mm/runtime/host/monet/MonetUiTheme.java'] = (root / 'runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java').read_text()
     f['com/nice/mm/runtime/host/HostDirectory.java'] = '''package com.nice.mm.runtime.host;public class HostDirectory implements AutoCloseable {public static final Wrapper wrapper=new Wrapper();public static final com.tencent.wcdb.compat.SQLiteDatabase db=new com.tencent.wcdb.compat.SQLiteDatabase();public static boolean ready=true,accountReady=true,writeReady=true;public String account(){return accountReady?"fixture-account":"";}public Object databaseIdentity(){if(!ready)throw new com.nice.mm.core.host.HostNotReadyException();return wrapper;}public Object writeDatabaseIdentity(){return writeReady?db:null;}public void close(){}public static class Wrapper {public android.database.Cursor B(String sql,String[] args){return null;}}}'''
     f['android/content/pm/PackageManager.java'] = 'package android.content.pm;public class PackageManager {public PackageInfo getPackageInfo(String name,int flags){return new PackageInfo();}}'

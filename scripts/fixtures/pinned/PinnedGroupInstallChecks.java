@@ -93,45 +93,47 @@ public final class PinnedGroupInstallChecks {
             check(backdrop.get(session) == null, "actual Session releases background lease");
         } finally { android.os.Looper.fixtureMainThread = false; }
     }
-    private static void preVisiblePaletteSync(Application application) throws Exception {
+    private static void transitionBackdropPalette(Application application) throws Exception {
+        MonetUiTheme.configure(application, Map.of("monet_color.enabled", true, "monet_color.source", "CUSTOM",
+                "monet_color.seed", "#008877", "monet_color.mode", "LIGHT"));
         android.os.Looper.fixtureMainThread = true;
         try {
-            var container = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
-            Class<?> sessionType = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarRuntime$Session");
-            var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); unsafeField.setAccessible(true);
-            Object session = ((sun.misc.Unsafe) unsafeField.get(null)).allocateInstance(sessionType);
-            var viewRef = sessionType.getDeclaredField("viewRef"); viewRef.setAccessible(true);
-            viewRef.set(session, new java.lang.ref.WeakReference<>(container));
-            var barField = sessionType.getDeclaredField("bar"); barField.setAccessible(true);
-            android.view.View bar = new android.view.View(application);
-            container.addView(bar);
-            barField.set(session, bar);
-            var refresh = sessionType.getDeclaredMethod("refreshTheme"); refresh.setAccessible(true);
-            var painted = sessionType.getDeclaredField("paintedTheme"); painted.setAccessible(true);
-            painted.set(session, MonetUiTheme.current(application));
-            var contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
+            var taskbar = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
+            Class<?> contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
             var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
-            Object binding = constructor.newInstance(container.getClass());
             var forTaskBar = contract.getDeclaredMethod("forTaskBar", Object.class); forTaskBar.setAccessible(true);
-            AutoCloseable owner = (AutoCloseable) forTaskBar.invoke(binding, container);
-            var backdrop = sessionType.getDeclaredField("backdrop"); backdrop.setAccessible(true); backdrop.set(session, owner);
-            var sync = sessionType.getDeclaredMethod("syncHeaderVisibility"); sync.setAccessible(true);
-            MonetUiTheme.configure(application, Map.of("monet_color.enabled", true, "monet_color.source", "CUSTOM",
-                    "monet_color.seed", "#008877", "monet_color.mode", "LIGHT"));
-            var latest = MonetUiTheme.current(application);
-            var colors = latest.getClass().getDeclaredField("wire"); colors.setAccessible(true);
-            int themed = ((int[]) colors.get(latest))[3];
-            container.y.setDrawColor(0xff123456);
-            sync.invoke(session);
-            check(container.y.fixtureColor() == 0x00123456 && container.y.nativeWrites == 2,
-                    "native TaskBar color is transparent before visibility transition");
-            check(bar.getVisibility() == android.view.View.VISIBLE, "header becomes visible after palette sync");
-            check(painted.get(session) == latest, "latest published palette is recorded before header visibility");
-            check(themed != 0xff123456, "fixture palette differs from native TaskBar color");
-            owner.close();
-            MonetUiTheme.clear();
-        } finally { android.os.Looper.fixtureMainThread = false; }
+            var binding = constructor.newInstance(taskbar.getClass());
+            try (AutoCloseable owner = (AutoCloseable) forTaskBar.invoke(binding, taskbar)) {
+                var visible = owner.getClass().getDeclaredMethod("setVisible", boolean.class); visible.setAccessible(true);
+                var role = com.nice.mm.core.feature.MonetPalette.Role.BACKGROUND;
+                int themed = MonetUiTheme.current(application).color(role, 0xffededed);
+                check(themed != 0xffededed, "fixture enables native backdrop mapping");
+                visible.invoke(owner, true);
+                taskbar.y.setDrawColor(0xffededed);
+                check(taskbar.y.fixtureColor() == 0x00ededed, "visible overlay still owns transparency");
+                visible.invoke(owner, false);
+                check(taskbar.y.fixtureColor() == themed, "hiding the group bar hands off to themed native painter");
+                taskbar.y.setDrawColor(0x80111111);
+                check(taskbar.y.fixtureColor() == ((themed & 0x00ffffff) | 0x80000000),
+                        "transition writer preserves native animation alpha on the themed fill");
+                visible.invoke(owner, true);
+                taskbar.y.setDrawColor(0x00111111);
+                visible.invoke(owner, false);
+                check(taskbar.y.fixtureColor() == 0x00111111, "a genuinely transparent host update stays transparent");
+                int writes = taskbar.y.nativeWrites;
+                for (int i = 0; i < 120; i++) visible.invoke(owner, false);
+                check(taskbar.y.nativeWrites == writes, "stable hidden state issues no native setter calls");
+                taskbar.y.setDrawColor(0xff7a7396);
+                check(taskbar.y.fixtureColor() == 0xff7a7396, "unverified special color is not remapped");
+                taskbar.y.setDrawColor(0xffededed);
+                MonetUiTheme.clear();
+                visible.invoke(owner, false);
+                check(taskbar.y.fixtureColor() == 0xffededed, "turning off Monet restores unchanged native backdrop");
+            }
+            check(taskbar.y.fixtureColor() == 0xffededed, "close leaves the native backdrop intact");
+        } finally { android.os.Looper.fixtureMainThread = false; MonetUiTheme.clear(); }
     }
+
     public static void main(String[] args) throws Exception {
         FeatureDefinition definition = RuntimeHookChecks.definition("pinned_groups");
         for (int cycle = 0; cycle < 25; cycle++) {
@@ -148,7 +150,7 @@ public final class PinnedGroupInstallChecks {
             check(registry.states().get("pinned_groups").equals("ENABLED"));
             backdropChecks(new Application());
             sessionBackdropChecks(new Application());
-            preVisiblePaletteSync(new Application());
+            transitionBackdropPalette(new Application());
             Object previous = active();
             check(previous != null && RuntimeHookChecks.hooks.size() > 20 && RuntimeHookChecks.hooks.size() < 60);
             int count = RuntimeHookChecks.hooks.size();

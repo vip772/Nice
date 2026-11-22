@@ -198,6 +198,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         final boolean primary;
         WeakReference<ViewTreeObserver> drawObserver;
         ViewTreeObserver.OnPreDrawListener beforeDraw;
+        View.OnLayoutChangeListener resizeListener;
         WeakReference<ViewTreeObserver> scrollObserver;
         ViewTreeObserver.OnScrollChangedListener onScroll;
         ViewTreeObserver.OnGlobalLayoutListener onLayout;
@@ -490,7 +491,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             return () -> application.unregisterActivityLifecycleCallbacks(lifecycle);
         });
         ComponentCallbacks configuration = new ComponentCallbacks() {
-            @Override public void onConfigurationChanged(Configuration c) { if (active()) requestPalette(); }
+            @Override public void onConfigurationChanged(Configuration c) {
+                if (!active()) return;
+                // A window resize can reload native resources without a resume or a palette
+                // change. Reapply the current palette at the next traversal of each live root.
+                if (onMain()) refreshConfiguredWindows();
+                requestPalette();
+            }
             @Override public void onLowMemory() { }
         };
         feature.listen(() -> {
@@ -875,6 +882,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
     }
 
+    private void refreshConfiguredWindows() {
+        for (Bars window : List.copyOf(windows)) {
+            View decor = window.decor.get();
+            if (validRegisteredWindow(window.activity.get(), decor)) enqueue(decor, window);
+        }
+    }
     private void refreshKnownWindows() {
         for (Bars window : List.copyOf(windows)) {
             Activity activity = window.activity.get();
@@ -1365,7 +1378,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             for (Bars window : List.copyOf(windows)) if (window.activity.get() == activity) {
                 window.stopped = false;
                 View root = window.decor.get();
-                if (root != null) enqueue(root, window);
+                if (root != null) {
+                    watchWindowSize(window, root);
+                    enqueue(root, window);
+                }
             }
         } else enqueue(decor, owner);
     }
@@ -1492,11 +1508,28 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         Bars owner = new Bars(activity, decor, window);
         for (Bars prior : windows) if (prior.primary && prior.activity.get() == activity) owner.stopped = prior.stopped;
         windows.add(owner);
+        if (!owner.stopped) watchWindowSize(owner, decor);
         return owner;
     }
 
+    // Multi-window bounds can be reported only to the Activity, not the Application.
+    // Watch the verified decor's own size, never the list or descendants' layouts.
+    private void watchWindowSize(Bars owner, View decor) {
+        if (owner.resizeListener != null) return;
+        owner.resizeListener = (view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if ((r - l != oldR - oldL || b - t != oldB - oldT)
+                    && active() && onMain() && validRegisteredWindow(owner.activity.get(), view)) enqueue(view, owner);
+        };
+        decor.addOnLayoutChangeListener(owner.resizeListener);
+    }
+    private static void unwatchWindowSize(Bars owner) {
+        View decor = owner.decor.get();
+        if (decor != null && owner.resizeListener != null) decor.removeOnLayoutChangeListener(owner.resizeListener);
+        owner.resizeListener = null;
+    }
     private void unregisterWindow(Bars owner) {
         owner.stopped = true;
+        unwatchWindowSize(owner);
         removeDraw(owner);
         removeVisibilityWatch(owner);
         View decor = owner.decor.get();
@@ -1735,6 +1768,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         roots.removeIf(root -> !root.retiring && root.activity.get() == activity);
         for (Bars owner : windows) if (owner.activity.get() == activity) {
             owner.stopped = true;
+            unwatchWindowSize(owner);
             View decor = owner.decor.get();
             if (decor != null) scheduleRetirement(decor, owner);
             removeDraw(owner);
@@ -3332,7 +3366,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (view == null) break;
             if (view.state.index >= 0) dropState(view.state, null);
         }
-        windows.removeIf(bars -> bars.activity.get() == null);
+        windows.removeIf(bars -> {
+            if (bars.activity.get() != null) return false;
+            unwatchWindowSize(bars);
+            return true;
+        });
     }
 
     private void forget(Activity activity) {
@@ -3434,6 +3472,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         retirementDirty = false;
         retirementCursor = -1;
         for (Bars bars : windows) {
+            unwatchWindowSize(bars);
             removeDraw(bars);
             removeVisibilityWatch(bars);
         }

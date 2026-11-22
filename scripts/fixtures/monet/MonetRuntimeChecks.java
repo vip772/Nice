@@ -176,6 +176,7 @@ public final class MonetRuntimeChecks {
         configurationAndNight();
         systemPaletteRefresh();
         settingsReturnAndQueuePressure();
+        windowConfigurationRecovery();
         missingSystemAndCustomIdle();
         paletteFailureDoesNotPoll();
         workerRefusalRecovery();
@@ -390,6 +391,50 @@ public final class MonetRuntimeChecks {
         System.out.println("PASS live settings return, stopped-window callback and cross-window queue compaction");
     }
 
+    private static void windowConfigurationRecovery() throws Throwable {
+        try (Case c = new Case()) {
+            c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            var profile = new com.tencent.mm.ui.MMActivity(c.app);
+            ViewGroup profileRoot = (ViewGroup) profile.getWindow().getDecorView();
+            profileRoot.setBackground(new ColorDrawable(0xffededed));
+            c.enable(); c.app.resume(profile); c.pump();
+            int expected = color(c.root);
+            check(expected != 0xffededed && color(profileRoot) == expected, "windows start themed");
+            for (int resize = 0; resize < 2; resize++) {
+                c.app.configure(); // unchanged palette/night and no start/resume;
+                // Native resource rebinding can replace drawable state without an observed setter.
+                c.root.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+                profileRoot.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+                ViewTreeObserver.drawAll();
+                check(color(c.root) == expected && color(profileRoot) == expected,
+                        "same-palette window resize repaints active roots on next draw");
+                check(ViewTreeObserver.pending() == 0 && pendingRootCount(c.root) == 0,
+                        "window configuration repaint does not poll");
+            }
+            c.app.stop(profile); c.pump();
+            c.app.configure(); c.pump();
+            check(color(profileRoot) == 0xffededed && profileRoot.fixtureLayoutWatches() == 0,
+                    "configuration does not revive a stopped window or retain its size listener");
+            c.app.resume(profile); c.pump();
+            check(color(profileRoot) == expected && profileRoot.fixtureLayoutWatches() == 1,
+                    "returning window is themed and watches decor bounds exactly once");
+            // Activity-only override bounds: no application configuration dispatch or resume.
+            for (int width : new int[]{540, 1080}) {
+                profileRoot.fixtureReplaceBackground(new ColorDrawable(0xffededed));
+                profileRoot.fixtureResize(width, 1920, 1620 - width, 1920);
+                ViewTreeObserver.drawAll();
+                check(color(profileRoot) == expected, "decor-only bounds change repaints the affected window");
+                check(ViewTreeObserver.pending() == 0, "no polling after independent window resize");
+            }
+            profileRoot.fixtureResize(1080, 1920, 1080, 1920);
+            check(ViewTreeObserver.pending() == 0, "unchanged decor bounds do not enqueue work");
+            check(c.resources.taskOwners.isEmpty(), "same-palette configuration does not start a custom palette worker");
+            c.disable();
+            check(c.root.fixtureLayoutWatches() == 0 && profileRoot.fixtureLayoutWatches() == 0,
+                    "disable removes decor resize listeners");
+        }
+        System.out.println("PASS same-palette multi-window configuration, late native rewrite, bounded refresh and stopped-window exclusion");
+    }
     private static void systemColors(Application application, int seed) {
         for (boolean night : List.of(false,true)) {
             var palette = MonetPalette.custom(seed,night);

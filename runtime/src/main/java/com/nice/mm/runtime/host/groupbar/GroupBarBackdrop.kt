@@ -2,13 +2,15 @@ package com.nice.mm.runtime.host.groupbar
 
 import android.view.View
 import android.os.Looper
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.util.WeakHashMap
 
-/** Keeps only the native background painter transparent while the Nice bar is visible. */
+/** Hands off the verified native painter when the Nice bar hides, including during transitions. */
 internal class GroupBarBackdrop private constructor(
     view: View,
     private val color: Field,
@@ -26,65 +28,40 @@ internal class GroupBarBackdrop private constructor(
 
     fun setVisible(value: Boolean) {
         checkMain()
-        if (closed || visible == value) return
+        if (closed) return
         val view = target.get() ?: return
+        val theme = MonetUiTheme.current(view.context)?.takeIf { it.surfaces() }
+        if (visible == value && shared.theme === theme) return
+        if (visible != value) shared.visible += if (value) 1 else -1
         visible = value
-        val state = shared
-        if (value) state.visible++ else state.visible--
-        if (value) {
-            apply(view, state)
-            return
-        }
-        restore(view, state)
-        if (state.leases == 0 && state.visible == 0)
-            synchronized(entries) { if (entries[view] === state) entries.remove(view) }
+        shared.theme = theme
+        reconcile(view, shared)
     }
-
     override fun close() {
         checkMain()
         if (closed) return
-        setVisible(false)
         closed = true
+        if (visible) shared.visible--
+        shared.leases--
         val view = target.get() ?: return
-        val state = shared
-        state.leases--
-        if (state.leases == 0 && state.visible == 0) {
-            restore(view, state)
-            synchronized(entries) { if (entries[view] === state) entries.remove(view) }
-        }
+        if (shared.leases == 0) shared.theme = null
+        reconcile(view, shared)
+        if (shared.leases == 0)
+            synchronized(entries) { if (entries[view] === shared) entries.remove(view) }
     }
-
-    private fun apply(view: View, state: State) {
+    private fun reconcile(view: View, state: State) {
         try {
             val current = color.getInt(view)
-            if (state.applied == current) return
-            val prior = state.applied
-            if (prior == null || current != prior) state.original = current
-            val transparent = current and 0x00ffffff
-            state.applied = transparent
-            // Route this write through the one verified FeatureContext hook; it calls native once.
+            val original = if (state.applied == current) state.original ?: current else current
+            val mapped = state.map(original)
+            state.original = if (mapped != original) original else null
+            state.applied = if (mapped != original) mapped else null
+            if (mapped == current) return
             state.internalWrite = true
-            try { drawColor.invoke(view, current) }
+            try { drawColor.invoke(view, mapped) }
             finally { state.internalWrite = false }
-            if (color.getInt(view) == transparent) view.invalidate()
         } catch (failure: ReflectiveOperationException) {
-            throw IllegalStateException("Apply verified TaskBar background transparency", failure)
-        }
-    }
-
-    private fun restore(view: View, state: State) {
-        if (state.visible != 0) return
-        val original = state.original ?: return
-        try {
-            val current = color.getInt(view)
-            if (state.applied != null && current == state.applied) {
-                drawColor.invoke(view, original)
-                if (color.getInt(view) == original) view.invalidate()
-            }
-            state.original = null
-            state.applied = null
-        } catch (failure: ReflectiveOperationException) {
-            throw IllegalStateException("Restore verified TaskBar background painter", failure)
+            throw IllegalStateException("Update verified TaskBar background painter", failure)
         }
     }
 
@@ -98,8 +75,16 @@ internal class GroupBarBackdrop private constructor(
         var original: Int? = null
         var applied: Int? = null
         var internalWrite = false
+        var theme: MonetUiTheme.Colors? = null
+        fun map(requested: Int): Int {
+            if (visible > 0) return requested and 0x00ffffff
+            // 3180 r0.run resolves a07/BW_93 and j7/u; b0.v can vary their alpha.
+            return when (requested and 0x00ffffff) {
+                0xededed, 0x111111 -> theme?.color(Role.BACKGROUND, requested) ?: requested
+                else -> requested
+            }
+        }
     }
-
     companion object {
         private val entries = WeakHashMap<View, State>()
 
@@ -110,12 +95,12 @@ internal class GroupBarBackdrop private constructor(
             val view = call.thisObject as? View ?: return
             val state = synchronized(entries) { entries[view] } ?: return
             synchronized(entries) {
-                if (state.visible <= 0) return
+                if (state.internalWrite || (state.visible == 0 && state.theme == null)) return
                 val requested = call.args.firstOrNull() as? Int ?: return
-                if (!state.internalWrite && state.applied != requested) state.original = requested
-                val transparent = requested and 0x00ffffff
-                state.applied = transparent
-                call.args[0] = transparent
+                val mapped = state.map(requested)
+                state.original = if (mapped != requested) requested else null
+                state.applied = if (mapped != requested) mapped else null
+                call.args[0] = mapped
             }
         }
 
