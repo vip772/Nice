@@ -133,9 +133,48 @@ public final class MonetSceneBoundaryChecks {
                 check(MonetRuntimeChecks.color(c.root) == PALETTE.color(Role.BACKGROUND), "main window stays themed");
             }
         }
+        voiceWindows();
         tokenWindows();
         paletteWindows();
         System.out.println("PASS 20 deferred-attachment dialog/popup cycles, independent cleanup and native removal failures");
+    }
+
+    private static void voiceWindows() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c); c.enable();
+            var manager = new WindowManagerImpl(c.activity.getWindow());
+            var content = new android.widget.FrameLayout(c.activity); content.setId(0x7f0a4df2);
+            var panel = new android.widget.RelativeLayout(c.activity); panel.setId(0x7f0a4de1); content.addView(panel);
+            var body = new android.widget.RelativeLayout(c.activity); body.setId(0x7f0a4ddb); panel.addView(body);
+            var box = new android.widget.RelativeLayout(c.activity); box.setId(0x7f0a4dd7); body.addView(box);
+            var cursor = new ImageView(c.activity); cursor.setId(0x7f0a4dd3); body.addView(cursor);
+            var nativeFilter = new android.graphics.PorterDuffColorFilter(NATIVE, android.graphics.PorterDuff.Mode.SRC_ATOP);
+            var selector = new android.graphics.drawable.StateListDrawable();
+            selector.addState(new int[]{16843518}, background());
+            var red = new GradientDrawable(); red.setColor(0xfffa5151);
+            selector.addState(new int[]{}, red); box.setBackground(selector);
+            var glyph = new th5.d(); glyph.setColorFilter(nativeFilter); glyph.setAlpha(203); cursor.setImageDrawable(glyph);
+            for (int cycle = 0; cycle < 24; cycle++) {
+                var root = new ViewGroup(c.activity); root.addView(content);
+                manager.addView(root, new ViewGroup.LayoutParams(-1, -1)); root.getViewTreeObserver().draw();
+                check(glyph.d.getColorFilter().equals(new android.graphics.PorterDuffColorFilter(PALETTE.color(Role.BUBBLE_OUTGOING), android.graphics.PorterDuff.Mode.SRC_ATOP)),
+                        "voice cursor must match outgoing bubble on every popup show: " + cycle);
+                check(((GradientDrawable) ((android.graphics.drawable.StateListDrawable)box.getBackground()).getStateDrawable(0)).getColor().getDefaultColor() == PALETTE.color(Role.BUBBLE_OUTGOING), "voice panel cached reuse: " + cycle);
+                check(glyph.d.getAlpha() == 203, "voice cursor preserves native alpha");
+                var replacement = new th5.d(); replacement.setColorFilter(nativeFilter);
+                cursor.setImageDrawable(replacement); root.getViewTreeObserver().draw();
+                check(glyph.d.getColorFilter() == nativeFilter, "native SVG replacement releases prior image");
+                check(replacement.d.getColorFilter().equals(new android.graphics.PorterDuffColorFilter(PALETTE.color(Role.BUBBLE_OUTGOING), android.graphics.PorterDuff.Mode.SRC_ATOP)), "late native voice SVG rewrite is recolored");
+                var cancel = new android.graphics.PorterDuffColorFilter(0xfffa5151, android.graphics.PorterDuff.Mode.SRC_ATOP);
+                var cancelled = new th5.d(); cancelled.setColorFilter(cancel); cursor.setImageDrawable(cancelled);
+                root.getViewTreeObserver().draw();
+                check(cancelled.d.getColorFilter() == cancel, "voice cancellation red remains native");
+                cursor.setImageDrawable(glyph); root.getViewTreeObserver().draw();
+                manager.removeView(root); Handler.drain();
+                check(glyph.d.getColorFilter() == nativeFilter, "voice dismissal restores cached SVG");
+                root.removeView(content);
+            }
+        }
     }
 
     private static void tokenWindows() {

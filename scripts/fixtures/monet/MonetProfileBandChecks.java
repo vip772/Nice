@@ -36,6 +36,7 @@ public final class MonetProfileBandChecks {
     public static void main(String[] args) throws Exception {
         for (boolean nativeDark : new boolean[]{false, true})
             for (boolean paletteDark : new boolean[]{false, true}) run(nativeDark, paletteDark);
+        redecodedStoryPatch();
         collectedIcon();
         surfacesOff();
         System.out.println("PASS friend-profile native/forced light/dark: both background bands, text/icon contrast, VAS-like application contexts, image/custom-color protection, story switch and restore");
@@ -150,6 +151,30 @@ public final class MonetProfileBandChecks {
             var unrelated = new android.view.View(c.app); unrelated.setBackground(new ColorDrawable(0xffffffff));
             c.root.addView(unrelated); c.root.getViewTreeObserver().draw();
             check(glyph.d.getColorFilter() == original, "collected weak view restores its surviving cached SVG before dropping the ledger");
+        }
+    }
+
+    private static void redecodedStoryPatch() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            int drawableId = 0x7f08118c;
+            var resources = c.app.getResources();
+            resources.drawable(drawableId, new NinePatchDrawable("verified-profile-band"));
+            var list = page(c, 0x7f0a49b4);
+            list.setBackgroundResource(drawableId);
+            var firstPatch = ((NinePatchDrawable) list.getBackground()).fixturePatch();
+            c.enable();
+            check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+                    "control profile patch has the two-band filter");
+
+            resources.drawable(drawableId, new NinePatchDrawable("verified-profile-band"));
+            var reloaded = (NinePatchDrawable) resources.getDrawable(drawableId);
+            check(reloaded.fixturePatch() != firstPatch, "fixture uses a fresh decode of the same profile resource ID");
+            list.setBackground(reloaded);
+            c.app.configure();
+            c.pump();
+            check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+                    "same profile resource ID redecoded with unchanged uiMode must retain its two-band filter");
         }
     }
 

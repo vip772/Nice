@@ -203,6 +203,8 @@ final class MonetNativeChecks {
         }
         System.out.println("PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close");
         trustedBubbleResources();
+        reloadedBubbleResource();
+        independentChatResources();
         MonetMissedSurfaceChecks.run();
         MonetChatPresentationChecks.run();
         chatImageHandoff();
@@ -322,6 +324,118 @@ final class MonetNativeChecks {
         System.out.println("PASS trusted 3180 incoming/outgoing NinePatch selector clones, chat boundary, shared-template identity, padding, contrast and native restoration");
     }
 
+    private static void reloadedBubbleResource() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            final int selectorId = 0x7f0804b5;
+            var resources = c.app.getResources();
+            var chat = new android.view.ViewGroup(c.activity);
+            chat.setId(0x7f0a0f67);
+            c.root.addView(chat);
+            var bubble = new com.tencent.mm.ui.widget.MMNeat7extView(c.activity);
+            bubble.setId(0x7f0a0f77);
+            var initial = resources.getDrawable(selectorId);
+            bubble.setBackground(initial);
+            chat.addView(bubble);
+            c.enable();
+            c.app.resume(c.activity);
+            c.pump();
+            check(bubble.getBackground().getTintList() != null, "control selector is themed");
+
+            c.app.stop(c.activity);
+            c.pump();
+            var replacement = new android.graphics.drawable.StateListDrawable();
+            replacement.addState(new int[0], new android.graphics.drawable.NinePatchDrawable("verified-3180-incoming"));
+            resources.drawable(selectorId, replacement);
+            var reloaded = resources.getDrawable(selectorId);
+            check(patch(initial) != patch(reloaded), "fixture models a fresh decode of the same resource ID");
+            c.activity.nativeWindowChange = () -> bubble.setBackground(reloaded);
+            c.app.activityMultiWindow(c.activity, false);
+            c.app.start(c.activity);
+            c.app.resume(c.activity);
+            c.pump();
+            int expected = MonetPalette.custom(0xff6750a4, false).color(MonetPalette.Role.BUBBLE_INCOMING);
+            var tint = bubble.getBackground().getTintList();
+            check(tint != null && tint.getDefaultColor() == expected,
+                    "same resource ID redecoded during a window transition must retain its bubble role");
+        }
+    }
+
+    private static void independentChatResources() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            int selectorId = 0x7f0804b5;
+            var applicationDrawable = c.app.getResources().getDrawable(selectorId);
+            // X2C uses getDrawable(id). Model a separate themed cache for the same selectors.
+            var themed = new android.content.res.Resources();
+            var windowResources = new android.content.res.Resources() {
+                @Override public android.graphics.drawable.Drawable getDrawable(int id, Object theme) {
+                    return theme == null ? super.getDrawable(id, null) : themed.getDrawable(id);
+                }
+            };
+            var windowDrawable = windowResources.getDrawable(selectorId);
+            check(patch(windowDrawable) != patch(themed.getDrawable(selectorId)), "fixture separates themed and unthemed cache identities");
+            check(patch(windowDrawable) != patch(applicationDrawable), "fixture isolates resource decode identity");
+            var chat = new com.tencent.mm.ui.chatting.ChattingUI(c.app);
+            chat.windowResources = windowResources;
+            chat.windowTheme = new android.content.res.Resources.Theme();
+            var decor = (android.view.ViewGroup) chat.getWindow().getDecorView();
+            var container = new android.view.ViewGroup(chat);
+            container.setId(0x7f0a49c5);
+            decor.addView(container);
+            var layout = new android.view.ViewGroup(chat);
+            layout.setId(0x7f0a0f67);
+            container.addView(layout);
+            var bubble = new com.tencent.mm.ui.widget.MMNeat7extView(chat);
+            bubble.setId(0x7f0a0f77);
+            bubble.setBackground(windowDrawable);
+            layout.addView(bubble);
+            var directLayout = new android.view.ViewGroup(c.activity);
+            directLayout.setId(0x7f0a0f67);
+            c.root.addView(directLayout);
+            var direct = new com.tencent.mm.ui.widget.MMNeat7extView(c.activity);
+            direct.setId(0x7f0a0f77);
+            direct.setBackground(applicationDrawable);
+            directLayout.addView(direct);
+            c.enable();
+            c.app.start(chat);
+            c.resources.awaitTasks();
+            c.app.stop(chat); // Decode finished but its UI result is still queued.
+            c.pump();
+            check(bubble.getBackground() == windowDrawable, "late resource completion leaves a stopped window native");
+            c.app.start(chat);
+            c.app.resume(chat);
+            c.pump();
+            int expected = MonetPalette.custom(0xff6750a4, false).color(MonetPalette.Role.BUBBLE_INCOMING);
+            checkBubbleTint(bubble, expected, "independent chat resources retain the verified bubble role without a configuration callback");
+            checkBubbleTint(direct, expected, "application resources still match the direct route");
+
+            var replacementResources = new android.content.res.Resources();
+            chat.windowResources = replacementResources;
+            bubble.setBackground(replacementResources.getDrawable(selectorId));
+            c.app.resume(chat);
+            c.pump();
+            checkBubbleTint(bubble, expected, "resource context replacement is picked up on resume without configuration");
+            checkBubbleTint(direct, expected, "window resource replacement preserves the application template");
+            var loader = new kw5.g();
+            loader.cached = windowDrawable;
+            var cached = loader.r(chat, bubble, "com.tencent.mm.ui.widget.MMNeat7extView", "@drawable/chatfrom_bg", selectorId);
+            check(patch(cached) != patch(replacementResources.getDrawable(selectorId)), "X2C cache returns a clone of the old resource");
+            bubble.setBackground(cached);
+            c.app.resume(chat);
+            c.pump();
+            checkBubbleTint(bubble, expected, "verified X2C cache hit retains the bubble role after a resource change");
+
+            c.disable();
+            check(bubble.getBackground().getTintList() == null && direct.getBackground().getTintList() == null,
+                    "both scopes restore native backgrounds on close");
+        }
+        System.out.println("PASS independent chat resources, stopped-window completion, context replacement and direct-route coexistence");
+    }
+    private static void checkBubbleTint(View bubble, int expected, String message) {
+        var tint = bubble.getBackground().getTintList();
+        check(tint != null && tint.getDefaultColor() == expected, message);
+    }
     private static android.graphics.NinePatch patch(android.graphics.drawable.Drawable selector) {
         return ((android.graphics.drawable.NinePatchDrawable) selector.getCurrent()).fixturePatch();
     }

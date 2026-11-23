@@ -1,0 +1,120 @@
+{
+  "versionName": "1.0.103",
+  "versionCode": 112,
+  "base": "aba16465206f0653fc7049321210601f66297402",
+  "checks": {
+    "monet": {
+      "command": "python3 scripts/check_monet.py",
+      "exit": 0,
+      "log": "/tmp/nice-final-full.log",
+      "logSha256": "132e0be241487589a7c45495762d01d60a6d6adca64427b5813d97838e8e269b",
+      "tail": [
+        "PASS light/dark tinted controls, paired foregrounds and vector-to-media source restoration",
+        "PASS light/dark off-window entry recordings: both bubble sides, cached translation reveal, hidden/detached/sibling protection and 120 clean frames",
+        "PASS light/dark 24 reopen/fast-recycle and new/history insert cycles; paired roles, retirement and native restore",
+        "PASS translated-entry quota refusal: zero prefix, no polling and real-event retry",
+        "PASS friend-profile native/forced light/dark: both background bands, text/icon contrast, VAS-like application contexts, image/custom-color protection, story switch and restore",
+        "PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified"
+      ]
+    },
+    "project": {
+      "command": "python3 scripts/check_project.py",
+      "exit": 0,
+      "log": "/tmp/nice-final-project.log",
+      "logSha256": "9d27291a1163080bd77a575b82c5aecd71b6d370845f24c298b90ab146d59f2a",
+      "tail": [
+        "PASS exact row class/id boundaries, unrelated setters, main-thread ownership and weak-view entry shape",
+        "PASS exact list/recycler TaskBar ownership, layout rejection, wrapper transitions and fixed title isolation",
+        "PASS actual HomeScrollTitleSuppression helper; native interception, pixels and device performance remain unverified",
+        "PASS: business feature resource guardrails and prohibited-code fixtures",
+        "PASS: XML, application identity and initial source boundary guardrails",
+        "PASS: no launcher or LSP settings entry, retired sample feature"
+      ]
+    },
+    "sdk": {
+      "command": "python3 scripts/check_monet_integration.py --deps /tmp/nice-delivery-deps --work /tmp/nice-103-final-sdk",
+      "exit": 0,
+      "log": "/tmp/nice-final-sdk.log",
+      "logSha256": "bcd8d6a82b641a69dcc7f2d73d5001d0b6f42e0cbccbc7d5dfedf5507beba5b8",
+      "tail": [
+        "PASS retained 3180 declaration: LauncherUIBottomTabView.setTo(int):void instance/public; raw DEX is not revalidated",
+        "PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, five physical hooks/ten independent subscriptions, exact integer/Drawable/Bitmap/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence",
+        "PASS five-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of five native install positions x both owners rolls back and reopens with zero residue",
+        "Boundary: declaration graph and API102 Chain are JVM doubles. This executes real shared managers only, not either complete renderer, ART, pixels or performance.",
+        "PASS actual current core and RuntimeServices exact-target after sharing; no Gradle/APK/device/CI operation",
+        "PASS full SDK/API102 types, existing immersive consumers and exact-target sharing; inputs unchanged"
+      ]
+    },
+    "host": {
+      "command": "python3 scripts/check_monet_host_contracts.py --host-root /sdcard/Download/wechat8078_decoded",
+      "exit": 0,
+      "log": "/tmp/nice-final-host.log",
+      "logSha256": "26aa37c85824bf91ff9eadcbee5d8305438a15363afc386620bd761bdb8106c5",
+      "tail": [
+        "PASS supplied WeChat 8.0.78/3180: 10 actual smali contracts, 22 resource IDs, selectors and 29 frozen files",
+        "No host source, media, credentials or user content copied; no modifications under decoded input"
+      ]
+    },
+    "oldVoice": {
+      "command": "python3 scripts/check_monet.py --scene-boundary windows --production-revision aba1646",
+      "exit": 1,
+      "log": "/tmp/nice-final-old-voice.log",
+      "logSha256": "f264b87fc7503c590380de051348e650cd2fc7b899b06049823f63ba83bbb046",
+      "tail": [
+        "PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs",
+        "Exception in thread \"main\" java.lang.AssertionError: voice cursor must match outgoing bubble on every popup show: 0",
+        "\tat com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)",
+        "\tat com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.voiceWindows(MonetSceneBoundaryChecks.java:160)",
+        "\tat com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.windows(MonetSceneBoundaryChecks.java:136)",
+        "\tat com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks.main(MonetSceneBoundaryChecks.java:381)"
+      ]
+    }
+  },
+  "integration": {
+    "inputCount": 1101,
+    "changedInputs": [],
+    "productionJava": 417,
+    "productionKotlin": 228,
+    "dependencyPathMappings": {
+      "/tmp/pl-kotlin-libs": "/tmp/nice-delivery-deps/kotlin-libs",
+      "/root/.gradle/caches": "/tmp/nice-delivery-deps/maven-cache",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar": "/tmp/nice-delivery-deps/android-36.jar",
+      "/tmp/nice-stage2/api102.jar": "/tmp/nice-delivery-deps/api102.jar",
+      "/tmp/join-json-20240303.jar": "/tmp/nice-delivery-deps/json.jar",
+      "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar": "/tmp/nice-delivery-deps/kotlin-libs/kotlin-stdlib-2.4.0.jar"
+    },
+    "boundaries": [
+      "No Gradle/APK",
+      "No raw host DEX revalidation",
+      "JVM platform/native doubles",
+      "No ART/pixels/device performance acceptance"
+    ]
+  },
+  "changedFilesSha256": {
+    "AGENTS.md": "a18b7102d54d7a348c73f6805dbe4cc54791d11e64f6fab9ff80f3a966ed3866",
+    "README.md": "fd182a6e7c1b251227b5113d349eb456d92e80e6c11bf9b221af15a49268704a",
+    "app/build.gradle.kts": "f9f0e2adb4c9eb7fe7b1afdeb0e690b9a733531acd6441eeb11919956cde765b",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java": "b7598afd0affbb597b994588a5767b178d16aa6186ca9247802ae1310487d194",
+    "docs/MONET_COLOR.md": "f647c381dbbb5f2e5f1336419d0f387c185bfbd483e79265ccedb8f84e702eaf",
+    "docs/evidence/monet-color/window-transition/REVIEW.md": "053a17b1a329ad79c92aed66271f68ac5147cb684a53d8b62f4b1851e840dec3",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "a08937fdb59b30ccd73fc5dffc7248d06a6cd16c36f21da4df374b19add0ae14",
+    "scripts/check_monet_host_contracts.py": "d7807c2a193a39e3e1395ff3901781ca4c1a747d074952b3fdd8a8cec329f4d0",
+    "scripts/fixtures/monet/MonetChatPresentationChecks.java": "2354f7dcb972b97877694354887216230c9f1aae8fb445b863c0262cd96cb2f9",
+    "scripts/fixtures/monet/MonetNativeChecks.java": "54e9ebf1ef649529b29a05099bc209a2f6b6f9ac59972803077ace33ebd8ebe7",
+    "scripts/fixtures/monet/MonetProfileBandChecks.java": "dae9198fa9bf08610e4ab4ad4d5be9b889e4d6ec6a8715834fdab7139887e6f5",
+    "scripts/fixtures/monet/MonetRuntimeChecks.java": "c1772887f891e0bf98f24df6830aaf05f0d78105ab99c29e6dc9ab03b82fc8dd",
+    "scripts/fixtures/monet/MonetSceneBoundaryChecks.java": "6927ca2ad7057002952cccf00386b491b862bf19eff0ae5914641f914b53176b",
+    "scripts/fixtures/monet/platform.py": "c4e24159f86a762648be3da570f10ce0410672e9edd9b51ed060fddc5929d075"
+  },
+  "deviceAcceptance": {
+    "searchFloat": "0/2",
+    "voice": "0/1",
+    "rootCauseLimit": "Existing logs omit drawable provenance and voice popup events; repeated-press full color loss remains unresolved on device."
+  },
+  "notRun": [
+    "Gradle",
+    "local APK",
+    "CI polling",
+    "device UI manipulation"
+  ]
+}

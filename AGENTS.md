@@ -1,3 +1,5 @@
+> Nice 1.0.103（112）：莫奈窗口资源模板、无主题加载与 X2C 缓存对象识别补齐；修正录音弹层 SVG 尖角漏配，保留原生取消红、透明度和独立关闭恢复。31 修改／18 成功观察，沿用单任务槽与既有绘制额度。源码与允许本地检查结果见[转场及录音审查](docs/evidence/monet-color/window-transition/REVIEW.md)；旧现场未记录资源来源及录音事件，新版搜索／浮窗实机 0/2、反复按压待验收，未运行 Gradle／本地 APK、不跟踪 CI。
+
 > Nice 1.0.97（106）修复置顶分组下方的滚动副标题。根据微信 8.0.78（3180）的 APK 定位副标题，保留固定标题、分组栏与原生列表定位。置顶分组和首页侧屏分别持有隐藏状态，最后一个持有者关闭后恢复宿主可见性。详见[修复记录](docs/evidence/pinned-groups/scroll-title/REVIEW.md)。
 
 > Nice 1.0.96（105）：修复群员头衔设置页重复verticalScroll与共享Page无限高度测量冲突；移除内层滚动，保留全部草稿／保存／开关与宿主业务。真实Foundation滚动节点、旧02659cd生产对照及路由／独立弹窗／输入边界见[本轮审查](docs/evidence/member-title/page-open/REVIEW.md)，source-only守卫接入现有项目检查。无Hook／预算／任务变更；页面实际触摸／绘制与Android/R8仍待复测。未Gradle/APK、不操作手机或清缓存、不追踪CI，统一中文提交推送。

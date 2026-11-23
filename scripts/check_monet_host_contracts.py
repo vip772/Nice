@@ -12,6 +12,15 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = {
+    'smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali': {
+        'super': 'Landroid/widget/FrameLayout;',
+        'methods': ['j2(I)V', 'x()V', 'x1()V'],
+        'fields': ['m5:Landroid/widget/ImageView;', 'b5:Lkj5/f5;'],
+        'body': ['0x7f0e02fd', '0x7f0a4dd3', '0x7f110678', '0x7f060141',
+                 'Lcom/tencent/mm/ui/zk;->e(Landroid/content/Context;II)Landroid/graphics/drawable/Drawable;',
+                 'Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V',
+                 'Landroid/view/View;->setActivated(Z)V'],
+    },
     'smali_classes11/com/tencent/mm/ui/LauncherUI.smali': {
         'super': 'Lcom/tencent/mm/plugin/secdata/ui/MMSecDataFragmentActivity;',
         'methods': ['onConfigurationChanged(Landroid/content/res/Configuration;)V', 'onMultiWindowModeChanged(Z)V'],
@@ -61,6 +70,14 @@ CONTRACTS = {
     },
 }
 RESOURCE_IDS = {
+    ('id', 'k_b'): '0x7f0a4dd3',
+    ('id', 'k_g'): '0x7f0a4dd7',
+    ('id', 'k_l'): '0x7f0a4ddb',
+    ('id', 'k_r'): '0x7f0a4de1',
+    ('id', 'ka6'): '0x7f0a4df2',
+    ('raw', 'icons_filled_voice2txt_cursor'): '0x7f110678',
+    ('color', 'a4'): '0x7f060141',
+
     ('id','jmc'): '0x7f0a49c5', ('layout','y_'): '0x7f0e0454',
     ('drawable','mh'): '0x7f0804b5', ('drawable','o_'): '0x7f08053c',
     ('drawable','bzp'): '0x7f080460', ('drawable','bzu'): '0x7f080495',
@@ -69,7 +86,7 @@ RESOURCE_IDS = {
     ('id','bki'): '0x7f0a0f73',
     ('color','ahl'): '0x7f060215', ('color','adn'): '0x7f060216', ('color','ado'): '0x7f060217',
 }
-EXTRA = ['apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
+EXTRA = ["res/layout/e10.xml", "res/drawable/at0.xml", 'apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
          'res/drawable/mh.xml', 'res/drawable/o_.xml', 'res/drawable/azm.xml',
          'res/layout/v9.xml', 'res/layout/w7.xml', 'res/layout/ss.xml', 'res/layout/t2.xml',
          'res/layout/byv.xml', 'res/layout/bz2.xml',
@@ -100,6 +117,11 @@ def main():
         evidence['files'][relative] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), **contract}
     public = {(entry.attrib['type'], entry.attrib['name']): entry.attrib['id'] for entry in ET.parse(host/'res/values/public.xml').getroot()}
     assert all(public.get(key) == value for key, value in RESOURCE_IDS.items())
+    voice = ET.parse(host/'res/layout/e10.xml').getroot()
+    android = '{http://schemas.android.com/apk/res/android}'
+    cursor = voice.find("./FrameLayout[@android:id='@id/ka6']/RelativeLayout[@android:id='@id/k_r']/RelativeLayout[@android:id='@id/k_l']/ImageView[@android:id='@id/k_b']", {'android': android[1:-1]})
+    assert cursor is not None
+    assert any(node.get(android+'id') == '@id/k_g' and node.get(android+'background') == '@drawable/at0' for node in voice.iter())
     chat_layout = ET.parse(host/'res/layout/y_.xml').getroot()
     assert chat_layout.get('{http://schemas.android.com/apk/res/android}id') == '@id/jmc'
     for selector, leaf in [('mh', 'bzp'), ('o_', 'bzu')]:

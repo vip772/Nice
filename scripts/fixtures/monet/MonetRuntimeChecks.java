@@ -23,7 +23,7 @@ import java.util.function.Function;
 public final class MonetRuntimeChecks {
     private static final String ID = MonetSettings.ID;
     private static final int MODIFY_TARGETS = 31;
-    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 17;
+    private static final int PHYSICAL_TARGETS = MODIFY_TARGETS + 18;
     private static final Method TEXT;
     static {
         try { TEXT = TextView.class.getMethod("setTextColor", int.class); }
@@ -187,7 +187,7 @@ public final class MonetRuntimeChecks {
         cleanupFailureIsolation();
         boundsAndRollback();
         unpairedScopeSafety();
-        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/17 successful observers, state lists, embedded-content and module-root protection, "
+        System.out.println("PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/18 successful observers, state lists, embedded-content and module-root protection, "
                 + "handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, "
                 + "custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate");
         MonetWindowChecks.run();
@@ -551,7 +551,7 @@ public final class MonetRuntimeChecks {
             }
             profileRoot.fixtureResize(1080, 1920, 1080, 1920);
             check(ViewTreeObserver.pending() == 0, "unchanged decor bounds do not enqueue work");
-            check(c.resources.taskOwners.isEmpty(), "same-palette configuration does not start a custom palette worker");
+            check(c.resources.taskOwners.size() == 1, "configuration refreshes resources through the single owned worker");
             c.disable();
             check(c.root.fixtureLayoutWatches() == 0 && profileRoot.fixtureLayoutWatches() == 0,
                     "disable removes decor resize listeners");
@@ -594,7 +594,7 @@ public final class MonetRuntimeChecks {
             Build.VERSION.SDK_INT=oldSdk?30:31;
             try(Case c=new Case()) {
                 c.configuration.put(MonetSettings.SOURCE.id(),oldSdk?MonetSettings.SYSTEM:MonetSettings.CUSTOM);
-                c.enable();c.app.resume(c.activity);c.app.configure();c.pump();
+                c.enable();c.app.resume(c.activity);c.pump();
                 check(c.resources.taskOwners.isEmpty(),"custom/pre12 palettes create no unnecessary resume worker tasks");
             } finally {Build.VERSION.SDK_INT=31;}
         }

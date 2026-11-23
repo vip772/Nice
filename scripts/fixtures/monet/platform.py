@@ -117,6 +117,10 @@ public void onConfigurationChanged(android.content.res.Configuration configurati
 "android/graphics/Paint.java":"package android.graphics;public class Paint {private int color,alpha=255;public void setAlpha(int value){alpha=value;}public int getAlpha(){return alpha;}private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
 "com/tencent/mm/ui/chatting/ChattingUI.java":'''package com.tencent.mm.ui.chatting;public class ChattingUI extends android.app.Activity {
  public ChattingUI(android.app.Application app){super(app);}public Runnable nativeConfiguration=()->{};
+ public android.content.res.Resources windowResources;
+ public android.content.res.Resources.Theme windowTheme;
+ @Override public android.content.res.Resources.Theme getTheme(){return windowTheme==null?super.getTheme():windowTheme;}
+ @Override public android.content.res.Resources getResources(){return windowResources==null?super.getResources():windowResources;}
  @Override public void onConfigurationChanged(android.content.res.Configuration c){fixture.Hooks.call(ChattingUI.class,"onConfigurationChanged",android.content.res.Configuration.class,this,c,args->{nativeConfiguration.run();return null;});}
 }''',
 "com/tencent/mm/plugin/profile/ui/ContactInfoUI.java":'''package com.tencent.mm.plugin.profile.ui;public class ContactInfoUI extends android.app.Activity {
@@ -464,3 +468,21 @@ SOURCES["com/nice/mm/runtime/host/home/HomeServices.java"] = "package com.nice.m
 SOURCES["com/nice/mm/runtime/host/sidepanel/PanelServices.java"] = "package com.nice.mm.runtime.host.sidepanel;public class PanelServices {public static void refreshTheme(){}}"
 
 SOURCES["e3/d.java"] = "package e3; public final class d {public int a,c;}"
+
+SOURCES["kw5/g.java"] = """package kw5;
+import android.content.Context;
+import android.view.View;
+import android.graphics.drawable.Drawable;
+public final class g {
+    public Drawable cached;
+    public final Drawable r(Context context, View view, String attribute, String name, int id) {
+        try {
+            var method = g.class.getDeclaredMethod("r", Context.class, View.class, String.class, String.class, int.class);
+            return (Drawable) fixture.Hooks.invoke(fixture.Hooks.installed.get(method), method, this,
+                    new Object[]{context, view, attribute, name, id}, args -> cached.getConstantState().newDrawable());
+        } catch (Throwable failure) { return (Drawable) fixture.Hooks.fail(failure); }
+    }
+}
+"""
+
+SOURCES["android/widget/FrameLayout.java"] = '''package android.widget; public class FrameLayout extends android.view.ViewGroup { public FrameLayout(android.content.Context context) {super(context);} }'''

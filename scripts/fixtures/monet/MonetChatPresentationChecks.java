@@ -29,7 +29,7 @@ final class MonetChatPresentationChecks {
 
     public static void main(String[] args) {
         switch (args[0]) {
-            case "me" -> meLayers();
+            case "me" -> { meLayers(); redecodedMePatch(); }
             case "layout" -> layout(false);
             case "cards" -> layout(true);
             case "layout-batch", "layout-offscreen", "layout-quota" -> {
@@ -42,6 +42,7 @@ final class MonetChatPresentationChecks {
 
     static void run() {
         meLayers();
+        redecodedMePatch();
         layout(false);
         layout(true);
         MonetChatLayoutBatchChecks.run();
@@ -51,6 +52,37 @@ final class MonetChatPresentationChecks {
         c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
         c.configuration.put(MonetSettings.MODE.id(), dark ? MonetSettings.DARK : MonetSettings.LIGHT);
         return MonetPalette.custom(0xff6750a4, dark);
+    }
+
+    private static void redecodedMePatch() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            var palette = configure(c, false);
+            var page = new ProfileDispatchTouchEventLayout(c.app);
+            page.setId(0x7f0a5403);
+            var host = new TouchableLayout(c.app);
+            host.setId(0x7f0a6c40);
+            var list = new PullDownListView(c.app);
+            list.setId(android.R.id.list);
+            page.addView(host);
+            host.addView(list);
+            c.root.addView(page);
+            int drawableId = 0x7f08118a;
+            var resources = c.app.getResources();
+            list.setBackgroundResource(drawableId);
+            var firstPatch = ((NinePatchDrawable) list.getBackground()).fixturePatch();
+            c.enable();
+            check(list.getBackground().getTintList() != null, "control Me patch has the native transparency-preserving tint");
+
+            resources.drawable(drawableId, new NinePatchDrawable("verified-3180-me-light"));
+            var reloaded = (NinePatchDrawable) resources.getDrawable(drawableId);
+            check(reloaded.fixturePatch() != firstPatch, "fixture uses a fresh decode of the same Me resource ID");
+            list.setBackground(reloaded);
+            c.app.configure();
+            c.pump();
+            var tint = list.getBackground().getTintList();
+            check(tint != null && tint.getDefaultColor() == palette.color(Role.BACKGROUND),
+                    "same Me resource ID redecoded with unchanged uiMode must retain its background tint");
+        }
     }
 
     private static void meLayers() {
