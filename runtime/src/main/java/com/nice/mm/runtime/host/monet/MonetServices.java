@@ -288,8 +288,18 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Method switchOffSetter, iconColorSetter, iconColorGetter, neatColorSetter, tabIconInit, neatRefresh, neatWrapped;
     private final Field ninePatch;
     private record Templates(Map<Object, Role> backgrounds, Map<Object, Integer> stories, MonetChatSkins skins) { }
-    private record TemplateSource(Resources resources, Resources.Theme theme) { }
+    private record TemplateSource(Resources resources, Resources.Theme theme) {
+        // Theme.equals/hashCode follow its mutable style key on Android. A resource snapshot
+        // belongs to these exact source objects; native applyStyle must not move a map key.
+        @Override public boolean equals(Object value) {
+            return value instanceof TemplateSource other && resources == other.resources && theme == other.theme;
+        }
+        @Override public int hashCode() {
+            return 31 * System.identityHashCode(resources) + System.identityHashCode(theme);
+        }
+    }
     private record WindowLoad(Bars owner, TemplateSource source) { }
+    private record LoadedWindow(WindowLoad request, Templates templates) { }
     private record WindowTemplates(WeakReference<Resources> resources, WeakReference<Resources.Theme> theme,
                                    boolean themed, long revision, Templates templates) {
         boolean matches(TemplateSource source) {
@@ -689,7 +699,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private Templates templates(View view) {
         Bars owner = batchWindow != null ? batchWindow : windowFor(view);
         WindowTemplates window = owner == null ? null : owner.templates;
-        if (window != null && window.resources().get() == view.getResources()) return window.templates();
+        if (window != null && window.resources().get() == view.getResources() && window.templates() != null)
+            return window.templates();
         return applicationTemplates;
     }
 
@@ -2848,19 +2859,26 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (observed != null) return null; // Conflicting provenance stays unknown.
             }
         }
+        if (templates == null) return null;
         Role role = trustedRole(drawable, templates.backgrounds());
-        if (role == null && templates != applicationTemplates) role = trustedRole(drawable, applicationTemplates.backgrounds());
+        Templates appTemplates = applicationTemplates;
+        if (role == null && appTemplates != null && templates != appTemplates)
+            role = trustedRole(drawable, appTemplates.backgrounds());
         // Bootstrap already existing/native template matches before a later config replaces
         // the template objects. Restoring its ConstantState must not lose the verified role.
         if (bubbleRole(role)) rememberBubbleSource(view, drawable, role);
         return role;
     }
     private Integer storyTop(Drawable.ConstantState state, Templates templates) {
+        if (templates == null) return null;
         Object key = patchKey(state);
         Integer top = templates.stories().get(key);
-        return top == null && templates != applicationTemplates ? applicationTemplates.stories().get(key) : top;
+        Templates appTemplates = applicationTemplates;
+        return top == null && appTemplates != null && templates != appTemplates
+                ? appTemplates.stories().get(key) : top;
     }
     private MonetChatSkins.Skin chatSkin(View view, Drawable drawable, Templates templates) {
+        if (templates == null) return null;
         MonetChatSkins skins = templates.skins();
         if (skins == null) return null;
         int id = view.getId();
@@ -2868,7 +2886,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!packet && !(view instanceof ViewGroup) && id != CHAT_TEXT_BUBBLE_ID) return null;
         MonetChatSkins.Skin skin = id == MonetChatSkins.PACKET_FRONT && packetArtwork.containsKey(drawable)
                 ? MonetChatSkins.Skin.PACKET_ART : skins.match(drawable);
-        if (skin == null && templates != applicationTemplates) skin = applicationTemplates.skins().match(drawable);
+        Templates appTemplates = applicationTemplates;
+        if (skin == null && appTemplates != null && templates != appTemplates && appTemplates.skins() != null)
+            skin = appTemplates.skins().match(drawable);
         if (skin == null || !inChat(view)) return null;
         return switch (skin) {
             case PACKET_SHELL -> id == MonetChatSkins.PACKET_BACK && packetLayer(view) ? skin : null;
@@ -3503,9 +3523,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 try {
                     Templates nextApp = reloadApp ? loadTemplates(app) : null;
                     Map<TemplateSource, Templates> decoded = new HashMap<>();
+                    List<LoadedWindow> completed = new ArrayList<>(loads.size());
                     for (WindowLoad load : loads) {
                         if (!active()) return;
-                        decoded.computeIfAbsent(load.source(), this::loadTemplates);
+                        Templates templates = decoded.computeIfAbsent(load.source(), this::loadTemplates);
+                        // Deliver the actual result, never re-query a mutable native key on main.
+                        completed.add(new LoadedWindow(load, java.util.Objects.requireNonNull(templates)));
                     }
                     ResolvedPalette next = null;
                     if (resolveColors && active()) {
@@ -3526,7 +3549,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                                 loadedResourceRevision = revision;
                             }
                             hostMode = requestedMode;
-                            for (WindowLoad load : loads) {
+                            for (LoadedWindow result : completed) {
+                                WindowLoad load = result.request();
                                 Bars owner = load.owner();
                                 Activity activity = owner.activity.get();
                                 View decor = owner.decor.get();
@@ -3534,7 +3558,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                                 if (windows.contains(owner) && validRegisteredWindow(owner, activity, decor)
                                         && source.equals(windowSource(activity, decor, app))) {
                                     owner.templates = new WindowTemplates(new WeakReference<>(source.resources()),
-                                            new WeakReference<>(source.theme()), source.theme() != null, revision, decoded.get(source));
+                                            new WeakReference<>(source.theme()), source.theme() != null, revision, result.templates());
                                     if (nextApp == null) enqueue(decor, owner);
                                 }
                             }

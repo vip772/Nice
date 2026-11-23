@@ -34,6 +34,9 @@ public final class MonetBubbleSourceChecks {
         if (args.length == 0 || args[0].equals("xml")) xmlAndBoundaries();
         if (args.length == 0 || args[0].equals("transition")) cachedTransitionAndNativeWrite();
         if (args.length == 0 || args[0].equals("bounds")) boundsAndClose();
+        if (args.length == 0 || args[0].equals("templates")) missingTemplatesFailClosed();
+        if (args.length == 0 || args[0].equals("theme-key")) mutableThemeKeyRemainsStable();
+        if (args.length == 0 || args[0].equals("theme-publish")) mutableThemeBeforePublication();
         System.out.println("PASS bubble-source regressions on real production owner, explicit host/Android doubles; device fix acceptance remains pending");
     }
     private static void xmlAndBoundaries() {
@@ -67,6 +70,91 @@ public final class MonetBubbleSourceChecks {
         }
         System.out.println("PASS XML exact sources, unrelated resource/body/ancestor/selector/filter rejection, late native replacement and close");
     }
+    private static void missingTemplatesFailClosed() throws Exception {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);var chat=chat(c);c.enable();
+            var owner=MonetServices.class.getDeclaredField("installed");owner.setAccessible(true);
+            MonetServices services=(MonetServices)owner.get(null);
+            var templates=MonetServices.class.getDeclaredField("applicationTemplates");templates.setAccessible(true);
+            Object appSnapshot=templates.get(services);
+            try {
+                templates.set(services,null);
+                var incoming=xml(c,0x7f080999,BODY,selector("no-application-template"));chat.addView(incoming);c.pump();
+                check(incoming.getBackground().getTintList()==null,"missing application templates reject unknown source without throwing");
+            } finally { templates.set(services,appSnapshot); }
+            var bars=MonetServices.class.getDeclaredField("windows");bars.setAccessible(true);
+            Object window=((List<?>)bars.get(services)).get(0);
+            var windowTemplates=window.getClass().getDeclaredField("templates");windowTemplates.setAccessible(true);
+            Class<?> snapshotType = windowTemplates.getType();
+            var snapshotConstructor = snapshotType.getDeclaredConstructors()[0];
+            snapshotConstructor.setAccessible(true);
+            windowTemplates.set(window,snapshotConstructor.newInstance(
+                    new java.lang.ref.WeakReference<>(c.activity.getResources()),
+                    new java.lang.ref.WeakReference<>(c.activity.getTheme()),true,0L,null));
+            var fromApplication=new MMNeat7extView(c.activity);fromApplication.setId(BODY);
+            fromApplication.setBackground(c.app.getResources().getDrawable(IN));chat.addView(fromApplication);c.pump();
+            tinted(fromApplication,MonetPalette.Role.BUBBLE_INCOMING,"missing window snapshot falls back safely to verified application provenance");
+            c.disable();
+        }
+        System.out.println("PASS missing application/window template snapshots fail closed or use verified application provenance");
+    }
+
+    private static void mutableThemeKeyRemainsStable() throws Exception {
+        Class<?> sourceType = Class.forName(MonetServices.class.getName() + "$TemplateSource");
+        var constructor = sourceType.getDeclaredConstructor(android.content.res.Resources.class,android.content.res.Resources.Theme.class);
+        constructor.setAccessible(true);
+        var resources = new android.content.res.Resources();
+        var theme = new android.content.res.Resources.Theme();
+        Object source = constructor.newInstance(resources,theme), value = new Object();
+        var cache = new HashMap<Object,Object>();cache.put(source,value);
+        int original = source.hashCode();
+        check(!source.equals(constructor.newInstance(resources,new android.content.res.Resources.Theme())),
+                "distinct themes with equal native style keys remain separate sources");
+        theme.applyStyle(0x7f010001,true);
+        Object sameSource = constructor.newInstance(resources,theme);
+        check(source.hashCode()==original && source.equals(sameSource) && cache.get(sameSource)==value,
+                "native theme mutation cannot invalidate the identity-keyed loaded template result");
+        System.out.println("PASS mutable Android Theme key keeps identical resource snapshot lookup stable");
+    }
+
+    private static void mutableThemeBeforePublication() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            var resources = new android.content.res.Resources();
+            var theme = new android.content.res.Resources.Theme();
+            var activity = new com.tencent.mm.ui.chatting.ChattingUI(c.app);
+            activity.windowResources = resources;
+            activity.windowTheme = theme;
+            var decor = (ViewGroup) activity.getWindow().getDecorView();
+            var container = new ViewGroup(activity);container.setId(0x7f0a49c5);decor.addView(container);
+            var layout = new ViewGroup(activity);layout.setId(0x7f0a0f67);container.addView(layout);
+            var incoming = new MMNeat7extView(activity);incoming.setId(BODY);
+            incoming.setBackground(resources.getDrawable(IN));layout.addView(incoming);
+            var outgoing = new MMNeat7extView(activity);outgoing.setId(BODY);
+            outgoing.setBackground(resources.getDrawable(OUT));layout.addView(outgoing);
+            var directLayout = chat(c);
+            var direct = new MMNeat7extView(c.activity);direct.setId(BODY);
+            direct.setBackground(c.app.getResources().getDrawable(IN));directLayout.addView(direct);
+            c.enable();
+            c.app.start(activity);
+            c.resources.awaitTasks();
+            check(android.os.Handler.pending() > 0,"decoded window result awaits main-thread publication");
+            check(incoming.getBackground().getTintList() == null,"independent window is native before publication");
+            int previousHash = theme.hashCode();
+            theme.applyStyle(0x7f010001,true);
+            check(theme.hashCode() != previousHash,"native style key changes after decode and before publication");
+            c.pump();
+            tinted(incoming,MonetPalette.Role.BUBBLE_INCOMING,"decoded incoming template survives theme change before publication");
+            tinted(outgoing,MonetPalette.Role.BUBBLE_OUTGOING,"decoded outgoing template survives theme change before publication");
+            tinted(direct,MonetPalette.Role.BUBBLE_INCOMING,"application window remains colored beside independent window");
+            check(c.resources.errors.isEmpty(),"template publication and shared callbacks complete without errors: " + c.resources.errors);
+            c.disable();
+            check(incoming.getBackground().getTintList() == null && outgoing.getBackground().getTintList() == null
+                    && direct.getBackground().getTintList() == null,"both window scopes restore on disable");
+        }
+        System.out.println("PASS real owner decodes, native Theme mutates before main publication, both bubbles color, direct route coexists and close releases resources");
+    }
+
     private static void cachedTransitionAndNativeWrite() {
         try (var c = new MonetRuntimeChecks.Case()) {
             custom(c);var chat=chat(c);

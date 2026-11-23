@@ -61,7 +61,7 @@ def main():
     suites.add_argument("--first-visible", choices=("all", "late", "hidden", "quota", "boundaries"), help="sample draw colors after the entire native pre-draw dispatch")
     suites.add_argument("--translated-entry", choices=("all", "animation", "reuse", "quota"), help="record attached chat rows before native off-window translation reveal")
     suites.add_argument("--profile-bands", action="store_true", help="verify exact ContactInfoUI two-band backgrounds and paired foregrounds")
-    suites.add_argument("--bubble-source", nargs="?", const="all", choices=("all", "xml", "transition", "bounds"), help="verify device-evidenced XML background sources and cached patch reuse using JVM doubles")
+    suites.add_argument("--bubble-source", nargs="?", const="all", choices=("all", "xml", "transition", "bounds", "templates", "theme-key", "theme-publish"), help="verify device-evidenced XML background sources and cached patch reuse using JVM doubles")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)

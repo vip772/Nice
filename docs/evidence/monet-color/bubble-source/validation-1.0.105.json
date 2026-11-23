@@ -1,0 +1,40 @@
+{
+  "versionName": "1.0.105",
+  "versionCode": 114,
+  "baseline": "6ec6484b945535b62ab4a93e303bf1ab384ea0fe",
+  "sourceStatus": "working-tree-before-delivery",
+  "rootCauseEvidence": {
+    "installedVersion": "1.0.104",
+    "installedVersionCode": 113,
+    "artResult": "installed113 themeHashChanged=true keyHashChanged=true sameKeyLost=true sameSourceLost=true",
+    "artBoundary": "system Resources.Theme and installed TemplateSource only; no WeChat UI or user content"
+  },
+  "checks": [
+    {"name": "monet-full", "exit": 0},
+    {"name": "project", "exit": 0},
+    {"name": "monet-policy", "exit": 0},
+    {"name": "monet-drawables", "exit": 0},
+    {"name": "host-contracts-3180", "exit": 0},
+    {"name": "sdk-api102-integration", "exit": 0, "inputCount": 1103, "changedInputs": [], "productionJava": 417, "productionKotlin": 228},
+    {"name": "theme-publish-current", "command": "python3 scripts/check_monet.py --bubble-source theme-publish", "exit": 0},
+    {"name": "theme-publish-1.0.104", "command": "python3 scripts/check_monet.py --production-revision 6ec6484 --bubble-source theme-publish", "exit": 1, "expected": true}
+  ],
+  "sourceChanges": [
+    "TemplateSource compares Resources and Theme by object identity and uses identity hash codes",
+    "decoded window Templates are carried with the completed request to main-thread publication",
+    "missing application/window templates fail closed or use verified application provenance",
+    "mutable Theme and pre-publication style mutation regressions added"
+  ],
+  "deviceAcceptance": {
+    "search": "pending",
+    "floatRoundTrip": "pending",
+    "passed": 0,
+    "total": 2
+  },
+  "boundaries": [
+    "No Gradle or local APK",
+    "No CI polling",
+    "JVM checks and SDK compilation do not verify Android/R8, HWUI pixels or device performance",
+    "New APK has not been installed"
+  ]
+}

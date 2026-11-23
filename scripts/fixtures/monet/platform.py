@@ -64,7 +64,12 @@ public final class Hooks {
   public int getChangingConfigurations(){return mChangingConfigurations;} public int[] colors(){return mColors.clone();} public int[][] specs(){return mStateSpecs;}
 }''',
 "android/content/res/Resources.java":'''package android.content.res; import java.util.*;import android.graphics.drawable.*;public class Resources {
-  public static class Theme {}
+  public static class Theme {
+    private final java.util.ArrayList<Integer> styles = new java.util.ArrayList<>();
+    public void applyStyle(int id,boolean force){styles.add(id);styles.add(force?1:0);}
+    @Override public int hashCode(){return styles.hashCode();}
+    @Override public boolean equals(Object other){return other instanceof Theme theme && styles.equals(theme.styles);}
+  }
   public static class NotFoundException extends RuntimeException {public NotFoundException(String message){super(message);}}
  private final Configuration config=new Configuration();private final Map<String,Integer> ids=new HashMap<>();private final Map<Integer,Integer> colors=new HashMap<>();private final Map<Integer,Drawable.ConstantState> drawables=new HashMap<>();
   public int drawableLoads;public Resources(){var incoming=new NinePatchDrawable("verified-3180-incoming");var outgoing=new NinePatchDrawable("verified-3180-outgoing");var from=new StateListDrawable();from.addState(new int[0],incoming);var to=new StateListDrawable();to.addState(new int[0],outgoing);drawable(0x7f0804b5,from);drawable(0x7f08053c,to);drawable(0x7f080460,incoming);drawable(0x7f080495,outgoing);drawable(0x7f080f80,new NinePatchDrawable("verified-3180-preference-first"));drawable(0x7f080f81,new NinePatchDrawable("verified-3180-preference-middle"));
