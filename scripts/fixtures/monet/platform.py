@@ -97,13 +97,13 @@ public final class Hooks {
  public final List<ActivityLifecycleCallbacks> lifecycles=new ArrayList<>();public final List<ComponentCallbacks> components=new ArrayList<>();
  public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks x){lifecycles.add(x);}public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks x){lifecycles.remove(x);}
  public void registerComponentCallbacks(ComponentCallbacks x){components.add(x);}public void unregisterComponentCallbacks(ComponentCallbacks x){components.remove(x);}
- public int resumeCount;
+ public int resumeCount;public Runnable beforeDetach;
  public void resume(Activity a){resumeCount++;for(var x:List.copyOf(lifecycles))x.onActivityResumed(a);}public void configure(){for(var x:List.copyOf(components))x.onConfigurationChanged(getResources().getConfiguration());}
  public void start(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStarted(a);}
  public void activityConfiguration(Activity a){a.onConfigurationChanged(new android.content.res.Configuration());}
  public void activityMultiWindow(Activity a,boolean enabled){a.onMultiWindowModeChanged(enabled);}
  public void stop(Activity a){for(var x:List.copyOf(lifecycles))x.onActivityStopped(a);}
- public void destroy(Activity a){a.destroyed=true;for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);a.getWindow().detachDecor();}
+ public void destroy(Activity a){a.destroyed=true;for(var x:List.copyOf(lifecycles))x.onActivityDestroyed(a);if(beforeDetach!=null)beforeDetach.run();a.getWindow().detachDecor();}
 }''',
 "android/app/Activity.java":'''package android.app; import android.content.Context;import android.content.ContextWrapper;import android.view.View;import android.view.Window;public class Activity extends ContextWrapper {
  private final Application app;private final Window window;public boolean destroyed,finishing;

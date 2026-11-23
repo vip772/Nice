@@ -3785,30 +3785,27 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void forget(Activity activity) {
+        // ActivityThread calls onActivityDestroyed before WindowManager removes its decor.
+        // Keep the attached window painted through that interval (including its exit
+        // transition); the existing bounded retirement pass compare-restores it after
+        // detachment. This also keeps detached/recycled rows covered by the journal sweep.
         cancelDraw(activity);
-        roots.removeIf(root -> root.retiring && root.activity.get() == activity);
-        if (retiringRoot != null && retiringRoot.activity.get() == activity) clearRetiredRoot();
-        RuntimeException failure = null;
-        for (int index = 0; index < journal.size();) {
-            State state = journal.get(index);
-            View view = state.view.get();
-            if (state.activity.get() == activity) {
-                // A failed restore retains its journal entry, but no callback may apply new colors to this window.
-                state.activity.clear();
-                try {
-                    if (view != null) restore(view, state);
-                    dropState(state, view);
-                } catch (RuntimeException error) {
-                    if (failure == null) failure = error; else failure.addSuppressed(error);
-                    index++;
-                }
-            } else index++;
+        boolean found = false;
+        for (State state : journal) {
+            if (state.activity.get() == activity) { state.activity.clear(); found = true; }
         }
-        windows.removeIf(bars -> bars.activity.get() == null || bars.activity.get() == activity);
+        for (Bars bars : windows) if (bars.activity.get() == activity) found = true;
+        if (found) {
+            retirementDirty = true;
+            windows.removeIf(bars -> bars.activity.get() == null || bars.activity.get() == activity);
+            if (!retirementPending) {
+                retirementPending = true;
+                retirementPass++;
+                main.post(retirement);
+            }
+        }
         prune();
-        if (failure != null) feature.report(failure);
     }
-
     private void restore(View view, State state) {
         traceView(MonetTrace.RESTORE, "before_restore", view, state);
         RuntimeException failure = null;

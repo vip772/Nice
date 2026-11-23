@@ -289,6 +289,9 @@ final class MonetWindowChecks {
             c.enable();
             assertInstalled(c);
             assertThemed(existing, "destroy fixture must first color an application-context descendant");
+            int themedBeforeDestroy = color(existing);
+            c.app.beforeDetach = () -> check(color(existing) == themedBeforeDestroy,
+                    "destroy callback must not reveal native colors while the old decor is still attached");
             var added = ViewGroup.class.getDeclaredMethod("onViewAdded", View.class);
             var staleAdd = Hooks.installed.get(added);
             var staleLifecycle = c.app.lifecycles.get(0);
@@ -298,8 +301,10 @@ final class MonetWindowChecks {
             panel.addView(pendingTree);
             check(android.view.ViewTreeObserver.pending() == 1, "late subtree is queued before Activity destroy; leaf updates themselves remain synchronous");
             c.app.destroy(c.activity);
+            check(color(existing) == themedBeforeDestroy, "destroy returns before decor detach; attached subtree must still be themed");
             c.pump();
-            assertNative(existing, "destroy restores every owned native property without inferring Activity from a child context");
+            c.app.beforeDetach = null;
+            assertNative(existing, "destroy restores every owned native property after the obsolete decor is detached");
             assertNative(pending, "destroy drops queued work instead of styling an obsolete window");
             staleLifecycle.onActivityResumed(c.activity);
             TextView tooLate = label(c.app);
