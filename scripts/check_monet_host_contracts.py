@@ -12,6 +12,31 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = {
+    'smali_classes14/com/tencent/mm/ui/widget/MMNeat7extView.smali': {
+        'super': 'Lcom/tencent/neattextview/textview/view/NeatTextView;',
+        'methods': ['<init>(Landroid/content/Context;Landroid/util/AttributeSet;)V'],
+        'fields': [], 'body': ['Lcom/tencent/neattextview/textview/view/NeatTextView;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V'],
+    },
+    'smali_classes14/kw5/g.smali': {
+        'super': 'Ljava/lang/Object;',
+        'methods': ['r(Landroid/content/Context;Landroid/view/View;Ljava/lang/String;Ljava/lang/String;I)Landroid/graphics/drawable/Drawable;'],
+        'fields': [], 'body': ['->newDrawable()Landroid/graphics/drawable/Drawable;'],
+    },
+    'smali_classes12/com/tencent/mm/ui/chatting/viewitems/go.smali': {
+        'super': 'Lcom/tencent/mm/ui/chatting/viewitems/b0;',
+        'methods': ['H(Landroid/view/LayoutInflater;Landroid/view/View;)Landroid/view/View;'],
+        'fields': [], 'body': ['0x7f0e03d8', 'Lcom/tencent/mm/ui/chatting/viewitems/jh;-><init>(Landroid/view/LayoutInflater;I)V'],
+    },
+    'smali_classes12/com/tencent/mm/ui/chatting/viewitems/zn.smali': {
+        'super': 'Lcom/tencent/mm/ui/chatting/viewitems/b0;',
+        'methods': ['H(Landroid/view/LayoutInflater;Landroid/view/View;)Landroid/view/View;'],
+        'fields': [], 'body': ['0x7f0e0382', 'Lcom/tencent/mm/ui/chatting/viewitems/jh;-><init>(Landroid/view/LayoutInflater;I)V'],
+    },
+    'smali_classes10/com/tencent/mm/ui/chatting/viewitems/jh.smali': {
+        'super': 'Landroid/widget/RelativeLayout;',
+        'methods': ['<init>(Landroid/view/LayoutInflater;I)V'],
+        'fields': [], 'body': ['Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;)Landroid/view/View;'],
+    },
     'smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali': {
         'super': 'Landroid/widget/FrameLayout;',
         'methods': ['j2(I)V', 'x()V', 'x1()V'],
@@ -69,6 +94,16 @@ CONTRACTS = {
         'body': ['->p0(I)V'],
     },
 }
+CONTRACTS['smali_classes12/com/tencent/mm/ui/chatting/viewitems/kb.smali'] = {
+    'super': 'Lcom/tencent/mm/ui/chatting/viewitems/h0;',
+    'methods': ['b(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/ui/chatting/viewitems/kb;Lgk5/d;Ljava/lang/Boolean;)V'],
+    'fields': [], 'body': ['0x7f080461', '0x7f080497', '0x7f0804b5', '0x7f08053c', '->setBackgroundResource(I)V'],
+}
+CONTRACTS['smali_classes12/com/tencent/mm/ui/chatting/viewitems/to.smali'] = {
+    'super': 'Lcom/tencent/mm/ui/chatting/viewitems/h0;',
+    'methods': ['b(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/ui/chatting/viewitems/to;Lgk5/d;Ljava/lang/Boolean;)V'],
+    'fields': [], 'body': ['0x7f080461', '0x7f080497', '0x7f0804b5', '0x7f08053c', '->setBackgroundResource(I)V'],
+}
 RESOURCE_IDS = {
     ('id', 'k_b'): '0x7f0a4dd3',
     ('id', 'k_g'): '0x7f0a4dd7',
@@ -81,6 +116,8 @@ RESOURCE_IDS = {
     ('id','jmc'): '0x7f0a49c5', ('layout','y_'): '0x7f0e0454',
     ('drawable','mh'): '0x7f0804b5', ('drawable','o_'): '0x7f08053c',
     ('drawable','bzp'): '0x7f080460', ('drawable','bzu'): '0x7f080495',
+    ('drawable','bzq'): '0x7f080461', ('drawable','bzw'): '0x7f080497',
+    ('layout','ul'): '0x7f0e0382', ('layout','w7'): '0x7f0e03d8',
     ('drawable','bfj'): '0x7f080f80', ('drawable','c7x'): '0x7f080f81',
     ('id','bka'): '0x7f0a0f66', ('id','bkb'): '0x7f0a0f67', ('id','bkl'): '0x7f0a0f77',
     ('id','bki'): '0x7f0a0f73',
@@ -88,7 +125,7 @@ RESOURCE_IDS = {
 }
 EXTRA = ["res/layout/e10.xml", "res/drawable/at0.xml", 'apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
          'res/drawable/mh.xml', 'res/drawable/o_.xml', 'res/drawable/azm.xml',
-         'res/layout/v9.xml', 'res/layout/w7.xml', 'res/layout/ss.xml', 'res/layout/t2.xml',
+         'res/layout/v9.xml', 'res/layout/ul.xml', 'res/layout/w7.xml', 'res/layout/ss.xml', 'res/layout/t2.xml',
          'res/layout/byv.xml', 'res/layout/bz2.xml',
          'res/drawable-xxhdpi/bzp.9.png', 'res/drawable-night-xxhdpi/bzp.9.png',
          'res/drawable-xxhdpi/bzu.9.png', 'res/drawable-night-xxhdpi/bzu.9.png']
@@ -127,6 +164,11 @@ def main():
     for selector, leaf in [('mh', 'bzp'), ('o_', 'bzu')]:
         xml = ET.parse(host/f'res/drawable/{selector}.xml').getroot()
         assert xml.tag == 'selector' and any('@drawable/'+leaf == node.attrib.get('{http://schemas.android.com/apk/res/android}drawable') for node in xml)
+    for layout, resource in [('ul', 'mh'), ('w7', 'o_')]:
+        xml = ET.parse(host/f'res/layout/{layout}.xml').getroot()
+        bodies = [node for node in xml.iter() if node.get(android+'id') == '@id/bkl']
+        assert len(bodies) == 1 and bodies[0].tag == 'com.tencent.mm.ui.widget.MMNeat7extView'
+        assert bodies[0].get(android+'background') == '@drawable/'+resource
     for relative in EXTRA:
         evidence['files'].setdefault(relative, {'sha256': hashlib.sha256((host/relative).read_bytes()).hexdigest()})
     evidence['resourceIds'] = {kind+'/'+name: value for (kind,name), value in RESOURCE_IDS.items()}

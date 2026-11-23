@@ -486,3 +486,23 @@ public final class g {
 """
 
 SOURCES["android/widget/FrameLayout.java"] = '''package android.widget; public class FrameLayout extends android.view.ViewGroup { public FrameLayout(android.content.Context context) {super(context);} }'''
+
+# Exact 3180 XML-constructor declaration. Attribute resolution and ART remain explicit doubles.
+SOURCES["android/util/AttributeSet.java"] = """package android.util;public interface AttributeSet {int getAttributeResourceValue(String namespace,String name,int fallback);}"""
+SOURCES["fixture/XmlBubbleAttributes.java"] = """package fixture;
+public final class XmlBubbleAttributes implements android.util.AttributeSet {
+ public final int resource,viewId;public final android.graphics.drawable.Drawable drawable;
+ public XmlBubbleAttributes(int resource,int viewId,android.graphics.drawable.Drawable drawable){this.resource=resource;this.viewId=viewId;this.drawable=drawable;}
+ public int getAttributeResourceValue(String namespace,String name,int fallback){if(!namespace.equals("http://schemas.android.com/apk/res/android"))return fallback;return name.equals("background")?resource:name.equals("id")?viewId:fallback;}
+}"""
+SOURCES["com/tencent/mm/ui/widget/MMNeat7extView.java"] = """package com.tencent.mm.ui.widget;
+public class MMNeat7extView extends com.tencent.neattextview.textview.view.NeatTextView {
+ public MMNeat7extView(android.content.Context c){super(c);}
+ public MMNeat7extView(android.content.Context c,android.util.AttributeSet attrs){super(c);
+  try{var ctor=MMNeat7extView.class.getDeclaredConstructor(android.content.Context.class,android.util.AttributeSet.class);
+   fixture.Hooks.invoke(fixture.Hooks.installed.get(ctor),ctor,this,new Object[]{c,attrs},args->{
+    if(attrs instanceof fixture.XmlBubbleAttributes xml){setId(xml.viewId);setBackground(xml.drawable);}return null;});
+  }catch(Throwable failure){fixture.Hooks.fail(failure);}
+ }
+}
+"""

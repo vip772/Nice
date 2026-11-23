@@ -1,0 +1,15 @@
+{
+  "logs/drawables.txt": "a58e6685e439b8ec991e97192163395ffc3a23d657a0043f475ee66a95c4e7c1",
+  "logs/earlier-full-r3.txt": "770a6953132da526f216c51ed83247e2bddec4b33db091cb3f631b9b29f776f1",
+  "logs/earlier-full-r4.txt": "0a01709e928771b7f52970a1e5d9634c56ef212ce8f4bff3b6dd4dfdd0f820fd",
+  "logs/host.txt": "2909d81d74f354e8ce572e9298799f3ecd16d2dab825fccd625bd542ff9e9b1a",
+  "logs/integration.txt": "fa6804be6e98270d6979e79bf5ae6a6045287750efa0ada1dd6e28abd942f4af",
+  "logs/monet-final.txt": "bfc4600f06969f630983238bda38ec700c30adcbf634cbede5c20488dc094547",
+  "logs/monet.txt": "e33d45ad1c80fccff842dea5b4a7dc1c29e80ef08e6ae9fa9095b2da9583a60f",
+  "logs/old-transition-final.txt": "d41ea5bd51aee48f06145b6c7d8f96a0ad7d5529b82ed31d4be01e2b3b2dc168",
+  "logs/old-xml-final.txt": "83623043954728568bfb97494be2dee551eb4ed74389594bcabd28bae7c067bb",
+  "logs/policy.txt": "53e8a7f9799ac5728c8fdfccdfbb52d67835d52db60d45cef7bcc7671bc3b182",
+  "logs/project.txt": "5d388ef260d27b5e2cfbb0fc33fe120759f6b668f5eb1461d1e10c01c5440941",
+  "old-transition.txt": "7e1599feae14548f0b4e6691959a2b986e13ef327a6c9ccde1d48133c9931d3e",
+  "old-xml.txt": "83623043954728568bfb97494be2dee551eb4ed74389594bcabd28bae7c067bb"
+}

@@ -1,0 +1,7 @@
+Production sources: Git 831518bf7e28f0a6482fd92dd49937acd73c4950 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: search XML incoming source must authorize its actual patch, not preloaded X2C objects
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetBubbleSourceChecks.tinted(MonetBubbleSourceChecks.java:31)
+	at com.nice.mm.runtime.host.monet.MonetBubbleSourceChecks.xmlAndBoundaries(MonetBubbleSourceChecks.java:47)
+	at com.nice.mm.runtime.host.monet.MonetBubbleSourceChecks.main(MonetBubbleSourceChecks.java:34)

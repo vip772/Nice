@@ -1,0 +1,11 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS module theme snapshot, source, mode, gates, alpha, contrast and launch transport
+PASS Monet diagnostic opt-in, expiry, normal control, apply, native write, restore and event cap
+PASS live settings return, stopped-window callback and cross-window queue compaction
+PASS same-palette multi-window configuration, late native rewrite, bounded refresh and stopped-window exclusion
+PASS search-entered ChattingUI, chat bubble and profile multi-window recovery
+Exception in thread "main" java.lang.AssertionError: journal resumes safely after budget becomes available
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.boundsAndRollback(MonetRuntimeChecks.java:722)
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.main(MonetRuntimeChecks.java:188)

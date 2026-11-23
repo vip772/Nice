@@ -1,0 +1,58 @@
+{
+  "pid": 23503,
+  "trace_sha256": "7365b1d4b7660f6ae1f407f6a8ceba650f112027d3872d91cc8af0ba9566145a",
+  "records": 242,
+  "contiguous": true,
+  "errors": 0,
+  "dropped": 0,
+  "user_result": "normal before float; uncolored in float; uncolored after fullscreen",
+  "samples": 235,
+  "draws": 127,
+  "stages": [
+    {
+      "template": "48aa0ef",
+      "draws": 38,
+      "owned": 38,
+      "unowned": 0,
+      "roles": {
+        "BUBBLE_OUTGOING": 13,
+        "BUBBLE_INCOMING": 25
+      },
+      "patches": {
+        "2e27fd6": 13,
+        "dc88ac": 25
+      }
+    },
+    {
+      "template": "82b4f70",
+      "draws": 49,
+      "owned": 5,
+      "unowned": 44,
+      "roles": {
+        "null": 49
+      },
+      "patches": {
+        "2e27fd6": 16,
+        "dc88ac": 33
+      }
+    },
+    {
+      "template": "1b08751",
+      "draws": 40,
+      "owned": 5,
+      "unowned": 35,
+      "roles": {
+        "BUBBLE_OUTGOING": 5,
+        "null": 35
+      },
+      "patches": {
+        "fdd6ff5": 5,
+        "dc88ac": 28,
+        "2e27fd6": 7
+      }
+    }
+  ],
+  "evidence": "same root af6c5b0, old patch dc88ac/2e27fd6 survives resource templates; cached native selectors after restore are not recognized; fresh outgoing patch fdd6ff5 is recognized",
+  "device_fixed_acceptance": "pending",
+  "record_scope": "Historical Nice 1.0.103 device sample; not acceptance of 1.0.104"
+}

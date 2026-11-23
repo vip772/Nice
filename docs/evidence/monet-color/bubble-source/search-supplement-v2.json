@@ -1,0 +1,27 @@
+{
+  "status": "search_render_sample_verified",
+  "trace_sha256": "d8d1e038ac248a21642803553fed33503438dee821069969e73528994a4cdf44",
+  "records": 70,
+  "contiguous": true,
+  "errors": 0,
+  "samples": 60,
+  "draws": 29,
+  "all_draws": {
+    "attached_visible": true,
+    "no_background_ownership": true,
+    "not_recognized": true,
+    "in_chat": true,
+    "window_registered": true,
+    "untinted": true
+  },
+  "visible_patches": {
+    "5f342e1": 9,
+    "11a24cf": 20
+  },
+  "visible_xml_creation_callers": [
+    "jh.<init> -> go.H",
+    "jh.<init> -> zn.H"
+  ],
+  "evidence_limit": "draw objects unowned and unrecognized in every recorded visible draw; not yet a validated production fix or float result",
+  "record_scope": "Historical Nice 1.0.103 device sample; not acceptance of 1.0.104"
+}

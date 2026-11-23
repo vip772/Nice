@@ -317,6 +317,67 @@ public final class MonetTabSharingChecks {
         System.out.println("PASS five-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of five native install positions x both owners rolls back and reopens with zero residue");
     }
 
+    private static final class ConstructorSource {
+        ConstructorSource(Object context, Object attributes) { }
+    }
+    private static void constructorObservation() throws Throwable {
+        Executable target = ConstructorSource.class.getDeclaredConstructor(Object.class, Object.class);
+        Object receiver = new ConstructorSource(null, null), context = new Object(), attributes = new Object();
+        for (int turn = 0; turn < 20; turn++) {
+            List<Throwable> failures = new ArrayList<>();
+            RuntimeServices services = new RuntimeServices(api(), failures::add);
+            ConfigSchema schema = ConfigSchema.standard();
+            try (FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", failures::add)) {
+                AtomicInteger callbacks = new AtomicInteger(), calls = new AtomicInteger();
+                registry.register(definition(MONET), owner -> owner.after(target, call -> {
+                    check(call.receiver() == receiver && call.argumentCount() == 2
+                            && call.argument(0) == context && call.argument(1) == attributes,
+                            "constructor success observer keeps receiver and both arguments");
+                    check(call.result() == null, "constructor void result preserved");
+                    callbacks.incrementAndGet();
+                }));
+                Map<String, Object> values = new HashMap<>(schema.defaults());
+                values.put(MonetSettings.ENABLED.id(), true);registry.apply(values, 3180L);
+                check("ENABLED".equals(registry.states().get(MONET)), "constructor observer installs through FeatureContext");
+                XposedInterface.Hooker hook = NATIVE.get(target);
+                check(hook != null, "actual RuntimeServices accepts Constructor executable");
+                RuntimeException failure = new RuntimeException("fixture constructor failure");
+                for (boolean throwsHost : List.of(false, true)) {
+                    var chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, operation, args) ->
+                            switch (operation.getName()) {
+                                case "getThisObject" -> receiver;
+                                case "getExecutable" -> target;
+                                case "getArgs" -> List.of(context, attributes);
+                                case "proceed", "proceedWith" -> {
+                                    calls.incrementAndGet();if (throwsHost) throw failure;yield null;
+                                }
+                                default -> throw new UnsupportedOperationException(operation.getName());
+                            });
+                    try {
+                        hook.intercept(chain);check(!throwsHost, "constructor exception propagates");
+                    } catch (RuntimeException caught) {
+                        check(throwsHost && caught == failure, "constructor exception identity preserved");
+                    }
+                }
+                check(calls.get() == 2 && callbacks.get() == 1, "host once per constructor, notify only success");
+                values.put(MonetSettings.ENABLED.id(), false);registry.apply(values, 3180L);
+                var late = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, operation, args) ->
+                        switch (operation.getName()) {
+                            case "proceed", "proceedWith" -> {calls.incrementAndGet();yield null;}
+                            case "getThisObject" -> receiver;
+                            case "getArgs" -> List.of(context, attributes);
+                            case "getExecutable" -> target;
+                            default -> throw new UnsupportedOperationException(operation.getName());
+                        });
+                hook.intercept(late);
+                check(callbacks.get() == 1 && calls.get() == 3, "late closed constructor call preserves host without notification");
+                check(NATIVE.isEmpty() && budget(services, "handles").used() == 0
+                        && physicalReservations(services) == 0, "constructor close releases actual native and phase budgets");
+                check(failures.isEmpty(), "constructor manager path has no hidden failure");
+            }
+        }
+        System.out.println("PASS constructor Executable through production FeatureContext/RuntimeServices/API102: 20 generations, receiver/args, host once, success-only callback, original exception, late call and release; Chain remains a JVM double");
+    }
     public static void main(String[] args) throws Throwable {
         Class<?> tab = Class.forName("com.tencent.mm.ui.LauncherUIBottomTabView", false,
                 MonetTabSharingChecks.class.getClassLoader());
@@ -333,6 +394,7 @@ public final class MonetTabSharingChecks {
                         && definition(MONET).budget().afterTargets() >= targets.size()
                         && definition(IMMERSIVE).budget().afterTargets() == 96,
                 "actual metadata admits five shared targets plus current native Monet-only observers");
+        constructorObservation();
         bothOrders();
         failedCleanupAndInstall();
         System.out.println("Boundary: declaration graph and API102 Chain are JVM doubles. This executes real shared managers only, not either complete renderer, ART, pixels or performance.");

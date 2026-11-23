@@ -61,6 +61,7 @@ def main():
     suites.add_argument("--first-visible", choices=("all", "late", "hidden", "quota", "boundaries"), help="sample draw colors after the entire native pre-draw dispatch")
     suites.add_argument("--translated-entry", choices=("all", "animation", "reuse", "quota"), help="record attached chat rows before native off-window translation reveal")
     suites.add_argument("--profile-bands", action="store_true", help="verify exact ContactInfoUI two-band backgrounds and paired foregrounds")
+    suites.add_argument("--bubble-source", nargs="?", const="all", choices=("all", "xml", "transition", "bounds"), help="verify device-evidenced XML background sources and cached patch reuse using JVM doubles")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -93,10 +94,12 @@ def main():
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
         if module_theme and (options.module_theme or not any((options.window_only, options.coverage_only,
                 options.stability, options.missed_surface, options.chat_presentation,
-                options.performance, options.first_visible, options.scene_boundary, options.translated_entry, options.profile_bands))):
+                options.performance, options.first_visible, options.scene_boundary, options.translated_entry, options.profile_bands, options.bubble_source))):
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetUiThemeChecks"], check=True)
         if options.module_theme:
             return 0
+        if options.bubble_source:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetBubbleSourceChecks"] + ([] if options.bubble_source == "all" else [options.bubble_source])).returncode
         if options.profile_bands:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetProfileBandChecks"]).returncode
         if options.translated_entry:
@@ -130,6 +133,7 @@ def main():
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetSceneBoundaryChecks", "all"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetTranslatedEntryChecks", "all"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetProfileBandChecks"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetBubbleSourceChecks"], check=True)
     print("PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified")
     return 0
 

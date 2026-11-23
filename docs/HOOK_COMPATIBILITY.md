@@ -1,3 +1,5 @@
+> 1.0.104 气泡来源：新增 `MMNeat7extView(Context,AttributeSet)` 单一成功观察；原 `View.setBackgroundResource(int)` 观察扩展精确文字气泡分支，X2C 观察改登记九宫格来源。通过 FeatureContext，参数／结果／宿主异常不变，共享背景交接沿用；31 修改／19 after／53 通用句柄／55 会话槽，4MiB 总缓存保持。真实构造、XML、程序化链及同目标／间接依赖边界见[本轮审查](evidence/monet-color/bubble-source/REVIEW.md)。新版实机 0/2。
+
 > 1.0.97 的置顶分组和首页侧屏共享副标题可见性记录。首页侧屏沿用 `View.setVisibility(int):void`，仅处理主线程上已验证并取得隐藏记录的副标题。宿主调用执行一次，最后一个持有者负责比较恢复。Hook 目标、共享名单和资源额度保持现有声明。原生链路与验证边界见[修复记录](evidence/pinned-groups/scroll-title/REVIEW.md)。
 
 > 本轮莫奈状态区／置顶分组：按微信8.0.78/3180 DexSQL 实际合同新增 `DrawStatusBarFrameLayout.T(IZZ):void` 的单一成功观察，字段 `i/n/h/v` 仅用于已登记主窗口的背景模式判断；边到边 `EdgeToEdgeWrapperLayout` 只在直接继承合同成立时接入。新增 native 状态背景资源后，莫奈预算为49修改／12成功观察；状态栏、沉浸交接、后写比较恢复保持宿主一次执行。置顶分组绑定 `TaskBarContainer.y` → `TaskBarBottomView`、ID `0x7f0a0478` 及 `setDrawColor(I):void`，由置顶分组独占该精确绘制 setter，两个列表 owner 共享底色状态，最后一个关闭后恢复。详细 DexSQL、回归与实机边界见[本轮审查](evidence/monet-color/status-groupbar/REVIEW.md)。

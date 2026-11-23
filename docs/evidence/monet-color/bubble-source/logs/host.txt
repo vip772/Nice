@@ -1,0 +1,2 @@
+PASS supplied WeChat 8.0.78/3180: 17 actual smali contracts, 26 resource IDs, selectors and 37 frozen files
+No host source, media, credentials or user content copied; no modifications under decoded input

@@ -1,0 +1,19 @@
+{
+  "stage": "normal_control_device_verified",
+  "pid": 25012,
+  "user_observation": "normal bubbles",
+  "trace_sha256": "a58dafd817e4f6ac56c57528f5cfefaff3124298293a127f3107f218e889e58d",
+  "records": 302,
+  "sequence_contiguous": true,
+  "snapshot": "snapshot\tpid=25012\tns=74423009310461\trecords=302\tstopped=true\tfull=false\tdropped=0",
+  "errors": 0,
+  "samples": 290,
+  "draw_samples": 86,
+  "all_draw_samples_owned_attached_visible": true,
+  "all_draw_samples_recognized_bubble": true,
+  "tints": {
+    "BUBBLE_OUTGOING:fff2d9c2": 24,
+    "BUBBLE_INCOMING:ffede2d9": 62
+  },
+  "record_scope": "Historical Nice 1.0.103 device sample; not acceptance of 1.0.104"
+}

@@ -298,8 +298,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
     }
     private Templates applicationTemplates;
-    // The X2C loader can bind on a worker. Entries do not retain host views or drawables.
-    private final Map<Drawable, Role> x2cBubbleRoles = new java.util.WeakHashMap<>();
+    // A decoded native patch survives selector clones and resource/configuration reloads.
+    // Weak keys never retain a drawable, view, Activity or bitmap. X2C can load on a worker.
+    private static final int BUBBLE_SOURCE_BYTES = MAX_VIEWS * 256;
+    private final Map<Object, Role> bubblePatchRoles = new java.util.WeakHashMap<>();
+    private Object bubbleSourcesCharge;
 
     private final java.util.WeakHashMap<Drawable, Boolean> packetArtwork = new java.util.WeakHashMap<>();
     private int hostMode;
@@ -626,7 +629,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (bubbles && text) {
             installChatLayoutObservation();
             installPreDrawCompletionObservation();
-            feature.after(View.class.getDeclaredMethod("setBackgroundResource", int.class), this::packetResourceWritten);
+            feature.after(View.class.getDeclaredMethod("setBackgroundResource", int.class), this::backgroundResourceWritten);
         }
         installNativeControlHooks();
         main.post(feature.guard(() -> {
@@ -652,10 +655,18 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
     }
 
-    private void packetResourceWritten(com.nice.mm.core.feature.FeatureInvocation call) {
-        if (!active() || !onMain() || writing != 0 || !(call.receiver() instanceof ImageView view)
-                || view.getId() != MonetChatSkins.PACKET_FRONT || !packetLayer(view)
-                || !(call.argument(0) instanceof Integer id) || !MonetChatSkins.isArtworkResource(id)) return;
+    private void backgroundResourceWritten(com.nice.mm.core.feature.FeatureInvocation call) {
+        if (!active() || !onMain() || writing != 0 || !(call.receiver() instanceof View view)
+                || !(call.argument(0) instanceof Integer id)) return;
+        if (isTextBubble(view)) {
+            Role role = bubbleResourceRole(id);
+            if (role != null) rememberBubbleSource(view, view.getBackground(), role);
+            else return;
+            if (view.isAttachedToWindow()) refresh(view);
+            return;
+        }
+        if (!(view instanceof ImageView) || view.getId() != MonetChatSkins.PACKET_FRONT
+                || !packetLayer(view) || !MonetChatSkins.isArtworkResource(id)) return;
         // The platform has already resolved the resource; do not load or retain the artwork here.
         Drawable drawable = view.getBackground();
         if (drawable == null || drawable.getConstantState() == null) return;
@@ -663,7 +674,6 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         packetArtwork.put(drawable, Boolean.TRUE);
         refresh(view);
     }
-
     private static TemplateSource source(Context context) {
         return new TemplateSource(context.getResources(), context.getTheme());
     }
@@ -749,13 +759,24 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void installBubbleResourceObservation() throws Exception {
+        Class<?> body = Class.forName("com.tencent.mm.ui.widget.MMNeat7extView", false, application.getClassLoader());
+        if (!neatType.isAssignableFrom(body)) throw new NoSuchMethodException("3180 text bubble class contract");
+        feature.after(body.getDeclaredConstructor(Context.class, android.util.AttributeSet.class), call -> {
+            if (!active() || !(call.receiver() instanceof View view) || !isTextBubble(view)
+                    || !(call.argument(1) instanceof android.util.AttributeSet attributes)) return;
+            // ul/w7 XML constructors do not traverse kw5.g.r. Read the explicit attribute,
+            // not a guessed style/color; no TypedArray allocation or resource decode here.
+            int id = attributes.getAttributeResourceValue("http://schemas.android.com/apk/res/android", "background", 0);
+            Role role = bubbleResourceRole(id);
+            if (role != null) rememberBubbleSource(view, view.getBackground(), role);
+        });
         Class<?> loader = Class.forName("kw5.g", false, application.getClassLoader());
         Method method = loader.getDeclaredMethod("r", Context.class, View.class, String.class, String.class, int.class);
         if (method.getReturnType() != Drawable.class || !java.lang.reflect.Modifier.isFinal(method.getModifiers())
                 || java.lang.reflect.Modifier.isStatic(method.getModifiers()))
             throw new NoSuchMethodException("3180 X2C background loader contract");
         feature.after(method, call -> {
-            if (!active() || !(call.argument(1) instanceof View view) || view.getId() != CHAT_TEXT_BUBBLE_ID
+            if (!active() || !(call.argument(1) instanceof View view) || !isTextBubble(view)
                     || !(call.result() instanceof Drawable drawable)) return;
             Role role;
             if (Integer.valueOf(0x7f0804b5).equals(call.argument(4)) && "@drawable/chatfrom_bg".equals(call.argument(3)))
@@ -763,17 +784,55 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             else if (Integer.valueOf(0x7f08053c).equals(call.argument(4)) && "@drawable/chatto_bg".equals(call.argument(3)))
                 role = Role.BUBBLE_OUTGOING;
             else return;
-            DrawableContainerState selector = selectorState(drawable);
-            if (selector == null || selector.getChildCount() != 1) return;
-            Drawable leaf = selector.getChild(0);
-            if (leaf == null || leaf.getClass() != NinePatchDrawable.class || leaf.getColorFilter() != null) return;
-            synchronized (x2cBubbleRoles) {
-                if (!active() || x2cBubbleRoles.size() >= MAX_VIEWS) return;
-                x2cBubbleRoles.put(drawable, role);
-            }
+            rememberBubbleSource(view, drawable, role);
         });
     }
-
+    private static boolean isTextBubble(View view) {
+        return view.getId() == CHAT_TEXT_BUBBLE_ID
+                && view.getClass().getName().equals("com.tencent.mm.ui.widget.MMNeat7extView");
+    }
+    private static boolean bubbleRole(Role role) {
+        return role == Role.BUBBLE_INCOMING || role == Role.BUBBLE_OUTGOING;
+    }
+    private static Role bubbleResourceRole(int id) {
+        return switch (id) {
+            case 0x7f0804b5, 0x7f080460, 0x7f080461 -> Role.BUBBLE_INCOMING;
+            case 0x7f08053c, 0x7f080495, 0x7f080497 -> Role.BUBBLE_OUTGOING;
+            default -> null;
+        };
+    }
+    private Object bubblePatch(Drawable drawable) {
+        if (drawable == null || drawable.getColorFilter() != null) return null;
+        DrawableContainerState selector = selectorState(drawable);
+        if (selector != null) {
+            if (selector.getChildCount() != 1) return null;
+            drawable = selector.getChild(0);
+        }
+        if (drawable == null || drawable.getClass() != NinePatchDrawable.class || drawable.getColorFilter() != null) return null;
+        return patchKey(drawable.getConstantState());
+    }
+    private void rememberBubbleSource(View view, Drawable drawable, Role role) {
+        if (!active() || !isTextBubble(view) || !bubbleRole(role)) return;
+        Object patch = bubblePatch(drawable);
+        if (patch == null) return;
+        synchronized (bubblePatchRoles) {
+            if (!active()) return;
+            // Charge only after a real supported source arrives. Rejection leaves the
+            // feature installed and a later native input can retry without a timer.
+            // BudgetCache accounts this separately from the main-thread view journal.
+            if (bubbleSourcesCharge == null) {
+                Object reservation = new Object();
+                try { journalBudget.put(reservation, Boolean.TRUE, BUBBLE_SOURCE_BYTES); }
+                catch (Exception failure) { reportLimit(Limit.CACHE); return; }
+                bubbleSourcesCharge = reservation;
+            }
+            Role previous = bubblePatchRoles.get(patch);
+            if (previous != null) {
+                // Conflicting resource semantics are unknown, never last-writer wins.
+                if (previous != role) bubblePatchRoles.put(patch, Role.BACKGROUND);
+            } else if (bubblePatchRoles.size() < MAX_VIEWS) bubblePatchRoles.put(patch, role);
+        }
+    }
     private void installActivityWindowObservations() throws Exception {
         String launcher = "com.tencent.mm.ui.LauncherUI";
         observeActivityWindow(launcher, "onMultiWindowModeChanged", boolean.class);
@@ -2781,15 +2840,20 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private Role trustedBackgroundRole(View view, Drawable drawable, Templates templates) {
-        if (view.getId() == CHAT_TEXT_BUBBLE_ID && drawable.getClass() == StateListDrawable.class) {
-            synchronized (x2cBubbleRoles) {
-                Role observed = x2cBubbleRoles.get(drawable);
-                if (observed != null) return observed;
+        if (isTextBubble(view)) {
+            Object patch = bubblePatch(drawable);
+            if (patch != null) synchronized (bubblePatchRoles) {
+                Role observed = bubblePatchRoles.get(patch);
+                if (bubbleRole(observed)) return observed;
+                if (observed != null) return null; // Conflicting provenance stays unknown.
             }
         }
         Role role = trustedRole(drawable, templates.backgrounds());
-        return role == null && templates != applicationTemplates
-                ? trustedRole(drawable, applicationTemplates.backgrounds()) : role;
+        if (role == null && templates != applicationTemplates) role = trustedRole(drawable, applicationTemplates.backgrounds());
+        // Bootstrap already existing/native template matches before a later config replaces
+        // the template objects. Restoring its ConstantState must not lose the verified role.
+        if (bubbleRole(role)) rememberBubbleSource(view, drawable, role);
+        return role;
     }
     private Integer storyTop(Drawable.ConstantState state, Templates templates) {
         Object key = patchKey(state);
@@ -3819,7 +3883,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     @Override public synchronized void close() {
         closed = true;
-        synchronized (x2cBubbleRoles) { x2cBubbleRoles.clear(); }
+        synchronized (bubblePatchRoles) { bubblePatchRoles.clear(); }
         if (installed == this) installed = null;
         main.removeCallbacksAndMessages(null);
         if (cleaned) return;
@@ -3862,6 +3926,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
         cleanupIndex = 0;
         if (cleanupFailure != null) return; // No idle retry loop; the next control event retries retained state.
+        if (bubbleSourcesCharge != null) {
+            try { journalBudget.remove(bubbleSourcesCharge); bubbleSourcesCharge = null; }
+            catch (Exception failure) { cleanupFailure = failure; return; }
+        }
         journal.clear();
         packetArtwork.clear();
         foreignTypes.clear();
