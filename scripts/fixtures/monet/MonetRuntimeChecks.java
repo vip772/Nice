@@ -231,6 +231,7 @@ public final class MonetRuntimeChecks {
                     java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
             c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
             c.enable();
+            check(lines.stream().anyMatch(line -> line.contains("pid=1234 event=begin")), "trace records process identity");
             c.app.resume(c.activity);
             var list = new ViewGroup(c.activity);
             list.setId(0x7f0a0f73);
@@ -260,12 +261,19 @@ public final class MonetRuntimeChecks {
             check(lines.stream().anyMatch(line -> line.contains("event=configuration ")), "window reserve survives flood");
             check(lines.stream().filter(line -> line.contains("event=fixture ")).count() == 4096, "capture budget bounds a stream");
             check(lines.stream().anyMatch(line -> line.endsWith("stream=3 event=limit source=fixture")), "capture reports truncation");
+            var surfaceTrace = MonetTrace.open(c.app);
+            for (int i = 0; i < 49; i++) surfaceTrace.record(MonetTrace.NATIVE, "surface-slot-fill-" + i, null, null, row, i, 0);
+            surfaceTrace.record(MonetTrace.SURFACE, "surface_control", c.activity, c.root, row, 1, 0);
+            check(lines.stream().anyMatch(line -> line.contains("stream=5 event=surface_control ")), "surface reserved slots survive event-slot exhaustion");
+            for (int i = 0; i < 600; i++) surfaceTrace.record(MonetTrace.SURFACE, "surface_bounded", c.activity, c.root, row, i, 0);
+            check(lines.stream().filter(line -> line.contains("stream=5 event=surface_bounded ")).count() == 512, "surface event has independent 512-sample cap");
+            check(lines.stream().anyMatch(line -> line.endsWith("stream=5 event=limit source=surface_bounded")), "surface truncation explicit");
         } finally {
             java.nio.file.Files.deleteIfExists(marker);
             java.nio.file.Files.deleteIfExists(directory);
             lines.clear();
         }
-        System.out.println("PASS Monet diagnostic opt-in, expiry, normal control, apply, native write, restore and event cap");
+        System.out.println("PASS Monet diagnostic opt-in, expiry, normal control, apply, native write, restore, reserved surface slots and independent caps");
     }
 
     private static void installationAndSetters() throws Throwable {

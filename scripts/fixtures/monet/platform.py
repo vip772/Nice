@@ -31,6 +31,7 @@ public final class Hooks {
 "android/util/DisplayMetrics.java":"package android.util; public class DisplayMetrics {public float density=1;}",
 "android/os/Bundle.java":"package android.os; public class Bundle {}",
 "android/os/IBinder.java":"package android.os; public interface IBinder {}",
+"android/os/Process.java":"package android.os; public final class Process {public static int myPid(){return 1234;}}",
 "android/os/Binder.java":"package android.os; public class Binder implements IBinder {}",
 "android/os/Build.java":"package android.os; public final class Build {public static final class VERSION {public static int SDK_INT=31;}}",
 "android/os/Looper.java":'''package android.os; public final class Looper {

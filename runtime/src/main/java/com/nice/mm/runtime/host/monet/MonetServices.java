@@ -95,6 +95,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final int CHAT_FOOTER_BUTTON_ID = 0x7f0a7199;
     private static final int CHAT_FOOTER_INPUT_ID = 0x7f0a1c39; // t8/d9e, ChatFooter.C(Context, boolean)
     private static final int CHAT_APP_PANEL_ID = 0x7f0a0ef2; // t8/bhm, AppPanel
+    private static final int TRACE_SURFACE_APP = 1, TRACE_SURFACE_EMOJI = 2, TRACE_SURFACE_WALLET = 3;
     private static final String CHAT_FOOTER_HOST = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
     private static final int ME_ROOT_ID = 0x7f0a5403;
@@ -935,18 +936,29 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private void installChatPanelVisibilityObservations() throws Exception {
         feature.after(chatFooterType.getDeclaredMethod("setAppPanelVisible", int.class), call -> {
-            if (!active() || writing != 0 || !onMain() || !(call.receiver() instanceof View footer)
-                    || !(call.argument(0) instanceof Integer visibility) || visibility != View.VISIBLE
+            if (!(call.receiver() instanceof View footer)) return;
+            int visibility = call.argument(0) instanceof Integer value ? value : -1;
+            int flags = trace == null ? 0 : (active() ? 1 : 0) | (writing == 0 ? 2 : 0) | (onMain() ? 4 : 0)
+                    | (footer.isAttachedToWindow() ? 8 : 0) | (inChat(footer) ? 16 : 0) | (!foreign(footer) ? 32 : 0);
+            traceSurface("visibility_callback", TRACE_SURFACE_APP, footer, visibility, flags);
+            if (!active() || writing != 0 || !onMain() || visibility != View.VISIBLE
                     || !footer.isAttachedToWindow() || !inChat(footer) || foreign(footer)) return;
             View panel = footer.findViewById(CHAT_APP_PANEL_ID);
-            if (panel != null && chatAppPanelType.isInstance(panel) && panel.getVisibility() == View.VISIBLE)
+            if (panel != null && chatAppPanelType.isInstance(panel) && panel.getVisibility() == View.VISIBLE) {
+                traceSurface("visible_accepted", TRACE_SURFACE_APP, panel, visibility, flags);
                 refresh(panel);
+            }
         });
         feature.after(chatEmojiPanelType.getDeclaredMethod("setVisibility", int.class), call -> {
-            if (!active() || writing != 0 || !onMain() || !(call.receiver() instanceof View panel)
-                    || !(call.argument(0) instanceof Integer visibility) || visibility != View.VISIBLE
+            if (!(call.receiver() instanceof View panel)) return;
+            int visibility = call.argument(0) instanceof Integer value ? value : -1;
+            int flags = trace == null ? 0 : (active() ? 1 : 0) | (writing == 0 ? 2 : 0) | (onMain() ? 4 : 0)
+                    | (panel.isAttachedToWindow() ? 8 : 0) | (inChat(panel) ? 16 : 0) | (!foreign(panel) ? 32 : 0);
+            traceSurface("visibility_callback", TRACE_SURFACE_EMOJI, panel, visibility, flags);
+            if (!active() || writing != 0 || !onMain() || visibility != View.VISIBLE
                     || !chatEmojiPanelType.isInstance(panel) || !panel.isAttachedToWindow()
                     || !inChat(panel) || foreign(panel)) return;
+            traceSurface("visible_accepted", TRACE_SURFACE_EMOJI, panel, visibility, flags);
             refresh(panel);
         });
     }
@@ -1126,10 +1138,18 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (show.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(show.getModifiers()))
                 throw new NoSuchMethodException("3180 WcPayKeyboard." + name + "()V contract");
             feature.after(show, call -> {
-                if (!active() || !onMain() || writing != 0 || !(call.receiver() instanceof View keyboard)
+                if (!(call.receiver() instanceof View keyboard)) return;
+                int flags = trace == null ? 0 : (active() ? 1 : 0) | (onMain() ? 2 : 0) | (writing == 0 ? 4 : 0)
+                        | (keyboard.isAttachedToWindow() ? 8 : 0) | (keyboard.isShown() ? 16 : 0)
+                        | (!foreign(keyboard) ? 32 : 0);
+                traceSurface("visibility_callback_" + name, TRACE_SURFACE_WALLET, keyboard, 1, flags);
+                if (!active() || !onMain() || writing != 0
                         || !keyboard.isAttachedToWindow() || !keyboard.isShown() || foreign(keyboard)) return;
                 Bars owner = windowFor(keyboard);
-                if (owner != null && !owner.stopped) enqueue(keyboard, owner);
+                if (owner != null && !owner.stopped) {
+                    traceSurface("visible_accepted_" + name, TRACE_SURFACE_WALLET, keyboard, 1, flags);
+                    enqueue(keyboard, owner);
+                }
             });
         }
     }
@@ -2091,6 +2111,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 rememberColorWrite(view, state, property, original, before, currentPalette, currentUse, background);
                 return result;
             } finally {
+                if (trace != null) traceSurfaceProperty(view, property);
                 // A tint can take over an already themed leaf, or expose the underlying
                 // shape when cleared. Include native partial writes without changing its error.
                 if (surfaceTint(property) && read(view, property) != priorTint) {
@@ -2452,6 +2473,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void backgroundWritten(View view) {
         if (writing != 0 || !onMain() || !active()) return;
         traceView(MonetTrace.NATIVE, "background_write", view, null);
+        traceSurfaceColor("native_background_write", view, 1);
         if (view instanceof ViewGroup list && list.isAttachedToWindow()
                 && isChatListType(list) && !foreign(list)) refreshActiveWindows();
         if (!view.isAttachedToWindow() || !text || (!surfaces && !accents && !bubbles)
@@ -2462,6 +2484,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     @Override public void refresh(View view) {
+        if (trace != null) traceSurfaceColor("refresh_request", view,
+                (active() ? 1 : 0) | (onMain() ? 2 : 0) | (view.isAttachedToWindow() ? 4 : 0));
         if (!active() || !onMain() || !view.isAttachedToWindow() || foreign(view)) return;
         Bars owner = resolveWindow(view);
         if (owner != null) enqueue(surfaces && isMeList(view) && view.getParent() instanceof View host
@@ -2518,6 +2542,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void enqueue(View view, Bars owner) {
         View decor = owner.decor.get();
         Activity activity = owner.activity.get();
+        if (trace != null) traceSurfaceColor("enqueue_request", view,
+                (decor != null ? 1 : 0) | (activity != null ? 2 : 0) | (!owner.stopped ? 4 : 0) | (!owner.removed ? 8 : 0));
         if (trace != null && activity != null && view == decor && (owner.stopped || !owner.boundaryDirty))
             traceWindow(owner.stopped ? "enqueue_stopped" : "enqueue", activity);
         if (decor == null || activity == null || owner.stopped || owner.removed) return;
@@ -2583,6 +2609,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     owner.chatShown = chat != null && windowRoot != null
                             && chat.getRootView() == windowRoot && chat.isShown();
                     owner.boundaryDirty = false;
+                    if (trace != null) for (Root root : roots) {
+                        View pending = root.view.get();
+                        if (!root.retiring && root.windowRoot.get() == windowRoot && pending != null)
+                            traceSurfaceColor("predraw_pending", pending, 1);
+                    }
                     consumeWindow(owner);
                 }
                 catch (RuntimeException failure) { feature.report(failure); }
@@ -2814,6 +2845,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         }
                         boolean shown = node.view.isShown();
                         boolean visible = shown && (node.chat || node.view.getGlobalVisibleRect(batchBounds));
+                        if (trace != null) traceSurfaceColor("batch_visibility", node.view,
+                                (shown ? 1 : 0) | (visible ? 2 : 0));
                         // 3180 records TestTimeForChatting while its entry translation keeps the
                         // chat outside the window, then reveals that same RenderNode without a
                         // layout/scroll event. Prepare attached, shown rows before that recording.
@@ -2828,6 +2861,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         if (visible && node.view instanceof ViewGroup group && adapterParent(group))
                             rememberAdapterParent(owner, group);
                         boolean candidate = visible && colorCandidate(node.view);
+                        if (trace != null) traceSurfaceColor("batch_candidate", node.view,
+                                (visible ? 1 : 0) | (candidate ? 2 : 0));
                         if (visible && !candidate) traceView(MonetTrace.BATCH, "target_not_candidate", node.view, null);
                         if (candidate) {
                             if (visibleBatch.size() >= MAX_VISIBLE_BATCH) { overflow = true; break; }
@@ -2865,9 +2900,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     State state = bind(view, activity, decor);
                     if (state != null) {
                         traceView(MonetTrace.APPLY, "before_apply", view, state);
+                        if (trace != null) traceSurfaceColor("before_apply", view, 1);
                         apply(view, state);
+                        if (trace != null) traceSurfaceColor("after_apply", view, 1);
                         traceView(MonetTrace.APPLY, "after_apply", view, state);
-                    } else traceView(MonetTrace.APPLY, "bind_failed", view, null);
+                    } else {
+                        if (trace != null) traceSurfaceColor("bind_failed", view, 0);
+                        traceView(MonetTrace.APPLY, "bind_failed", view, null);
+                    }
                 } catch (RuntimeException failure) { feature.report(failure); }
             }
             // Pair icons after the admitted native status fill is known, including transparent Windows.
@@ -4685,6 +4725,42 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (failure != null) throw failure;
     }
 
+    private int traceSurfaceKind(View view) {
+        if (trace == null || view == null || !trace.accepts(MonetTrace.SURFACE)) return 0;
+        View current = view;
+        for (int depth = 0; current != null && depth <= MAX_DEPTH; depth++) {
+            if (chatAppPanelType.isInstance(current)) return TRACE_SURFACE_APP;
+            if (chatEmojiPanelType.isInstance(current)) return TRACE_SURFACE_EMOJI;
+            if (current.getClass().getName().equals("com.tencent.mm.wallet_core.keyboard.WcPayKeyboard"))
+                return TRACE_SURFACE_WALLET;
+            current = current.getParent() instanceof View parent ? parent : null;
+        }
+        return 0;
+    }
+    private void traceSurfaceProperty(View view, Property property) {
+        if (trace == null) return;
+        int kind = traceSurfaceKind(view);
+        if (kind == 0) return;
+        try { ColorStateList colors = read(view, property); traceSurface("native_property_write", kind, view, colors == null ? 0 : colors.getDefaultColor(), property.ordinal()); }
+        catch (RuntimeException ignored) { }
+    }
+    private void traceSurfaceColor(String event, View view, int flags) {
+        if (trace == null || view == null) return;
+        traceSurface(event, view, backgroundColor(view.getBackground()), flags);
+    }
+    private void traceSurface(String event, View view, int value, int flags) {
+        int kind = traceSurfaceKind(view);
+        if (kind != 0) traceSurface(event, kind, view, value, flags);
+    }
+    private void traceSurface(String event, int kind, View view, int value, int flags) {
+        if (trace == null || view == null || !onMain() || !trace.accepts(MonetTrace.SURFACE)) return;
+        Bars owner = windowFor(view);
+        Activity activity = owner == null ? null : owner.activity.get();
+        View decor = owner == null ? view.getRootView() : owner.decor.get();
+        trace.record(MonetTrace.SURFACE, "surface_" + event, activity, decor, view, value,
+                (kind << 24) | (flags & 0x00ffffff), view.getBackground());
+    }
+
     private void traceWindow(String event, Activity activity) {
         if (trace == null || !onMain() || !trace.accepts(MonetTrace.WINDOW)) return;
         View decor = activity.getWindow().peekDecorView();
@@ -4707,7 +4783,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (id != CHAT_TEXT_BUBBLE_ID && id != CHAT_BACKGROUND_ID && id != CHAT_LAYOUT_ROOT_ID
                 && id != STANDALONE_CHAT_CONTAINER_ID && id != 0x7f0a0f73 && id != 0x7f0a49b3
                 && id != 0x7f0a49b4 && id != ME_ROOT_ID && id != ME_LIST_HOST_ID && id != ME_STORY_BACKDROP_ID
-                && (id != android.R.id.list || !isStoryList(view))) return;
+                && (id != android.R.id.list || !isStoryList(view)) && traceSurfaceKind(view) == 0) return;
         State state = previous != null ? previous : ownedState(view);
         Bars owner = state == null ? windowFor(view) : null;
         Activity activity = state != null ? state.activity.get() : owner == null ? null : owner.activity.get();
