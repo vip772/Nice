@@ -1,0 +1,20 @@
+{
+  "inputCount": 1139,
+  "changedInputs": [],
+  "productionJava": 417,
+  "productionKotlin": 228,
+  "dependencyPathMappings": {
+    "/tmp/pl-kotlin-libs": "/tmp/nice-monet107-deps-vdo7u_w9/kotlin-libs",
+    "/root/.gradle/caches": "/tmp/nice-monet107-deps-vdo7u_w9/maven-cache",
+    "/usr/lib/android-sdk/platforms/android-36/android.jar": "/tmp/nice-monet107-deps-vdo7u_w9/android-36.jar",
+    "/tmp/nice-stage2/api102.jar": "/tmp/nice-monet107-deps-vdo7u_w9/api102.jar",
+    "/tmp/join-json-20240303.jar": "/tmp/nice-monet107-deps-vdo7u_w9/json.jar",
+    "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar": "/tmp/nice-monet107-deps-vdo7u_w9/kotlin-libs/kotlin-stdlib-2.4.0.jar"
+  },
+  "boundaries": [
+    "No Gradle/APK",
+    "No raw host DEX revalidation",
+    "JVM platform/native doubles",
+    "No ART/pixels/device performance acceptance"
+  ]
+}

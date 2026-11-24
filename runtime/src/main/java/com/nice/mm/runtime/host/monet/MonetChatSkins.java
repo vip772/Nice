@@ -89,21 +89,35 @@ final class MonetChatSkins {
         return state;
     }
 
-    Skin match(Drawable drawable) {
+    Skin sourceSkin(Object key) { return skins.get(key); }
+
+    Object sourceKey(Drawable drawable) {
+        return drawable == null ? null : key(drawable, drawable.getConstantState());
+    }
+
+    Skin match(Drawable drawable) { return match(drawable, null); }
+
+    Skin match(Drawable drawable, Function<Object, Skin> remembered) {
         if (drawable == null || drawable.getColorFilter() != null) return null;
         var container = selector(drawable);
-        if (container == null) return skins.get(key(drawable, drawable.getConstantState()));
+        if (container == null) return matchLeaf(drawable, remembered);
         int count = container.getChildCount();
         if (count < 1 || count > 4) return null;
         Skin result = null;
         for (int i = 0; i < count; i++) {
             Drawable leaf = container.getChild(i);
-            if (leaf == null || leaf.getColorFilter() != null) return null;
-            Skin skin = skins.get(key(leaf, leaf.getConstantState()));
+            if (leaf == null || leaf.getColorFilter() != null || selector(leaf) != null) return null;
+            Skin skin = matchLeaf(leaf, remembered);
             if (skin == null || result != null && result != skin) return null;
             result = skin;
         }
         return result;
+    }
+
+    private Skin matchLeaf(Drawable drawable, Function<Object, Skin> remembered) {
+        Object key = sourceKey(drawable);
+        Skin matched = skins.get(key);
+        return matched == null && remembered != null ? remembered.apply(key) : matched;
     }
 
     static Role foregroundSurface(Skin skin) {

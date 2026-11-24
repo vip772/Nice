@@ -1,0 +1,34 @@
+{
+  "group": "sdk",
+  "baseline": "1a436806df4add65592b4157e3baad3925f52533",
+  "timeUTC": "2026-11-24T02:40:05.986127+00:00",
+  "inputCount": 1278,
+  "changedInputs": [],
+  "checks": [
+    {
+      "name": "sdk-integration",
+      "command": [
+        "python3",
+        "scripts/check_monet_integration.py",
+        "--deps",
+        "/tmp/nice-monet107-deps-vdo7u_w9",
+        "--work",
+        "/tmp/nice-monet107-final-sdk.lIrbeI/integration"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "behavioralFailureVerified": null,
+      "passed": true,
+      "seconds": 155.951,
+      "log": "docs/evidence/monet-color/transition-audit-107/sdk-integration-final-a.log"
+    }
+  ],
+  "allExpectedResults": true,
+  "boundaries": [
+    "No Gradle/APK build",
+    "No phone operation",
+    "No CI follow-up",
+    "JVM native/platform bodies are explicit doubles",
+    "ART/pixels and same-device long-run performance acceptance pending"
+  ]
+}

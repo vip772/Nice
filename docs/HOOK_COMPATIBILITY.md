@@ -1,3 +1,5 @@
+> 1.0.107 莫奈转场审查：不新增Hook／白名单／预算。已有精确Activity成功配置观察恢复自身当前可见Decor，一般背景事件不得复活别的已停止页；附着退场保留已写颜色至原生移除。已验证背景／卡片身份共用原弱资源索引，`p4/v1`底栏只管理真实填充，保护stroke／shadow／alpha。31修改／19after、4MiB／2048／32及单任务槽保持；主进程3180、管理器／沉浸直接消费者、真实旧生产失败与SDK/JVM边界见[本轮审查](evidence/monet-color/transition-audit-107/REVIEW.md)。新版四类实机与长期性能待验收。
+
 > 1.0.104 气泡来源：新增 `MMNeat7extView(Context,AttributeSet)` 单一成功观察；原 `View.setBackgroundResource(int)` 观察扩展精确文字气泡分支，X2C 观察改登记九宫格来源。通过 FeatureContext，参数／结果／宿主异常不变，共享背景交接沿用；31 修改／19 after／53 通用句柄／55 会话槽，4MiB 总缓存保持。真实构造、XML、程序化链及同目标／间接依赖边界见[本轮审查](evidence/monet-color/bubble-source/REVIEW.md)。新版实机 0/2。
 
 > 1.0.97 的置顶分组和首页侧屏共享副标题可见性记录。首页侧屏沿用 `View.setVisibility(int):void`，仅处理主线程上已验证并取得隐藏记录的副标题。宿主调用执行一次，最后一个持有者负责比较恢复。Hook 目标、共享名单和资源额度保持现有声明。原生链路与验证边界见[修复记录](evidence/pinned-groups/scroll-title/REVIEW.md)。

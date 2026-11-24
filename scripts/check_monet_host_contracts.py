@@ -116,7 +116,24 @@ CONTRACTS['smali_classes12/com/tencent/mm/ui/chatting/viewitems/to.smali'] = {
     'methods': ['b(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/ui/chatting/viewitems/to;Lgk5/d;Ljava/lang/Boolean;)V'],
     'fields': [], 'body': ['0x7f080461', '0x7f080497', '0x7f0804b5', '0x7f08053c', '->setBackgroundResource(I)V'],
 }
+CONTRACTS['smali_classes17/e0/v1.smali'] = {
+    'super': 'Landroid/graphics/drawable/Drawable;',
+    'methods': ['<init>(Landroid/content/Context;Lkotlin/jvm/internal/i;)V', 'draw(Landroid/graphics/Canvas;)V',
+                'onBoundsChange(Landroid/graphics/Rect;)V', 'setAlpha(I)V', 'setColorFilter(Landroid/graphics/ColorFilter;)V'],
+    'fields': ['c:Landroid/graphics/Paint;', 'd:Landroid/graphics/Paint;', 'e:Landroid/graphics/Path;', 'f:Landroid/graphics/Path;'],
+    'body': ['0x7f060c4f', '0x7f060c50', '0x7f060c51', '->c:Landroid/graphics/Paint;',
+             '->setShadowLayer(FFFI)V', '->setAlpha(I)V', '->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V'],
+}
+CONTRACTS['smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali']['methods'] += [
+    'C(Landroid/content/Context;Z)V', 'setVoiceRcdBtnPressed(Z)V', 'h1()Z']
+CONTRACTS['smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali']['fields'] += ['p:Landroid/widget/Button;', 't2:Z', 'Q7:Z']
+CONTRACTS['smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali']['body'] += [
+    '0x7f0a1c39', 'Le0/v1;-><init>(Landroid/content/Context;Lkotlin/jvm/internal/i;)V',
+    '->h1()Z', '->E(Z)V', '->setPressed(Z)V', '0x7f080ece', '0x7f080ed3', '0x7f081428']
 RESOURCE_IDS = {
+    ('id', 'd9e'): '0x7f0a1c39', ('id', 'p6x'): '0x7f0a7199', ('id', 'bkk'): '0x7f0a0f76',
+    ('drawable', 'ahj'): '0x7f080ece', ('drawable', 'd87'): '0x7f080ed3', ('drawable', 'awn'): '0x7f081428',
+    ('color', 'f1'): '0x7f060c4f', ('color', 'gm'): '0x7f060c50', ('color', 'gp'): '0x7f060c51',
     ('id', 'k_b'): '0x7f0a4dd3',
     ('id', 'k_g'): '0x7f0a4dd7',
     ('id', 'k_l'): '0x7f0a4ddb',
@@ -135,7 +152,7 @@ RESOURCE_IDS = {
     ('id','bki'): '0x7f0a0f73',
     ('color','ahl'): '0x7f060215', ('color','adn'): '0x7f060216', ('color','ado'): '0x7f060217',
 }
-EXTRA = ["res/layout/e10.xml", "res/drawable/at0.xml", 'apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
+EXTRA = ["res/layout/t8.xml", "res/drawable/ahj.xml", "res/drawable/d87.xml", "res/drawable/awn.xml", "res/layout/e10.xml", "res/drawable/at0.xml", 'apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
          'res/drawable/mh.xml', 'res/drawable/o_.xml', 'res/drawable/azm.xml',
          'res/layout/v9.xml', 'res/layout/ul.xml', 'res/layout/w7.xml', 'res/layout/ss.xml', 'res/layout/t2.xml',
          'res/layout/byv.xml', 'res/layout/bz2.xml',
@@ -171,6 +188,12 @@ def main():
     cursor = voice.find("./FrameLayout[@android:id='@id/ka6']/RelativeLayout[@android:id='@id/k_r']/RelativeLayout[@android:id='@id/k_l']/ImageView[@android:id='@id/k_b']", {'android': android[1:-1]})
     assert cursor is not None
     assert any(node.get(android+'id') == '@id/k_g' and node.get(android+'background') == '@drawable/at0' for node in voice.iter())
+    footer = ET.parse(host/'res/layout/t8.xml').getroot()
+    footer_nodes = {node.get(android+'id'): node for node in footer.iter() if node.get(android+'id')}
+    assert footer_nodes['@id/p6x'].tag == 'Button' and footer_nodes['@id/p6x'].get(android+'background') == '@drawable/ahj'
+    assert footer_nodes['@id/d9e'].tag == 'LinearLayout' and footer_nodes['@id/d9e'].get(android+'background') == '@drawable/ahj'
+    assert any(node.get(android+'id') == '@id/bkk' and node.tag == 'com.tencent.mm.ui.widget.cedit.api.MMFlexEditText'
+               for node in footer_nodes['@id/d9e'].iter())
     chat_layout = ET.parse(host/'res/layout/y_.xml').getroot()
     assert chat_layout.get('{http://schemas.android.com/apk/res/android}id') == '@id/jmc'
     for selector, leaf in [('mh', 'bzp'), ('o_', 'bzu')]:

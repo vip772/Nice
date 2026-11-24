@@ -119,7 +119,7 @@ public void onConfigurationChanged(android.content.res.Configuration configurati
 "android/graphics/PorterDuff.java":"package android.graphics;public final class PorterDuff {public enum Mode {SRC_IN,SRC_ATOP,MULTIPLY,SCREEN,ADD}}",
 "android/graphics/PorterDuffColorFilter.java":"package android.graphics;public class PorterDuffColorFilter extends ColorFilter {public final int color;public final PorterDuff.Mode mode;public PorterDuffColorFilter(int c,PorterDuff.Mode m){color=c;mode=m;}@Override public boolean equals(Object other){return other instanceof PorterDuffColorFilter f&&color==f.color&&mode==f.mode;}@Override public int hashCode(){return color*31+mode.hashCode();}}",
 "android/graphics/Bitmap.java":"package android.graphics;public class Bitmap {}",
-"android/graphics/Paint.java":"package android.graphics;public class Paint {private int color,alpha=255;public void setAlpha(int value){alpha=value;}public int getAlpha(){return alpha;}private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
+"android/graphics/Paint.java":"package android.graphics;public class Paint {private int color=0xff000000;public void setAlpha(int value){color=(Math.max(0,Math.min(255,value))<<24)|(color&0xffffff);}public int getAlpha(){return color>>>24;}private ColorFilter filter;public void setColor(int c){color=c;}public int getColor(){return color;}public ColorFilter getColorFilter(){return filter;}public ColorFilter setColorFilter(ColorFilter value){ColorFilter old=filter;filter=value;return old;}}",
 "com/tencent/mm/ui/chatting/ChattingUI.java":'''package com.tencent.mm.ui.chatting;public class ChattingUI extends android.app.Activity {
  public ChattingUI(android.app.Application app){super(app);}public Runnable nativeConfiguration=()->{};
  public android.content.res.Resources windowResources;
@@ -162,6 +162,13 @@ public class MMSwitchBtn extends View {
  public void setCheck(boolean value){Hooks.call(MMSwitchBtn.class,"setCheck",boolean.class,this,value,a->{checked=(Boolean)a[0];changes++;invalidate();return null;});}
  public void setOffColor(int value){Hooks.call(MMSwitchBtn.class,"setOffColor",int.class,this,value,a->{B=(Integer)a[0];changes++;invalidate();return null;});}
  @Override public void setEnabled(boolean value){Hooks.call(MMSwitchBtn.class,"setEnabled",boolean.class,this,value,a->{super.setEnabled((Boolean)a[0]);changes++;invalidate();return null;});}
+}''',
+"e0/v1.java":'''package e0;
+public final class v1 extends android.graphics.drawable.Drawable {
+ public final android.graphics.Paint c=new android.graphics.Paint(),d=new android.graphics.Paint();
+ public v1(android.content.Context context){c.setColor(0xffffffff);d.setColor(0x14000000);}
+ @Override public void setAlpha(int value){c.setAlpha(value);d.setAlpha(value);}
+ @Override public void setColorFilter(android.graphics.ColorFilter value){c.setColorFilter(value);d.setColorFilter(value);}
 }''',
 "nt5/j0.java":"package nt5;public class j0 extends android.graphics.drawable.Drawable {public j0(android.content.Context context){}}",
 "nt5/p4.java":'''package nt5;

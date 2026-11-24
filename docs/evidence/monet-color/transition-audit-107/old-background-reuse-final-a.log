@@ -1,0 +1,9 @@
+$ python3 scripts/check_monet.py --production-revision 1a436806df4add65592b4157e3baad3925f52533 --resource-reuse backgrounds
+Production sources: Git 1a436806df4add65592b4157e3baad3925f52533 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: previously verified profile two-band patch remains recognized after templates replace its identity: 0
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetResourceReuseChecks.backgrounds(MonetResourceReuseChecks.java:80)
+	at com.nice.mm.runtime.host.monet.MonetResourceReuseChecks.main(MonetResourceReuseChecks.java:27)
+
+[exit code: 1]

@@ -1,0 +1,185 @@
+{
+  "baseline": "1a436806df4add65592b4157e3baad3925f52533",
+  "generatedAt": "2026-11-24T02:31:30.263809+00:00",
+  "scope": "Read-only supplied 8.0.78/3180 APK DexSQL -> selected JADX context -> complete Smali/resource checks; not ART Hook or rendered pixel evidence",
+  "apk": {
+    "path": "/sdcard/Download/微信8078.apk",
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba"
+  },
+  "hostRoot": "/sdcard/Download/wechat8078_decoded",
+  "files": {
+    "smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali": "0b29ca75c2de06ff0a5a7305e5d1cb49f38e695e73fd9a6a45b2e0ba13644c52",
+    "smali_classes6/nt5/p4.smali": "fe068012c8b8e46479a806e59d4ba883279b7fdd9b986aee33be04c5a22f9a22",
+    "smali_classes17/e0/v1.smali": "b066dfbe914732ad1df66250a01a80fc49a7c5c46c5cfed500d74e7a409d980b",
+    "res/layout/t8.xml": "f819ab191bce2ce74d0f5da4a623a1d357a8d1cf0660c23047f6075533aebb32",
+    "res/drawable/ahj.xml": "71d01e680f2e215126ea4aee5a5e23be871bebd15d3ac42e671e3b3cf66d38cb",
+    "res/drawable/d87.xml": "d0a555720d1e27532b0fd06760c6daef13441797ddb42d9dd8ccec11bd65d8b9",
+    "res/drawable/awn.xml": "53244ed9558fe4093b22aed7dbd31def50751bccd9287e344805bb2a10ae61d5",
+    "res/values/colors.xml": "ddd5a36f59d4aee83d75ab7fbd607ba60a19ee933d4e7f8c88edc5ab26bcc42b",
+    "res/values-night/colors.xml": "99ebd352dc6ab31632b98bcdb3deb0e48a6b743d70c938910c55bf1e7aa92fb0",
+    "res/values/public.xml": "869d7d87973580fa8fb076d667007e7023831e61ffc965c16650c6f4b8c5f8c3"
+  },
+  "dexsql": {
+    "tool": "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "threads": 2,
+    "queries": [
+      "SELECT * FROM method_calls WHERE callee_class='Lnt5/p4;'",
+      "SELECT method,callee FROM method_calls WHERE method='Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->E(Z)V'",
+      "SELECT method,callee FROM method_calls WHERE callee_class='Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;' AND callee_name='E'",
+      "SELECT method,callee FROM method_calls WHERE method='Lcom/tencent/mm/ui/el;->d(Landroid/content/Context;I)Landroid/graphics/drawable/Drawable;'"
+    ],
+    "classDecode": "dexsql -t 2 decode -i /sdcard/Download/微信8078.apk --class 'Le0/v1;'",
+    "exitCode": 0
+  },
+  "jadx": {
+    "tool": "/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/WechatSelectedDecompiler.java",
+    "probe": "/tmp/nice-footer-jadx-20261124.1bmwat",
+    "inputs": [
+      "/tmp/wechat8078_dex/classes3.dex",
+      "/tmp/wechat8078_dex/classes6.dex"
+    ],
+    "classes": [
+      "com.tencent.mm.pluginsdk.ui.chat.ChatFooter",
+      "nt5.p4",
+      "nt5.j0"
+    ],
+    "exitCode": 0,
+    "limits": "Cross-dex hierarchy warnings and unrelated incomplete L1 restructuring; all conclusions confirmed by full Smali methods"
+  },
+  "targets": {
+    "voice": {
+      "id": "p6x/0x7f0a7199",
+      "type": "android.widget.Button",
+      "layout": "t8",
+      "field": "ChatFooter.p",
+      "nativeSetter": "ChatFooter.setVoiceRcdBtnPressed(boolean):void",
+      "chain": "t2=pressed -> Button.setPressed -> E(h1()); E argument is RepairerConfigInputBarVoiceInput==1, not pressed",
+      "backgrounds": [
+        "nt5.p4",
+        "LayerDrawable[nt5.p4,nt5.j0]",
+        "ahj/0x7f080ece",
+        "awn/0x7f081428"
+      ]
+    },
+    "input": {
+      "id": "d9e/0x7f0a1c39",
+      "type": "android.widget.LinearLayout",
+      "child": "MMFlexEditText bkk/0x7f0a0f76",
+      "nativeSetter": "ChatFooter.C(Context,boolean):void",
+      "chain": "modern mode && Q7 -> e0.v1; otherwise ahj/d87 and optional nt5.j0 shadow",
+      "backgrounds": [
+        "e0.v1",
+        "ahj/0x7f080ece",
+        "d87/0x7f080ed3"
+      ]
+    },
+    "p4": {
+      "fillPaint": "g",
+      "strokePaint": "h",
+      "a": "pressed",
+      "b": "round/Q7",
+      "onBoundsChange": "b: g.setColor(a?p:o), shadow(q); !b&&a: g.setColor(f); !b&&!a: LinearGradient(d,e)",
+      "nativeFills": {
+        "d": [
+          "aoc/BW_100=#ffffffff",
+          "#ff292929"
+        ],
+        "e": [
+          "aoa=#fff2f2f2",
+          "#ff222222"
+        ],
+        "f": [
+          "aob=#ffe5e5e5",
+          "BW_100_Alpha_0_1=#1affffff"
+        ],
+        "o": [
+          "eu/BW_100=#ffffffff",
+          "#ff2c2c2c"
+        ],
+        "p": [
+          "ev=#ffe5e5e5",
+          "BW_100_Alpha_0_1=#1affffff"
+        ]
+      },
+      "preserved": [
+        "q shadow",
+        "Paint h stroke",
+        "bounds/path geometry",
+        "latest Paint alpha",
+        "native custom filters"
+      ]
+    },
+    "v1": {
+      "fillPaint": "c",
+      "strokePaint": "d",
+      "fill": [
+        "f1=#ffffffff",
+        "#ff292929"
+      ],
+      "stroke": [
+        "gm=#14000000",
+        "#0dffffff"
+      ],
+      "shadow": [
+        "gp=#05000000",
+        "#14000000"
+      ],
+      "onBoundsChange": "path-only rebuild, no fill/stroke color reset"
+    }
+  },
+  "defectsConfirmedInBaseline": [
+    "p4 active fills used generic BACKGROUND mapping: opaque pressed e5e5e5 became page BACKGROUND instead of an input surface press role",
+    "generic low-alpha BACKGROUND rule skipped night p4 10% white pressed overlay",
+    "d9e/e0.v1 self-drawn input fill was not a candidate; parent surface changed while actual input remained native",
+    "calling native p4.onBoundsChange to rebuild after field recolor calls Paint.setColor, resetting native Paint alpha on Android; old JVM Paint incorrectly separated color and alpha"
+  ],
+  "fix": {
+    "knownColorsOnly": [
+      "ffffff",
+      "f2f2f2",
+      "e5e5e5",
+      "292929",
+      "222222",
+      "2c2c2c"
+    ],
+    "normal": "SURFACE; normal gradient end 4% ON_SURFACE blend",
+    "pressedOpaque": "SURFACE blended 10% ON_SURFACE",
+    "pressedNativeOverlay": "keep #1a alpha and map white RGB to ON_SURFACE",
+    "input": "map proved fill RGB to SURFACE, preserve latest alpha",
+    "unknown": "custom non-neutral and unknown neutral gray, tint/filter, incorrect ID/type rejected",
+    "ownership": "native 128-byte reservation per View in existing shared 4MiB journal; p4/v1 snapshots restored before switching; failing close retains actual owner cleanup responsibility",
+    "hooks": "none added; same 31 modify/19 after and task slots"
+  },
+  "validation": {
+    "hostCommand": "python3 scripts/check_monet_host_contracts.py --host-root /sdcard/Download/wechat8078_decoded --record docs/evidence/monet-color/transition-audit-107/host-3180-footer.json",
+    "hostExitCode": 0,
+    "contracts": 19,
+    "resourceIds": 35,
+    "frozenFiles": 43,
+    "footerCommand": "python3 /tmp/nice-footer-jadx-20261124.1bmwat/run-footer.py current",
+    "footerLog": "docs/evidence/monet-color/transition-audit-107/footer-independent-final.log",
+    "footerExitCode": 0,
+    "checks": [
+      "light/dark x 24 enable/close x four native branches",
+      "v1 fill/stroke separation",
+      "old native replacement restore",
+      "real Paint ARGB and latest native alpha",
+      "unknown neutral-gray/non-neutral/tint/filter/ID/type",
+      "24 same-View incorrect ID/type transitions restore old snapshot",
+      "shared 4MiB refusal then genuine event retry",
+      "failed input close retains owner and later lifecycle retries"
+    ]
+  },
+  "otherStaticEvidence": {
+    "el.d(Context,int):Drawable": "Context.obtainStyledAttributes(int[]) -> TypedArray.getDrawable(0) -> recycle; is themed attribute loading, unlike kw5.r cached ConstantState.newDrawable() and Resources.getDrawable(int) no-theme path",
+    "ContactInfoUI": "actual package com.tencent.mm.plugin.profile.ui, x7/t7 call el.d and View.setBackground; filtered direct onStop/onDestroy query did not find direct background writes, not a proof against transitive VAS writes",
+    "search": "go.H/zn.H XML constructor and independently cloned/old selector sources established previously; exact FTS click caller still not unique",
+    "cards": "no new unique card caller conclusively mapped in this focused audit; do not change loading API solely from a generic inventory"
+  },
+  "limits": [
+    "No local Gradle/APK build",
+    "No phone operation or new runtime logging",
+    "No CI tracking",
+    "Four reported pixel/ART behavior and longitudinal performance still await user validation"
+  ]
+}

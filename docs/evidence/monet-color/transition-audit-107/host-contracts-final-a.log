@@ -1,0 +1,5 @@
+$ python3 scripts/check_monet_host_contracts.py --host-root /sdcard/Download/wechat8078_decoded --record docs/evidence/monet-color/transition-audit-107/host-3180-footer.json
+PASS supplied WeChat 8.0.78/3180: 19 actual smali contracts, 35 resource IDs, selectors and 43 frozen files
+No host source, media, credentials or user content copied; no modifications under decoded input
+
+[exit code: 0]

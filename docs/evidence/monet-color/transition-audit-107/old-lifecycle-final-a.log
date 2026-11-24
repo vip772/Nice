@@ -1,0 +1,16 @@
+$ python3 scripts/check_monet.py --production-revision 1a436806df4add65592b4157e3baad3925f52533 --transition-lifecycle
+Production sources: Git 1a436806df4add65592b4157e3baad3925f52533 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+stopped profile after unrelated ha.p0: bg=fff5f4fe watches=1 resumes=2/2
+FAIL lifecycle unrelated-stopped: another page's native chrome callback must not reactivate a stopped Activity
+own stopped-visible config: bg=ffededed watches=0 other=ffededed
+FAIL lifecycle own-window-config: successful own visible multi-window callback must repaint without fabricated start/resume
+attached exit destroyed=false: attached=true shown=true bg=ffededed tags=0
+FAIL lifecycle attached-exit: finishing/destroyed attached exit must retain its painted colors until native detach
+resume off-window recording=ff95ec69 revealed=ff95ec69 tags=0
+FAIL lifecycle resume-recording: same attached chat retains verified list identity across stop/resume recording: 0
+Exception in thread "main" java.lang.AssertionError: lifecycle failed groups=4
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetTransitionLifecycleChecks.main(MonetTransitionLifecycleChecks.java:39)
+
+[exit code: 1]

@@ -1,0 +1,192 @@
+{
+  "versionName": "1.0.107",
+  "versionCode": 116,
+  "baseline": "1a436806df4add65592b4157e3baad3925f52533",
+  "sourceInputCount": 1278,
+  "changedInputs": [],
+  "inputsFile": "verified-inputs.json",
+  "expectedOldProductionFailures": 6,
+  "currentChecks": {
+    "projectFull": 0,
+    "hostContracts": 0,
+    "sdkIntegration": 0
+  },
+  "productionJava": 417,
+  "productionKotlin": 228,
+  "sdkInputCount": 1139,
+  "sdkChangedInputs": [],
+  "checks": [
+    {
+      "name": "old-lifecycle",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "1a436806df4add65592b4157e3baad3925f52533",
+        "--transition-lifecycle"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "behavioralFailureVerified": true,
+      "passed": true,
+      "seconds": 11.281,
+      "log": "docs/evidence/monet-color/transition-audit-107/old-lifecycle-final-a.log"
+    },
+    {
+      "name": "old-background-reuse",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "1a436806df4add65592b4157e3baad3925f52533",
+        "--resource-reuse",
+        "backgrounds"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "behavioralFailureVerified": true,
+      "passed": true,
+      "seconds": 10.767,
+      "log": "docs/evidence/monet-color/transition-audit-107/old-background-reuse-final-a.log"
+    },
+    {
+      "name": "old-card-reuse",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "1a436806df4add65592b4157e3baad3925f52533",
+        "--resource-reuse",
+        "cards"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "behavioralFailureVerified": true,
+      "passed": true,
+      "seconds": 11.55,
+      "log": "docs/evidence/monet-color/transition-audit-107/old-card-reuse-final-a.log"
+    },
+    {
+      "name": "old-presentation",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "1a436806df4add65592b4157e3baad3925f52533",
+        "--resource-reuse",
+        "presentation"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "behavioralFailureVerified": true,
+      "passed": true,
+      "seconds": 11.063,
+      "log": "docs/evidence/monet-color/transition-audit-107/old-presentation-final-a.log"
+    },
+    {
+      "name": "old-footer-pair",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "1a436806df4add65592b4157e3baad3925f52533",
+        "--footer-palette",
+        "pair"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "behavioralFailureVerified": true,
+      "passed": true,
+      "seconds": 9.348,
+      "log": "docs/evidence/monet-color/transition-audit-107/old-footer-pair-final-a.log"
+    },
+    {
+      "name": "old-footer-alpha",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "1a436806df4add65592b4157e3baad3925f52533",
+        "--footer-palette",
+        "alpha"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "behavioralFailureVerified": true,
+      "passed": true,
+      "seconds": 10.732,
+      "log": "docs/evidence/monet-color/transition-audit-107/old-footer-alpha-final-a.log"
+    },
+    {
+      "name": "project-full",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "behavioralFailureVerified": null,
+      "passed": true,
+      "seconds": 82.993,
+      "log": "docs/evidence/monet-color/transition-audit-107/project-full-final-a.log"
+    },
+    {
+      "name": "host-contracts",
+      "command": [
+        "python3",
+        "scripts/check_monet_host_contracts.py",
+        "--host-root",
+        "/sdcard/Download/wechat8078_decoded",
+        "--record",
+        "docs/evidence/monet-color/transition-audit-107/host-3180-footer.json"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "behavioralFailureVerified": null,
+      "passed": true,
+      "seconds": 0.741,
+      "log": "docs/evidence/monet-color/transition-audit-107/host-contracts-final-a.log"
+    },
+    {
+      "name": "sdk-integration",
+      "command": [
+        "python3",
+        "scripts/check_monet_integration.py",
+        "--deps",
+        "/tmp/nice-monet107-deps-vdo7u_w9",
+        "--work",
+        "/tmp/nice-monet107-final-sdk.lIrbeI/integration"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "behavioralFailureVerified": null,
+      "passed": true,
+      "seconds": 155.951,
+      "log": "docs/evidence/monet-color/transition-audit-107/sdk-integration-final-a.log"
+    }
+  ],
+  "hookBudget": {
+    "modifying": 31,
+    "successfulObservers": 19,
+    "taskSlots": 1,
+    "cacheBytes": 4194304,
+    "weakViews": 2048,
+    "roots": 32
+  },
+  "deviceAcceptance": {
+    "profileExit": "pending",
+    "searchReturnAndMixedEntry": "pending",
+    "voiceAndInputPalette": "pending",
+    "multiWindowAndFullscreen": "pending",
+    "ARTAndR8": "pending",
+    "sameDeviceLongRunPerformance": "pending"
+  },
+  "boundaries": [
+    "No Gradle/APK build",
+    "No phone operation",
+    "No CI follow-up",
+    "JVM native/platform bodies are explicit doubles",
+    "ART/pixels and same-device long-run performance acceptance pending"
+  ],
+  "scope": "Verified production logic repairs and local checks, not a guarantee of complete device pixel coverage; final Git delivery identified by the commit carrying these files."
+}

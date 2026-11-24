@@ -1,0 +1,6 @@
+Production sources: working tree
+PASS footer light/dark, 24 enable/close cycles, four native p4 branch modes, input fill/stroke and old background replacement
+PASS footer Paint.setColor realistic ARGB, native animation alpha and latest-alpha close
+PASS footer unknown fills/IDs, native tint/filter and compare-restore isolation
+PASS 24 same-View p4/v1 ID switches, mutually exclusive paid snapshots and final close
+PASS shared 4MiB admission denial, later native retry, failed input close retains paid snapshot and lifecycle recovery
