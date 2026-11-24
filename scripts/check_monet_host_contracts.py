@@ -94,6 +94,18 @@ CONTRACTS = {
         'body': ['->p0(I)V'],
     },
 }
+CONTRACTS['smali_classes6/nt5/p4.smali'] = {
+    'super': 'Landroid/graphics/drawable/Drawable;',
+    'methods': ['draw(Landroid/graphics/Canvas;)V', 'onBoundsChange(Landroid/graphics/Rect;)V'],
+    'fields': ['a:Z', 'b:Z', 'd:I', 'e:I', 'f:I', 'g:Landroid/graphics/Paint;', 'h:Landroid/graphics/Paint;', 'o:I', 'p:I', 'q:I'],
+    'body': ['->onBoundsChange(Landroid/graphics/Rect;)V', '->setShader(Landroid/graphics/Shader;)', '->setShadowLayer(FFFI)V', '->p:I', '->o:I', '->f:I', '->d:I', '->e:I'],
+}
+CONTRACTS['smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali']['methods'].append('E(Z)V')
+CONTRACTS['smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali']['body'] += [
+    '0x7f0a7199', 'Lnt5/p4;-><init>(Landroid/content/Context;ZZLkotlin/jvm/internal/i;)V',
+    'Lnt5/j0;-><init>(FFFIFLkotlin/jvm/internal/i;)V',
+    'Landroid/graphics/drawable/LayerDrawable;-><init>([Landroid/graphics/drawable/Drawable;)V',
+]
 CONTRACTS['smali_classes12/com/tencent/mm/ui/chatting/viewitems/kb.smali'] = {
     'super': 'Lcom/tencent/mm/ui/chatting/viewitems/h0;',
     'methods': ['b(Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/ui/chatting/viewitems/kb;Lgk5/d;Ljava/lang/Boolean;)V'],

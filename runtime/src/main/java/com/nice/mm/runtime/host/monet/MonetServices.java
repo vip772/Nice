@@ -81,6 +81,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final String STANDALONE_CHAT_ACTIVITY = "com.tencent.mm.ui.chatting.ChattingUI";
     private static final int CHAT_TEXT_BUBBLE_ID = 0x7f0a0f77;
     private static final int CHAT_BACKGROUND_ID = 0x7f0a0f66;
+    private static final int CHAT_FOOTER_BUTTON_ID = 0x7f0a7199;
+    private static final String CHAT_FOOTER_HOST = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
     private static final int ME_ROOT_ID = 0x7f0a5403;
     private static final int ME_LIST_HOST_ID = 0x7f0a6c40;
@@ -91,7 +93,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private enum Property { TEXT, HINT, LINK, NEAT_TEXT, IMAGE, BUTTON, PROGRESS, INDETERMINATE, PROGRESS_BACKGROUND, THUMB, TRACK,
         BACKGROUND_TINT, FOREGROUND_TINT, COMPOUND_TINT }
-    private enum NativeColor { SWITCH_OFF, SWITCH_ON, SWITCH_KNOB, ICON, TAB_SELECTED, TAB_UNSELECTED, STATUS_BACKGROUND, NAVIGATION_BACKGROUND }
+    private enum NativeColor { SWITCH_OFF, SWITCH_ON, SWITCH_KNOB, ICON, TAB_SELECTED, TAB_UNSELECTED, STATUS_BACKGROUND, NAVIGATION_BACKGROUND, FOOTER_PANEL }
     private record Change(ColorStateList original, ColorStateList applied, MonetPalette palette,
                           MonetColorPolicy.Use use, int effectiveBackground) { }
     private record NativeChange(int original, int applied) { }
@@ -128,7 +130,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         final EnumMap<NativeColor, NativeChange> changes = new EnumMap<>(NativeColor.class);
         final IdentityHashMap<Field, ChromeChange> chrome = new IdentityHashMap<>(3);
         final IdentityHashMap<Field, Object> chromeCharges = new IdentityHashMap<>(3);
+        FooterPanelChange footerPanel;
     }
+    // Self-drawn chat footer panel (nt5.p4): the original opaque fills and their palette
+    // replacements. Strokes, shadows and alpha belong to Paint objects and stay untouched.
+    private record FooterPanelChange(WeakReference<Drawable> panel,
+                                     int d, int e, int f, int o, int p,
+                                     int nd, int ne, int nf, int no, int np,
+                                     int ownedMask, MonetPalette palette, boolean rendererReady) { }
 
     private static NativeSnapshot nativeState(State state) {
         if (state.nativeColors == null) state.nativeColors = new NativeSnapshot();
@@ -285,6 +294,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Method statusColorWrite, navigationColorWrite;
     private final Field navigationBottom, navigationLeft, navigationRight, navigationInsets, insetLeft, insetRight, statusPaint;
     private final Field switchOff, switchOn, switchKnob, tabSelectedPaint, tabUnselectedPaint;
+    private final Class<?> footerPanelType;
+    private final Method footerPanelBoundsChanged;
+    private final Field footerPanelA, footerPanelB, footerPanelD, footerPanelE, footerPanelF, footerPanelO, footerPanelP, footerPanelQ;
     private final Method switchOffSetter, iconColorSetter, iconColorGetter, neatColorSetter, tabIconInit, neatRefresh, neatWrapped;
     private final Field ninePatch;
     private record Templates(Map<Object, Role> backgrounds, Map<Object, Integer> stories, MonetChatSkins skins) { }
@@ -380,6 +392,25 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         neatWrapped = neatType.getMethod("getWrappedTextView");
         switchOff = field(switchType, "B"); switchOn = field(switchType, "C"); switchKnob = field(switchType, "D");
         tabSelectedPaint = field(tabIconType, "m"); tabUnselectedPaint = field(tabIconType, "n");
+        // Chat footer panel is a self-drawn Drawable (nt5.p4). Its opaque fills carry chat
+        // chrome; strokes and shadows stay untouched. Resolve exact 3180 fields or fail closed.
+        footerPanelType = Class.forName("nt5.p4", false, application.getClassLoader());
+        if (!Drawable.class.isAssignableFrom(footerPanelType)) throw new NoSuchFieldException("3180 footer panel drawable contract");
+        footerPanelBoundsChanged = footerPanelType.getDeclaredMethod("onBoundsChange", Rect.class);
+        footerPanelBoundsChanged.setAccessible(true);
+        if (footerPanelBoundsChanged.getReturnType() != void.class)
+            throw new NoSuchMethodException("3180 footer panel bounds render contract");
+        footerPanelA = footerPanelType.getDeclaredField("a"); footerPanelB = footerPanelType.getDeclaredField("b");
+        footerPanelD = footerPanelType.getDeclaredField("d"); footerPanelE = footerPanelType.getDeclaredField("e");
+        footerPanelF = footerPanelType.getDeclaredField("f"); footerPanelO = footerPanelType.getDeclaredField("o");
+        footerPanelP = footerPanelType.getDeclaredField("p"); footerPanelQ = footerPanelType.getDeclaredField("q");
+        for (Field f : new Field[]{footerPanelA, footerPanelB, footerPanelD, footerPanelE, footerPanelF, footerPanelO, footerPanelP, footerPanelQ})
+            f.setAccessible(true);
+        if (footerPanelA.getType() != boolean.class || footerPanelB.getType() != boolean.class
+                || footerPanelD.getType() != int.class || footerPanelE.getType() != int.class
+                || footerPanelF.getType() != int.class || footerPanelO.getType() != int.class
+                || footerPanelP.getType() != int.class || footerPanelQ.getType() != int.class)
+            throw new NoSuchFieldException("3180 footer panel color field contract");
         switchOffSetter = switchType.getDeclaredMethod("setOffColor", int.class);
         iconColorSetter = iconType.getMethod("setIconColor", int.class);
         iconColorGetter = iconType.getMethod("getIconColor");
@@ -1114,6 +1145,133 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private int mapNativeColor(int color, MonetColorPolicy.Use use, MonetPalette palette) {
         return MonetColorPolicy.map(color, use, palette, surfaces, accents, text, bubbles);
     }
+    private Drawable footerPanelDrawable(Drawable background) {
+        if (background != null && background.getClass() == footerPanelType) return background;
+        if (background == null || background.getClass() != LayerDrawable.class) return null;
+        LayerDrawable layers = (LayerDrawable) background;
+        if (layers.getNumberOfLayers() != 2 || layers.getDrawable(0) == null
+                || layers.getDrawable(0).getClass() != footerPanelType
+                || layers.getDrawable(1) == null
+                || !layers.getDrawable(1).getClass().getName().equals("nt5.j0")) return null;
+        return layers.getDrawable(0);
+    }
+    private boolean isChatFooterPanel(View view, Drawable background) {
+        if (view == null || view.getId() != CHAT_FOOTER_BUTTON_ID || background == null
+                || footerPanelDrawable(background) == null || view.getBackgroundTintList() != null
+                || MonetSurfaceHandoff.backgroundSuspended(view)) return false;
+        View current = view;
+        for (int depth = 0; current != null && depth <= MAX_DEPTH; depth++) {
+            if (current.getClass().getName().equals(CHAT_FOOTER_HOST)) return true;
+            current = current.getParent() instanceof View parent ? parent : null;
+        }
+        return false;
+    }
+
+    // 3180 nt5.p4 is self-drawn from immutable-design fields on every bounds update.
+    // Own only the active fill field(s); preserve its stroke, shadow, alpha and geometry.
+    private void applyFooterPanel(View view, State state, MonetPalette palette) {
+        Drawable background = view.getBackground();
+        Drawable drawable = footerPanelDrawable(background);
+        if (!isChatFooterPanel(view, background)) {
+            restoreFooterPanel(state);
+            return;
+        }
+        try {
+            FooterPanelChange previous = state.nativeColors == null ? null : state.nativeColors.footerPanel;
+            if (previous != null) {
+                if (previous.panel().get() == drawable && previous.palette() == palette
+                        && footerPanelD.getInt(drawable) == previous.nd()
+                        && footerPanelE.getInt(drawable) == previous.ne()
+                        && footerPanelF.getInt(drawable) == previous.nf()
+                        && footerPanelO.getInt(drawable) == previous.no()
+                        && footerPanelP.getInt(drawable) == previous.np()
+                        && previous.rendererReady()) return;
+                restoreFooterPanel(state);
+            }
+            boolean a = footerPanelA.getBoolean(drawable);
+            boolean b = footerPanelB.getBoolean(drawable);
+            int d = footerPanelD.getInt(drawable), e = footerPanelE.getInt(drawable);
+            int f = footerPanelF.getInt(drawable), o = footerPanelO.getInt(drawable);
+            int p = footerPanelP.getInt(drawable);
+            int nd = d, ne = e, nf = f, no = o, np = p;
+            // Same branch and active fill as nt5.p4.onBoundsChange; q and Paint h stay native.
+            if (b) {
+                if (a) np = mapNativeColor(p, MonetColorPolicy.Use.BACKGROUND, palette);
+                else no = mapNativeColor(o, MonetColorPolicy.Use.BACKGROUND, palette);
+            } else if (a) {
+                nf = mapNativeColor(f, MonetColorPolicy.Use.BACKGROUND, palette);
+            } else {
+                nd = mapNativeColor(d, MonetColorPolicy.Use.BACKGROUND, palette);
+                ne = mapNativeColor(e, MonetColorPolicy.Use.BACKGROUND, palette);
+            }
+            int ownedMask = (nd != d ? 1 : 0) | (ne != e ? 2 : 0) | (nf != f ? 4 : 0)
+                    | (no != o ? 8 : 0) | (np != p ? 16 : 0);
+            if (ownedMask == 0) return;
+            if (!chargeNative(state, NativeColor.FOOTER_PANEL)) return;
+            FooterPanelChange change = new FooterPanelChange(new WeakReference<>(drawable),
+                    d, e, f, o, p, nd, ne, nf, no, np, ownedMask, palette, false);
+            nativeState(state).footerPanel = change;
+            writing++;
+            try {
+                if ((ownedMask & 1) != 0) footerPanelD.setInt(drawable, nd);
+                if ((ownedMask & 2) != 0) footerPanelE.setInt(drawable, ne);
+                if ((ownedMask & 4) != 0) footerPanelF.setInt(drawable, nf);
+                if ((ownedMask & 8) != 0) footerPanelO.setInt(drawable, no);
+                if ((ownedMask & 16) != 0) footerPanelP.setInt(drawable, np);
+            } finally { writing--; }
+            rebuildFooterPanel(drawable);
+            nativeState(state).footerPanel = new FooterPanelChange(change.panel(),
+                    d, e, f, o, p, nd, ne, nf, no, np, ownedMask, palette, true);
+            drawable.invalidateSelf();
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            throw new IllegalStateException("3180 footer panel color contract", failure);
+        }
+    }
+
+    private void rebuildFooterPanel(Drawable drawable) throws ReflectiveOperationException {
+        // p4 reads its color fields only in onBoundsChange, where it rebuilds Paint/shader.
+        // Invoke the host renderer bounds callback with unchanged bounds to reconstruct
+        // Paint/Shader without changing layout geometry.
+        footerPanelBoundsChanged.invoke(drawable, new Rect(drawable.getBounds()));
+    }
+
+    private void restoreFooterPanel(State state) {
+        FooterPanelChange change = state.nativeColors == null ? null : state.nativeColors.footerPanel;
+        if (change == null) return;
+        Drawable panel = change.panel().get();
+        if (panel != null && panel.getClass() == footerPanelType) {
+            boolean restored = false;
+            try {
+                writing++;
+                try {
+                    if ((change.ownedMask() & 1) != 0 && footerPanelD.getInt(panel) == change.nd()) { footerPanelD.setInt(panel, change.d()); restored = true; }
+                    if ((change.ownedMask() & 2) != 0 && footerPanelE.getInt(panel) == change.ne()) { footerPanelE.setInt(panel, change.e()); restored = true; }
+                    if ((change.ownedMask() & 4) != 0 && footerPanelF.getInt(panel) == change.nf()) { footerPanelF.setInt(panel, change.f()); restored = true; }
+                    if ((change.ownedMask() & 8) != 0 && footerPanelO.getInt(panel) == change.no()) { footerPanelO.setInt(panel, change.o()); restored = true; }
+                    if ((change.ownedMask() & 16) != 0 && footerPanelP.getInt(panel) == change.np()) { footerPanelP.setInt(panel, change.p()); restored = true; }
+                } finally { writing--; }
+                if (restored || !change.rendererReady()) {
+                    rebuildFooterPanel(panel);
+                    panel.invalidateSelf();
+                    change = new FooterPanelChange(change.panel(), change.d(), change.e(), change.f(), change.o(), change.p(),
+                            change.nd(), change.ne(), change.nf(), change.no(), change.np(), change.ownedMask(), change.palette(), true);
+                    state.nativeColors.footerPanel = change;
+                }
+            } catch (ReflectiveOperationException | RuntimeException failure) {
+                if (restored) change = new FooterPanelChange(change.panel(), change.d(), change.e(), change.f(), change.o(), change.p(),
+                        change.nd(), change.ne(), change.nf(), change.no(), change.np(), change.ownedMask(), change.palette(), false);
+                state.nativeColors.footerPanel = change;
+                throw new IllegalStateException("3180 footer panel restore contract", failure);
+            }
+        } else {
+            state.nativeColors.footerPanel = null;
+            releaseCharge(state, nativeState(state).charges.remove(NativeColor.FOOTER_PANEL));
+            return;
+        }
+        state.nativeColors.footerPanel = null;
+        releaseCharge(state, nativeState(state).charges.remove(NativeColor.FOOTER_PANEL));
+    }
+
 
     private boolean chargeNative(State state, NativeColor key) {
         if (nativeState(state).charges.containsKey(key)) return true;
@@ -1203,6 +1361,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 recolorTabPaint(view, state, tabSelectedPaint, NativeColor.TAB_SELECTED, accents ? palette.color(Role.PRIMARY) : null);
                 recolorTabPaint(view, state, tabUnselectedPaint, NativeColor.TAB_UNSELECTED, text ? palette.color(Role.ON_SURFACE_VARIANT) : null);
             }
+            if (surfaces && text) applyFooterPanel(view, state, palette);
         } catch (ReflectiveOperationException failure) { throw new IllegalStateException("Native color contract", failure); }
     }
 
@@ -1310,9 +1469,17 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private void restoreNative(View view, State state) {
         restoreProfileIcon(state);
-        if (state.nativeColors == null) return;
         RuntimeException failure = null;
+        try { restoreFooterPanel(state); }
+        catch (RuntimeException error) { failure = new IllegalStateException("Footer panel restore", error); }
+        if (state.nativeColors == null) {
+            if (failure != null) throw failure;
+            return;
+        }
         for (NativeColor key : List.copyOf(nativeState(state).charges.keySet())) {
+            // Keep the footer snapshot and charge if its renderer callback failed, allowing
+            // a later lifecycle event to retry restoration safely.
+            if (key == NativeColor.FOOTER_PANEL) continue;
             try {
                 if (key == NativeColor.TAB_SELECTED || key == NativeColor.TAB_UNSELECTED) {
                     Field field = key == NativeColor.TAB_SELECTED ? tabSelectedPaint : tabUnselectedPaint;
@@ -2183,6 +2350,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (actionBarContainer.isInstance(view)) for (Field field : chromeFields)
                 if (state == null || state.nativeColors == null || !state.nativeColors.chromeCharges.containsKey(field)) bytes += BACKGROUND_BYTES;
             if (view.getId() == CHAT_BACKGROUND_ID && (state == null || state.chatImageCharge == null)) bytes += BACKGROUND_BYTES;
+            if (surfaces && text && isChatFooterPanel(view, view.getBackground()))
+                bytes += missingNative(state, NativeColor.FOOTER_PANEL);
         }
         if (journal.size() + views > MAX_VIEWS) { reportLimit(Limit.VIEWS); return false; }
         if (retainedBytes + bytes > JOURNAL_BYTES) { reportLimit(Limit.BYTES); return false; }
@@ -2220,6 +2389,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private boolean colorCandidate(View view) {
         if (ownedState(view) != null) return true;
+        if (surfaces && text && view.getId() == CHAT_FOOTER_BUTTON_ID
+                && isChatFooterPanel(view, view.getBackground())) return true;
         // Suspension needs a weak owner even before any write, so immersive-first resume can
         // hand the surface back. This small paid record is released once the handoff ends.
         if (MonetSurfaceHandoff.backgroundSuspended(view) || MonetSurfaceHandoff.imageSuspended(view)) return true;
@@ -2300,6 +2471,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private boolean backgroundChanges(View view, Drawable original, MonetPalette palette) {
+        if (surfaces && text && view.getId() == CHAT_FOOTER_BUTTON_ID
+                && isChatFooterPanel(view, original)) return true;
         if (!text || (!surfaces && !accents && !bubbles) || view.getBackgroundTintList() != null
                 || MonetSurfaceHandoff.backgroundSuspended(view)) return false;
         if (original == null) return surfaces && isMeListHost(view);
@@ -2560,7 +2733,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private boolean hasWrites(State state) {
         return state.profileIcon != null || state.background != null || state.shapeBackground != null || state.shapeForeground != null || state.chatImage != null || !state.changes.isEmpty()
                 || state.nativeColors != null && (!nativeState(state).changes.isEmpty()
-                || !nativeState(state).appliedFilters.isEmpty() || !nativeState(state).chrome.isEmpty());
+                || !nativeState(state).appliedFilters.isEmpty() || !nativeState(state).chrome.isEmpty()
+                || nativeState(state).footerPanel != null);
     }
 
     private boolean restoreForRetirement(View view, State state) {

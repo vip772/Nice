@@ -163,6 +163,19 @@ public class MMSwitchBtn extends View {
  public void setOffColor(int value){Hooks.call(MMSwitchBtn.class,"setOffColor",int.class,this,value,a->{B=(Integer)a[0];changes++;invalidate();return null;});}
  @Override public void setEnabled(boolean value){Hooks.call(MMSwitchBtn.class,"setEnabled",boolean.class,this,value,a->{super.setEnabled((Boolean)a[0]);changes++;invalidate();return null;});}
 }''',
+"nt5/j0.java":"package nt5;public class j0 extends android.graphics.drawable.Drawable {public j0(android.content.Context context){}}",
+"nt5/p4.java":'''package nt5;
+import android.content.Context;import android.graphics.drawable.Drawable;
+public final class p4 extends Drawable {
+ public final boolean a,b;public final android.graphics.Paint g=new android.graphics.Paint(),h=new android.graphics.Paint();
+ public final int d,e,f,o,p,q;public int boundsRebuilds;public boolean fixtureFailBounds;
+ public p4(Context context,boolean a,boolean b){this.a=a;this.b=b;
+  d=0xffe5e5e5;e=0xfff2f2f2;f=0xffe5e5e5;o=b?0xffe5e5e5:0xffffffff;p=b?0xffe5e5e5:0xffffffff;q=0x05000000;
+  g.setColor(0xfff2f2f2);h.setColor(0x14000000);}
+ @Override protected void onBoundsChange(android.graphics.Rect bounds){boundsRebuilds++;if(fixtureFailBounds)throw new IllegalStateException("bounds renderer fixture failure");if(bounds.right<=bounds.left||bounds.bottom<=bounds.top){return;}if(b)g.setColor(a?p:o);else if(a)g.setColor(f);else g.setColor(d);}
+  @Override public void setAlpha(int value){g.setAlpha(value);h.setAlpha(value);}
+ @Override public void setColorFilter(android.graphics.ColorFilter value){g.setColorFilter(value);h.setColorFilter(value);}
+}''',
 "com/tencent/mm/ui/widget/imageview/WeImageView.java":'''package com.tencent.mm.ui.widget.imageview;
 import android.content.Context;import android.widget.ImageView;import fixture.Hooks;
 public class WeImageView extends ImageView {
@@ -209,13 +222,16 @@ public class NeatTextView extends View {
  public static final class Home extends ViewGroup implements com.nice.mm.runtime.host.home.HomeExtensionSurface.Root {public Home(Context c){super(c);}}
  public static final class SidePanel extends ViewGroup implements com.nice.mm.runtime.host.sidepanel.PanelSurface.Root {public SidePanel(Context c){super(c);}}
 }''',
-"android/graphics/drawable/Drawable.java":'''package android.graphics.drawable;import android.content.res.Resources;import fixture.Hooks;public class Drawable {
+"android/graphics/drawable/Drawable.java":'''package android.graphics.drawable;import android.content.res.Resources;import android.graphics.Rect;import fixture.Hooks;public class Drawable {
   public interface Callback {void invalidateDrawable(Drawable who);}
-  private Callback callback;public void setCallback(Callback value){callback=value;}public Callback getCallback(){return callback;}public void invalidateSelf(){Hooks.call0(Drawable.class,"invalidateSelf",this,args->{if(callback!=null)callback.invalidateDrawable(this);return null;});}
+  private Callback callback;private Rect bounds=new Rect();public void setCallback(Callback value){callback=value;}public Callback getCallback(){return callback;}public void invalidateSelf(){Hooks.call0(Drawable.class,"invalidateSelf",this,args->{if(callback!=null)callback.invalidateDrawable(this);return null;});}
+  public Rect getBounds(){return bounds;}public void setBounds(Rect value){bounds=new Rect(value);onBoundsChange(bounds);}protected void onBoundsChange(Rect bounds){}
+ private android.graphics.ColorFilter filter;
  private android.graphics.ColorFilter filter;private android.content.res.ColorStateList tint;public Drawable mutate(){return this;}public ConstantState getConstantState(){return null;}public void setColorFilter(android.graphics.ColorFilter value){filter=value;invalidateSelf();}public android.graphics.ColorFilter getColorFilter(){return filter;}public void setTintList(android.content.res.ColorStateList value){tint=value;invalidateSelf();}public android.content.res.ColorStateList getTintList(){return tint;}private int[] state=new int[0];public Drawable getCurrent(){return this;}public boolean setState(int[] value){state=value.clone();invalidateSelf();return true;}public int[] getState(){return state.clone();}
  public abstract static class ConstantState {public abstract Drawable newDrawable(Resources r);}
 }''',
- "android/graphics/drawable/DrawableContainer.java":'''package android.graphics.drawable;
+ "android/graphics/drawable/LayerDrawable.java":"package android.graphics.drawable;public class LayerDrawable extends Drawable {private final Drawable[] children;public LayerDrawable(Drawable[] values){children=values.clone();}public int getNumberOfLayers(){return children.length;}public Drawable getDrawable(int index){return children[index];}}",
+"android/graphics/drawable/DrawableContainer.java":'''package android.graphics.drawable;
  public class DrawableContainer extends Drawable {
   public abstract static class DrawableContainerState extends ConstantState {
    public abstract int getChildCount();public abstract Drawable getChild(int index);
@@ -269,7 +285,8 @@ public class NeatTextView extends View {
  }''',
 "android/view/SurfaceView.java":"package android.view;public class SurfaceView extends View {public SurfaceView(android.content.Context c){super(c);}}",
 "android/view/TextureView.java":"package android.view;public class TextureView extends View {public TextureView(android.content.Context c){super(c);}}",
-"android/graphics/Rect.java":"package android.graphics; public class Rect {}",
+"android/graphics/Rect.java":"package android.graphics; public class Rect {public int left,top,right,bottom;public Rect(){}public Rect(int l,int t,int r,int b){set(l,t,r,b);}public void set(int l,int t,int r,int b){left=l;top=t;right=r;bottom=b;}}",
+"android/graphics/RectF.java":"package android.graphics; public class RectF {public float left,top,right,bottom;public RectF(){}public RectF(Rect r){left=r.left;top=r.top;right=r.right;bottom=r.bottom;}public RectF(RectF r){left=r.left;top=r.top;right=r.right;bottom=r.bottom;}public RectF(float l,float t,float r,float b){left=l;top=t;right=r;bottom=b;}public float width(){return right-left;}public float height(){return bottom-top;}public void inset(float x,float y){left+=x;right-=x;top+=y;bottom-=y;}}",
  "android/view/ViewTreeObserver.java":'''package android.view; import java.util.*; public final class ViewTreeObserver {
   public interface OnPreDrawListener {boolean onPreDraw();}
    public interface OnDrawListener {void onDraw();}
@@ -387,6 +404,11 @@ public class NeatTextView extends View {
 "th5/d.java":"package th5;public class d extends b {}",
 "android/widget/LinearLayout.java":"package android.widget; public class LinearLayout extends android.view.ViewGroup {public LinearLayout(android.content.Context c){super(c);}}",
 "android/widget/RelativeLayout.java":"package android.widget; public class RelativeLayout extends android.view.ViewGroup {public RelativeLayout(android.content.Context c){super(c);}}",
+"com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java":'''package com.tencent.mm.pluginsdk.ui.chat;
+public class ChatFooter extends android.view.ViewGroup {
+ public android.widget.Button button;
+ public ChatFooter(android.content.Context c){super(c);button=new android.widget.Button(c);button.setId(0x7f0a7199);addView(button);}
+}''',
 "com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.java":'''package com.tencent.mm.pluginsdk.ui.tools;
  import fixture.Hooks;
  public class ChattingRecyclerView extends android.view.ViewGroup {
@@ -417,7 +439,8 @@ public class NeatTextView extends View {
   public boolean fixtureFailImageAfterWrite; public Drawable getDrawable(){return drawable;}public void setImageDrawable(Drawable value){Hooks.call(ImageView.class,"setImageDrawable",Drawable.class,this,value,a->{if(drawable!=null)drawable.setCallback(null);drawable=(Drawable)a[0];if(drawable!=null)drawable.setCallback(this);imageCalls++;if(fixtureFailImageAfterWrite)throw new IllegalStateException("partial image write");return null;});}
   public void setImageBitmap(Bitmap value){Hooks.call(ImageView.class,"setImageBitmap",Bitmap.class,this,value,a->{bitmap=(Bitmap)a[0];drawable=bitmap==null?null:new android.graphics.drawable.BitmapDrawable();imageCalls++;return null;});}public Bitmap getImageBitmap(){return bitmap;}
 }''',
-"android/widget/CompoundButton.java":'''package android.widget;import android.content.Context;import android.content.res.ColorStateList;import fixture.Hooks;public class CompoundButton extends TextView {
+ "android/widget/Button.java":"package android.widget;public class Button extends TextView {public Button(android.content.Context c){super(c);}}",
+ "android/widget/CompoundButton.java":'''package android.widget;import android.content.Context;import android.content.res.ColorStateList;import fixture.Hooks;public class CompoundButton extends TextView {
  private ColorStateList tint;public CompoundButton(Context c){super(c);}public ColorStateList getButtonTintList(){return tint;}public void setButtonTintList(ColorStateList c){Hooks.call(CompoundButton.class,"setButtonTintList",ColorStateList.class,this,c,a->{tint=(ColorStateList)a[0];return null;});}
 }''',
 "android/widget/ProgressBar.java":'''package android.widget;import android.content.Context;import android.content.res.ColorStateList;import fixture.Hooks;public class ProgressBar extends android.view.View {
@@ -458,6 +481,7 @@ for _name, _source in _drawable_platform.SOURCES.items():
     if (_name.startswith("android/graphics/drawable/") and not _name.endswith("BitmapDrawable.java")) or _name in ("android/graphics/Rect.java", "android/util/StateSet.java"):
         SOURCES[_name] = _source
 _d = "android/graphics/drawable/Drawable.java"
+SOURCES[_d] = SOURCES[_d].replace("public void setBounds(Rect value) { bounds = new Rect(value); }", "public void setBounds(Rect value) { Rect old = bounds; bounds = new Rect(value); if (old.left != bounds.left || old.top != bounds.top || old.right != bounds.right || old.bottom != bounds.bottom) onBoundsChange(bounds); } protected void onBoundsChange(Rect value) {}")
 SOURCES[_d] = SOURCES[_d].replace("public abstract Drawable newDrawable();", "public Drawable newDrawable() { return newDrawable(null); } public Drawable newDrawable(android.content.res.Resources resources) { return newDrawable(); }")
 SOURCES[_d] = SOURCES[_d].replace("public void invalidateSelf() { if (callback != null) callback.invalidateDrawable(this); }", "public boolean fixtureFailInvalidation; public void invalidateSelf() { fixture.Hooks.call0(Drawable.class, \"invalidateSelf\", this, args -> { if(fixtureFailInvalidation)throw new IllegalStateException(\"drawable invalidation fixture failure\"); if(callback != null) callback.invalidateDrawable(this); return null; }); }")
 SOURCES[_d] = SOURCES[_d].replace("private ColorFilter filter;", "private ColorFilter filter; private android.content.res.ColorStateList tint; public void setTintList(android.content.res.ColorStateList value) { tint=value; invalidateSelf(); } public android.content.res.ColorStateList getTintList() { return tint; }")

@@ -172,6 +172,7 @@ public final class MonetRuntimeChecks {
         check(args.length == 0, "unsupported fixture arguments");
         diagnosticRecording();
         installationAndSetters();
+        footerPanelLifecycle();
         handoverOrders();
         systemBarOwnership();
         configurationAndNight();
@@ -305,6 +306,96 @@ public final class MonetRuntimeChecks {
         }
     }
 
+    private static void footerPanelLifecycle() throws Throwable {
+        try (Case c = new Case()) {
+            c.enable();
+            c.app.resume(c.activity);
+            var host = new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(c.activity);
+            c.root.addView(host);
+            android.view.View footer = host.button;
+            int[][] branches = {{0,0}, {1,0}, {0,1}, {1,1}};
+            for (int[] branch : branches) {
+                nt5.p4 panel = new nt5.p4(c.activity, branch[0] != 0, branch[1] != 0);
+                panel.setBounds(new android.graphics.Rect(0, 0, 240, 48));
+                int before = panel.boundsRebuilds;
+                android.graphics.drawable.Drawable background = panel;
+                boolean layered = branch[0] == 0 && branch[1] == 0;
+                if (layered) background = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                        panel, new nt5.j0(c.activity)});
+                footer.setBackground(background);
+                c.pump();
+                check(panel.boundsRebuilds > before,
+                        "bounds rendering reruns for nt5.p4 branch " + branch[0] + "/" + branch[1]);
+                if (branch[1] == 1 && branch[0] == 1)
+                    check(panel.p != 0xffe5e5e5, "round branch maps active p fill");
+                else if (branch[1] == 1)
+                    check(panel.o != 0xffffffff, "round branch maps active o fill");
+                else if (branch[0] == 1)
+                    check(panel.f != 0xffe5e5e5, "flat branch maps active f fill");
+                else
+                    check(panel.d != 0xffe5e5e5 || panel.e != 0xfff2f2f2,
+                            "gradient branch maps active d/e fills including LayerDrawable path");
+                check(panel.q == 0x05000000, "native shadow field remains unchanged");
+                c.disable();
+                check(panel.d == 0xffe5e5e5 && panel.e == 0xfff2f2f2 && panel.f == 0xffe5e5e5
+                                && panel.o == (branch[1] == 1 ? 0xffe5e5e5 : 0xffffffff)
+                                && panel.p == (branch[1] == 1 ? 0xffe5e5e5 : 0xffffffff),
+                        "branch fields restore on close " + branch[0] + "/" + branch[1]);
+                c.enable();
+            }
+            nt5.p4 panel = new nt5.p4(c.activity, true, false);
+            footer.setBackground(panel);
+            c.pump();
+            int hostColor = 0xff345678;
+            var activeFill = nt5.p4.class.getDeclaredField("f");
+            activeFill.setAccessible(true);
+            activeFill.setInt(panel, hostColor);
+            c.disable();
+            check(activeFill.getInt(panel) == hostColor,
+                    "compare-restore preserves later reflective writes to final host fields");
+        }
+        try (Case c = new Case()) {
+            c.enable();
+            c.app.resume(c.activity);
+            var host = new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(c.activity);
+            c.root.addView(host);
+            var panel = new nt5.p4(c.activity, true, false);
+            panel.setBounds(new android.graphics.Rect(0, 0, 240, 48));
+            host.button.setBackground(panel);
+            c.pump();
+            var fill = nt5.p4.class.getDeclaredField("f");
+            fill.setAccessible(true);
+            int themed = fill.getInt(panel);
+            check(themed != 0xffe5e5e5, "failure case starts with Monet-owned final fill");
+            c.disable();
+            check(fill.getInt(panel) == 0xffe5e5e5, "successful close restores final host fill");
+        }
+        try (Case c = new Case()) {
+            c.enable();
+            c.app.resume(c.activity);
+            var host = new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(c.activity);
+            c.root.addView(host);
+            var panel = new nt5.p4(c.activity, true, false);
+            panel.setBounds(new android.graphics.Rect(0, 0, 240, 48));
+            host.button.setBackground(panel);
+            c.pump();
+            var fill = nt5.p4.class.getDeclaredField("f");
+            fill.setAccessible(true);
+            int themed = fill.getInt(panel);
+            check(themed != 0xffe5e5e5, "failure case starts with Monet-owned final fill");
+            panel.fixtureFailBounds = true;
+            c.disable();
+            check(fill.getInt(panel) == 0xffe5e5e5,
+                    "failed restore leaves native fill but retains its failed snapshot");
+            panel.fixtureFailBounds = false;
+            // Re-enable is a real setting lifecycle event. It must retry renderer ownership safely.
+            c.enable();
+            c.pump();
+            check(fill.getInt(panel) != 0xffe5e5e5, "real lifecycle retry re-applies mapped final fill");
+            c.disable();
+            check(fill.getInt(panel) == 0xffe5e5e5, "retry generation closes with native final fill");
+        }
+    }
     private static void handoverOrders() throws Throwable {
         for (boolean immersiveFirst : List.of(false,true)) try (Case c=new Case()) {
             View surface=new View(c.activity);surface.setBackground(new ColorDrawable(0xffffffff));c.root.addView(surface);
