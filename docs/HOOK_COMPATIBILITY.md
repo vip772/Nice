@@ -1,3 +1,5 @@
+> 1.0.109聊天面板首次显示：莫奈 `ChatFooter.setAppPanelVisible(I)V` 与 `ChatFooterPanel.setVisibility(I)V` 两条精确成功观察经FeatureContext管理；仅已登记聊天窗口中的已附着面板在原生成功后入队，宿主参数／结果／异常及至多一次执行保持。复用已有 `ViewGroup.attachViewToParent(View,int,LayoutParams):void` 修改包装补识别面板适配器子项，无新增平台Hook/共享白名单。预算31修改／21after／55句柄／57会话槽、恢复账本与单任务槽边界、旧版真实失败对照和实机性能待验见[本轮审查](evidence/monet-color/chat-panels-109/REVIEW.md)。
+
 > 1.0.108 莫奈可靠着色：不新增 Hook／白名单／预算。既有挂载观察识别缓存重挂真实列表，现有失效链核对 Paint/tint/filter/selector每叶并比较恢复，旧缓存副本与用户后写隔离；移除成功与实际detach由受同一服务管理的弱监听衔接，旧系统栏按确切窗口身份恢复。31修改／19after、4MiB／2048／32及单任务槽保持；真实旧生产失败、管理器／沉浸直接消费者和SDK/JVM／实机边界见[本轮审查](evidence/monet-color/reliable-render-108/REVIEW.md)。新版搜索／浮窗与长期性能待验收。
 
 > 1.0.107 莫奈转场审查：不新增Hook／白名单／预算。已有精确Activity成功配置观察恢复自身当前可见Decor，一般背景事件不得复活别的已停止页；附着退场保留已写颜色至原生移除。已验证背景／卡片身份共用原弱资源索引，`p4/v1`底栏只管理真实填充，保护stroke／shadow／alpha。31修改／19after、4MiB／2048／32及单任务槽保持；主进程3180、管理器／沉浸直接消费者、真实旧生产失败与SDK/JVM边界见[本轮审查](evidence/monet-color/transition-audit-107/REVIEW.md)。新版四类实机与长期性能待验收。

@@ -337,7 +337,7 @@ public class NeatTextView extends View {
  public boolean failBackground,fixtureFailBackgroundAfterWrite;public View(Context c){context=c;}public Context getContext(){return context;}public Resources getResources(){return context.getResources();}
  public int fixtureMonetStateWrites,fixtureParentReads,fixtureBackgroundReads,fixtureInvalidations;
  public Object getTag(int key){return tags.get(key);}public void setTag(int key,Object value){if(value==null)tags.remove(key);else {tags.put(key,value);if(key==0x7e0f4e41)fixtureMonetStateWrites++;}}public int tags(){return tags.size();}
- public ViewParent getParent(){fixtureParentReads++;return parent;} public android.graphics.PorterDuff.Mode fixtureTintMode; public android.graphics.PorterDuff.Mode getBackgroundTintMode(){return fixtureTintMode;} public android.graphics.PorterDuff.Mode getForegroundTintMode(){return fixtureTintMode;} public void setBackgroundTintMode(android.graphics.PorterDuff.Mode mode){fixtureTintMode=mode;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){fixtureBackgroundReads++;return background;}
+ public static int fixtureParentReadsTotal;public ViewParent getParent(){fixtureParentReads++;fixtureParentReadsTotal++;return parent;} public android.graphics.PorterDuff.Mode fixtureTintMode; public android.graphics.PorterDuff.Mode getBackgroundTintMode(){return fixtureTintMode;} public android.graphics.PorterDuff.Mode getForegroundTintMode(){return fixtureTintMode;} public void setBackgroundTintMode(android.graphics.PorterDuff.Mode mode){fixtureTintMode=mode;}public void parent(ViewGroup p){parent=p;}public Drawable getBackground(){fixtureBackgroundReads++;return background;}
  public interface OnLayoutChangeListener {void onLayoutChange(View v,int l,int t,int r,int b,int pl,int pt,int pr,int pb);}
  private final List<OnLayoutChangeListener> layouts=new ArrayList<>();
  public void addOnLayoutChangeListener(OnLayoutChangeListener listener){layouts.add(listener);}
@@ -362,7 +362,7 @@ public class NeatTextView extends View {
  public ViewTreeObserver getViewTreeObserver(){return getRootView().observer;}
  public boolean getGlobalVisibleRect(android.graphics.Rect bounds){fixtureVisibleRectReads++;return isShown()&&!fixtureOffscreen;}
  public int getMeasuredWidth(){return 1080;}public int getMeasuredHeight(){return 1920;}public void postInvalidateOnAnimation(){} public void invalidateDrawable(Drawable who){invalidate();}
- public View getRootView(){View root=this;while(root.parent!=null)root=root.parent;return root;}
+ public static int fixtureRootReads;public View getRootView(){fixtureRootReads++;View root=this;while(root.parent!=null)root=root.parent;return root;}
  private ViewGroup.LayoutParams layoutParams; public ViewGroup.LayoutParams getLayoutParams(){return layoutParams;} public void setLayoutParams(ViewGroup.LayoutParams value){layoutParams=value;} public Display getDisplay(){return isAttachedToWindow()?Display.DEFAULT:null;}
  public android.os.IBinder getWindowToken(){return getRootView().windowToken;}
  void setWindowToken(android.os.IBinder token){windowToken=token;}
@@ -412,11 +412,23 @@ public class NeatTextView extends View {
 "android/widget/LinearLayout.java":"package android.widget; public class LinearLayout extends android.view.ViewGroup {public LinearLayout(android.content.Context c){super(c);}}",
 "android/widget/RelativeLayout.java":"package android.widget; public class RelativeLayout extends android.view.ViewGroup {public RelativeLayout(android.content.Context c){super(c);}}",
 "com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java":'''package com.tencent.mm.pluginsdk.ui.chat;
-public class ChatFooter extends android.view.ViewGroup {
+public class ChatFooter extends android.widget.FrameLayout {
  public android.widget.Button button;
- public ChatFooter(android.content.Context c){super(c);button=new android.widget.Button(c);button.setId(0x7f0a7199);addView(button);}
+ public AppPanel h;
+ public ChatFooter(android.content.Context c){super(c);button=new android.widget.Button(c);button.setId(0x7f0a7199);addView(button);h=new AppPanel(c);h.setId(0x7f0a0ef2);h.setBackground(new android.graphics.drawable.ColorDrawable(0xffededed));h.setVisibility(android.view.View.GONE);addView(h);}
+ public void setAppPanelVisible(int visibility){try{var method=ChatFooter.class.getDeclaredMethod("setAppPanelVisible",int.class);fixture.Hooks.invoke(fixture.Hooks.installed.get(method),method,this,new Object[]{visibility},args->{if(h!=null)h.setVisibility((Integer)args[0]);return null;});}catch(Throwable failure){fixture.Hooks.fail(failure);}}
 }''',
-"com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.java":'''package com.tencent.mm.pluginsdk.ui.tools;
+"com/tencent/mm/pluginsdk/ui/chat/AppPanel.java":"package com.tencent.mm.pluginsdk.ui.chat; public class AppPanel extends android.widget.LinearLayout { public AppPanel(android.content.Context c){super(c);} }",
+"com/tencent/mm/pluginsdk/ui/ChatFooterPanel.java":'''package com.tencent.mm.pluginsdk.ui;
+import fixture.Hooks;
+public abstract class ChatFooterPanel extends android.widget.LinearLayout {
+ public ChatFooterPanel(android.content.Context c){super(c);}
+ @Override public void setVisibility(int visibility){try{var method=ChatFooterPanel.class.getDeclaredMethod("setVisibility",int.class);Hooks.invoke(Hooks.installed.get(method),method,this,new Object[]{visibility},args->{super.setVisibility((Integer)args[0]);return null;});}catch(Throwable failure){Hooks.fail(failure);}}
+}''',
+"com/tencent/mm/api/SmileyPanel.java":"package com.tencent.mm.api; public abstract class SmileyPanel extends com.tencent.mm.pluginsdk.ui.ChatFooterPanel { public SmileyPanel(android.content.Context c){super(c);} }",
+"com/tencent/mm/view/SmileyPanelImpl.java":"package com.tencent.mm.view; public class SmileyPanelImpl extends com.tencent.mm.api.SmileyPanel { public SmileyPanelImpl(android.content.Context c){super(c);} @Override public void setVisibility(int visibility){super.setVisibility(visibility);} }",
+"com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.java":'''
+package com.tencent.mm.pluginsdk.ui.tools;
  import fixture.Hooks;
  public class ChattingRecyclerView extends android.view.ViewGroup {
   public Runnable nativeLayout = () -> {};

@@ -83,6 +83,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final int CHAT_BACKGROUND_ID = 0x7f0a0f66;
     private static final int CHAT_FOOTER_BUTTON_ID = 0x7f0a7199;
     private static final int CHAT_FOOTER_INPUT_ID = 0x7f0a1c39; // t8/d9e, ChatFooter.C(Context, boolean)
+    private static final int CHAT_APP_PANEL_ID = 0x7f0a0ef2; // t8/bhm, AppPanel
     private static final String CHAT_FOOTER_HOST = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
     private static final int ME_ROOT_ID = 0x7f0a5403;
@@ -321,7 +322,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Method statusColorWrite, navigationColorWrite;
     private final Field navigationBottom, navigationLeft, navigationRight, navigationInsets, insetLeft, insetRight, statusPaint;
     private final Field switchOff, switchOn, switchKnob, tabSelectedPaint, tabUnselectedPaint;
-    private final Class<?> footerPanelType, footerInputType;
+    private final Class<?> footerPanelType, footerInputType, chatFooterType, chatAppPanelType, chatEmojiPanelType;
     private final Method footerPanelBoundsChanged;
     private final Field footerPanelA, footerPanelB, footerPanelD, footerPanelE, footerPanelF, footerPanelO, footerPanelP, footerPanelQ, footerPanelPaint, footerInputPaint;
     private final Method switchOffSetter, iconColorSetter, iconColorGetter, neatColorSetter, tabIconInit, neatRefresh, neatWrapped;
@@ -477,6 +478,18 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!Drawable.class.isAssignableFrom(footerInputType) || footerPanelPaint.getType() != Paint.class
                 || footerInputPaint.getType() != Paint.class)
             throw new NoSuchFieldException("3180 footer fill paint contract");
+        chatFooterType = Class.forName(CHAT_FOOTER_HOST, false, application.getClassLoader());
+        chatAppPanelType = Class.forName("com.tencent.mm.pluginsdk.ui.chat.AppPanel", false, application.getClassLoader());
+        chatEmojiPanelType = Class.forName("com.tencent.mm.pluginsdk.ui.ChatFooterPanel", false, application.getClassLoader());
+        Field appPanelField = chatFooterType.getDeclaredField("h");
+        Method appPanelVisibility = chatFooterType.getDeclaredMethod("setAppPanelVisible", int.class);
+        Method emojiPanelVisibility = chatEmojiPanelType.getDeclaredMethod("setVisibility", int.class);
+        if (!View.class.isAssignableFrom(chatAppPanelType) || !View.class.isAssignableFrom(chatEmojiPanelType)
+                || appPanelField.getType() != chatAppPanelType || appPanelVisibility.getReturnType() != void.class
+                || emojiPanelVisibility.getReturnType() != void.class
+                || java.lang.reflect.Modifier.isStatic(appPanelVisibility.getModifiers())
+                || java.lang.reflect.Modifier.isStatic(emojiPanelVisibility.getModifiers()))
+            throw new NoSuchMethodException("3180 chat panel visibility contract");
         switchOffSetter = switchType.getDeclaredMethod("setOffColor", int.class);
         iconColorSetter = iconType.getMethod("setIconColor", int.class);
         iconColorGetter = iconType.getMethod("getIconColor");
@@ -648,15 +661,23 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
         installWindowHooks();
         installActivityWindowObservations();
+        if (surfaces || accents || text || bubbles) installChatPanelVisibilityObservations();
         if (bubbles && text) installBubbleResourceObservation();
         feature.modify(ViewGroup.class.getDeclaredMethod("attachViewToParent", View.class, int.class, ViewGroup.LayoutParams.class), call -> {
             Object result = call.proceed();
-            if (writing == 0 && active() && onMain() && call.receiver() instanceof ViewGroup list && isChatListType(list)) {
+            if (writing == 0 && active() && onMain() && call.receiver() instanceof ViewGroup list
+                    && call.argument(0) instanceof View child) {
+                boolean chatList = isChatListType(list);
+                if (!chatList && !chatPanelHost(list)) return result;
                 Bars owner = windowFor(list); // Never infer a window from a cached child.
                 if (owner != null && !owner.stopped && inChat(list) && !foreign(list)) {
-                    owner.layoutChatList = new WeakReference<>(list);
-                    owner.chatStructureDirty = true;
-                    enqueue(list, owner); // Hidden roots retain the structural signal until visible success.
+                    if (chatList) {
+                        owner.layoutChatList = new WeakReference<>(list);
+                        owner.chatStructureDirty = true;
+                        enqueue(list, owner); // Hidden roots retain the structural signal until visible success.
+                    } else if (!foreign(child) && child.isAttachedToWindow()) {
+                        enqueue(child, owner); // AdapterView reuses children without onViewAdded.
+                    }
                 }
             }
             return result;
@@ -881,6 +902,24 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             finally { owner.completingPreDraw = false; }
             return;
         }
+    }
+
+    private void installChatPanelVisibilityObservations() throws Exception {
+        feature.after(chatFooterType.getDeclaredMethod("setAppPanelVisible", int.class), call -> {
+            if (!active() || writing != 0 || !onMain() || !(call.receiver() instanceof View footer)
+                    || !(call.argument(0) instanceof Integer visibility) || visibility != View.VISIBLE
+                    || !footer.isAttachedToWindow() || !inChat(footer) || foreign(footer)) return;
+            View panel = footer.findViewById(CHAT_APP_PANEL_ID);
+            if (panel != null && chatAppPanelType.isInstance(panel) && panel.getVisibility() == View.VISIBLE)
+                refresh(panel);
+        });
+        feature.after(chatEmojiPanelType.getDeclaredMethod("setVisibility", int.class), call -> {
+            if (!active() || writing != 0 || !onMain() || !(call.receiver() instanceof View panel)
+                    || !(call.argument(0) instanceof Integer visibility) || visibility != View.VISIBLE
+                    || !chatEmojiPanelType.isInstance(panel) || !panel.isAttachedToWindow()
+                    || !inChat(panel) || foreign(panel)) return;
+            refresh(panel);
+        });
     }
 
     private void installBubbleResourceObservation() throws Exception {
@@ -3874,6 +3913,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             case 0xff95ec69, 0xff3eb575 -> Role.BUBBLE_OUTGOING;
             default -> null;
         };
+    }
+
+    private boolean chatPanelHost(View view) {
+        for (int depth = 0; view != null && depth < MAX_DEPTH; depth++) {
+            if (view.getId() == CHAT_APP_PANEL_ID && chatAppPanelType.isInstance(view)
+                    || chatEmojiPanelType.isInstance(view)) return true;
+            view = view.getParent() instanceof View parent ? parent : null;
+        }
+        return false;
     }
 
     private boolean inChat(View view) {

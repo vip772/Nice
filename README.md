@@ -1,4 +1,6 @@
-> Nice 1.0.108（117）：按持续搜索返回／浮窗掉色反馈，补齐缓存聊天跨窗口及 wrapped 重挂的首录资格，按实际 Paint／selector 每叶颜色核对持有与失效，原位比较归还临时色并保护原生后写／旧缓存副本。窗口移除与实际 detach 分离，旧窗口栏按确切身份恢复。没有新增 Hook／轮询或扩大预算。真实旧生产反例、本地检查及边界见[本轮审查](docs/evidence/monet-color/reliable-render-108/REVIEW.md)；新版搜索／浮窗像素、ART／R8及长期性能待实机验收，不将源码修复称为设备已彻底通过。
+> Nice 1.0.109（118）：修复新聊天首次显示加号／表情面板仍为原色，按真实3180 `ChatFooter.setAppPanelVisible(I)V`／`ChatFooterPanel.setVisibility(I)V` 成功事件提前入队，并处理适配器直接挂接。31修改／21after／55句柄／57槽及既有4MiB恢复账本保持；旧生产首显失败对照与最终项目／SDK检查见[审查](docs/evidence/monet-color/chat-panels-109/REVIEW.md)。新版面板实机、ART/R8及长期性能待验收；未运行Gradle/APK、不操作手机或跟踪CI，按统一中文提交推送。
+
+> Nice 1.0.108（117）：按持续搜索返回／浮窗掉色反馈，补齐缓存聊天跨窗口及 wrapped 重挂的首录资格，按实际 Paint／selector 每叶颜色核对持有与失效，原位比较归还临时色并保护原生后写／旧缓存副本。窗口移除与实际 detach 分离，旧窗口栏按确切身份恢复。没有新增 Hook／轮询或扩大预算。真实旧生产反例、本地检查及边界见[本轮审查](docs/evidence/monet-color/reliable-render-108/REVIEW.md)；新版搜索／浮窗像素、ART／R8及长期性能待实机验收。
 
 > Nice 1.0.107（116）：按四类返场／搜索／浮窗／底栏反馈审查莫奈窗口生命周期、真实资源与配色。修复停止页误激活、可见配置恢复、退场过早还原、聊天返场首录资格及旧资源复用；按微信3180实际自绘填充区分按住说话与输入框，保留描边、阴影和透明度。范围、旧生产失败对照和本地验证见[本轮审查](docs/evidence/monet-color/transition-audit-107/REVIEW.md)。31修改／19成功观察、4MiB／2048／32及单任务槽保持；新版四项实机、ART／R8与长期性能待验收，未Gradle／本地APK、不操作手机、不跟踪CI。
 

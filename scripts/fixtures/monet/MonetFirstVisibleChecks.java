@@ -1,14 +1,19 @@
 package com.nice.mm.runtime.host.monet;
 
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.TextView;
 import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetPalette.Role;
 import com.nice.mm.core.feature.MonetSettings;
+import com.tencent.mm.pluginsdk.ui.chat.ChatFooter;
+import com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout;
 import com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView;
+import com.tencent.mm.view.SmileyPanelImpl;
 import com.tencent.mm.ui.widget.MMNeat7extView;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,7 +29,7 @@ public final class MonetFirstVisibleChecks {
         String suite = args.length == 0 ? "all" : args[0];
         if (suite.equals("all")) {
             int failed = 0;
-            for (String item : new String[]{"late", "hidden", "quota", "boundaries"}) {
+            for (String item : new String[]{"late", "hidden", "quota", "boundaries", "panels"}) {
                 try { main(new String[]{item}); }
                 catch (AssertionError failure) { failed++; System.out.println("FAIL " + item + ": " + failure.getMessage()); }
             }
@@ -36,6 +41,10 @@ public final class MonetFirstVisibleChecks {
             case "hidden" -> hidden();
             case "quota" -> quota();
             case "boundaries" -> boundaries();
+            case "panels" -> { panel(false); panel(true); panelBoundaries(); }
+            case "plus-panel" -> panel(false);
+            case "emoji-panel" -> panel(true);
+            case "panel-boundaries" -> panelBoundaries();
             default -> throw new IllegalArgumentException("unknown suite");
         }
     }
@@ -140,6 +149,121 @@ public final class MonetFirstVisibleChecks {
             check(rows.stream().allMatch(MonetFirstVisibleChecks::themed), "real layout retries after quota release");
         }
         System.out.println("PASS late completion quota refusal: no prefix, no polling, actual layout retries");
+    }
+
+    private record Panel(ViewGroup view, Runnable show, Runnable hide) { }
+
+    private static Panel panel(MonetRuntimeChecks.Case c, boolean emoji, ViewGroup parent) {
+        var footer = new ChatFooter(c.activity);
+        parent.addView(footer);
+        if (!emoji) return new Panel(footer.h, () -> footer.setAppPanelVisible(View.VISIBLE),
+                () -> footer.setAppPanelVisible(View.GONE));
+        var smiley = new SmileyPanelImpl(c.activity);
+        smiley.setBackground(new ColorDrawable(0xffededed));
+        smiley.setVisibility(View.GONE); footer.addView(smiley);
+        return new Panel(smiley, () -> smiley.setVisibility(View.VISIBLE), () -> smiley.setVisibility(View.GONE));
+    }
+
+    private static void panel(boolean emoji) {
+        // Both ordinary input and visibility changes late in native pre-draw/OnDraw must
+        // finish before display-list recording, without fabricated layout/scroll/resume.
+        for (int phase = 0; phase < 3; phase++) try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var chat = new ChattingUILayout(c.activity); chat.setId(0x7f0a49c5);
+            c.root.addView(chat);
+            Panel panel = panel(c, emoji, chat);
+            var grid = new ViewGroup(c.activity); panel.view.addView(grid);
+            var label = new TextView(c.activity); label.setTextColor(0xff000000); grid.addView(label);
+            var image = new android.widget.ImageView(c.activity);
+            var artwork = new android.graphics.drawable.BitmapDrawable(); image.setImageDrawable(artwork); grid.addView(image);
+            var unrelated = new TextView(c.activity); c.root.addView(unrelated);
+            c.enable(); c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(panel.view) == 0xffededed, "new chat keeps panel native while hidden");
+            int loads = c.app.getResources().drawableLoads;
+            for (int entry = 0; entry < 24; entry++) {
+                unrelated.fixtureVisibleRectReads = 0;
+                Runnable showRepeatedly = () -> { panel.show.run(); panel.show.run(); panel.show.run(); };
+                var observer = c.root.getViewTreeObserver();
+                int panelReadsBefore = label.fixtureVisibleRectReads;
+                ViewTreeObserver.OnPreDrawListener pre = () -> { showRepeatedly.run(); return true; };
+                ViewTreeObserver.OnDrawListener draw = showRepeatedly::run;
+                if (phase == 0) showRepeatedly.run();
+                else if (phase == 1) observer.addOnPreDrawListener(pre);
+                else observer.addOnDrawListener(draw);
+                observer.draw(); observer.removeOnPreDrawListener(pre); observer.removeOnDrawListener(draw);
+                check(MonetRuntimeChecks.color(panel.view) == PALETTE.color(Role.BACKGROUND),
+                        (emoji ? "emoji" : "plus") + " panel is themed before first visible frame, phase=" + phase);
+                check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE), "panel foreground paired on first frame");
+                if (phase == 0) check(label.fixtureVisibleRectReads - panelReadsBefore <= 1,
+                        "duplicate same-frame VISIBLE calls coalesce to one panel subtree scan");
+                check(image.getDrawable() == artwork && image.getImageTintList() == null, "emoji/artwork pixels are not recolored");
+                check(unrelated.fixtureVisibleRectReads == 0, "panel event never scans unrelated chrome");
+                check(ViewTreeObserver.pending() == 0 && Handler.pending() == 0, "panel show does not defer recolor to next frame");
+                var cell = new View(c.activity); cell.setBackground(new ColorDrawable(0xffededed));
+                grid.fixtureAttachView(cell); observer.draw();
+                check(MonetRuntimeChecks.color(cell) == PALETTE.color(Role.BACKGROUND), "panel adapter child themed on attachViewToParent");
+                panel.hide.run(); observer.draw();
+            }
+            int reads = label.fixtureVisibleRectReads;
+            for (int frame = 0; frame < 120; frame++) c.root.getViewTreeObserver().draw();
+            check(label.fixtureVisibleRectReads == reads, "stable hidden panel does not rescan");
+            check(c.app.getResources().drawableLoads == loads, "panel visibility/adapter events never load resources");
+            c.disable();
+            check(MonetRuntimeChecks.color(panel.view) == 0xffededed && MonetRuntimeChecks.text(label) == 0xff000000,
+                    "hidden panel compare-restores after close");
+            panel.show.run(); c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(panel.view) == 0xffededed, "closed generation never recolors on show");
+        }
+        System.out.println("PASS " + (emoji ? "emoji" : "plus") + " panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close");
+    }
+
+    private static void panelBoundaries() throws Exception {
+        for (boolean emoji : new boolean[]{false, true}) try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var chat = new ChattingUILayout(c.activity); chat.setId(0x7f0a49c5); c.root.addView(chat);
+            Panel target = panel(c, emoji, chat);
+            Panel outside = panel(c, emoji, c.root);
+            c.enable(); outside.show.run(); c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(outside.view) == 0xffededed, "non-chat panel stays outside visibility admission");
+            c.app.stop(c.activity); target.show.run(); c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(target.view) == 0xffededed, "stopped chat panel remains native");
+            target.hide.run(); outside.hide.run(); c.app.resume(c.activity); c.pump();
+            long free = c.resources.definition.budget().cacheBytes() - c.resources.cacheBytes.used();
+            try (var held = c.resources.cacheBytes.reserve(MonetSettings.ID, free)) {
+                target.show.run(); c.root.getViewTreeObserver().draw();
+                check(MonetRuntimeChecks.color(target.view) == 0xffededed && target.view.tags() == 0,
+                        "panel quota refusal leaves native color and no journal prefix");
+            }
+            int reads = target.view.fixtureVisibleRectReads;
+            c.root.getViewTreeObserver().draw();
+            check(target.view.fixtureVisibleRectReads == reads && ViewTreeObserver.pending() == 0 && Handler.pending() == 0,
+                    "quota release alone never polls or retries panel");
+            target.show.run(); c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(target.view) == PALETTE.color(Role.BACKGROUND), "real native visibility event retries after quota release");
+            target.view.setBackground(new ColorDrawable(0xff345678)); c.root.getViewTreeObserver().draw();
+            c.disable();
+            check(MonetRuntimeChecks.color(target.view) == 0xff345678, "panel native custom-color later write survives close");
+        }
+        unrelatedAttachBudget();
+        System.out.println("PASS panel scope/stopped/quota/event-only retry/native later-write boundaries and unrelated attach budget");
+    }
+
+    private static void unrelatedAttachBudget() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var unrelated = new ViewGroup(c.activity); c.root.addView(unrelated);
+            c.enable(); c.pump();
+            unrelated.fixtureParentReads = 0;
+            View.fixtureParentReadsTotal = 0; View.fixtureRootReads = 0;
+            long cache = c.resources.cacheBytes.used();
+            for (int index = 0; index < 1000; index++) unrelated.fixtureAttachView(new View(c.activity));
+            check(View.fixtureRootReads == 0, "non-chat attach rejects before window lookup");
+            check(View.fixtureParentReadsTotal <= 3000, "1000 unrelated attaches use at most three parent reads including native attach validation");
+            check(unrelated.fixtureParentReads == 1000, "non-chat candidate receives one bounded ancestor probe per attach");
+            check(c.resources.cacheBytes.used() == cache, "unrelated attachment allocates no color journal");
+            c.disable();
+        }
+        System.out.println("PASS 1000 non-chat attaches: at most three total parent reads, zero window probes or color journal growth");
     }
 
     private static void boundaries() {

@@ -39,12 +39,36 @@ CONTRACTS = {
     },
     'smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali': {
         'super': 'Landroid/widget/FrameLayout;',
-        'methods': ['j2(I)V', 'x()V', 'x1()V'],
-        'fields': ['m5:Landroid/widget/ImageView;', 'b5:Lkj5/f5;'],
+        'methods': ['j2(I)V', 'x()V', 'x1()V', 'setAppPanelVisible(I)V'],
+        'fields': ['m5:Landroid/widget/ImageView;', 'b5:Lkj5/f5;', 'h:Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;'],
         'body': ['0x7f0e02fd', '0x7f0a4dd3', '0x7f110678', '0x7f060141',
                  'Lcom/tencent/mm/ui/zk;->e(Landroid/content/Context;II)Landroid/graphics/drawable/Drawable;',
                  'Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V',
-                 'Landroid/view/View;->setActivated(Z)V'],
+                 'Landroid/view/View;->setActivated(Z)V', 'Landroid/view/View;->setVisibility(I)V'],
+        'methodBodies': {'setAppPanelVisible(I)V': [
+            '->h:Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;',
+            'Landroid/view/View;->setVisibility(I)V', '->setAppPanelTipVisible(Z)V']},
+    },
+    'smali_classes3/com/tencent/mm/pluginsdk/ui/ChatFooterPanel.smali': {
+        'super': 'Landroid/widget/LinearLayout;',
+        'methods': ['setVisibility(I)V'],
+        'fields': [], 'body': ['Landroid/view/View;->setVisibility(I)V'],
+        'methodBodies': {'setVisibility(I)V': ['invoke-super {p0, p1}, Landroid/view/View;->setVisibility(I)V']},
+    },
+    'smali_classes8/com/tencent/mm/api/SmileyPanel.smali': {
+        'super': 'Lcom/tencent/mm/pluginsdk/ui/ChatFooterPanel;',
+        'methods': [], 'fields': [], 'body': [],
+    },
+    'smali_classes12/com/tencent/mm/view/SmileyPanelImpl.smali': {
+        'super': 'Lcom/tencent/mm/api/SmileyPanel;',
+        'methods': ['setVisibility(I)V'], 'fields': [], 'body': [],
+        'methodBodies': {'setVisibility(I)V': [
+            'invoke-super {p0, p1}, Lcom/tencent/mm/pluginsdk/ui/ChatFooterPanel;->setVisibility(I)V']},
+    },
+    'smali_classes16/com/tencent/mm/pluginsdk/ui/chat/AppPanel.smali': {
+        'super': 'Landroid/widget/LinearLayout;',
+        'methods': ['x(I)V'],
+        'fields': [], 'body': ['0x7f0e018e'],
     },
     'smali_classes11/com/tencent/mm/ui/LauncherUI.smali': {
         'super': 'Lcom/tencent/mm/plugin/secdata/ui/MMSecDataFragmentActivity;',
@@ -149,10 +173,10 @@ RESOURCE_IDS = {
     ('layout','ul'): '0x7f0e0382', ('layout','w7'): '0x7f0e03d8',
     ('drawable','bfj'): '0x7f080f80', ('drawable','c7x'): '0x7f080f81',
     ('id','bka'): '0x7f0a0f66', ('id','bkb'): '0x7f0a0f67', ('id','bkl'): '0x7f0a0f77',
-    ('id','bki'): '0x7f0a0f73',
+    ('id','bki'): '0x7f0a0f73', ('id','bhm'): '0x7f0a0ef2',
     ('color','ahl'): '0x7f060215', ('color','adn'): '0x7f060216', ('color','ado'): '0x7f060217',
 }
-EXTRA = ["res/layout/t8.xml", "res/drawable/ahj.xml", "res/drawable/d87.xml", "res/drawable/awn.xml", "res/layout/e10.xml", "res/drawable/at0.xml", 'apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
+EXTRA = ["res/layout/t8.xml", "res/layout/hy.xml", "res/drawable/ahj.xml", "res/drawable/d87.xml", "res/drawable/awn.xml", "res/layout/e10.xml", "res/drawable/at0.xml", 'apktool.yml', 'res/values/public.xml', 'res/values/colors.xml', 'res/values-night/colors.xml',
          'res/drawable/mh.xml', 'res/drawable/o_.xml', 'res/drawable/azm.xml',
          'res/layout/v9.xml', 'res/layout/ul.xml', 'res/layout/w7.xml', 'res/layout/ss.xml', 'res/layout/t2.xml',
          'res/layout/byv.xml', 'res/layout/bz2.xml',
@@ -180,6 +204,11 @@ def main():
             assert any(line.startswith('.field ') and line.endswith(' '+field) for line in text.splitlines()), (relative, field)
         for literal in contract['body']:
             assert literal in text, (relative, literal)
+        for method, literals in contract.get('methodBodies', {}).items():
+            bodies = re.findall(r'^\.method [^\n]* ' + re.escape(method) + r'\n(.*?)^\.end method', text, re.M | re.S)
+            assert len(bodies) == 1, (relative, method)
+            for literal in literals:
+                assert literal in bodies[0], (relative, method, literal)
         evidence['files'][relative] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), **contract}
     public = {(entry.attrib['type'], entry.attrib['name']): entry.attrib['id'] for entry in ET.parse(host/'res/values/public.xml').getroot()}
     assert all(public.get(key) == value for key, value in RESOURCE_IDS.items())
@@ -194,6 +223,9 @@ def main():
     assert footer_nodes['@id/d9e'].tag == 'LinearLayout' and footer_nodes['@id/d9e'].get(android+'background') == '@drawable/ahj'
     assert any(node.get(android+'id') == '@id/bkk' and node.tag == 'com.tencent.mm.ui.widget.cedit.api.MMFlexEditText'
                for node in footer_nodes['@id/d9e'].iter())
+    assert footer_nodes['@id/bkc'].tag == 'com.tencent.mm.pluginsdk.ui.chat.ChatFooterBottom'
+    assert footer_nodes['@id/bhm'].tag == 'com.tencent.mm.pluginsdk.ui.chat.AppPanel'
+    assert footer_nodes['@id/bhm'] in list(footer_nodes['@id/bkc'].iter())
     chat_layout = ET.parse(host/'res/layout/y_.xml').getroot()
     assert chat_layout.get('{http://schemas.android.com/apk/res/android}id') == '@id/jmc'
     for selector, leaf in [('mh', 'bzp'), ('o_', 'bzu')]:

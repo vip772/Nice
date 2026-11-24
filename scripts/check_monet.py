@@ -58,7 +58,7 @@ def main():
     suites.add_argument("--missed-surface", choices=("me", "chat"), help="run a single verified host surface regression")
     suites.add_argument("--chat-presentation", choices=("me", "layout", "cards", "layout-batch", "layout-offscreen", "layout-quota"), help="run a single chat presentation regression")
     suites.add_argument("--performance", choices=("all", "cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll"), help="run bounded-work and cold-window regressions; not device frame measurements")
-    suites.add_argument("--first-visible", choices=("all", "late", "hidden", "quota", "boundaries"), help="sample draw colors after the entire native pre-draw dispatch")
+    suites.add_argument("--first-visible", choices=("all", "late", "hidden", "quota", "boundaries", "panels", "plus-panel", "emoji-panel", "panel-boundaries"), help="sample draw colors after the entire native pre-draw dispatch")
     suites.add_argument("--translated-entry", choices=("all", "animation", "reuse", "quota"), help="record attached chat rows before native off-window translation reveal")
     suites.add_argument("--profile-bands", action="store_true", help="verify exact ContactInfoUI two-band backgrounds and paired foregrounds")
     suites.add_argument("--footer-palette", nargs="?", const="all", choices=("all", "pair", "alpha", "unknown", "quota"), help="verify exact native voice/input fill pairing, Paint alpha, scope and cleanup")

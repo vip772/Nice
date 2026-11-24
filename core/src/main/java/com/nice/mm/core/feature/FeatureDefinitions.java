@@ -13,8 +13,8 @@ public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
             MonetSettings.ID, MonetSettings.TITLE, "美化功能 莫奈取色 动态配色 系统壁纸 自定义主题色 微信控件",
             MonetSettings.ROUTE, MonetSettings.ENABLED, MonetSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 55,
-            new FeatureBudget(31, 53, 3, 0, 1, 20480, 4 * 1024 * 1024, 0, 19, 0)), new FeatureDefinition(
+            Set.of("com.tencent.mm"), Set.of(3180L), 57,
+            new FeatureBudget(31, 55, 3, 0, 1, 20480, 4 * 1024 * 1024, 0, 21, 0)), new FeatureDefinition(
             SnsAntiRecallSettings.ID, SnsAntiRecallSettings.TITLE, "朋友圈 动态 评论 防撤回 已删除 自定义提示 旧版个人主页",
             SnsAntiRecallSettings.ROUTE, SnsAntiRecallSettings.ENABLED, SnsAntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, SnsAntiRecallSettings.ACTIVATION_SWITCHES,
