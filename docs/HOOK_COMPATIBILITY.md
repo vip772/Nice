@@ -1,3 +1,5 @@
+# 1.0.110 莫奈钱包／动态行路径：保留 `ViewGroup.attachViewToParent(View,int,LayoutParams):void` 单一 modify 包装，只为可见已登记窗口内 RecyclerView／AdapterView 的重挂子项复用现有绘制队列；弱父容器索引每窗64项，超过容量只对附着可见且非foreign的行走已登记窗口查找，不扩大 Hook 或恢复账本。另经 DexSQL 核验3180 `WcPayKeyboard.u()V`／`v()V` 后，为其新增两条 `FeatureContext.after` 成功观察；原生先执行一次，仅附着且显示、仍具精确窗口归属时入队，保留异常传播。红包、remittance、零钱存取等页面共享相同 View 类，不按页面名做白名单。31修改／23after／57句柄／59会话槽；独立窗口、容量上限、首帧与关闭恢复证据见[本轮审查](evidence/monet-color/payment-surface-audit/REVIEW.md)。真实微信 ART/R8、红包/转账确认 UI 像素及长期滚动性能仍待用户实机验收。
+
 > 1.0.109聊天面板首次显示：莫奈 `ChatFooter.setAppPanelVisible(I)V` 与 `ChatFooterPanel.setVisibility(I)V` 两条精确成功观察经FeatureContext管理；仅已登记聊天窗口中的已附着面板在原生成功后入队，宿主参数／结果／异常及至多一次执行保持。复用已有 `ViewGroup.attachViewToParent(View,int,LayoutParams):void` 修改包装补识别面板适配器子项，无新增平台Hook/共享白名单。预算31修改／21after／55句柄／57会话槽、恢复账本与单任务槽边界、旧版真实失败对照和实机性能待验见[本轮审查](evidence/monet-color/chat-panels-109/REVIEW.md)。
 
 > 1.0.108 莫奈可靠着色：不新增 Hook／白名单／预算。既有挂载观察识别缓存重挂真实列表，现有失效链核对 Paint/tint/filter/selector每叶并比较恢复，旧缓存副本与用户后写隔离；移除成功与实际detach由受同一服务管理的弱监听衔接，旧系统栏按确切窗口身份恢复。31修改／19after、4MiB／2048／32及单任务槽保持；真实旧生产失败、管理器／沉浸直接消费者和SDK/JVM／实机边界见[本轮审查](evidence/monet-color/reliable-render-108/REVIEW.md)。新版搜索／浮窗与长期性能待验收。

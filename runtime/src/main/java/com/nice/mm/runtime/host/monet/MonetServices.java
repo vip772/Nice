@@ -37,6 +37,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.widget.AdapterView;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -64,8 +65,18 @@ import java.util.concurrent.RejectedExecutionException;
 /** Native UI adapter: bounded journal/queues, weak pages, reversible writes and no idle polling. */
 public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff.Owner {
     private static final int TAG = 0x7e0f4e41;
+    static final int TAG_ADAPTER_PARENT = 0x7e0f4e42;
     static final int MAX_VIEWS = 2048;
     static final int MAX_ROOTS = 32;
+    private static final int MAX_ADAPTER_PARENTS_PER_WINDOW = 64;
+    // Cache superclass-name resolution for the global attach hook without an AndroidX dependency.
+    private static final ClassValue<Boolean> RECYCLER_VIEW_TYPES = new ClassValue<>() {
+        @Override protected Boolean computeValue(Class<?> type) {
+            for (Class<?> current = type; current != null; current = current.getSuperclass())
+                if (current.getName().equals("androidx.recyclerview.widget.RecyclerView")) return true;
+            return false;
+        }
+    };
     static final int NODES_PER_FRAME = 48;
     static final int MAX_DEPTH = 48;
     static final int MAX_TRAVERSAL = 4096;
@@ -225,6 +236,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         ViewTreeObserver.OnScrollChangedListener onScroll;
         ViewTreeObserver.OnGlobalLayoutListener onLayout;
         final ArrayList<WeakReference<View>> clipped = new ArrayList<>();
+        final ArrayList<WeakReference<ViewGroup>> adapterParents = new ArrayList<>();
         WeakReference<View> clippedRoot;
         final Rect clipBounds = new Rect();
         boolean clippedOverflow;
@@ -661,23 +673,40 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
         installWindowHooks();
         installActivityWindowObservations();
+        if (surfaces || accents || text || bubbles) installWalletKeyboardVisibilityObservations();
         if (surfaces || accents || text || bubbles) installChatPanelVisibilityObservations();
         if (bubbles && text) installBubbleResourceObservation();
         feature.modify(ViewGroup.class.getDeclaredMethod("attachViewToParent", View.class, int.class, ViewGroup.LayoutParams.class), call -> {
             Object result = call.proceed();
-            if (writing == 0 && active() && onMain() && call.receiver() instanceof ViewGroup list
-                    && call.argument(0) instanceof View child) {
-                boolean chatList = isChatListType(list);
-                if (!chatList && !chatPanelHost(list)) return result;
-                Bars owner = windowFor(list); // Never infer a window from a cached child.
-                if (owner != null && !owner.stopped && inChat(list) && !foreign(list)) {
-                    if (chatList) {
-                        owner.layoutChatList = new WeakReference<>(list);
-                        owner.chatStructureDirty = true;
-                        enqueue(list, owner); // Hidden roots retain the structural signal until visible success.
-                    } else if (!foreign(child) && child.isAttachedToWindow()) {
-                        enqueue(child, owner); // AdapterView reuses children without onViewAdded.
-                    }
+            if (writing != 0 || !active() || !onMain() || !(call.receiver() instanceof ViewGroup list)
+                    || !(call.argument(0) instanceof View child)) return result;
+            if (adapterParent(list) && !isChatListType(list) && !chatPanelHost(list)) {
+                // RecyclerView/AdapterView recycling bypasses onViewAdded. Prefer the weak owner tag for
+                // parents discovered in a registered visible window; untagged attached rows use
+                // the bounded registered-window fallback below (including initial mounts).
+                Bars owner = adapterParentOwner(list);
+                // The bounded weak registry is only a fast path. If its 64-parent/window quota is
+                // full, resolve this visible adapter against the already-registered root on demand;
+                // never silently drop a rebind at the cap. Reject detached/foreign rows before
+                // the rare root-registry fallback to keep ordinary recycling work minimal.
+                if (owner == null && child.isAttachedToWindow() && list.isShown() && !foreignNode(child))
+                    owner = windowFor(list);
+                if (owner != null && !owner.stopped && child.isAttachedToWindow() && !foreignNode(child)) {
+                    rememberAdapterParent(owner, list);
+                    enqueue(child, owner);
+                }
+                return result;
+            }
+            boolean chatList = isChatListType(list);
+            if (!chatList && !chatPanelHost(list)) return result;
+            Bars owner = windowFor(list); // Never infer a window from a cached child.
+            if (owner != null && !owner.stopped && inChat(list) && !foreign(list)) {
+                if (chatList) {
+                    owner.layoutChatList = new WeakReference<>(list);
+                    owner.chatStructureDirty = true;
+                    enqueue(list, owner); // Hidden roots retain the structural signal until visible success.
+                } else if (!foreign(child) && child.isAttachedToWindow()) {
+                    enqueue(child, owner); // AdapterView reuses children without onViewAdded.
                 }
             }
             return result;
@@ -1087,6 +1116,24 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         observeActivityWindow("com.tencent.mm.plugin.profile.ui.ContactInfoUI", "onConfigurationChanged", Configuration.class);
     }
 
+    private void installWalletKeyboardVisibilityObservations() throws Exception {
+        Class<?> keyboardType = Class.forName("com.tencent.mm.wallet_core.keyboard.WcPayKeyboard", false,
+                application.getClassLoader());
+        if (!View.class.isAssignableFrom(keyboardType))
+            throw new NoSuchMethodException("3180 WcPayKeyboard View contract");
+        for (String name : new String[]{"u", "v"}) {
+            Method show = keyboardType.getDeclaredMethod(name);
+            if (show.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(show.getModifiers()))
+                throw new NoSuchMethodException("3180 WcPayKeyboard." + name + "()V contract");
+            feature.after(show, call -> {
+                if (!active() || !onMain() || writing != 0 || !(call.receiver() instanceof View keyboard)
+                        || !keyboard.isAttachedToWindow() || !keyboard.isShown() || foreign(keyboard)) return;
+                Bars owner = windowFor(keyboard);
+                if (owner != null && !owner.stopped) enqueue(keyboard, owner);
+            });
+        }
+    }
+
     private void observeActivityWindow(String name, String callback, Class<?> parameter) throws Exception {
         Class<?> type = Class.forName(name, false, application.getClassLoader());
         Method method = type.getDeclaredMethod(callback, parameter);
@@ -1122,6 +1169,48 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
     }
 
+    private static boolean adapterParent(ViewGroup view) {
+        return view instanceof AdapterView<?> || RECYCLER_VIEW_TYPES.get(view.getClass());
+    }
+    private void rememberAdapterParent(Bars owner, ViewGroup parent) {
+        Object tag = parent.getTag(TAG_ADAPTER_PARENT);
+        if (tag instanceof WeakReference<?> reference && reference.get() == owner) return;
+        // Once this window's fixed lifetime index is full, overflowing adapters always use the
+        // registered-window fallback; do not rescan all 64 weak entries on every recycled row.
+        if (owner.adapterParents.size() >= MAX_ADAPTER_PARENTS_PER_WINDOW) return;
+        for (var iterator = owner.adapterParents.iterator(); iterator.hasNext();) {
+            ViewGroup prior = iterator.next().get();
+            if (prior == null) iterator.remove();
+            else if (prior == parent) {
+                parent.setTag(TAG_ADAPTER_PARENT, new WeakReference<>(owner));
+                return;
+            }
+        }
+        if (owner.adapterParents.size() >= MAX_ADAPTER_PARENTS_PER_WINDOW) return;
+        parent.setTag(TAG_ADAPTER_PARENT, new WeakReference<>(owner));
+        owner.adapterParents.add(new WeakReference<>(parent));
+    }
+    private Bars adapterParentOwner(ViewGroup parent) {
+        Object tag = parent.getTag(TAG_ADAPTER_PARENT);
+        if (!(tag instanceof WeakReference<?> reference) || !(reference.get() instanceof Bars owner)) return null;
+        View decor = owner.decor.get();
+        if (owner.stopped || owner.removed || decor == null || parent.getRootView() != decor
+                || !validRegisteredWindow(owner.activity.get(), decor)) {
+            parent.setTag(TAG_ADAPTER_PARENT, null);
+            return null;
+        }
+        return owner;
+    }
+    private static void clearAdapterParents(Bars owner) {
+        for (WeakReference<ViewGroup> reference : owner.adapterParents) {
+            ViewGroup parent = reference.get();
+            if (parent == null) continue;
+            Object tag = parent.getTag(TAG_ADAPTER_PARENT);
+            if (tag instanceof WeakReference<?> ownerReference && ownerReference.get() == owner)
+                parent.setTag(TAG_ADAPTER_PARENT, null);
+        }
+        owner.adapterParents.clear();
+    }
     private static boolean isChatListType(ViewGroup list) {
         for (Class<?> type = list.getClass(); type != null; type = type.getSuperclass())
             if (type.getName().equals(CHAT_RECYCLER)) return true;
@@ -2325,6 +2414,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void unregisterWindow(Bars owner) {
         owner.stopped = true;
         owner.removed = true;
+        clearAdapterParents(owner);
         unwatchWindowSize(owner);
         removeDraw(owner);
         removeVisibilityWatch(owner);
@@ -2735,6 +2825,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                             rememberClipped(owner, node.view, shown);
                             node.view = null; depth--; continue;
                         }
+                        if (visible && node.view instanceof ViewGroup group && adapterParent(group))
+                            rememberAdapterParent(owner, group);
                         boolean candidate = visible && colorCandidate(node.view);
                         if (visible && !candidate) traceView(MonetTrace.BATCH, "target_not_candidate", node.view, null);
                         if (candidate) {
@@ -4682,6 +4774,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             } catch (RuntimeException failure) { cleanupFailure = failure; }
         }
         for (Bars bars : windows) {
+            clearAdapterParents(bars);
             unwatchWindowSize(bars);
             removeDraw(bars);
             removeVisibilityWatch(bars);

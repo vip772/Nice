@@ -1,6 +1,6 @@
 # 莫奈取色
 
-> 1.0.109（118）：修复新聊天首次显示加号／表情面板仍为原色。新增 `ChatFooter.setAppPanelVisible(I)V`、`ChatFooterPanel.setVisibility(I)V` 两条成功观察，旧增行观察补充识别适配器 `attachViewToParent`；验证 SmileyPanelImpl override 确实 super 调用。31修改／21after／55通用句柄／3自有句柄／57会话槽，4MiB／2048／32等硬上限及单任务槽不扩。旧生产失败对照、最终项目／SDK本地验证及实机边界见[面板修复审查](evidence/monet-color/chat-panels-109/REVIEW.md)。新版加号／表情实机、ART/R8与长期性能待验收；未操作手机、未运行Gradle/APK、不跟踪CI。
+> 1.0.110（119）：支付／转账表面审计补齐两类触发信号：登记窗口内普通 RecyclerView／AdapterView direct-attach 行，以及 3180 `WcPayKeyboard.u()V`／`v()V` 成功显示后的键盘子树入队；RecyclerView 按宿主类名识别，不引入 AndroidX 运行依赖。31修改／23after／57句柄／59会话槽，原4MiB恢复账本及单任务槽不扩。全量 JVM 场景通过；SDK/API102 联合验证与支付确认 UI、设备像素及首帧边界见[本轮审查](evidence/monet-color/payment-surface-audit/REVIEW.md)。新版首聊面板、红包／转账／确认发送面板和长期性能仍待实机验收；不运行Gradle／本地APK、不操作手机或跟踪CI。
 
 > 1.0.108（117）：缓存聊天跨窗口／wrapped 重挂也在首份显示列表记录前取得着色资格；实际 Paint、tint、filter 和 selector 每叶决定颜色持有，原生清除后可恢复，原生自定义色与后写保留。旧缓存副本比较撤色，窗口实际 detach 事件驱动退休，旧栏按窗口身份恢复。不新增 Hook／轮询或扩大预算，详见[本轮审查](evidence/monet-color/reliable-render-108/REVIEW.md)。搜索返回／浮窗本版实机、ART／R8及长期性能仍待验收。
 
@@ -15,9 +15,9 @@
 
 > 本轮已修复启动窗口准入、导航区绘制、置顶分组背景可见性及色板层次。后续针对设置页换色返场、分组栏可见前色板同步和日志中的两个队列/遍历异常又完成源码修复；SDK/API102 与 JVM 回归通过，新增修复尚待实机复验。微信 8.0.78/3180 的 269 个 Canvas 候选类已完成直接方法索引，269 个候选均已记录初步绘制语义。部分路径的调用方、颜色来源和运行时可达性仍待核实。详见[本轮审查](evidence/monet-color/systematic-review/REVIEW.md)。
 
-当前仓库版本 Nice 1.0.109（118），入口「功能 → 美化功能 → 莫奈取色」，独立、默认关闭，仅适配微信8.0.78（3180）主进程。
+当前仓库版本 Nice 1.0.110（119），入口「功能 → 美化功能 → 莫奈取色」，独立、默认关闭，仅适配微信8.0.78（3180）主进程。
 
-本版按当前微信APK定位离屏入聊首录与资料页承托层漏色：已确认、已附着且显示的聊天行在入场位移显现前整批准备；好友资料页的双色及透明九宫格、原生动作蓝和SVG Paint配对接入。本轮继续按微信8.0.78/3180 DexSQL 证据补齐资料页顶部 `DrawStatusBarFrameLayout`／`EdgeToEdgeWrapperLayout` 自绘状态区，并让置顶分组的 `TaskBarBottomView` 底色参与透明交接和莫奈语义色。详见[本轮修复审查](evidence/monet-color/status-groupbar/REVIEW.md)及[资料页审查](evidence/monet-color/visible-profile/REVIEW.md)；此前[1.0.94完整UI审查](evidence/monet-color/complete-ui/REVIEW.md)与[1.0.92预绘制修复](evidence/monet-color/first-visible/REVIEW.md)保留历史范围。新版真实首帧像素、ART／R8及长期流畅度仍待实机验收。
+本版在既有聊天／资料页覆盖上，修复已登记支付及普通页面中 RecyclerView／AdapterView 缓存行直接重挂的队列触发缺口，并在微信 8.0.78/3180 `WcPayKeyboard.u()V`／`v()V` 成功显示后为键盘子树排队处理；详细调用依据、边界、测试和支付表面未覆盖清单见[本轮审查](evidence/monet-color/payment-surface-audit/REVIEW.md)。本地全量 JVM 场景已通过；真实红包／转账确认 UI 是否与已覆盖窗口路径一致、真实首帧像素、ART／R8及长期流畅度仍待实机验收。
 
 > 续修：选色后返回设置页已实机通过。入聊分组背景与浮窗往返见[转场审查](evidence/monet-color/window-transition/REVIEW.md)，待新版实机复验。
 

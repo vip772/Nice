@@ -328,7 +328,11 @@ public class NeatTextView extends View {
   public void draw(){if(dispatchOnPreDraw())throw new AssertionError("draw must not be blocked");dispatchOnDraw();fixtureRecord.run();}
   public static void drawAll(){for(var observer:List.copyOf(PENDING))observer.draw();}
  }''',
- "android/view/ViewParent.java":"package android.view; public interface ViewParent {}",
+ "android/widget/AdapterView.java":"package android.widget; public class AdapterView<T> extends android.view.ViewGroup {public AdapterView(android.content.Context context){super(context);}}",
+
+"androidx/recyclerview/widget/RecyclerView.java":"package androidx.recyclerview.widget; public class RecyclerView extends android.view.ViewGroup {public RecyclerView(android.content.Context context){super(context);}}",
+"androidx/recyclerview/widget/DerivedRecyclerView.java":"package androidx.recyclerview.widget; public class DerivedRecyclerView extends RecyclerView { public DerivedRecyclerView(android.content.Context context){super(context);} }",
+"android/view/ViewParent.java":"package android.view; public interface ViewParent {}",
 "android/view/View.java":'''package android.view;import android.content.*;import android.content.res.*;import android.graphics.drawable.*;import java.util.*;import fixture.Hooks;public class View implements Drawable.Callback {
  public static final int SYSTEM_UI_FLAG_LIGHT_STATUS_BAR=8192,SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR=16;
  public static final int VISIBLE=0,INVISIBLE=4,GONE=8;
@@ -411,7 +415,8 @@ public class NeatTextView extends View {
 "th5/d.java":"package th5;public class d extends b {}",
 "android/widget/LinearLayout.java":"package android.widget; public class LinearLayout extends android.view.ViewGroup {public LinearLayout(android.content.Context c){super(c);}}",
 "android/widget/RelativeLayout.java":"package android.widget; public class RelativeLayout extends android.view.ViewGroup {public RelativeLayout(android.content.Context c){super(c);}}",
-"com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java":'''package com.tencent.mm.pluginsdk.ui.chat;
+"com/tencent/mm/wallet_core/keyboard/WcPayKeyboard.java":"""package com.tencent.mm.wallet_core.keyboard; import android.content.Context; import android.graphics.drawable.ColorDrawable; import android.widget.LinearLayout; import android.view.View; import fixture.Hooks; public class WcPayKeyboard extends LinearLayout { public WcPayKeyboard(Context c){super(c);setBackground(new ColorDrawable(0xfff7f7f7));} public void u(){Hooks.call0(WcPayKeyboard.class,\"u\",this,a->{setVisibility(View.VISIBLE);return null;});} public void v(){Hooks.call0(WcPayKeyboard.class,\"v\",this,a->{setVisibility(View.VISIBLE);return null;});} }""",
+ "com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java":'''package com.tencent.mm.pluginsdk.ui.chat;
 public class ChatFooter extends android.widget.FrameLayout {
  public android.widget.Button button;
  public AppPanel h;

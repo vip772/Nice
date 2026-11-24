@@ -1,4 +1,5 @@
-> Nice 1.0.108（117）：补齐缓存聊天跨窗口／wrapped 重挂首录资格，真实 Paint／selector 叶颜色失效与比较恢复、旧缓存副本撤色、实际 detach 事件清理和确切旧窗口栏身份。保持31修改／19after、4MiB／2048／32及单任务槽，不新增Hook／轮询。基线全量通过不能覆盖新增真实生产失败反例；范围与本地证据见[本轮审查](docs/evidence/monet-color/reliable-render-108/REVIEW.md)。新版搜索／浮窗实际像素、ART／R8与长期性能仍待验收；不操作手机、不Gradle／本地APK、不跟踪CI。
+> Nice 1.0.110（119）：莫奈补齐普通 RecyclerView／AdapterView 直接挂回行，以及微信 8.0.78 `WcPayKeyboard.u()V`／`v()V` 成功显现后子树队列；同样覆盖红包／转账等使用该宿主键盘的已登记 Activity／子窗口路径。复用现有 attach 修改包装，新增两条 `FeatureContext` 成功观察；容量处理、预算、JVM回归和实机待验边界见[支付表面审查](docs/evidence/monet-color/payment-surface-audit/REVIEW.md)。31修改／23after、57句柄、59会话槽，原4MiB／2048弱视图／32共用根／单任务槽保持。完整 `python3 scripts/check_monet.py` 与 SDK/API102 静态联合检查通过；未操作手机、不运行Gradle/APK、不跟踪CI，实机 ART/R8、像素、首帧与长期滚动性能待验收。
+
 
 > Nice 1.0.107（116）：按四类返场／搜索／浮窗／底栏反馈审查莫奈窗口生命周期、真实资源与配色。修复停止页误激活、可见配置恢复、退场过早还原、聊天返场首录资格及旧资源复用；按微信3180实际自绘填充区分按住说话与输入框，保留描边、阴影和透明度。范围、旧生产失败对照和本地验证见[本轮审查](docs/evidence/monet-color/transition-audit-107/REVIEW.md)。31修改／19成功观察、4MiB／2048／32及单任务槽保持；新版四项实机、ART／R8与长期性能待验收，未Gradle／本地APK、不操作手机、不跟踪CI。
 

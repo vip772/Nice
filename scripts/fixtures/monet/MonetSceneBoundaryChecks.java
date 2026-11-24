@@ -26,6 +26,7 @@ import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check;
 /** JVM ordering double: recorded display-list inputs, never HWUI/device pixel evidence. */
 public final class MonetSceneBoundaryChecks {
     private static final int NATIVE = 0xff95ec69;
+    private static final int ADAPTER_PARENT_TAG = 0x7e0f4e42;
     private static final MonetPalette PALETTE = MonetPalette.custom(0xff6750a4, false);
     private static GradientDrawable background() {
         var shape = new GradientDrawable(); shape.setColor(NATIVE); shape.setCornerRadius(4); return shape;
@@ -136,7 +137,119 @@ public final class MonetSceneBoundaryChecks {
         voiceWindows();
         tokenWindows();
         paletteWindows();
-        System.out.println("PASS 20 deferred-attachment dialog/popup cycles, independent cleanup and native removal failures");
+        adapterRows();
+        walletKeyboardVisibility();
+        System.out.println("PASS 20 deferred-attachment dialog/popup cycles, independent cleanup, adapter rebinds, wallet keyboard visibility and native removal failures");
+
+    }
+
+    private static void adapterRows() {
+        for (int kind = 0; kind < 3; kind++) {
+            try (var c = new MonetRuntimeChecks.Case()) {
+                settings(c);
+                ViewGroup list;
+                if (kind == 0) list = new androidx.recyclerview.widget.RecyclerView(c.activity);
+                else if (kind == 1) list = new android.widget.AdapterView<>(c.activity);
+                else list = new androidx.recyclerview.widget.DerivedRecyclerView(c.activity);
+                c.root.addView(list);
+                c.enable();
+                c.pump(); // First registered-window traversal records this visible adapter parent.
+                var row = new ViewGroup(c.activity);
+                row.setBackground(new ColorDrawable(0xfff7f7f7));
+                var label = new TextView(c.activity);
+                label.setTextColor(0xff000000);
+                row.addView(label);
+                list.fixtureAttachView(row); // Recycled direct attach bypasses onViewAdded.
+                check(((ColorDrawable) row.getBackground()).getColor() == 0xfff7f7f7,
+                        "native attached row is not modified before the draw batch");
+                c.pump();
+                check(((ColorDrawable) row.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
+                        "new adapter row is themed before its first recorded frame");
+                check(label.getTextColors().getDefaultColor() == PALETTE.color(Role.ON_SURFACE),
+                        "descendant text is paired during the same row attach batch");
+                c.disable();
+                Handler.drain();
+                check(((ColorDrawable) row.getBackground()).getColor() == 0xfff7f7f7
+                                && label.getTextColors().getDefaultColor() == 0xff000000,
+                        "window cleanup compare-restores adapter rows");
+                check(list.getTag(ADAPTER_PARENT_TAG) == null,
+                        "window cleanup clears weak adapter-parent owner tags");
+            }
+        }
+        System.out.println("PASS RecyclerView/AdapterView, RecyclerView subclass and adapter direct attach paint before first draw and restore on close");
+    }
+
+    private static void walletKeyboardVisibility() {
+        for (String entry : new String[]{"u", "v"}) {
+            try (var c = new MonetRuntimeChecks.Case()) {
+                settings(c);
+                c.enable();
+                var manager = new WindowManagerImpl(c.activity.getWindow());
+                var dialogRoot = new ViewGroup(c.activity);
+                var keyboard = new com.tencent.mm.wallet_core.keyboard.WcPayKeyboard(c.activity);
+                keyboard.setVisibility(View.GONE);
+                var label = new TextView(c.activity);
+                label.setTextColor(0xff000000);
+                keyboard.addView(label);
+                dialogRoot.addView(keyboard);
+                manager.addView(dialogRoot, new ViewGroup.LayoutParams(-1, -1));
+                dialogRoot.getViewTreeObserver().draw();
+                check(((ColorDrawable) keyboard.getBackground()).getColor() == 0xfff7f7f7,
+                        "hidden dialog wallet keyboard is not painted before it becomes visible");
+                check(label.getTextColors().getDefaultColor() == 0xff000000,
+                        "hidden dialog wallet keyboard descendants retain their native colors");
+                keyboard.getClass().getMethod(entry).invoke(keyboard);
+                c.pump();
+                check(((ColorDrawable) keyboard.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
+                        "WcPayKeyboard." + entry + " schedules the attached dialog keyboard subtree");
+                check(label.getTextColors().getDefaultColor() == PALETTE.color(Role.ON_SURFACE),
+                        "dialog wallet keyboard key/content text is themed with its panel");
+                manager.removeView(dialogRoot);
+                Handler.drain();
+                check(((ColorDrawable) keyboard.getBackground()).getColor() == 0xfff7f7f7
+                                && label.getTextColors().getDefaultColor() == 0xff000000,
+                        "dialog keyboard window removal compare-restores its native state");
+                c.disable();
+            } catch (ReflectiveOperationException failure) {
+                throw new AssertionError("3180 wallet keyboard visibility fixture", failure);
+            }
+        }
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            for (int i = 0; i < 65; i++) c.root.addView(new androidx.recyclerview.widget.RecyclerView(c.activity));
+            c.enable();
+            c.pump();
+            ViewGroup overflow = (ViewGroup) c.root.getChildAt(64);
+            check(overflow.getTag(ADAPTER_PARENT_TAG) == null,
+                    "weak adapter-parent index stays within its 64-parent/window cap");
+            var row = new ViewGroup(c.activity);
+            row.setBackground(new ColorDrawable(0xfff7f7f7));
+            overflow.fixtureAttachView(row);
+            c.pump();
+            check(((ColorDrawable) row.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
+                    "visible adapters beyond the weak-index cap resolve their already registered window on rebind");
+            c.disable();
+            check(((ColorDrawable) row.getBackground()).getColor() == 0xfff7f7f7, "overflow adapter row compare-restores after feature close");
+        }
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            c.configuration.put(MonetSettings.SURFACES.id(), false);
+            c.configuration.put(MonetSettings.ACCENTS.id(), false);
+            c.configuration.put(MonetSettings.TEXT.id(), false);
+            c.configuration.put(MonetSettings.BUBBLES.id(), false);
+            c.configuration.put(MonetSettings.SYSTEM_BARS.id(), true);
+            c.enable();
+            check(c.registry.states().get(MonetSettings.ID).equals("ENABLED"),
+                    "system-bars-only Monet generation remains enabled");
+            var normal = com.tencent.mm.wallet_core.keyboard.WcPayKeyboard.class.getDeclaredMethod("u");
+            var single = com.tencent.mm.wallet_core.keyboard.WcPayKeyboard.class.getDeclaredMethod("v");
+            check(!fixture.Hooks.installed.containsKey(normal) && !fixture.Hooks.installed.containsKey(single),
+                    "system-bars-only mode does not install wallet keyboard observers");
+            c.disable();
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError("system-bars-only wallet observer gate", failure);
+        }
+        System.out.println("PASS WcPayKeyboard normal/single-action visibility queues dialog subtree and restores on removal; adapter-index overflow and system-bars-only gate covered");
     }
 
     private static void voiceWindows() {
