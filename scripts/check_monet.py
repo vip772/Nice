@@ -64,6 +64,9 @@ def main():
     suites.add_argument("--footer-palette", nargs="?", const="all", choices=("all", "pair", "alpha", "unknown", "quota"), help="verify exact native voice/input fill pairing, Paint alpha, scope and cleanup")
     suites.add_argument("--transition-lifecycle", nargs="?", const="all", choices=("all", "unrelated-stopped", "own-window-config", "attached-exit", "resume-recording"), help="verify stopped/visible/configuration/exit/resumed recording boundaries without fabricated lifecycle callbacks")
     suites.add_argument("--resource-reuse", nargs="?", const="all", choices=("all", "backgrounds", "cards", "bounds", "presentation", "conflicts"), help="verify previously proven native resource identity reuse after template replacement")
+    suites.add_argument("--deferred-detach", nargs="?", const="all", choices=("all", "remove", "destroy", "finishing", "close", "reattach", "capacity", "bars", "ordinary-stop", "weak-owner"), help="verify remove success versus actual detach, bounded exit watchers and exact old window bars")
+    suites.add_argument("--cached-mount", nargs="?", const="all", choices=("all", "launcher", "standalone", "quota", "boundaries", "traversal", "work"), help="verify cached post-layout chat mounts prepare before off-window display-list recording")
+    suites.add_argument("--background-ownership", nargs="?", const="all", choices=("all", "native-first", "native-later", "tint-cleared", "selector-clear", "boundaries", "cached-detach", "null-generated"), help="verify actual Paint filters, selector leaves, native tint reset and compare-only restoration")
     suites.add_argument("--bubble-source", nargs="?", const="all", choices=("all", "xml", "transition", "bounds", "templates", "theme-key", "theme-publish"), help="verify device-evidenced XML background sources and cached patch reuse using JVM doubles")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
@@ -97,10 +100,16 @@ def main():
             subprocess.run(java + ["com.nice.mm.core.MonetSettingChecks", "--registered"], check=True)
         if module_theme and (options.module_theme or not any((options.window_only, options.coverage_only,
                 options.stability, options.missed_surface, options.chat_presentation,
-                options.performance, options.first_visible, options.scene_boundary, options.translated_entry, options.profile_bands, options.bubble_source, options.resource_reuse, options.transition_lifecycle, options.footer_palette))):
+                options.performance, options.first_visible, options.scene_boundary, options.translated_entry, options.profile_bands, options.bubble_source, options.resource_reuse, options.transition_lifecycle, options.footer_palette, options.cached_mount, options.background_ownership, options.deferred_detach))):
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetUiThemeChecks"], check=True)
         if options.module_theme:
             return 0
+        if options.deferred_detach:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetDeferredDetachChecks", options.deferred_detach]).returncode
+        if options.cached_mount:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetCachedMountChecks", options.cached_mount]).returncode
+        if options.background_ownership:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetBackgroundOwnershipChecks"] + ([] if options.background_ownership == "all" else [options.background_ownership])).returncode
         if options.footer_palette:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks"] + ([] if options.footer_palette == "all" else [options.footer_palette])).returncode
         if options.transition_lifecycle:
@@ -146,6 +155,9 @@ def main():
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetResourceReuseChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetTransitionLifecycleChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetCachedMountChecks", "all"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetBackgroundOwnershipChecks"], check=True)
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetDeferredDetachChecks", "all"], check=True)
     print("PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified")
     return 0
 

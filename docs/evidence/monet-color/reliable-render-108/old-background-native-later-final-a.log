@@ -1,0 +1,9 @@
+$ python3 scripts/check_monet.py --production-revision e3fc6502feac43ec8ff032dae1f2a07bbb9589e7 --background-ownership native-later
+Production sources: Git e3fc6502feac43ec8ff032dae1f2a07bbb9589e7 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Exception in thread "main" java.lang.AssertionError: later native explicit filter survives invalidation/resume/disable without whole-state replacement
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetBackgroundOwnershipChecks.nativeLater(MonetBackgroundOwnershipChecks.java:82)
+	at com.nice.mm.runtime.host.monet.MonetBackgroundOwnershipChecks.main(MonetBackgroundOwnershipChecks.java:44)
+
+[exit code: 1]

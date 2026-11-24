@@ -13,6 +13,7 @@ import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetPalette.Role;
 import java.util.IdentityHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Presentation-only resources verified in WeChat 3180. Never matches user image content. */
 final class MonetChatSkins {
@@ -28,9 +29,12 @@ final class MonetChatSkins {
 
     private final IdentityHashMap<Object, Skin> skins = new IdentityHashMap<>();
     private final Function<Drawable.ConstantState, Object> patchKey;
+    private final Predicate<Drawable> nativeColors;
 
-    MonetChatSkins(Resources resources, Resources.Theme theme, Function<Drawable.ConstantState, Object> patchKey) {
+    MonetChatSkins(Resources resources, Resources.Theme theme, Function<Drawable.ConstantState, Object> patchKey,
+                   Predicate<Drawable> nativeColors) {
         this.patchKey = patchKey;
+        this.nativeColors = nativeColors;
         // mi/ob: shared link, contact, mini-program, file, location and other message shells.
         register(resources, theme, Skin.CARD_IN, 0x7f0804b6, 0x7f0804c1, 0x7f0804c2, 0x7f080463, 0x7f080464);
         register(resources, theme, Skin.CARD_OUT, 0x7f08053e, 0x7f080540, 0x7f080541, 0x7f08049a);
@@ -98,7 +102,7 @@ final class MonetChatSkins {
     Skin match(Drawable drawable) { return match(drawable, null); }
 
     Skin match(Drawable drawable, Function<Object, Skin> remembered) {
-        if (drawable == null || drawable.getColorFilter() != null) return null;
+        if (drawable == null || nativeColors.test(drawable)) return null;
         var container = selector(drawable);
         if (container == null) return matchLeaf(drawable, remembered);
         int count = container.getChildCount();
@@ -106,7 +110,7 @@ final class MonetChatSkins {
         Skin result = null;
         for (int i = 0; i < count; i++) {
             Drawable leaf = container.getChild(i);
-            if (leaf == null || leaf.getColorFilter() != null || selector(leaf) != null) return null;
+            if (leaf == null || nativeColors.test(leaf) || selector(leaf) != null) return null;
             Skin skin = matchLeaf(leaf, remembered);
             if (skin == null || result != null && result != skin) return null;
             result = skin;
@@ -133,7 +137,7 @@ final class MonetChatSkins {
         if (role != null) {
             int normal = palette.color(role);
             int foreground = palette.color(role == Role.BUBBLE_INCOMING ? Role.ON_BUBBLE_INCOMING : Role.ON_BUBBLE_OUTGOING);
-            drawable.setTintList(drawable instanceof StateListDrawable
+            MonetBackgroundColors.tint(drawable, drawable instanceof StateListDrawable
                     ? stateTint(normal, blendToward(normal, foreground)) : ColorStateList.valueOf(normal));
             return;
         }
@@ -151,7 +155,7 @@ final class MonetChatSkins {
         };
         int normal = darken(accent, scale);
         int pressed = darken(accent, scale * 4 / 5);
-        drawable.setTintList(stateTint(normal, pressed));
+        MonetBackgroundColors.tint(drawable, stateTint(normal, pressed));
     }
 
     private static ColorStateList stateTint(int normal, int pressed) {

@@ -70,15 +70,15 @@ public final class MonetProfileBandChecks {
             var other = page(c, 0x7f0a49b5); other.setBackgroundResource(patch);
             var unknown = page(c, 0x7f0a49b4); unknown.setBackground(new NinePatchDrawable("unverified-profile-picture"));
             c.enable();
-            check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+            check(MonetRuntimeChecks.filter(list.getBackground()) instanceof ColorMatrixColorFilter,
                     "friend-profile list must theme the actual shared upper-white/lower-gray patch");
-            float[] matrix = ((ColorMatrixColorFilter) list.getBackground().getColorFilter()).matrix;
+            float[] matrix = ((ColorMatrixColorFilter) MonetRuntimeChecks.filter(list.getBackground())).matrix;
             check(mapGray(matrix, nativeDark ? 25 : 255) == palette.color(Role.SURFACE), "profile avatar/name upper band uses surface");
             check(mapGray(matrix, nativeDark ? 17 : 237) == palette.color(Role.BACKGROUND) && matrix[18] == 1,
                     "profile bottom blank band uses background with unchanged alpha");
             check(((NinePatchDrawable) list.getBackground()).fixturePatch() == nativePatch && list.getPaddingBottom() == 4,
                     "existing nine-patch chunk, image identity and padding are retained");
-            check(template.newDrawable(c.app.getResources()).getColorFilter() == null, "shared native resource template remains untouched");
+            check(MonetRuntimeChecks.filter(template.newDrawable(c.app.getResources())) == null, "shared native resource template remains untouched");
             check(name.getTextColors().getDefaultColor() == palette.color(Role.ON_SURFACE)
                     && secondary.getTextColors().getDefaultColor() == palette.color(Role.ON_SURFACE_VARIANT),
                     "opaque profile patch supplies a known paired foreground surface even when mode is forced");
@@ -97,18 +97,18 @@ public final class MonetProfileBandChecks {
                     "only native action-blue text and explicit SVG filter are paired; image identity/alpha stay native");
             check(custom.getTextColors().getDefaultColor() == 0xffd35eaa && avatar.getDrawable() == portrait,
                     "custom profile text and portrait remain unchanged");
-            check(other.getBackground().getColorFilter() == null && unknown.getBackground().getColorFilter() == null,
+            check(MonetRuntimeChecks.filter(other.getBackground()) == null && MonetRuntimeChecks.filter(unknown.getBackground()) == null,
                     "unrelated hierarchy and unknown nine-patch content remain native");
             for (int cycle = 0; cycle < 20; cycle++) {
                 list.setBackgroundResource(nativeDark ? 0x7f08118b : 0x7f08118a); c.pump();
-                check(list.getBackground().getColorFilter() == null
+                check(MonetRuntimeChecks.filter(list.getBackground()) == null
                         && list.getBackground().getTintList().getDefaultColor() == palette.color(Role.BACKGROUND),
                         "verified transparent story patch preserves alpha and only changes its known bottom band");
                 check(name.getTextColors().getDefaultColor() == (nativeDark ? 0xffffffff : 0xff000000)
                         && glyph.d.getColorFilter() == nativeFilter && actionTitle.getTextColors().getDefaultColor() == nativeBlue,
                         "transparent story image never pretends to supply an opaque foreground contrast surface");
                 list.setBackgroundResource(patch); c.pump();
-                check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter, "native story exit reuses the exact opaque patch adapter");
+                check(MonetRuntimeChecks.filter(list.getBackground()) instanceof ColorMatrixColorFilter, "native story exit reuses the exact opaque patch adapter");
             }
             glyph.setAlpha(203); icon.setImageDrawable(glyph); c.pump();
             check(glyph.d.getAlpha() == 203 && glyph.getAlpha() == 255, "actual SVG Paint alpha is preserved independently from base Drawable getters");
@@ -126,7 +126,7 @@ public final class MonetProfileBandChecks {
             c.disable();
             check(icon.fixtureInvalidations > invalidations, "closing invalidates the current SVG holder without depending on its setter");
             check(glyph.d.getColorFilter() == nativeFilter && glyph.d.getAlpha() == 255, "close restores the exact native action filter and alpha");
-            check(list.tags() == 0 && list.getBackground().getColorFilter() == null
+            check(list.tags() == 0 && MonetRuntimeChecks.filter(list.getBackground()) == null
                     && name.getTextColors().getDefaultColor() == (nativeDark ? 0xffffffff : 0xff000000),
                     "disable restores native profile bands and foregrounds");
         }
@@ -164,7 +164,7 @@ public final class MonetProfileBandChecks {
             list.setBackgroundResource(drawableId);
             var firstPatch = ((NinePatchDrawable) list.getBackground()).fixturePatch();
             c.enable();
-            check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+            check(MonetRuntimeChecks.filter(list.getBackground()) instanceof ColorMatrixColorFilter,
                     "control profile patch has the two-band filter");
 
             resources.drawable(drawableId, new NinePatchDrawable("verified-profile-band"));
@@ -173,7 +173,7 @@ public final class MonetProfileBandChecks {
             list.setBackground(reloaded);
             c.app.configure();
             c.pump();
-            check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+            check(MonetRuntimeChecks.filter(list.getBackground()) instanceof ColorMatrixColorFilter,
                     "same profile resource ID redecoded with unchanged uiMode must retain its two-band filter");
         }
     }
@@ -183,7 +183,7 @@ public final class MonetProfileBandChecks {
             c.app.getResources().drawable(0x7f08118c, new NinePatchDrawable("profile-surfaces-off"));
             c.configuration.put(MonetSettings.SURFACES.id(), false);
             var list = page(c, 0x7f0a49b4); list.setBackgroundResource(0x7f08118c); c.enable();
-            check(list.getBackground().getColorFilter() == null, "surface switch remains independent");
+            check(MonetRuntimeChecks.filter(list.getBackground()) == null, "surface switch remains independent");
             list.setBackground(new ColorDrawable(0xffe04161)); c.pump(); c.disable();
             check(MonetRuntimeChecks.color(list) == 0xffe04161, "later native semantic background survives disable");
         }

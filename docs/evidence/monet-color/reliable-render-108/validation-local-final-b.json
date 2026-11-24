@@ -1,0 +1,234 @@
+{
+  "group": "local",
+  "baseline": "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+  "timeUTC": "2026-11-24T05:03:27.792098+00:00",
+  "inputCount": 1242,
+  "changedInputs": [],
+  "checks": [
+    {
+      "name": "old-background-native-first",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--background-ownership",
+        "native-first"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 17.789,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-background-native-first-final-b.log"
+    },
+    {
+      "name": "old-background-native-later",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--background-ownership",
+        "native-later"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 19.155,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-background-native-later-final-b.log"
+    },
+    {
+      "name": "old-background-tint-cleared",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--background-ownership",
+        "tint-cleared"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 21.544,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-background-tint-cleared-final-b.log"
+    },
+    {
+      "name": "old-background-selector-clear",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--background-ownership",
+        "selector-clear"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 25.171,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-background-selector-clear-final-b.log"
+    },
+    {
+      "name": "old-background-cached-detach",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--background-ownership",
+        "cached-detach"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 20.906,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-background-cached-detach-final-b.log"
+    },
+    {
+      "name": "old-background-null-generated",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--background-ownership",
+        "null-generated"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 20.333,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-background-null-generated-final-b.log"
+    },
+    {
+      "name": "old-cached-launcher",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--cached-mount",
+        "launcher"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 19.648,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-cached-launcher-final-b.log"
+    },
+    {
+      "name": "old-cached-standalone",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--cached-mount",
+        "standalone"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 19.221,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-cached-standalone-final-b.log"
+    },
+    {
+      "name": "old-detach-remove",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--deferred-detach",
+        "remove"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 20.443,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-detach-remove-final-b.log"
+    },
+    {
+      "name": "old-detach-bars",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--deferred-detach",
+        "bars"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 19.845,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-detach-bars-final-b.log"
+    },
+    {
+      "name": "old-detach-weak-owner",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--production-revision",
+        "e3fc6502feac43ec8ff032dae1f2a07bbb9589e7",
+        "--deferred-detach",
+        "weak-owner"
+      ],
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "passed": true,
+      "behavioralFailureVerified": true,
+      "seconds": 20.912,
+      "log": "docs/evidence/monet-color/reliable-render-108/old-detach-weak-owner-final-b.log"
+    },
+    {
+      "name": "project-full",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "behavioralFailureVerified": null,
+      "seconds": 122.918,
+      "log": "docs/evidence/monet-color/reliable-render-108/project-full-final-b.log"
+    },
+    {
+      "name": "host-contracts",
+      "command": [
+        "python3",
+        "scripts/check_monet_host_contracts.py",
+        "--host-root",
+        "/sdcard/Download/wechat8078_decoded",
+        "--record",
+        "/tmp/nice108-final-local-b.cYIjqt/host-3180.json"
+      ],
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "passed": true,
+      "behavioralFailureVerified": null,
+      "seconds": 1.283,
+      "log": "docs/evidence/monet-color/reliable-render-108/host-contracts-final-b.log"
+    }
+  ],
+  "allExpectedResults": true,
+  "boundaries": [
+    "No Gradle/APK build",
+    "No phone UI/system operation",
+    "No CI follow-up",
+    "Explicit JVM platform/native bodies, not ART/pixel proof",
+    "New version same-device long-run acceptance pending"
+  ]
+}

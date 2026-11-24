@@ -111,8 +111,8 @@ final class MonetChatPresentationChecks {
             check(host.getBackground() instanceof ColorDrawable fill && fill.getColor() == palette.color(Role.BACKGROUND),
                     "transparent list parent must cover the underlying gray");
             check(MonetRuntimeChecks.color(gray) == palette.color(Role.BACKGROUND), "separate story backdrop is themed");
-            check(list.getBackground().getColorFilter() instanceof ColorMatrixColorFilter, "hg patch keeps two-color geometry");
-            var matrix = ((ColorMatrixColorFilter) list.getBackground().getColorFilter()).matrix;
+            check(MonetRuntimeChecks.filter(list.getBackground()) instanceof ColorMatrixColorFilter, "hg patch keeps two-color geometry");
+            var matrix = ((ColorMatrixColorFilter) MonetRuntimeChecks.filter(list.getBackground())).matrix;
             check(mapGray(matrix, dark ? 25 : 255) == palette.color(Role.SURFACE), "hg upper band surface color");
             check(mapGray(matrix, dark ? 17 : 237) == palette.color(Role.BACKGROUND) && matrix[18] == 1,
                     "hg lower band background color, preserve alpha");
@@ -129,7 +129,7 @@ final class MonetChatPresentationChecks {
             c.pump();
             c.disable();
             check(host.getBackground() == null && list.getBackground() instanceof NinePatchDrawable
-                    && list.getBackground().getColorFilter() == null && MonetRuntimeChecks.color(gray) == nativeGray,
+                    && MonetRuntimeChecks.filter(list.getBackground()) == null && MonetRuntimeChecks.color(gray) == nativeGray,
                     "disable restores newest native layers");
         }
         System.out.println("PASS Me story light/dark layers, both bands, null transition and immersive handoff");
@@ -212,7 +212,7 @@ final class MonetChatPresentationChecks {
             check(sharedCard.getBackground().getTintList().getDefaultColor() == palette.color(Role.BUBBLE_INCOMING),
                     "shared app-message card selector is themed");
             check(back.getBackground().getTintList() != null, "illustrated packet back layer is themed");
-            check(art.getBackground().getColorFilter() instanceof PorterDuffColorFilter blend
+            check(MonetRuntimeChecks.filter(art.getBackground()) instanceof PorterDuffColorFilter blend
                     && blend.mode == PorterDuff.Mode.SRC_ATOP && art.getDrawable() == imageContent,
                     "verified cover receives a blend; independent image content is unchanged");
             check(sharedCard.getBackground().getTintList().isStateful(), "shared card keeps a distinct pressed appearance");

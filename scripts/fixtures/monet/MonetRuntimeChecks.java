@@ -32,6 +32,22 @@ public final class MonetRuntimeChecks {
     static void check(boolean condition, String reason) { if (!condition) throw new AssertionError(reason); }
     static int color(View view) { return ((ColorDrawable) view.getBackground()).getColor(); }
     static int text(TextView view) { return view.getTextColors().getDefaultColor(); }
+    /** Explicit test-side framework colour source, independent of the production helper. */
+    static android.graphics.ColorFilter filter(Drawable drawable) {
+        if (drawable instanceof NinePatchDrawable patch) return patch.getPaint().getColorFilter();
+        if (drawable instanceof BitmapDrawable bitmap) return bitmap.getPaint().getColorFilter();
+        if (drawable.getClass() == StateListDrawable.class) {
+            try {
+                Field field = android.graphics.drawable.DrawableContainer.DrawableContainerState.class.getDeclaredField("mColorFilter");
+                field.setAccessible(true);
+                var value = (android.graphics.ColorFilter) field.get(drawable.getConstantState());
+                if (value != null) return value;
+                Drawable current = drawable.getCurrent();
+                return current == null || current == drawable ? null : filter(current);
+            } catch (ReflectiveOperationException failure) { throw new AssertionError(failure); }
+        }
+        return drawable.getColorFilter();
+    }
     private static final class ProtectedRoot extends ViewGroup implements com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root {
         ProtectedRoot(Activity a) { super(a); }
     }

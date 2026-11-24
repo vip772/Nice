@@ -523,6 +523,18 @@ public final class g {
 
 SOURCES["android/widget/FrameLayout.java"] = '''package android.widget; public class FrameLayout extends android.view.ViewGroup { public FrameLayout(android.content.Context context) {super(context);} }'''
 
+SOURCES["com/tencent/mm/pluginsdk/ui/chat/ChattingUILayout.java"] = "package com.tencent.mm.pluginsdk.ui.chat; public class ChattingUILayout extends android.view.ViewGroup { public ChattingUILayout(android.content.Context c){super(c);} }"
+
+# Color/filter state propagation follows AOSP16 rather than a generic Drawable field.
+_background_spec = _importlib.spec_from_file_location("nice_native_background_doubles", _Path(__file__).with_name("native_backgrounds.py"))
+_background_platform = _importlib.module_from_spec(_background_spec)
+_background_spec.loader.exec_module(_background_platform)
+_background_platform.upgrade(SOURCES)
+_attach_spec = _importlib.spec_from_file_location("nice_native_attach_doubles", _Path(__file__).with_name("native_attach.py"))
+_attach_platform = _importlib.module_from_spec(_attach_spec)
+_attach_spec.loader.exec_module(_attach_platform)
+_attach_platform.upgrade(SOURCES)
+
 # Exact 3180 XML-constructor declaration. Attribute resolution and ART remain explicit doubles.
 SOURCES["android/util/AttributeSet.java"] = """package android.util;public interface AttributeSet {int getAttributeResourceValue(String namespace,String name,int fallback);}"""
 SOURCES["fixture/XmlBubbleAttributes.java"] = """package fixture;

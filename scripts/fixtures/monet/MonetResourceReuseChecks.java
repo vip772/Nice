@@ -63,7 +63,7 @@ public final class MonetResourceReuseChecks {
             var transparentState = transparent.getBackground().getConstantState();
             var preferenceState = preference.getBackground().getConstantState();
             c.enable();
-            check(opaque.getBackground().getColorFilter() instanceof ColorMatrixColorFilter, "baseline profile has two-band mapping");
+            check(MonetRuntimeChecks.filter(opaque.getBackground()) instanceof ColorMatrixColorFilter, "baseline profile has two-band mapping");
             check(transparent.getBackground().getTintList() != null && preference.getBackground().getTintList() != null,
                     "baseline transparent story and preference resources have verified mappings");
 
@@ -77,20 +77,20 @@ public final class MonetResourceReuseChecks {
                 transparent.setBackground(cloneNative(transparentState, c));
                 preference.setBackground(cloneNative(preferenceState, c));
                 c.pump();
-                check(opaque.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+                check(MonetRuntimeChecks.filter(opaque.getBackground()) instanceof ColorMatrixColorFilter,
                         "previously verified profile two-band patch remains recognized after templates replace its identity: " + round);
                 check(transparent.getBackground().getTintList() != null && preference.getBackground().getTintList() != null,
                         "previously verified transparent and preference patches survive native cache reuse: " + round);
             }
             check(resources.drawableLoads == loads, "native clone rebinds do not trigger resource decoding on draw/main");
             MonetSurfaceHandoff.suspendBackground(opaque);
-            check(opaque.getBackground().getColorFilter() == null, "handoff yields the original profile patch");
+            check(MonetRuntimeChecks.filter(opaque.getBackground()) == null, "handoff yields the original profile patch");
             MonetSurfaceHandoff.resumeBackground(opaque); c.pump();
-            check(opaque.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+            check(MonetRuntimeChecks.filter(opaque.getBackground()) instanceof ColorMatrixColorFilter,
                     "handoff after template replacement cannot lose profile provenance");
             c.configuration.put(MonetSettings.SEED.id(), "#386A20");
             MonetServices.configurePalette(c.app, c.configuration); c.pump();
-            check(opaque.getBackground().getColorFilter() instanceof ColorMatrixColorFilter,
+            check(MonetRuntimeChecks.filter(opaque.getBackground()) instanceof ColorMatrixColorFilter,
                     "changing palette reuses original verified profile identity rather than losing both bands");
             var unknown = new NinePatchDrawable("not-a-verified-native-resource");
             transparent.setBackground(unknown); c.pump();
@@ -99,9 +99,9 @@ public final class MonetResourceReuseChecks {
             var foreign = new View(c.activity); foreign.setBackground(cloneNative(transparentState, c)); c.root.addView(foreign); c.pump();
             check(foreign.getBackground().getTintList() == null, "transparent story role remains constrained to exact verified list hierarchy");
             c.disable();
-            check(opaque.getBackground().getColorFilter() == null && preference.getBackground().getTintList() == null,
+            check(MonetRuntimeChecks.filter(opaque.getBackground()) == null && preference.getBackground().getTintList() == null,
                     "close restores old native cache objects without modifying their templates");
-            check(opaqueState.newDrawable(resources).getColorFilter() == null && preferenceState.newDrawable(resources).getTintList() == null,
+            check(MonetRuntimeChecks.filter(opaqueState.newDrawable(resources)) == null && preferenceState.newDrawable(resources).getTintList() == null,
                     "verified native ConstantState templates stay unmodified");
         }
         System.out.println("PASS 24 profile/transparent/preference native reuses, scope/unknown protection, handoff, palette change and cleanup");
@@ -124,7 +124,7 @@ public final class MonetResourceReuseChecks {
                 target = new ViewGroup(c.activity); chat.addView(target);
             } else target = profile(c);
             Drawable conflicting = cloneNative(nativeA, c); target.setBackground(conflicting); c.pump();
-            check(target.getBackground() == conflicting && conflicting.getTintList() == null && conflicting.getColorFilter() == null,
+            check(target.getBackground() == conflicting && conflicting.getTintList() == null && MonetRuntimeChecks.filter(conflicting) == null,
                     "first cross-kind native identity conflict must remain UNKNOWN, card=" + cardConflict);
             check(originalView.getBackground().getTintList() == null,
                     "current resource conflict also releases an already owned old background");
@@ -143,7 +143,7 @@ public final class MonetResourceReuseChecks {
                             : order == 1 ? known : new NinePatchDrawable("missing-source"));
                     selector.addState(new int[0], order == 0 ? known : unknown);
                     var mixed = new View(c.activity); mixed.setBackground(selector); c.root.addView(mixed); c.pump();
-                    check(mixed.getBackground() == selector && selector.getTintList() == null && selector.getColorFilter() == null,
+                    check(mixed.getBackground() == selector && selector.getTintList() == null && MonetRuntimeChecks.filter(selector) == null,
                             "UNKNOWN cannot be hidden by missing/mismatched earlier selector leaves, order=" + order);
                 }
             }
@@ -242,7 +242,7 @@ public final class MonetResourceReuseChecks {
             card.setBackground(filtered); c.pump();
             check(decoy.getBackground().getTintList() == null && unknown.getBackground() == mixed && mixed.getTintList() == null,
                     "known card pixels outside chat and unknown selector leaves cannot borrow provenance");
-            check(card.getBackground() == filtered && filtered.getColorFilter() == nativeFilter,
+            check(card.getBackground() == filtered && MonetRuntimeChecks.filter(filtered) == nativeFilter,
                     "later native filter remains authoritative");
             card.setBackground(cloneNative(original, c)); c.pump(); c.disable();
             check(card.getBackground().getTintList() == null && original.newDrawable(resources).getTintList() == null,

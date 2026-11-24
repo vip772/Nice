@@ -1,0 +1,11 @@
+$ python3 scripts/check_monet.py --production-revision e3fc6502feac43ec8ff032dae1f2a07bbb9589e7 --cached-mount standalone
+Production sources: Git e3fc6502feac43ec8ff032dae1f2a07bbb9589e7 (archived core/runtime; current JVM fixtures)
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+cached mount standalone=true wrapped=false cycle=0 first=ff95ec69 layouts=1/1
+Exception in thread "main" java.lang.AssertionError: post-layout cache has paired colors before off-window recording
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetCachedMountChecks.paired(MonetCachedMountChecks.java:68)
+	at com.nice.mm.runtime.host.monet.MonetCachedMountChecks.mounts(MonetCachedMountChecks.java:133)
+	at com.nice.mm.runtime.host.monet.MonetCachedMountChecks.main(MonetCachedMountChecks.java:30)
+
+[exit code: 1]
