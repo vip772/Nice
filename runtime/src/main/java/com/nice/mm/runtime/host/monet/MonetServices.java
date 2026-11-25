@@ -1143,14 +1143,47 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         | (keyboard.isAttachedToWindow() ? 8 : 0) | (keyboard.isShown() ? 16 : 0)
                         | (!foreign(keyboard) ? 32 : 0);
                 traceSurface("visibility_callback_" + name, TRACE_SURFACE_WALLET, keyboard, 1, flags);
-                if (!active() || !onMain() || writing != 0
-                        || !keyboard.isAttachedToWindow() || !keyboard.isShown() || foreign(keyboard)) return;
-                Bars owner = windowFor(keyboard);
-                if (owner != null && !owner.stopped) {
-                    traceSurface("visible_accepted_" + name, TRACE_SURFACE_WALLET, keyboard, 1, flags);
-                    enqueue(keyboard, owner);
-                }
+                enqueueVisibleWallet(keyboard, keyboardType, "visible_accepted_" + name);
             });
+        }
+        // u() may return after revealing the keyboard shell but before the animated content
+        // child is made visible. Observe the exact 3180 animation-start callbacks that perform
+        // that visibility change; this is an event boundary, not a delayed retry or frame poll.
+        installWalletAnimationStartObservation(keyboardType, "gy5.e", "onAnimationStart",
+                android.animation.Animator.class, "d", "e");
+        installWalletAnimationStartObservation(keyboardType, "gy5.j", "onAnimationStart",
+                android.view.animation.Animation.class, null, "b");
+    }
+    private void installWalletAnimationStartObservation(Class<?> keyboardType, String listenerName, String methodName,
+                                                        Class<?> parameter, String bridgeFieldName, String keyboardFieldName) throws Exception {
+        Class<?> listenerType = Class.forName(listenerName, false, application.getClassLoader());
+        Method started = listenerType.getDeclaredMethod(methodName, parameter);
+        if (started.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(started.getModifiers()))
+            throw new NoSuchMethodException("3180 " + listenerName + "." + methodName + " contract");
+        Field bridge = bridgeFieldName == null ? null : listenerType.getDeclaredField(bridgeFieldName);
+        Class<?> ownerType = bridge == null ? listenerType : bridge.getType();
+        Field keyboard = ownerType.getDeclaredField(keyboardFieldName);
+        if (keyboard.getType() != keyboardType) throw new NoSuchFieldException("3180 " + listenerName + " keyboard owner contract");
+        if (bridge != null) bridge.setAccessible(true);
+        keyboard.setAccessible(true);
+        feature.after(started, call -> {
+            try {
+                Object owner = bridge == null ? call.receiver() : bridge.get(call.receiver());
+                enqueueVisibleWallet(keyboard.get(owner), keyboardType, "animation_visible_" + listenerName.replace('.', '_'));
+            } catch (IllegalAccessException failure) { feature.report(failure); }
+        });
+    }
+    private void enqueueVisibleWallet(Object candidate, Class<?> keyboardType, String event) {
+        if (!active() || !onMain() || writing != 0 || !keyboardType.isInstance(candidate)
+                || !(candidate instanceof View keyboard) || !keyboard.isAttachedToWindow()
+                || !keyboard.isShown() || foreign(keyboard)) return;
+        Bars owner = windowFor(keyboard);
+        if (owner != null && !owner.stopped) {
+            traceSurface(event, TRACE_SURFACE_WALLET, keyboard, 1,
+                    (active() ? 1 : 0) | (onMain() ? 2 : 0) | (writing == 0 ? 4 : 0)
+                            | (keyboard.isAttachedToWindow() ? 8 : 0) | (keyboard.isShown() ? 16 : 0)
+                            | (!foreign(keyboard) ? 32 : 0));
+            enqueue(keyboard, owner);
         }
     }
 

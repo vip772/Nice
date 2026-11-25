@@ -190,23 +190,37 @@ public final class MonetSceneBoundaryChecks {
                 keyboard.setVisibility(View.GONE);
                 var label = new TextView(c.activity);
                 label.setTextColor(0xff000000);
-                keyboard.addView(label);
+                keyboard.w.addView(label);
                 dialogRoot.addView(keyboard);
                 manager.addView(dialogRoot, new ViewGroup.LayoutParams(-1, -1));
                 dialogRoot.getViewTreeObserver().draw();
-                check(((ColorDrawable) keyboard.getBackground()).getColor() == 0xfff7f7f7,
+                check(((ColorDrawable) keyboard.w.getBackground()).getColor() == 0xfff7f7f7,
                         "hidden dialog wallet keyboard is not painted before it becomes visible");
                 check(label.getTextColors().getDefaultColor() == 0xff000000,
                         "hidden dialog wallet keyboard descendants retain their native colors");
                 keyboard.getClass().getMethod(entry).invoke(keyboard);
                 c.pump();
-                check(((ColorDrawable) keyboard.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
-                        "WcPayKeyboard." + entry + " schedules the attached dialog keyboard subtree");
+                if (entry.equals("u")) {
+                    check(((ColorDrawable) keyboard.w.getBackground()).getColor() == 0xfff7f7f7
+                                    && label.getTextColors().getDefaultColor() == 0xff000000,
+                            "u() shell callback must not claim its still-hidden animated content was painted");
+                    var bridge = new gy5.g(keyboard);
+                    new gy5.e(bridge).onAnimationStart(new android.animation.Animator());
+                    c.pump();
+                    keyboard.w.setBackground(new ColorDrawable(0xfff7f7f7));
+                    keyboard.w.setVisibility(View.GONE);
+                    new gy5.j(keyboard).onAnimationStart(new android.view.animation.Animation());
+                    c.pump();
+                    check(((ColorDrawable) keyboard.w.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
+                            "legacy keyboard animation visibility boundary queues its subtree");
+                }
+                check(((ColorDrawable) keyboard.w.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
+                        "WcPayKeyboard." + entry + " or its content-visible boundary queues the dialog subtree");
                 check(label.getTextColors().getDefaultColor() == PALETTE.color(Role.ON_SURFACE),
                         "dialog wallet keyboard key/content text is themed with its panel");
                 manager.removeView(dialogRoot);
                 Handler.drain();
-                check(((ColorDrawable) keyboard.getBackground()).getColor() == 0xfff7f7f7
+                check(((ColorDrawable) keyboard.w.getBackground()).getColor() == 0xfff7f7f7
                                 && label.getTextColors().getDefaultColor() == 0xff000000,
                         "dialog keyboard window removal compare-restores its native state");
                 c.disable();
