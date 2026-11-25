@@ -1,3 +1,4 @@
+> Nice 1.0.113（122）：根据用户验收，1.0.112 加号／红包／转账首次打开通过，表情面板仍需拖动；补齐表情面板后代真实变为 VISIBLE 后重入既有窗口队列。复用已安装的 AOSP View.setVisibility(I)V 成功观察，最多 MAX_ROOTS 个弱面板引用，隐藏／脱离／失效时清理；不新增 Hook、轮询、延时重刷、逐帧扫描或全窗口扫描。隐藏表情页后代转为 VISIBLE 后重入队列的 JVM 首屏回归通过。新版实机 ART／真实像素仍待验收；见 docs/evidence/monet-color/emoji-late-visibility/REVIEW.md。未运行 Gradle／APK。
 > Nice 1.0.112（121）：针对用户反馈1.0.111的加号／表情面板需拖动、红包／转账需点数字才上色，基于既有3180设备日志支付目标首次target_hidden、后续v()后毫秒级apply，收窄修复为：仅精确识别的微信加号／表情／WcPayKeyboard子树在入口裁剪阶段对attached+shown节点预先着色；另加FeatureContext管理的AOSP View.setVisibility(I)V成功观察，在待处理键盘期间捕获后代真实VISIBLE写入后重新入队。隐藏节点及其他离屏列表仍按原规则排除，关闭清空弱引用；无轮询、延时重刷或逐帧额度。31修改／26after／60句柄／62资源槽，4MiB／2048／32及绘制额度不变。旧日志不是1.0.111新版本采证，修复版ART／首帧像素仍待验收。代码、证据限制及后续独立UI接入门禁见[本轮审查](docs/evidence/monet-color/delayed-surface-trace/REVIEW.md)。最终JVM与SDK/API102检查及提交推送待完成；未运行Gradle／APK。
 
 

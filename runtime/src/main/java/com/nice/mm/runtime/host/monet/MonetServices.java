@@ -291,6 +291,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final ReferenceQueue<View> collectedViews = new ReferenceQueue<>();
     private final ArrayList<Bars> windows = new ArrayList<>();
     private final ArrayList<WeakReference<View>> pendingWalletVisibility = new ArrayList<>(4);
+    private final ArrayList<WeakReference<View>> pendingEmojiVisibility = new ArrayList<>(4);
     private final ArrayList<ExitWatch> exitWatches = new ArrayList<>();
     private boolean exitWatchRefused;
     private final ArrayList<WeakReference<Activity>> activeActivities = new ArrayList<>(16);
@@ -964,6 +965,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     || !chatEmojiPanelType.isInstance(panel) || !panel.isAttachedToWindow()
                     || !inChat(panel) || foreign(panel)) return;
             traceSurface("visible_accepted", TRACE_SURFACE_EMOJI, panel, visibility, flags);
+            rememberPendingEmoji(panel);
             refresh(panel);
         });
     }
@@ -1206,8 +1208,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     /** Catch the actual inner keyboard visibility write, which can occur after the u()/v() shell callback. */
     private void walletDescendantVisibilityChanged(com.nice.mm.core.feature.FeatureInvocation call) {
-        if (!active() || writing != 0 || !onMain() || pendingWalletVisibility.isEmpty()
+        if (!active() || writing != 0 || !onMain()
                 || !(call.receiver() instanceof View changed) || !(call.argument(0) instanceof Integer visibility)) return;
+        emojiDescendantVisibilityChanged(changed, visibility);
+        if (pendingWalletVisibility.isEmpty()) return;
         for (var iterator = pendingWalletVisibility.iterator(); iterator.hasNext();) {
             View keyboard = iterator.next().get();
             if (keyboard == null || !keyboard.isAttachedToWindow()) { iterator.remove(); continue; }
@@ -1220,6 +1224,36 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             Bars owner = windowFor(keyboard);
             if (owner != null && !owner.stopped) enqueue(keyboard, owner);
             iterator.remove();
+        }
+    }
+
+    /**
+     * A native emoji panel can reveal its initially hidden page descendants after the panel's
+     * own VISIBLE callback. Keep only weak references to currently visible, exact chat panels;
+     * their real descendant VISIBLE writes re-enter the same bounded window queue.
+     */
+    private void rememberPendingEmoji(View panel) {
+        pendingEmojiVisibility.removeIf(reference -> reference.get() == null || reference.get() == panel);
+        if (pendingEmojiVisibility.size() >= MAX_ROOTS) pendingEmojiVisibility.remove(0);
+        pendingEmojiVisibility.add(new WeakReference<>(panel));
+    }
+    private void emojiDescendantVisibilityChanged(View changed, int visibility) {
+        if (pendingEmojiVisibility.isEmpty()) return;
+        for (var iterator = pendingEmojiVisibility.iterator(); iterator.hasNext();) {
+            View panel = iterator.next().get();
+            if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()
+                    || !chatEmojiPanelType.isInstance(panel) || !inChat(panel) || foreign(panel)) {
+                iterator.remove();
+                continue;
+            }
+            if (changed == panel) {
+                if (visibility != View.VISIBLE) iterator.remove();
+                continue;
+            }
+            if (visibility != View.VISIBLE || !changed.isShown() || foreign(changed)
+                    || !withinWindow(changed, panel)) continue;
+            Bars owner = windowFor(panel);
+            if (owner != null && !owner.stopped) enqueue(panel, owner);
         }
     }
 
@@ -4972,6 +5006,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         retainedBytes = 0;
         windows.clear();
         pendingWalletVisibility.clear();
+        pendingEmojiVisibility.clear();
         exitWatchRefused = false;
         cleaned = true;
     }

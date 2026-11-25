@@ -41,9 +41,9 @@ public final class MonetFirstVisibleChecks {
             case "hidden" -> hidden();
             case "quota" -> quota();
             case "boundaries" -> boundaries();
-            case "panels" -> { panel(false); panel(true); panelBoundaries(); }
+            case "panels" -> { panel(false); panel(true); emojiLateVisibility(); panelBoundaries(); }
             case "plus-panel" -> panel(false);
-            case "emoji-panel" -> panel(true);
+            case "emoji-panel" -> { panel(true); emojiLateVisibility(); }
             case "panel-boundaries" -> panelBoundaries();
             default -> throw new IllegalArgumentException("unknown suite");
         }
@@ -222,8 +222,28 @@ public final class MonetFirstVisibleChecks {
         }
         System.out.println("PASS " + (emoji ? "emoji" : "plus") + " panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close");
     }
+    private static void emojiLateVisibility() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var chat = new ChattingUILayout(c.activity); chat.setId(0x7f0a49c5); c.root.addView(chat);
+            Panel panel = panel(c, true, chat);
+            var page = new ViewGroup(c.activity); page.setVisibility(View.GONE); panel.view.addView(page);
+            var label = new TextView(c.activity); label.setTextColor(0xff000000); page.addView(label);
+            c.enable(); c.root.getViewTreeObserver().draw();
+            panel.show.run(); c.root.getViewTreeObserver().draw();
+            int nativeText = MonetRuntimeChecks.text(label);
+            check(nativeText == 0xff000000, "hidden emoji page is not colored during panel's first scan");
+            page.setVisibility(View.VISIBLE); c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE),
+                    "emoji page's real VISIBLE event requeues the active panel");
+            c.disable();
+            check(MonetRuntimeChecks.text(label) == nativeText, "late emoji page compare-restores on close");
+        }
+        System.out.println("PASS emoji late child visibility: hidden on first scan, recolored after native VISIBLE event");
+    }
 
     private static void panelBoundaries() throws Exception {
+
         for (boolean emoji : new boolean[]{false, true}) try (var c = new MonetRuntimeChecks.Case()) {
             settings(c);
             var chat = new ChattingUILayout(c.activity); chat.setId(0x7f0a49c5); c.root.addView(chat);
