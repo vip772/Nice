@@ -25,6 +25,8 @@ methods = [
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->onAttachedToWindow()V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->C1(I)V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->s2(IZI)V',
+'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->u2(ZLjava/lang/Runnable;I)V',
+'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->v2(ZLjava/lang/Runnable;)V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->Q(IZI)V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->n2()V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->getYFromBottom()I',
@@ -45,6 +47,7 @@ methods = [
 'Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarBackgroundColor(I)V',
 ]
 fields = [
+'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->f:Lcom/tencent/mm/pluginsdk/ui/ChatFooterPanel;',
 'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->p0:I',
 'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->W:Z',
 'Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->C:I',

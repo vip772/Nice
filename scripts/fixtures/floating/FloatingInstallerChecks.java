@@ -27,9 +27,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /** Actual production installers and owners. Only Android, host and API102 entry bodies are doubles. */
 public final class FloatingInstallerChecks {
     private static final String HEADER = "floating_chat_header", FOOTER = "floating_chat_footer";
-    private static final Map<Executable, XposedInterface.Hooker> hooks = new LinkedHashMap<>();
+    static final Map<Executable, XposedInterface.Hooker> hooks = new LinkedHashMap<>();
     private static int attempts, failAt = -1;
-    private static Executable failedUnhook;
+    static Executable failedUnhook;
     private static int installerCases, failureCases, recoveryCases;
 
     private static void check(boolean value, String text) { if (!value) throw new AssertionError(text); }
@@ -63,7 +63,7 @@ public final class FloatingInstallerChecks {
             });
         });
     }
-    private static Object field(Object owner, String name) throws Exception {
+    static Object field(Object owner, String name) throws Exception {
         for (Class<?> type = owner.getClass(); type != null; type = type.getSuperclass()) {
             try { Field f = type.getDeclaredField(name); f.setAccessible(true); return f.get(owner); }
             catch (NoSuchFieldException ignored) { }
@@ -88,7 +88,7 @@ public final class FloatingInstallerChecks {
             throw next;
         }
     }
-    private static Object owner(FeatureContext context, String suffix) throws Exception {
+    static Object owner(FeatureContext context, String suffix) throws Exception {
         Object session = field(context, "session"), scope = field(session, "resources");
         for (Object wrapper : (Iterable<?>) field(scope, "resources")) {
             for (Field member : wrapper.getClass().getDeclaredFields()) {
@@ -99,7 +99,7 @@ public final class FloatingInstallerChecks {
         }
         throw new AssertionError("Actual installed owner not held in FeatureContext: " + suffix);
     }
-    private static Object invoke(Method method, Object receiver, Object[] args, Callable<Object> body) throws Throwable {
+    static Object invoke(Method method, Object receiver, Object[] args, Callable<Object> body) throws Throwable {
         XposedInterface.Hooker hook = hooks.get(method);
         check(hook != null, "Exact native target installed " + method);
         int[] calls = {0};
@@ -132,7 +132,7 @@ public final class FloatingInstallerChecks {
     private static FeatureDefinition definition(String id) {
         return FeatureDefinitions.all().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow();
     }
-    private static final class Session implements AutoCloseable {
+    static final class Session implements AutoCloseable {
         final List<Throwable> errors = new CopyOnWriteArrayList<>();
         final RuntimeServices services = new RuntimeServices(api(), errors::add);
         final FeatureRegistry registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
@@ -153,7 +153,8 @@ public final class FloatingInstallerChecks {
                 else FloatingExtensionFeature.installFooter(context, app);
             });
         }
-        void set(String id, boolean enabled) { values.put(definition(id).enabled().id(), enabled); registry.apply(values, 3180); }
+        void apply() { registry.apply(values, 3180); }
+        void set(String id, boolean enabled) { values.put(definition(id).enabled().id(), enabled); apply(); }
         void enabled(String id) { check("ENABLED".equals(registry.states().get(id)), "Installer enabled " + registry.states() + errors); }
         ResourceBudget handles() throws Exception { return (ResourceBudget) field(services, "handles"); }
         void disableAll() {
@@ -182,16 +183,16 @@ public final class FloatingInstallerChecks {
                     check(hooks.isEmpty(), "Default-off installs nothing");
                     session.set(first, true); session.enabled(first);
                     check(hooks.size() == (first.equals(HEADER) ? 11 : 13), "Exact single native count");
-                    check(session.handles().used(first) == (first.equals(HEADER) ? 13 : 15), "Exact single per-owner handles");
+                    check(session.handles().used(first) == (first.equals(HEADER) ? 13 : 16), "Exact single per-owner handles");
                     check(session.handles().used("floating_surface_sharing") == (first.equals(HEADER) ? 3 : 2)
-                            && session.handles().used() == (first.equals(HEADER) ? 16 : 17),
+                            && session.handles().used() == (first.equals(HEADER) ? 16 : 18),
                         "Single owner handles plus exact shared physical handles");
                     session.set(second, true); session.enabled(second);
                     check(hooks.size() == 22, "Combined Header11+Footer13-2shared =22 physical hooks");
-                    check(session.handles().used(HEADER) == 13 && session.handles().used(FOOTER) == 15,
-                        "Actual production Header13/Footer15 owner handle reservations");
-                    check(session.handles().used("floating_surface_sharing") == 3 && session.handles().used() == 31,
-                        "Three shared physical handles plus28 owner handles");
+                    check(session.handles().used(HEADER) == 13 && session.handles().used(FOOTER) == 16,
+                        "Actual production Header13/Footer16 owner handle reservations");
+                    check(session.handles().used("floating_surface_sharing") == 3 && session.handles().used() == 32,
+                        "Three shared physical handles plus29 owner handles");
                     String closes = firstClosesFirst ? first : second, remains = closes.equals(HEADER) ? FOOTER : HEADER;
                     session.set(closes, false); Handler.drain(); session.set(closes, false);
                     check(hooks.size() == (remains.equals(HEADER) ? 11 : 13), "Closing one owner retains exact other target set");
@@ -200,7 +201,7 @@ public final class FloatingInstallerChecks {
                 }
             }
         }
-        System.out.println("PASS actual installers:80 combined two-enable/two-close order cycles; Header11 physical/13 owner+3 shared=16 general handles; Footer13 physical/15 owner+2 shared=17 general handles; combined22 physical/28 owner+3 shared=31 general handles");
+        System.out.println("PASS actual installers:80 combined two-enable/two-close order cycles; Header11 physical/13 owner+3 shared=16 general handles; Footer13 physical/16 owner+2 shared=18 general handles; combined22 physical/29 owner+3 shared=32 general handles");
     }
     private static void installationFailures() throws Exception {
         for (String id : List.of(HEADER, FOOTER)) for (int failure = 1; failure <= (id.equals(HEADER) ? 11 : 13); failure++) {

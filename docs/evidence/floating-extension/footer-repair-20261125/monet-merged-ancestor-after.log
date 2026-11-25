@@ -1,0 +1,9 @@
+Production sources: working tree
+(source unavailable)
+(source unavailable)
+(source unavailable)
+/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java:0: error: error while writing BoundedStateMap: could not create parent directories
+[10.854s][warning][os,thread] Failed to start thread "G1 Refine#3" - pthread_create failed (ENOSYS) for attributes: stacksize: 2040k, guardsize: 4k, detached.
+[10.854s][warning][gc       ] Failed to create refinement thread 3, no more OS threads
+1 error
+Fatal Error: Cannot close compiler resources

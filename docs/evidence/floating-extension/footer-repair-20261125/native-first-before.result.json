@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_monet.py",
+    "--production-revision",
+    "f24d279",
+    "--footer-palette",
+    "first-frame"
+  ],
+  "exit_code": 1,
+  "started": "2026-11-25T11:55:23.855722+00:00",
+  "seconds": 22.71,
+  "production_revision": "f24d2791738c30014ac36538f7479c5803cd3941",
+  "fixture_sha256": "450906e7519e568ac29fbd64336cc5bef7eb2dd556ffa16555264a7987127153"
+}

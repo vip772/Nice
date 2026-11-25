@@ -1,0 +1,12 @@
+{
+  "name": "host-recovery",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_host_recovery_signals.py"
+  ],
+  "exit_code": 0,
+  "seconds": 14.42,
+  "started": "2026-11-25T13:19:32.590466+00:00",
+  "finished": "2026-11-25T13:19:47.005971+00:00"
+}

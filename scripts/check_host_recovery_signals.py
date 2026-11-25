@@ -40,7 +40,83 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 public final class HostRecoveryChecks {
  static void check(boolean value) { if(!value) throw new AssertionError(); }
+ static void await(CountDownLatch latch) {
+  try { if(!latch.await(3,TimeUnit.SECONDS)) throw new AssertionError("Timed out waiting for controlled lifecycle boundary"); }
+  catch(InterruptedException failure) { Thread.currentThread().interrupt(); throw new AssertionError(failure); }
+ }
+ static void cleanupTokens() {
+  var absent=HostRecoverySignals.uiCleanupToken();
+  var firstApp=new Application();var firstCalls=new AtomicInteger();
+  var first=HostRecoverySignals.open(firstApp,()->false,firstCalls::incrementAndGet);
+  var firstToken=HostRecoverySignals.uiCleanupToken();
+  HostRecoverySignals.uiCleanupCompleted(absent);check(firstCalls.get()==0);
+  // Capture before the first Activity resume, while needed is still false.
+  HostRecoverySignals.uiCleanupCompleted(firstToken);check(firstCalls.get()==1);
+  var secondApp=new Application();var secondCalls=new AtomicInteger();
+  var second=HostRecoverySignals.open(secondApp,()->false,secondCalls::incrementAndGet);
+  var secondToken=HostRecoverySignals.uiCleanupToken();
+  first.onActivityResumed(new android.app.Activity());
+  HostRecoverySignals.uiCleanupCompleted(firstToken);
+  check(firstCalls.get()==1 && secondCalls.get()==0);
+  first.close();HostRecoverySignals.uiCleanupCompleted(secondToken);check(secondCalls.get()==1);
+  var broken=new Application();broken.failRegister=true;
+  try { HostRecoverySignals.open(broken,()->false,()->{throw new AssertionError();});throw new AssertionError(); }
+  catch(IllegalStateException expected) { }
+  HostRecoverySignals.uiCleanupCompleted(secondToken);check(secondCalls.get()==2);
+  second.close();HostRecoverySignals.uiCleanupCompleted(secondToken);check(secondCalls.get()==2);
+  var rejecting=HostRecoverySignals.open(new Application(),()->false,()->{throw new RejectedExecutionException();});
+  HostRecoverySignals.uiCleanupCompleted(HostRecoverySignals.uiCleanupToken());rejecting.close();
+ }
+ static void cleanupBeforeFailedPublication() throws Exception {
+  var enabled=new SettingKey<Boolean>("cleanup.enabled","cleanup",Boolean.class,false,1,BackupPolicy.INCLUDE,v->true);
+  var parameter=new SettingKey<Integer>("cleanup.parameter","cleanup",Integer.class,0,1,BackupPolicy.INCLUDE,v->true);
+  var schema=new ConfigSchema(List.of(enabled,parameter));
+  var probed=new CountDownLatch(1);var release=new CountDownLatch(1);var done=new AtomicBoolean();
+  var probes=new AtomicInteger();
+  var oldUi=new com.nice.mm.core.lifecycle.DeferredCleanup() {
+   public void close() { }
+   public boolean cleanupComplete() {
+    boolean ready=done.get();
+    // close() retains it once; enable() probes again, then main completes before FAILED is published.
+    if(probes.incrementAndGet()==2) {probed.countDown();await(release);}
+    return ready;
+   }
+  };
+  FeatureResources resources=new FeatureResources() {
+   public com.nice.mm.core.lifecycle.TaskOwner tasks(String id,java.util.function.Consumer<Throwable> errors) {throw new AssertionError();}
+   public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(String id) {throw new AssertionError();}
+   public AutoCloseable own(String id,AutoCloseable handle) {return handle;}
+   public AutoCloseable observe(java.lang.reflect.Executable method,String id,java.util.function.Consumer<java.lang.reflect.Executable> callback) {throw new AssertionError();}
+  };
+  var registry=new FeatureRegistry(schema,resources,"com.tencent.mm",failure->{throw new AssertionError(failure);});
+  var installs=new AtomicInteger();
+  registry.register(new FeatureDefinition("cleanup","Cleanup","","cleanup",enabled,List.of(enabled,parameter),Set.of("com.tencent.mm"),Set.of(3180L),2),context->{
+   if(installs.incrementAndGet()==1) context.own(oldUi);
+  });
+  registry.apply(Map.of(enabled.id(),true),3180L);check(!registry.needsRecovery());
+  var next=Map.<String,Object>of(enabled.id(),true,parameter.id(),1);
+  var refreshed=new CountDownLatch(1);var applies=new AtomicInteger();var sawFailed=new AtomicBoolean();
+  var failures=new ConcurrentLinkedQueue<Throwable>();
+  var control=new ControlScheduler(8,()->{},failures::add);
+  Runnable apply=()->{
+   int attempt=applies.incrementAndGet();registry.apply(next,3180L);
+   if(attempt==1) sawFailed.set("FAILED".equals(registry.states().get("cleanup")) && registry.needsRecovery());
+   if(attempt==2) refreshed.countDown();
+  };
+  var signals=HostRecoverySignals.open(new Application(),registry::needsRecovery,()->control.submit("refresh",apply));
+  var token=HostRecoverySignals.uiCleanupToken();
+  try {
+   control.submit("refresh",apply);await(probed);
+   check(!registry.needsRecovery());done.set(true);
+   HostRecoverySignals.uiCleanupCompleted(token);release.countDown();await(refreshed);
+   check(sawFailed.get() && installs.get()==2 && applies.get()==2 && !registry.needsRecovery());
+   check("ENABLED".equals(registry.states().get("cleanup")) && failures.isEmpty());
+  } finally {
+   release.countDown();signals.close();control.close();check(control.awaitTermination(3,TimeUnit.SECONDS));registry.close();
+  }
+ }
  public static void main(String[] args) throws Exception {
+  cleanupTokens();cleanupBeforeFailedPublication();
   var enabled=new SettingKey<Boolean>("test.enabled","test",Boolean.class,false,1,BackupPolicy.INCLUDE,v->true);
   var schema=new ConfigSchema(List.of(enabled));
   var services=new FeatureContextChecks.Services();
@@ -58,6 +134,18 @@ public final class HostRecoveryChecks {
   unavailable.set(true); old.requestReinstallation(); registry.apply(on,3180L);
   check(!old.isActive() && registry.needsRecovery() && attempts.get()==2 && releases.get()==2);
   var app=new Application(); var refreshes=new AtomicInteger();
+  // The fixed weak replay slot follows real resume identity and retires exactly.
+  var replay=HostRecoverySignals.open(app,()->false,()->{throw new AssertionError();});
+  var firstActivity=new android.app.Activity();var nextActivity=new android.app.Activity();
+  check(HostRecoverySignals.resumedActivity()==null);
+  replay.onActivityResumed(firstActivity);check(HostRecoverySignals.resumedActivity()==firstActivity);
+  replay.onActivityResumed(nextActivity);replay.onActivityPaused(firstActivity);
+  check(HostRecoverySignals.resumedActivity()==nextActivity);
+  replay.onActivityStopped(nextActivity);check(HostRecoverySignals.resumedActivity()==null);
+  replay.onActivityResumed(firstActivity);replay.onActivityDestroyed(firstActivity);
+  check(HostRecoverySignals.resumedActivity()==null);
+  replay.onActivityResumed(firstActivity);replay.close();replay.onActivityResumed(nextActivity);
+  check(HostRecoverySignals.resumedActivity()==null);app.registrations=app.removals=0;
   var configUnavailable=new AtomicBoolean(false);
   var signals=HostRecoverySignals.open(app,()->configUnavailable.get() || registry.needsRecovery(),()->{refreshes.incrementAndGet();registry.apply(on,3180L);configUnavailable.set(false);});
   var late=app.listener;
@@ -91,10 +179,11 @@ public final class HostRecoveryChecks {
   check(entered.await(2,TimeUnit.SECONDS));
   var burst=new Application();
   var merge=HostRecoverySignals.open(burst,()->true,()->scheduler.submit("refresh",()->{count.incrementAndGet();ran.countDown();}));
-  for(int i=0;i<700;i++) burst.listener.onActivityResumed(null);
+  var mergeToken=HostRecoverySignals.uiCleanupToken();
+  for(int i=0;i<700;i++) {burst.listener.onActivityResumed(null);HostRecoverySignals.uiCleanupCompleted(mergeToken);}
   unblock.countDown(); check(ran.await(2,TimeUnit.SECONDS));
   merge.close(); scheduler.close(); check(count.get()==1);
-  System.out.println("PASS: real registry failure/recovery generations, idle gate, late callbacks, unregister retry, register rollback and 700-event control merge; Android lifecycle is substituted");
+  System.out.println("PASS: weak runtime cleanup tokens, completion-before-FAILED registry race with coalesced successor, failure/recovery generations, idle gate, late callbacks, unregister retry, register rollback and 700 paired resume/cleanup events merged; Android lifecycle is substituted");
  }
 }''',
 }

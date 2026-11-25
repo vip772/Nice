@@ -1,0 +1,10 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS plus panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close
+PASS emoji panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close
+PASS plus late child visibility: hidden on first scan, recolored after native VISIBLE event
+PASS emoji late child visibility: hidden on first scan, recolored after native VISIBLE event
+PASS merged clipped-ancestor plus path: 20 lifecycles, hidden/sibling isolation, stable frames, close
+PASS merged clipped-ancestor emoji path: 20 lifecycles, hidden/sibling isolation, stable frames, close
+PASS 1000 non-chat attaches: at most three total parent reads, zero window probes or color journal growth
+PASS panel scope/stopped/quota/event-only retry/native later-write boundaries and unrelated attach budget

@@ -1,0 +1,92 @@
+{
+  "base": "f24d2791738c30014ac36538f7479c5803cd3941",
+  "version": "1.0.119",
+  "version_code": 128,
+  "results": [
+    {
+      "name": "sdk-immersive",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exit_code": 0,
+      "seconds": 477.17,
+      "started": "2026-11-25T13:07:05.609512+00:00",
+      "finished": "2026-11-25T13:15:02.779825+00:00"
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-footer-repair-final-o_tkfd78/sdk",
+        "--work",
+        "/tmp/nice-footer-repair-final-o_tkfd78/install"
+      ],
+      "exit_code": 0,
+      "seconds": 67.28,
+      "started": "2026-11-25T13:15:07.356433+00:00",
+      "finished": "2026-11-25T13:16:14.636997+00:00"
+    },
+    {
+      "name": "floating-header",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-footer-repair-final-o_tkfd78/sdk",
+        "--work",
+        "/tmp/nice-footer-repair-final-o_tkfd78/header"
+      ],
+      "exit_code": 0,
+      "seconds": 159.81,
+      "started": "2026-11-25T13:16:17.223608+00:00",
+      "finished": "2026-11-25T13:18:57.032619+00:00"
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-footer-repair-final-o_tkfd78/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 30.33,
+      "started": "2026-11-25T13:18:59.429137+00:00",
+      "finished": "2026-11-25T13:19:29.759741+00:00"
+    },
+    {
+      "name": "host-recovery",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_host_recovery_signals.py"
+      ],
+      "exit_code": 0,
+      "seconds": 14.42,
+      "started": "2026-11-25T13:19:32.590466+00:00",
+      "finished": "2026-11-25T13:19:47.005971+00:00"
+    },
+    {
+      "name": "database-startup",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_host_database_startup.py"
+      ],
+      "exit_code": 1,
+      "seconds": 12.25,
+      "started": "2026-11-25T13:19:49.426107+00:00",
+      "finished": "2026-11-25T13:20:01.677355+00:00"
+    }
+  ],
+  "input_count": 1256,
+  "inputs_unchanged": true,
+  "all_passed": false
+}

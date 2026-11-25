@@ -890,13 +890,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void markChatMount(View child) {
-        if (!bubbles || !text || !child.isAttachedToWindow() || foreign(child)) return;
+        if ((!bubbles && !surfaces) || !text || !child.isAttachedToWindow() || foreign(child)) return;
+        if (!bubbles && child instanceof ViewGroup group && isChatListType(group)) return;
         Bars owner = resolveWindow(child);
         if (owner == null || owner.stopped) return;
         View decor = owner.decor.get();
         View ancestor = child.getParent() instanceof View parent ? parent : null;
         for (int depth = 0; ancestor != null && depth < MAX_DEPTH; depth++) {
             if (ancestor instanceof ViewGroup group && isChatListType(group) && inChat(group)) {
+                if (!bubbles) return; // Surface-only footer discovery never probes message rows.
                 if (owner.layoutChatList != null && owner.layoutChatList.get() == group && batchChatList(group, decor)) return;
                 child = group; // A new parent list is the identity hint, not another walk of the row subtree.
                 break;
@@ -905,13 +907,34 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             ancestor = ancestor.getParent() instanceof View parent ? parent : null;
         }
         if (!(child instanceof ViewGroup)) return;
+        rememberChatMount(owner, child);
+    }
+
+    private void rememberChatMount(Bars owner, View child) {
+        View decor = owner.decor.get();
+        if (decor == null || owner.stopped || owner.removed) return;
         View previous = owner.pendingChatMount == null ? null : owner.pendingChatMount.get();
         // One weak event hint per existing window, not a scan from each onViewAdded hook.
         // Cached ChattingUILayout can contain the list under clipped entry ancestors.
-        View mounted = previous != null && decor != null && withinWindow(previous, decor)
+        View mounted = previous != null && withinWindow(previous, decor)
                 ? commonRoot(previous, child, decor) : child;
         owner.pendingChatMount = new WeakReference<>(mounted);
         owner.mountDrawPending = true;
+    }
+
+    /** Preserve a known native fill's Footer route if its dirty root merges into a clipped ancestor. */
+    private void markFooterSurfaceWrite(View view, Bars owner) {
+        if (!surfaces || !text || (view.getId() != CHAT_FOOTER_BUTTON_ID && view.getId() != CHAT_FOOTER_INPUT_ID)
+                || !isChatFooterPanel(view, view.getBackground())) return;
+        View footer = view;
+        for (int depth = 0; footer != null && depth < MAX_DEPTH; depth++) {
+            if (chatFooterSurfaceRoot(footer)) {
+                // Reuse the one-shot mount hint and its existing probe/path/traversal budgets.
+                rememberChatMount(owner, footer);
+                return;
+            }
+            footer = footer.getParent() instanceof View parent ? parent : null;
+        }
     }
 
     private void completeDraw(ViewTreeObserver observer, boolean afterNativeDraw) {
@@ -2625,8 +2648,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 (active() ? 1 : 0) | (onMain() ? 2 : 0) | (view.isAttachedToWindow() ? 4 : 0));
         if (!active() || !onMain() || !view.isAttachedToWindow() || foreign(view)) return;
         Bars owner = resolveWindow(view);
-        if (owner != null) enqueue(surfaces && isMeList(view) && view.getParent() instanceof View host
-                && isMeListHost(host) ? host : view, owner);
+        if (owner != null) {
+            markFooterSurfaceWrite(view, owner);
+            enqueue(surfaces && isMeList(view) && view.getParent() instanceof View host
+                    && isMeListHost(host) ? host : view, owner);
+        }
     }
 
     private Bars windowFor(View view) {
@@ -2890,10 +2916,16 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return false;
     }
 
-    /** Probe only the coalesced mount event, before clipping can hide its cached list. */
+    private boolean chatFooterSurfaceRoot(View view) {
+        return surfaces && text && view != null && view.getClass() == chatFooterType && inChat(view);
+    }
+
+    /** Probe only the coalesced mount event, before clipping can hide its cached list/footer. */
     private int prepareMountedChats(Bars owner, View decor) {
         View mounted = owner.pendingChatMount == null ? null : owner.pendingChatMount.get();
         if (mounted == null || !withinWindow(mounted, decor) || foreign(mounted)) return 0;
+        if (chatFooterSurfaceRoot(mounted) && mounted.isAttachedToWindow() && mounted.isShown())
+            return addPanelPath(mounted, decor, 0);
         if (batchChatList(mounted, decor)) {
             if (!addChatPath(mounted, decor)) return -1;
             owner.layoutChatList = new WeakReference<>((ViewGroup) mounted);
@@ -2910,12 +2942,24 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (!node.view.isAttachedToWindow() || !node.view.isShown() || foreignNode(node.view)) {
                     node.view = null; depth--; continue;
                 }
+                if (chatFooterSurfaceRoot(node.view)) {
+                    inspected = addPanelPath(node.view, decor, inspected);
+                    if (inspected < 0) return -1;
+                    // The exact shown footer owns the reveal rule, not its clipped wrapper.
+                    // Its descendants are visited once by the normal all-or-nothing color walk.
+                    node.view = null; depth--; continue;
+                }
                 if (batchChatList(node.view, decor)) {
                     if (!addChatPath(node.view, decor)) return -1;
                     owner.layoutChatList = new WeakReference<>((ViewGroup) node.view);
                     owner.chatShown = true;
                     owner.chatStructureDirty = true;
                     // Identity/scope are established; the color walk owns all row traversal.
+                    node.view = null; depth--; continue;
+                }
+                if (node.view instanceof ViewGroup group && isChatListType(group)) {
+                    // Footer chrome is a sibling of the native message list, never one of its rows.
+                    // When bubbles are off, its arbitrary row count cannot spend the footer probe.
                     node.view = null; depth--; continue;
                 }
                 node.child = 0;
@@ -2932,14 +2976,17 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     /**
      * These exact host panels animate from outside their final window bounds. Their native
-     * visibility callback already owns a bounded subtree scan; color shown descendants even
+     * visibility/mount callback already owns a bounded subtree scan; color shown descendants even
      * while the known panel is clipped by its entrance transform, before its first visible frame.
      * Hidden descendants and unrelated scrolling content retain normal clipping rules.
      */
     private boolean revealSurfaceRoot(View view) {
-        if (!surfaces || !text || view == null) return false;
+        if (!surfaces || !text || view == null || !view.isAttachedToWindow()) return false;
+        // p6x/d9e can also be dirtied directly by a native background write after mounting.
+        boolean footerFill = (view.getId() == CHAT_FOOTER_BUTTON_ID || view.getId() == CHAT_FOOTER_INPUT_ID)
+                && isChatFooterPanel(view, view.getBackground());
         return (view.getId() == CHAT_APP_PANEL_ID && chatAppPanelType.isInstance(view)
-                || chatEmojiPanelType.isInstance(view)) && inChat(view)
+                || chatEmojiPanelType.isInstance(view) || view.getClass() == chatFooterType || footerFill) && inChat(view)
                 || walletKeyboardType != null && walletKeyboardType.isInstance(view);
     }
 
@@ -2960,17 +3007,21 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         && withinWindow(panel, first)) { queued = true; break; }
             }
             if (!queued) continue;
-            View current = panel;
-            for (int depth = 0; current != null && depth < MAX_DEPTH; depth++) {
-                if (++inspected > MAX_TRAVERSAL) return -1;
-                if (batchPanelPath.containsKey(current)) break;
-                if (batchPanelPath.size() == MAX_DEPTH) return -1;
-                batchPanelPath.put(current, Boolean.TRUE);
-                if (current == decor) break;
-                current = current.getParent() instanceof View parent ? parent : null;
-            }
+            inspected = addPanelPath(panel, decor, inspected);
+            if (inspected < 0) return -1;
         }
         return inspected;
+    }
+    private int addPanelPath(View panel, View decor, int inspected) {
+        for (int depth = 0; panel != null && depth < MAX_DEPTH; depth++) {
+            if (++inspected > MAX_TRAVERSAL) return -1;
+            if (batchPanelPath.containsKey(panel)) return inspected;
+            if (batchPanelPath.size() == MAX_DEPTH) return -1;
+            batchPanelPath.put(panel, Boolean.TRUE);
+            if (panel == decor) return inspected;
+            panel = panel.getParent() instanceof View parent ? parent : null;
+        }
+        return -1;
     }
     private boolean revealedPanelAncestor(View view, View decor) {
         if (pendingEmojiVisibility.isEmpty() && pendingAppPanelVisibility.isEmpty()) return revealSurfaceRoot(view);

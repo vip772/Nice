@@ -1,0 +1,105 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+cached mount standalone=false wrapped=false cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=23 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=23 first=ffdfd8ff layouts=1/1
+PASS cached direct/wrapped mounts, 24 reuses and stable frames: Launcher ordinary container
+cached mount standalone=true wrapped=false cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=23 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=23 first=ffdfd8ff layouts=1/1
+PASS cached direct/wrapped mounts, 24 reuses and stable frames: ChattingUI jmc
+PASS two shown lists, hidden/detached/unknown scope and window isolation
+PASS mount quota admission, no polling, real-event retry and close
+PASS mount probe and color scan share the 4096-node hard limit
+ordinary group-row childCountReads=2
+PASS 24 normal group-row additions use one color walk and no extra message-tree mount probe

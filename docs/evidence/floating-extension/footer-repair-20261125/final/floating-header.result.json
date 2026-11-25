@@ -1,0 +1,16 @@
+{
+  "name": "floating-header",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-footer-repair-final-o_tkfd78/sdk",
+    "--work",
+    "/tmp/nice-footer-repair-final-o_tkfd78/header"
+  ],
+  "exit_code": 0,
+  "seconds": 159.81,
+  "started": "2026-11-25T13:16:17.223608+00:00",
+  "finished": "2026-11-25T13:18:57.032619+00:00"
+}

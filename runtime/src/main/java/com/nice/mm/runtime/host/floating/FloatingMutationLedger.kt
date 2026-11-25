@@ -31,10 +31,12 @@ import java.util.WeakHashMap
  * a footer's bottom padding. The shared entries contain no strong target reference.
  * Stable frames perform no snapshot work unless the caller actually changes a view.
  */
-internal class FloatingMutationLedger(
+internal class FloatingMutationLedger @JvmOverloads constructor(
     private val context: FeatureContext,
     private val maxViews: Int = 512,
+    onCleanupComplete: (() -> Unit)? = null,
 ) : DeferredCleanup {
+    private var completion = onCleanupComplete
     private val token = Any()
     private val captures = WeakHashMap<Any, Capture>()
     private val backgrounds = WeakHashMap<View, Boolean>()
@@ -87,6 +89,20 @@ internal class FloatingMutationLedger(
         // An equal write is still a claim when another floating owner already supplied it.
         val after = MonetSurfaceHandoff.logicalBackground(view)
         if (before === after) claim(view, 0, before, after)
+    }
+
+    /** A proved in-place native write supersedes our background layer even if identity is unchanged. */
+    fun rebaseNativeBackground(view: View, applied: Drawable) {
+        requireMain()
+        val capture = captures[view] ?: return
+        val state = state(view, false) ?: return
+        val property = state.fields[0] ?: return
+        val top = property.layers.lastOrNull() ?: return
+        if (top.owner !== token || top.value !== applied || MonetSurfaceHandoff.logicalBackground(view) !== applied) return
+        // The latest native value wins over every older floating background layer.
+        // A subsequent claim captures this exact object as its new restoration baseline.
+        state.fields[0] = null
+        capture.changed[0] = false
     }
 
     fun window(window: Window, action: () -> Unit) {
@@ -211,6 +227,20 @@ internal class FloatingMutationLedger(
         capture.changed[index] = true
     }
 
+    /** Retire one replaced native card while keeping any failed restore owned for retry. */
+    fun release(view: View) {
+        requireMain()
+        check(!closing && context.isActive) { "Floating generation closed" }
+        captures[view]?.let { capture ->
+            restore(view, capture)
+            captures.remove(view)
+        }
+        if (backgrounds.containsKey(view)) {
+            MonetSurfaceHandoff.releaseBackground(view, token)
+            backgrounds.remove(view)
+        }
+    }
+
     override fun cleanupComplete(): Boolean = complete
 
     override fun close() {
@@ -317,6 +347,13 @@ internal class FloatingMutationLedger(
             }
         }
         closeFailure?.let { throw IllegalStateException("Floating restoration failed", it) }
+        if (complete) {
+            // The last bounded UI batch is the release event, including batches posted
+            // after the owning Footer's close returned. Clear first for reentrant close.
+            val callback = completion
+            completion = null
+            callback?.invoke()
+        }
     }
 
     private fun restore(target: Any, capture: Capture) {

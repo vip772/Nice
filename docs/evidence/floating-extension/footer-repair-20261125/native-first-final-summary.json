@@ -1,0 +1,68 @@
+{
+  "base": "f24d2791738c30014ac36538f7479c5803cd3941",
+  "results": [
+    {
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_monet.py",
+        "--footer-palette"
+      ],
+      "exit_code": 0,
+      "started": "2026-11-25T12:06:09.517472+00:00",
+      "seconds": 11.95,
+      "input_sha256": {
+        "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "1602c251a1094d4ed7a321b0ee26d03fea7b1093b7e9bfd0794c7b60ebc0008a",
+        "scripts/fixtures/monet/MonetFooterPaletteChecks.java": "16eb849a51a3a02f5f2a81327f20fe00be30969074f92986e4038669998b3e8e",
+        "scripts/check_monet.py": "e46b3602ca3918f8b38cc249889377b943ef8bff8f5e521d01dc92abb8f47e11"
+      },
+      "inputs_unchanged": true
+    },
+    {
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_monet.py",
+        "--first-visible",
+        "panels"
+      ],
+      "exit_code": 0,
+      "started": "2026-11-25T12:06:21.474910+00:00",
+      "seconds": 13.83,
+      "input_sha256": {
+        "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "1602c251a1094d4ed7a321b0ee26d03fea7b1093b7e9bfd0794c7b60ebc0008a",
+        "scripts/fixtures/monet/MonetFooterPaletteChecks.java": "16eb849a51a3a02f5f2a81327f20fe00be30969074f92986e4038669998b3e8e",
+        "scripts/check_monet.py": "e46b3602ca3918f8b38cc249889377b943ef8bff8f5e521d01dc92abb8f47e11"
+      },
+      "inputs_unchanged": true
+    },
+    {
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_monet.py",
+        "--cached-mount",
+        "all"
+      ],
+      "exit_code": 0,
+      "started": "2026-11-25T12:06:35.318815+00:00",
+      "seconds": 13.31,
+      "input_sha256": {
+        "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "1602c251a1094d4ed7a321b0ee26d03fea7b1093b7e9bfd0794c7b60ebc0008a",
+        "scripts/fixtures/monet/MonetFooterPaletteChecks.java": "16eb849a51a3a02f5f2a81327f20fe00be30969074f92986e4038669998b3e8e",
+        "scripts/check_monet.py": "e46b3602ca3918f8b38cc249889377b943ef8bff8f5e521d01dc92abb8f47e11"
+      },
+      "inputs_unchanged": true
+    }
+  ],
+  "all_passed": true,
+  "input_sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "1602c251a1094d4ed7a321b0ee26d03fea7b1093b7e9bfd0794c7b60ebc0008a",
+    "scripts/fixtures/monet/MonetFooterPaletteChecks.java": "16eb849a51a3a02f5f2a81327f20fe00be30969074f92986e4038669998b3e8e",
+    "scripts/check_monet.py": "e46b3602ca3918f8b38cc249889377b943ef8bff8f5e521d01dc92abb8f47e11"
+  },
+  "old_failure": "native-first-before.log",
+  "intermediate_fixture_failure": "native-first-after-attempt1.log",
+  "budget_delta": 0,
+  "sdk_device_project_verification": "Not run; parent owns integrated validation"
+}

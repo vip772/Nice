@@ -1,0 +1,11 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS160 exact ChatFooter first recordings: light/dark, bubbles on/off, direct/wrapped clipped mount, no native layout; hidden/sibling isolation, 120 clean frames and close
+PASS direct clipped p6x/d9e native background writes after mount-hint consumption, old drawable recovery and latest close
+Exception in thread "main" java.lang.AssertionError: native p6x/d9e writes merged into a clipped ancestor retain the exact Footer route; ancestorFirst=false bubbles=false dark=false voice=#ffffffff input=#ffffffff
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks.check(MonetFooterPaletteChecks.java:21)
+	at com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks.paired(MonetFooterPaletteChecks.java:181)
+	at com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks.firstFrameMergedAncestorWrites(MonetFooterPaletteChecks.java:287)
+	at com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks.firstFrame(MonetFooterPaletteChecks.java:227)
+	at com.nice.mm.runtime.host.monet.MonetFooterPaletteChecks.main(MonetFooterPaletteChecks.java:364)

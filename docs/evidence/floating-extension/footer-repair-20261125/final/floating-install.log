@@ -1,0 +1,37 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:850:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:522:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:525:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS actual installers:80 combined two-enable/two-close order cycles; Header11 physical/13 owner+3 shared=16 general handles; Footer13 physical/16 owner+2 shared=18 general handles; combined22 physical/29 owner+3 shared=32 general handles
+PASS68 actual native-install failure positions:24 single +44 two-order combined; all released to zero
+PASS actual header restoreReparent parent.addView failure retains move state and succeeds on next close
+PASS40 actual footer above/below attach/close geometries and fields; listener failure retry; native unhook debt/retry
+PASS80 actual footer wrapper attach/close: above/below, C field, top inset isolation, native later writes and Paint restore
+PASS83 footer navigation-handoff cases:80 enable/close orders, failed/partial claim isolation with fresh-generation retry, failed C restore retry; explicit Monet owner-contract double
+PASS actual floating installers:cycles=80 installFailures=68 restoreCases=207
+PASS recovery resume order: resumed-before-install, install-before-resume, paused cached singleton rejection
+PASS configuration reinstall: all six settings, cached chat re-adoption, one listener set, stale bootstrap ignored
+PASS automatic recovery: return-before-cleanup, one coalesced completion retry, cached chat adoption, stale cleanup and disabled config
+PASS cleanup/install failure retry: retained debt, explicit retry, runtime close isolation and no automatic installation-failure loop
+PASS bounded ledger tail recovery: 80 extra captures, continuation-only finalization, failed tail retained and explicit retry
+PASS recovery failure rollback: register-after-add failure and rejected bootstrap retry without leaked hooks
+PASS unregister retry: callback and budget remain owned through failure; next registry apply releases both
+PASS recovery discovery bounds: 32/33 targets and 1024/1025 nodes
+PASS actual Footer recovery through FeatureRegistry: scenarios=16
+PASS40 above/below native fade stage cycles: shell gap, lazy content, original alpha/visibility, host-once and independent close; RenderNode bodies are doubles
+PASS40 light/dark composer first-card palette, lazy content, live surface gate and native/unknown restore; no ART or pixel claim
+PASS native in-place scalar writes, alpha-only writes, no-frame close and unknown Gradient preservation
+PASS20 replaced/cleared native panels: A-B-A, decoration release, same-object writes before/after retirement and close
+PASS actual floating production installers/restoration; current source SHA256 retained; explicit JVM platform/host/API102 bodies, not ART/pixels/performance

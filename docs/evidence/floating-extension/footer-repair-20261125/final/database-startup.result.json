@@ -1,0 +1,12 @@
+{
+  "name": "database-startup",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_host_database_startup.py"
+  ],
+  "exit_code": 1,
+  "seconds": 12.25,
+  "started": "2026-11-25T13:19:49.426107+00:00",
+  "finished": "2026-11-25T13:20:01.677355+00:00"
+}

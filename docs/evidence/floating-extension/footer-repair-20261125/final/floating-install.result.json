@@ -1,0 +1,16 @@
+{
+  "name": "floating-install",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-footer-repair-final-o_tkfd78/sdk",
+    "--work",
+    "/tmp/nice-footer-repair-final-o_tkfd78/install"
+  ],
+  "exit_code": 0,
+  "seconds": 67.28,
+  "started": "2026-11-25T13:15:07.356433+00:00",
+  "finished": "2026-11-25T13:16:14.636997+00:00"
+}

@@ -1,0 +1,14 @@
+{
+  "original": "final/summary.json",
+  "changed": [
+    "scripts/fixtures/database-startup/platform.py"
+  ],
+  "added": [
+    "docs/evidence/floating-extension/footer-repair-20261125/final/resume.py"
+  ],
+  "original_inputs_unchanged": true,
+  "sdk_input_count": 713,
+  "sdk_inputs_match": true,
+  "sdk": "/tmp/nice-footer-repair-final-o_tkfd78/sdk",
+  "meaning": "First five results retained for byte-identical production and their test inputs; only database-specific fixture and this continuation runner differ. Original database compilation failure remains unchanged."
+}

@@ -18,6 +18,8 @@ P = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--sdk', required=True, type=Path)
 parser.add_argument('--work', type=Path)
+parser.add_argument('--footer-source', type=Path, help='Explicit original Footer source for a negative control')
+parser.add_argument('--suite', choices=('all', 'install', 'recovery', 'rendering'), default='all')
 args = parser.parse_args()
 assert (args.sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file(), 'Pass a completed production SDK'
 
@@ -33,17 +35,23 @@ exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), ns)
 fixtures, libs, deps = extend(ns['fixtures']), ns['libs'], ns['deps']
 java = list((ROOT / 'core/src/main/java').rglob('*.java'))
 java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java',
-                             'host/monet/MonetSurfaceHandoff.java', 'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java',
-                             'features/floating/FloatingExtensionFeature.java')]
+                             'host/monet/MonetSurfaceHandoff.java', 'host/monet/MonetUiTheme.java', 'host/monet/MonetColorPolicy.java',
+                             'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java',
+                             'platform/HostRecoverySignals.java', 'features/floating/FloatingExtensionFeature.java')]
 kotlin = sorted((P / 'host/floating').glob('*.kt'))
-drivers = [ROOT / 'scripts/fixtures/floating' / name for name in
-           ('FloatingInstallerChecks.java', 'FloatingNavigationOwner.java')]
+if args.footer_source:
+    kotlin = [args.footer_source if path.name == 'FloatingChatFooter.kt' else path for path in kotlin]
+selected = {'install': 'FloatingInstallerChecks', 'recovery': 'FloatingFooterRecoveryChecks',
+            'rendering': 'FloatingFooterRenderingChecks'}
+suites = list(selected.values()) if args.suite == 'all' else [selected[args.suite]]
+driver_names = list(dict.fromkeys(['FloatingInstallerChecks', 'FloatingNavigationOwner', *suites]))
+drivers = [ROOT / 'scripts/fixtures/floating' / (name + '.java') for name in driver_names]
 inputs = [*java, *kotlin, *drivers, Path(__file__), ROOT / 'scripts/floating_install_fixtures.py',
           ROOT / 'scripts/first_chat_fixtures.py', source]
 
 
 def fingerprints():
-    return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+    return {str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
 
 
 def run(work):
@@ -71,9 +79,13 @@ def run(work):
                                     Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *deps]))
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(platform), *map(str, paths)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, drivers)], check=True)
-    subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
-                    '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp,
-                    'com.nice.mm.runtime.FloatingInstallerChecks'], check=True, timeout=120)
+    selected = {'install': 'FloatingInstallerChecks', 'recovery': 'FloatingFooterRecoveryChecks',
+                'rendering': 'FloatingFooterRenderingChecks'}
+    suites = list(selected.values()) if args.suite == 'all' else [selected[args.suite]]
+    for suite in suites:
+        subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+                        '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp,
+                        'com.nice.mm.runtime.' + suite], check=True, timeout=120)
     if before != fingerprints():
         raise ValueError('Inputs changed during regression; rerun fresh against the final current sources')
     import json

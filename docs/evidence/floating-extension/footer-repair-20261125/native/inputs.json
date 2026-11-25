@@ -1,0 +1,14 @@
+{
+  "scope": "Read-only retained 3180 decoded input; no ART/rendering acceptance",
+  "inputs": {
+    "smali_classes3/com/tencent/mm/pluginsdk/ui/chat/ChatFooter.smali": "0b29ca75c2de06ff0a5a7305e5d1cb49f38e695e73fd9a6a45b2e0ba13644c52",
+    "res/layout/t8.xml": "f819ab191bce2ce74d0f5da4a623a1d357a8d1cf0660c23047f6075533aebb32",
+    "res/values/colors.xml": "ddd5a36f59d4aee83d75ab7fbd607ba60a19ee933d4e7f8c88edc5ab26bcc42b"
+  },
+  "colors": {
+    "b": "#fff7f7f7",
+    "a9e": "#00000000"
+  },
+  "native_footer_field": "f:Lcom/tencent/mm/pluginsdk/ui/ChatFooterPanel;",
+  "git_base": "f24d2791738c30014ac36538f7479c5803cd3941"
+}

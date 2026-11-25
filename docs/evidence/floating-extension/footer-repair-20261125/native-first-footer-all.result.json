@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_monet.py",
+    "--footer-palette"
+  ],
+  "exit_code": 0,
+  "started": "2026-11-25T12:03:13.256472+00:00",
+  "seconds": 12.87,
+  "input_sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "10016301b3f426951f8757b86372311eddecd29154f1b804f59b27af014e0599",
+    "scripts/fixtures/monet/MonetFooterPaletteChecks.java": "935d205770e760538e966dfdd809e21bb612e62e814da1fac3bdd960f6c91b44",
+    "scripts/check_monet.py": "e46b3602ca3918f8b38cc249889377b943ef8bff8f5e521d01dc92abb8f47e11"
+  },
+  "inputs_unchanged": true
+}

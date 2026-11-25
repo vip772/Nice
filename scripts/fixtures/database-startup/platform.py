@@ -7,6 +7,7 @@ public class Bundle {
  public String getString(String k,String fallback){String v=getString(k);return v==null?fallback:v;}
  public void putBoolean(String k,boolean v){values.put(k,v);}public boolean getBoolean(String k){return Boolean.TRUE.equals(values.get(k));}
  public void putByteArray(String k,byte[] v){values.put(k,v);}public byte[] getByteArray(String k){return (byte[])values.get(k);}
+ public void putBundle(String k,Bundle v){values.put(k,v);}public Bundle getBundle(String k){return (Bundle)values.get(k);}
  public void putLong(String k,long v){values.put(k,v);}public long getLong(String k){Object v=values.get(k);return v instanceof Number n?n.longValue():0L;}
 }''',
 'android/os/Looper.java': '''package android.os;
@@ -48,7 +49,15 @@ public class Application extends android.content.Context {
  public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks next){listener=next;registrations++;if(failRegister)throw new IllegalStateException("register");}
  public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks value){removals++;if(failRemove)throw new IllegalStateException("remove");if(listener==value)listener=null;}
 }''',
-'android/database/Cursor.java':'package android.database;public interface Cursor extends AutoCloseable {boolean moveToFirst();boolean moveToNext();boolean isNull(int column);String getString(int column);byte[] getBlob(int column);void close();}',
+'android/database/Cursor.java': '''package android.database;public interface Cursor extends AutoCloseable {
+ boolean moveToFirst();boolean moveToNext();boolean isNull(int column);String getString(int column);byte[] getBlob(int column);void close();
+ // Startup checks only read the scalar account column; analysis query bodies are outside this fixture.
+ default int getColumnIndexOrThrow(String name){throw new UnsupportedOperationException("analysis cursor outside startup fixture");}
+ default long getLong(int column){throw new UnsupportedOperationException("numeric cursor outside startup fixture");}
+ default int getInt(int column){throw new UnsupportedOperationException("numeric cursor outside startup fixture");}
+}''',
+'com/nice/mm/runtime/host/monet/MonetServices.java': 'package com.nice.mm.runtime.host.monet;public final class MonetServices {public static void configurePalette(android.app.Application app,java.util.Map<String,Object> values){}}',
+'com/nice/mm/runtime/host/chattime/ChatTimeStyleRuntime.java': 'package com.nice.mm.runtime.host.chattime;public final class ChatTimeStyleRuntime {public static void configure(java.util.Map<String,Object> values){}}',
 'com/nice/mm/runtime/host/HostEnvironment.java':'''package com.nice.mm.runtime.host;
 public final class HostEnvironment {public static void requireWorker(){if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new IllegalStateException("main-thread fixture");}}''',
 'b41/u1.java':'package b41;public class u1 {public static String l(String member,String group){return member;}}',

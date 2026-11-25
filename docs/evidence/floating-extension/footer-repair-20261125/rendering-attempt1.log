@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 98, in <module>
+    run(Path(temporary))
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 62, in run
+    before = fingerprints()
+             ^^^^^^^^^^^^^^
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 52, in fingerprints
+    return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+                                                        ^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/workspace/Nice/scripts/fixtures/floating/FloatingFooterRecoveryChecks.java'

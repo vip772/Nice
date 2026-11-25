@@ -1,0 +1,13 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS160 exact ChatFooter first recordings: light/dark, bubbles on/off, direct/wrapped clipped mount, no native layout; hidden/sibling isolation, 120 clean frames and close
+PASS direct clipped p6x/d9e native background writes after mount-hint consumption, old drawable recovery and latest close
+PASS footer first recording with bubbles off and 5000 clipped message rows without spending the probe on rows
+PASS footer first-record detached/outside-chat/hidden-parent/foreign-parent/wrong-host/stopped-window boundaries
+PASS footer shared 4MiB whole-batch refusal, no polling, native-event retry and close
+PASS footer mount discovery/path and color walk share the existing 4096-node cap
+PASS footer light/dark, 24 enable/close cycles, four native p4 branch modes, input fill/stroke and old background replacement
+PASS footer Paint.setColor realistic ARGB, native animation alpha and latest-alpha close
+PASS footer unknown fills/IDs, native tint/filter and compare-restore isolation
+PASS 24 same-View p4/v1 ID switches, mutually exclusive paid snapshots and final close
+PASS shared 4MiB admission denial, later native retry, failed input close retains paid snapshot and lifecycle recovery

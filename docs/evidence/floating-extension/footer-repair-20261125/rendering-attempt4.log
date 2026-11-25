@@ -1,0 +1,30 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:839:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:522:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:525:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS40 above/below native fade stage cycles: shell gap, lazy content, original alpha/visibility, host-once and independent close; RenderNode bodies are doubles
+PASS40 light/dark composer first-card palette, lazy content, live surface gate and native/unknown restore; no ART or pixel claim
+Exception in thread "main" java.lang.AssertionError: Close preserves an in-place native ColorDrawable write with or without another frame; frame=false same=true color=48ededed written=48ededed alpha=72
+	at com.nice.mm.runtime.FloatingFooterRenderingChecks.check(FloatingFooterRenderingChecks.java:34)
+	at com.nice.mm.runtime.FloatingFooterRenderingChecks.nativeInPlace(FloatingFooterRenderingChecks.java:219)
+	at com.nice.mm.runtime.FloatingFooterRenderingChecks.main(FloatingFooterRenderingChecks.java:240)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 97, in <module>
+    run(args.work)
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 86, in run
+    subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-footer-render-review-r4/files', '-cp', '/tmp/nice-footer-render-review-r4/platform:/tmp/nice-footer-render-review-r4/tests:/tmp/nice-footer-render-review-r4/current:/tmp/nice-header-sync-119-xcu06688/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.FloatingFooterRenderingChecks']' returned non-zero exit status 1.

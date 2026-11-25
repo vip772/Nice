@@ -82,7 +82,7 @@ java = list((ROOT / 'core/src/main/java').rglob('*.java'))
 java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java',
     'host/monet/MonetSurfaceHandoff.java', 'host/monet/MonetUiTheme.java', 'host/monet/MonetColorPolicy.java',
     'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java',
-    'features/floating/FloatingExtensionFeature.java')]
+    'platform/HostRecoverySignals.java', 'features/floating/FloatingExtensionFeature.java')]
 kotlin = sorted((P / 'host/floating').glob('*.kt'))
 if args.header_source:
     kotlin = [args.header_source if path.name == 'FloatingChatHeader.kt' else path for path in kotlin]

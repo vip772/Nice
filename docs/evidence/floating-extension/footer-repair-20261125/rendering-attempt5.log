@@ -1,0 +1,25 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:840:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:522:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:525:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS40 above/below native fade stage cycles: shell gap, lazy content, original alpha/visibility, host-once and independent close; RenderNode bodies are doubles
+PASS40 light/dark composer first-card palette, lazy content, live surface gate and native/unknown restore; no ART or pixel claim
+PASS native in-place scalar writes, alpha-only writes, no-frame close and unknown Gradient preservation
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 100, in <module>
+    run(Path(temporary))
+  File "/root/workspace/Nice/scripts/check_floating_install.py", line 90, in run
+    raise ValueError('Inputs changed during regression; rerun fresh against the final current sources')
+ValueError: Inputs changed during regression; rerun fresh against the final current sources

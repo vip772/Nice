@@ -1,3 +1,5 @@
+> 同版本输入框修复：保持 Nice 1.0.119（128），补齐参数返回时已有聊天树接管和分批清理完成后的自动恢复，上置面板空壳不单独绘制卡片阴影，替换先归还旧卡；模块卡片同步当前莫奈色板，原生输入填充首录及合并祖先路径补齐。新增一个有所有权的恢复adapter句柄，未新增Hook／任务槽或扩大全局容量。本轮九组本地检查全部退出0，接续1257项输入无漂移（前五组核对哈希后保留、后四组续跑）；失败记录和实机待验边界见[修复审查](docs/evidence/floating-extension/footer-repair-20261125/REVIEW.md)，提交交付见[本轮记录](docs/evidence/floating-extension/footer-repair-20261125/DELIVERY.md)。
+
 > Nice 1.0.119（128）：在远端 1.0.118 系统时间样式基础修复分体悬浮标题栏返场掉色和左侧未读角标。原生背景交接后保存恢复基线，自绘卡片按当前莫奈只读色板取色；精确角标仅抑制绘制，保留原生返回和未读更新，切换／关闭比较恢复。新增 Hook／任务／预算均为 0；七组整合检查全部退出0、1250项输入无漂移，原版失败对照及实机待验边界见[整合交付](docs/evidence/floating-extension/header-reentry-20261125/DELIVERY.md)。本轮按用户最新授权拉取适配后统一提交推送，不 Gradle／本地 APK、不操作手机、不跟踪 CI。
 
 > Nice 1.0.118（127）：新增独立「功能 → 聊天功能 → 系统时间样式」，从 pl/dev 移植微信原样／自定义／隐藏三模式和原生时间格式逻辑，保留微信时间条间隔；二三级页面使用 Nice 主题和统一下拉。三字段统一备份，精确消息绑定共享接入 FeatureContext，128弱时间控件／1 MiB登记与合并主线程刷新、比较恢复和失败重试有明确边界。源码清单3/3，最终项目、SDK/API102消息专项及SDK/Compose三组检查通过，1243项验证输入无漂移；Android/R8、ART、真实显示与长期性能待验收。见[功能说明](docs/SYSTEM_TIME_STYLE.md)和[本轮审查](docs/evidence/system-time-style/REVIEW.md)。原移植阶段按要求保留工作区，本次获授权整合远端aec157c后统一提交推送；本次整合七组检查全部通过，1250项输入无漂移，见[整合交付](docs/evidence/system-time-style/DELIVERY.md)。未Gradle／本地APK、未操作手机或跟踪CI。

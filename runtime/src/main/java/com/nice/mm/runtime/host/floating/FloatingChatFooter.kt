@@ -4,12 +4,12 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -31,6 +31,8 @@ import com.nice.mm.core.host.DexQuery
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.monet.MonetSurfaceHandoff
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.InvocationTargetException
@@ -46,7 +48,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     private val side = context.setting(S.SIDE_MARGIN)
     private val gap = context.setting(S.BOTTOM_GAP)
     private val elevation = context.setting(S.ELEVATION)
-    private val mutations = FloatingMutationLedger(context, MAX_MUTATED_VIEWS)
+    private val mutations = FloatingMutationLedger(context, MAX_MUTATED_VIEWS, ::finishCleanup)
     private val states = ArrayList<FooterState>(MAX_FOOTERS)
     private val fields = ArrayList<FieldChange>(MAX_FIELDS)
     private val paints = ArrayList<PaintChange>(MAX_FOOTERS)
@@ -60,6 +62,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     @Volatile private var closed = false
     @Volatile private var cleaned = false
     private var cleanupQueued = false
+    private val cleanupOwner = com.nice.mm.runtime.platform.HostRecoverySignals.uiCleanupToken()
+    @Volatile private var recoveryReady = false
+    private var cleanupNotificationPending = false
+    private var uiCleanupReady = false
     private var reported = false
 
     fun install(application: Application) {
@@ -207,6 +213,21 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 if (height > 0) (result - height).coerceAtLeast(0) else result
             } else result
         }
+        // Retain ownership before registration: partial platform failure must remain retryable.
+        val recovery = FloatingFooterRecovery(context, application, targets.footer, targets.recycler) { footer ->
+            if (activeOnMain() && footer.isAttachedToWindow) {
+                val existing = findState(footer)
+                // Native attach/our listener may already have adopted this exact tree before
+                // bootstrap runs. Detached cached footers lose observing and are adopted again.
+                if (existing?.observing != true || existing.scroll.get() !== footer.parent) {
+                    attached(existing ?: state(footer))
+                }
+            }
+        }
+        context.own(recovery)
+        recovery.start()
+        // Failed installation rollback must not arm a self-sustaining cleanup/retry loop.
+        recoveryReady = true
     }
 
     private fun activeOnMain() = !closed && context.isActive && Looper.myLooper() == Looper.getMainLooper()
@@ -250,6 +271,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         return null
     }
 
+    private class FooterCard(val kind: Int, view: View) {
+        val view = WeakReference(view)
+        var native = WeakReference<Drawable>(null)
+        var applied = WeakReference<Drawable>(null)
+        var nativeColor = 0
+        var appliedColor = 0
+        var appliedAlpha = 255
+        var captured = false
+    }
+
     private inner class FooterState(footer: View) {
         val footer = WeakReference(footer)
         var panel = WeakReference<View>(null)
@@ -277,7 +308,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var lastTranslation = Float.NaN
         var lastContentBottom = Float.NaN
         var lastCardTop = Float.NaN
-        var darkBackground: GradientDrawable? = null
+        var input = WeakReference<View>(null)
+        var emoji = WeakReference<View>(null)
+        // Above: input/app/emoji cards. Below retains the existing clipped Footer card.
+        val cards = ArrayList<FooterCard>(3)
         val outline = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 val offscreen = if (panelAbove) 0 else ((panel.get()?.height ?: 0) + view.translationY).toInt().coerceAtLeast(0)
@@ -313,9 +347,13 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         unobserve(state)
         state.scroll = WeakReference(footer.parent as? View)
         state.panel = WeakReference(unique(footer) { targets.panel.isInstance(it) })
+        // Above mode leaves only input chrome in bl8 after Bottom moves out. Below
+        // mode retains the original Footer outline; ssr has no native background.
+        state.input = WeakReference(if (panelAbove) unique(footer) {
+            it.id == INPUT_CONTAINER_ID && it is LinearLayout
+        } else footer)
         discoverLazyApp(state)
         state.layout = WeakReference(ancestor(footer) { targets.chatLayout.isInstance(it) })
-        style(state)
         if (!state.watching) {
             state.watching = true
             footer.addOnAttachStateChangeListener(state.attachListener)
@@ -352,36 +390,144 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
 
     private fun style(state: FooterState) {
         val footer = state.footer.get() ?: return
-        val density = footer.resources.displayMetrics.density
-        val dark = footer.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val background = if (dark) state.darkBackground ?: GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = corner * density
-            setColor(0xFF242424.toInt())
-            setStroke(density.roundToInt().coerceAtLeast(1), 0x24FFFFFF)
-        }.also { state.darkBackground = it } else null
-        if (footer.outlineProvider !== state.outline || !footer.clipToOutline || footer.elevation != elevation * density) {
-            mutations.mutate(footer) {
-                footer.outlineProvider = state.outline
-                footer.clipToOutline = true
-                footer.elevation = elevation * density
-            }
-        }
-        if (background != null && footer.background !== background) mutations.background(footer) {
-            footer.background = background
-        }
+        // Above-panel cross-fades leave a visible Bottom shell without actual content.
+        // Decorate input/app/emoji themselves, so native alpha owns their shadows too.
+        // Below mode keeps its original clipped Footer and native bl8 background.
+        refreshCards(state)
         val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val margin = (side * density).toInt()
+        val margin = (side * footer.resources.displayMetrics.density).toInt()
         if (lp.leftMargin != margin || lp.rightMargin != margin) mutations.mutate(footer) {
             lp.leftMargin = margin; lp.rightMargin = margin
             footer.requestLayout()
         }
     }
 
+    /** Two pre-resolved native field reads also discover panels created by a fade end action. */
+    private fun refreshCards(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        ensureCard(state, CARD_INPUT, state.input.get())
+        val app = targets.footerApp.get(footer) as? View
+        if (app !== state.app.get()) {
+            state.app = WeakReference(app)
+            state.body.clear()
+            state.naturalBodySearched = 0
+            state.naturalHeight = if (app == null) 0 else targets.portHeight.getInt(app).coerceAtLeast(0)
+        }
+        if (panelAbove) {
+            ensureCard(state, CARD_APP, app)
+            val emoji = targets.footerEmoji.get(footer) as? View
+            if (emoji !== state.emoji.get()) state.emoji = WeakReference(emoji)
+            ensureCard(state, CARD_EMOJI, emoji)
+        }
+        val colors = MonetUiTheme.current(footer.context)
+        for (card in state.cards) refreshCardColor(card, colors)
+    }
+
+    private fun ensureCard(state: FooterState, kind: Int, view: View?) {
+        val index = state.cards.indexOfFirst { it.kind == kind }
+        val existing = if (index >= 0) state.cards[index] else null
+        if (existing != null && existing.view.get() !== view) {
+            // Native can replace or clear a lazy panel while retaining its former View.
+            // Finish that exact card's ownership before dropping its native-write sampler.
+            preserveNativeCardWrite(existing)
+            existing.view.get()?.let(mutations::release)
+            state.cards.removeAt(index)
+        }
+        if (view == null) return
+        if (state.cards.none { it.kind == kind }) {
+            check(state.cards.size < 3) { "Floating footer card budget exceeded" }
+            state.cards.add(FooterCard(kind, view))
+        }
+        val shadow = elevation * view.resources.displayMetrics.density
+        if (view.outlineProvider !== state.outline || !view.clipToOutline || view.elevation != shadow) {
+            mutations.mutate(view) {
+                view.outlineProvider = state.outline
+                view.clipToOutline = true
+                view.elevation = shadow
+            }
+        }
+    }
+
+    // Exact scalar ColorDrawable only. Stateful fills, native p4/v1, NinePatch,
+    // artwork and arbitrary Drawable subclasses keep their original renderer.
+    private fun scalarFill(background: Drawable?): Long =
+        if (background?.javaClass == ColorDrawable::class.java) (background as ColorDrawable).color.toLong() else NO_FILL
+
+    /** Keep native in-place writes even when Android reused our current ColorDrawable. */
+    private fun preserveNativeCardWrite(card: FooterCard) {
+        if (!card.captured) return
+        val view = card.view.get() ?: return
+        val current = MonetSurfaceHandoff.logicalBackground(view) ?: return
+        if (current !== card.applied.get()) return
+        if (scalarFill(current) == NO_FILL || (scalarFill(current).toInt() and 0x00ffffff) != (card.appliedColor and 0x00ffffff) ||
+            current.colorFilter != null || view.backgroundTintList != null) {
+            mutations.rebaseNativeBackground(view, current)
+            card.captured = false
+        } else if (current.alpha != card.appliedAlpha) {
+            // Alpha belongs to native animation; carry it back to the RGB baseline too.
+            (card.native.get() as? ColorDrawable)?.let { native ->
+                native.color = (card.nativeColor and 0x00ffffff) or (current.alpha shl 24)
+                card.nativeColor = native.color
+            }
+            card.appliedColor = scalarFill(current).toInt()
+            card.appliedAlpha = current.alpha
+        }
+    }
+
+    private fun refreshCardColor(card: FooterCard, colors: MonetUiTheme.Colors?) {
+        val view = card.view.get() ?: return
+        preserveNativeCardWrite(card)
+        var current = MonetSurfaceHandoff.logicalBackground(view)
+        if (view.backgroundTintList != null || current?.colorFilter != null) return
+        var fill = scalarFill(current)
+        if (fill == NO_FILL) return
+        if (!card.captured || current !== card.applied.get() || fill.toInt() != card.appliedColor) {
+            // Hand back an already-applied Monet color BEFORE retaining a native baseline.
+            mutations.background(view) { }
+            current = MonetSurfaceHandoff.logicalBackground(view)
+            fill = scalarFill(current)
+            if (fill == NO_FILL) return
+            card.native = WeakReference(current)
+            card.applied = WeakReference(current)
+            card.nativeColor = fill.toInt()
+            card.appliedColor = fill.toInt()
+            card.appliedAlpha = current?.alpha ?: 255
+            card.captured = true
+        }
+        val mapped = colors?.nativeBackgroundColor(card.nativeColor) ?: card.nativeColor
+        if (mapped == card.appliedColor && current === card.applied.get()) return
+        val original = card.native.get() ?: return
+        val next = if (mapped == card.nativeColor) original else {
+            val copy = original.constantState?.newDrawable(view.resources)?.mutate() ?: return
+            if (copy === original) return
+            if (copy.javaClass != ColorDrawable::class.java) return
+            // mapped already carries the effective native alpha. Reapplying setAlpha
+            // would multiply a translucent ColorDrawable's alpha for a second time.
+            (copy as ColorDrawable).color = mapped
+            copy.level = original.level
+            copy.state = original.state
+            copy.layoutDirection = original.layoutDirection
+            copy.setVisible(original.isVisible, false)
+            copy
+        }
+        try { mutations.background(view) { view.background = next } }
+        finally {
+            // A setter may write and then throw. Its own partial write is never a new
+            // native baseline on the next pre-draw/explicit cleanup attempt.
+            if (MonetSurfaceHandoff.logicalBackground(view) === next) {
+                card.applied = WeakReference(next)
+                card.appliedColor = mapped
+                card.appliedAlpha = next.alpha
+            }
+        }
+    }
+
     private fun beforeDraw(state: FooterState) {
         val footer = state.footer.get() ?: return
         if (!footer.isAttachedToWindow) return
-        // Scalar reads and cached weak refs only: no discovery, reflection lookup, posts, or logging.
+        // No discovery, reflection lookup, posts or logging. Two cached Field.get calls
+        // recognize native fade-end lazy panels before this frame records their contents.
+        refreshCards(state)
         val nav = navigationInset(footer)
         val ime = imeHeight(footer)
         if (state.lastNav != nav || state.lastIme != ime) {
@@ -398,6 +544,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
 
     private fun geometry(state: FooterState) {
         val footer = state.footer.get() ?: return
+        style(state)
         val panel = state.panel.get()
         val root = panel?.parent as? ViewGroup
         var input = 0
@@ -747,8 +894,11 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         closed = true
         if (cleaned) return
         if (Looper.myLooper() == Looper.getMainLooper()) cleanup() else synchronized(this) {
-            if (!cleanupQueued) {
+            if (!cleanupQueued && !cleaned) {
                 cleanupQueued = true
+                // Registry cannot release this deferred UI owner until main really exits.
+                // Keep one notification through a failed cleanup; explicit close retries it.
+                if (recoveryReady) cleanupNotificationPending = true
                 if (!CLEANUP.post {
                     synchronized(this) { cleanupQueued = false }
                     cleanup()
@@ -759,6 +909,8 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
 
     /** Isolate every release; failed records remain charged and retry on the next close. */
     private fun cleanup() {
+        if (cleaned) return
+        uiCleanupReady = false
         var failed = false
         fun release(action: () -> Unit) {
             try { action() } catch (_: Throwable) { failed = true }
@@ -770,6 +922,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 state.watching = false
             }
             release { restoreReparent(state) }
+            for (card in state.cards) release { preserveNativeCardWrite(card) }
         }
         release { FloatingListPadding.release(this) }
         for (index in fields.indices.reversed()) release {
@@ -785,10 +938,21 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             paints.removeAt(index)
         }
         // Do not resume Monet while a reflective native-color restore is still pending.
+        uiCleanupReady = !failed
         if (fields.isEmpty() && paints.isEmpty()) release { mutations.close() }
-        if (!failed && mutations.cleanupComplete()) {
+        if (!failed) finishCleanup()
+    }
+
+    /** Ledger completion may arrive in its later bounded main-thread batch. */
+    private fun finishCleanup() {
+        if (!closed || cleaned || !uiCleanupReady || !mutations.cleanupComplete()) return
+        val notify = synchronized(this) {
             states.clear(); cleaned = true
+            cleanupNotificationPending.also { cleanupNotificationPending = false }
         }
+        // Exactly once, after every UI debt is gone. A queued refresh also works if
+        // main wins the race with the worker's final FAILED/needsRecovery publication.
+        if (notify) com.nice.mm.runtime.platform.HostRecoverySignals.uiCleanupCompleted(cleanupOwner)
     }
 
     override fun cleanupComplete() = cleaned
@@ -797,6 +961,11 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         const val PANEL_NONE = 0
         const val PANEL_SMILEY = 2
         const val PANEL_APP = 3
+        const val INPUT_CONTAINER_ID = 0x7f0a0f94 // t8 / bl8
+        const val CARD_INPUT = 0
+        const val CARD_APP = 1
+        const val CARD_EMOJI = 2
+        const val NO_FILL = Long.MIN_VALUE
         const val MAX_FOOTERS = 32
         const val MAX_MUTATED_VIEWS = 512
         const val MAX_FIELDS = 96
@@ -828,6 +997,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val footer = type(FOOTER)
         val panel = type("com.tencent.mm.pluginsdk.ui.chat.ChatFooterBottom")
         val app = type("com.tencent.mm.pluginsdk.ui.chat.AppPanel")
+        val emoji = type("com.tencent.mm.pluginsdk.ui.ChatFooterPanel")
         val scroll = type("com.tencent.mm.pluginsdk.ui.chat.ChattingScrollLayout")
         val chatLayout = type("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")
         val recycler = type("androidx.recyclerview.widget.RecyclerView")
@@ -855,6 +1025,8 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             ?: error("Floating footer missing or ambiguous fullscreen owner")
         val footerApp = footer.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.type == app }
             .singleOrNull()?.apply { isAccessible = true } ?: error("Floating footer missing or ambiguous AppPanel field")
+        // 3180 f is the main lazily created smiley. y5 belongs to another mode.
+        val footerEmoji = field(footer, "f", emoji)
         val layoutPaint = chatLayout.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.type == Paint::class.java }
             .singleOrNull()?.apply { isAccessible = true } ?: error("Floating footer missing or ambiguous navigation Paint")
         // Verified 3180 setPortHeighPx writes p0(int) and W(boolean); preserve both on close.

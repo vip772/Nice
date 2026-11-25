@@ -1,0 +1,14 @@
+{
+  "name": "recovery-consumers",
+  "command": [
+    "python3",
+    "-u",
+    "/root/workspace/Nice/docs/evidence/floating-extension/footer-repair-20261125/final/recovery-consumers.py",
+    "--sdk",
+    "/tmp/nice-footer-repair-final-o_tkfd78/sdk"
+  ],
+  "exit_code": 0,
+  "seconds": 39.99,
+  "started": "2026-11-25T13:26:59.840908+00:00",
+  "finished": "2026-11-25T13:27:39.835589+00:00"
+}

@@ -53,19 +53,81 @@ def extend(fixtures):
     f['android/graphics/Insets.java'] = '''package android.graphics;public class Insets {public final int left,top,right,bottom;private Insets(int l,int t,int r,int b){left=l;top=t;right=r;bottom=b;}public static Insets of(int l,int t,int r,int b){return new Insets(l,t,r,b);}}'''
     f['android/widget/FrameLayout.java'] = '''package android.widget;public class FrameLayout extends android.view.ViewGroup {public FrameLayout(android.content.Context c){super(c);}public static class LayoutParams extends android.view.ViewGroup.MarginLayoutParams {public int gravity;public LayoutParams(int w,int h){super(w,h);}public LayoutParams(int w,int h,int g){super(w,h);gravity=g;}}}'''
     f['android/widget/RelativeLayout.java'] = '''package android.widget;public class RelativeLayout extends android.view.ViewGroup {public RelativeLayout(android.content.Context c){super(c);}public static class LayoutParams extends android.view.ViewGroup.MarginLayoutParams {private final int[] rules=new int[22];public LayoutParams(int w,int h){super(w,h);}public int[] getRules(){return rules;}public int getRule(int i){return rules[i];}public void addRule(int i,int v){rules[i]=v;}public void addRule(int i){rules[i]=-1;}}}'''
+    # Preserve system night mode per context instead of replacing it on every read.
+    f['android/content/Context.java'] = f['android/content/Context.java'].replace(
+        'public android.content.res.Resources getResources(){return new android.content.res.Resources();}',
+        'private final android.content.res.Resources resources=new android.content.res.Resources();public android.content.res.Resources getResources(){return resources;}')
+    f['android/content/res/Resources.java'] = f['android/content/res/Resources.java'].replace(
+        'public Configuration getConfiguration(){return new Configuration();}',
+        'private final Configuration config=new Configuration();public Configuration getConfiguration(){return config;}')
     f['android/widget/LinearLayout.java'] = f['android/widget/LinearLayout.java'].replace('public void setGravity(int gravity){}', 'private int gravity;public void setGravity(int value){gravity=value;}public int getGravity(){return gravity;}')
-    add('android/graphics/drawable/ColorDrawable.java', 'public int getColor(){return 0xffeeeeee;}')
+    # Android ColorDrawable keeps base ARGB separately from effective alpha and can
+    # be reused in place by View.setBackgroundColor. Copies must retain that state.
+    f['android/graphics/drawable/ColorDrawable.java'] = '''package android.graphics.drawable;
+public class ColorDrawable extends Drawable {
+ private int color,useColor,scale=255;public ColorDrawable(int c){setColor(c);}public int getColor(){return useColor;}
+ public void setColor(int c){color=useColor=c;scale=255;}@Override public int getAlpha(){return useColor>>>24;}
+ @Override public void setAlpha(int a){scale=a;int effective=((color>>>24)*(a+(a>>7)))>>8;useColor=(color&0xffffff)|(effective<<24);}
+ @Override public ConstantState getConstantState(){final int c=color,a=scale;return new ConstantState(){
+  @Override public Drawable newDrawable(){ColorDrawable d=new ColorDrawable(c);d.setAlpha(a);return d;}
+  @Override public Drawable newDrawable(android.content.res.Resources r){return newDrawable();}
+ };}
+}'''
+    add('android/graphics/drawable/Drawable.java', """
+ public abstract static class ConstantState {public abstract Drawable newDrawable();public Drawable newDrawable(android.content.res.Resources r){return newDrawable();}}
+ public ConstantState getConstantState(){return null;}
+ private int alpha=255,level,direction;private int[] drawableState=new int[0];private boolean visible=true;private android.graphics.ColorFilter filter;
+ public int getAlpha(){return alpha;}public void setAlpha(int a){alpha=a;}
+ public int getLevel(){return level;}public boolean setLevel(int v){level=v;return true;}
+ public int getLayoutDirection(){return direction;}public boolean setLayoutDirection(int v){direction=v;return true;}
+ public int[] getState(){return drawableState.clone();}
+ public boolean isVisible(){return visible;}public boolean setVisible(boolean v,boolean restart){visible=v;return true;}
+ public android.graphics.ColorFilter getColorFilter(){return filter;}public void setColorFilter(android.graphics.ColorFilter v){filter=v;}
+ """)
+    f['android/graphics/drawable/Drawable.java'] = f['android/graphics/drawable/Drawable.java'].replace(
+        'public boolean setState(int[] state){return false;}', 'public boolean setState(int[] state){drawableState=state.clone();return true;}')
     f['android/animation/StateListAnimator.java'] = 'package android.animation;public class StateListAnimator {}'
     add('android/animation/ValueAnimator.java', 'public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator animator);}')
     # The inherited general Android database fixture includes an unused WCDB overload.
     f['com/tencent/wcdb/support/CancellationSignal.java'] = 'package com.tencent.wcdb.support;public class CancellationSignal {}'
     # A plain Paint carries a nonzero native alpha so restoration exercises actual writes.
     f['android/graphics/Paint.java'] = '''package android.graphics;public class Paint {public static final int ANTI_ALIAS_FLAG=1,FILTER_BITMAP_FLAG=2,DITHER_FLAG=4;public enum Style {FILL,STROKE}private int alpha=255;public Paint(){}public Paint(int flags){}public int getAlpha(){return alpha;}public void setAlpha(int value){alpha=value;}public void setColor(int c){}public void setStyle(Style s){}public void setStrokeWidth(float v){}public void setShadowLayer(float a,float b,float c,int d){}public void clearShadowLayer(){}}'''
+    # Recovery owns one explicit lifecycle registration. Preserve the shared callback set,
+    # and expose only platform failures/events required by the real recovery adapter.
+    add('android/app/Application.java', '''
+ public boolean failRegisterAfterAdd,failUnregisterOnce;public int lifecycleRegistrations,lifecycleRemovals;
+ public java.util.List<ActivityLifecycleCallbacks> lifecycleSnapshot(){return java.util.List.copyOf(lifecycle);}
+ public void resume(Activity activity){for(var callback:lifecycleSnapshot())callback.onActivityResumed(activity);}
+ public void pause(Activity activity){for(var callback:lifecycleSnapshot())callback.onActivityPaused(activity);}
+ public void stop(Activity activity){for(var callback:lifecycleSnapshot())callback.onActivityStopped(activity);}
+ public void destroy(Activity activity){for(var callback:lifecycleSnapshot())callback.onActivityDestroyed(activity);}
+ ''')
+    f['android/app/Application.java'] = f['android/app/Application.java'].replace(
+        'registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks callback){lifecycle.add(callback);}',
+        'registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks callback){lifecycleRegistrations++;lifecycle.add(callback);if(failRegisterAfterAdd)throw new IllegalStateException("partial lifecycle register fixture");}').replace(
+        'unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks callback){',
+        'unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks callback){lifecycleRemovals++;if(failUnregister||failUnregisterOnce){failUnregisterOnce=false;throw new IllegalStateException("lifecycle unregister fixture");}')
+    # Deterministic Android callback registration order: the runtime signal precedes the
+    # late generation. Expose queued runnables solely to replay cancelled/late callbacks.
+    f['android/app/Application.java'] = f['android/app/Application.java'].replace(
+        'new java.util.HashSet<>()', 'new java.util.LinkedHashSet<>()')
+    add('android/os/Handler.java', '''
+ public static java.util.List<Runnable> snapshot(){return java.util.List.copyOf(immediate);}
+ public static boolean failRemove;
+ ''')
+    f['android/os/Handler.java'] = f['android/os/Handler.java'].replace(
+        'public void removeCallbacks(Runnable action){',
+        'public void removeCallbacks(Runnable action){if(failRemove)throw new IllegalStateException("callback remove fixture");')
+    # The input scan starts at the actual decor, which is a ViewGroup on Android.
+    f['android/app/Activity.java'] = f['android/app/Activity.java'].replace(
+        'window.decor=new android.view.View(this);', 'window.decor=new android.widget.FrameLayout(this);')
+    f['com/tencent/mm/ui/LauncherUI.java'] = '''package com.tencent.mm.ui;public class LauncherUI extends android.app.Activity {public static LauncherUI instance;public static LauncherUI getInstance(){return instance;}public void onCreate(android.os.Bundle state){}public void onPause(){}public void onResume(){}public void onDestroy(){}public void onWindowFocusChanged(boolean focused){}}'''
     f['com/tencent/mm/ui/KeyboardLinearLayout.java'] = '''package com.tencent.mm.ui;public class KeyboardLinearLayout extends android.widget.LinearLayout {public KeyboardLinearLayout(android.content.Context c){super(c);}public void onLayout(boolean c,int l,int t,int r,int b){}}'''
     f['com/tencent/mm/ui/BasePanelKeybordLayout.java'] = '''package com.tencent.mm.ui;public class BasePanelKeybordLayout extends KeyboardLinearLayout {public BasePanelKeybordLayout(android.content.Context c){super(c);}}'''
     f['com/tencent/mm/pluginsdk/ui/chat/ChattingUILayout.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChattingUILayout extends com.tencent.mm.ui.BasePanelKeybordLayout {public final android.graphics.Paint paint=new android.graphics.Paint();public ChattingUILayout(android.content.Context c,android.util.AttributeSet a){super(c);}public boolean fitSystemWindows(android.graphics.Rect r){setPadding(getPaddingLeft(),r.top,getPaddingRight(),r.bottom);return true;}}'''
-    f['com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChatFooter extends android.widget.LinearLayout {public AppPanel app;public int switches,refreshes,panel=0;public ChatFooter(android.content.Context c,android.util.AttributeSet a){super(c);}public ChatFooter(android.content.Context c,android.util.AttributeSet a,int s){super(c);}public void onAttachedToWindow(){}public void C1(int value){refreshes++;}public void s2(int value,boolean animate,int height){switches++;panel=value;}public void Q(int value,boolean animate,int height){s2(value,animate,height);}public void n2(){}public int getKeyBordHeightPX(){return 900;}public int getYFromBottom(){return 1000;}}'''
-    f['com/tencent/mm/pluginsdk/ui/chat/ChatFooterBottom.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChatFooterBottom extends android.widget.LinearLayout {public ChatFooterBottom(android.content.Context c){super(c);}}'''
+    f['com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChatFooter extends android.widget.LinearLayout {public com.tencent.mm.pluginsdk.ui.ChatFooterPanel f;public AppPanel app;public int switches,refreshes,panel=0;public ChatFooter(android.content.Context c,android.util.AttributeSet a){super(c);}public ChatFooter(android.content.Context c,android.util.AttributeSet a,int s){super(c);}public void onAttachedToWindow(){}public void C1(int value){refreshes++;}public void s2(int value,boolean animate,int height){switches++;panel=value;}public void Q(int value,boolean animate,int height){s2(value,animate,height);}public void n2(){}public int getKeyBordHeightPX(){return 900;}public int getYFromBottom(){return 1000;}}'''
+    f['com/tencent/mm/pluginsdk/ui/ChatFooterPanel.java'] = '''package com.tencent.mm.pluginsdk.ui;public class ChatFooterPanel extends android.widget.LinearLayout {public ChatFooterPanel(android.content.Context c){super(c);}}'''
+    f['com/tencent/mm/pluginsdk/ui/chat/ChatFooterBottom.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChatFooterBottom extends android.widget.FrameLayout {public ChatFooterBottom(android.content.Context c){super(c);}}'''
     f['com/tencent/mm/pluginsdk/ui/chat/AppPanel.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class AppPanel extends android.widget.FrameLayout {public int p0=900;public boolean W;public AppPanel(android.content.Context c){super(c);}public void setPortHeighPx(int value){p0=value;W=true;}}'''
     f['com/tencent/mm/pluginsdk/ui/chat/ChattingScrollLayout.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChattingScrollLayout extends android.widget.FrameLayout {public ChattingScrollLayout(android.content.Context c){super(c);}public void b(int y,boolean always,int a,int b){}}'''
     f['com/tencent/mm/pluginsdk/ui/chat/b9.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class b9 {public ChatFooter footer;public void v(){}}'''
