@@ -82,4 +82,8 @@ def extend(fixtures):
     f['com/tencent/mm/ui/chatting/view/MMChattingListView.java'] = '''package com.tencent.mm.ui.chatting.view;public class MMChattingListView extends android.widget.FrameLayout {public MMChattingListView(android.content.Context c){super(c);}}'''
     f['com/tencent/mm/pluginsdk/ui/chat/ChattingContent.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;public class ChattingContent extends android.widget.FrameLayout {public ChattingContent(android.content.Context c){super(c);}}'''
     f['com/tencent/mm/ui/widget/imageview/WeImageView.java'] = '''package com.tencent.mm.ui.widget.imageview;public class WeImageView extends android.widget.ImageView {public WeImageView(android.content.Context c){super(c);}}'''
+    # Real 3180 classes7.dex wrapper contract: the Kotlin property is obfuscated to C.
+    # Keep it present so installation cannot silently bypass edge-to-edge resolution.
+    f['com/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout.java'] = '''package com.tencent.mm.ui.statusbar;public class DrawStatusBarFrameLayout extends android.widget.FrameLayout {private int color;public DrawStatusBarFrameLayout(android.content.Context c){super(c);}public void setStatusBarColor(int value){color=value;}public int getStatusBarColor(){return color;}}'''
+    f['com/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout.java'] = '''package com.tencent.mm.ui.widget;public class EdgeToEdgeWrapperLayout extends com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout {private int C=0xffededed;public EdgeToEdgeWrapperLayout(android.content.Context c){super(c);}public int getNavigationBarBackgroundColor(){return C;}public void setNavigationBarBackgroundColor(int value){C=value;}}'''
     return f

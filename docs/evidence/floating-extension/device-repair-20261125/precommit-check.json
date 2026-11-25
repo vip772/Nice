@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-11-25T09:01:14.694913+00:00",
+  "baseline": "460b859c1bf6a41301eccd312ce5d63c5a623565",
+  "origin_dev": "460b859c1bf6a41301eccd312ce5d63c5a623565",
+  "version": "1.0.117",
+  "version_code": 126,
+  "final_groups_passed": 7,
+  "input_count": 1243,
+  "source_and_index_match_frozen_inputs": true,
+  "evidence_files_checked": 60,
+  "evidence_bytes": 1347395,
+  "credential_pattern_matches": 0,
+  "unexpected_evidence_file_types": [],
+  "current_review_and_feature_doc_links_exist": true,
+  "scope": "Source and evidence delivery checks; no Gradle/APK/device/CI acceptance."
+}

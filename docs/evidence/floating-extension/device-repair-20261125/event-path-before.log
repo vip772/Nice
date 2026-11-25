@@ -1,0 +1,29 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:703:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+/tmp/nice-header-event-before-lfeWtj.kt:517:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+/tmp/nice-header-event-before-lfeWtj.kt:520:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS actual header default/integrated/separated/invalid style transitions
+Exception in thread "main" java.lang.AssertionError: Native left replacement rebuilds through registered detach callbacks without reapply or geometry change
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.check(FloatingHeaderSeparatedChecks.java:24)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.replacements(FloatingHeaderSeparatedChecks.java:176)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.main(FloatingHeaderSeparatedChecks.java:233)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_floating_header.py", line 108, in <module>
+    run(args.work)
+  File "/root/workspace/Nice/scripts/check_floating_header.py", line 100, in run
+    subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-floating-header-event-before-lhn8965j/files', '-cp', '/tmp/nice-floating-header-event-before-lhn8965j/platform:/tmp/nice-floating-header-event-before-lhn8965j/tests:/tmp/nice-floating-header-event-before-lhn8965j/current:/tmp/nice-floating-device-final-d06ygux4/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.FloatingHeaderSeparatedChecks']' returned non-zero exit status 1.

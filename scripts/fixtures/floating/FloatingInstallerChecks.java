@@ -328,9 +328,130 @@ public final class FloatingInstallerChecks {
         }
         System.out.println("PASS40 actual footer above/below attach/close geometries and fields; listener failure retry; native unhook debt/retry");
     }
+    private static void footerWrapperRestore() throws Exception {
+        for (boolean above : new boolean[]{true, false}) for (boolean hostWrites : new boolean[]{true, false}) {
+            for (int cycle = 0; cycle < 20; cycle++) try (Session session = new Session()) {
+                session.values.put(FloatingChatFooterSettings.PANEL_ABOVE.id(), above);
+                session.set(FOOTER, true); session.enabled(FOOTER);
+                FooterTree tree = new FooterTree();
+                var wrapper = new com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout(tree.activity);
+                int original = 0xff345678, nativeAfter = 0xff654321;
+                wrapper.setNavigationBarBackgroundColor(original);
+                wrapper.setPadding(3, 41, 5, 30);
+                wrapper.addView(tree.layout, tree.layout.getLayoutParams());
+                tree.attach();
+                check(session.errors.isEmpty(), "Real wrapper present: no isolated footer attach errors " + session.errors);
+                check(wrapper.getNavigationBarBackgroundColor() == 0 && wrapper.getPaddingBottom() == 0,
+                    "Actual footer suppresses wrapper C navigation color and bottom inset");
+                check(wrapper.getPaddingLeft() == 3 && wrapper.getPaddingTop() == 41 && wrapper.getPaddingRight() == 5,
+                    "Footer leaves top and side wrapper insets intact");
+                check(tree.layout.paint.getAlpha() == 0, "Native ChattingUILayout strip suppressed");
+                if (hostWrites) wrapper.setNavigationBarBackgroundColor(nativeAfter);
+                session.disableAll();
+                check(wrapper.getNavigationBarBackgroundColor() == (hostWrites ? nativeAfter : original),
+                    "C compare restoration preserves native later writes or restores original color");
+                check(wrapper.getPaddingLeft() == 3 && wrapper.getPaddingTop() == 41 &&
+                        wrapper.getPaddingRight() == 5 && wrapper.getPaddingBottom() == 30,
+                    "Original wrapper padding restored exactly");
+                check(tree.layout.paint.getAlpha() == 255, "Native strip Paint restored");
+                recoveryCases++;
+            }
+        }
+        System.out.println("PASS80 actual footer wrapper attach/close: above/below, C field, top inset isolation, native later writes and Paint restore");
+    }
+    private static void footerNavigationHandoff() throws Exception {
+        int nativeColor = 0xff123456, paletteColor = 0xffabcdef;
+        for (boolean monetFirst : new boolean[]{true, false}) for (boolean footerClosesFirst : new boolean[]{true, false}) {
+            for (int cycle = 0; cycle < 20; cycle++) try (Session session = new Session()) {
+                session.set(FOOTER, true); session.enabled(FOOTER);
+                FooterTree tree = new FooterTree();
+                var wrapper = new com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout(tree.activity);
+                wrapper.setNavigationBarBackgroundColor(nativeColor);
+                wrapper.addView(tree.layout, tree.layout.getLayoutParams());
+                com.nice.mm.runtime.host.monet.FloatingNavigationOwner monet;
+                if (monetFirst) {
+                    monet = new com.nice.mm.runtime.host.monet.FloatingNavigationOwner(tree.activity, wrapper, nativeColor, paletteColor);
+                    tree.attach();
+                } else {
+                    tree.attach();
+                    monet = new com.nice.mm.runtime.host.monet.FloatingNavigationOwner(tree.activity, wrapper, nativeColor, paletteColor);
+                }
+                check(session.errors.isEmpty() && monet.suspended() && wrapper.getNavigationBarBackgroundColor() == 0,
+                    "Actual footer owns native color only after a successful bar handoff");
+                if (footerClosesFirst) {
+                    session.disableAll();
+                    check(!monet.suspended() && wrapper.getNavigationBarBackgroundColor() == paletteColor,
+                        "Remaining Monet owner refreshes after footer restoration");
+                    monet.stop();
+                } else {
+                    monet.stop(); session.disableAll();
+                }
+                check(wrapper.getNavigationBarBackgroundColor() == nativeColor && !monet.suspended(),
+                    "Both enable/close orders preserve the native baseline, never a captured palette");
+                recoveryCases++;
+            }
+        }
+        for (boolean partial : new boolean[]{false, true}) try (Session session = new Session()) {
+            session.set(FOOTER, true); session.enabled(FOOTER);
+            FooterTree tree = new FooterTree();
+            var wrapper = new com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout(tree.activity);
+            wrapper.setNavigationBarBackgroundColor(nativeColor);
+            wrapper.addView(tree.layout, tree.layout.getLayoutParams());
+            var monet = new com.nice.mm.runtime.host.monet.FloatingNavigationOwner(tree.activity, wrapper, nativeColor, paletteColor);
+            monet.failRelease = !partial; monet.failAfterRelease = partial; tree.attach();
+            check(monet.suspended() && session.errors.size() == 1 && tree.layout.paint.getAlpha() == 255,
+                "Failed bar handoff remains owned without changing native Paint");
+            monet.failRelease = false; monet.failAfterRelease = false; tree.attach();
+            check(monet.releases == 1 && wrapper.getNavigationBarBackgroundColor() == (partial ? nativeColor : paletteColor) &&
+                    tree.layout.paint.getAlpha() == 255,
+                "Failed generation cannot recapture partially handed-back colors on a later attach");
+            session.disableAll(); monet.stop();
+            check(!monet.suspended() && wrapper.getNavigationBarBackgroundColor() == nativeColor,
+                "Failed claim cleans up before a new generation may retry");
+            session.set(FOOTER, true); session.enabled(FOOTER);
+            var next = new com.nice.mm.runtime.host.monet.FloatingNavigationOwner(tree.activity, wrapper, nativeColor, paletteColor);
+            tree.attach();
+            check(next.suspended() && wrapper.getNavigationBarBackgroundColor() == 0,
+                "Fresh generation retries handoff after failed claim cleanup");
+            session.disableAll(); next.stop();
+            check(wrapper.getNavigationBarBackgroundColor() == nativeColor, "New generation preserves the native baseline");
+            recoveryCases++;
+        }
+        try (Session session = new Session()) {
+            session.set(FOOTER, true); session.enabled(FOOTER);
+            Object owner = owner(session.contexts.get(FOOTER), "FloatingChatFooter");
+            FooterTree tree = new FooterTree();
+            var wrapper = new com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout(tree.activity);
+            wrapper.setNavigationBarBackgroundColor(nativeColor);
+            wrapper.addView(tree.layout, tree.layout.getLayoutParams());
+            var monet = new com.nice.mm.runtime.host.monet.FloatingNavigationOwner(tree.activity, wrapper, nativeColor, paletteColor);
+            tree.attach();
+            Object record = null;
+            for (Object next : (Iterable<?>) field(owner, "fields"))
+                if (((Field) field(next, "field")).getName().equals("C")) record = next;
+            check(record != null, "Actual C recovery record exists");
+            Field member = record.getClass().getDeclaredField("field"); member.setAccessible(true);
+            Field correct = (Field) member.get(record);
+            // Inject an incompatible reflective handle to make the actual C restore fail once.
+            member.set(record, AppPanel.class.getDeclaredField("p0"));
+            main(() -> ((AutoCloseable) owner).close());
+            check(!((DeferredCleanup) owner).cleanupComplete() && monet.suspended() &&
+                    wrapper.getNavigationBarBackgroundColor() == 0,
+                "Pending native-field restore retains the bar claim instead of refreshing Monet early");
+            member.set(record, correct);
+            main(() -> ((AutoCloseable) owner).close()); Handler.drain();
+            check(((DeferredCleanup) owner).cleanupComplete() && !monet.suspended() &&
+                    wrapper.getNavigationBarBackgroundColor() == paletteColor,
+                "Exact restore retry completes before remaining Monet owner refreshes");
+            monet.stop();
+            check(wrapper.getNavigationBarBackgroundColor() == nativeColor, "Final native baseline survives restore failure");
+            recoveryCases++;
+        }
+        System.out.println("PASS83 footer navigation-handoff cases:80 enable/close orders, failed/partial claim isolation with fresh-generation retry, failed C restore retry; explicit Monet owner-contract double");
+    }
     public static void main(String[] args) throws Exception {
         check(Looper.myLooper() == null, "Installers run on worker fixture");
-        installedCounts(); installationFailures(); unhookRetries(); headerRestoreRetry(); footerRestore();
+        installedCounts(); installationFailures(); unhookRetries(); headerRestoreRetry(); footerRestore(); footerWrapperRestore(); footerNavigationHandoff();
         System.out.println("PASS actual floating installers:cycles=" + installerCases + " installFailures=" + failureCases + " restoreCases=" + recoveryCases);
     }
 }

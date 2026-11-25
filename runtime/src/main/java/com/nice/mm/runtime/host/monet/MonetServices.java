@@ -1873,7 +1873,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (owner == null || !owner.primary) return;
         if (owner.drawnNavigationFrame == null || owner.drawnNavigationFrame.get() != view)
             owner.drawnNavigationFrame = new WeakReference<>(view);
-        if (MonetSurfaceHandoff.barsSuspended(owner.decor.get()) || (navigationBackground.getInt(view) >>> 24) != 255) {
+        if (MonetSurfaceHandoff.barsSuspended(owner.decor.get())
+                || MonetSurfaceHandoff.navigationBackgroundSuspended(owner.decor.get())
+                || (navigationBackground.getInt(view) >>> 24) != 255) {
             NativeChange prior = state.nativeColors == null ? null : state.nativeColors.changes.get(NativeColor.NAVIGATION_BACKGROUND);
             if (prior != null && navigationBackground.getInt(view) == prior.applied()) {
                 navigationBackground.setInt(view, prior.original()); view.invalidate();
@@ -4475,6 +4477,26 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 : state.nativeColors.changes.get(NativeColor.STATUS_BACKGROUND);
         try { return change != null && opaqueStatusFrame(frame) && statusBackground.getInt(frame) == change.applied(); }
         catch (IllegalAccessException failure) { throw new IllegalStateException("Native status fill", failure); }
+    }
+
+    @Override public void releaseNavigationBackground(Activity activity) {
+        RuntimeException failure = null;
+        for (State state : List.copyOf(journal)) {
+            View view = state.view.get();
+            if (view == null || state.activity.get() != activity || view.getClass() != edgeStatusFrameType) continue;
+            try {
+                NativeChange prior = state.nativeColors == null ? null : state.nativeColors.changes.get(NativeColor.NAVIGATION_BACKGROUND);
+                if (prior != null && navigationBackground.getInt(view) == prior.applied()) {
+                    navigationBackground.setInt(view, prior.original());
+                    view.invalidate();
+                }
+                discardNative(state, NativeColor.NAVIGATION_BACKGROUND);
+            } catch (ReflectiveOperationException | RuntimeException error) {
+                if (failure == null) failure = new IllegalStateException("Native navigation background restore", error);
+                else failure.addSuppressed(error);
+            }
+        }
+        if (failure != null) throw failure;
     }
 
     @Override public void releaseBars(Activity activity) {

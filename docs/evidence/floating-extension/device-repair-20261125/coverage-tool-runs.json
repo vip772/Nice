@@ -1,0 +1,23 @@
+{
+  "provenance": "Exported from this delegated agent's captured bash tool completion/job_output responses; original commands did not redirect stdout/stderr to persistent files. These are faithful transcript exports, not fresh test runs or original process-managed log files.",
+  "working_directory": "/root/workspace/Nice",
+  "command": ["python3", "scripts/check_monet.py", "--coverage-only"],
+  "runs": [
+    {
+      "job_id": "bash-fa667864be5440cf",
+      "status": "completed",
+      "exit": 1,
+      "log": "coverage-fixture-compile-failure.tool-output.log",
+      "scope": "Compilation failed because the JVM View fixture omits SYSTEM_UI_FLAG_LAYOUT_STABLE. The new test was corrected to use the identical unrelated layout bit 0x100; no production/platform-fixture change and no assertion removal."
+    },
+    {
+      "job_id": "bash-fbbc8e3c973a432f",
+      "status": "completed",
+      "exit": 0,
+      "log": "coverage-pass.tool-output.log",
+      "scope": "Real production MonetServices/MonetSurfaceHandoff with explicit Android/native setter JVM doubles. Includes 8 navigation-background handoff combinations and all existing coverage/resource checks; not ART, pixels, performance, Gradle, APK or device acceptance."
+    }
+  ],
+  "timing": "Run durations and precise start/end timestamps were not reported by these tool responses; omitted rather than inferred.",
+  "source_freeze": "Only transcript files under /tmp were exported after the parent announced final verification. No repository files were changed and no tests were rerun during this export/review."
+}

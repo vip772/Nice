@@ -1,0 +1,14 @@
+{
+  "name": "floating-runtime",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-floating-device-final-d06ygux4/sdk"
+  ],
+  "exit_code": 0,
+  "seconds": 23.66,
+  "started": "2026-11-25T08:28:02.403846+00:00",
+  "finished": "2026-11-25T08:28:26.063505+00:00"
+}

@@ -36,8 +36,9 @@ java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java'
                              'host/monet/MonetSurfaceHandoff.java', 'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java',
                              'features/floating/FloatingExtensionFeature.java')]
 kotlin = sorted((P / 'host/floating').glob('*.kt'))
-driver = ROOT / 'scripts/fixtures/floating/FloatingInstallerChecks.java'
-inputs = [*java, *kotlin, driver, Path(__file__), ROOT / 'scripts/floating_install_fixtures.py',
+drivers = [ROOT / 'scripts/fixtures/floating' / name for name in
+           ('FloatingInstallerChecks.java', 'FloatingNavigationOwner.java')]
+inputs = [*java, *kotlin, *drivers, Path(__file__), ROOT / 'scripts/floating_install_fixtures.py',
           ROOT / 'scripts/first_chat_fixtures.py', source]
 
 
@@ -69,7 +70,7 @@ def run(work):
     runtime_cp = ':'.join(map(str, [platform, tests, overlay, args.sdk,
                                     Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *deps]))
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(platform), *map(str, paths)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), str(driver)], check=True)
+    subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, drivers)], check=True)
     subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
                     '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp,
                     'com.nice.mm.runtime.FloatingInstallerChecks'], check=True, timeout=120)

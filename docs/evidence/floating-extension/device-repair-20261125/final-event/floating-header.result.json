@@ -1,0 +1,16 @@
+{
+  "name": "floating-header",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-floating-device-event-final-068dioy6/sdk",
+    "--work",
+    "/tmp/nice-floating-device-event-final-068dioy6/header"
+  ],
+  "exit_code": 0,
+  "seconds": 54.51,
+  "started": "2026-11-25T08:52:36.184186+00:00",
+  "finished": "2026-11-25T08:53:30.690369+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "floating-install",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-floating-device-final-d06ygux4/sdk",
+    "--work",
+    "/tmp/nice-floating-device-final-d06ygux4/install"
+  ],
+  "exit_code": 0,
+  "seconds": 78.65,
+  "started": "2026-11-25T08:28:26.065157+00:00",
+  "finished": "2026-11-25T08:29:44.718707+00:00"
+}

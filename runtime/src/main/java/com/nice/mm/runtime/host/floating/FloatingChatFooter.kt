@@ -618,6 +618,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         mutations.edgeToEdge(window)
         navigationLayouts.removeAll { it.get() == null }
         if (navigationLayouts.none { it.get() === layout }) navigationLayout(layout, navigationInset(layout))
+        else navigationColors(layout) // Insets may have arrived before an Activity could be resolved.
     }
 
     private fun navigationLayout(layout: View, originalBottom: Int) {
@@ -631,6 +632,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         if (layout.paddingBottom != keep) mutations.mutate(layout) {
             layout.setPadding(layout.paddingLeft, layout.paddingTop, layout.paddingRight, keep)
         }
+        navigationColors(layout)
+    }
+
+    private fun navigationColors(layout: View) {
+        val owner = activity(layout.context) ?: states.firstNotNullOfOrNull { state ->
+            if (state.layout.get() === layout) state.footer.get()?.context?.let(::activity) else null
+        } ?: return
+        // Color fields must be captured only after Monet has returned their native values.
+        // An unavailable owner or failed handoff leaves these native fields untouched.
+        mutations.navigationBackground(owner)
         val paint = targets.layoutPaint.get(layout) as? Paint
         if (paint != null && paint.alpha != 0) {
             paints.removeAll { it.paint.get() == null }
@@ -773,7 +784,8 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             if (paint != null && paint.alpha == change.applied) paint.alpha = change.original
             paints.removeAt(index)
         }
-        release { mutations.close() }
+        // Do not resume Monet while a reflective native-color restore is still pending.
+        if (fields.isEmpty() && paints.isEmpty()) release { mutations.close() }
         if (!failed && mutations.cleanupComplete()) {
             states.clear(); cleaned = true
         }
@@ -848,11 +860,12 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         // Verified 3180 setPortHeighPx writes p0(int) and W(boolean); preserve both on close.
         val portHeight = field(app, "p0", Integer.TYPE)
         val portDirty = field(app, "W", java.lang.Boolean.TYPE)
-        // This wrapper is absent from retained 3180 DEX. A present unsupported contract fails clearly.
+        // Full 3180 APK classes7.dex contains this wrapper. Its public property accessors
+        // both use the obfuscated C:int field, also used by the native navigation renderer.
         val wrapper = try { type("com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout") } catch (_: ClassNotFoundException) { null }
         val wrapperColorGetter = wrapper?.let { named(it, "getNavigationBarBackgroundColor", Integer.TYPE) }
         val wrapperColorSetter = wrapper?.let { named(it, "setNavigationBarBackgroundColor", Void.TYPE, Integer.TYPE) }
-        val wrapperColorField = wrapper?.let { field(it, "navigationBarBackgroundColor", Integer.TYPE) }
+        val wrapperColorField = wrapper?.let { field(it, "C", Integer.TYPE) }
 
         private fun named(owner: Class<*>, name: String, returns: Class<*>, vararg args: Class<*>): Method {
             val method = owner.getDeclaredMethod(name, *args)

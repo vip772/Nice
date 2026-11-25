@@ -1,0 +1,21 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+Journal probe: children=1161 bytes=8704/4194304 entries=7 rejected=0 tail=fffaf9ff/ff1d1c23
+PASS no-op labels, empty containers and untinted images leave room for the last eligible view under 4 MiB
+PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close
+PASS trusted 3180 incoming/outgoing NinePatch selector clones, chat boundary, shared-template identity, padding, contrast and native restoration
+PASS independent chat resources, stopped-window completion, context replacement and direct-route coexistence
+PASS 20 Me fill cases: light/dark, exact list hierarchy, padding, both handoff orders and native restore
+PASS WeChat 3180 rounded receive/send bubbles: light/dark, fractional DPI, rebind, exclusions and restore
+PASS Me story light/dark layers, both bands, null transition and immersive handoff
+PASS verified payment and general card skins, artwork and native rebind/restore
+PASS chat layout full batch, consumed roots, no duplicate pre-draw scan and late setters
+PASS attached, shown chat rows prepare before viewport entry, ordinary clipping stays event-driven
+PASS layout quota refusal writes zero rows, retains the root without polling and retries all rows after release
+PASS real chat fallback ImageView content, opaque wallpaper protection and image handoff suspend/resume/compare restoration
+PASS native TabIconView paint filters, one-call reload, stable repeated-resume identity and compare restoration without bitmap mutation
+PASS exact native chat/actionbar successful repaint signals preserve host input and execute queued rendering without resource loads
+PASS native navigation light/dark, zero-area, left/right geometry, icon pairing and compare restoration
+PASS8 real Monet navigation-background handoffs: enable/close orders, C-only claim, status isolation, native later writes and recoloring baseline
+PASS ColorDrawable in-place native rewrite refresh and color-aware compare restoration preserve later host writes
+PASS Monet coverage/resource checks against production code; Android/ART/rendering/performance remain unverified

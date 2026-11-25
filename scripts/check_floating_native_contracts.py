@@ -1,5 +1,5 @@
-"""Revalidate floating extension declarations in the available retained 3180 DEX files.
-No APK build or phone execution. Missing required declarations fail; sources are SHA256 recorded.
+"""Verify floating native methods, fields and accessor bodies in the complete 3180 APK.
+No APK build or phone execution. A partial --dex directory must contain every contract.
 """
 from pathlib import Path
 import argparse
@@ -7,13 +7,16 @@ import hashlib
 import json
 import subprocess
 import tempfile
-ROOT=Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--dex',type=Path,default=Path('/tmp/wechat8078_dex'))
-p.add_argument('--output',type=Path)
-p.add_argument('--parser-jar',type=Path,default=Path('/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar'))
-a=p.parse_args()
-methods=[
+
+ROOT = Path(__file__).resolve().parents[1]
+p = argparse.ArgumentParser(description=__doc__)
+source = p.add_mutually_exclusive_group()
+source.add_argument('--dex', type=Path, help='Complete directory of extracted DEX files')
+source.add_argument('--apk', type=Path, help='Existing host APK; read only, default local 3180 APK')
+p.add_argument('--output', type=Path)
+p.add_argument('--parser-jar', type=Path, default=Path('/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar'))
+a = p.parse_args()
+methods = [
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChattingUILayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V',
 'Lcom/tencent/mm/ui/KeyboardLinearLayout;->onLayout(ZIIII)V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChattingUILayout;->fitSystemWindows(Landroid/graphics/Rect;)Z',
@@ -38,47 +41,106 @@ methods=[
 'Lcom/tencent/mm/ui/conversation/ConvBoxServiceConversationUI;->onCreate(Landroid/os/Bundle;)V',
 'Lcom/tencent/mm/ui/conversation/BaseConversationUI;->resumeMainFragment()V',
 'Landroidx/appcompat/widget/ActionBarOverlayLayout;->setOverlayMode(Z)V',
+'Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->getNavigationBarBackgroundColor()I',
+'Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->setNavigationBarBackgroundColor(I)V',
 ]
-code=r'''
-import java.io.*;import java.util.*;import com.android.tools.smali.dexlib2.*;import com.android.tools.smali.dexlib2.iface.*;
+fields = [
+'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->p0:I',
+'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->W:Z',
+'Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->C:I',
+]
+code = r'''
+import java.io.*;import java.util.*;
+import com.android.tools.smali.dexlib2.*;import com.android.tools.smali.dexlib2.iface.*;
+import com.android.tools.smali.dexlib2.iface.instruction.*;
+import com.android.tools.smali.dexlib2.iface.reference.*;
 public class FloatingNativeContracts {
  public static void main(String[] args)throws Exception {
-  Map<String,String> wanted=new LinkedHashMap<>();for(String s:java.nio.file.Files.readAllLines(java.nio.file.Path.of(args[0])))wanted.put(s,null);
+  Map<String,String> wanted=new LinkedHashMap<>(),fields=new LinkedHashMap<>();
+  for(String s:java.nio.file.Files.readAllLines(java.nio.file.Path.of(args[0])))wanted.put(s,null);
+  for(String s:java.nio.file.Files.readAllLines(java.nio.file.Path.of(args[1])))fields.put(s,null);
   Set<String> wantedClasses=new HashSet<>();for(String s:wanted.keySet())wantedClasses.add(s.substring(0,s.indexOf("->")));
-  for(int x=1;x<args.length;x++)for(ClassDef type:DexFileFactory.loadDexFile(new File(args[x]),Opcodes.getDefault()).getClasses()){
-   if(!wantedClasses.contains(type.getType()))continue;
-   List<String> fields=new ArrayList<>();for(Field f:type.getFields())fields.add(f.getName()+":"+f.getType());
-   System.out.println("CLASS\t"+type.getType()+"\t"+String.join(",",type.getInterfaces())+"\t"+String.join(",",fields));
-   for(Method m:type.getMethods())if(wanted.containsKey(m.toString())){
-    if((m.getAccessFlags()&1024)!=0)throw new AssertionError("abstract target "+m);
-    wanted.put(m.toString(),args[x]+"\t"+m.getAccessFlags());
+  String wrapper="Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;";
+  String color=wrapper+"->C:I";
+  for(int x=2;x<args.length;x++){
+   var container=DexFileFactory.loadDexContainer(new File(args[x]),Opcodes.getDefault());
+   for(String entry:container.getDexEntryNames())for(ClassDef type:container.getEntry(entry).getDexFile().getClasses()){
+    if(!wantedClasses.contains(type.getType()))continue;
+    if(type.getType().equals(wrapper)&&!"Lcom/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout;".equals(type.getSuperclass()))
+     throw new AssertionError("Invalid edge wrapper parent");
+    List<String> declared=new ArrayList<>();for(Field f:type.getFields()){
+     declared.add(f.getName()+":"+f.getType());
+     if(fields.containsKey(f.toString())){
+      if((f.getAccessFlags()&8)!=0)throw new AssertionError("Static field "+f);
+      fields.put(f.toString(),args[x]+"!"+entry);
+     }
+    }
+    System.out.println("CLASS\t"+type.getType()+"\t"+String.join(",",type.getInterfaces())+"\t"+String.join(",",declared));
+    for(Method m:type.getMethods())if(wanted.containsKey(m.toString())){
+     if((m.getAccessFlags()&(1024|8))!=0)throw new AssertionError("Abstract/static target "+m);
+     if(wanted.get(m.toString())!=null)throw new AssertionError("Duplicate native target "+m);
+     wanted.put(m.toString(),args[x]+"!"+entry+"\t"+m.getAccessFlags());
+     if(type.getType().equals(wrapper)){
+      List<Opcode> ops=new ArrayList<>();List<String> refs=new ArrayList<>();
+      for(Instruction i:m.getImplementation().getInstructions()){
+       ops.add(i.getOpcode());
+       if(i instanceof ReferenceInstruction r && r.getReference() instanceof FieldReference f)refs.add(f.toString());
+      }
+      var expected=m.getName().startsWith("get")?List.of(Opcode.IGET,Opcode.RETURN):List.of(Opcode.IPUT,Opcode.RETURN_VOID);
+      if(!ops.equals(expected)||!refs.equals(List.of(color)))throw new AssertionError("Unexpected color accessor "+m+ops+refs);
+      System.out.println("ACCESS\t"+m+"\t"+color);
+     }
+     if(m.getName().equals("setPortHeighPx")){
+      Set<String> writes=new HashSet<>();
+      for(Instruction i:m.getImplementation().getInstructions())if(i.getOpcode().name().startsWith("IPUT")&&i instanceof ReferenceInstruction r)
+       writes.add(r.getReference().toString());
+      if(!writes.contains("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->p0:I")||!writes.contains("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->W:Z"))
+       throw new AssertionError("Unexpected AppPanel port height writes "+writes);
+     }
+    }
    }
   }
   for(var row:wanted.entrySet()){
-   if(row.getValue()==null)throw new AssertionError("Missing retained native contract "+row.getKey());
+   if(row.getValue()==null)throw new AssertionError("Missing native method; use complete APK/DEX: "+row.getKey());
    System.out.println("METHOD\t"+row.getKey()+"\t"+row.getValue());
+  }
+  for(var row:fields.entrySet()){
+   if(row.getValue()==null)throw new AssertionError("Missing native field "+row.getKey());
+   System.out.println("FIELD\t"+row.getKey()+"\t"+row.getValue());
   }
  }
 }
 '''
-dexes=sorted(a.dex.glob('*.dex'))
-assert dexes,'retained DEX files required'
+inputs = sorted(a.dex.glob('*.dex')) if a.dex else [a.apk or Path('/sdcard/Download/微信8078.apk')]
+assert inputs and all(path.is_file() for path in inputs), 'Complete host APK or DEX files required'
 with tempfile.TemporaryDirectory(prefix='nice-floating-native-') as directory:
- out=Path(directory)
- (out/'FloatingNativeContracts.java').write_text(code)
- (out/'wanted.txt').write_text('\n'.join(methods))
- subprocess.run(['javac','-cp',str(a.parser_jar),str(out/'FloatingNativeContracts.java')],check=True)
- result=subprocess.run(['java','-Xmx450m','-cp',str(out)+':'+str(a.parser_jar),'FloatingNativeContracts',
-                        str(out/'wanted.txt'),*map(str,dexes)],check=True,text=True,capture_output=True,timeout=90)
- entries=[]
- for line in result.stdout.splitlines():
-  cells=line.split('\t')
-  if cells[0]=='METHOD':entries.append({'descriptor':cells[1],'dex':Path(cells[2]).name,'flags':int(cells[3])})
-  elif cells[0]=='CLASS':entries.append({'class':cells[1],'interfaces':cells[2].split(',') if cells[2] else [],'fields':cells[3].split(',') if len(cells)>3 and cells[3] else []})
- report={'scope':'Retained local 3180 DEX declarations; no ART or rendering acceptance',
-         'sources':[{'name':d.name,'sha256':hashlib.sha256(d.read_bytes()).hexdigest()} for d in dexes],
-         'contracts':entries}
- if a.output:
-  a.output.parent.mkdir(parents=True,exist_ok=True)
-  a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
- print(f'PASS {len(methods)} exact floating native contracts across {len(dexes)} available DEX files; declaration-only')
+    out = Path(directory)
+    (out / 'FloatingNativeContracts.java').write_text(code)
+    (out / 'wanted.txt').write_text('\n'.join(methods))
+    (out / 'fields.txt').write_text('\n'.join(fields))
+    subprocess.run(['javac', '-cp', str(a.parser_jar), str(out / 'FloatingNativeContracts.java')], check=True)
+    result = subprocess.run(['java', '-Xmx450m', '-cp', str(out) + ':' + str(a.parser_jar), 'FloatingNativeContracts',
+                             str(out / 'wanted.txt'), str(out / 'fields.txt'), *map(str, inputs)],
+                            check=True, text=True, capture_output=True, timeout=120)
+    entries = []
+    for line in result.stdout.splitlines():
+        cells = line.split('\t')
+        if cells[0] == 'METHOD':
+            entries.append({'descriptor': cells[1], 'source': cells[2], 'flags': int(cells[3])})
+        elif cells[0] == 'CLASS':
+            entries.append({'class': cells[1], 'interfaces': cells[2].split(',') if cells[2] else [],
+                            'fields': cells[3].split(',') if len(cells) > 3 and cells[3] else []})
+        elif cells[0] == 'FIELD':
+            entries.append({'field': cells[1], 'source': cells[2]})
+        elif cells[0] == 'ACCESS':
+            entries.append({'accessor': cells[1], 'verified_field': cells[2]})
+    sources = []
+    for path in inputs:
+        with path.open('rb') as stream:
+            sources.append({'name': path.name, 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()})
+    report = {'scope': 'Complete local 3180 native contracts and color accessor bodies; no ART/rendering acceptance',
+              'sources': sources, 'contracts': entries}
+    if a.output:
+        a.output.parent.mkdir(parents=True, exist_ok=True)
+        a.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+    print(f'PASS {len(methods)} exact methods, {len(fields)} fields, color accessors and AppPanel writes; complete native input')

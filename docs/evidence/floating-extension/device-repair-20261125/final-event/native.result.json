@@ -1,0 +1,14 @@
+{
+  "name": "native",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_native_contracts.py",
+    "--output",
+    "/root/workspace/Nice/docs/evidence/floating-extension/device-repair-20261125/final-event/native-contracts.json"
+  ],
+  "exit_code": 0,
+  "seconds": 6.66,
+  "started": "2026-11-25T08:57:24.334332+00:00",
+  "finished": "2026-11-25T08:57:30.992328+00:00"
+}

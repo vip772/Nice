@@ -1,0 +1,19 @@
+{
+  "purpose": "Negative control: actual registered native detach event path with unchanged root/layout geometry",
+  "command": [
+    "python3",
+    "/root/workspace/Nice/scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-floating-device-final-d06ygux4/sdk",
+    "--work",
+    "/tmp/nice-floating-header-event-before-lhn8965j",
+    "--header-source",
+    "/tmp/nice-header-event-before-lfeWtj.kt"
+  ],
+  "started_at": "2026-11-25T08:47:17.664880+00:00",
+  "duration_seconds": 60.266,
+  "exit_code": 1,
+  "header_source_sha256": "d9b0e1edfb49ee1772cf75ba23ccc47846378ea704fc50cff36da448dcb9bf39",
+  "test_sha256": "11a170f55f38a574ee6a95faaaf898426fe092ac4ad1b4e8ade82298dda48053",
+  "scope": "Current production installer, ledger and handoff; pre-event-fix Header. Android/host bodies remain JVM doubles. No device, Gradle or APK."
+}

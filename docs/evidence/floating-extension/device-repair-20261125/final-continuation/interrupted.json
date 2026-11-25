@@ -1,0 +1,10 @@
+{
+  "status": "cancelled_for_additional_fix",
+  "job_id": "bash-cad13377c1df46c2",
+  "signal": "SIGTERM",
+  "completed_in_this_continuation": ["floating-header"],
+  "interrupted_group": "compose",
+  "reason": "Read-only review found that queued separated-header updates bypass part ownership checks, and left/title replacement lacks an attachment event trigger. The direct reapply regression does not cover this event path.",
+  "action": "Preserve all intermediate evidence. Add an event-triggered negative regression, repair production event handling, then run a fresh final batch against the new frozen inputs.",
+  "boundary": "The completed header check is an intermediate-source result; this interrupted continuation is not final acceptance."
+}

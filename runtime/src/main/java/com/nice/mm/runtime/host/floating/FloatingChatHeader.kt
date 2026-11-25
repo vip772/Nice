@@ -383,10 +383,10 @@ internal class FloatingChatHeader(
         val clipStates: List<HeaderClipState>,
     ) {
         val layoutListeners = HashMap<View, View.OnLayoutChangeListener>()
-        val menuActionViews = HashSet<View>()
+        val attachedPartViews = HashSet<View>()
         lateinit var attachListener: View.OnAttachStateChangeListener
         lateinit var menuAttachListener: View.OnAttachStateChangeListener
-        lateinit var menuActionAttachListener: View.OnAttachStateChangeListener
+        lateinit var partAttachListener: View.OnAttachStateChangeListener
         var menuRetryObserver: ViewTreeObserver? = null
         var menuRetryListener: ViewTreeObserver.OnGlobalLayoutListener? = null
         var updatePosted = false
@@ -984,10 +984,14 @@ internal class FloatingChatHeader(
             return
         }
         val current = separatedHeaderStates[layout]
+        // 微信可保留标题根并替换其中一段；不能继续沿已脱离的旧菜单/标题计算卡片。
         val state = if (current != null &&
             current.header === header &&
             current.root.isAttachedToWindow &&
             current.root.parent === current.toolbar &&
+            current.left.parent === current.root &&
+            current.title.parent === current.root &&
+            current.right.parent === current.root &&
             current.root.rootView === header.rootView
         ) {
             current
@@ -1094,7 +1098,7 @@ internal class FloatingChatHeader(
                 postSeparatedHeaderUpdate(state)
             }
         }
-        state.menuActionAttachListener = object : View.OnAttachStateChangeListener {
+        state.partAttachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
                 postSeparatedHeaderUpdate(state)
             }
@@ -1325,7 +1329,7 @@ internal class FloatingChatHeader(
 
     private fun syncSeparatedHeaderObservers(state: SeparatedHeaderState) {
         val observed = LinkedHashSet<View>()
-        val menuActions = LinkedHashSet<View>()
+        val attachedParts = linkedSetOf(state.left, state.title, state.right)
         observed += state.root
         observed += state.left
         observed += state.title
@@ -1335,18 +1339,18 @@ internal class FloatingChatHeader(
         state.menuHost?.let { menuHost ->
             for (index in 0 until menuHost.childCount) {
                 val action = menuHost.getChildAt(index)
-                menuActions += action
+                attachedParts += action
                 observed += action
                 action.allViews.drop(1).forEach(observed::add)
             }
         }
-        state.menuActionViews.filterNot(menuActions::contains).forEach { action ->
-            action.removeOnAttachStateChangeListener(state.menuActionAttachListener)
-            state.menuActionViews.remove(action)
+        state.attachedPartViews.filterNot(attachedParts::contains).forEach { action ->
+            action.removeOnAttachStateChangeListener(state.partAttachListener)
+            state.attachedPartViews.remove(action)
         }
-        menuActions.filterNot(state.menuActionViews::contains).forEach { action ->
-            action.addOnAttachStateChangeListener(state.menuActionAttachListener)
-            state.menuActionViews += action
+        attachedParts.filterNot(state.attachedPartViews::contains).forEach { action ->
+            action.addOnAttachStateChangeListener(state.partAttachListener)
+            state.attachedPartViews += action
         }
         state.layoutListeners.keys.toList().filterNot(observed::contains).forEach { view ->
             view.removeOnLayoutChangeListener(state.layoutListeners.remove(view))
@@ -1371,8 +1375,9 @@ internal class FloatingChatHeader(
             state.updateRunnable = null
             if (activeOnMain() && separatedHeaderStates[state.layout] === state) safely {
                 if (state.root.isAttachedToWindow) {
-                    neutralizeSeparatedHeader(state)
-                    refreshSeparatedHeader(state)
+                    // Attachment changes can replace a native part without resizing this root.
+                    // Re-enter ownership validation before reading cached part geometry.
+                    applyHeaderStyle(state.layout, state.header)
                 } else scheduleReconcile(state.layout, RECONCILE_LAYOUT)
             }
         }
@@ -1414,10 +1419,10 @@ internal class FloatingChatHeader(
             view.removeOnLayoutChangeListener(listener)
         }
         state.layoutListeners.clear()
-        state.menuActionViews.forEach { action ->
-            action.removeOnAttachStateChangeListener(state.menuActionAttachListener)
+        state.attachedPartViews.forEach { action ->
+            action.removeOnAttachStateChangeListener(state.partAttachListener)
         }
-        state.menuActionViews.clear()
+        state.attachedPartViews.clear()
         state.menuHost?.removeOnAttachStateChangeListener(state.menuAttachListener)
         stopMenuHostRetry(state)
         if (state.decorationLayer.parent === state.root) {

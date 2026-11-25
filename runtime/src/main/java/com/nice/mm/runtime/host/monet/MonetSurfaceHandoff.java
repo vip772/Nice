@@ -21,6 +21,7 @@ public final class MonetSurfaceHandoff {
     interface Owner {
         void releaseBackground(View view);
         void releaseBars(Activity activity);
+        default void releaseNavigationBackground(Activity activity) { }
         default void releaseImage(View view) { }
         void refresh(View view);
     }
@@ -32,6 +33,10 @@ public final class MonetSurfaceHandoff {
         boolean image;
         java.util.WeakHashMap<Object, Boolean> backgroundClaims;
         java.util.WeakHashMap<Object, Boolean> barClaims;
+        java.util.WeakHashMap<Object, Boolean> navigationBackgroundClaims;
+        boolean navigationBackgroundHeld() {
+            return navigationBackgroundClaims != null && !navigationBackgroundClaims.isEmpty();
+        }
         WeakReference<BackgroundRestore> backgroundRestore = new WeakReference<>(null);
         boolean backgroundHeld() { return background || backgroundClaims != null && !backgroundClaims.isEmpty(); }
         boolean barsHeld() { return bars || barClaims != null && !barClaims.isEmpty(); }
@@ -59,6 +64,10 @@ public final class MonetSurfaceHandoff {
 
     static boolean barsSuspended(View view) {
         return view.getTag(TAG) instanceof Token token && token.barsHeld();
+    }
+
+    static boolean navigationBackgroundSuspended(View view) {
+        return view.getTag(TAG) instanceof Token token && token.navigationBackgroundHeld();
     }
 
     static void unbind(View view, Owner owner) {
@@ -94,7 +103,8 @@ public final class MonetSurfaceHandoff {
     }
 
     private static void clearIfIdle(View view, Token token) {
-        if (!token.backgroundHeld() && !token.barsHeld() && !token.image && token.backgroundRestore.get() == null)
+        if (!token.backgroundHeld() && !token.barsHeld() && !token.navigationBackgroundHeld()
+                && !token.image && token.backgroundRestore.get() == null)
             view.setTag(TAG, null);
     }
 
@@ -195,10 +205,36 @@ public final class MonetSurfaceHandoff {
         }
     }
 
+    /** Footer ownership is limited to the native navigation fill; status and Window bars stay managed. */
+    public static void claimNavigationBackground(Activity activity, Object claimant) {
+        View view = activity.getWindow().getDecorView();
+        Token token = token(view);
+        if (token.navigationBackgroundClaims == null) token.navigationBackgroundClaims = new java.util.WeakHashMap<>();
+        if (token.navigationBackgroundClaims.containsKey(claimant)) return;
+        if (token.navigationBackgroundClaims.size() >= 2)
+            throw new IllegalStateException("Navigation background claim capacity");
+        token.navigationBackgroundClaims.put(java.util.Objects.requireNonNull(claimant), Boolean.TRUE);
+        Owner owner = token.owner.get();
+        if (owner != null) owner.releaseNavigationBackground(activity);
+    }
+
+    public static void releaseNavigationBackground(Activity activity, Object claimant) {
+        View view = activity.getWindow().getDecorView();
+        if (!(view.getTag(TAG) instanceof Token token) || token.navigationBackgroundClaims == null) return;
+        if (token.navigationBackgroundClaims.remove(claimant) == null || token.navigationBackgroundHeld()) return;
+        try {
+            refreshOrClear(view, token);
+        } catch (RuntimeException | Error failure) {
+            token.navigationBackgroundClaims.put(claimant, Boolean.TRUE);
+            throw failure;
+        }
+    }
+
     private static void refreshOrClear(View view, Token token) {
         Owner owner = token.owner.get();
         if (owner != null) owner.refresh(view);
-        else if (!token.backgroundHeld() && !token.barsHeld() && !token.image && token.backgroundRestore.get() == null)
+        else if (!token.backgroundHeld() && !token.barsHeld() && !token.navigationBackgroundHeld()
+                && !token.image && token.backgroundRestore.get() == null)
             view.setTag(TAG, null);
     }
 }

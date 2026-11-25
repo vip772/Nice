@@ -1,0 +1,103 @@
+{
+  "results": [
+    {
+      "name": "sdk-immersive",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exit_code": 0,
+      "seconds": 264.63,
+      "started": "2026-11-25T08:48:11.541938+00:00",
+      "finished": "2026-11-25T08:52:36.177163+00:00"
+    },
+    {
+      "name": "floating-header",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-floating-device-event-final-068dioy6/sdk",
+        "--work",
+        "/tmp/nice-floating-device-event-final-068dioy6/header"
+      ],
+      "exit_code": 0,
+      "seconds": 54.51,
+      "started": "2026-11-25T08:52:36.184186+00:00",
+      "finished": "2026-11-25T08:53:30.690369+00:00"
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-floating-device-event-final-068dioy6/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 27.05,
+      "started": "2026-11-25T08:53:30.692940+00:00",
+      "finished": "2026-11-25T08:53:57.746051+00:00"
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-floating-device-event-final-068dioy6/sdk",
+        "--work",
+        "/tmp/nice-floating-device-event-final-068dioy6/install"
+      ],
+      "exit_code": 0,
+      "seconds": 55.89,
+      "started": "2026-11-25T08:53:57.748163+00:00",
+      "finished": "2026-11-25T08:54:53.641332+00:00"
+    },
+    {
+      "name": "compose",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 150.68,
+      "started": "2026-11-25T08:54:53.643296+00:00",
+      "finished": "2026-11-25T08:57:24.328262+00:00"
+    },
+    {
+      "name": "native",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_native_contracts.py",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/floating-extension/device-repair-20261125/final-event/native-contracts.json"
+      ],
+      "exit_code": 0,
+      "seconds": 6.66,
+      "started": "2026-11-25T08:57:24.334332+00:00",
+      "finished": "2026-11-25T08:57:30.992328+00:00"
+    },
+    {
+      "name": "project-final",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 131.91,
+      "started": "2026-11-25T08:57:30.999403+00:00",
+      "finished": "2026-11-25T08:59:42.912790+00:00"
+    }
+  ],
+  "input_count": 1243,
+  "inputs_unchanged": true,
+  "all_passed": true
+}

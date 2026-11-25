@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-floating-device-final-d06ygux4/sdk",
+    "--header-source",
+    "/tmp/nice-floating-header-before-2twsubz6/FloatingChatHeader.kt",
+    "--work",
+    "/tmp/nice-floating-header-before-2twsubz6/checks"
+  ],
+  "baseline": "460b859c1bf6a41301eccd312ce5d63c5a623565",
+  "source": "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+  "source_sha256": "78b99d870e45ec551f505c57c27d53d15f27eb2e77d3cfd0f0fa062f233efd95",
+  "exit_code": 1,
+  "expected_failure": true,
+  "started": "2026-11-25T08:49:24.367589+00:00",
+  "finished": "2026-11-25T08:51:15.079092+00:00",
+  "seconds": 110.71
+}

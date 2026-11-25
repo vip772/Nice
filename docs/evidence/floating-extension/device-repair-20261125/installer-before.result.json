@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-floating-sync-final-ra35mycq/sdk",
+    "--work",
+    "/tmp/nice-floating-device-before-20261125"
+  ],
+  "exit": 1,
+  "seconds": 55.24,
+  "expected_failure": true
+}

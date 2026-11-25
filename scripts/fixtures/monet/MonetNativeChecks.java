@@ -211,6 +211,7 @@ final class MonetNativeChecks {
         nativeTabPaints();
         nativeRepaintSignals();
         navigationModes();
+        MonetNavigationBackgroundChecks.run();
     }
 
     private static void navigationModes() {

@@ -1,0 +1,17 @@
+Production sources: working tree
+[stderr]
+/root/workspace/Nice/scripts/fixtures/monet/MonetNavigationBackgroundChecks.java:24: error: cannot find symbol
+                        int originalFlags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+                                                ^
+  symbol:   variable SYSTEM_UI_FLAG_LAYOUT_STABLE
+  location: class View
+1 error
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_monet.py", line 166, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/root/workspace/Nice/scripts/check_monet.py", line 96, in main
+    subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(output),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-encoding', 'UTF-8', '-d', '/tmp/nice-monet-jvm-3y8oknuk', '@/tmp/nice-monet-jvm-3y8oknuk/javac.args']' returned non-zero exit status 1.

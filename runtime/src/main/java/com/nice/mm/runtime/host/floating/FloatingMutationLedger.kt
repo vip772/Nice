@@ -39,6 +39,7 @@ internal class FloatingMutationLedger(
     private val captures = WeakHashMap<Any, Capture>()
     private val backgrounds = WeakHashMap<View, Boolean>()
     private val bars = WeakHashMap<Activity, Boolean>()
+    private val navigationBackgrounds = WeakHashMap<Activity, Boolean>()
     private val layoutFlags = WeakHashMap<View, Boolean>()
     private val statusWindows = WeakHashMap<Window, Boolean>()
     private val main = Handler(Looper.getMainLooper())
@@ -104,6 +105,21 @@ internal class FloatingMutationLedger(
             statusWindows[window] = true
         }
         WindowStatusBarHandoff.claim(window, token)
+    }
+
+    /** Hand only the native navigation fill back before a footer captures its color field. */
+    fun navigationBackground(owner: Activity) {
+        requireMain()
+        check(!closing && context.isActive) { "Floating generation closed" }
+        // A failed callback can partially restore colors. Retain cleanup debt, but forbid
+        // another capture in this generation; close/reinstall is the safe retry boundary.
+        check(navigationBackgrounds[owner] != false) { "Floating navigation handoff previously failed" }
+        if (!navigationBackgrounds.containsKey(owner)) {
+            check(navigationBackgrounds.size < MAX_WINDOWS) { "Floating navigation capacity exceeded" }
+            navigationBackgrounds[owner] = false
+            MonetSurfaceHandoff.claimNavigationBackground(owner, token)
+            navigationBackgrounds[owner] = true
+        }
     }
 
     private fun holdBars(window: Window) {
@@ -267,6 +283,17 @@ internal class FloatingMutationLedger(
                 remaining--
             }
             if (remaining > 0 && statusWindows.isEmpty() && layoutFlags.isEmpty()) {
+                val navigationIterator = navigationBackgrounds.keys.iterator()
+                while (navigationIterator.hasNext() && remaining > 0) {
+                    val owner = navigationIterator.next()
+                    try {
+                        MonetSurfaceHandoff.releaseNavigationBackground(owner, token)
+                        navigationIterator.remove()
+                    } catch (failure: Throwable) {
+                        if (closeFailure == null) closeFailure = failure else closeFailure!!.addSuppressed(failure)
+                    }
+                    remaining--
+                }
                 val barIterator = bars.keys.iterator()
                 while (barIterator.hasNext() && remaining > 0) {
                     val owner = barIterator.next()
@@ -280,7 +307,7 @@ internal class FloatingMutationLedger(
                 }
             }
         }
-        complete = captures.isEmpty() && statusWindows.isEmpty() && layoutFlags.isEmpty() && backgrounds.isEmpty() && bars.isEmpty()
+        complete = captures.isEmpty() && statusWindows.isEmpty() && layoutFlags.isEmpty() && backgrounds.isEmpty() && bars.isEmpty() && navigationBackgrounds.isEmpty()
         // Successful work continues in later UI turns. A failed item remains charged for an
         // explicit retry, while later items from this bounded sweep were still attempted.
         if (closeFailure == null && !complete) synchronized(this) {
