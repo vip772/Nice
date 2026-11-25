@@ -1,0 +1,44 @@
+{
+  "versionName": "1.0.114",
+  "versionCode": 123,
+  "sourceBaseline": "4d25c2cca2a67fffdb695c11da50c0316b9b1ea2",
+  "results": [
+    {
+      "command": "python3 scripts/check_monet.py --first-visible plus-panel",
+      "exitCode": 0,
+      "result": "PASS; plus panel's real descendant VISIBLE event requeues and recolors its page"
+    },
+    {
+      "command": "python3 scripts/check_monet.py --first-visible emoji-panel",
+      "exitCode": 0,
+      "result": "PASS; emoji panel and late descendant visibility regression"
+    },
+    {
+      "command": "python3 scripts/check_monet.py --first-visible all",
+      "exitCode": 0,
+      "result": "PASS; all first-visible, panel, late visibility, boundary, quota and stable-frame suites"
+    },
+    {
+      "command": "python3 scripts/check_monet.py --production-revision 4d25c2c --first-visible plus-panel",
+      "exitCode": 1,
+      "result": "Expected old-production failure at the new assertion: plus page's real VISIBLE event requeues the active app panel"
+    },
+    {
+      "command": "python3 scripts/check_monet_integration.py --deps /tmp/nice-monet-sdkdeps-110 --work /tmp/nice-monet-appplus-114-sdk",
+      "exitCode": 0,
+      "result": "PASS production SDK/API102 types, immersive consumers and exact-target sharing; initial 120-second invocation was interrupted during an unrelated fixture compile, then full rerun completed successfully"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "exitCode": 0,
+      "result": "PASS full project source/JVM guardrails and suites"
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "result": "PASS"
+    }
+  ],
+  "notRun": ["Gradle", "APK build", "device operation", "ART/R8", "real-pixel acceptance"],
+  "deviceAcceptance": "pending"
+}

@@ -292,6 +292,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final ArrayList<Bars> windows = new ArrayList<>();
     private final ArrayList<WeakReference<View>> pendingWalletVisibility = new ArrayList<>(4);
     private final ArrayList<WeakReference<View>> pendingEmojiVisibility = new ArrayList<>(4);
+    private final ArrayList<WeakReference<View>> pendingAppPanelVisibility = new ArrayList<>(4);
     private final ArrayList<ExitWatch> exitWatches = new ArrayList<>();
     private boolean exitWatchRefused;
     private final ArrayList<WeakReference<Activity>> activeActivities = new ArrayList<>(16);
@@ -952,6 +953,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             View panel = footer.findViewById(CHAT_APP_PANEL_ID);
             if (panel != null && chatAppPanelType.isInstance(panel) && panel.getVisibility() == View.VISIBLE) {
                 traceSurface("visible_accepted", TRACE_SURFACE_APP, panel, visibility, flags);
+                rememberPendingAppPanel(panel);
                 refresh(panel);
             }
         });
@@ -1211,6 +1213,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!active() || writing != 0 || !onMain()
                 || !(call.receiver() instanceof View changed) || !(call.argument(0) instanceof Integer visibility)) return;
         emojiDescendantVisibilityChanged(changed, visibility);
+        appPanelDescendantVisibilityChanged(changed, visibility);
         if (pendingWalletVisibility.isEmpty()) return;
         for (var iterator = pendingWalletVisibility.iterator(); iterator.hasNext();) {
             View keyboard = iterator.next().get();
@@ -1237,6 +1240,34 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (pendingEmojiVisibility.size() >= MAX_ROOTS) pendingEmojiVisibility.remove(0);
         pendingEmojiVisibility.add(new WeakReference<>(panel));
     }
+    private void rememberPendingAppPanel(View panel) {
+        pendingAppPanelVisibility.removeIf(reference -> reference.get() == null || reference.get() == panel);
+        if (pendingAppPanelVisibility.size() >= MAX_ROOTS) pendingAppPanelVisibility.remove(0);
+        pendingAppPanelVisibility.add(new WeakReference<>(panel));
+    }
+
+    /** The plus-panel shell can become visible before its native page children; requeue on their real reveal. */
+    private void appPanelDescendantVisibilityChanged(View changed, int visibility) {
+        if (pendingAppPanelVisibility.isEmpty()) return;
+        for (var iterator = pendingAppPanelVisibility.iterator(); iterator.hasNext();) {
+            View panel = iterator.next().get();
+            if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()
+                    || panel.getId() != CHAT_APP_PANEL_ID || !chatAppPanelType.isInstance(panel)
+                    || !inChat(panel) || foreign(panel)) {
+                iterator.remove();
+                continue;
+            }
+            if (changed == panel) {
+                if (visibility != View.VISIBLE) iterator.remove();
+                continue;
+            }
+            if (visibility != View.VISIBLE || !changed.isShown() || foreign(changed)
+                    || !withinWindow(changed, panel)) continue;
+            Bars owner = windowFor(panel);
+            if (owner != null && !owner.stopped) enqueue(panel, owner);
+        }
+    }
+
     private void emojiDescendantVisibilityChanged(View changed, int visibility) {
         if (pendingEmojiVisibility.isEmpty()) return;
         for (var iterator = pendingEmojiVisibility.iterator(); iterator.hasNext();) {
@@ -5007,6 +5038,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         windows.clear();
         pendingWalletVisibility.clear();
         pendingEmojiVisibility.clear();
+        pendingAppPanelVisibility.clear();
         exitWatchRefused = false;
         cleaned = true;
     }
