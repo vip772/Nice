@@ -1,6 +1,6 @@
 # 莫奈取色
 
-> 1.0.110（119）：支付／转账表面审计补齐两类触发信号：登记窗口内普通 RecyclerView／AdapterView direct-attach 行，以及 3180 `WcPayKeyboard.u()V`／`v()V` 成功显示后的键盘子树入队；RecyclerView 按宿主类名识别，不引入 AndroidX 运行依赖。31修改／23after／57句柄／59会话槽，原4MiB恢复账本及单任务槽不扩。全量 JVM 场景通过；SDK/API102 联合验证与支付确认 UI、设备像素及首帧边界见[本轮审查](evidence/monet-color/payment-surface-audit/REVIEW.md)。新版首聊面板、红包／转账／确认发送面板和长期性能仍待实机验收；不运行Gradle／本地APK、不操作手机或跟踪CI。
+> 1.0.112（121）：针对1.0.111实测首次打开面板需拖动／点数字才上色，对精确微信面板／支付键盘子树在入口裁剪时提前处理attached+shown节点；并由FeatureContext管理一个View.setVisibility(I)V成功观察，捕获待处理键盘后代真实可见写入后重入原队列。隐藏节点、普通离屏规则、图像保护和绘制／内存额度不变；31修改／26after／60句柄／62资源槽。旧设备日志支持支付内容初次隐藏的触发缺口，但并非1.0.111新版本采证；JVM／SDK检查不证明ART、真实像素或首帧，新版实机仍待验收。详见[本轮审查](evidence/monet-color/delayed-surface-trace/REVIEW.md)。未运行Gradle／APK。
 
 > 1.0.108（117）：缓存聊天跨窗口／wrapped 重挂也在首份显示列表记录前取得着色资格；实际 Paint、tint、filter 和 selector 每叶决定颜色持有，原生清除后可恢复，原生自定义色与后写保留。旧缓存副本比较撤色，窗口实际 detach 事件驱动退休，旧栏按窗口身份恢复。不新增 Hook／轮询或扩大预算，详见[本轮审查](evidence/monet-color/reliable-render-108/REVIEW.md)。搜索返回／浮窗本版实机、ART／R8及长期性能仍待验收。
 

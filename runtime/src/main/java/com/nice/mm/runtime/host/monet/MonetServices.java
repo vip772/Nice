@@ -218,8 +218,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final class Node {
         View view;
         int child = -1;
-        boolean chat;
-        void set(View view, boolean chat) { this.view = view; this.chat = chat; child = -1; }
+        boolean chat, revealSurface;
+        void set(View view, boolean chat) { set(view, chat, false); }
+        void set(View view, boolean chat, boolean revealSurface) {
+            this.view = view; this.chat = chat; this.revealSurface = revealSurface; child = -1;
+        }
     }
     private static final class RetiredNode {
         WeakReference<View> view;
@@ -287,6 +290,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final ArrayList<State> journal = new ArrayList<>();
     private final ReferenceQueue<View> collectedViews = new ReferenceQueue<>();
     private final ArrayList<Bars> windows = new ArrayList<>();
+    private final ArrayList<WeakReference<View>> pendingWalletVisibility = new ArrayList<>(4);
     private final ArrayList<ExitWatch> exitWatches = new ArrayList<>();
     private boolean exitWatchRefused;
     private final ArrayList<WeakReference<Activity>> activeActivities = new ArrayList<>(16);
@@ -336,6 +340,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Field navigationBottom, navigationLeft, navigationRight, navigationInsets, insetLeft, insetRight, statusPaint;
     private final Field switchOff, switchOn, switchKnob, tabSelectedPaint, tabUnselectedPaint;
     private final Class<?> footerPanelType, footerInputType, chatFooterType, chatAppPanelType, chatEmojiPanelType;
+    private Class<?> walletKeyboardType;
     private final Method footerPanelBoundsChanged;
     private final Field footerPanelA, footerPanelB, footerPanelD, footerPanelE, footerPanelF, footerPanelO, footerPanelP, footerPanelQ, footerPanelPaint, footerInputPaint;
     private final Method switchOffSetter, iconColorSetter, iconColorGetter, neatColorSetter, tabIconInit, neatRefresh, neatWrapped;
@@ -1131,8 +1136,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void installWalletKeyboardVisibilityObservations() throws Exception {
         Class<?> keyboardType = Class.forName("com.tencent.mm.wallet_core.keyboard.WcPayKeyboard", false,
                 application.getClassLoader());
+        walletKeyboardType = keyboardType;
         if (!View.class.isAssignableFrom(keyboardType))
             throw new NoSuchMethodException("3180 WcPayKeyboard View contract");
+        Method visibility = View.class.getDeclaredMethod("setVisibility", int.class);
+        if (visibility.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(visibility.getModifiers()))
+            throw new NoSuchMethodException("AOSP View.setVisibility(I)V contract");
+        feature.after(visibility, this::walletDescendantVisibilityChanged);
         for (String name : new String[]{"u", "v"}) {
             Method show = keyboardType.getDeclaredMethod(name);
             if (show.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(show.getModifiers()))
@@ -1179,11 +1189,37 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 || !keyboard.isShown() || foreign(keyboard)) return;
         Bars owner = windowFor(keyboard);
         if (owner != null && !owner.stopped) {
+            if (event.startsWith("visible_accepted_")) rememberPendingWallet(keyboard);
             traceSurface(event, TRACE_SURFACE_WALLET, keyboard, 1,
                     (active() ? 1 : 0) | (onMain() ? 2 : 0) | (writing == 0 ? 4 : 0)
                             | (keyboard.isAttachedToWindow() ? 8 : 0) | (keyboard.isShown() ? 16 : 0)
                             | (!foreign(keyboard) ? 32 : 0));
             enqueue(keyboard, owner);
+        }
+    }
+
+    private void rememberPendingWallet(View keyboard) {
+        pendingWalletVisibility.removeIf(reference -> reference.get() == null || reference.get() == keyboard);
+        if (pendingWalletVisibility.size() >= MAX_ROOTS) pendingWalletVisibility.remove(0);
+        pendingWalletVisibility.add(new WeakReference<>(keyboard));
+    }
+
+    /** Catch the actual inner keyboard visibility write, which can occur after the u()/v() shell callback. */
+    private void walletDescendantVisibilityChanged(com.nice.mm.core.feature.FeatureInvocation call) {
+        if (!active() || writing != 0 || !onMain() || pendingWalletVisibility.isEmpty()
+                || !(call.receiver() instanceof View changed) || !(call.argument(0) instanceof Integer visibility)) return;
+        for (var iterator = pendingWalletVisibility.iterator(); iterator.hasNext();) {
+            View keyboard = iterator.next().get();
+            if (keyboard == null || !keyboard.isAttachedToWindow()) { iterator.remove(); continue; }
+            if (changed == keyboard) {
+                if (visibility != View.VISIBLE) iterator.remove();
+                continue;
+            }
+            if (visibility != View.VISIBLE || !changed.isShown() || foreign(changed)
+                    || !withinWindow(changed, keyboard)) continue;
+            Bars owner = windowFor(keyboard);
+            if (owner != null && !owner.stopped) enqueue(keyboard, owner);
+            iterator.remove();
         }
     }
 
@@ -2826,6 +2862,19 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return inspected;
     }
 
+    /**
+     * These exact host panels animate from outside their final window bounds. Their native
+     * visibility callback already owns a bounded subtree scan; color shown descendants even
+     * while the known panel is clipped by its entrance transform, before its first visible frame.
+     * Hidden descendants and unrelated scrolling content retain normal clipping rules.
+     */
+    private boolean revealSurfaceRoot(View view) {
+        if (!surfaces || !text || view == null) return false;
+        return (view.getId() == CHAT_APP_PANEL_ID && chatAppPanelType.isInstance(view)
+                || chatEmojiPanelType.isInstance(view)) && inChat(view)
+                || walletKeyboardType != null && walletKeyboardType.isInstance(view);
+    }
+
     private boolean drawBatch(Bars owner) {
         if (drawingBatch) return false;
         Activity activity = owner.activity.get();
@@ -2867,7 +2916,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     if (ancestor == decor) break;
                     ancestor = ancestor.getParent() instanceof View parent ? parent : null;
                 }
-                traversal[0].set(first, chatRoot);
+                traversal[0].set(first, chatRoot, revealSurfaceRoot(first));
                 while (depth > 0) {
                     Node node = traversal[depth - 1];
                     if (node.child == -1) {
@@ -2877,7 +2926,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                             node.view = null; depth--; continue;
                         }
                         boolean shown = node.view.isShown();
-                        boolean visible = shown && (node.chat || node.view.getGlobalVisibleRect(batchBounds));
+                        boolean revealSurface = node.revealSurface || revealSurfaceRoot(node.view);
+                        boolean visible = shown && (node.chat || revealSurface || node.view.getGlobalVisibleRect(batchBounds));
                         if (trace != null) traceSurfaceColor("batch_visibility", node.view,
                                 (shown ? 1 : 0) | (visible ? 2 : 0));
                         // 3180 records TestTimeForChatting while its entry translation keeps the
@@ -2907,7 +2957,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         View child = group.getChildAt(node.child++);
                         if (child == null) continue;
                         if (depth == MAX_DEPTH) { overflow = true; break; }
-                        traversal[depth++].set(child, node.chat || batchChatPath.containsKey(child) && batchChatList(child, decor));
+                        traversal[depth++].set(child, node.chat || batchChatPath.containsKey(child) && batchChatList(child, decor),
+                                node.revealSurface || revealSurfaceRoot(node.view));
                     } else { node.view = null; depth--; }
                 }
             }
@@ -4920,6 +4971,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         while (collectedViews.poll() != null) { }
         retainedBytes = 0;
         windows.clear();
+        pendingWalletVisibility.clear();
         exitWatchRefused = false;
         cleaned = true;
     }

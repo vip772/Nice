@@ -372,7 +372,7 @@ public class NeatTextView extends View {
  public android.os.IBinder getWindowToken(){return getRootView().windowToken;}
  void setWindowToken(android.os.IBinder token){windowToken=token;}
  public boolean isAttachedToWindow(){return getWindowToken()!=null;}
- public boolean isEnabled(){return enabled;}public void setEnabled(boolean value){enabled=value;}public int getVisibility(){return visibility;}public void setVisibility(int visibility){this.visibility=visibility;}
+ public boolean isEnabled(){return enabled;}public void setEnabled(boolean value){enabled=value;}public int getVisibility(){return visibility;}public void setVisibility(int visibility){Hooks.call(View.class,"setVisibility",int.class,this,visibility,a->{this.visibility=(Integer)a[0];return null;});}
  public boolean isShown(){for(View v=this;v!=null;v=v.parent)if(v.visibility!=VISIBLE)return false;return isAttachedToWindow();}
 }''',
 "android/view/ViewGroup.java":'''package android.view;import android.content.Context;import java.util.*;import fixture.Hooks;public class ViewGroup extends View implements ViewParent {

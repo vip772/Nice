@@ -201,14 +201,27 @@ public final class MonetSceneBoundaryChecks {
                 keyboard.getClass().getMethod(entry).invoke(keyboard);
                 c.pump();
                 if (entry.equals("u")) {
+                    keyboard.fixtureOffscreen = true; // shown subtree, clipped only by entrance translation
                     check(((ColorDrawable) keyboard.w.getBackground()).getColor() == 0xfff7f7f7
                                     && label.getTextColors().getDefaultColor() == 0xff000000,
                             "u() shell callback must not claim its still-hidden animated content was painted");
+                    // The real inner visibility setter must requeue even if no listener Hook is reached.
+                    keyboard.w.setVisibility(View.VISIBLE);
+                    c.pump();
+                    check(((ColorDrawable) keyboard.w.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT)
+                                    && label.getTextColors().getDefaultColor() == PALETTE.color(Role.ON_SURFACE),
+                            "inner keyboard VISIBLE write queues shown content before entrance translation ends");
+                    keyboard.w.setBackground(new ColorDrawable(0xfff7f7f7));
+                    keyboard.w.setVisibility(View.GONE);
+                    keyboard.u(); c.pump();
                     var bridge = new gy5.g(keyboard);
                     new gy5.e(bridge).onAnimationStart(new android.animation.Animator());
                     c.pump();
+                    check(((ColorDrawable) keyboard.w.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),
+                            "Animator visibility event requeues after the native success callback");
                     keyboard.w.setBackground(new ColorDrawable(0xfff7f7f7));
                     keyboard.w.setVisibility(View.GONE);
+                    keyboard.u(); c.pump();
                     new gy5.j(keyboard).onAnimationStart(new android.view.animation.Animation());
                     c.pump();
                     check(((ColorDrawable) keyboard.w.getBackground()).getColor() == PALETTE.color(Role.SURFACE_VARIANT),

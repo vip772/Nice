@@ -182,6 +182,9 @@ public final class MonetFirstVisibleChecks {
             int loads = c.app.getResources().drawableLoads;
             for (int entry = 0; entry < 24; entry++) {
                 unrelated.fixtureVisibleRectReads = 0;
+                // Simulate the native entrance transform: the exact panel is attached/shown,
+                // but not yet inside the final global-visible rectangle when its show event fires.
+                panel.view.fixtureOffscreen = true;
                 Runnable showRepeatedly = () -> { panel.show.run(); panel.show.run(); panel.show.run(); };
                 var observer = c.root.getViewTreeObserver();
                 int panelReadsBefore = label.fixtureVisibleRectReads;
@@ -194,7 +197,10 @@ public final class MonetFirstVisibleChecks {
                 check(MonetRuntimeChecks.color(panel.view) == PALETTE.color(Role.BACKGROUND),
                         (emoji ? "emoji" : "plus") + " panel is themed before first visible frame, phase=" + phase);
                 check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE), "panel foreground paired on first frame");
-                if (phase == 0) check(label.fixtureVisibleRectReads - panelReadsBefore <= 1,
+                check(panel.view.fixtureVisibleRectReads == 0 && label.fixtureVisibleRectReads == panelReadsBefore,
+                        "known animated panel subtree is prepared without waiting for scroll/interaction");
+                panel.view.fixtureOffscreen = false;
+                if (phase == 0) check(label.fixtureVisibleRectReads - panelReadsBefore == 0,
                         "duplicate same-frame VISIBLE calls coalesce to one panel subtree scan");
                 check(image.getDrawable() == artwork && image.getImageTintList() == null, "emoji/artwork pixels are not recolored");
                 check(unrelated.fixtureVisibleRectReads == 0, "panel event never scans unrelated chrome");
