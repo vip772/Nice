@@ -1,0 +1,4 @@
+Original entry 1 expected=ffecf8f5 rendered=ffecf8f5 native=ffeeeeee
+Original entry 2 expected=ffecf8f5 rendered=ffeeeeee native=ffeeeeee
+Exception in thread "main" java.lang.AssertionError: Original second entry lost Monet color after native background restore
+	at com.nice.mm.runtime.HeaderBeforeChecks.main(HeaderBeforeChecks.java:40)

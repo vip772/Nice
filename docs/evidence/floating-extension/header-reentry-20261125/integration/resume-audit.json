@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-11-25T10:48:48.385437+00:00",
+  "base": "b85247ddde6115c3dbfb9e0fb3e8a2de631389b8",
+  "origin_dev": "b85247ddde6115c3dbfb9e0fb3e8a2de631389b8",
+  "remote_preserved_count": 52,
+  "local_preserved_sources": 7,
+  "frozen_inputs_checked": 1250,
+  "current_inputs_match_integration_before": true,
+  "budget_declarations_unchanged_from_remote": true,
+  "diff_check_exit_code": 0,
+  "json_files_parsed": 23,
+  "credential_pattern_matches": [],
+  "note": "Resume integrity check while original seven-group run remains active; does not assert those groups passed."
+}

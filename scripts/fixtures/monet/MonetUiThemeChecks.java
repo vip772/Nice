@@ -19,6 +19,23 @@ import java.util.concurrent.TimeUnit;
 public final class MonetUiThemeChecks {
     private static final String EXTRA = "com.nice.mm.MONET_UI";
     private static final int FALLBACK = 0xfff8f8f8;
+    private static final int[] ALPHAS = {0, 1, 0x33, 0x7f, 0x80, 0x81, 0xcc, 0xfe, 0xff};
+    private static final int[] SURFACE_RGB = {
+            0xffffff, 0xfefefe, 0x191919, 0x1a1a1a, 0x1e1e1e, 0x202020, 0x000000,
+            0x1f2021, 0xf8f8f8, 0xf8f9fa
+    };
+    private static final int[] BACKGROUND_RGB = {0xededed, 0xe5e5e5, 0x111111, 0xd8d8d8, 0xf6f7f8};
+    private static final int[] VARIANT_RGB = {
+            0x232323, 0x242424, 0x303030, 0x2c2c2c, 0x2e2e2e, 0x333333, 0x404040,
+            0xf7f7f7, 0xf5f5f5, 0x353535, 0x666666, 0x777777, 0x7f7f7f, 0x808080,
+            0x888888, 0x999999, 0xb2b2b2, 0xbfbfbf, 0x212121, 0xd7d7d7, 0x616b66
+    };
+    private static final int[] NATIVE_GREEN_RGB = {0x07c160, 0x06ae56, 0x1aad19, 0x1aad16};
+    private static final int[] OUTGOING_RGB = {0x95ec69, 0x97ec6a, 0xa9e97a, 0x98e165};
+    private static final int[] PRESERVED_RGB = {
+            0xfa5151, 0xff0000, 0xff9800, 0xffc107, 0x576b95, 0x7d90a9,
+            0x4c6590, 0x2196f3, 0x123456, 0x00ff00, 0x112233, 0x616c66
+    };
 
     public static void main(String[] args) throws Exception {
         Looper.getMainLooper();
@@ -99,10 +116,93 @@ public final class MonetUiThemeChecks {
             MonetUiTheme.resolve(app, settings);
             throw new AssertionError("main resolution accepted");
         } catch (IllegalStateException expected) { }
+        checkNativeBackgroundPolicy(app);
         MonetUiTheme.clear();
         check(MonetUiTheme.snapshot() == null && MonetUiTheme.fromIntent(MonetUiTheme.attach(new Intent())) == null,
                 "clear stops module writes and new transport");
         System.out.println("PASS module theme snapshot, source, mode, gates, alpha, contrast and launch transport");
+    }
+
+    private static void checkNativeBackgroundPolicy(Application app) throws Exception {
+        Map<String, Object> settings = new HashMap<>();
+        for (var key : MonetSettings.ALL_SETTINGS) settings.put(key.id(), key.defaultValue());
+        settings.put(MonetSettings.ENABLED.id(), true);
+        settings.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+        int cases = 0;
+        for (String seed : new String[] {"#007F6E", "#A13F72"}) {
+            settings.put(MonetSettings.SEED.id(), seed);
+            var light = MonetPalette.custom(MonetPalette.parseSeed(seed), false);
+            var dark = MonetPalette.custom(MonetPalette.parseSeed(seed), true);
+            for (String mode : new String[] {MonetSettings.AUTO, MonetSettings.LIGHT, MonetSettings.DARK}) {
+                settings.put(MonetSettings.MODE.id(), mode);
+                for (int flags = 0; flags < 16; flags++) {
+                    boolean text = (flags & 4) != 0;
+                    boolean surfaces = (flags & 1) != 0 && text;
+                    boolean accents = (flags & 2) != 0;
+                    boolean bubbles = (flags & 8) != 0 && text;
+                    settings.put(MonetSettings.SURFACES.id(), (flags & 1) != 0);
+                    settings.put(MonetSettings.ACCENTS.id(), accents);
+                    settings.put(MonetSettings.TEXT.id(), text);
+                    settings.put(MonetSettings.BUBBLES.id(), (flags & 8) != 0);
+                    apply(app, settings);
+                    var snapshot = MonetUiTheme.snapshot();
+                    var transported = MonetUiTheme.fromIntent(MonetUiTheme.attach(new Intent()));
+                    check(snapshot != null && snapshot.equals(transported), "native background snapshot transport");
+                    for (boolean systemDark : new boolean[] {false, true}) {
+                        app.getResources().getConfiguration().uiMode = systemDark
+                                ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO;
+                        var colors = MonetUiTheme.current(app);
+                        var copy = transported.colorsFor(systemDark);
+                        boolean expectedDark = MonetSettings.DARK.equals(mode)
+                                || MonetSettings.AUTO.equals(mode) && systemDark;
+                        String detail = "native background seed=" + seed + " mode=" + mode
+                                + " systemDark=" + systemDark + " flags=" + flags;
+                        check(colors == snapshot.colorsFor(systemDark) && colors.isDark() == expectedDark
+                                && copy.isDark() == expectedDark, detail + " AUTO/forced mode");
+                        check(colors.surfaces() == surfaces && colors.accents() == accents
+                                && colors.text() == text && colors.bubbles() == bubbles,
+                                detail + " effective Colors gates");
+                        MonetPalette palette = expectedDark ? dark : light;
+                        // Explicit role groups also catch a shared classifier returning the same wrong role.
+                        cases += checkNativeBackgrounds(colors, copy, palette, surfaces ? Role.SURFACE : null,
+                                true, SURFACE_RGB, detail);
+                        cases += checkNativeBackgrounds(colors, copy, palette, surfaces ? Role.BACKGROUND : null,
+                                true, BACKGROUND_RGB, detail);
+                        cases += checkNativeBackgrounds(colors, copy, palette, surfaces ? Role.SURFACE_VARIANT : null,
+                                true, VARIANT_RGB, detail);
+                        cases += checkNativeBackgrounds(colors, copy, palette, accents ? Role.PRIMARY : null,
+                                false, NATIVE_GREEN_RGB, detail);
+                        cases += checkNativeBackgrounds(colors, copy, palette, bubbles ? Role.BUBBLE_OUTGOING : null,
+                                false, OUTGOING_RGB, detail);
+                        cases += checkNativeBackgrounds(colors, copy, palette, null, false, PRESERVED_RGB, detail);
+                    }
+                }
+            }
+        }
+        System.out.println("PASS module native background/policy parity: " + cases
+                + " cases; 2 seeds, AUTO/LIGHT/DARK x light/dark uiMode, 16 gates, 56 RGBs, 9 alphas and transport");
+    }
+
+    private static int checkNativeBackgrounds(MonetUiTheme.Colors colors, MonetUiTheme.Colors transported,
+                                              MonetPalette palette, Role role, boolean neutral,
+                                              int[] originals, String detail) {
+        for (int rgb : originals) {
+            for (int alpha : ALPHAS) {
+                int original = alpha << 24 | rgb;
+                int actual = colors.nativeBackgroundColor(original);
+                int policy = MonetColorPolicy.map(original, MonetColorPolicy.Use.BACKGROUND, palette,
+                        colors.surfaces(), colors.accents(), colors.text(), colors.bubbles());
+                int expected = role == null || alpha == 0 || neutral && alpha < 128 ? original
+                        : alpha << 24 | palette.color(role) & 0x00ffffff;
+                int copy = transported.nativeBackgroundColor(original);
+                if (actual != policy || actual != expected || actual != copy || (actual >>> 24) != alpha) {
+                    throw new AssertionError(detail + " original=#" + Integer.toHexString(original)
+                            + " actual=#" + Integer.toHexString(actual) + " policy=#" + Integer.toHexString(policy)
+                            + " expected=#" + Integer.toHexString(expected) + " transported=#" + Integer.toHexString(copy));
+                }
+            }
+        }
+        return originals.length * ALPHAS.length;
     }
 
     private static final class TestApplication extends Application {

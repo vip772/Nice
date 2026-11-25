@@ -1,0 +1,25 @@
+{
+  "head": "aec157c5477cfc36166399b3dfad5eb7657f1274",
+  "branch": "dev",
+  "staged_files": [],
+  "status": " M docs/FLOATING_EXTENSION.md\n M runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt\n M runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java\n M runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java\n M scripts/check_floating_header.py\n M scripts/check_monet.py\n M scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java\n M scripts/fixtures/monet/MonetUiThemeChecks.java\n?? docs/evidence/floating-extension/header-reentry-20261125/\n",
+  "tracked_modified_files": [
+    "docs/FLOATING_EXTENSION.md",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java",
+    "scripts/check_floating_header.py",
+    "scripts/check_monet.py",
+    "scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java",
+    "scripts/fixtures/monet/MonetUiThemeChecks.java"
+  ],
+  "input_count": 1243,
+  "current_inputs_match_final_verified": true,
+  "diff_check_exit_code": 0,
+  "checks_passed": 5,
+  "checks_total": 5,
+  "submitted": false,
+  "pushed": false,
+  "remote_checked": false,
+  "device_acceptance": "Pending; no Gradle, APK, phone operation or CI follow-up"
+}

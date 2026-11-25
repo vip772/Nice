@@ -1,0 +1,12 @@
+{
+  "name": "message-time",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_message_details.py"
+  ],
+  "exit_code": 1,
+  "seconds": 1.16,
+  "started": "2026-11-25T10:49:12.759099+00:00",
+  "finished": "2026-11-25T10:49:13.922034+00:00"
+}

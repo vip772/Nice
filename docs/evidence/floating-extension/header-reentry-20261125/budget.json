@@ -1,0 +1,68 @@
+{
+  "scope": "Current declarations parsed from FeatureDefinitions; declaration is not device memory usage",
+  "feature_count": 31,
+  "totals": {
+    "modifyingTargets": 393,
+    "handles": 1003,
+    "ownedHandles": 406,
+    "observations": 32,
+    "taskSlots": 58,
+    "cacheEntries": 21754,
+    "cacheBytes": 99188736,
+    "capabilityLeases": 40,
+    "afterTargets": 203,
+    "scopedTargets": 4
+  },
+  "header_before_and_after": {
+    "modifyingTargets": 8,
+    "handles": 13,
+    "ownedHandles": 2,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 1,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "footer_before_and_after": {
+    "modifyingTargets": 11,
+    "handles": 15,
+    "ownedHandles": 2,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 1,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "monet_before_and_after": {
+    "modifyingTargets": 31,
+    "handles": 60,
+    "ownedHandles": 3,
+    "observations": 0,
+    "taskSlots": 1,
+    "cacheEntries": 20480,
+    "cacheBytes": 4194304,
+    "capabilityLeases": 0,
+    "afterTargets": 26,
+    "scopedTargets": 0
+  },
+  "delta": {
+    "modifyingTargets": 0,
+    "handles": 0,
+    "ownedHandles": 0,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 0,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "global_cache_bytes_cap": 100663296,
+  "header_views_limit": 512,
+  "separated_roots_limit": 32,
+  "added_retained_state_per_split_root": "One existing TextView reference plus original float alpha inside existing bounded state; existing mutation ledger captures alpha; no new hook/task/listener/cache"
+}

@@ -1,6 +1,8 @@
 package com.nice.mm.runtime;
 
 import android.app.Activity;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
@@ -11,10 +13,16 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import androidx.appcompat.widget.ActionBarContainer;
 import androidx.appcompat.widget.Toolbar;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FloatingChatHeaderSettings;
+import com.nice.mm.core.feature.MonetPalette;
+import com.nice.mm.core.feature.MonetSettings;
+import com.nice.mm.runtime.host.monet.MonetColorPolicy;
+import com.nice.mm.runtime.host.monet.MonetSurfaceHandoff;
+import com.nice.mm.runtime.host.monet.MonetUiTheme;
 import com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout;
 import java.lang.reflect.*;
 import java.util.*;
@@ -93,10 +101,17 @@ public final class FloatingHeaderSeparatedChecks {
             root.addView(title, title.getLayoutParams()); root.addView(left, left.getLayoutParams()); root.addView(right, right.getLayoutParams());
         }
         View left() {
-            LinearLayout v = new LinearLayout(activity); v.width = 48; v.height = 48;
-            v.setLayoutParams(new RelativeLayout.LayoutParams(48, 48));
-            ImageView icon = new ImageView(activity); icon.width = 24; icon.height = 24; icon.left = 12;
-            v.addView(icon, new LinearLayout.LayoutParams(24, 24)); return v;
+            LinearLayout v = new LinearLayout(activity); v.width = 80; v.height = 48;
+            v.setLayoutParams(new RelativeLayout.LayoutParams(80, 48));
+            LinearLayout up = new LinearLayout(activity); up.setId(0x7f0a0158); up.setClickable(true);
+            up.width = 80; up.height = 48;
+            ImageView icon = new ImageView(activity); icon.setId(0x7f0a05f7); icon.width = 24; icon.height = 24; icon.left = 12;
+            up.addView(icon, new LinearLayout.LayoutParams(24, 24));
+            TextView count = new TextView(activity); count.setId(0x7f0a6ec8); count.setText("12"); count.setVisibility(View.GONE);
+            up.addView(count, new LinearLayout.LayoutParams(32, 24));
+            TextView other = new TextView(activity); other.setId(0x7f0a0001); other.setText("send");
+            up.addView(other, new LinearLayout.LayoutParams(24, 48));
+            v.addView(up, new LinearLayout.LayoutParams(80, 48)); return v;
         }
         View title() {
             LinearLayout v = new LinearLayout(activity); v.width = 200; v.height = 48; v.left = 100;
@@ -159,7 +174,7 @@ public final class FloatingHeaderSeparatedChecks {
                 Object oldDecoration = field(before, "decoration");
                 float oldCardLeft = ((RectF) field(oldDecoration, part.equals("right") ? "rightRect" : "leftRect")).left;
                 View replacement = switch (part) { case "left" -> tree.left(); case "title" -> tree.title(); default -> tree.right(); };
-                if (part.equals("left")) ((ViewGroup) replacement).getChildAt(0).left += 24;
+                if (part.equals("left")) replacement.findViewById(0x7f0a05f7).left += 24;
                 if (part.equals("right")) ((ViewGroup) ((ViewGroup) replacement).getChildAt(0)).getChildAt(0).left -= 48;
                 Field member = Tree.class.getDeclaredField(part); member.setAccessible(true);
                 main(() -> {
@@ -229,7 +244,99 @@ public final class FloatingHeaderSeparatedChecks {
         check(tree.root.getChildCount() == 3 && tree.root.layouts.isEmpty(), "Native later write does not retain split layer/listeners");
         System.out.println("PASS separated-header close preserves native later background writes");
     }
+    private static void unreadCountPresentation() throws Exception {
+        for (int cycle = 0; cycle < 20; cycle++) {
+            Tree tree = new Tree();
+            TextView count = tree.left.findViewById(0x7f0a6ec8);
+            View up = tree.left.findViewById(0x7f0a0158), icon = tree.left.findViewById(0x7f0a05f7);
+            View other = ((ViewGroup) up).getChildAt(2);
+            float nativeAlpha = cycle % 2 == 0 ? 1f : 0.75f;
+            count.setAlpha(nativeAlpha);
+            try (Session session = new Session("SEPARATED")) {
+                session.apply(tree);
+                check(count.getAlpha() == 0f && count.getVisibility() == View.GONE, "Hidden native count is suppressed before its later visible update");
+                main(() -> { count.setText("99+"); count.setVisibility(View.VISIBLE); });
+                check(count.getAlpha() == 0f && count.getText().toString().equals("99+"), "Late native unread update remains undrawn without losing its content or visibility");
+                check(up.isClickable() && up.getAlpha() == 1f && icon.getAlpha() == 1f && other.getAlpha() == 1f,
+                    "Exact count isolation preserves native return hit target, arrow and other left text");
+                session.style("INTEGRATED"); session.apply(tree);
+                check(count.getAlpha() == nativeAlpha && count.getVisibility() == View.VISIBLE && count.getText().toString().equals("99+"),
+                    "Integrated transition restores native alpha and retains newer native unread state");
+                session.style("SEPARATED"); session.apply(tree);
+                check(count.getAlpha() == 0f, "Re-entering split suppresses only exact native count");
+                if (cycle % 2 != 0) count.setAlpha(0.4f);
+            }
+            check(count.getAlpha() == (cycle % 2 == 0 ? nativeAlpha : 0.4f), "Close restores count alpha while preserving a later native alpha write");
+            check(count.getVisibility() == View.VISIBLE && count.getText().toString().equals("99+"), "Close never rolls back native unread business state");
+            tree.restore();
+        }
+        System.out.println("PASS20 exact native unread-count split/integrated/re-entry/close cycles, late visibility, native text and alpha preservation; return target untouched");
+    }
+    // Only the native handoff body is a double. The production handoff/ledger and
+    // module snapshot/renderer execute unchanged, including native-original capture.
+    private static Object nativeBackgroundOwner(Tree tree) throws Exception {
+        Class<?> ownerType = Class.forName("com.nice.mm.runtime.host.monet.MonetSurfaceHandoff$Owner");
+        Object owner = Proxy.newProxyInstance(ownerType.getClassLoader(), new Class<?>[]{ownerType}, (p, method, args) -> {
+            if (method.getName().equals("releaseBackground")) {
+                View view = (View) args[0];
+                if (view == tree.header) view.setBackground(tree.headerBackground);
+                else if (view == tree.toolbar) view.setBackground(tree.toolbarBackground);
+                else if (view == tree.root) view.setBackground(tree.rootBackground);
+            }
+            return null;
+        });
+        Method bind = MonetSurfaceHandoff.class.getDeclaredMethod("bind", View.class, ownerType); bind.setAccessible(true);
+        for (View view : List.of(tree.header, tree.toolbar, tree.root)) bind.invoke(null, view, owner);
+        return owner;
+    }
+    private static void themedReentry() throws Exception {
+        for (boolean dark : new boolean[]{false, true}) {
+            Tree tree = new Tree();
+            tree.activity.getResources().getConfiguration().uiMode = dark ? Configuration.UI_MODE_NIGHT_YES : 0;
+            Map<String, Object> config = new HashMap<>();
+            for (var key : MonetSettings.ALL_SETTINGS) config.put(key.id(), key.defaultValue());
+            config.put(MonetSettings.ENABLED.id(), true); config.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            config.put(MonetSettings.SEED.id(), "#007F6E");
+            try (Session session = new Session("SEPARATED")) {
+                MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), config);
+                int nativeColor = tree.headerBackground.getColor();
+                int themed = MonetColorPolicy.map(nativeColor, MonetColorPolicy.Use.BACKGROUND,
+                    MonetPalette.custom(0xff007f6e, dark), true, true, true, true);
+                Object nativeOwner = nativeBackgroundOwner(tree);
+                // Simulate the first-entry native background already themed before floating claims it.
+                tree.header.setBackground(new ColorDrawable(themed));
+                for (int cycle = 0; cycle < 20; cycle++) {
+                    session.apply(tree); Object state = session.state(tree); cards(state);
+                    check((Integer) field(state, "surfaceColor") == nativeColor, "Every entry saves native baseline after handoff, even first themed entry");
+                    Object decoration = field(state, "decoration");
+                    check((Integer) field(decoration, "surfaceColor") == themed, "Every split entry renders current Monet color independently of restored native pixels");
+                    Canvas canvas = new Canvas(); main(() -> call(decoration, "onDraw", canvas));
+                    check(Collections.frequency(canvas.fills, themed) == 6, "Production onDraw submits three shadow fills and three card fills in current palette");
+                    // Native detach/re-entry follows registered listeners; no private refresh call.
+                    main(() -> detached(tree.root));
+                    check(session.state(tree) == null, "Native detach retires split state");
+                    check(tree.header.getBackground() == tree.headerBackground, "Detach returns original native background before re-entry");
+                    // Keep explicit handoff owner alive across the entire native entry sequence.
+                    check(nativeOwner != null, "Native owner retained during fixture lifecycle");
+                }
+                Handler.drain();
+                session.apply(tree);
+                config.put(MonetSettings.SURFACES.id(), false);
+                MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), config);
+                session.apply(tree);
+                check((Integer) field(field(session.state(tree), "decoration"), "surfaceColor") == nativeColor,
+                    "Turning surfaces off uses native baseline, not a previously sampled themed color");
+                MonetUiTheme.clear(); session.apply(tree);
+                check((Integer) field(field(session.state(tree), "decoration"), "surfaceColor") == nativeColor, "Monet disabled preserves independent floating header");
+            } finally { MonetUiTheme.clear(); }
+            tree.restore();
+        }
+        System.out.println("PASS40 first-themed/native-restored split re-entries in light/dark, production draw inputs, surface gate, independent disabled fallback and native restore; no device pixel claim");
+    }
     public static void main(String[] args) throws Exception {
-        defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose(); Handler.drain();
+        if (args.length != 0 && args[0].equals("theme")) { themedReentry(); return; }
+        if (args.length != 0 && args[0].equals("unread")) { unreadCountPresentation(); return; }
+        defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose();
+        themedReentry(); unreadCountPresentation(); Handler.drain();
     }
 }

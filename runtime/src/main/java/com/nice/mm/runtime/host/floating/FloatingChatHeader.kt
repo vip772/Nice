@@ -38,6 +38,7 @@ import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.FloatingChatHeaderSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -100,6 +101,8 @@ internal class FloatingChatHeader(
         private const val TALK_ROOM_POPUP_NAV_CLASS = "com.tencent.mm.ui.base.TalkRoomPopupNav"
         private const val TIPS_BAR_GROUP_CLASS = "com.tencent.mm.ui.tipsbar.ChatTipsBarGroup"
         private const val MAX_DYNAMIC_ADAPTER_TARGETS = 32
+        // 3180 ba.xml: unread-count TextView inside actionbar_up_indicator, beside a4p.
+        private const val BACK_UNREAD_COUNT_ID = 0x7f0a6ec8
     }
 
     private var cornerRadiusDp: Int = context.setting(S.CORNER_RADIUS)
@@ -381,6 +384,8 @@ internal class FloatingChatHeader(
         val surfaceColor: Int,
         val visualStates: List<HeaderVisualState>,
         val clipStates: List<HeaderClipState>,
+        val unreadCount: TextView?,
+        val unreadCountAlpha: Float,
     ) {
         val layoutListeners = HashMap<View, View.OnLayoutChangeListener>()
         val attachedPartViews = HashSet<View>()
@@ -1021,7 +1026,6 @@ internal class FloatingChatHeader(
             .firstNotNullOfOrNull(::findSeparatedParts)
             ?: return null
         val menuHost = findMenuHost(parts.right)
-        val surfaceColor = sampleHeaderSurfaceColor(header)
         val visualStates = listOf(header, toolbar, parts.root).distinct().map { view ->
             mutations.background(view) { } // hand back Monet's background before capturing native state
             HeaderVisualState(
@@ -1034,6 +1038,9 @@ internal class FloatingChatHeader(
                 stateListAnimator = view.stateListAnimator,
             )
         }
+        // Handoff restores native chrome first. Never save a timing-dependent Monet pixel
+        // as the card's baseline; module-owned cards resolve their color from its snapshot.
+        val surfaceColor = sampleHeaderSurfaceColor(header)
         val clipStates = captureHeaderClipStates(parts.root, header)
         val decorationLayer = FrameLayout(header.context).apply {
             clipChildren = false
@@ -1058,6 +1065,9 @@ internal class FloatingChatHeader(
                 ViewGroup.LayoutParams.MATCH_PARENT,
             ),
         )
+        val unreadCount = parts.left.allViews.firstOrNull {
+            it.id == BACK_UNREAD_COUNT_ID && it is TextView
+        } as? TextView
         val state = SeparatedHeaderState(
             layout = layout,
             header = header,
@@ -1072,6 +1082,8 @@ internal class FloatingChatHeader(
             surfaceColor = surfaceColor,
             visualStates = visualStates,
             clipStates = clipStates,
+            unreadCount = unreadCount,
+            unreadCountAlpha = unreadCount?.alpha ?: 1f,
         )
         state.attachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
@@ -1216,6 +1228,11 @@ internal class FloatingChatHeader(
     }
 
     private fun neutralizeSeparatedHeader(state: SeparatedHeaderState) {
+        // The split back card contains only the arrow. Native count updates can turn this
+        // badge VISIBLE later; suppress drawing without altering its visibility or text.
+        state.unreadCount?.let { count ->
+            if (count.alpha != 0f) mutations.mutate(count) { count.alpha = 0f }
+        }
         state.visualStates.forEach { original ->
             val view = original.view
             val transparent = original.appliedBackground ?: ColorDrawable(Color.TRANSPARENT).also {
@@ -1321,11 +1338,14 @@ internal class FloatingChatHeader(
             offset = shadowPadding.toFloat(),
             titleRadius = cornerRadiusDp * density,
             elevationPx = elevationPx,
-            surfaceColor = state.surfaceColor,
+            surfaceColor = separatedSurfaceColor(state),
             darkMode = state.root.context.isDarkMode,
             density = density,
         )
     }
+
+    private fun separatedSurfaceColor(state: SeparatedHeaderState): Int =
+        MonetUiTheme.current(state.header.context)?.nativeBackgroundColor(state.surfaceColor) ?: state.surfaceColor
 
     private fun syncSeparatedHeaderObservers(state: SeparatedHeaderState) {
         val observed = LinkedHashSet<View>()
@@ -1432,6 +1452,11 @@ internal class FloatingChatHeader(
         state.updateRunnable = null
         state.updatePosted = false
         if (restoreVisuals && activeOnMain()) {
+            state.unreadCount?.let { count ->
+                if (count.alpha == 0f && state.unreadCountAlpha != 0f) mutations.mutate(count) {
+                    count.alpha = state.unreadCountAlpha
+                }
+            }
             state.visualStates.forEach { original ->
                 val view = original.view
                 if (view.background === original.appliedBackground) mutations.background(view) {

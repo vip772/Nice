@@ -1,0 +1,219 @@
+JADX TARGET com/tencent/mm/ui/j.java
+--- j.java:13-34 ---
+13: public class j {
+14:     public final View a;
+15:     public final WeImageView b;
+16:     public final TextView c;
+17:     public final TextView d;
+18:     public final TextView e;
+19:     public final TextView f;
+20:     public final ViewGroup g;
+21:     public final WeImageView h;
+22:     public final TextView i;
+23:     public final ViewGroup j;
+24:     public final WeImageView k;
+25:     public final ImageView l;
+26:     public final ImageView m;
+27:     public final ImageView n;
+28:     public final ImageView o;
+29:     public final ImageView p;
+30:     public final ImageView q;
+31:     public final View r;
+32:     public final int t;
+33:     public int s = 0;
+34:     public boolean u = true;
+--- j.java:46-49 ---
+46:         TextView textView = (TextView) view.findViewById(2131389206);
+47:         this.d = textView;
+48:         TextView textView2 = (TextView) view.findViewById(2131390152);
+49:         this.e = textView2;
+--- j.java:62-66 ---
+62:         View viewFindViewById = view.findViewById(2131362136);
+63:         this.a = viewFindViewById;
+64:         this.b = view.findViewById(2131363319);
+65:         TextView textView5 = (TextView) view.findViewById(2131362062);
+66:         this.c = textView5;
+--- j.java:166-180 ---
+166:     public void h(int i) {
+167:         TextView textView = this.e;
+168:         if (textView != null) {
+169:             if (i <= 0) {
+170:                 textView.setVisibility(8);
+171:                 return;
+172:             }
+173:             this.s = i;
+174:             if (this.u) {
+175:                 textView.setVisibility(0);
+176:                 textView.setText(Integer.toString(i));
+177:             }
+178:         }
+179:     }
+180: }
+
+JADX TARGET com/tencent/mm/ui/chatting/component/fg.java
+--- fg.java:639-658 ---
+639:     public void F0() {
+640:         androidx.appcompat.app.b bVarN;
+641:         boolean z = this.d.l.isCurrentActivity;
+642:         Log.i("MicroMsg.ChattingUI.HeaderComponent", "handleActionBar isCurrentActivity=" + z + " isSupportCustomActionBar=" + this.d.l.isSupportNavigationSwipeBack());
+643:         if (z || !this.d.l.isSupportNavigationSwipeBack()) {
+644:             bVarN = nt5.q0.N(this.d.g().getSupportActionBar());
+645:             View viewI0 = I0(null);
+646:             bVarN.y(viewI0);
+647:             this.p = new j(viewI0);
+648:         } else {
+649:             ViewGroup viewGroup = (ViewGroup) this.n.findViewById(2131362000);
+650:             Log.i("MicroMsg.ChattingUI.HeaderComponent", "mActionBarContainer %s", this.n);
+651:             Log.i("MicroMsg.ChattingUI.HeaderComponent", "ctxView %s", this.n.findViewById(2131362032));
+652:             viewGroup.setVisibility(0);
+653:             bVarN = nt5.q0.N(this.o.F());
+654:             View viewI1 = I0(viewGroup);
+655:             bVarN.y(viewI1);
+656:             this.p = new j(viewI1);
+657:             int iL = bVarN.l();
+658:             if (iL == 0) {
+--- fg.java:721-738 ---
+721:         j jVar = this.p;
+722:         jVar.getClass();
+723:         jVar.o.setVisibility(8);
+724:         bVarN.C((bVarN.k() | 16) & (-5) & (-3) & (-9));
+725:         LinkedList linkedList = (LinkedList) this.g;
+726:         linkedList.clear();
+727:         linkedList.add(this.d.l.getStringExtra("Chat_User"));
+728:         if (!this.d.l.getBooleanExtra("key_record_msg_select", false).booleanValue()) {
+729:             L0(this.D);
+730:             return;
+731:         }
+732:         this.p.b(2131756003);
+733:         TextView textView3 = this.p.e;
+734:         if (textView3 != null) {
+735:             textView3.setVisibility(8);
+736:         }
+737:         this.p.u = false;
+738:     }
+--- fg.java:748-771 ---
+748:     public final View I0(ViewGroup viewGroup) {
+749:         View view = this.q;
+750:         if (view == null) {
+751:             if (viewGroup == null) {
+752:                 this.q = com.tencent.mm.ui.jd.b(this.d.g()).inflate(2131624040, (ViewGroup) null);
+753:             } else {
+754:                 this.q = com.tencent.mm.ui.jd.b(this.d.g()).inflate(2131624040, viewGroup, false);
+755:             }
+756:             return this.q;
+757:         }
+758:         if (view.getParent() == null) {
+759:             return this.q;
+760:         }
+761:         if (this.q.getParent() instanceof ViewGroup) {
+762:             ((ViewGroup) this.q.getParent()).removeView(this.q);
+763:             return this.q;
+764:         }
+765:         if (viewGroup == null) {
+766:             this.q = com.tencent.mm.ui.jd.b(this.d.g()).inflate(2131624040, (ViewGroup) null);
+767:         } else {
+768:             this.q = com.tencent.mm.ui.jd.b(this.d.g()).inflate(2131624040, viewGroup, false);
+769:         }
+770:         return this.q;
+771:     }
+--- fg.java:1493-1512 ---
+1493:     public void a1() {
+1494:         if (this.d.g() instanceof EnterpriseConversationUI) {
+1495:             this.p.h(this.m);
+1496:             Log.i("MicroMsg.ChattingUI.HeaderComponent", "unreadSum:%s", Integer.valueOf(this.m));
+1497:             return;
+1498:         }
+1499:         if (!(this.d.g() instanceof LauncherUI) && !(this.d.g() instanceof ConvBoxServiceConversationUI) && !(this.d.g() instanceof ChattingUI)) {
+1500:             TextView textView = this.p.e;
+1501:             if (textView != null) {
+1502:                 textView.setVisibility(8);
+1503:                 return;
+1504:             }
+1505:             return;
+1506:         }
+1507:         e36.u0 u0Var = e36.t0.d;
+1508:         ch chVar = new ch(this);
+1509:         e36.t0 t0Var = (e36.t0) u0Var;
+1510:         t0Var.getClass();
+1511:         t0Var.t(chVar, 200L, "setChattingConversationUnread");
+1512:     }
+
+JADX TARGET com/tencent/mm/ui/chatting/component/bh.java
+--- bh.java:4-17 ---
+4: public class bh implements Runnable {
+5:     public final /* synthetic */ int d;
+6:     public final /* synthetic */ ch e;
+7:
+8:     public bh(ch chVar, int i) {
+9:         this.e = chVar;
+10:         this.d = i;
+11:     }
+12:
+13:     @Override // java.lang.Runnable
+14:     public void run() {
+15:         this.e.d.p.h(this.d);
+16:     }
+17: }
+
+JADX TARGET com/tencent/mm/ui/chatting/component/ch.java
+--- ch.java:8-22 ---
+8: public class ch implements Runnable {
+9:     public final /* synthetic */ fg d;
+10:
+11:     public ch(fg fgVar) {
+12:         this.d = fgVar;
+13:     }
+14:
+15:     @Override // java.lang.Runnable
+16:     public void run() {
+17:         long jCurrentTimeMillis = System.currentTimeMillis();
+18:         int iC = g2.c(1);
+19:         ((t0) t0.d).B(new bh(this, iC));
+20:         Log.i("MicroMsg.ChattingUI.HeaderComponent", "updateTitleUnread  last time %d, unread %d", Long.valueOf(System.currentTimeMillis() - jCurrentTimeMillis), Integer.valueOf(iC));
+21:     }
+22: }
+
+JADX TARGET com/tencent/mm/ui/chatting/component/a1.java
+--- a1.java:583-602 ---
+583:     public void Z(long j, String str) {
+584:         this.p = true;
+585:         this.A = 0;
+586:         this.B = 0;
+587:         Log.i("MicroMsg.ChatItemQuickSelectComponent", "onEnterEditMode");
+588:         v0();
+589:         B0();
+590:         fg fgVar = (ak5.z0) ((a) this).d.c.a(ak5.z0.class);
+591:         x0 x0Var = new x0(this);
+592:         fg fgVar2 = fgVar;
+593:         fgVar2.p.b(2131756003);
+594:         TextView textView = fgVar2.p.e;
+595:         if (textView != null) {
+596:             textView.setVisibility(8);
+597:         }
+598:         j jVar = fgVar2.p;
+599:         jVar.u = false;
+600:         jVar.c(x0Var);
+601:         F0("onEnterEditMode");
+602:     }
+--- a1.java:634-654 ---
+634:     public void c0() {
+635:         this.p = false;
+636:         Log.i("MicroMsg.ChatItemQuickSelectComponent", "onExitEditMode");
+637:         F0("state");
+638:         this.q = null;
+639:         this.r = null;
+640:         this.s = null;
+641:         this.t = null;
+642:         this.u = null;
+643:         A0("onExitEditMode");
+644:         ((ak5.z0) ((a) this).d.c.a(ak5.z0.class)).E();
+645:         fg fgVar = (ak5.z0) ((a) this).d.c.a(ak5.z0.class);
+646:         fgVar.L0(fgVar.D);
+647:         j jVar = fgVar.p;
+648:         jVar.u = true;
+649:         TextView textView = jVar.e;
+650:         if (textView != null && jVar.s > 0) {
+651:             textView.setVisibility(0);
+652:             textView.setText(Integer.toString(jVar.s));
+653:         }
+654:         fgVar.p.a(0);

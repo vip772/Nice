@@ -1,0 +1,9 @@
+{
+  "artifact": "net.sf.kxml:kxml2:2.3.0",
+  "source": "https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.jar",
+  "published_sha1": "ccbc77a5fd907ef863c29f3596c6f54ffa4e9442",
+  "sha256": "f264dd9f79a1fde10ce5ecc53221eff24be4c9331c830b7d52f2f08a7b633de2",
+  "bytes": 43858,
+  "cache_path": "/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar",
+  "verification": "published SHA1 matched; parser and XMLPull declarations present; original smoke remains enabled"
+}

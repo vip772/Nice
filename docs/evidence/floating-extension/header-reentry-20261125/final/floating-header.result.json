@@ -1,0 +1,16 @@
+{
+  "name": "floating-header",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-header-reentry-final-zhm35bzj/sdk",
+    "--work",
+    "/tmp/nice-header-reentry-final-zhm35bzj/header"
+  ],
+  "exit_code": 0,
+  "seconds": 40.25,
+  "started": "2026-11-25T10:29:02.327214+00:00",
+  "finished": "2026-11-25T10:29:42.574844+00:00"
+}

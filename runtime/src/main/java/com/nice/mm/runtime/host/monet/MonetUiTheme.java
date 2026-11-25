@@ -223,6 +223,13 @@ public final class MonetUiTheme {
         public boolean systemBars() { return has(BARS); }
         private boolean has(int flag) { return (wire[2] & flag) != 0; }
 
+        /** Map a module-owned native surface using the same policy as host chrome. */
+        public int nativeBackgroundColor(int original) {
+            Role role = MonetColorPolicy.role(original, MonetColorPolicy.Use.BACKGROUND,
+                    surfaces(), accents(), text(), bubbles());
+            return role == null ? original : (original & 0xff000000) | (wire[offset + role.ordinal()] & 0x00ffffff);
+        }
+
         public int color(Role role, int fallback) {
             if ((fallback >>> 24) == 0 || !enabled(role)) return fallback;
             return (fallback & 0xff000000) | (wire[offset + role.ordinal()] & 0x00ffffff);

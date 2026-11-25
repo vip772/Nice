@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-11-25T10:53:31.259327+00:00",
+  "head": "b85247ddde6115c3dbfb9e0fb3e8a2de631389b8",
+  "verified_source_inputs": 1250,
+  "index_inputs_match_verified_worktree": true,
+  "staged_paths": [
+    "AGENTS.md",
+    "README.md",
+    "app/build.gradle.kts",
+    "docs/FLOATING_EXTENSION.md",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java",
+    "scripts/check_floating_header.py",
+    "scripts/check_monet.py",
+    "scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java",
+    "scripts/fixtures/monet/MonetUiThemeChecks.java"
+  ],
+  "note": "Source/index integrity check; evidence outputs are staged only after verification completes."
+}

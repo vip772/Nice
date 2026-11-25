@@ -1,0 +1,6 @@
+{
+  "head": "aec157c5477cfc36166399b3dfad5eb7657f1274",
+  "branch": "dev",
+  "status": " M runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt\n M runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java\n M runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java\n M scripts/check_floating_header.py\n M scripts/check_monet.py\n M scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java\n M scripts/fixtures/monet/MonetUiThemeChecks.java\n?? docs/evidence/floating-extension/header-reentry-20261125/\n",
+  "authorization": "Local repair only; no staging, commit or push"
+}

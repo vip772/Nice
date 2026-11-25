@@ -1,0 +1,110 @@
+{
+  "base": "b85247ddde6115c3dbfb9e0fb3e8a2de631389b8",
+  "version": "1.0.119",
+  "version_code": 128,
+  "results": [
+    {
+      "name": "sdk-immersive",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exit_code": 0,
+      "seconds": 197.17,
+      "started": "2026-11-25T10:44:14.142665+00:00",
+      "finished": "2026-11-25T10:47:31.314146+00:00"
+    },
+    {
+      "name": "floating-header",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-header-sync-119-xcu06688/sdk",
+        "--work",
+        "/tmp/nice-header-sync-119-xcu06688/header"
+      ],
+      "exit_code": 0,
+      "seconds": 39.83,
+      "started": "2026-11-25T10:47:31.317285+00:00",
+      "finished": "2026-11-25T10:48:11.145895+00:00"
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-header-sync-119-xcu06688/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 21.35,
+      "started": "2026-11-25T10:48:11.147096+00:00",
+      "finished": "2026-11-25T10:48:32.500859+00:00"
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-header-sync-119-xcu06688/sdk",
+        "--work",
+        "/tmp/nice-header-sync-119-xcu06688/install"
+      ],
+      "exit_code": 0,
+      "seconds": 40.25,
+      "started": "2026-11-25T10:48:32.502189+00:00",
+      "finished": "2026-11-25T10:49:12.756624+00:00"
+    },
+    {
+      "name": "message-time",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_message_details.py"
+      ],
+      "exit_code": 0,
+      "seconds": 126.81,
+      "started": "2026-11-25T10:50:48.745694+00:00",
+      "finished": "2026-11-25T10:52:55.550965+00:00",
+      "log": "message-time-completion.log"
+    },
+    {
+      "name": "compose",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 138.65,
+      "started": "2026-11-25T10:52:55.552419+00:00",
+      "finished": "2026-11-25T10:55:14.202741+00:00",
+      "log": "compose-completion.log"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 118.47,
+      "started": "2026-11-25T10:55:14.206689+00:00",
+      "finished": "2026-11-25T10:57:12.676327+00:00",
+      "log": "project-completion.log"
+    }
+  ],
+  "original_run": "summary.json",
+  "retained_failure": "message-time.log: missing KXML runtime; restored published artifact without skipping parser smoke",
+  "input_count": 1250,
+  "inputs_unchanged": true,
+  "original_inputs_match": true,
+  "all_passed": true
+}

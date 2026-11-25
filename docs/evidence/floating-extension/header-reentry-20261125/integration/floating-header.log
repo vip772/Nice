@@ -1,0 +1,23 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:703:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:522:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:525:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS actual header default/integrated/separated/invalid style transitions
+PASS60 actual registered native left/title/right detach replacements without reapply or outer geometry change; three-card geometry, retired callbacks and close restoration
+PASS actual unsupported split fallback then native structure recovery
+PASS separated-header close preserves native later background writes
+PASS40 first-themed/native-restored split re-entries in light/dark, production draw inputs, surface gate, independent disabled fallback and native restore; no device pixel claim
+PASS20 exact native unread-count split/integrated/re-entry/close cycles, late visibility, native text and alpha preservation; return target untouched
+PASS current production floating header: native3180 structure, separated cards, replacement, fallback and restore; JVM bodies only

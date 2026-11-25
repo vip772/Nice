@@ -1,0 +1,46 @@
+{
+  "head": "aec157c5477cfc36166399b3dfad5eb7657f1274",
+  "sdk": "/tmp/nice-floating-device-event-final-068dioy6/sdk",
+  "retained_source_stamp": "/root/workspace/Nice/docs/evidence/floating-extension/device-repair-20261125/final-event/sdk-input-sha256.json",
+  "baseline_sources": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt": "b6c49a94a940976eab482a49460b0eb57fb8e52999f537c1015276f74dcc49e2",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetColorPolicy.java": "55f7c60a48ce8994e8fb5eb34e5b057fba2e28037ba30868cccf8d596e8f28ed",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java": "c2c4a5ef31aec7d5952d46fb664cda65d748fe53b08944ae40f015b7db72f39f"
+  },
+  "header_class_sha256": "3e72ac0ce2c6b631756ed2c125721eb9993d58eeed18befb5739136d316b5ba2",
+  "boundary": "Retained original SDK production classes; new explicit platform/host bodies; no current floating overlay, no ART/pixel claim",
+  "results": [
+    {
+      "case": "theme",
+      "command": [
+        "java",
+        "-ea",
+        "-Djava.awt.headless=true",
+        "-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-header-reentry-before-2roi2q23/files",
+        "-cp",
+        "/tmp/nice-header-reentry-precheck-20261125/platform:/tmp/nice-header-reentry-precheck-20261125/tests:/tmp/nice-header-reentry-before-2roi2q23:/tmp/nice-floating-device-event-final-068dioy6/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+        "com.nice.mm.runtime.HeaderBeforeChecks",
+        "theme"
+      ],
+      "exit_code": 1,
+      "expected_failure": "Original second entry lost Monet color"
+    },
+    {
+      "case": "unread",
+      "command": [
+        "java",
+        "-ea",
+        "-Djava.awt.headless=true",
+        "-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-header-reentry-before-2roi2q23/files",
+        "-cp",
+        "/tmp/nice-header-reentry-precheck-20261125/platform:/tmp/nice-header-reentry-precheck-20261125/tests:/tmp/nice-header-reentry-before-2roi2q23:/tmp/nice-floating-device-event-final-068dioy6/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+        "com.nice.mm.runtime.HeaderBeforeChecks",
+        "unread"
+      ],
+      "exit_code": 1,
+      "expected_failure": "Original split renders the late native unread badge"
+    }
+  ]
+}

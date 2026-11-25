@@ -1,0 +1,13 @@
+public.xml exact type/name entries
+<public type="id" name="fv" id="0x7f0a010e" />
+<public type="id" name="actionbar_up_indicator" id="0x7f0a0158" />
+<public type="id" name="a4p" id="0x7f0a05f7" />
+<public type="id" name="osp" id="0x7f0a6ec8" />
+<public type="layout" name="ba" id="0x7f0e0068" />
+
+ba.xml lines 5-9
+5:         <LinearLayout android:orientation="horizontal" android:id="@id/actionbar_up_indicator" android:clickable="true" android:layout_width="wrap_content" android:layout_height="match_parent">
+6:             <com.tencent.mm.ui.widget.imageview.WeImageView android:id="@id/a4p" android:background="@null" android:paddingLeft="@dimen/cn" android:paddingRight="@dimen/bl" android:layout_width="wrap_content" android:layout_height="match_parent" android:src="@raw/arrow_left_regular" android:contentDescription="@string/ig" />
+7:             <TextView android:textSize="@dimen/b3" android:textColor="@color/a0c" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/osp" android:background="@drawable/co8" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/cn" android:minWidth="@dimen/cs" android:minHeight="@dimen/cs" />
+8:             <TextView android:textSize="@dimen/r" android:textColor="@color/a0e" android:gravity="center" android:id="@id/fv" android:paddingLeft="@dimen/cn" android:paddingRight="@dimen/cn" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="send" />
+9:         </LinearLayout>

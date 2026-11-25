@@ -1,0 +1,16 @@
+{
+  "name": "floating-header",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-header-sync-119-xcu06688/sdk",
+    "--work",
+    "/tmp/nice-header-sync-119-xcu06688/header"
+  ],
+  "exit_code": 0,
+  "seconds": 39.83,
+  "started": "2026-11-25T10:47:31.317285+00:00",
+  "finished": "2026-11-25T10:48:11.145895+00:00"
+}

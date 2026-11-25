@@ -1,0 +1,463 @@
+SOURCE /sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/j.smali
+--- j.smali:51-64 ---
+51: .method public constructor <init>(Landroid/view/View;)V
+52:     .locals 8
+53:
+54:     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+55:
+56:     const/4 v0, 0x0
+57:
+58:     iput v0, p0, Lcom/tencent/mm/ui/j;->s:I
+59:
+60:     iput v0, p0, Lcom/tencent/mm/ui/j;->t:I
+61:
+62:     const/4 v0, 0x1
+63:
+64:     iput-boolean v0, p0, Lcom/tencent/mm/ui/j;->u:Z
+--- j.smali:98-106 ---
+98:     const v1, 0x7f0a6ec8
+99:
+100:     invoke-virtual {p1, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+101:
+102:     move-result-object v1
+103:
+104:     check-cast v1, Landroid/widget/TextView;
+105:
+106:     iput-object v1, p0, Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;
+--- j.smali:216-242 ---
+216:     const v4, 0x7f0a0158
+217:
+218:     invoke-virtual {p1, v4}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+219:
+220:     move-result-object v4
+221:
+222:     iput-object v4, p0, Lcom/tencent/mm/ui/j;->a:Landroid/view/View;
+223:
+224:     const v5, 0x7f0a05f7
+225:
+226:     invoke-virtual {p1, v5}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+227:
+228:     move-result-object v5
+229:
+230:     check-cast v5, Lcom/tencent/mm/ui/widget/imageview/WeImageView;
+231:
+232:     iput-object v5, p0, Lcom/tencent/mm/ui/j;->b:Lcom/tencent/mm/ui/widget/imageview/WeImageView;
+233:
+234:     const v5, 0x7f0a010e
+235:
+236:     invoke-virtual {p1, v5}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+237:
+238:     move-result-object v5
+239:
+240:     check-cast v5, Landroid/widget/TextView;
+241:
+242:     iput-object v5, p0, Lcom/tencent/mm/ui/j;->c:Landroid/widget/TextView;
+--- j.smali:631-666 ---
+631: .method public h(I)V
+632:     .locals 2
+633:
+634:     iget-object v0, p0, Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;
+635:
+636:     if-eqz v0, :cond_1
+637:
+638:     if-lez p1, :cond_0
+639:
+640:     iput p1, p0, Lcom/tencent/mm/ui/j;->s:I
+641:
+642:     iget-boolean v1, p0, Lcom/tencent/mm/ui/j;->u:Z
+643:
+644:     if-eqz v1, :cond_1
+645:
+646:     const/4 v1, 0x0
+647:
+648:     invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
+649:
+650:     invoke-static {p1}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
+651:
+652:     move-result-object p1
+653:
+654:     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+655:
+656:     goto :goto_0
+657:
+658:     :cond_0
+659:     const/16 p1, 0x8
+660:
+661:     invoke-virtual {v0, p1}, Landroid/view/View;->setVisibility(I)V
+662:
+663:     :cond_1
+664:     :goto_0
+665:     return-void
+666: .end method
+
+SOURCE /sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/chatting/component/fg.smali
+--- fg.smali:3498-3498 ---
+3498:     const/4 v4, 0x0
+--- fg.smali:3962-3964 ---
+3962:     const/16 v1, 0x8
+3963:
+3964:     invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setVisibility(I)V
+--- fg.smali:4000-4038 ---
+4000:     iget-object v0, v0, Lgk5/d;->l:Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;
+4001:
+4002:     const-string v2, "key_record_msg_select"
+4003:
+4004:     invoke-virtual {v0, v2, v4}, Lcom/tencent/mm/ui/FragmentActivitySupport;->getBooleanExtra(Ljava/lang/String;Z)Ljava/lang/Boolean;
+4005:
+4006:     move-result-object v0
+4007:
+4008:     invoke-virtual {v0}, Ljava/lang/Boolean;->booleanValue()Z
+4009:
+4010:     move-result v0
+4011:
+4012:     if-eqz v0, :cond_10
+4013:
+4014:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+4015:
+4016:     const v2, 0x7f1003e3
+4017:
+4018:     invoke-virtual {v0, v2}, Lcom/tencent/mm/ui/j;->b(I)V
+4019:
+4020:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+4021:
+4022:     iget-object v0, v0, Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;
+4023:
+4024:     if-eqz v0, :cond_f
+4025:
+4026:     invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
+4027:
+4028:     :cond_f
+4029:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+4030:
+4031:     iput-boolean v4, v0, Lcom/tencent/mm/ui/j;->u:Z
+4032:
+4033:     goto :goto_7
+4034:
+4035:     :cond_10
+4036:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->D:Landroid/view/MenuItem$OnMenuItemClickListener;
+4037:
+4038:     invoke-virtual {p0, v0}, Lcom/tencent/mm/ui/chatting/component/fg;->L0(Landroid/view/MenuItem$OnMenuItemClickListener;)V
+--- fg.smali:4063-4116 ---
+4063: .method public final I0(Landroid/view/ViewGroup;)Landroid/view/View;
+4064:     .locals 4
+4065:
+4066:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4067:
+4068:     const/4 v1, 0x0
+4069:
+4070:     const/4 v2, 0x0
+4071:
+4072:     const v3, 0x7f0e0068
+4073:
+4074:     if-nez v0, :cond_1
+4075:
+4076:     if-nez p1, :cond_0
+4077:
+4078:     iget-object p1, p0, Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+4079:
+4080:     invoke-virtual {p1}, Lgk5/d;->g()Landroid/app/Activity;
+4081:
+4082:     move-result-object p1
+4083:
+4084:     invoke-static {p1}, Lcom/tencent/mm/ui/jd;->b(Landroid/content/Context;)Landroid/view/LayoutInflater;
+4085:
+4086:     move-result-object p1
+4087:
+4088:     invoke-virtual {p1, v3, v1}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;)Landroid/view/View;
+4089:
+4090:     move-result-object p1
+4091:
+4092:     iput-object p1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4093:
+4094:     goto :goto_0
+4095:
+4096:     :cond_0
+4097:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+4098:
+4099:     invoke-virtual {v0}, Lgk5/d;->g()Landroid/app/Activity;
+4100:
+4101:     move-result-object v0
+4102:
+4103:     invoke-static {v0}, Lcom/tencent/mm/ui/jd;->b(Landroid/content/Context;)Landroid/view/LayoutInflater;
+4104:
+4105:     move-result-object v0
+4106:
+4107:     invoke-virtual {v0, v3, p1, v2}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;
+4108:
+4109:     move-result-object p1
+4110:
+4111:     iput-object p1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4112:
+4113:     :goto_0
+4114:     iget-object p1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4115:
+4116:     return-object p1
+--- fg.smali:4118-4154 ---
+4118:     :cond_1
+4119:     invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+4120:
+4121:     move-result-object v0
+4122:
+4123:     if-nez v0, :cond_2
+4124:
+4125:     iget-object p1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4126:
+4127:     return-object p1
+4128:
+4129:     :cond_2
+4130:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4131:
+4132:     invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+4133:
+4134:     move-result-object v0
+4135:
+4136:     instance-of v0, v0, Landroid/view/ViewGroup;
+4137:
+4138:     if-eqz v0, :cond_3
+4139:
+4140:     iget-object p1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4141:
+4142:     invoke-virtual {p1}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+4143:
+4144:     move-result-object p1
+4145:
+4146:     check-cast p1, Landroid/view/ViewGroup;
+4147:
+4148:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4149:
+4150:     invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+4151:
+4152:     iget-object p1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->q:Landroid/view/View;
+4153:
+4154:     return-object p1
+--- fg.smali:8369-8468 ---
+8369: .method public a1()V
+8370:     .locals 5
+8371:
+8372:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+8373:
+8374:     invoke-virtual {v0}, Lgk5/d;->g()Landroid/app/Activity;
+8375:
+8376:     move-result-object v0
+8377:
+8378:     instance-of v0, v0, Lcom/tencent/mm/ui/conversation/EnterpriseConversationUI;
+8379:
+8380:     if-eqz v0, :cond_0
+8381:
+8382:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+8383:
+8384:     iget v1, p0, Lcom/tencent/mm/ui/chatting/component/fg;->m:I
+8385:
+8386:     invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/j;->h(I)V
+8387:
+8388:     iget v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->m:I
+8389:
+8390:     invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+8391:
+8392:     move-result-object v0
+8393:
+8394:     filled-new-array {v0}, [Ljava/lang/Object;
+8395:
+8396:     move-result-object v0
+8397:
+8398:     const-string v1, "MicroMsg.ChattingUI.HeaderComponent"
+8399:
+8400:     const-string/jumbo v2, "unreadSum:%s"
+8401:
+8402:     invoke-static {v1, v2, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+8403:
+8404:     return-void
+8405:
+8406:     :cond_0
+8407:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+8408:
+8409:     invoke-virtual {v0}, Lgk5/d;->g()Landroid/app/Activity;
+8410:
+8411:     move-result-object v0
+8412:
+8413:     instance-of v0, v0, Lcom/tencent/mm/ui/LauncherUI;
+8414:
+8415:     if-nez v0, :cond_2
+8416:
+8417:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+8418:
+8419:     invoke-virtual {v0}, Lgk5/d;->g()Landroid/app/Activity;
+8420:
+8421:     move-result-object v0
+8422:
+8423:     instance-of v0, v0, Lcom/tencent/mm/ui/conversation/ConvBoxServiceConversationUI;
+8424:
+8425:     if-nez v0, :cond_2
+8426:
+8427:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/a;->d:Lgk5/d;
+8428:
+8429:     invoke-virtual {v0}, Lgk5/d;->g()Landroid/app/Activity;
+8430:
+8431:     move-result-object v0
+8432:
+8433:     instance-of v0, v0, Lcom/tencent/mm/ui/chatting/ChattingUI;
+8434:
+8435:     if-nez v0, :cond_2
+8436:
+8437:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+8438:
+8439:     iget-object v0, v0, Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;
+8440:
+8441:     if-eqz v0, :cond_1
+8442:
+8443:     const/16 v1, 0x8
+8444:
+8445:     invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
+8446:
+8447:     :cond_1
+8448:     return-void
+8449:
+8450:     :cond_2
+8451:     sget-object v0, Le36/t0;->d:Le36/u0;
+8452:
+8453:     new-instance v1, Lcom/tencent/mm/ui/chatting/component/ch;
+8454:
+8455:     invoke-direct {v1, p0}, Lcom/tencent/mm/ui/chatting/component/ch;-><init>(Lcom/tencent/mm/ui/chatting/component/fg;)V
+8456:
+8457:     check-cast v0, Le36/t0;
+8458:
+8459:     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+8460:
+8461:     const-wide/16 v2, 0xc8
+8462:
+8463:     const-string/jumbo v4, "setChattingConversationUnread"
+8464:
+8465:     invoke-virtual {v0, v1, v2, v3, v4}, Le36/t0;->t(Ljava/lang/Runnable;JLjava/lang/String;)Lq36/c;
+8466:
+8467:     return-void
+8468: .end method
+
+SOURCE /sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/chatting/component/ch.smali
+--- ch.smali:26-47 ---
+26: .method public run()V
+27:     .locals 5
+28:
+29:     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+30:
+31:     move-result-wide v0
+32:
+33:     const/4 v2, 0x1
+34:
+35:     invoke-static {v2}, Lb41/g2;->c(I)I
+36:
+37:     move-result v2
+38:
+39:     sget-object v3, Le36/t0;->d:Le36/u0;
+40:
+41:     new-instance v4, Lcom/tencent/mm/ui/chatting/component/bh;
+42:
+43:     invoke-direct {v4, p0, v2}, Lcom/tencent/mm/ui/chatting/component/bh;-><init>(Lcom/tencent/mm/ui/chatting/component/ch;I)V
+44:
+45:     check-cast v3, Le36/t0;
+46:
+47:     invoke-virtual {v3, v4}, Le36/t0;->B(Ljava/lang/Runnable;)Lq36/c;
+
+SOURCE /sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/chatting/component/bh.smali
+--- bh.smali:30-44 ---
+30: .method public run()V
+31:     .locals 2
+32:
+33:     iget-object v0, p0, Lcom/tencent/mm/ui/chatting/component/bh;->e:Lcom/tencent/mm/ui/chatting/component/ch;
+34:
+35:     iget-object v0, v0, Lcom/tencent/mm/ui/chatting/component/ch;->d:Lcom/tencent/mm/ui/chatting/component/fg;
+36:
+37:     iget-object v0, v0, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+38:
+39:     iget v1, p0, Lcom/tencent/mm/ui/chatting/component/bh;->d:I
+40:
+41:     invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/j;->h(I)V
+42:
+43:     return-void
+44: .end method
+
+SOURCE /sdcard/Download/wechat8078_decoded/smali_classes8/com/tencent/mm/ui/chatting/component/a1.smali
+--- a1.smali:2428-2439 ---
+2428: .method public Z(JLjava/lang/String;)V
+2429:     .locals 3
+2430:
+2431:     const/4 p1, 0x1
+2432:
+2433:     iput-boolean p1, p0, Lcom/tencent/mm/ui/chatting/component/a1;->p:Z
+2434:
+2435:     const/4 p1, 0x0
+2436:
+2437:     iput p1, p0, Lcom/tencent/mm/ui/chatting/component/a1;->A:I
+2438:
+2439:     iput p1, p0, Lcom/tencent/mm/ui/chatting/component/a1;->B:I
+--- a1.smali:2467-2495 ---
+2467:     check-cast p2, Lcom/tencent/mm/ui/chatting/component/fg;
+2468:
+2469:     iget-object v1, p2, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+2470:
+2471:     const v2, 0x7f1003e3
+2472:
+2473:     invoke-virtual {v1, v2}, Lcom/tencent/mm/ui/j;->b(I)V
+2474:
+2475:     iget-object v1, p2, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+2476:
+2477:     iget-object v1, v1, Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;
+2478:
+2479:     if-eqz v1, :cond_0
+2480:
+2481:     const/16 v2, 0x8
+2482:
+2483:     invoke-virtual {v1, v2}, Landroid/view/View;->setVisibility(I)V
+2484:
+2485:     :cond_0
+2486:     iget-object p2, p2, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+2487:
+2488:     iput-boolean p1, p2, Lcom/tencent/mm/ui/j;->u:Z
+2489:
+2490:     invoke-virtual {p2, v0}, Lcom/tencent/mm/ui/j;->c(Landroid/view/View$OnClickListener;)V
+2491:
+2492:     invoke-virtual {p0, p3}, Lcom/tencent/mm/ui/chatting/component/a1;->F0(Ljava/lang/String;)V
+2493:
+2494:     return-void
+2495: .end method
+--- a1.smali:2666-2671 ---
+2666: .method public c0()V
+2667:     .locals 7
+2668:
+2669:     const/4 v0, 0x0
+2670:
+2671:     iput-boolean v0, p0, Lcom/tencent/mm/ui/chatting/component/a1;->p:Z
+--- a1.smali:2723-2756 ---
+2723:     check-cast v2, Lcom/tencent/mm/ui/chatting/component/fg;
+2724:
+2725:     iget-object v4, v2, Lcom/tencent/mm/ui/chatting/component/fg;->D:Landroid/view/MenuItem$OnMenuItemClickListener;
+2726:
+2727:     invoke-virtual {v2, v4}, Lcom/tencent/mm/ui/chatting/component/fg;->L0(Landroid/view/MenuItem$OnMenuItemClickListener;)V
+2728:
+2729:     iget-object v4, v2, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+2730:
+2731:     const/4 v5, 0x1
+2732:
+2733:     iput-boolean v5, v4, Lcom/tencent/mm/ui/j;->u:Z
+2734:
+2735:     iget-object v5, v4, Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;
+2736:
+2737:     if-eqz v5, :cond_0
+2738:
+2739:     iget v6, v4, Lcom/tencent/mm/ui/j;->s:I
+2740:
+2741:     if-lez v6, :cond_0
+2742:
+2743:     invoke-virtual {v5, v0}, Landroid/view/View;->setVisibility(I)V
+2744:
+2745:     iget v4, v4, Lcom/tencent/mm/ui/j;->s:I
+2746:
+2747:     invoke-static {v4}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
+2748:
+2749:     move-result-object v4
+2750:
+2751:     invoke-virtual {v5, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+2752:
+2753:     :cond_0
+2754:     iget-object v2, v2, Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;
+2755:
+2756:     invoke-virtual {v2, v0}, Lcom/tencent/mm/ui/j;->a(I)V

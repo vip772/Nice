@@ -1,0 +1,115 @@
+{
+  "temporary_full_context_archive": "/tmp/nice-header-unread-inspection-20261125-6c0tvugx",
+  "scope": "WeChat 8.0.78 / 3180 static header unread badge audit; no private runtime data",
+  "apk": "/sdcard/Download/微信8078.apk",
+  "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "decoded_version_source": "/sdcard/Download/wechat8078_decoded/apktool.yml:9-11",
+  "resources_note": "Decoded XML is a separate provided input; byte-for-byte equivalence of binary APK resources is not asserted.",
+  "dex_inputs": [
+    {
+      "entry": "classes8.dex",
+      "apk_entry_sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "jadx_input_sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "matches": true
+    },
+    {
+      "entry": "classes11.dex",
+      "apk_entry_sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "jadx_input_sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "matches": true
+    }
+  ],
+  "resource_inputs": [
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/res/layout/ba.xml",
+      "sha256": "e6a21e348b771de4df70802eda08fe97114d5e5e220d27a24685600a542582e3"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/res/values/public.xml",
+      "sha256": "869d7d87973580fa8fb076d667007e7023831e61ffc965c16650c6f4b8c5f8c3"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/apktool.yml",
+      "sha256": "03977970487a73a71a934db195b1e5d7adc7ae27270ad4700d64738dd60b0dfe"
+    }
+  ],
+  "smali_inputs": [
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/j.smali",
+      "sha256": "6d81755fb0e06fc967a927833437ce391c609f39b8993913f417c8ff4b2d66a1"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/chatting/component/fg.smali",
+      "sha256": "0188603e06e618b42d2dd3284f736faf069f6da1a61a23435475ad6a75934068"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/chatting/component/ch.smali",
+      "sha256": "e6dab289d42bdf480e101fab8eb8ee40e44c6d3b3bbc4538e156e4c98e4e64cd"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes11/com/tencent/mm/ui/chatting/component/bh.smali",
+      "sha256": "7ad0d3d1c8c9ad1eeb51cd5626d0099fcd60fa97f61d33ef104b3d35a06d3545"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes8/com/tencent/mm/ui/chatting/component/a1.smali",
+      "sha256": "e8b793987483733b342a294319d8f0a66751a327fa6b80a3db5fdba49d08c240"
+    }
+  ],
+  "tools": {
+    "dexsql": "/usr/local/bin/dexsql",
+    "jadx": "/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar"
+  },
+  "tool_runs": [
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/sdcard/Download/微信8078.apk",
+        "-s",
+        "SELECT method, long_value FROM method_using_numbers WHERE long_value = 2131390152",
+        "-s",
+        "SELECT c.descriptor, d.entry_name FROM classes c JOIN dex_files d ON c.file_id=d.file_id WHERE c.descriptor IN ('Lcom/tencent/mm/ui/j;','Lcom/tencent/mm/ui/chatting/component/fg;','Lcom/tencent/mm/ui/chatting/component/bh;','Lcom/tencent/mm/ui/chatting/component/ch;','Lcom/tencent/mm/ui/chatting/component/a1;','Lcom/tencent/mm/ui/rg;')",
+        "-s",
+        "SELECT class_descriptor, field_name, field_descriptor, kind, access_flags FROM class_fields WHERE (class_descriptor = 'Lcom/tencent/mm/ui/j;' AND field_name IN ('a','b','c','e','s','u')) OR (class_descriptor = 'Lcom/tencent/mm/ui/chatting/component/fg;' AND field_name = 'p')",
+        "-s",
+        "SELECT class_descriptor, method_name, method_descriptor, kind, access_flags FROM class_methods WHERE class_descriptor = 'Lcom/tencent/mm/ui/j;' AND method_name IN ('<init>','h')",
+        "-s",
+        "SELECT method, callee FROM method_calls WHERE callee = 'Lcom/tencent/mm/ui/j;->h(I)V' OR callee = 'Lcom/tencent/mm/ui/chatting/component/fg;->a1()V' OR callee_class IN ('Lcom/tencent/mm/ui/chatting/component/ch;','Lcom/tencent/mm/ui/chatting/component/bh;')",
+        "-s",
+        "SELECT method, field, using_type FROM method_field_accesses WHERE field_class = 'Lcom/tencent/mm/ui/j;' AND field_name IN ('e','u','s')",
+        "-s",
+        "SELECT method, long_value FROM method_using_numbers WHERE long_value = 2131624040 AND method_class = 'Lcom/tencent/mm/ui/chatting/component/fg;'"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/sdcard/Download/微信8078.apk",
+        "--method",
+        "Lcom/tencent/mm/ui/j;->h(I)V"
+      ],
+      "exit_code": 0
+    },
+    {
+      "operation": "JADX selected classes11: j, fg, bh",
+      "exit_code": 0
+    },
+    {
+      "operation": "JADX classes11 additional ch,a1",
+      "exit_code": 2,
+      "explanation": "ch exported; a1 missing in this DEX. DexSQL then located a1 in classes8; not an unresolved class absence."
+    },
+    {
+      "operation": "JADX selected classes8: a1",
+      "exit_code": 0
+    }
+  ]
+}

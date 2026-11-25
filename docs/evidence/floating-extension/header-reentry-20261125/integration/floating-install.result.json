@@ -1,0 +1,16 @@
+{
+  "name": "floating-install",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-header-sync-119-xcu06688/sdk",
+    "--work",
+    "/tmp/nice-header-sync-119-xcu06688/install"
+  ],
+  "exit_code": 0,
+  "seconds": 40.25,
+  "started": "2026-11-25T10:48:32.502189+00:00",
+  "finished": "2026-11-25T10:49:12.756624+00:00"
+}

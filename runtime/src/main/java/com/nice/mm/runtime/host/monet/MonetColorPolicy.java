@@ -30,16 +30,22 @@ public final class MonetColorPolicy {
 
     public static int map(int original, Use use, MonetPalette palette,
                           boolean surfaces, boolean accents, boolean text, boolean bubbles) {
+        Role role = role(original, use, surfaces, accents, text, bubbles);
+        return role == null ? original : (original & 0xff000000) | (palette.color(role) & 0x00ffffff);
+    }
+
+    /** The native and module renderers must classify an original color identically. */
+    public static Role role(int original, Use use, boolean surfaces, boolean accents, boolean text, boolean bubbles) {
         int alpha = original >>> 24;
-        if (alpha == 0) return original;
+        if (alpha == 0) return null;
         int rgb = original & 0x00ffffff;
         // A tint belongs to the accent switch, even when it happens to be grey. Do not make
         // turning on text silently enable tint mapping or changing a switch disable its text.
-        if (use == Use.ACCENT && !accents) return original;
+        if (use == Use.ACCENT && !accents) return null;
         // Low-alpha neutral fills are usually dim/press/shadow overlays, not opaque surfaces.
         // Preserve their effect; verified strokes and ripples have separate semantic mapping.
-        if (use == Use.BACKGROUND && alpha < 128 && neutral(rgb)) return original;
-        if (use == Use.OUTLINE && !surfaces && !accents) return original;
+        if (use == Use.BACKGROUND && alpha < 128 && neutral(rgb)) return null;
+        if (use == Use.OUTLINE && !surfaces && !accents) return null;
         Role role = null;
         if (use == Use.OUTLINE && neutral(rgb) && (surfaces || accents)) {
             role = Role.OUTLINE;
@@ -70,7 +76,7 @@ public final class MonetColorPolicy {
                         ? Role.ON_SURFACE_VARIANT : Role.ON_SURFACE;
             }
         }
-        return role == null ? original : (alpha << 24) | (palette.color(role) & 0x00ffffff);
+        return role;
     }
 
     private static boolean neutral(int rgb) {

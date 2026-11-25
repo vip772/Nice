@@ -1,0 +1,12 @@
+{
+  "name": "sdk-immersive",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_immersive_first_chat.py"
+  ],
+  "exit_code": 0,
+  "seconds": 174.01,
+  "started": "2026-11-25T10:26:08.310050+00:00",
+  "finished": "2026-11-25T10:29:02.324886+00:00"
+}

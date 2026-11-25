@@ -1,0 +1,14 @@
+{
+  "name": "floating-runtime",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-header-sync-119-xcu06688/sdk"
+  ],
+  "exit_code": 0,
+  "seconds": 21.35,
+  "started": "2026-11-25T10:48:11.147096+00:00",
+  "finished": "2026-11-25T10:48:32.500859+00:00"
+}

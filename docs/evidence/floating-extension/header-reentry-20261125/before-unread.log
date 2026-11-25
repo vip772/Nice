@@ -1,0 +1,3 @@
+Original native late unread visibility=0 alpha=1.0
+Exception in thread "main" java.lang.AssertionError: Original split renders the late native unread badge outside the arrow card
+	at com.nice.mm.runtime.HeaderBeforeChecks.main(HeaderBeforeChecks.java:27)

@@ -1,0 +1,79 @@
+{
+  "base": "b85247ddde6115c3dbfb9e0fb3e8a2de631389b8",
+  "feature_count": 32,
+  "totals": {
+    "modifyingTargets": 393,
+    "handles": 1006,
+    "ownedHandles": 408,
+    "observations": 32,
+    "taskSlots": 58,
+    "cacheEntries": 21755,
+    "cacheBytes": 100237312,
+    "capabilityLeases": 41,
+    "afterTargets": 204,
+    "scopedTargets": 4
+  },
+  "time_style_existing": {
+    "modifyingTargets": 0,
+    "handles": 3,
+    "ownedHandles": 2,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 1,
+    "cacheBytes": 1048576,
+    "capabilityLeases": 1,
+    "afterTargets": 1,
+    "scopedTargets": 0
+  },
+  "monet_existing": {
+    "modifyingTargets": 31,
+    "handles": 60,
+    "ownedHandles": 3,
+    "observations": 0,
+    "taskSlots": 1,
+    "cacheEntries": 20480,
+    "cacheBytes": 4194304,
+    "capabilityLeases": 0,
+    "afterTargets": 26,
+    "scopedTargets": 0
+  },
+  "header_existing": {
+    "modifyingTargets": 8,
+    "handles": 13,
+    "ownedHandles": 2,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 1,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "footer_existing": {
+    "modifyingTargets": 11,
+    "handles": 15,
+    "ownedHandles": 2,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 1,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "local_repair_delta": {
+    "modifyingTargets": 0,
+    "handles": 0,
+    "ownedHandles": 0,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 0,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "cache_bytes_cap_before_and_after": 100663296,
+  "cache_bytes_remaining": 425984,
+  "note": "Origin time style includes its existing 1MiB declaration; local header repair adds no declaration, Hook, listener or task. Declaration totals are not device RAM."
+}

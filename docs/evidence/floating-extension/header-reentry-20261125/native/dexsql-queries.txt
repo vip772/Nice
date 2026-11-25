@@ -1,0 +1,94 @@
+osp_constant
+SELECT method, long_value FROM method_using_numbers WHERE long_value = 2131390152
+
+declarations
+SELECT c.descriptor, d.entry_name FROM classes c JOIN dex_files d ON c.file_id=d.file_id WHERE c.descriptor IN ('Lcom/tencent/mm/ui/j;','Lcom/tencent/mm/ui/chatting/component/fg;','Lcom/tencent/mm/ui/chatting/component/bh;','Lcom/tencent/mm/ui/chatting/component/ch;','Lcom/tencent/mm/ui/chatting/component/a1;','Lcom/tencent/mm/ui/rg;')
+
+fields
+SELECT class_descriptor, field_name, field_descriptor, kind, access_flags FROM class_fields WHERE (class_descriptor = 'Lcom/tencent/mm/ui/j;' AND field_name IN ('a','b','c','e','s','u')) OR (class_descriptor = 'Lcom/tencent/mm/ui/chatting/component/fg;' AND field_name = 'p')
+
+updater_signature
+SELECT class_descriptor, method_name, method_descriptor, kind, access_flags FROM class_methods WHERE class_descriptor = 'Lcom/tencent/mm/ui/j;' AND method_name IN ('<init>','h')
+
+callers
+SELECT method, callee FROM method_calls WHERE callee = 'Lcom/tencent/mm/ui/j;->h(I)V' OR callee = 'Lcom/tencent/mm/ui/chatting/component/fg;->a1()V' OR callee_class IN ('Lcom/tencent/mm/ui/chatting/component/ch;','Lcom/tencent/mm/ui/chatting/component/bh;')
+
+leaf_and_flag_access
+SELECT method, field, using_type FROM method_field_accesses WHERE field_class = 'Lcom/tencent/mm/ui/j;' AND field_name IN ('e','u','s')
+
+header_layout
+SELECT method, long_value FROM method_using_numbers WHERE long_value = 2131624040 AND method_class = 'Lcom/tencent/mm/ui/chatting/component/fg;'
+
+RESULTS
++--------------------------------------------------------------------------------------------------+------------+
+| method                                                                                           | long_value |
++--------------------------------------------------------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/rg;->getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View; | 2131390152 |
+| Lcom/tencent/mm/ui/j;-><init>(Landroid/view/View;)V                                              | 2131390152 |
++--------------------------------------------------------------------------------------------------+------------+
++-------------------------------------------+---------------+
+| descriptor                                | entry_name    |
++-------------------------------------------+---------------+
+| Lcom/tencent/mm/ui/chatting/component/bh; | classes11.dex |
+| Lcom/tencent/mm/ui/chatting/component/ch; | classes11.dex |
+| Lcom/tencent/mm/ui/j;                     | classes11.dex |
+| Lcom/tencent/mm/ui/chatting/component/fg; | classes11.dex |
+| Lcom/tencent/mm/ui/chatting/component/a1; | classes8.dex  |
+| Lcom/tencent/mm/ui/rg;                    | classes9.dex  |
++-------------------------------------------+---------------+
++-------------------------------------------+------------+---------------------------------------------------------------------------+----------+--------------+
+| class_descriptor                          | field_name | field_descriptor                                                          | kind     | access_flags |
++-------------------------------------------+------------+---------------------------------------------------------------------------+----------+--------------+
+| Lcom/tencent/mm/ui/j;                     | a          | Lcom/tencent/mm/ui/j;->a:Landroid/view/View;                              | instance | 17           |
+| Lcom/tencent/mm/ui/j;                     | b          | Lcom/tencent/mm/ui/j;->b:Lcom/tencent/mm/ui/widget/imageview/WeImageView; | instance | 17           |
+| Lcom/tencent/mm/ui/j;                     | c          | Lcom/tencent/mm/ui/j;->c:Landroid/widget/TextView;                        | instance | 17           |
+| Lcom/tencent/mm/ui/j;                     | e          | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView;                        | instance | 17           |
+| Lcom/tencent/mm/ui/j;                     | s          | Lcom/tencent/mm/ui/j;->s:I                                                | instance | 1            |
+| Lcom/tencent/mm/ui/j;                     | u          | Lcom/tencent/mm/ui/j;->u:Z                                                | instance | 1            |
+| Lcom/tencent/mm/ui/chatting/component/fg; | p          | Lcom/tencent/mm/ui/chatting/component/fg;->p:Lcom/tencent/mm/ui/j;        | instance | 1            |
++-------------------------------------------+------------+---------------------------------------------------------------------------+----------+--------------+
++-----------------------+-------------+-----------------------------------------------------+---------+--------------+
+| class_descriptor      | method_name | method_descriptor                                   | kind    | access_flags |
++-----------------------+-------------+-----------------------------------------------------+---------+--------------+
+| Lcom/tencent/mm/ui/j; | <init>      | Lcom/tencent/mm/ui/j;-><init>(Landroid/view/View;)V | direct  | 65537        |
+| Lcom/tencent/mm/ui/j; | h           | Lcom/tencent/mm/ui/j;->h(I)V                        | virtual | 1            |
++-----------------------+-------------+-----------------------------------------------------+---------+--------------+
++---------------------------------------------------------------------+------------------------------------------------------------------------------------------------+
+| method                                                              | callee                                                                                         |
++---------------------------------------------------------------------+------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/ui/chatting/component/bh;->run()V                   | Lcom/tencent/mm/ui/j;->h(I)V                                                                   |
+| Lcom/tencent/mm/ui/chatting/component/ch;->run()V                   | Lcom/tencent/mm/ui/chatting/component/bh;-><init>(Lcom/tencent/mm/ui/chatting/component/ch;I)V |
+| Lcom/tencent/mm/ui/chatting/component/fg;->A()V                     | Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                                               |
+| Lcom/tencent/mm/ui/chatting/component/fg;->A0()V                    | Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                                               |
+| Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                    | Lcom/tencent/mm/ui/j;->h(I)V                                                                   |
+| Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                    | Lcom/tencent/mm/ui/chatting/component/ch;-><init>(Lcom/tencent/mm/ui/chatting/component/fg;)V  |
+| Lcom/tencent/mm/ui/chatting/component/hh;->K0()V                    | Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                                               |
+| Lcom/tencent/mm/ui/chatting/o9;->a(Lcom/tencent/mm/storage/e9;)V    | Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                                               |
+| Lcom/tencent/mm/ui/conversation/BaseConversationUI;->setUnread(IZ)V | Lcom/tencent/mm/ui/j;->h(I)V                                                                   |
++---------------------------------------------------------------------+------------------------------------------------------------------------------------------------+
++--------------------------------------------------------------------+----------------------------------------------------+------------+
+| method                                                             | field                                              | using_type |
++--------------------------------------------------------------------+----------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/chatting/component/fg;->F0()V                   | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView; | get        |
+| Lcom/tencent/mm/ui/chatting/component/fg;->a1()V                   | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView; | get        |
+| Lcom/tencent/mm/ui/j;->h(I)V                                       | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView; | get        |
+| Lcom/tencent/mm/ui/j;->h(I)V                                       | Lcom/tencent/mm/ui/j;->u:Z                         | get        |
+| Lcom/tencent/mm/ui/chatting/component/a1;->Z(JLjava/lang/String;)V | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView; | get        |
+| Lcom/tencent/mm/ui/chatting/component/a1;->c0()V                   | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView; | get        |
+| Lcom/tencent/mm/ui/chatting/component/a1;->c0()V                   | Lcom/tencent/mm/ui/j;->s:I                         | get        |
+| Lcom/tencent/mm/ui/chatting/component/a1;->c0()V                   | Lcom/tencent/mm/ui/j;->s:I                         | get        |
+| Lcom/tencent/mm/ui/chatting/component/fg;->F0()V                   | Lcom/tencent/mm/ui/j;->u:Z                         | put        |
+| Lcom/tencent/mm/ui/j;-><init>(Landroid/view/View;)V                | Lcom/tencent/mm/ui/j;->s:I                         | put        |
+| Lcom/tencent/mm/ui/j;-><init>(Landroid/view/View;)V                | Lcom/tencent/mm/ui/j;->u:Z                         | put        |
+| Lcom/tencent/mm/ui/j;-><init>(Landroid/view/View;)V                | Lcom/tencent/mm/ui/j;->e:Landroid/widget/TextView; | put        |
+| Lcom/tencent/mm/ui/j;->h(I)V                                       | Lcom/tencent/mm/ui/j;->s:I                         | put        |
+| Lcom/tencent/mm/ui/chatting/component/a1;->Z(JLjava/lang/String;)V | Lcom/tencent/mm/ui/j;->u:Z                         | put        |
+| Lcom/tencent/mm/ui/chatting/component/a1;->c0()V                   | Lcom/tencent/mm/ui/j;->u:Z                         | put        |
++--------------------------------------------------------------------+----------------------------------------------------+------------+
++--------------------------------------------------------------------------------------------+------------+
+| method                                                                                     | long_value |
++--------------------------------------------------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/chatting/component/fg;->I0(Landroid/view/ViewGroup;)Landroid/view/View; | 2131624040 |
++--------------------------------------------------------------------------------------------+------------+
+
+STDERR

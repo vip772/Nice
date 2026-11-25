@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-25T10:58:40.169260+00:00",
+  "base": "b85247ddde6115c3dbfb9e0fb3e8a2de631389b8",
+  "version": "1.0.119",
+  "version_code": 128,
+  "checks_passed": 7,
+  "checks_total": 7,
+  "input_count": 1250,
+  "current_inputs_match_verified": true,
+  "remote_preserved_count": 52,
+  "local_preserved_count": 7,
+  "json_files_parsed": 38,
+  "delivery_links_checked": 30,
+  "diff_check_exit_code": 0,
+  "untracked_paths_scoped_to_task": true,
+  "credential_pattern_matches": 0,
+  "original_failure_retained": "integration/message-time.log",
+  "device_and_android_r8": "Pending; no Gradle/APK/phone operation/CI follow-up"
+}

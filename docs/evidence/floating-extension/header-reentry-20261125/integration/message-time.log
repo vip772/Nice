@@ -1,0 +1,7 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 inventory signatures and runtime declarations; missing DEX boundaries reported above if applicable
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_message_details.py", line 108, in <module>
+    assert xml_candidates, 'KXML 2.3.0 runtime is missing; parser smoke remains required unless --skip-kxml-parser-smoke is explicit'
+           ^^^^^^^^^^^^^^
+AssertionError: KXML 2.3.0 runtime is missing; parser smoke remains required unless --skip-kxml-parser-smoke is explicit

@@ -83,7 +83,8 @@ def main():
         if options.module_theme and not module_theme:
             parser.error("selected revision has no module theme implementation")
         if options.module_theme:
-            sources += [module_theme_source, FIXTURE / "MonetUiThemeChecks.java"]
+            sources += [module_theme_source, production / PRODUCTION[1] / "MonetColorPolicy.java",
+                        FIXTURE / "MonetUiThemeChecks.java"]
         else:
             sources += sorted((production / PRODUCTION[1]).glob("*.java"))
             sources += [production / PRODUCTION[2]]

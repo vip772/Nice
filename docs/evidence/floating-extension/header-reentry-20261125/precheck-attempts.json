@@ -1,0 +1,35 @@
+{
+  "scope": "Observed preliminary tool results; final fresh frozen-source verification is recorded separately",
+  "attempts": [
+    {
+      "job": "bash-4eaba140f6e44922",
+      "command": "python3 -u scripts/check_floating_header.py --sdk /tmp/nice-floating-device-event-final-068dioy6/sdk --work /tmp/nice-header-reentry-precheck-20261125",
+      "exit_code": 1,
+      "failure": "java.lang.NoSuchFieldException: application",
+      "cause": "New test driver looked for Session.application; the real installer fixture field is Session.app",
+      "action": "Corrected the test driver field name; production assertions retained"
+    },
+    {
+      "job": "bash-e98b139fee034e8a",
+      "operation": "Recompile only corrected Java driver and execute existing preliminary overlay",
+      "exit_code": 1,
+      "failure": "AssertionError: Every split entry renders current Monet color independently of restored native pixels",
+      "cause": "Header-specific Android fixture inherited Context.getResources and Resources.getConfiguration bodies that created new objects on each read, so a uiMode write did not survive",
+      "action": "Made Resources and Configuration persistent per context only inside the header fixture; did not weaken production code or expected palette assertions"
+    },
+    {
+      "job": "bash-dd650fa335c54480",
+      "operation": "Compile the corrected preliminary Context/Resources doubles and execute the complete header driver",
+      "exit_code": 0,
+      "passed": [
+        "default/integrated/separated/invalid transitions",
+        "60 registered native left/title/right replacements and retired callbacks",
+        "unsupported structure fallback and recovery",
+        "native later background writes preserved",
+        "40 light/dark themed first-entry and native-restored re-entry cycles",
+        "20 exact unread-count late visibility, split/integrated/close and alpha restore cycles"
+      ],
+      "boundary": "Preflight only; reused preliminary overlay. Final verification recompiles all current production and fixture inputs fresh."
+    }
+  ]
+}
