@@ -85,14 +85,15 @@ internal class FloatingFooterRecovery(
                 val view = scratch[--size]!!
                 scratch[size] = null
                 check(++visited <= MAX_NODES) { "Floating footer resume discovery node budget exceeded" }
-                if (!view.isAttachedToWindow) continue
+                if (!view.isAttachedToWindow || view.visibility != View.VISIBLE || !view.isShown) continue
                 if (footerType.isInstance(view)) {
                     check(count < MAX_FOOTERS) { "Floating footer resume target budget exceeded" }
                     found[count++] = view
                     continue
                 }
-                // Never walk message rows merely to recover the composer beside the list.
-                if (recyclerType.isInstance(view)) continue
+                // Never walk message rows merely to recover the composer beside a list.
+                // Android's ListView/AdapterView path is separate from RecyclerView in 3180.
+                if (recyclerType.isInstance(view) || view is android.widget.AdapterView<*>) continue
                 if (view is ViewGroup) {
                     check(size + view.childCount <= MAX_NODES) { "Floating footer resume discovery stack budget exceeded" }
                     for (index in view.childCount - 1 downTo 0) scratch[size++] = view.getChildAt(index)

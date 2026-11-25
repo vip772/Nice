@@ -1,0 +1,24 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:884:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:522:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:525:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS footer shadow: API26/36 eight cached layers, all four rectangle corners excluded, exterior gradient and live slider expansion/zero
+PASS footer shadow native alpha/visibility, fractional geometry, 120 stable frames, cached workspace and Canvas failure unwind
+PASS footer shadow known-host identity, descendant alpha/visibility, 48/49 ancestor bound and outside-host rejection
+PASS footer shadow ancestor scroll/translation, clipBounds/children/padding, transform fail-closed/recovery, shared host transforms and below clipped height
+PASS footer shadow partial add, before-add failure, close/remove retry and parent replacement without duplicate overlays
+PASS footer shadow 96-owner envelope, zero residue, invalid input rejection and retired-generation guard
+PASS actual FloatingFooterShadow ownership/drawing-command regressions; explicit JVM Canvas/View/overlay bodies, not Android rasterization/ART/performance acceptance
+PASS actual floating production installers/restoration; current source SHA256 retained; explicit JVM platform/host/API102 bodies, not ART/pixels/performance

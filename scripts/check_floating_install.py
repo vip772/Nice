@@ -19,7 +19,9 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--sdk', required=True, type=Path)
 parser.add_argument('--work', type=Path)
 parser.add_argument('--footer-source', type=Path, help='Explicit original Footer source for a negative control')
-parser.add_argument('--suite', choices=('all', 'install', 'recovery', 'rendering'), default='all')
+parser.add_argument('--floating-ref', help='Compile every floating Kotlin production file from this exact Git commit for a negative control')
+parser.add_argument('--shadow-source', type=Path, help='Explicit Shadow production source for a drawing negative control')
+parser.add_argument('--suite', choices=('all', 'install', 'recovery', 'rendering', 'shadow'), default='all')
 args = parser.parse_args()
 assert (args.sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file(), 'Pass a completed production SDK'
 
@@ -41,8 +43,10 @@ java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java'
 kotlin = sorted((P / 'host/floating').glob('*.kt'))
 if args.footer_source:
     kotlin = [args.footer_source if path.name == 'FloatingChatFooter.kt' else path for path in kotlin]
+if args.shadow_source:
+    kotlin = [args.shadow_source if path.name == 'FloatingFooterShadow.kt' else path for path in kotlin]
 selected = {'install': 'FloatingInstallerChecks', 'recovery': 'FloatingFooterRecoveryChecks',
-            'rendering': 'FloatingFooterRenderingChecks'}
+            'rendering': 'FloatingFooterRenderingChecks', 'shadow': 'FloatingFooterShadowChecks'}
 suites = list(selected.values()) if args.suite == 'all' else [selected[args.suite]]
 driver_names = list(dict.fromkeys(['FloatingInstallerChecks', 'FloatingNavigationOwner', *suites]))
 drivers = [ROOT / 'scripts/fixtures/floating' / (name + '.java') for name in driver_names]
@@ -61,13 +65,29 @@ def run(work):
         if folder.exists() and any(folder.iterdir()):
             raise ValueError('Use a fresh work folder; this suite never reuses old fixture/current classes')
         folder.mkdir(parents=True, exist_ok=True)
+    selected_kotlin = kotlin
+    if args.floating_ref:
+        assert not (args.footer_source or args.shadow_source), 'Choose either a complete floating ref or an explicit production source'
+        commit = subprocess.check_output(['git', 'rev-parse', '--verify', '--end-of-options', args.floating_ref + '^{commit}'], cwd=ROOT, text=True).strip()
+        tracked = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', commit, '--', 'runtime/src/main/java/com/nice/mm/runtime/host/floating'], cwd=ROOT, text=True).splitlines()
+        selected_kotlin = []
+        for name in tracked:
+            if not name.endswith('.kt'): continue
+            path = work / 'original' / Path(name).name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(subprocess.check_output(['git', 'show', commit + ':' + name], cwd=ROOT))
+            selected_kotlin.append(path)
+        print('Negative control: actual floating production Git', commit, flush=True)
+        inputs.extend(selected_kotlin)
+    if args.shadow_source:
+        print('Negative control: explicit shadow production source', args.shadow_source, flush=True)
     before = fingerprints()
     # Compile against Android SDK signatures first, preserving real binary method owners.
     sdk_cp = ':'.join(map(str, [overlay, args.sdk, *deps]))
     subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
                     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
                     '-jvm-target', '17', '-classpath', sdk_cp, '-d', str(overlay),
-                    *map(str, kotlin + java)], check=True)
+                    *map(str, selected_kotlin + java)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', sdk_cp, '-d', str(overlay), *map(str, java)], check=True)
     paths = []
     for name, text in fixtures.items():
@@ -79,9 +99,6 @@ def run(work):
                                     Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *deps]))
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(platform), *map(str, paths)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, drivers)], check=True)
-    selected = {'install': 'FloatingInstallerChecks', 'recovery': 'FloatingFooterRecoveryChecks',
-                'rendering': 'FloatingFooterRenderingChecks'}
-    suites = list(selected.values()) if args.suite == 'all' else [selected[args.suite]]
     for suite in suites:
         subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
                         '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp,

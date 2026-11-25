@@ -117,7 +117,13 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         context.modify(targets.refresh) { call ->
             val result = call.proceed()
             if (activeOnMain()) (call.receiver() as? View)?.let { footer -> safely {
-                val state = findState(footer) ?: return@safely
+                // A cached chat can become visible inside Launcher without an Activity
+                // resume or another attach. Its existing successful native refresh is
+                // the adoption event; never mutate a hidden/off-window cached tree.
+                if (!footer.isAttachedToWindow || !footer.isShown ||
+                    !targets.scroll.isInstance(footer.parent)) return@safely
+                val state = findState(footer) ?: state(footer)
+                if (!state.observing || state.scroll.get() !== footer.parent) attached(state)
                 discoverLazyApp(state)
                 geometry(state)
                 if (panelAbove) panelHeight(state)
@@ -243,8 +249,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         findState(footer)?.let { return it }
         // Dead keys cannot own live listeners. Never evict a live modified footer to admit another.
         states.removeAll {
-            it.footer.get() == null && it.geometryRoot.get() == null &&
+            val dead = it.footer.get() == null && it.geometryRoot.get() == null &&
                 it.observer.get() == null && it.reparent?.root?.get() == null
+            if (dead) for (card in it.cards) card.shadow?.close()
+            dead
         }
         check(states.size < MAX_FOOTERS) { "Floating footer view budget exceeded" }
         return FooterState(footer).also { states.add(it) }
@@ -279,6 +287,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var appliedColor = 0
         var appliedAlpha = 255
         var captured = false
+        // A failed retirement must finish even if native switches back to this same View.
+        var retiring = false
+        // Bounded by this generation's 32 footers * 3 cards; retained before overlay writes.
+        var shadow: FloatingFooterShadow? = null
     }
 
     private inner class FooterState(footer: View) {
@@ -316,6 +328,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             override fun getOutline(view: View, outline: Outline) {
                 val offscreen = if (panelAbove) 0 else ((panel.get()?.height ?: 0) + view.translationY).toInt().coerceAtLeast(0)
                 outline.setRoundRect(0, 0, view.width, (view.height - offscreen).coerceAtLeast(1), corner * view.resources.displayMetrics.density)
+                // Keep native clipping/Z, but never project a platform shadow into the
+                // transparent rounded corners. The owned overlay draws only outside bounds.
+                outline.alpha = 0f
             }
         }
         val attachListener = object : View.OnAttachStateChangeListener {
@@ -323,6 +338,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 if (activeOnMain()) safely { attached(this@FooterState) }
             }
             override fun onViewDetachedFromWindow(view: View) {
+                for (card in cards) safely { card.shadow?.hide() }
                 safely { unobserve(this@FooterState) }
                 // Cached footer may be reattached to another conversation/window.
                 recycler.clear(); bubble.clear(); layout.clear(); scroll.clear()
@@ -420,16 +436,41 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             ensureCard(state, CARD_EMOJI, emoji)
         }
         val colors = MonetUiTheme.current(footer.context)
-        for (card in state.cards) refreshCardColor(card, colors)
+        for (card in state.cards) {
+            refreshCardColor(card, colors)
+            refreshCardShadow(state, card)
+        }
+    }
+
+    /** Existing layout/pre-draw events update only the three known native card chains. */
+    private fun refreshCardShadow(state: FooterState, card: FooterCard) {
+        val view = card.view.get()
+        val host = state.scroll.get() as? ViewGroup
+        if (view == null || host == null || !targets.scroll.isInstance(host)) {
+            card.shadow?.hide()
+            return
+        }
+        val shadow = card.shadow ?: FloatingFooterShadow().also { card.shadow = it }
+        val offscreen = if (panelAbove) 0 else
+            ((state.panel.get()?.height ?: 0) + view.translationY).toInt().coerceAtLeast(0)
+        val visibleHeight = (view.height - offscreen).coerceAtLeast(1)
+        val density = view.resources.displayMetrics.density
+        shadow.update(view, host, corner * density, elevation * density, visibleHeight)
     }
 
     private fun ensureCard(state: FooterState, kind: Int, view: View?) {
         val index = state.cards.indexOfFirst { it.kind == kind }
         val existing = if (index >= 0) state.cards[index] else null
-        if (existing != null && existing.view.get() !== view) {
+        if (existing != null && (existing.retiring || existing.view.get() !== view)) {
             // Native can replace or clear a lazy panel while retaining its former View.
+            // Keep the retirement intent through every failure, including a return to A.
+            existing.retiring = true
             // Finish that exact card's ownership before dropping its native-write sampler.
             preserveNativeCardWrite(existing)
+            existing.shadow?.close()
+            // A later ledger restore may fail while native switches back to this card.
+            // Never reuse a successfully closed shadow on that A -> B -> A retry.
+            existing.shadow = null
             existing.view.get()?.let(mutations::release)
             state.cards.removeAt(index)
         }
@@ -921,6 +962,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 state.footer.get()?.removeOnAttachStateChangeListener(state.attachListener)
                 state.watching = false
             }
+            for (card in state.cards) release { card.shadow?.close() }
             release { restoreReparent(state) }
             for (card in state.cards) release { preserveNativeCardWrite(card) }
         }

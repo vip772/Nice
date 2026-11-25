@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-footer-parameter-final-zwc_a_ez/sdk",
+    "--work",
+    "/tmp/nice-footer-old-recovery-9ap2_e6w",
+    "--floating-ref",
+    "d7f308c93592e882812f3df304c576a0a1560a03",
+    "--suite",
+    "recovery"
+  ],
+  "exit_code": 1,
+  "seconds": 52.77,
+  "scope": "Actual published d7f308c floating production with current recovery regression; expected failure"
+}

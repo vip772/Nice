@@ -1,0 +1,5 @@
+{
+  "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt": "d9ccc550d04681f55c095e89acc8db64c0b691f67244cdcb7408b9ac61481200",
+  "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterShadow.kt": "623b681443c927535ae5e5c6af0df2390db7b785959904733ebffbe9a2e01647",
+  "scripts/fixtures/floating/FloatingFooterRenderingChecks.java": "a1ad6c25e188704aad44092c0c758f1d47ab89366236fd85586d00f6ce3d99cd"
+}

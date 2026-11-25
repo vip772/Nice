@@ -1,0 +1,62 @@
+{
+  "declarations": 32,
+  "unchanged_definition_files": true,
+  "totals": {
+    "modifyingTargets": 393,
+    "handles": 1007,
+    "ownedHandles": 409,
+    "observations": 32,
+    "taskSlots": 58,
+    "cacheEntries": 21755,
+    "cacheBytes": 100237312,
+    "capabilityLeases": 41,
+    "afterTargets": 204,
+    "scopedTargets": 4
+  },
+  "limits": {
+    "modifyingTargets": 4096,
+    "handles": 8192,
+    "ownedHandles": 8192,
+    "observations": 4096,
+    "taskSlots": 2048,
+    "cacheEntries": 65536,
+    "cacheBytes": 100663296,
+    "capabilityLeases": 1024,
+    "afterTargets": 1024,
+    "scopedTargets": 1024
+  },
+  "footer": [
+    11,
+    16,
+    3,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+  ],
+  "declaration_delta": {
+    "modifyingTargets": 0,
+    "handles": 0,
+    "ownedHandles": 0,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 0,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "shadow_child_envelope": {
+    "footer_states": 32,
+    "cards_each": 3,
+    "drawables_max": 96,
+    "layers_each": 8,
+    "new_hooks": 0,
+    "new_tasks": 0,
+    "new_threads": 0,
+    "bitmap_bytes": 0
+  }
+}

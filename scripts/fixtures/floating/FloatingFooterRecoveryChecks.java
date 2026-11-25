@@ -78,7 +78,8 @@ public final class FloatingFooterRecoveryChecks {
             layout.addView(scroll, new LinearLayout.LayoutParams(300, 800));
             scroll.addView(footer, new FrameLayout.LayoutParams(300, 100));
             footer.addView(root, new LinearLayout.LayoutParams(300, 100));
-            root.addView(input, new RelativeLayout.LayoutParams(300, 100));
+            input.setId(0x7f0a0f94); // Verified t8/bl8 composer root, not an anonymous placeholder.
+            root.addView(input, new RelativeLayout.LayoutParams(300, 100)); input.height = 100;
             input.addView(new View(activity), new LinearLayout.LayoutParams(300, 100));
             input.addView(panel, new LinearLayout.LayoutParams(300, 900));
             panel.addView(app, new FrameLayout.LayoutParams(300, 900));
@@ -399,6 +400,115 @@ public final class FloatingFooterRecoveryChecks {
         }
         System.out.println("PASS unregister retry: callback and budget remain owned through failure; next registry apply releases both");
     }
+    private static void irrelevantLauncherBranches() throws Exception {
+        for (String branch : List.of("gone", "invisible", "list", "recycler"))
+            try (FloatingInstallerChecks.Session session = new FloatingInstallerChecks.Session()) {
+                HostRecoverySignals signals = runtime(session.app); Tree tree = new Tree();
+                ViewGroup ignored = switch (branch) {
+                    case "list" -> new android.widget.ListView(tree.activity);
+                    case "recycler" -> new androidx.recyclerview.widget.RecyclerView(tree.activity);
+                    default -> new LinearLayout(tree.activity);
+                };
+                if (branch.equals("gone")) ignored.setVisibility(View.GONE);
+                if (branch.equals("invisible")) ignored.setVisibility(View.INVISIBLE);
+                for (int i = 0; i < 5000; i++) ignored.addView(new View(tree.activity));
+                ChatFooter hidden = new ChatFooter(tree.activity, null);
+                ignored.addView(hidden, new LinearLayout.LayoutParams(300, 100));
+                ((ViewGroup) tree.activity.getWindow().getDecorView()).addView(ignored);
+                resume(session.app, tree.activity); session.set(FOOTER, true); drain();
+                Object owner = FloatingInstallerChecks.owner(session.contexts.get(FOOTER), "FloatingChatFooter");
+                check(states(owner).size() == 1 && margin(tree.footer) == 12 && tree.input.getClipToOutline(),
+                    "Irrelevant " + branch + " branch cannot consume recovery quota or hide the shown composer");
+                check(margin(hidden) == 0 && hidden.attaches.isEmpty(), "Hidden/list row Footer is never adopted");
+                check(session.errors.isEmpty(), "Irrelevant " + branch + " rows produce no scanner failure");
+                session.disableAll(); signals.close(); cases++;
+            }
+        System.out.println("PASS Launcher recovery pruning: 5000-row hidden/INVISIBLE/ListView/RecyclerView branches, shown composer survives, hidden Footer untouched");
+    }
+    private static void nativeRefresh(ChatFooter footer) throws Exception {
+        main(() -> FloatingInstallerChecks.invoke(ChatFooter.class.getDeclaredMethod("C1", int.class), footer,
+            new Object[]{0}, () -> { footer.C1(0); return null; }));
+    }
+    private static void cachedVisibilityAfterSettings() throws Exception {
+        for (int cycle = 0; cycle < 20; cycle++)
+            try (FloatingInstallerChecks.Session session = new FloatingInstallerChecks.Session();
+                 RecoveryControl control = new RecoveryControl(session)) {
+                Tree tree = new Tree(); tree.layout.setVisibility(View.GONE);
+                resume(session.app, tree.activity); session.set(FOOTER, true); control.drainMain();
+                Object owner = FloatingInstallerChecks.owner(session.contexts.get(FOOTER), "FloatingChatFooter");
+                check(states(owner).isEmpty(), "Hidden cached chat is not adopted from Launcher resume");
+                nativeRefresh(tree.footer); check(states(owner).isEmpty(), "A hidden native refresh cannot adopt cached chat");
+                tree.layout.setVisibility(View.VISIBLE); nativeRefresh(tree.footer);
+                check(states(owner).size() == 1 && tree.input.getClipToOutline() && margin(tree.footer) == 12,
+                    "Native C1 adopts same-Activity visible chat without another resume or attach");
+                for (int i = 0; i < 5; i++) nativeRefresh(tree.footer);
+                check(tree.footer.attaches.size() == 1 && tree.footer.layouts.size() == 1,
+                    "Repeated native refresh does not duplicate listeners");
+                main(() -> session.app.pause(tree.activity));
+                session.values.put(FloatingChatFooterSettings.SIDE_MARGIN.id(), 13 + cycle % 12);
+                session.values.put(FloatingChatFooterSettings.CORNER_RADIUS.id(), 7 + cycle % 16);
+                session.values.put(FloatingChatFooterSettings.BOTTOM_GAP.id(), cycle % 24);
+                session.values.put(FloatingChatFooterSettings.ELEVATION.id(), cycle % 16);
+                session.values.put(FloatingChatFooterSettings.PANEL_ABOVE.id(), cycle % 2 == 0);
+                session.apply(); control.drainMain(); control.drainMain();
+                session.enabled(FOOTER);
+                Object replacement = FloatingInstallerChecks.owner(session.contexts.get(FOOTER), "FloatingChatFooter");
+                check(replacement != owner && states(replacement).isEmpty(), "Settings task pauses weak resume; reinstalled owner waits for exact chat event");
+                // Returning through WeChat settings resumes a different decor first.
+                resume(session.app, new Activity()); control.drainMain();
+                nativeRefresh(tree.footer);
+                check(states(replacement).size() == 1 && margin(tree.footer) == 13 + cycle % 12,
+                    "Changed parameters return to visible chat through existing native refresh");
+                check(tree.footer.getVisibility() == View.VISIBLE && tree.footer.getAlpha() == 1f,
+                    "Adoption preserves native visible Footer and alpha");
+                session.set(FOOTER, false); control.drainMain(); control.drainMain(); cases++;
+            }
+        System.out.println("PASS20 cached-visibility/settings-task cycles: six parameters, same-Activity C1 adoption, hidden exclusion, single listeners and independent close");
+    }
+    /** Selected verified C1 writes, not an Android measure/layout implementation. */
+    private static void nativeDimensionsAfterSettings() throws Exception {
+        for (boolean above : new boolean[]{true, false}) for (int cycle = 0; cycle < 20; cycle++)
+            try (FloatingInstallerChecks.Session session = new FloatingInstallerChecks.Session();
+                 RecoveryControl control = new RecoveryControl(session)) {
+                session.values.put(FloatingChatFooterSettings.PANEL_ABOVE.id(), above);
+                Tree tree = new Tree(); tree.scroll.height = 800; tree.layout.height = 800;
+                session.set(FOOTER, true); control.drainMain();
+                nativeRefresh(tree.footer);
+                main(() -> session.app.pause(tree.activity));
+                session.values.put(FloatingChatFooterSettings.SIDE_MARGIN.id(), cycle % 32);
+                session.values.put(FloatingChatFooterSettings.BOTTOM_GAP.id(), cycle % 24);
+                session.apply(); control.drainMain(); control.drainMain(); session.enabled(FOOTER);
+                Object owner = FloatingInstallerChecks.owner(session.contexts.get(FOOTER), "FloatingChatFooter");
+                check(states(owner).isEmpty(), "New generation awaits a genuine event while settings Activity owns resume");
+                int natural = 320 + cycle * 23;
+                main(() -> FloatingInstallerChecks.invoke(ChatFooter.class.getDeclaredMethod("C1", int.class), tree.footer,
+                    new Object[]{natural}, () -> {
+                        tree.footer.C1(natural);
+                        // 3180 C1 writes Bottom.height=A3, D2 Footer.bottomMargin=-A3,
+                        // and AppPanel.setPortHeighPx(B3) before our successful callback.
+                        tree.panel.getLayoutParams().height = natural;
+                        ((ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams()).bottomMargin = -natural;
+                        tree.app.setPortHeighPx(natural);
+                        return null;
+                    }));
+                check(states(owner).size() == 1 && margin(tree.footer) == cycle % 32,
+                    "Successful native sizing refresh adopts replacement owner after settings");
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams();
+                check(lp.bottomMargin == (above ? cycle % 24 : -natural + cycle % 24),
+                    "New generation applies its margins after verified native C1 size writes");
+                check(tree.layout.getHeight() == 800 && tree.scroll.getHeight() == 800 &&
+                    tree.layout.getVisibility() == View.VISIBLE && tree.footer.getVisibility() == View.VISIBLE &&
+                    tree.layout.getAlpha() == 1f && tree.footer.getAlpha() == 1f,
+                    "Recovery does not collapse or hide native chat viewport/compose root");
+                session.set(FOOTER, false); control.drainMain(); control.drainMain();
+                check(tree.panel.getParent() == tree.input && tree.panel.getLayoutParams().height == natural &&
+                    ((ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams()).bottomMargin == -natural &&
+                    tree.app.p0 == natural,
+                    "Close returns selected native sizing values and original panel parent");
+                cases++;
+            }
+        System.out.println("PASS40 selected native C1 dimension writes after settings: above/below, newest baseline restore and unchanged viewport properties; no Android measurement claim");
+    }
     private static void boundedDiscovery() throws Exception {
         for (int count : new int[]{32, 33}) try (FloatingInstallerChecks.Session session = new FloatingInstallerChecks.Session()) {
             HostRecoverySignals signals = runtime(session.app);
@@ -445,6 +555,7 @@ public final class FloatingFooterRecoveryChecks {
     }
     public static void main(String[] args) throws Exception {
         check(Looper.myLooper() == null, "Registry and installers run on the control worker");
+        irrelevantLauncherBranches(); cachedVisibilityAfterSettings(); nativeDimensionsAfterSettings();
         lifecycleOrder(); reinstallationAndLateCallbacks(); automaticCompletionRecovery();
         failedCleanupAndInstallRetry(); ledgerTailCompletion();
         registrationAndQueueFailures(); unregisterRetry(); boundedDiscovery();

@@ -1,0 +1,14 @@
+{
+  "name": "floating-runtime",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-footer-parameter-final-z4wiiw1q/sdk"
+  ],
+  "exit_code": 0,
+  "seconds": 21.06,
+  "started": "2026-11-25T15:23:42.199451+00:00",
+  "finished": "2026-11-25T15:24:03.258230+00:00"
+}

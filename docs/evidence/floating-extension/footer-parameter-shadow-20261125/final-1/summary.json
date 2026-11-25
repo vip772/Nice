@@ -1,0 +1,78 @@
+{
+  "base": "d7f308c93592e882812f3df304c576a0a1560a03",
+  "version": "1.0.119",
+  "version_code": 128,
+  "results": [
+    {
+      "name": "sdk-immersive",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exit_code": 0,
+      "seconds": 186.05,
+      "started": "2026-11-25T15:10:48.932606+00:00",
+      "finished": "2026-11-25T15:13:54.983900+00:00"
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-footer-parameter-final-zwc_a_ez/sdk",
+        "--work",
+        "/tmp/nice-footer-parameter-final-zwc_a_ez/install"
+      ],
+      "exit_code": 0,
+      "seconds": 58.91,
+      "started": "2026-11-25T15:13:58.613054+00:00",
+      "finished": "2026-11-25T15:14:57.526263+00:00"
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-footer-parameter-final-zwc_a_ez/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 28.26,
+      "started": "2026-11-25T15:15:02.464890+00:00",
+      "finished": "2026-11-25T15:15:30.721555+00:00"
+    },
+    {
+      "name": "native-contracts",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_native_contracts.py",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/native-contracts.json"
+      ],
+      "exit_code": 0,
+      "seconds": 7.08,
+      "started": "2026-11-25T15:15:37.130657+00:00",
+      "finished": "2026-11-25T15:15:44.209635+00:00"
+    },
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 95.73,
+      "started": "2026-11-25T15:15:47.664497+00:00",
+      "finished": "2026-11-25T15:17:23.392945+00:00"
+    }
+  ],
+  "input_count": 1255,
+  "inputs_unchanged": true,
+  "all_passed": true
+}

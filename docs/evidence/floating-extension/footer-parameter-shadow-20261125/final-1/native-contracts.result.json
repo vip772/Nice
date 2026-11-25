@@ -1,0 +1,14 @@
+{
+  "name": "native-contracts",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_native_contracts.py",
+    "--output",
+    "/root/workspace/Nice/docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/native-contracts.json"
+  ],
+  "exit_code": 0,
+  "seconds": 7.08,
+  "started": "2026-11-25T15:15:37.130657+00:00",
+  "finished": "2026-11-25T15:15:44.209635+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-footer-parameter-final-zwc_a_ez/sdk",
+    "--work",
+    "/tmp/nice-shadow-retirement-before-94re2kui",
+    "--suite",
+    "rendering"
+  ],
+  "exit_code": 1,
+  "seconds": 43.05,
+  "scope": "Current pre-retiring-flag production with new same-view overlay-removal regression; expected failure"
+}

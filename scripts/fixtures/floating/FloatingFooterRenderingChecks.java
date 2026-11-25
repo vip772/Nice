@@ -17,6 +17,7 @@ import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FloatingChatFooterSettings;
 import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetSettings;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.runtime.host.monet.MonetUiTheme;
 import com.tencent.mm.pluginsdk.ui.ChatFooterPanel;
 import com.tencent.mm.pluginsdk.ui.chat.AppPanel;
@@ -152,6 +153,8 @@ public final class FloatingFooterRenderingChecks {
                 check(inputCard.getElevation() == 4f && inputCard.getClipToOutline(), "Only the input-only native subtree owns the composer card");
                 Outline outline = new Outline(); inputCard.getOutlineProvider().getOutline(inputCard, outline); Rect rect = new Rect();
                 check(outline.getRect(rect) && rect.bottom == (above ? inputCard.getHeight() : 1), "Input outline never includes hidden panel geometry");
+                check(outline.getAlpha() == 0f, "Native clipping retains its rounded outline with zero platform shadow opacity");
+                check(tree.scroll.getOverlay().drawables.size() == 1, "Shown input owns one external-only shadow");
                 Method switcher = ChatFooter.class.getDeclaredMethod("s2", int.class, boolean.class, int.class);
                 main(() -> nativeCall(switcher, tree.footer, new Object[]{3, true, -1}, () -> {
                     tree.footer.s2(3, true, -1); tree.panel.setVisibility(View.VISIBLE); tree.app.setVisibility(View.VISIBLE); tree.app.setAlpha(1f); return null;
@@ -179,6 +182,7 @@ public final class FloatingFooterRenderingChecks {
                 check(inputCard.getElevation() == 0f && tree.app.getElevation() == 0f && emoji[0].getElevation() == 0f,
                     "Closing restores exact independent input/panel decoration properties");
                 check(emoji[0].getAlpha() == 1f && tree.app.getVisibility() == View.GONE, "Closing preserves newer native animation and visibility state");
+                check(tree.scroll.getOverlay().drawables.isEmpty(), "Closing releases every input and panel shadow overlay");
             }
         }
         System.out.println("PASS40 above/below native fade stage cycles: shell gap, lazy content, original alpha/visibility, host-once and independent close; RenderNode bodies are doubles");
@@ -278,7 +282,114 @@ public final class FloatingFooterRenderingChecks {
         }
         System.out.println("PASS20 replaced/cleared native panels: A-B-A, decoration release, same-object writes before/after retirement and close");
     }
+    private static final class FailingRestorePanel extends AppPanel {
+        boolean failRestore;
+        FailingRestorePanel(android.content.Context context) { super(context); }
+        @Override public void setBackground(Drawable next) {
+            super.setBackground(next);
+            if (failRestore) throw new IllegalStateException("Panel background restore-after-write fixture");
+        }
+    }
+    private static void restoredCardReturnsAfterFailure() throws Exception {
+        try (Session session = new Session(true)) {
+            session.palette(true, true); Tree tree = new Tree(false);
+            FailingRestorePanel first = new FailingRestorePanel(tree.activity);
+            ColorDrawable nativeFill = new ColorDrawable(0xfff7f7f7); first.setBackground(nativeFill);
+            tree.panel.addView(first, new FrameLayout.LayoutParams(300, 580)); tree.footer.app = first;
+            tree.attach(); tree.frame();
+            check(first.getBackground() != nativeFill, "Failure fixture has a real mapped background to restore");
+            Object state = ((List<?>) field(session.owner, "states")).get(0);
+            AppPanel second = new AppPanel(tree.activity);
+            tree.panel.addView(second, new FrameLayout.LayoutParams(300, 580));
+            main(() -> {
+                first.failRestore = true; tree.footer.app = second;
+                boolean failed = false;
+                try { call(session.owner, "refreshCards", state); }
+                catch (IllegalStateException expected) { failed = true; }
+                check(failed, "A to B reaches actual ledger restoration failure after shadow retirement");
+                first.failRestore = false; tree.footer.app = first;
+                call(session.owner, "refreshCards", state);
+                call(session.owner, "refreshCards", state);
+            });
+            check(first.getClipToOutline() && first.getElevation() == 4f,
+                "A returning after failed retirement acquires a usable shadow rather than reusing a closed one");
+            call(session.delegate, "disableAll");
+            check(tree.scroll.getOverlay().drawables.isEmpty(), "A-B-A failed retirement closes every retained overlay");
+        }
+        System.out.println("PASS native A-B-A after ledger restore failure: closed shadow discarded only after successful removal, returning card resumes and closes cleanly");
+    }
+    private static void shadowRetirementReturnsAfterFailure() throws Exception {
+        for (String failure : new String[]{"failRemove", "failRemoveAfterRemove"})
+            try (Session session = new Session(true)) {
+                session.palette(true, true); Tree tree = new Tree(false); tree.attach();
+                Object state = ((List<?>) field(session.owner, "states")).get(0);
+                AppPanel second = new AppPanel(tree.activity);
+                tree.panel.addView(second, new FrameLayout.LayoutParams(300, 500));
+                main(() -> {
+                    tree.panel.setVisibility(View.VISIBLE); tree.app.setVisibility(View.VISIBLE);
+                    tree.app.layout(0, 0, 300, 500);
+                    call(session.owner, "refreshCards", state);
+                    Object card = ((List<?>) field(state, "cards")).stream().filter(value -> {
+                        try { return ((java.lang.ref.WeakReference<?>) field(value, "view")).get() == tree.app; }
+                        catch (Exception error) { throw new AssertionError(error); }
+                    }).findFirst().orElseThrow();
+                    DeferredCleanup original = (DeferredCleanup) field(card, "shadow");
+                    android.view.ViewGroupOverlay overlay = tree.scroll.getOverlay();
+                    check(overlay.drawables.contains(original), "Original panel owns an installed shadow before replacement");
+                    int count = overlay.drawables.size(), adds = overlay.adds;
+                    Field flag = android.view.ViewOverlay.class.getDeclaredField(failure);
+                    flag.setBoolean(overlay, true);
+                    try {
+                        tree.footer.app = second;
+                        boolean failed = false;
+                        try { call(session.owner, "refreshCards", state); }
+                        catch (IllegalStateException expected) { failed = true; }
+                        check(failed && !original.cleanupComplete(), "Failed retirement retains exact original shadow debt: " + failure);
+                        check(overlay.adds == adds, "Pending removal cannot install a replacement shadow");
+                        tree.footer.app = tree.app;
+                        failed = false;
+                        try { call(session.owner, "refreshCards", state); }
+                        catch (IllegalStateException expected) { failed = true; }
+                        check(failed && overlay.adds == adds && !original.cleanupComplete(),
+                            "Returning A cannot bypass unsettled removal or duplicate its overlay");
+                    } finally { flag.setBoolean(overlay, false); }
+                    call(session.owner, "refreshCards", state);
+                    check(original.cleanupComplete() && !overlay.drawables.contains(original) && overlay.drawables.size() == count,
+                        "Returning A retries old removal before installing exactly one usable successor");
+                    int resumedAdds = overlay.adds;
+                    call(session.owner, "refreshCards", state);
+                    check(overlay.adds == resumedAdds && overlay.drawables.size() == count,
+                        "Stable refresh reuses the successor after retirement retry");
+                });
+                call(session.delegate, "disableAll");
+                check(tree.scroll.getOverlay().drawables.isEmpty(), "A-B-A after shadow removal failure closes all overlays");
+            }
+        System.out.println("PASS2 actual Footer A-B-A shadow retirement failures: before/after removal, old debt retained, same-view retry, no duplicate overlay and clean close");
+    }
+    private static void shadowCleanupDebt() throws Exception {
+        for (boolean above : new boolean[]{true, false})
+            for (String failure : new String[]{"failRemove", "failRemoveAfterRemove"})
+                try (FloatingInstallerChecks.Session session = new FloatingInstallerChecks.Session()) {
+                    session.values.put(FloatingChatFooterSettings.PANEL_ABOVE.id(), above);
+                    session.set(FOOTER, true); session.enabled(FOOTER);
+                    Object owner = FloatingInstallerChecks.owner(session.contexts.get(FOOTER), "FloatingChatFooter");
+                    Tree tree = new Tree(false); tree.above = above; tree.attach();
+                    check(tree.scroll.getOverlay().drawables.size() == 1, "Production footer owns its shadow before close");
+                    Field flag = android.view.ViewOverlay.class.getDeclaredField(failure);
+                    flag.setBoolean(tree.scroll.getOverlay(), true);
+                    try {
+                        session.set(FOOTER, false); Handler.drain();
+                        check(!(Boolean) call(owner, "cleanupComplete"), "Failed overlay removal retains deferred Footer cleanup debt");
+                        check(session.handles().used() > 0, "Failed overlay removal retains its original resource reservation");
+                    } finally { flag.setBoolean(tree.scroll.getOverlay(), false); }
+                    session.disableAll();
+                    check((Boolean) call(owner, "cleanupComplete") && tree.scroll.getOverlay().drawables.isEmpty(),
+                        "Explicit registry retry releases exact prior overlay before retiring its Footer generation");
+                    check(session.handles().used() == 0, "Overlay retry returns the retained reservation");
+                }
+        System.out.println("PASS4 actual Footer registry shadow cleanup failures: before/after removal, retained generation/budget and explicit zero-residue retry");
+    }
     public static void main(String[] args) throws Exception {
-        inputAndFade(); firstCardColor(); nativeInPlace(); replacedPanelOwnership(); Handler.drain();
+        inputAndFade(); firstCardColor(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

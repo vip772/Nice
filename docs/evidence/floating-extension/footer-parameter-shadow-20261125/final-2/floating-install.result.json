@@ -1,0 +1,16 @@
+{
+  "name": "floating-install",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-footer-parameter-final-z4wiiw1q/sdk",
+    "--work",
+    "/tmp/nice-footer-parameter-final-z4wiiw1q/install"
+  ],
+  "exit_code": 0,
+  "seconds": 49.71,
+  "started": "2026-11-25T15:22:50.284579+00:00",
+  "finished": "2026-11-25T15:23:39.994173+00:00"
+}
