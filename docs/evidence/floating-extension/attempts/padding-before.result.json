@@ -1,0 +1,4 @@
+{
+  "variant": "check_floating_runtime with only FloatingListPadding.kt replaced by pre-fix source",
+  "exit_code": 1
+}

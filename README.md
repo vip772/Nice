@@ -1,5 +1,9 @@
+> Nice 1.0.116（125）：新增「功能 → 美化功能 → 悬浮扩展」，父页分别控制“悬浮标题栏／悬浮输入框”，三级配置使用 Nice 主题和统一下拉、开关；保留原卡片布局、面板位置、默认值与数值范围，组件间距仅在分体式显示。14 项设置统一备份，两个开关和搜索／已开启目录保持独立。补齐浮窗／沉浸的背景和系统栏共享、面板恢复及失败重试；保留远端 1.0.115 莫奈首显修复和最新资源预算。完整范围、旧失败与比较恢复边界见[功能说明](docs/FLOATING_EXTENSION.md)及[本轮审查](docs/evidence/floating-extension/REVIEW.md)；本次整合验证与提交交付见[交付记录](docs/evidence/floating-extension/DELIVERY.md)。Android/R8、ART、真实页面及长期性能待验收；不运行 Gradle／本地 APK，不操作手机或追踪 CI。
+
 > Nice 1.0.115（124）：补齐表情／加号面板请求合并到祖先后的首显遍历路径，避免在裁剪祖先处丢失已显示面板；隐藏及无关离屏节点仍排除，不新增Hook、轮询或扩大绘制预算。设备证据、旧代码失败对照及本地验证见[审查记录](docs/evidence/monet-color/panel-merged-path/REVIEW.md)。新版首帧像素、ART／R8及长期性能待实机验收；未运行Gradle／本地APK。
 > Nice 1.0.110（119）：补齐已登记支付／普通页面中 RecyclerView／AdapterView 缓存行直接重挂的着色队列信号，并观察微信 8.0.78 `WcPayKeyboard.u()V`／`v()V` 成功显示后的键盘子树；保留原窗口归属与有界恢复账本。31修改／23after／57句柄／59会话槽。全量 `check_monet.py` 与 SDK/API102 结果及未覆盖的确认发送 UI、真实窗口/像素和实机边界见[支付表面审查](docs/evidence/monet-color/payment-surface-audit/REVIEW.md)。不运行Gradle／本地APK、不操作手机或跟踪CI；首聊、红包／转账、确认面板与长期性能仍待用户实机验收。
+
+> Nice 1.0.109（118）：修复新聊天首次显示加号／表情面板仍为原色，按真实3180 `ChatFooter.setAppPanelVisible(I)V`／`ChatFooterPanel.setVisibility(I)V` 成功事件提前入队，并处理适配器直接挂接。31修改／21after／55句柄／57槽及既有4MiB恢复账本保持；旧生产首显失败对照与最终项目／SDK检查见[审查](docs/evidence/monet-color/chat-panels-109/REVIEW.md)。新版面板实机、ART/R8及长期性能待验收；未运行Gradle/APK、不操作手机或跟踪CI，按统一中文提交推送。
 
 > Nice 1.0.108（117）：按持续搜索返回／浮窗掉色反馈，补齐缓存聊天跨窗口及 wrapped 重挂的首录资格，按实际 Paint／selector 每叶颜色核对持有与失效，原位比较归还临时色并保护原生后写／旧缓存副本。窗口移除与实际 detach 分离，旧窗口栏按确切身份恢复。没有新增 Hook／轮询或扩大预算。真实旧生产反例、本地检查及边界见[本轮审查](docs/evidence/monet-color/reliable-render-108/REVIEW.md)；新版搜索／浮窗像素、ART／R8及长期性能待实机验收。
 

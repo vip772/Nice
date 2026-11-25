@@ -419,6 +419,10 @@ public final class ImmersiveRuntimeRegressionChecks {
                       case "getArgs" -> Arrays.asList(args);
                       case "proceed", "proceedWith" -> {
                         check(++calls[0] == 1, "Host executes once across observers");
+                         if (values != null && values.length > 0 && values[values.length - 1] instanceof Object[] changed) {
+                           check(changed.length == args.length, "Native argument arity preserved");
+                           System.arraycopy(changed, 0, args, 0, args.length);
+                         }
                         yield body.call();
                       }
                       default -> throw new AssertionError(event);

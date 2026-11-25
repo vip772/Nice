@@ -1,0 +1,14 @@
+{
+  "name": "native",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_native_contracts.py",
+    "--output",
+    "/root/workspace/Nice/docs/evidence/floating-extension/verification-sync-final-20261125/native-contracts.json"
+  ],
+  "exit_code": 0,
+  "seconds": 3.01,
+  "started": "2026-11-25T07:26:00.657953+00:00",
+  "finished": "2026-11-25T07:26:03.667936+00:00"
+}

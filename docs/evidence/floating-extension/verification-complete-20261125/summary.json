@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "name": "sdk-immersive",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exit_code": 0,
+      "seconds": 148.31,
+      "started": "2026-11-25T06:46:49.721618+00:00",
+      "finished": "2026-11-25T06:49:18.035782+00:00"
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-floating-complete-q_b_vws6/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 19.08,
+      "started": "2026-11-25T06:49:18.036950+00:00",
+      "finished": "2026-11-25T06:49:37.121802+00:00"
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-floating-complete-q_b_vws6/sdk",
+        "--work",
+        "/tmp/nice-floating-complete-q_b_vws6/install"
+      ],
+      "exit_code": 1,
+      "seconds": 46.8,
+      "started": "2026-11-25T06:49:37.122641+00:00",
+      "finished": "2026-11-25T06:50:23.924523+00:00"
+    }
+  ],
+  "input_count": 1238,
+  "inputs_unchanged": true,
+  "all_passed": false
+}

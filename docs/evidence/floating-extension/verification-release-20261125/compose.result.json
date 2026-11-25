@@ -1,0 +1,12 @@
+{
+  "name": "compose",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "exit_code": 0,
+  "seconds": 143.32,
+  "started": "2026-11-25T06:59:42.915059+00:00",
+  "finished": "2026-11-25T07:02:06.233115+00:00"
+}

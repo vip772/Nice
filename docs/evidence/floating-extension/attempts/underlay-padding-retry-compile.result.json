@@ -1,0 +1,27 @@
+{
+  "command": [
+    "java",
+    "-Xmx256m",
+    "-cp",
+    "/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-build-tools-api-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/annotations-13.0.jar:/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar:/tmp/pl-kotlin-libs/annotations-23.0.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.9.21.jar:/tmp/pl-kotlin-libs/kotlin-compose-compiler-plugin-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.5.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.5.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.7.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.7.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.22.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.22.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk8-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk7-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.6.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.6.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk8-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk7-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.3.41.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.3.41.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk8-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk7-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.7.3.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.6.4.jar",
+    "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+    "-no-stdlib",
+    "-no-reflect",
+    "-jvm-target",
+    "17",
+    "-Xfriend-paths=/tmp/nice-floating-complete-6uhujpre/sdk",
+    "-classpath",
+    "/tmp/nice-underlay-padding-after-qbaz2sb4:/tmp/nice-floating-complete-6uhujpre/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+    "-d",
+    "/tmp/nice-underlay-padding-after-qbaz2sb4",
+    "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingListPadding.kt",
+    "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/immersive/ChatInputMessageUnderlay.kt"
+  ],
+  "exit_code": 0,
+  "seconds": 7.52,
+  "time": "2026-11-25T07:18:31.684975+00:00",
+  "source_sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingListPadding.kt": "8b3a16ef4f1f24b99a1af6ff7b02e847bde91bc184ec51df2371f0692c48371a",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/ChatInputMessageUnderlay.kt": "8c34a563a9857107f65ed685c129e06cb30ffd7b023db0bd6aa1ba230fbc8841"
+  }
+}

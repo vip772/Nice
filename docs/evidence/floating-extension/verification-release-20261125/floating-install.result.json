@@ -1,0 +1,16 @@
+{
+  "name": "floating-install",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-floating-complete-6uhujpre/sdk",
+    "--work",
+    "/tmp/nice-floating-complete-6uhujpre/install"
+  ],
+  "exit_code": 0,
+  "seconds": 49.94,
+  "started": "2026-11-25T06:58:52.973115+00:00",
+  "finished": "2026-11-25T06:59:42.913317+00:00"
+}

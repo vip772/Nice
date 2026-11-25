@@ -1,0 +1,14 @@
+PASS shared production managers: four owners, both orders, 40 cycles, exactly-once host, exception/late/installation/unhook boundaries
+PASS real restoration ledger: independent edges, equal window claims, native later writes, failed cleanup retry, bounded batches and late callbacks
+PASS floating/immersive background handoff: both close orders, retired-owner baseline and remaining floating layer
+Exception in thread "main" java.lang.AssertionError: failed release retains claim for retry and preserves remaining owner
+	at com.nice.mm.runtime.FloatingRuntimeChecks.check(FloatingRuntimeChecks.java:30)
+	at com.nice.mm.runtime.FloatingRuntimeChecks.padding(FloatingRuntimeChecks.java:248)
+	at com.nice.mm.runtime.FloatingRuntimeChecks.main(FloatingRuntimeChecks.java:300)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/root/workspace/Nice/scripts/check_floating_runtime.py", line 78, in <module>
+    subprocess.run(['java','-ea','-cp',cp,'com.nice.mm.runtime.FloatingRuntimeChecks'],check=True,timeout=60)
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-cp', '/tmp/nice-floating-behavior-tcgg09of:/tmp/nice-floating-resume-8h7v5i0n/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar', 'com.nice.mm.runtime.FloatingRuntimeChecks']' returned non-zero exit status 1.

@@ -1,0 +1,45 @@
+{
+  "upstream": "1aa254482e6de7e92c55ecd25e7daa0940d7d46c",
+  "remote_changed_file_count": 23,
+  "byte_identical_remote_files": [
+    "docs/MONET_COLOR.md",
+    "docs/evidence/monet-color/chat-panel-late-visibility/REVIEW.md",
+    "docs/evidence/monet-color/chat-panel-late-visibility/validation.json",
+    "docs/evidence/monet-color/delayed-surface-trace/REVIEW.md",
+    "docs/evidence/monet-color/emoji-late-visibility/REVIEW.md",
+    "docs/evidence/monet-color/panel-merged-path/REVIEW.md",
+    "docs/evidence/monet-color/panel-merged-path/baseline-emoji.txt",
+    "docs/evidence/monet-color/panel-merged-path/first-visible-confirmed.txt",
+    "docs/evidence/monet-color/panel-merged-path/project-confirmed.txt",
+    "docs/evidence/monet-color/panel-merged-path/sdk-final.txt",
+    "docs/evidence/monet-color/panel-merged-path/validation.json",
+    "docs/evidence/monet-color/payment-surface-audit/REVIEW.md",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetTrace.java",
+    "scripts/fixtures/monet/MonetFirstVisibleChecks.java",
+    "scripts/fixtures/monet/MonetRuntimeChecks.java",
+    "scripts/fixtures/monet/MonetSceneBoundaryChecks.java",
+    "scripts/fixtures/monet/platform.py"
+  ],
+  "remote_files_merged_with_local": [
+    "AGENTS.md",
+    "README.md",
+    "app/build.gradle.kts",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "docs/HOOK_COMPATIBILITY.md"
+  ],
+  "backup_file_count": 113,
+  "missing_backup_paths": [],
+  "changed_from_backup": [
+    "README.md",
+    "app/build.gradle.kts",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "docs/FLOATING_EXTENSION.md",
+    "docs/evidence/floating-extension/REVIEW.md",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingListPadding.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/ChatInputMessageUnderlay.kt",
+    "scripts/check_immersive_first_chat.py",
+    "scripts/fixtures/floating/FloatingRuntimeChecks.java"
+  ],
+  "new_binary_files": []
+}

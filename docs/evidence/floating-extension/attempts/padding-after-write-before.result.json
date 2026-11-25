@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-floating-complete-6uhujpre/sdk"
+  ],
+  "exit_code": 1,
+  "seconds": 18.23,
+  "time": "2026-11-25T07:16:37.795095+00:00",
+  "source_sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingListPadding.kt": "a14cb1650e4d46768c3ed595bd2353081457424f3cbca6084114f771d6f7bd63",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/ChatInputMessageUnderlay.kt": "740aa25797688bdc377dfb802036212470cd68ded2cb516285bbdb381362bf0b"
+  }
+}

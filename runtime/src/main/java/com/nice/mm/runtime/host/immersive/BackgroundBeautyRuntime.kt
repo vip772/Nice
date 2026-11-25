@@ -293,7 +293,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private data class LoadedBitmap(val revision: Int, val bitmap: Bitmap)
 
-    private class SurfaceSnapshot(view: View) {
+    private class SurfaceSnapshot(view: View) : com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.BackgroundRestore {
+        private val view = WeakReference(view)
+        var backgroundRestoreRegistered = false
         var originalBackground: Drawable? = view.background
         var originalTintList: ColorStateList? = view.backgroundTintList
         var originalTintMode: PorterDuff.Mode? = view.backgroundTintMode
@@ -309,6 +311,18 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         var appliedBitmap: Bitmap? = null
         var appliedOpacity: Float? = null
         var slot: BackgroundBeautySettings.Slot? = null
+
+        override fun logicalBackground(view: View, displayed: Drawable?): Drawable? =
+            if (backgroundRestoreRegistered && this.view.get() === view &&
+                appliedBackground != null && displayed === appliedBackground) originalBackground else displayed
+
+        override fun rebase(view: View, previous: Drawable?, next: Drawable?): Boolean {
+            if (!backgroundRestoreRegistered || this.view.get() !== view ||
+                appliedBackground == null || view.background !== appliedBackground ||
+                originalBackground !== previous) return false
+            originalBackground = next
+            return true
+        }
     }
 
     private class NativeImageSnapshot(view: ImageView) {
@@ -354,8 +368,6 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         val nativeImages = IdentityHashMap<ImageView, NativeImageSnapshot>()
         val loadedBitmaps =
             LinkedHashMap<BackgroundBeautySettings.Slot, LoadedBitmap>(4, 0.75f, true)
-        val originalSystemUiVisibility = activity.window.decorView.systemUiVisibility
-        var originalStatusBarColor = activity.window.statusBarColor
         var originalNavigationBarColor = activity.window.navigationBarColor
         val originalNavigationBarDividerColor =
             if (android.os.Build.VERSION.SDK_INT >= 28) {
@@ -365,6 +377,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             if (android.os.Build.VERSION.SDK_INT >= 29) {
                 activity.window.isNavigationBarContrastEnforced
             } else null
+        val layoutOwner = Any()
         var systemBarsApplied = false
         var lastLoggedSlot: BackgroundBeautySettings.Slot? = null
     }
@@ -609,10 +622,12 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         homeLists.clear()
         listAdapters.clear()
         surfaceOwners.clear()
-        val activeStates = synchronized(states) { states.liveValues().also { states.clear() } }
+        val activeStates = synchronized(states) { states.liveValues() }
         activeStates.forEach { state ->
-            release { state.activity.window.decorView.setTag(0x7e0f4e31, null) }
-            release { restoreState(state) }
+            release {
+                restoreState(state)
+                forgetRestoredState(state)
+            }
         }
         synchronized(layoutListeners) {
             layoutListeners.forEach { (view, listener) ->
@@ -2012,10 +2027,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                 hasConfiguredBackground(activity)
                         ) {
                             val hostColor = param.args[0] as? Int ?: return@hookOnce
-                            if (hostColor != Color.TRANSPARENT) {
-                                if (name == "setStatusBarColor")
-                                    states[activity]?.originalStatusBarColor = hostColor
-                                else states[activity]?.originalNavigationBarColor = hostColor
+                            if (name == "setStatusBarColor") {
+                                if (com.nice.mm.runtime.host.WindowStatusBarHandoff.isWriting(window)) return@hookOnce
+                                com.nice.mm.runtime.host.WindowStatusBarHandoff.rememberNativeColor(window, hostColor)
+                            } else if (hostColor != Color.TRANSPARENT) {
+                                states[activity]?.originalNavigationBarColor = hostColor
                             }
                             param.args[0] = Color.TRANSPARENT
                         }
@@ -4481,6 +4497,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 snapshot.appliedForeground = foregroundMarker
             }
             snapshot.slot = slot
+            if (slot == BackgroundBeautySettings.Slot.CHAT && snapshot.appliedBackground != null) {
+                snapshot.backgroundRestoreRegistered = true
+                com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.bindBackgroundRestore(view, snapshot)
+            }
         } finally {
             surfaceMutationDepth--
         }
@@ -4613,6 +4633,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         } finally {
             surfaceMutationDepth--
         }
+        if (snapshot.backgroundRestoreRegistered) {
+            snapshot.backgroundRestoreRegistered = false
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.unbindBackgroundRestore(view, snapshot)
+        }
         com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBackground(view)
     }
 
@@ -4696,18 +4720,19 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBars(state.activity)
         applyWechatStatusMasks(state.activity, "apply-bars")
         val window = state.activity.window
+        // Record cleanup debt before the first setter, including partial apply failures.
+        state.systemBarsApplied = true
         surfaceMutationDepth++
         try {
             // BaseConversationUI reparents its native action bar/content into a
             // FitSystemWindowLayoutView on first chat. Keep its original inset policy
             // throughout chat/return rather than toggling full-window layout flags.
             if (!isConversationActivity(state.activity)) {
-                val desired = window.decorView.systemUiVisibility or IMMERSIVE_FLAGS
-                if (window.decorView.systemUiVisibility != desired)
-                    window.decorView.systemUiVisibility = desired
+                com.nice.mm.runtime.host.WindowLayoutHandoff.claim(
+                    window.decorView, state.layoutOwner, IMMERSIVE_FLAGS,
+                )
             }
-            if (window.statusBarColor != Color.TRANSPARENT)
-                window.statusBarColor = Color.TRANSPARENT
+            com.nice.mm.runtime.host.WindowStatusBarHandoff.claim(window, state.layoutOwner)
             if (window.navigationBarColor != Color.TRANSPARENT)
                 window.navigationBarColor = Color.TRANSPARENT
             if (android.os.Build.VERSION.SDK_INT >= 28) {
@@ -4729,31 +4754,29 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBars(state.activity)
             return
         }
-        state.systemBarsApplied = false
-        val window = state.activity.window
-        if (!isConversationActivity(state.activity)) {
-            window.decorView.systemUiVisibility =
-                (window.decorView.systemUiVisibility and IMMERSIVE_FLAGS.inv()) or
-                    (state.originalSystemUiVisibility and IMMERSIVE_FLAGS)
+        surfaceMutationDepth++
+        try {
+            val window = state.activity.window
+            com.nice.mm.runtime.host.WindowLayoutHandoff.release(window.decorView, state.layoutOwner)
+            com.nice.mm.runtime.host.WindowStatusBarHandoff.release(window, state.layoutOwner)
+            if (window.navigationBarColor == Color.TRANSPARENT) {
+                window.navigationBarColor = state.originalNavigationBarColor
+            }
+            if (
+                android.os.Build.VERSION.SDK_INT >= 28 &&
+                    state.originalNavigationBarDividerColor != null &&
+                    window.navigationBarDividerColor == Color.TRANSPARENT
+            ) {
+                window.navigationBarDividerColor = state.originalNavigationBarDividerColor
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 29 && state.originalNavigationBarContrast != null) {
+                window.isNavigationBarContrastEnforced = state.originalNavigationBarContrast
+            }
+            state.systemBarsApplied = false
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBars(state.activity)
+        } finally {
+            surfaceMutationDepth--
         }
-        if (window.statusBarColor == Color.TRANSPARENT) {
-            window.statusBarColor = state.originalStatusBarColor
-        }
-        if (window.navigationBarColor == Color.TRANSPARENT) {
-            window.navigationBarColor = state.originalNavigationBarColor
-        }
-        if (
-            android.os.Build.VERSION.SDK_INT >= 28 &&
-                state.originalNavigationBarDividerColor != null &&
-                window.navigationBarDividerColor == Color.TRANSPARENT
-        ) {
-            window.navigationBarDividerColor = state.originalNavigationBarDividerColor
-        }
-        if (android.os.Build.VERSION.SDK_INT >= 29 && state.originalNavigationBarContrast != null) {
-            window.isNavigationBarContrastEnforced = state.originalNavigationBarContrast
-        }
-        state.systemBarsApplied = false
-        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBars(state.activity)
     }
 
     private fun clearActivity(activity: Activity) {
@@ -4764,9 +4787,19 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         removeLayoutListeners(activity)
         homeLists.keys.removeAll { findActivity(it) === activity }
         listAdapters.keys.removeAll { findActivity(it) === activity }
-        val state = synchronized(states) { states.remove(activity) } ?: return
-        activity.window.decorView.setTag(0x7e0f4e31, null)
+        val state = synchronized(states) { states[activity] } ?: return
         restoreState(state)
+        forgetRestoredState(state)
+    }
+
+    private fun forgetRestoredState(state: HostState) {
+        // The decor tag keeps a failed restore owner alive for explicit cleanup retry.
+        // Do not drop either index before every restoration setter has succeeded.
+        val decor = state.activity.window.decorView
+        if (decor.getTag(0x7e0f4e31) === state) decor.setTag(0x7e0f4e31, null)
+        synchronized(states) {
+            if (states[state.activity] === state) states.remove(state.activity)
+        }
     }
 
     private fun removeLayoutListeners(activity: Activity) {

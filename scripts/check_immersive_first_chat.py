@@ -4,6 +4,8 @@ No Gradle, APK, ART, device operation or pixel/performance acceptance.
 """
 from pathlib import Path
 import ast
+import hashlib
+import json
 import os
 import subprocess
 import tempfile
@@ -34,15 +36,29 @@ fixtures.update(balance())
 fixtures = first_chat(immersive(home(terminate(game(forward(swipe(message(profile(base_extend(fixtures, root))))))))))
 
 
+def sdk_inputs():
+    production = [path for folder in ('core', 'runtime', 'script-engine')
+                  for path in (root / folder / 'src/main/java').rglob('*')
+                  if path.suffix in ('.java', '.kt')]
+    return {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted([*production, *deps, *libs.glob('*.jar')])}
+
+
 def run(work):
     sdk = work / 'sdk'
+    if sdk.exists() and any(sdk.iterdir()):
+        raise ValueError('Use a fresh NICE_CHAT_WORK; this suite always compiles current production')
     sdk.mkdir(parents=True, exist_ok=True)
+    fingerprint = sdk_inputs()
     cp = ':'.join(map(str, [sdk, *deps]))
     subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
                     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
                     '-jvm-target', '17', '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
-    print('PASS all production SDK/API102 types without production substitutions', flush=True)
+    if sdk_inputs() != fingerprint:
+        raise ValueError('Production SDK inputs changed during compilation; rerun in a fresh NICE_CHAT_WORK')
+    (work / 'sdk-input-sha256.json').write_text(json.dumps(fingerprint, indent=2) + '\n')
+    print('PASS all production SDK/API102 types without production substitutions; SHA256 retained', flush=True)
     platform, native, tests = (work / name for name in ('platform', 'native', 'tests'))
     paths = []
     for name, text in fixtures.items():
@@ -70,14 +86,18 @@ def run(work):
                     str(inventory), str(native)], check=True)
     runtime_cp = ':'.join(map(str, [platform, tests, native, sdk, json_jar, *deps]))
     drivers = ['ImmersiveRuntimeRegressionChecks', 'ImmersiveBackgroundResumeChecks',
-               'ImmersiveFirstChatChecks']
+               'ImmersiveFirstChatChecks', 'FloatingImmersiveBackgroundHandoffChecks',
+               'FloatingUnderlayPaddingChecks']
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests),
                     *[str(fixture_root / (name + '.java')) for name in drivers]], check=True)
     for driver in drivers:
-        subprocess.run(['java', '-Djava.awt.headless=true',
+        print('RUN ' + driver, flush=True)
+        subprocess.run(['java', '-ea', '-Djava.awt.headless=true',
                         '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
                         '-Dnice.install.files=' + str(work / driver), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + driver], check=True, timeout=120)
+    if sdk_inputs() != fingerprint:
+        raise ValueError('Production SDK inputs changed during regressions; SDK stamp identifies compiled inputs')
     print('PASS first-chat and existing resume/shared consumers; JVM boundaries, not ART/pixels', flush=True)
 
 

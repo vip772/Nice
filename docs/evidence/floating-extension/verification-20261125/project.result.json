@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_project.py"
+  ],
+  "exit_code": 0,
+  "seconds": 123.16,
+  "finished": "2026-11-25T06:16:17.294039+00:00"
+}

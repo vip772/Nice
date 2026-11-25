@@ -14,6 +14,11 @@ public final class HostFoundationChecks {
     public static final class Broken implements AutoCloseable {
         public void close() { throw new IllegalStateException(); }
     }
+    public static final class Structured implements Runnable {
+        public int count;
+        public Object owner;
+        @Override public void run() { }
+    }
     public static String sample(int number) { return Integer.toString(number); }
     public static String other(int number) { return Integer.toString(number); }
     private static void check(boolean condition) { if (!condition) throw new AssertionError(); }
@@ -67,6 +72,25 @@ public final class HostFoundationChecks {
         reject(() -> MethodDescriptor.resolve(descriptor + "garbage", loader));
         DexQuery query = new DexQuery("test.method", 1, List.of("anchor"),
                 HostFoundationChecks.class.getName(), "java.lang.String", List.of("int"), 8);
+        DexQuery structured = new DexQuery("test.structured", 1, List.of(), "", "void",
+                List.of("android.animation.ValueAnimator"), 0,
+                List.of("Landroid/view/View;->invalidate()V"),
+                List.of("android.animation.ValueAnimator$AnimatorUpdateListener"),
+                List.of("com.tencent.mm.ui.tipsbar.ChatTipsBarGroup", "int"), 2, 1);
+        check(structured.anchors().isEmpty() && structured.invokes().size() == 1
+                && structured.interfaces().size() == 1 && structured.fieldTypes().size() == 2);
+        reject(() -> new DexQuery("test.empty", 1, List.of(), "", "void", List.of(), 0));
+        var structural = new DexQuery("test.structure_guard", 1, List.of(), "", "void", List.of(), 0,
+                List.of(), List.of("java.lang.Runnable"), List.of("int", "java.lang.Object"), 2, 1);
+        check(MethodDescriptor.matches(Structured.class.getDeclaredMethod("run"), structural));
+        check(!MethodDescriptor.matches(Structured.class.getDeclaredMethod("run"),
+                new DexQuery("test.structure_guard", 2, List.of(), "", "void", List.of(), 0,
+                        List.of(), List.of("java.lang.Runnable"), List.of("int", "int"), 2, 1)));
+        check(!MethodDescriptor.matches(Structured.class.getDeclaredMethod("run"),
+                new DexQuery("test.structure_guard", 3, List.of(), "", "void", List.of(), 0,
+                        List.of(), List.of("java.lang.AutoCloseable"), List.of("int"), 2, 1)));
+        check(!structural.equals(new DexQuery("test.structure_guard", 1, List.of(), "", "void", List.of(), 0,
+                List.of(), List.of("java.lang.Runnable"), List.of("int", "java.lang.Object"), 3, 1)));
         HostIdentity identity = new HostIdentity("host", "host", 1, 1, loader,
                 List.of(new HostIdentity.Source("fixture.apk", 1, 1)));
         AtomicInteger bridges = new AtomicInteger(); AtomicInteger closed = new AtomicInteger();

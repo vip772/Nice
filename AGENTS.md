@@ -1,3 +1,5 @@
+> Nice 1.0.116（125）：在远端 1.0.115 基础接入独立「美化功能 → 悬浮扩展」，标题栏与输入框分别默认关闭、独立状态／资源，14项设置统一备份；共享聊天Hook、背景／系统栏交接及失败恢复已补回归，保留最新莫奈首显修复与31修改／26成功观察预算。原1.0.110本地验证快照及整合后验证、统一中文提交推送交付见[交付记录](docs/evidence/floating-extension/DELIVERY.md)。Android/R8、ART、真实显示／触摸和长期性能仍待验收；不Gradle／本地APK、不操作手机、不跟踪CI。
+
 > Nice 1.0.115（124）：修复聊天面板脏请求合并进裁剪祖先后首轮遍历不可达的源码缺口。复用已显示表情／加号面板弱登记，最多48个精确祖先身份节点并计入4096遍历额度；隐藏节点、无关离屏兄弟和原生后写保护不变，无新增Hook／任务／轮询。设备1.0.114日志支持首轮漏处理、约4.154秒后首次写色，但未记录具体裁剪祖先；新版实机首帧仍待验收。最终本地验证见[本轮审查](docs/evidence/monet-color/panel-merged-path/REVIEW.md)。未Gradle／本地APK，不跟踪CI。
 > Nice 1.0.114（123）：按用户报告表情／加号首次打开未着色核对完整首显链。源码确认加号 AppPanel 缺少后代真实 VISIBLE 后重入队路径；复用既有 View.setVisibility(I) 成功观察补齐精确聊天面板弱引用与事件入队，表情和加号后代晚显回归均已覆盖。JVM／SDK定向验证不等同设备ART/像素验收；未Gradle／APK，实机待验收。见 docs/evidence/monet-color/chat-panel-late-visibility/REVIEW.md。
 > Nice 1.0.113（122）：根据用户验收，1.0.112 加号／红包／转账首次打开通过，表情面板仍需拖动；补齐表情面板后代真实变为 VISIBLE 后重入既有窗口队列。复用已安装的 AOSP View.setVisibility(I)V 成功观察，最多 MAX_ROOTS 个弱面板引用，隐藏／脱离／失效时清理；不新增 Hook、轮询、延时重刷、逐帧扫描或全窗口扫描。隐藏表情页后代转为 VISIBLE 后重入队列的 JVM 首屏回归通过。新版实机 ART／真实像素仍待验收；见 docs/evidence/monet-color/emoji-late-visibility/REVIEW.md。未运行 Gradle／APK。

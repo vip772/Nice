@@ -46,6 +46,10 @@ internal object FeatureScreens {
             HomeExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == FLOATING_EXTENSION_ROUTE || route.startsWith("$FLOATING_EXTENSION_ROUTE/")) {
+            FloatingExtensionPage(model, route.substringAfter('/', ""), navigate)
+            return
+        }
         if (route == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) {
             QuickTerminatePage(model)
             return
@@ -150,6 +154,9 @@ internal object FeatureScreens {
                     OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                     }
+                }
+                OutlinedCard(onClick = { navigate(FLOATING_EXTENSION_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(FLOATING_EXTENSION_TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                 }
                 OutlinedCard(onClick = { navigate("home-extension") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {

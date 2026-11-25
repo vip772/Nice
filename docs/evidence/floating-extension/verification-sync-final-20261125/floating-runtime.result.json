@@ -1,0 +1,14 @@
+{
+  "name": "floating-runtime",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-floating-sync-final-ra35mycq/sdk"
+  ],
+  "exit_code": 0,
+  "seconds": 21.52,
+  "started": "2026-11-25T07:22:29.791352+00:00",
+  "finished": "2026-11-25T07:22:51.315415+00:00"
+}

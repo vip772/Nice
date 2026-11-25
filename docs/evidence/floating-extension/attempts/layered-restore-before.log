@@ -1,0 +1,14 @@
+PASS production WindowLayoutHandoff: 2880 three-owner cycles, all enable/close permutations, stable no-write, native rebase and before/after setter failures
+PASS production transparent status coordinator: 80 two-owner cycles, stable no-write, native colors and before/after setter failure retries
+PASS shared production managers: four owners, both orders, 40 cycles, exactly-once host, exception/late/installation/unhook boundaries
+PASS real restoration ledger: independent edges, equal window claims, native later writes, failed cleanup retry, bounded batches and late callbacks
+Exception in thread "main" java.lang.AssertionError: lower owner retains its native restore baseline after top setter before/after-write failure
+	at com.nice.mm.runtime.FloatingRuntimeChecks.check(FloatingRuntimeChecks.java:30)
+	at com.nice.mm.runtime.FloatingRuntimeChecks.layeredRestoreRetry(FloatingRuntimeChecks.java:220)
+	at com.nice.mm.runtime.FloatingRuntimeChecks.main(FloatingRuntimeChecks.java:374)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_floating_runtime.py", line 80, in <module>
+    subprocess.run(['java','-ea','-cp',cp,'com.nice.mm.runtime.FloatingRuntimeChecks'],check=True,timeout=60)
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-cp', '/tmp/nice-floating-behavior-qo5tvwm0:/tmp/nice-floating-complete-q_b_vws6/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar', 'com.nice.mm.runtime.FloatingRuntimeChecks']' returned non-zero exit status 1.

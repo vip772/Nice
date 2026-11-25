@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
 /** Native results stay inside this adapter; one source/one native query thread at a time. */
 final class DexKitBackend implements DexLocator.Backend {
@@ -34,9 +35,22 @@ final class DexKitBackend implements DexLocator.Backend {
         }
     }
     public List<String> methods(DexQuery query) {
-        MethodMatcher matcher = MethodMatcher.create().usingStrings(query.anchors().toArray(String[]::new))
-                .paramTypes(query.parameters()).returnType(query.returns());
-        if (!query.owner().isEmpty()) matcher.declaredClass(query.owner());
+        MethodMatcher matcher = MethodMatcher.create()
+                .paramTypes(query.parameters().toArray(String[]::new))
+                .returnType(query.returns());
+        if (!query.anchors().isEmpty()) matcher.usingStrings(query.anchors());
+
+        for (String invoke : query.invokes()) matcher.addInvoke(invoke);
+        if (!query.owner().isEmpty() || !query.interfaces().isEmpty() || !query.fieldTypes().isEmpty()
+                || query.fieldCount() >= 0 || query.interfaceCount() >= 0) {
+            ClassMatcher owner = ClassMatcher.create();
+            if (!query.owner().isEmpty()) owner.className(query.owner());
+            query.interfaces().forEach(owner::addInterface);
+            query.fieldTypes().forEach(owner::addFieldForType);
+            if (query.fieldCount() >= 0) owner.fieldCount(query.fieldCount());
+            if (query.interfaceCount() >= 0) owner.interfaceCount(query.interfaceCount());
+            matcher.declaredClass(owner);
+        }
         var matches = bridge.findMethod(FindMethod.create().matcher(matcher));
         // A broad query is rejected, never silently truncated into an apparently unique result.
         if (matches.size() > 16) throw new IllegalStateException("DEX candidate budget exceeded");

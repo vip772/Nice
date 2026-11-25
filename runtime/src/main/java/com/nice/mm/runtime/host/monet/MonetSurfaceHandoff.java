@@ -11,6 +11,13 @@ import java.lang.ref.WeakReference;
 public final class MonetSurfaceHandoff {
     private static final int TAG = 0x7e0f4e42;
 
+    public interface BackgroundRestore {
+        boolean rebase(View view, android.graphics.drawable.Drawable previous, android.graphics.drawable.Drawable next);
+        default android.graphics.drawable.Drawable logicalBackground(View view, android.graphics.drawable.Drawable displayed) {
+            return displayed;
+        }
+    }
+
     interface Owner {
         void releaseBackground(View view);
         void releaseBars(Activity activity);
@@ -23,6 +30,11 @@ public final class MonetSurfaceHandoff {
         boolean background;
         boolean bars;
         boolean image;
+        java.util.WeakHashMap<Object, Boolean> backgroundClaims;
+        java.util.WeakHashMap<Object, Boolean> barClaims;
+        WeakReference<BackgroundRestore> backgroundRestore = new WeakReference<>(null);
+        boolean backgroundHeld() { return background || backgroundClaims != null && !backgroundClaims.isEmpty(); }
+        boolean barsHeld() { return bars || barClaims != null && !barClaims.isEmpty(); }
     }
 
     private MonetSurfaceHandoff() { }
@@ -38,21 +50,52 @@ public final class MonetSurfaceHandoff {
     static boolean bind(View view, Owner owner) {
         Token token = token(view);
         if (token.owner.get() != owner) token.owner = new WeakReference<>(owner);
-        return !token.background;
+        return !token.backgroundHeld();
     }
 
     static boolean backgroundSuspended(View view) {
-        return view.getTag(TAG) instanceof Token token && token.background;
+        return view.getTag(TAG) instanceof Token token && token.backgroundHeld();
     }
 
     static boolean barsSuspended(View view) {
-        return view.getTag(TAG) instanceof Token token && token.bars;
+        return view.getTag(TAG) instanceof Token token && token.barsHeld();
     }
 
     static void unbind(View view, Owner owner) {
         if (!(view.getTag(TAG) instanceof Token token) || token.owner.get() != owner) return;
         token.owner.clear();
-        if (!token.background && !token.bars && !token.image) view.setTag(TAG, null);
+        clearIfIdle(view, token);
+    }
+
+    /** Weak callback from an immersive surface snapshot; floating owners may only rebase it by identity. */
+    public static void bindBackgroundRestore(View view, BackgroundRestore restore) {
+        token(view).backgroundRestore = new WeakReference<>(java.util.Objects.requireNonNull(restore));
+    }
+
+    public static void unbindBackgroundRestore(View view, BackgroundRestore restore) {
+        if (!(view.getTag(TAG) instanceof Token token) || token.backgroundRestore.get() != restore) return;
+        token.backgroundRestore.clear();
+        clearIfIdle(view, token);
+    }
+
+    public static boolean rebaseBackgroundRestore(View view, android.graphics.drawable.Drawable previous,
+                                                   android.graphics.drawable.Drawable next) {
+        if (!(view.getTag(TAG) instanceof Token token)) return false;
+        BackgroundRestore restore = token.backgroundRestore.get();
+        return restore != null && restore.rebase(view, previous, next);
+    }
+
+    /** Read through an active immersive marker without mistaking it for the native baseline. */
+    public static android.graphics.drawable.Drawable logicalBackground(View view) {
+        android.graphics.drawable.Drawable displayed = view.getBackground();
+        if (!(view.getTag(TAG) instanceof Token token)) return displayed;
+        BackgroundRestore restore = token.backgroundRestore.get();
+        return restore == null ? displayed : restore.logicalBackground(view, displayed);
+    }
+
+    private static void clearIfIdle(View view, Token token) {
+        if (!token.backgroundHeld() && !token.barsHeld() && !token.image && token.backgroundRestore.get() == null)
+            view.setTag(TAG, null);
     }
 
     public static void suspendBackground(View view) {
@@ -65,7 +108,12 @@ public final class MonetSurfaceHandoff {
     public static void resumeBackground(View view) {
         if (!(view.getTag(TAG) instanceof Token token)) return;
         token.background = false;
-        refreshOrClear(view, token);
+        try {
+            if (!token.backgroundHeld()) refreshOrClear(view, token);
+        } catch (RuntimeException | Error failure) {
+            token.background = true;
+            throw failure;
+        }
     }
 
     static boolean imageSuspended(View view) {
@@ -94,12 +142,63 @@ public final class MonetSurfaceHandoff {
         View view = activity.getWindow().getDecorView();
         if (!(view.getTag(TAG) instanceof Token token)) return;
         token.bars = false;
-        refreshOrClear(view, token);
+        try {
+            if (!token.barsHeld()) refreshOrClear(view, token);
+        } catch (RuntimeException | Error failure) {
+            token.bars = true;
+            throw failure;
+        }
+    }
+
+    /** Counted floating owners coexist with the original immersive boolean holder. */
+    public static void claimBackground(View view, Object claimant) {
+        Token token = token(view);
+        if (token.backgroundClaims == null) token.backgroundClaims = new java.util.WeakHashMap<>();
+        if (token.backgroundClaims.containsKey(claimant)) return;
+        if (token.backgroundClaims.size() >= 2) throw new IllegalStateException("Background claim capacity");
+        token.backgroundClaims.put(java.util.Objects.requireNonNull(claimant), Boolean.TRUE);
+        Owner owner = token.owner.get();
+        if (owner != null) owner.releaseBackground(view);
+    }
+
+    public static void releaseBackground(View view, Object claimant) {
+        if (!(view.getTag(TAG) instanceof Token token) || token.backgroundClaims == null) return;
+        if (token.backgroundClaims.remove(claimant) == null || token.backgroundHeld()) return;
+        try {
+            refreshOrClear(view, token);
+        } catch (RuntimeException | Error failure) {
+            token.backgroundClaims.put(claimant, Boolean.TRUE);
+            throw failure;
+        }
+    }
+
+    public static void claimBars(Activity activity, Object claimant) {
+        View view = activity.getWindow().getDecorView();
+        Token token = token(view);
+        if (token.barClaims == null) token.barClaims = new java.util.WeakHashMap<>();
+        if (token.barClaims.containsKey(claimant)) return;
+        if (token.barClaims.size() >= 2) throw new IllegalStateException("Bar claim capacity");
+        token.barClaims.put(java.util.Objects.requireNonNull(claimant), Boolean.TRUE);
+        Owner owner = token.owner.get();
+        if (owner != null) owner.releaseBars(activity);
+    }
+
+    public static void releaseBars(Activity activity, Object claimant) {
+        View view = activity.getWindow().getDecorView();
+        if (!(view.getTag(TAG) instanceof Token token) || token.barClaims == null) return;
+        if (token.barClaims.remove(claimant) == null || token.barsHeld()) return;
+        try {
+            refreshOrClear(view, token);
+        } catch (RuntimeException | Error failure) {
+            token.barClaims.put(claimant, Boolean.TRUE);
+            throw failure;
+        }
     }
 
     private static void refreshOrClear(View view, Token token) {
         Owner owner = token.owner.get();
         if (owner != null) owner.refresh(view);
-        else if (!token.background && !token.bars && !token.image) view.setTag(TAG, null);
+        else if (!token.backgroundHeld() && !token.barsHeld() && !token.image && token.backgroundRestore.get() == null)
+            view.setTag(TAG, null);
     }
 }

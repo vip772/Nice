@@ -15,6 +15,16 @@ public final class FeatureDefinitions {
             MonetSettings.ROUTE, MonetSettings.ENABLED, MonetSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 62,
             new FeatureBudget(31, 60, 3, 0, 1, 20480, 4 * 1024 * 1024, 0, 26, 0)), new FeatureDefinition(
+            FloatingChatHeaderSettings.ID, FloatingChatHeaderSettings.TITLE,
+            "美化功能 悬浮扩展 悬浮标题栏 聊天 标题栏 置顶消息 卡片 圆角 阴影 一体式 分体式",
+            FloatingChatHeaderSettings.ROUTE, FloatingChatHeaderSettings.ENABLED,
+            FloatingChatHeaderSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 13,
+            new FeatureBudget(8, 13, 2, 0, 0, 0, 0, 1, 0, 0)), new FeatureDefinition(
+            FloatingChatFooterSettings.ID, FloatingChatFooterSettings.TITLE,
+            "美化功能 悬浮扩展 悬浮输入框 聊天 输入区 表情 工具菜单 圆角 阴影",
+            FloatingChatFooterSettings.ROUTE, FloatingChatFooterSettings.ENABLED,
+            FloatingChatFooterSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 15,
+            new FeatureBudget(11, 15, 2, 0, 0, 0, 0, 1, 0, 0)), new FeatureDefinition(
             SnsAntiRecallSettings.ID, SnsAntiRecallSettings.TITLE, "朋友圈 动态 评论 防撤回 已删除 自定义提示 旧版个人主页",
             SnsAntiRecallSettings.ROUTE, SnsAntiRecallSettings.ENABLED, SnsAntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 32, SnsAntiRecallSettings.ACTIVATION_SWITCHES,

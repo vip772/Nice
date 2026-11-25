@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-11-25T07:04:58.493457+00:00",
+  "input_count": 1238,
+  "inputs_match_final_before_and_after": true,
+  "sdk_sources_and_dependencies_unchanged": true,
+  "documents": {
+    "README.md": "0ae175ab0ce7a41c6bb653e6d8b43bb81593bb50333acc767227e4669fee992c",
+    "docs/FLOATING_EXTENSION.md": "a07381c24656392f699204f9fe2ae475f1bcd15894d71e9311599baa70a4852e",
+    "docs/evidence/floating-extension/REVIEW.md": "b3e3c72925f7c37ad1ba54973bb5ebc19b74bf615e050ea424253f186eea20bb"
+  },
+  "missing_local_document_links": [],
+  "diff_check_passed": true,
+  "staging_empty": true,
+  "branch": "dev",
+  "head": "fc95f8e2cad1676928bd2b51a0c9e1c487bf1521"
+}

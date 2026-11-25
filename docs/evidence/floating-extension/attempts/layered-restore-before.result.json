@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-floating-complete-q_b_vws6/sdk"
+  ],
+  "exit_code": 1,
+  "expected_failure": true,
+  "started": "2026-11-25T06:52:06.611027+00:00",
+  "seconds": 21.59,
+  "production_sha256": "080fa1e198fdd66822d44ab2c9e92f19b2229d6b9d1fa88e05853f5c800214f5",
+  "scope": "Current pre-fix production ledger; new two-layer scalar/reference restoration regression; explicit JVM Android bodies"
+}

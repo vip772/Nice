@@ -12,6 +12,10 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.FloatingChatHeaderSettings.ID,
+                        context -> com.nice.mm.runtime.features.floating.FloatingExtensionFeature.installHeader(context, application)),
+                Map.entry(com.nice.mm.core.feature.FloatingChatFooterSettings.ID,
+                        context -> com.nice.mm.runtime.features.floating.FloatingExtensionFeature.installFooter(context, application)),
                 Map.entry(com.nice.mm.core.feature.MonetSettings.ID,
                         context -> com.nice.mm.runtime.features.monet.MonetFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.SnsFakeSettings.LIKE_ID,

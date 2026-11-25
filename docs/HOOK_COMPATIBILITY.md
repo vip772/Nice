@@ -1,3 +1,5 @@
+> 1.0.116 悬浮扩展：标题栏／输入框是独立默认关闭功能。专用共享仅准入 `ChatFooter.onAttachedToWindow():void`、`ChattingUILayout.fitSystemWindows(Rect):boolean` 与实际继承声明 `KeyboardLinearLayout.onLayout(boolean,int,int,int,int):void`；按标题栏→输入框包装并保留沉浸／快捷引用成功观察，宿主至多执行一次，失败及关闭后迟到回调语义不变。背景／系统栏／列表间距经专用所有权交接，补齐 setter 写前／写后失败、实际沉浸 underlay 状态保留和批量恢复隔离；保留远端最新莫奈首显修复与预算。精确目标、全部直接消费者、双顺序启停及失败对照见[本地审查](evidence/floating-extension/REVIEW.md)和[整合交付](evidence/floating-extension/DELIVERY.md)，ART／像素／触摸与长期性能仍待验收。
+
 > 1.0.115聊天面板合并路径：仅改变MonetServices批遍历，不新增／替换Hook，不变更成功观察阶段、共享目标、预算或公共适配器。沿用已登记面板弱引用及同窗待处理根；背景／系统栏交接与原生后写比较恢复保持，关联SDK检查覆盖真实共享管理器和沉浸消费者。命令结果及实机边界见[审查记录](evidence/monet-color/panel-merged-path/REVIEW.md)。
 # 1.0.112 莫奈首次显示：对精确识别的微信加号／表情／支付键盘子树，在入场裁剪期间仅为attached+shown节点预先应用颜色；另由FeatureContext管理View.setVisibility(I)V成功观察，仅在待处理支付键盘时捕获其后代VISIBLE写入并重入原窗口队列。普通离屏／隐藏节点仍遵循原筛选；弱引用有界并在关闭清理。31修改／26after／60句柄／62资源槽，4MiB及绘制额度不扩。用户对1.0.111的失败反馈、旧日志证据范围和本轮本地验证边界见[审查记录](evidence/monet-color/delayed-surface-trace/REVIEW.md)；新版实机仍待验收，不运行Gradle/APK。
 

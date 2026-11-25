@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_immersive_first_chat.py"
+  ],
+  "started": "2026-11-25T05:44:32.005938+00:00",
+  "seconds": 198.55,
+  "exit_code": 1,
+  "sdk": "/tmp/nice-floating-resume-8h7v5i0n/sdk"
+}

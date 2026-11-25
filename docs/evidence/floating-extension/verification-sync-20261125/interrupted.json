@@ -1,0 +1,9 @@
+{
+  "status": "interrupted",
+  "job": "bash-7a7ef89d33244092",
+  "signal": "SIGTERM",
+  "completed_groups": 0,
+  "reason": "Read-only integration review identified unhandled padding setter after-write failure and early underlay state removal; verification stopped before modifying the tested implementation.",
+  "counts_as_pass": false,
+  "follow_up": "Reproduce both failures, repair the production restore path, and run a fresh integration batch."
+}

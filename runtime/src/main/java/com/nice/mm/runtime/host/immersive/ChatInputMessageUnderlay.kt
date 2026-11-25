@@ -101,12 +101,7 @@ internal class ChatInputMessageUnderlay {
         val tail = (visibleFooter.bottom - stripRect.bottom).coerceAtLeast(0)
         val bottomTail = if (rowOverlap > 0 && tail < strip.height) tail else 0
         val overlap = rowOverlap + bottomTail
-        if (list.paddingBottom != state.appliedPadding) state.basePadding = list.paddingBottom
-        val padding = state.basePadding + overlap
-        if (list.paddingBottom != padding) {
-            list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, padding)
-        }
-        state.appliedPadding = padding
+        state.appliedPadding = com.nice.mm.runtime.host.floating.FloatingListPadding.set(this, list, overlap)
         state.appliedClip = if (overlap > 0) false else state.clip
         if (list.clipToPadding != state.appliedClip) list.clipToPadding = state.appliedClip
         // Never change LinearLayout margins: they also move the following footer.
@@ -297,7 +292,7 @@ internal class ChatInputMessageUnderlay {
         )
 
     fun restore(scroll: ViewGroup) {
-        val state = states.remove(scroll) ?: return
+        val state = states[scroll] ?: return
         if (state.expandedHeight >= 0 && state.content.height == state.expandedHeight) {
             resizeContent(state, state.nativeHeight)
         }
@@ -307,14 +302,20 @@ internal class ChatInputMessageUnderlay {
             state.content.layoutParams = lp
         }
         val list = state.list
-        if (list.paddingBottom == state.appliedPadding) {
-            list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, state.basePadding)
-        }
+        com.nice.mm.runtime.host.floating.FloatingListPadding.release(this, list)
         if (list.clipToPadding == state.appliedClip) list.clipToPadding = state.clip
+        // Failed padding/clip restoration must keep its exact state reachable for retry.
+        states.remove(scroll)
     }
 
     fun restoreAll() {
-        states.keys.toList().forEach(::restore)
+        var failure: Throwable? = null
+        for (scroll in states.keys.toList()) {
+            try { restore(scroll) } catch (error: Throwable) {
+                if (failure == null) failure = error else failure.addSuppressed(error)
+            }
+        }
+        failure?.let { throw it }
     }
 
     companion object {

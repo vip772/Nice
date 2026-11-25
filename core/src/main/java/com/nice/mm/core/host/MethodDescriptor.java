@@ -58,6 +58,15 @@ public final class MethodDescriptor {
                 method.getParameterCount() != query.parameters().size()) return false;
         Class<?>[] types = method.getParameterTypes();
         for (int i = 0; i < types.length; i++) if (!types[i].getName().equals(query.parameters().get(i))) return false;
-        return !Modifier.isAbstract(method.getModifiers());
+        if (Modifier.isAbstract(method.getModifiers())) return false;
+        Class<?> declaring = method.getDeclaringClass();
+        if (query.fieldCount() >= 0 && declaring.getDeclaredFields().length != query.fieldCount()) return false;
+        if (query.interfaceCount() >= 0 && declaring.getInterfaces().length != query.interfaceCount()) return false;
+        var interfaces = java.util.Arrays.stream(declaring.getInterfaces()).map(Class::getName).toList();
+        if (!interfaces.containsAll(query.interfaces())) return false;
+        var fields = new ArrayList<String>();
+        for (var field : declaring.getDeclaredFields()) fields.add(field.getType().getName());
+        for (String required : query.fieldTypes()) if (!fields.remove(required)) return false;
+        return true;
     }
 }

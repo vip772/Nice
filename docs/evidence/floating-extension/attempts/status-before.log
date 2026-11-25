@@ -1,0 +1,8 @@
+Exception in thread "main" java.lang.AssertionError: closing one actual owner must retain the other transparent status claim
+	at com.nice.mm.runtime.FloatingImmersiveBackgroundHandoffChecks.check(FloatingImmersiveBackgroundHandoffChecks.java:141)
+	at com.nice.mm.runtime.FloatingImmersiveBackgroundHandoffChecks.statusBarOrders(FloatingImmersiveBackgroundHandoffChecks.java:530)
+	at com.nice.mm.runtime.FloatingImmersiveBackgroundHandoffChecks.lambda$main$11(FloatingImmersiveBackgroundHandoffChecks.java:601)
+	at com.nice.mm.runtime.FloatingImmersiveBackgroundHandoffChecks.lambda$onMain$0(FloatingImmersiveBackgroundHandoffChecks.java:24)
+	at android.os.Looper.onMain(Looper.java:7)
+	at com.nice.mm.runtime.FloatingImmersiveBackgroundHandoffChecks.onMain(FloatingImmersiveBackgroundHandoffChecks.java:23)
+	at com.nice.mm.runtime.FloatingImmersiveBackgroundHandoffChecks.main(FloatingImmersiveBackgroundHandoffChecks.java:601)

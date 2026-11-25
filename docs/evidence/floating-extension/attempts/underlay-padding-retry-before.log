@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.AssertionError: failed underlay restore retains the exact state for retry
+	at com.nice.mm.runtime.FloatingUnderlayPaddingChecks.check(FloatingUnderlayPaddingChecks.java:20)
+	at com.nice.mm.runtime.FloatingUnderlayPaddingChecks.run(FloatingUnderlayPaddingChecks.java:84)
+	at com.nice.mm.runtime.FloatingUnderlayPaddingChecks.lambda$main$0(FloatingUnderlayPaddingChecks.java:108)
+	at android.os.Looper.onMain(Looper.java:7)
+	at com.nice.mm.runtime.FloatingUnderlayPaddingChecks.main(FloatingUnderlayPaddingChecks.java:107)

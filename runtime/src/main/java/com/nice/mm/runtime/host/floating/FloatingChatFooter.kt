@@ -1,0 +1,878 @@
+package com.nice.mm.runtime.host.floating
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
+import android.view.WindowInsets
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.RelativeLayout
+import android.widget.TextView
+import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.FloatingChatFooterSettings as S
+import com.nice.mm.core.host.DexLocator
+import com.nice.mm.core.host.DexQuery
+import com.nice.mm.core.lifecycle.DeferredCleanup
+import com.nice.mm.runtime.host.HostDomains
+import com.nice.mm.runtime.host.HostEnvironment
+import java.lang.ref.WeakReference
+import java.lang.reflect.Field
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
+import kotlin.math.roundToInt
+
+/** One enable generation; the installer owns this object before calling [install]. */
+@Suppress("DEPRECATION")
+internal class FloatingChatFooter(private val context: FeatureContext) : DeferredCleanup {
+    private val panelAbove = context.setting(S.PANEL_ABOVE)
+    private val corner = context.setting(S.CORNER_RADIUS)
+    private val side = context.setting(S.SIDE_MARGIN)
+    private val gap = context.setting(S.BOTTOM_GAP)
+    private val elevation = context.setting(S.ELEVATION)
+    private val mutations = FloatingMutationLedger(context, MAX_MUTATED_VIEWS)
+    private val states = ArrayList<FooterState>(MAX_FOOTERS)
+    private val fields = ArrayList<FieldChange>(MAX_FIELDS)
+    private val paints = ArrayList<PaintChange>(MAX_FOOTERS)
+    private val navigationLayouts = ArrayList<WeakReference<View>>(MAX_FOOTERS)
+    // Structural discovery only, never from pre-draw. Clear every entry before returning.
+    private val scratch = arrayOfNulls<View>(MAX_DISCOVERY)
+    private val panelLocation = IntArray(2)
+    private val footerLocation = IntArray(2)
+    private lateinit var targets: FooterTargets
+    private var installed = false
+    @Volatile private var closed = false
+    @Volatile private var cleaned = false
+    private var cleanupQueued = false
+    private var reported = false
+
+    fun install(application: Application) {
+        HostEnvironment.requireWorker()
+        check(!installed && !closed) { "Floating footer generation already installed or closed" }
+        // All host class, field, method and DEX resolution happens on this worker.
+        targets = FooterTargets(context, application.classLoader)
+        installed = true
+        for (constructor in targets.footerConstructors) {
+            FloatingHooks.after(context, constructor) { call ->
+                if (activeOnMain()) {
+                    val footer = (call.receiver() as? View) ?: (call.result() as? View)
+                    if (footer != null) safely { style(state(footer)) }
+                }
+            }
+        }
+        FloatingHooks.after(context, targets.attached) { call ->
+            if (activeOnMain()) (call.receiver() as? View)?.let { footer ->
+                safely { attached(state(footer)) }
+            }
+        }
+        context.modify(targets.fitInsets) { call ->
+            val bottom = (call.argument(0) as Rect).bottom
+            val result = call.proceed()
+            if (activeOnMain()) (call.receiver() as? View)?.let { layout ->
+                safely { navigationLayout(layout, bottom) }
+            }
+            result
+        }
+        context.modify(targets.setPortHeight) { call ->
+            // Natural height belongs to WeChat; our nested setPortHeighPx call must not replace it.
+            val app = call.receiver() as? View
+            val state = if (activeOnMain() && app != null) ownerOf(app) else null
+            val internal = state?.resizing == true
+            val result = call.proceed()
+            if (state != null && !internal && activeOnMain()) safely {
+                val natural = call.argument(0) as Int
+                if (natural > 0) {
+                    state.app = WeakReference(app)
+                    state.naturalHeight = natural
+                    // The host just wrote these fields. Rebase the restore value before our next write.
+                    rebaseField(app!!, targets.portHeight)
+                    rebaseField(app, targets.portDirty)
+                    discoverBody(state, natural)
+                }
+            }
+            result
+        }
+        context.modify(targets.refresh) { call ->
+            val result = call.proceed()
+            if (activeOnMain()) (call.receiver() as? View)?.let { footer -> safely {
+                val state = findState(footer) ?: return@safely
+                discoverLazyApp(state)
+                geometry(state)
+                if (panelAbove) panelHeight(state)
+            } }
+            result
+        }
+        context.modify(targets.determineExtent) { call ->
+            // The drag implementation assumes the panel is below the input row. Zero disables it.
+            if (panelAbove && activeOnMain()) call.argument(0, 0)
+            call.proceed()
+        }
+        context.modify(targets.fullScreenHeight) { call ->
+            val footer = if (panelAbove && activeOnMain()) targets.helperFooter.get(call.receiver()) as? View else null
+            val state = footer?.let(::findState)
+            val panel = state?.panel?.get()
+            if (state == null || panel == null) call.proceed() else {
+                val before = panel.translationY
+                var applied = before
+                var moved = false
+                // Temporary synchronous anchor, including host failure/nested calls. Never crosses a frame.
+                try {
+                    safely {
+                        panel.getLocationOnScreen(panelLocation)
+                        footer.getLocationOnScreen(footerLocation)
+                        applied = before + footerLocation[1] + state.inputHeight - panelLocation[1]
+                        panel.translationY = applied
+                        moved = true
+                    }
+                    call.proceed()
+                } finally {
+                    if (moved && panel.translationY == applied) panel.translationY = before
+                }
+            }
+        }
+        context.modify(targets.switchPanel) { call ->
+            val state = if (panelAbove && activeOnMain()) (call.receiver() as? View)?.let(::findState) else null
+            val requested = call.argument(0) as Int
+            if (state != null) safely {
+                discoverLazyApp(state)
+                val panel = state.panel.get()
+                if (!isPanel(requested)) {
+                    if (panel != null && panel.visibility != View.GONE) mutations.mutate(panel) { panel.visibility = View.GONE }
+                } else panelHeight(state)
+            }
+            val result = call.proceed()
+            if (state != null && activeOnMain()) safely {
+                if (isPanel(requested)) panelHeight(state)
+                geometry(state)
+            }
+            result
+        }
+        context.modify(targets.scrollContent) { call ->
+            if (panelAbove && activeOnMain()) (call.receiver() as? View)?.let { scroll ->
+                val state = stateForScroll(scroll)
+                if (state != null) {
+                    val panel = state.panel.get()
+                    val ime = imeHeight(scroll)
+                    if (panel?.visibility == View.VISIBLE) {
+                        call.argument(0, if (ime > 0) state.keyboardScroll.takeIf { it > 0 } ?: ime else 0)
+                    } else {
+                        val amount = call.argument(0) as Int
+                        if (amount > 0 && ime > 0) state.keyboardScroll = amount
+                    }
+                }
+            }
+            call.proceed()
+        }
+        context.modify(targets.configPanel) { call ->
+            val footer = call.receiver() as? View
+            val requested = call.argument(0) as Int
+            if (panelAbove && activeOnMain() && footer != null && findState(footer) != null &&
+                isPanel(requested) && imeHeight(footer) > 0) {
+                // configPanel would hide IME and defer switchPanel until a hide callback that never arrives.
+                invoke(targets.switchPanel, footer, requested, call.argument(1), call.argument(2))
+                null
+            } else call.proceed()
+        }
+        context.modify(targets.enterKeyboard) { call ->
+            val footer = call.receiver() as? View
+            val state = if (panelAbove && activeOnMain() && footer != null) findState(footer) else null
+            if (footer != null && state?.panel?.get()?.visibility == View.VISIBLE && imeHeight(footer) == 0) {
+                // Closing an above-panel must not open an otherwise closed keyboard.
+                invoke(targets.configPanel, footer, PANEL_NONE, true, -1)
+                null
+            } else call.proceed()
+        }
+        context.modify(targets.yFromBottom) { call ->
+            val result = call.proceed()
+            val state = if (panelAbove && activeOnMain()) (call.receiver() as? View)?.let(::findState) else null
+            val panel = state?.panel?.get()
+            if (panel?.visibility == View.VISIBLE && result is Int) {
+                val height = panel.height.takeIf { it > 0 } ?: panel.layoutParams?.height ?: 0
+                if (height > 0) (result - height).coerceAtLeast(0) else result
+            } else result
+        }
+    }
+
+    private fun activeOnMain() = !closed && context.isActive && Looper.myLooper() == Looper.getMainLooper()
+
+    /** Module failures do not change host success/exception semantics or log every frame. */
+    private inline fun safely(action: () -> Unit) {
+        try { action() } catch (failure: Throwable) {
+            if (!reported) { reported = true; context.report(failure) }
+        }
+    }
+
+    private fun state(footer: View): FooterState {
+        findState(footer)?.let { return it }
+        // Dead keys cannot own live listeners. Never evict a live modified footer to admit another.
+        states.removeAll {
+            it.footer.get() == null && it.geometryRoot.get() == null &&
+                it.observer.get() == null && it.reparent?.root?.get() == null
+        }
+        check(states.size < MAX_FOOTERS) { "Floating footer view budget exceeded" }
+        return FooterState(footer).also { states.add(it) }
+    }
+
+    private fun findState(footer: View): FooterState? {
+        for (state in states) if (state.footer.get() === footer) return state
+        return null
+    }
+
+    private fun stateForScroll(scroll: View): FooterState? {
+        for (state in states) if (state.scroll.get() === scroll && state.footer.get()?.parent === scroll) return state
+        return null
+    }
+
+    private fun ownerOf(view: View): FooterState? {
+        for (state in states) if (state.app.get() === view) return state
+        var current: View? = view
+        repeat(MAX_ANCESTORS) {
+            val next = current ?: return null
+            if (targets.footer.isInstance(next)) return findState(next)
+            current = next.parent as? View
+        }
+        return null
+    }
+
+    private inner class FooterState(footer: View) {
+        val footer = WeakReference(footer)
+        var panel = WeakReference<View>(null)
+        var app = WeakReference<View>(null)
+        var body = WeakReference<View>(null)
+        var recycler = WeakReference<View?>(null)
+        var bubble = WeakReference<View>(null)
+        var scroll = WeakReference<View>(null)
+        var layout = WeakReference<View>(null)
+        var geometryRoot = WeakReference<View>(null)
+        var observer = WeakReference<ViewTreeObserver>(null)
+        var reparent: Reparent? = null
+        var naturalHeight = 0
+        var keyboardScroll = 0
+        var inputHeight = 0
+        var resizing = false
+        var edgeApplied = false
+        var watching = false
+        var observing = false
+        var naturalBodySearched = 0
+        var bubbleBase = Int.MIN_VALUE
+        var bubbleApplied = Int.MIN_VALUE
+        var lastIme = Int.MIN_VALUE
+        var lastNav = Int.MIN_VALUE
+        var lastTranslation = Float.NaN
+        var lastContentBottom = Float.NaN
+        var lastCardTop = Float.NaN
+        var darkBackground: GradientDrawable? = null
+        val outline = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                val offscreen = if (panelAbove) 0 else ((panel.get()?.height ?: 0) + view.translationY).toInt().coerceAtLeast(0)
+                outline.setRoundRect(0, 0, view.width, (view.height - offscreen).coerceAtLeast(1), corner * view.resources.displayMetrics.density)
+            }
+        }
+        val attachListener = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                if (activeOnMain()) safely { attached(this@FooterState) }
+            }
+            override fun onViewDetachedFromWindow(view: View) {
+                safely { unobserve(this@FooterState) }
+                // Cached footer may be reattached to another conversation/window.
+                recycler.clear(); bubble.clear(); layout.clear(); scroll.clear()
+                keyboardScroll = 0
+            }
+        }
+        val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (activeOnMain()) safely {
+                geometry(this@FooterState)
+                if (panelAbove) panelHeight(this@FooterState)
+            }
+        }
+        val preDraw = ViewTreeObserver.OnPreDrawListener {
+            if (activeOnMain()) safely { beforeDraw(this@FooterState) }
+            true
+        }
+    }
+
+    private fun attached(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        if (!footer.isAttachedToWindow) return
+        unobserve(state)
+        state.scroll = WeakReference(footer.parent as? View)
+        state.panel = WeakReference(unique(footer) { targets.panel.isInstance(it) })
+        discoverLazyApp(state)
+        state.layout = WeakReference(ancestor(footer) { targets.chatLayout.isInstance(it) })
+        style(state)
+        if (!state.watching) {
+            state.watching = true
+            footer.addOnAttachStateChangeListener(state.attachListener)
+        }
+        if (panelAbove) reparent(state)
+        discoverListAndBubble(state)
+        applyNavigation(state)
+        geometry(state)
+        if (panelAbove) panelHeight(state)
+        state.geometryRoot = WeakReference(state.panel.get()?.parent as? View)
+        footer.addOnLayoutChangeListener(state.layoutListener)
+        state.geometryRoot.get()?.takeIf { it !== footer }?.addOnLayoutChangeListener(state.layoutListener)
+        val observer = footer.viewTreeObserver
+        observer.addOnPreDrawListener(state.preDraw)
+        state.observer = WeakReference(observer)
+        state.observing = true
+    }
+
+    private fun unobserve(state: FooterState) {
+        if (!state.observing) return
+        // Keep failed removals retryable; exact observer identity may differ after a reattach.
+        var failure: Throwable? = null
+        try {
+            val observer = state.observer.get()
+            if (observer?.isAlive == true) observer.removeOnPreDrawListener(state.preDraw)
+            else state.footer.get()?.viewTreeObserver?.takeIf { it.isAlive }?.removeOnPreDrawListener(state.preDraw)
+        } catch (next: Throwable) { failure = next }
+        try { state.footer.get()?.removeOnLayoutChangeListener(state.layoutListener) } catch (next: Throwable) { failure = failure ?: next }
+        try { state.geometryRoot.get()?.takeIf { it !== state.footer.get() }?.removeOnLayoutChangeListener(state.layoutListener) } catch (next: Throwable) { failure = failure ?: next }
+        if (failure != null) throw failure
+        state.observing = false
+        state.observer.clear(); state.geometryRoot.clear()
+    }
+
+    private fun style(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val density = footer.resources.displayMetrics.density
+        val dark = footer.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val background = if (dark) state.darkBackground ?: GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = corner * density
+            setColor(0xFF242424.toInt())
+            setStroke(density.roundToInt().coerceAtLeast(1), 0x24FFFFFF)
+        }.also { state.darkBackground = it } else null
+        if (footer.outlineProvider !== state.outline || !footer.clipToOutline || footer.elevation != elevation * density) {
+            mutations.mutate(footer) {
+                footer.outlineProvider = state.outline
+                footer.clipToOutline = true
+                footer.elevation = elevation * density
+            }
+        }
+        if (background != null && footer.background !== background) mutations.background(footer) {
+            footer.background = background
+        }
+        val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        val margin = (side * density).toInt()
+        if (lp.leftMargin != margin || lp.rightMargin != margin) mutations.mutate(footer) {
+            lp.leftMargin = margin; lp.rightMargin = margin
+            footer.requestLayout()
+        }
+    }
+
+    private fun beforeDraw(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        if (!footer.isAttachedToWindow) return
+        // Scalar reads and cached weak refs only: no discovery, reflection lookup, posts, or logging.
+        val nav = navigationInset(footer)
+        val ime = imeHeight(footer)
+        if (state.lastNav != nav || state.lastIme != ime) {
+            state.lastNav = nav; state.lastIme = ime
+            margins(state)
+            if (panelAbove) panelHeight(state)
+        }
+        if (!panelAbove && state.lastTranslation != footer.translationY) {
+            state.lastTranslation = footer.translationY
+            footer.invalidateOutline()
+        }
+        if (panelAbove) liftBubble(state)
+    }
+
+    private fun geometry(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val panel = state.panel.get()
+        val root = panel?.parent as? ViewGroup
+        var input = 0
+        if (root != null) {
+            check(root.childCount <= MAX_PEERS) { "Floating footer peer budget exceeded" }
+            for (index in 0 until root.childCount) {
+                val peer = root.getChildAt(index)
+                if (peer !== panel && peer.visibility != View.GONE) input += peer.height
+            }
+        } else input = footer.height
+        state.inputHeight = input
+        margins(state)
+        liftBubble(state)
+    }
+
+    private fun margins(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + navigationInset(footer)
+        if (panelAbove) {
+            val top = -(state.inputHeight + bottomGap)
+            if (lp.bottomMargin != bottomGap || lp.topMargin != top) mutations.mutate(footer) {
+                lp.bottomMargin = bottomGap; lp.topMargin = top; footer.requestLayout()
+            }
+            val recycler = state.recycler.get() ?: return
+            if (!recycler.isAttachedToWindow) return
+            val previous = recycler.paddingBottom
+            val atBottom = !recycler.canScrollVertically(1)
+            val target = FloatingListPadding.set(this, recycler, state.inputHeight + bottomGap)
+            if (atBottom && target > previous) recycler.scrollBy(0, target - previous)
+        } else {
+            val panelHeight = state.panel.get()?.layoutParams?.height ?: return
+            if (panelHeight <= 0) return
+            val target = -panelHeight + bottomGap
+            if (lp.topMargin != 0 || lp.bottomMargin != target) mutations.mutate(footer) {
+                lp.topMargin = 0; lp.bottomMargin = target; footer.requestLayout()
+            }
+        }
+    }
+
+    private fun panelHeight(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val panel = state.panel.get() ?: return
+        val lp = panel.layoutParams ?: return
+        val app = state.app.get()
+        val natural = state.naturalHeight.takeIf { it > 0 }
+            ?: (invoke(targets.keyboardHeight, footer) as Int).takeIf { it > 0 }
+            ?: lp.height
+        if (natural <= 0) return
+        val hostHeight = state.scroll.get()?.height ?: 0
+        val density = footer.resources.displayMetrics.density
+        val cap = if (hostHeight <= 0 || state.inputHeight <= 0) Int.MAX_VALUE else
+            (hostHeight - imeHeight(footer) - state.inputHeight - (120 * density).toInt()).coerceAtLeast((160 * density).toInt())
+        val target = minOf(natural, cap)
+        if (lp.height != target) mutations.mutate(panel) { lp.height = target; panel.layoutParams = lp }
+        if (app != null) {
+            if (targets.portHeight.getInt(app) != target) {
+                state.resizing = true
+                try {
+                    writeField(app, targets.portHeight, target) {
+                        // setPortHeighPx also marks its size dirty; retain and compare-restore both fields.
+                        writeField(app, targets.portDirty, true) { invoke(targets.setPortHeight, app, target) }
+                    }
+                } finally { state.resizing = false }
+            }
+            val body = state.body.get()
+            val bodyParams = body?.layoutParams
+            if (body != null && bodyParams != null && bodyParams.height != target) {
+                val found = body
+                mutations.mutate(found) { bodyParams.height = target; found.layoutParams = bodyParams }
+            }
+        }
+    }
+
+    private fun discoverLazyApp(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        if (state.app.get() != null) return
+        val app = targets.footerApp.get(footer) as? View ?: return
+        state.app = WeakReference(app)
+        state.naturalHeight = targets.portHeight.getInt(app).coerceAtLeast(0)
+        val natural = state.naturalHeight.takeIf { it > 0 } ?: (invoke(targets.keyboardHeight, footer) as Int)
+        discoverBody(state, natural)
+    }
+
+    /** Lazy body discovery is confined to attach/native size events, never pre-draw. */
+    private fun discoverBody(state: FooterState, natural: Int) {
+        val app = state.app.get() ?: return
+        if (natural <= 0 || state.body.get() != null || state.naturalBodySearched == natural) return
+        state.naturalBodySearched = natural
+        state.body = WeakReference(unique(app) { it !== app && it.layoutParams?.height == natural })
+    }
+
+    private class Reparent(panel: View, parent: ViewGroup, root: RelativeLayout) {
+        val panel = WeakReference(panel)
+        val parent = WeakReference(parent)
+        val root = WeakReference(root)
+        val index = parent.indexOfChild(panel)
+        val params = panel.layoutParams
+        val id = panel.id
+        var assignedId = panel.id
+        var appliedParams: ViewGroup.LayoutParams? = null
+        var removed = false
+        var added = false
+    }
+
+    private fun reparent(state: FooterState) {
+        val panel = state.panel.get() ?: return
+        state.reparent?.let { if (it.panel.get() === panel && it.added) return }
+        val input = panel.parent as? ViewGroup ?: return
+        val footer = state.footer.get() ?: return
+        if (input.parent === footer) return
+        val root = input.parent as? RelativeLayout
+            ?: error("Floating footer expected RelativeLayout panel root")
+        check(root.childCount <= MAX_PEERS) { "Floating footer root budget exceeded" }
+        val change = Reparent(panel, input, root)
+        state.reparent = change // Own before the first mutation, including partially failed addView.
+        if (panel.id == View.NO_ID) { panel.id = View.generateViewId(); change.assignedId = panel.id }
+        val params = RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, panel.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT)
+        change.appliedParams = params
+        input.removeView(panel); change.removed = true
+        mutations.mutate(panel) { panel.visibility = View.GONE }
+        root.addView(panel, 0, params); change.added = true
+        for (index in 0 until root.childCount) {
+            val peer = root.getChildAt(index)
+            if (peer === panel) continue
+            val lp = peer.layoutParams as? RelativeLayout.LayoutParams ?: continue
+            if (lp.getRule(RelativeLayout.BELOW) == 0) mutations.mutate(peer) {
+                lp.addRule(RelativeLayout.BELOW, panel.id); peer.layoutParams = lp
+            }
+        }
+    }
+
+    private fun restoreReparent(state: FooterState) {
+        val change = state.reparent ?: return
+        val panel = change.panel.get()
+        val parent = change.parent.get()
+        val root = change.root.get()
+        if (panel == null || parent == null || root == null) { state.reparent = null; return }
+        val current = panel.parent
+        // Respect a host move/removal or LP replacement; retry only our own incomplete move.
+        if (current != null && (current !== root || panel.layoutParams !== change.appliedParams) ||
+            !FloatingReparentPolicy.shouldRestore(current === root, current == null, change.removed, change.added)) {
+            state.reparent = null; return
+        }
+        if (current === root) {
+            root.removeView(panel)
+            change.added = false // A failed add to the original parent remains ours to retry.
+        }
+        if (panel.parent == null && change.removed) {
+            parent.addView(panel, change.index.coerceIn(0, parent.childCount), change.params)
+        }
+        if (panel.id == change.assignedId && panel.id != change.id) panel.id = change.id
+        state.reparent = null
+    }
+
+    private fun discoverListAndBubble(state: FooterState) {
+        val scroll = state.scroll.get() as? ViewGroup ?: return
+        if (!targets.scroll.isInstance(scroll)) return
+        check(scroll.childCount <= MAX_PEERS) { "Floating footer scroll peer budget exceeded" }
+        // The message list is reached only once per attach; never traverse its message children.
+        val host = unique(scroll, stopAtRecycler = true) { it.javaClass.name == LIST_HOST }
+        state.recycler = WeakReference(host?.let { unique(it, stopAtRecycler = true) { candidate -> targets.recycler.isInstance(candidate) } })
+        var bubble: View? = null
+        for (index in 0 until scroll.childCount) {
+            val sibling = scroll.getChildAt(index) as? ViewGroup ?: continue
+            if (sibling === state.footer.get()) continue
+            check(sibling.childCount <= MAX_DISCOVERY) { "Floating footer bubble budget exceeded" }
+            for (childIndex in 0 until sibling.childCount) {
+                val candidate = sibling.getChildAt(childIndex)
+                if (newMessageBubble(candidate)) {
+                    check(bubble == null) { "Floating footer ambiguous new-message bubble" }
+                    bubble = candidate
+                }
+            }
+        }
+        state.bubble = WeakReference(bubble)
+        state.bubbleBase = (bubble?.layoutParams as? FrameLayout.LayoutParams)?.bottomMargin ?: Int.MIN_VALUE
+        state.bubbleApplied = Int.MIN_VALUE
+        state.lastContentBottom = Float.NaN; state.lastCardTop = Float.NaN
+    }
+
+    private fun newMessageBubble(view: View): Boolean {
+        if (view !is LinearLayout || view.gravity and Gravity.VERTICAL_GRAVITY_MASK != Gravity.CENTER_VERTICAL ||
+            view.gravity and Gravity.HORIZONTAL_GRAVITY_MASK != Gravity.CENTER_HORIZONTAL) return false
+        if (view.childCount > MAX_PEERS) return false
+        var icon = false
+        var text = false
+        for (index in 0 until view.childCount) {
+            val child = view.getChildAt(index)
+            if (child.javaClass.name == ICON_VIEW) icon = true
+            if (child is TextView) text = true
+        }
+        return icon && text
+    }
+
+    private fun liftBubble(state: FooterState) {
+        if (!panelAbove) return
+        val footer = state.footer.get() ?: return
+        val bubble = state.bubble.get() ?: return
+        val content = bubble.parent as? View ?: return
+        val lp = bubble.layoutParams as? FrameLayout.LayoutParams ?: return
+        if (lp.gravity and Gravity.VERTICAL_GRAVITY_MASK != Gravity.BOTTOM) return
+        val bottom = content.bottom + content.translationY
+        val top = footer.top + footer.translationY
+        if (state.lastContentBottom == bottom && state.lastCardTop == top && lp.bottomMargin == state.bubbleApplied) return
+        state.lastContentBottom = bottom; state.lastCardTop = top
+        if (lp.bottomMargin != state.bubbleApplied && state.bubbleApplied != Int.MIN_VALUE) state.bubbleBase = lp.bottomMargin
+        val overlap = (bottom - top).toInt().coerceAtLeast(0)
+        val target = maxOf(state.bubbleBase, overlap + (44 * footer.resources.displayMetrics.density).toInt())
+        if (lp.bottomMargin != target) mutations.mutate(bubble) { lp.bottomMargin = target; bubble.layoutParams = lp }
+        state.bubbleApplied = target
+    }
+
+    private fun applyNavigation(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val layout = state.layout.get() ?: return
+        val window = activity(footer.context)?.window ?: return
+        mutations.edgeToEdge(window)
+        navigationLayouts.removeAll { it.get() == null }
+        if (navigationLayouts.none { it.get() === layout }) navigationLayout(layout, navigationInset(layout))
+    }
+
+    private fun navigationLayout(layout: View, originalBottom: Int) {
+        if (navigationLayouts.none { it.get() === layout }) {
+            navigationLayouts.removeAll { it.get() == null }
+            check(navigationLayouts.size < MAX_FOOTERS) { "Floating footer navigation layout budget exceeded" }
+            navigationLayouts.add(WeakReference(layout))
+        }
+        // Only the bottom edge is owned here; FloatingChatHeader owns the top edge.
+        val keep = (layout.paddingBottom - originalBottom).coerceAtLeast(0)
+        if (layout.paddingBottom != keep) mutations.mutate(layout) {
+            layout.setPadding(layout.paddingLeft, layout.paddingTop, layout.paddingRight, keep)
+        }
+        val paint = targets.layoutPaint.get(layout) as? Paint
+        if (paint != null && paint.alpha != 0) {
+            paints.removeAll { it.paint.get() == null }
+            var change = paints.firstOrNull { it.paint.get() === paint }
+            if (change == null) {
+                check(paints.size < MAX_FOOTERS) { "Floating footer navigation paint budget exceeded" }
+                change = PaintChange(paint, paint.alpha); paints.add(change)
+            } else if (paint.alpha != change.applied) change.original = paint.alpha
+            paint.alpha = 0; change.applied = 0
+            layout.invalidate()
+        }
+        val wrapperType = targets.wrapper ?: return
+        val wrapper = ancestor(layout, includeSelf = true) { wrapperType.isInstance(it) } ?: return
+        if (wrapper.paddingBottom != 0) mutations.mutate(wrapper) {
+            wrapper.setPadding(wrapper.paddingLeft, wrapper.paddingTop, wrapper.paddingRight, 0)
+        }
+        val getter = targets.wrapperColorGetter!!
+        if (invoke(getter, wrapper) != Color.TRANSPARENT) {
+            writeField(wrapper, targets.wrapperColorField!!, Color.TRANSPARENT) {
+                invoke(targets.wrapperColorSetter!!, wrapper, Color.TRANSPARENT)
+            }
+        }
+    }
+
+    private class FieldChange(owner: Any, val field: Field, var original: Any?, var applied: Any?) {
+        val owner = WeakReference(owner)
+    }
+    private class PaintChange(paint: Paint, var original: Int) {
+        val paint = WeakReference(paint)
+        var applied = original
+    }
+
+    private fun rebaseField(owner: Any, field: Field) {
+        fields.firstOrNull { it.owner.get() === owner && it.field == field }?.let {
+            it.original = field.get(owner); it.applied = it.original
+        }
+    }
+
+    private inline fun writeField(owner: Any, field: Field, target: Any?, write: () -> Unit) {
+        fields.removeAll { it.owner.get() == null }
+        var change = fields.firstOrNull { it.owner.get() === owner && it.field == field }
+        val before = field.get(owner)
+        if (change == null) {
+            check(fields.size < MAX_FIELDS) { "Floating footer reflective field budget exceeded" }
+            change = FieldChange(owner, field, before, before); fields.add(change)
+        } else if (before != change.applied) change.original = before
+        try { write() } finally { change.applied = field.get(owner) }
+        check(change.applied == target) { "Floating footer reflective write failed" }
+    }
+
+    private fun navigationInset(view: View): Int = if (Build.VERSION.SDK_INT >= 30)
+        view.rootWindowInsets?.getInsets(WindowInsets.Type.navigationBars())?.bottom ?: 0 else 0
+    private fun imeHeight(view: View): Int = if (Build.VERSION.SDK_INT >= 30)
+        view.rootWindowInsets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0 else 0
+
+    private fun activity(context: Context): Activity? {
+        var current = context
+        repeat(MAX_ANCESTORS) {
+            if (current is Activity) return current as Activity
+            val wrapper = current as? ContextWrapper ?: return null
+            val next = wrapper.baseContext
+            if (next === current) return null
+            current = next
+        }
+        return null
+    }
+
+    private inline fun ancestor(view: View, includeSelf: Boolean = false, predicate: (View) -> Boolean): View? {
+        var current = if (includeSelf) view else view.parent as? View
+        repeat(MAX_ANCESTORS) {
+            val next = current ?: return null
+            if (predicate(next)) return next
+            current = next.parent as? View
+        }
+        return null
+    }
+
+    private inline fun unique(root: View, stopAtRecycler: Boolean = false, predicate: (View) -> Boolean): View? {
+        var size = 1
+        var visited = 0
+        var found: View? = null
+        scratch[0] = root
+        try {
+            while (size > 0) {
+                val view = scratch[--size]!!; scratch[size] = null
+                check(++visited <= MAX_DISCOVERY) { "Floating footer discovery node budget exceeded" }
+                if (predicate(view)) {
+                    check(found == null) { "Floating footer ambiguous view target" }
+                    found = view
+                    continue
+                }
+                if (stopAtRecycler && targets.recycler.isInstance(view)) continue
+                if (view is ViewGroup) {
+                    check(size + view.childCount <= MAX_DISCOVERY) { "Floating footer discovery stack budget exceeded" }
+                    for (index in view.childCount - 1 downTo 0) scratch[size++] = view.getChildAt(index)
+                }
+            }
+            return found
+        } finally { while (size > 0) scratch[--size] = null }
+    }
+
+    override fun close() {
+        closed = true
+        if (cleaned) return
+        if (Looper.myLooper() == Looper.getMainLooper()) cleanup() else synchronized(this) {
+            if (!cleanupQueued) {
+                cleanupQueued = true
+                if (!CLEANUP.post {
+                    synchronized(this) { cleanupQueued = false }
+                    cleanup()
+                }) cleanupQueued = false
+            }
+        }
+    }
+
+    /** Isolate every release; failed records remain charged and retry on the next close. */
+    private fun cleanup() {
+        var failed = false
+        fun release(action: () -> Unit) {
+            try { action() } catch (_: Throwable) { failed = true }
+        }
+        for (state in states) {
+            release { unobserve(state) }
+            if (state.watching) release {
+                state.footer.get()?.removeOnAttachStateChangeListener(state.attachListener)
+                state.watching = false
+            }
+            release { restoreReparent(state) }
+        }
+        release { FloatingListPadding.release(this) }
+        for (index in fields.indices.reversed()) release {
+            val change = fields[index]
+            val owner = change.owner.get()
+            if (owner != null && change.field.get(owner) == change.applied) change.field.set(owner, change.original)
+            fields.removeAt(index)
+        }
+        for (index in paints.indices.reversed()) release {
+            val change = paints[index]
+            val paint = change.paint.get()
+            if (paint != null && paint.alpha == change.applied) paint.alpha = change.original
+            paints.removeAt(index)
+        }
+        release { mutations.close() }
+        if (!failed && mutations.cleanupComplete()) {
+            states.clear(); cleaned = true
+        }
+    }
+
+    override fun cleanupComplete() = cleaned
+
+    private companion object {
+        const val PANEL_NONE = 0
+        const val PANEL_SMILEY = 2
+        const val PANEL_APP = 3
+        const val MAX_FOOTERS = 32
+        const val MAX_MUTATED_VIEWS = 512
+        const val MAX_FIELDS = 96
+        const val MAX_DISCOVERY = 1024
+        const val MAX_PEERS = 64
+        const val MAX_ANCESTORS = 48
+        const val FOOTER = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter"
+        const val LIST_HOST = "com.tencent.mm.ui.chatting.view.MMChattingListView"
+        const val ICON_VIEW = "com.tencent.mm.ui.widget.imageview.WeImageView"
+        val CLEANUP = Handler(Looper.getMainLooper())
+        fun isPanel(state: Int) = state == PANEL_SMILEY || state == PANEL_APP
+        fun invoke(method: Method, receiver: Any, vararg arguments: Any?): Any? = try {
+            method.invoke(receiver, *arguments)
+        } catch (failure: InvocationTargetException) { throw failure.targetException }
+    }
+
+    private class FooterTargets(context: FeatureContext, private val loader: ClassLoader) {
+        private val verifiedFastPaths = mapOf(
+            "refresh" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->C1(I)V",
+            "switch" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->s2(IZI)V",
+            "config" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->Q(IZI)V",
+            "keyboard" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->n2()V",
+            "scroll" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChattingScrollLayout;->b(IZII)V",
+            "fullscreen" to "Lcom/tencent/mm/pluginsdk/ui/chat/b9;->v()V",
+            "drag" to "Llv5/f0;->b(III)V",
+        )
+        private val dex: DexLocator = context.capability(HostDomains.DEX).get()
+        fun type(name: String): Class<*> = Class.forName(name, false, loader)
+        val footer = type(FOOTER)
+        val panel = type("com.tencent.mm.pluginsdk.ui.chat.ChatFooterBottom")
+        val app = type("com.tencent.mm.pluginsdk.ui.chat.AppPanel")
+        val scroll = type("com.tencent.mm.pluginsdk.ui.chat.ChattingScrollLayout")
+        val chatLayout = type("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")
+        val recycler = type("androidx.recyclerview.widget.RecyclerView")
+        val footerConstructors = listOf(
+            footer.getDeclaredConstructor(Context::class.java, AttributeSet::class.java),
+            footer.getDeclaredConstructor(Context::class.java, AttributeSet::class.java, Integer.TYPE),
+        ).onEach { it.isAccessible = true }
+        val attached = named(footer, "onAttachedToWindow", Void.TYPE)
+        val fitInsets = named(chatLayout, "fitSystemWindows", java.lang.Boolean.TYPE, Rect::class.java)
+        val setPortHeight = named(app, "setPortHeighPx", Void.TYPE, Integer.TYPE)
+        val keyboardHeight = named(footer, "getKeyBordHeightPX", Integer.TYPE)
+        val yFromBottom = named(footer, "getYFromBottom", Integer.TYPE)
+        // The intentional typo "keyborPx" is WeChat's own, copied faithfully.
+        val refresh = locate("refresh", FOOTER, listOf("MicroMsg.ChatFooter", "[refreshBottomHeight] keyborPx:%d"), listOf("int"))
+        val switchPanel = locate("switch", FOOTER, listOf("MicroMsg.ChatFooter", "switchPanel: %s, %s"), listOf("int", "boolean", "int"))
+        val configPanel = locate("config", FOOTER, listOf("MicroMsg.ChatFooter", "configPanel: %s, %s, %s, %s, %s"), listOf("int", "boolean", "int"))
+        val enterKeyboard = locate("keyboard", FOOTER, listOf("MicroMsg.ChatFooter", "isScrolling!! pass this event!"), emptyList())
+        val scrollContent = locate("scroll", scroll.name, listOf("MicroMsg.ChattingScrollLayout", "scrollContentTo: y:%s, targetScroll:%s, alwaysScroll:%s"), listOf("int", "boolean", "int", "int"))
+        // Exact no-arg signature excludes tt5.d1.h(int), which uses the same log string.
+        val fullScreenHeight = locate("fullscreen", "", listOf("updateFullScreenEdtLayoutHeight:"), emptyList())
+        val determineExtent = locate("drag", "", listOf("MicroMsg.EmojiPanelDragIndicator", "determineExtent: parentHeight="), listOf("int", "int", "int"))
+        val helperFooter = fullScreenHeight.declaringClass.declaredFields.filter {
+            !Modifier.isStatic(it.modifiers) && it.type == footer
+        }.singleOrNull()?.apply { isAccessible = true }
+            ?: error("Floating footer missing or ambiguous fullscreen owner")
+        val footerApp = footer.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.type == app }
+            .singleOrNull()?.apply { isAccessible = true } ?: error("Floating footer missing or ambiguous AppPanel field")
+        val layoutPaint = chatLayout.declaredFields.filter { !Modifier.isStatic(it.modifiers) && it.type == Paint::class.java }
+            .singleOrNull()?.apply { isAccessible = true } ?: error("Floating footer missing or ambiguous navigation Paint")
+        // Verified 3180 setPortHeighPx writes p0(int) and W(boolean); preserve both on close.
+        val portHeight = field(app, "p0", Integer.TYPE)
+        val portDirty = field(app, "W", java.lang.Boolean.TYPE)
+        // This wrapper is absent from retained 3180 DEX. A present unsupported contract fails clearly.
+        val wrapper = try { type("com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout") } catch (_: ClassNotFoundException) { null }
+        val wrapperColorGetter = wrapper?.let { named(it, "getNavigationBarBackgroundColor", Integer.TYPE) }
+        val wrapperColorSetter = wrapper?.let { named(it, "setNavigationBarBackgroundColor", Void.TYPE, Integer.TYPE) }
+        val wrapperColorField = wrapper?.let { field(it, "navigationBarBackgroundColor", Integer.TYPE) }
+
+        private fun named(owner: Class<*>, name: String, returns: Class<*>, vararg args: Class<*>): Method {
+            val method = owner.getDeclaredMethod(name, *args)
+            check(method.returnType == returns && !Modifier.isStatic(method.modifiers) && !Modifier.isAbstract(method.modifiers)) {
+                "Floating footer invalid native method: $name"
+            }
+            return method.apply { isAccessible = true }
+        }
+        private fun field(owner: Class<*>, name: String, type: Class<*>): Field = owner.getDeclaredField(name).apply {
+            check(this.type == type && !Modifier.isStatic(modifiers)) { "Floating footer invalid native field: $name" }
+            isAccessible = true
+        }
+        private fun locate(id: String, owner: String, anchors: List<String>, args: List<String>): Method {
+            val query = DexQuery("floating_footer.$id", 1, anchors, owner, "void", args, 0)
+            val method = dex.locate(query, verifiedFastPaths[id])
+            check(method.returnType == Void.TYPE && !Modifier.isStatic(method.modifiers) && !Modifier.isAbstract(method.modifiers) &&
+                (owner.isEmpty() || method.declaringClass.name == owner) && method.parameterTypes.map { it.name } == args) {
+                "Floating footer invalid DEX target: $id"
+            }
+            return method.apply { isAccessible = true }
+        }
+    }
+}

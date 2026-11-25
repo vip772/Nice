@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-floating-complete-q_b_vws6/sdk",
+    "--work",
+    "/tmp/nice-floating-complete-q_b_vws6/install-contract-corrected"
+  ],
+  "exit_code": 0,
+  "started": "2026-11-25T06:54:57.760851+00:00",
+  "seconds": 35.91
+}

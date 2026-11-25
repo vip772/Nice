@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-11-25T07:29:05.330577+00:00",
+  "base_head": "1aa254482e6de7e92c55ecd25e7daa0940d7d46c",
+  "origin_dev": "1aa254482e6de7e92c55ecd25e7daa0940d7d46c",
+  "branch": "dev",
+  "six_groups_passed": true,
+  "frozen_input_count": 1239,
+  "changed_inputs": [],
+  "staged_file_count_before_this_record": 154,
+  "unresolved_conflicts": 0,
+  "new_binary_files": [],
+  "new_build_or_key_artifacts": [],
+  "credential_pattern_matches": [],
+  "stash_backup_present": true
+}

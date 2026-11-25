@@ -1,0 +1,12 @@
+{
+  "name": "project-final",
+  "command": [
+    "python3",
+    "-u",
+    "scripts/check_project.py"
+  ],
+  "exit_code": 0,
+  "seconds": 81.5,
+  "started": "2026-11-25T07:26:03.669583+00:00",
+  "finished": "2026-11-25T07:27:25.170662+00:00"
+}

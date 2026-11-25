@@ -1,0 +1,87 @@
+{
+  "results": [
+    {
+      "name": "sdk-immersive",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "exit_code": 0,
+      "seconds": 179.86,
+      "started": "2026-11-25T07:19:29.925885+00:00",
+      "finished": "2026-11-25T07:22:29.789169+00:00"
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-floating-sync-final-ra35mycq/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 21.52,
+      "started": "2026-11-25T07:22:29.791352+00:00",
+      "finished": "2026-11-25T07:22:51.315415+00:00"
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-floating-sync-final-ra35mycq/sdk",
+        "--work",
+        "/tmp/nice-floating-sync-final-ra35mycq/install"
+      ],
+      "exit_code": 0,
+      "seconds": 48.7,
+      "started": "2026-11-25T07:22:51.316397+00:00",
+      "finished": "2026-11-25T07:23:40.012551+00:00"
+    },
+    {
+      "name": "compose",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 140.64,
+      "started": "2026-11-25T07:23:40.013798+00:00",
+      "finished": "2026-11-25T07:26:00.651643+00:00"
+    },
+    {
+      "name": "native",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_native_contracts.py",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/floating-extension/verification-sync-final-20261125/native-contracts.json"
+      ],
+      "exit_code": 0,
+      "seconds": 3.01,
+      "started": "2026-11-25T07:26:00.657953+00:00",
+      "finished": "2026-11-25T07:26:03.667936+00:00"
+    },
+    {
+      "name": "project-final",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 81.5,
+      "started": "2026-11-25T07:26:03.669583+00:00",
+      "finished": "2026-11-25T07:27:25.170662+00:00"
+    }
+  ],
+  "input_count": 1239,
+  "inputs_unchanged": true,
+  "all_passed": true
+}
