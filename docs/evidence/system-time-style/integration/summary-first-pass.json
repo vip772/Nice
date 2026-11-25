@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "name": "message-sdk",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_message_details.py"
+      ],
+      "exit_code": 0,
+      "seconds": 142.73
+    },
+    {
+      "name": "floating-header",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-time-integration-118/sdk",
+        "--work",
+        "/tmp/nice-time-integration-118/header"
+      ],
+      "exit_code": 0,
+      "seconds": 50.49
+    },
+    {
+      "name": "floating-runtime",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-time-integration-118/sdk"
+      ],
+      "exit_code": 0,
+      "seconds": 25.72
+    },
+    {
+      "name": "floating-install",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-time-integration-118/sdk",
+        "--work",
+        "/tmp/nice-time-integration-118/install"
+      ],
+      "exit_code": 0,
+      "seconds": 52.26
+    },
+    {
+      "name": "compose",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit_code": 0,
+      "seconds": 132.58
+    },
+    {
+      "name": "native",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_floating_native_contracts.py",
+        "--output",
+        "/root/Nice/docs/evidence/system-time-style/integration/native-contracts.json"
+      ],
+      "exit_code": 1,
+      "seconds": 2.82
+    }
+  ],
+  "input_count": 1250,
+  "inputs_unchanged": true,
+  "all_passed": false,
+  "base": "aec157c5477cfc36166399b3dfad5eb7657f1274"
+}

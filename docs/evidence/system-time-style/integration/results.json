@@ -1,0 +1,86 @@
+[
+  {
+    "name": "message-sdk",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_message_details.py"
+    ],
+    "exit_code": 0,
+    "seconds": 142.73
+  },
+  {
+    "name": "floating-header",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_floating_header.py",
+      "--sdk",
+      "/tmp/nice-time-integration-118/sdk",
+      "--work",
+      "/tmp/nice-time-integration-118/header"
+    ],
+    "exit_code": 0,
+    "seconds": 50.49
+  },
+  {
+    "name": "floating-runtime",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_floating_runtime.py",
+      "--sdk",
+      "/tmp/nice-time-integration-118/sdk"
+    ],
+    "exit_code": 0,
+    "seconds": 25.72
+  },
+  {
+    "name": "floating-install",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_floating_install.py",
+      "--sdk",
+      "/tmp/nice-time-integration-118/sdk",
+      "--work",
+      "/tmp/nice-time-integration-118/install"
+    ],
+    "exit_code": 0,
+    "seconds": 52.26
+  },
+  {
+    "name": "compose",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "exit_code": 0,
+    "seconds": 132.58
+  },
+  {
+    "name": "native",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_floating_native_contracts.py",
+      "--parser-jar",
+      "/root/.gradle/caches/modules-2/files-2.1/com.android.tools.smali/smali-dexlib2/3.0.9/ce8ab6d577bf076a67614c92157e92122b539dc3/smali-dexlib2-3.0.9.jar:/root/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-android/2de535c561afd432141f58466649f637d201eabe/guava-33.5.0-android.jar:/root/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar",
+      "--output",
+      "/root/Nice/docs/evidence/system-time-style/integration/native-contracts.json"
+    ],
+    "exit_code": 0,
+    "seconds": 6.48
+  },
+  {
+    "name": "project",
+    "command": [
+      "python3",
+      "-u",
+      "scripts/check_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 112.21
+  }
+]

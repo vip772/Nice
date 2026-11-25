@@ -64,6 +64,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ProfileExtensionSettings.ID,
                         context -> com.nice.mm.runtime.features.profile.ProfileExtensionFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.ChatTimeStyleSettings.ID,
+                        context -> com.nice.mm.runtime.features.chattime.ChatTimeStyleFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageDetailsSettings.ID,
                         context -> com.nice.mm.runtime.features.message.MessageDetailsFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.AutoCacheSettings.ID,

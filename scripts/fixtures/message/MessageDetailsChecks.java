@@ -21,7 +21,7 @@ import java.util.concurrent.*;
 public final class MessageDetailsChecks {
     private static final Application APP = new Application();
     private static final String ID = MessageDetailsSettings.ID;
-    private static final List<String> RELATED = List.of("mention_extension", "anti_recall");
+    private static final List<String> RELATED = List.of("mention_extension", "anti_recall", "chat_time_style");
     private static void check(boolean value, String label) { if (!value) throw new AssertionError(label); }
     private static class Session implements AutoCloseable {
         final List<Throwable> errors = new CopyOnWriteArrayList<>();
@@ -39,11 +39,16 @@ public final class MessageDetailsChecks {
                     context=c;MessageDetailsFeature.install(c,APP);
                     // Retrieve the generation's real runtime through its cache ownership anchor.
                 });
+                case "chat_time_style" -> registry.register(definition,c->com.nice.mm.runtime.features.chattime.ChatTimeStyleFeature.install(c,APP));
                 case "mention_extension" -> registry.register(definition,c->MentionExtensionFeature.install(c,APP));
                 case "anti_recall" -> registry.register(definition,c->AntiRecallFeature.install(c,APP));
             }
         }
         void set(String id, boolean enabled) throws Exception {
+            if(id.equals("chat_time_style")) {
+                values.put(ChatTimeStyleSettings.ENABLED.id(),enabled);
+                values.put(ChatTimeStyleSettings.MODE.id(), enabled ? "custom" : "original");
+            }
             if(id.equals(ID))values.put(MessageDetailsSettings.ENABLED.id(),enabled);
             if(id.equals("mention_extension")) {
                 values.put(MentionExtensionSettings.ENABLED.id(),enabled);
@@ -68,7 +73,7 @@ public final class MessageDetailsChecks {
         void healthy() {
             for(var error:errors)error.printStackTrace();
             check(errors.isEmpty(),"Unexpected errors "+errors+" states="+registry.states());
-            for(String id:List.of(ID,"mention_extension","anti_recall")) {
+            for(String id:List.of(ID,"mention_extension","anti_recall","chat_time_style")) {
                 var d=FeatureDefinitions.all().stream().filter(v->v.id().equals(id)).findFirst().orElseThrow();
                 check(registry.states().get(id).equals(d.enabledIn(values)?"ENABLED":"DISABLED"),"State "+id+registry.states());
             }
@@ -98,7 +103,7 @@ public final class MessageDetailsChecks {
             s.values.put(MessageDetailsSettings.TEXT_SIZE.id(),14);s.apply();s.healthy();
             s.set(ID,false);s.healthy();check(nativeHooks.containsKey(xl5.g.class.getMethod("h",vv5.s0.class,vv5.c.class,int.class,int.class,boolean.class,List.class)),"Recall native bind survives details reconfiguration/close");
         }
-        System.out.println("PASS real message/mention/recall installers, single and combined, both enable/close orders, config reinstall, 160 message reopen cycles and zero managed residue");
+        System.out.println("PASS real message/mention/recall installers, single and combined, both enable/close orders, config reinstall, 240 message reopen cycles and zero managed residue");
     }
     private static void rollback() throws Exception {
         for(int position=1;position<=5;position++)try(var s=new Session()) {

@@ -1,3 +1,5 @@
+> 1.0.118 系统时间样式：仅新增 chat_time_style 对已审查 xl5.g.h 消息绑定目标的成功订阅资格，复用原物理 Hook；消息详情外层和防撤回成功回调、独立关闭及失败恢复保持。未扩其他目标白名单或全局额度。整合远端 aec157c 的悬浮输入框／分体标题栏修复，五个远端 floating/monet 生产文件保持一致。当前工作树 SDK、消息与悬浮关联验证及实机边界见[整合交付](evidence/system-time-style/DELIVERY.md)。
+
 > 1.0.117 悬浮实机反馈修复：既有Hook签名、阶段与预算保持；标题栏分体缓存补左／中／右子视图归属失效检查。输入框定位完整3180 APK中的`C:int`，反射捕获前取得独立有界导航背景claim，仅暂停莫奈NAVIGATION_BACKGROUND，不接管顶部状态栏或Window颜色；恢复失败保留claim，失败交接本代不重新捕获，关闭清债后新代重试。真实莫奈消费者及输入框／账本／共享管理器、旧失败与验证范围见[本轮修复](evidence/floating-extension/device-repair-20261125/REVIEW.md)，ART／像素／触摸与长期性能待实机复测。
 
 > 1.0.116 悬浮扩展：标题栏／输入框是独立默认关闭功能。专用共享仅准入 `ChatFooter.onAttachedToWindow():void`、`ChattingUILayout.fitSystemWindows(Rect):boolean` 与实际继承声明 `KeyboardLinearLayout.onLayout(boolean,int,int,int,int):void`；按标题栏→输入框包装并保留沉浸／快捷引用成功观察，宿主至多执行一次，失败及关闭后迟到回调语义不变。背景／系统栏／列表间距经专用所有权交接，补齐 setter 写前／写后失败、实际沉浸 underlay 状态保留和批量恢复隔离；保留远端最新莫奈首显修复与预算。精确目标、全部直接消费者、双顺序启停及失败对照见[本地审查](evidence/floating-extension/REVIEW.md)和[整合交付](evidence/floating-extension/DELIVERY.md)，ART／像素／触摸与长期性能仍待验收。

@@ -11,6 +11,10 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            ChatTimeStyleSettings.ID, ChatTimeStyleSettings.TITLE, "聊天功能 系统时间样式 会话时间样式 聊天时间 自定义时间 隐藏时间 时间格式",
+            ChatTimeStyleSettings.ROUTE, ChatTimeStyleSettings.ENABLED, ChatTimeStyleSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 6,
+            new FeatureBudget(0, 3, 2, 0, 0, 1, 1024 * 1024, 1, 1, 0)), new FeatureDefinition(
             MonetSettings.ID, MonetSettings.TITLE, "美化功能 莫奈取色 动态配色 系统壁纸 自定义主题色 微信控件",
             MonetSettings.ROUTE, MonetSettings.ENABLED, MonetSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 62,

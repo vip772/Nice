@@ -1,0 +1,40 @@
+{
+  "feature_id": "chat_time_style",
+  "version": "1.0.117",
+  "version_code": 126,
+  "branch": "dev",
+  "head": "460b859c1bf6a41301eccd312ce5d63c5a623565",
+  "source_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_checklist": "3/3",
+  "local_checks": [
+    {
+      "log": "project-final.log",
+      "result": "passed",
+      "completion_marker": "PASS: no launcher or LSP settings entry",
+      "sha256": "9259f33fbedf9cf729164b5f9b1bc33b9c83526d2bd76169b59c723b9f158e90"
+    },
+    {
+      "log": "behavior-final.log",
+      "result": "passed",
+      "completion_marker": "PASS production message-details lifecycle",
+      "sha256": "897c3fafea5a0d3d7a4ef7ae5b9716879ae33b9bb8f1748cdca64e4137639f28"
+    },
+    {
+      "log": "ui-sdk.log",
+      "result": "passed",
+      "completion_marker": "PASS real SettingsModel and all setting UI/routes",
+      "sha256": "86a0891629385069246e4080d2bfe2d04558a5c2e42146b2fbb4cf00c0153ea6"
+    }
+  ],
+  "frozen_inputs": 1243,
+  "frozen_input_drift": [],
+  "diff_check": "passed",
+  "staged_files": 0,
+  "committed": false,
+  "pushed": false,
+  "gradle_run": false,
+  "apk_built": false,
+  "device_acceptance": "pending",
+  "art_r8": "pending",
+  "long_term_performance": "pending"
+}

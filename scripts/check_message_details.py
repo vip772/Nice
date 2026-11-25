@@ -148,7 +148,7 @@ def run(work):
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     runtime_cp = os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar') + ':' + cp
-    for suite in ('ModificationBudgetChecks', 'ChatBindingChecks', 'MessageDetailsChecks'):
+    for suite in ('ModificationBudgetChecks', 'ChatBindingChecks', 'MessageDetailsChecks', 'SystemTimeStyleChecks'):
         command = ['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work),
                    '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                    'com.nice.mm.runtime.' + suite]

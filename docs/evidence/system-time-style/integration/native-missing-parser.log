@@ -1,0 +1,94 @@
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:3: error: package com.android.tools.smali.dexlib2 does not exist
+import com.android.tools.smali.dexlib2.*;import com.android.tools.smali.dexlib2.iface.*;
+^
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:3: error: package com.android.tools.smali.dexlib2.iface does not exist
+import com.android.tools.smali.dexlib2.*;import com.android.tools.smali.dexlib2.iface.*;
+                                         ^
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:4: error: package com.android.tools.smali.dexlib2.iface.instruction does not exist
+import com.android.tools.smali.dexlib2.iface.instruction.*;
+^
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:5: error: package com.android.tools.smali.dexlib2.iface.reference does not exist
+import com.android.tools.smali.dexlib2.iface.reference.*;
+^
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:15: error: cannot find symbol
+   var container=DexFileFactory.loadDexContainer(new File(args[x]),Opcodes.getDefault());
+                 ^
+  symbol:   variable DexFileFactory
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:15: error: cannot find symbol
+   var container=DexFileFactory.loadDexContainer(new File(args[x]),Opcodes.getDefault());
+                                                                   ^
+  symbol:   variable Opcodes
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:16: error: cannot find symbol
+   for(String entry:container.getDexEntryNames())for(ClassDef type:container.getEntry(entry).getDexFile().getClasses()){
+                                                     ^
+  symbol:   class ClassDef
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:20: error: cannot find symbol
+    List<String> declared=new ArrayList<>();for(Field f:type.getFields()){
+                                                ^
+  symbol:   class Field
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:28: error: cannot find symbol
+    for(Method m:type.getMethods())if(wanted.containsKey(m.toString())){
+        ^
+  symbol:   class Method
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:33: error: cannot find symbol
+      List<Opcode> ops=new ArrayList<>();List<String> refs=new ArrayList<>();
+           ^
+  symbol:   class Opcode
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:34: error: cannot find symbol
+      for(Instruction i:m.getImplementation().getInstructions()){
+          ^
+  symbol:   class Instruction
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:36: error: cannot find symbol
+       if(i instanceof ReferenceInstruction r && r.getReference() instanceof FieldReference f)refs.add(f.toString());
+                       ^
+  symbol:   class ReferenceInstruction
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:36: error: cannot find symbol
+       if(i instanceof ReferenceInstruction r && r.getReference() instanceof FieldReference f)refs.add(f.toString());
+                                                                             ^
+  symbol:   class FieldReference
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:38: error: cannot find symbol
+      var expected=m.getName().startsWith("get")?List.of(Opcode.IGET,Opcode.RETURN):List.of(Opcode.IPUT,Opcode.RETURN_VOID);
+                                                         ^
+  symbol:   variable Opcode
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:38: error: cannot find symbol
+      var expected=m.getName().startsWith("get")?List.of(Opcode.IGET,Opcode.RETURN):List.of(Opcode.IPUT,Opcode.RETURN_VOID);
+                                                                     ^
+  symbol:   variable Opcode
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:38: error: cannot find symbol
+      var expected=m.getName().startsWith("get")?List.of(Opcode.IGET,Opcode.RETURN):List.of(Opcode.IPUT,Opcode.RETURN_VOID);
+                                                                                            ^
+  symbol:   variable Opcode
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:38: error: cannot find symbol
+      var expected=m.getName().startsWith("get")?List.of(Opcode.IGET,Opcode.RETURN):List.of(Opcode.IPUT,Opcode.RETURN_VOID);
+                                                                                                        ^
+  symbol:   variable Opcode
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:44: error: cannot find symbol
+      for(Instruction i:m.getImplementation().getInstructions())if(i.getOpcode().name().startsWith("IPUT")&&i instanceof ReferenceInstruction r)
+          ^
+  symbol:   class Instruction
+  location: class FloatingNativeContracts
+/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java:44: error: cannot find symbol
+      for(Instruction i:m.getImplementation().getInstructions())if(i.getOpcode().name().startsWith("IPUT")&&i instanceof ReferenceInstruction r)
+                                                                                                                         ^
+  symbol:   class ReferenceInstruction
+  location: class FloatingNativeContracts
+19 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_floating_native_contracts.py", line 121, in <module>
+    subprocess.run(['javac', '-cp', str(a.parser_jar), str(out / 'FloatingNativeContracts.java')], check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '-cp', '/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar', '/tmp/nice-floating-native-v6f_ef4c/FloatingNativeContracts.java']' returned non-zero exit status 1.

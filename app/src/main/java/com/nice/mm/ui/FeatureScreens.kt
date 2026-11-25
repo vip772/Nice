@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MemberTitleSettings
 import com.nice.mm.core.feature.MentionExtensionSettings
@@ -18,6 +19,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == ChatTimeStyleSettings.ROUTE || route == ChatTimeStyleSettings.ROUTE + "/format") {
+            ChatTimeStylePage(model, route.endsWith("/format"), navigate)
+            return
+        }
         if (SnsFakeNavigation.owns(route)) {
             SnsFakePage(model, route, navigate)
             return
@@ -173,7 +178,8 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
             } else if (category == Categories.CHAT) {
-                listOf(QuickReadSettings.ROUTE to QuickReadSettings.TITLE,
+                listOf(ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
+                    QuickReadSettings.ROUTE to QuickReadSettings.TITLE,
                     RemoveRestrictionsSettings.ROUTE to RemoveRestrictionsSettings.TITLE).forEach { (target, title) ->
                     OutlinedCard(onClick = { navigate(target) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)

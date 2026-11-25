@@ -1,0 +1,15 @@
+Exception in thread "main" java.lang.ExceptionInInitializerError
+	at com.nice.mm.core.config.ConfigSchema.standard(ConfigSchema.java:23)
+	at com.nice.mm.core.FloatingExtensionSettingChecks.<clinit>(FloatingExtensionSettingChecks.java:25)
+Caused by: java.lang.IllegalArgumentException: Declared runtime envelope exceeded
+	at com.nice.mm.core.feature.FeatureResourcePlan.requireTotal(FeatureResourcePlan.java:36)
+	at com.nice.mm.core.feature.FeatureResourcePlan.<init>(FeatureResourcePlan.java:29)
+	at com.nice.mm.core.feature.FeatureDefinitions.<clinit>(FeatureDefinitions.java:147)
+	... 2 more
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 32, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-cvdhiu85', 'com.nice.mm.core.FloatingExtensionSettingChecks']' returned non-zero exit status 1.
