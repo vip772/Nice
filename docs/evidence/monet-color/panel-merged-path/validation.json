@@ -1,0 +1,95 @@
+{
+  "version": "1.0.115",
+  "versionCode": 124,
+  "baseline": "d26c8505a09a4e9a6ff164b4efb47141ccc4c4d1",
+  "checks": [
+    {
+      "name": "project-confirmed",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "seconds": 105.78,
+      "inputsUnchanged": true,
+      "logSha256": "e2594a1072425f4eb97459d14361fb95b821dbdb4950f0fa79c7e213f88bd614",
+      "localLog": "/tmp/nice-panel-115-review/project-confirmed.log"
+    },
+    {
+      "name": "sdk-final",
+      "command": [
+        "python3",
+        "scripts/check_monet_integration.py",
+        "--deps",
+        "/tmp/nice-monet-sdkdeps-110",
+        "--work",
+        "/tmp/nice-panel-115-review/sdk"
+      ],
+      "exitCode": 0,
+      "seconds": 183.93,
+      "inputsUnchanged": true,
+      "logSha256": "fa6804be6e98270d6979e79bf5ae6a6045287750efa0ada1dd6e28abd942f4af",
+      "localLog": "/tmp/nice-panel-115-review/sdk-final.log"
+    },
+    {
+      "name": "first-visible-confirmed",
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--first-visible",
+        "all"
+      ],
+      "exitCode": 0,
+      "seconds": 14.86,
+      "inputsUnchanged": true,
+      "logSha256": "7a6bf011edb1829df65014eeb057713c0d0e373b017a7abcbdecde99387d1715",
+      "localLog": "/tmp/nice-panel-115-review/first-visible-confirmed.log"
+    }
+  ],
+  "sourceInputsSha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "c35ace388896876ae030419962bcfc7183aa692b157d1b03400709d1903dea42",
+    "scripts/fixtures/monet/MonetFirstVisibleChecks.java": "25c8e1b2a32438717d5ddebdc0fa8819daff3c6ffe22a823779d2eb1f936053b",
+    "app/build.gradle.kts": "84985a5212d546e7ec734d8fdb080cf77847b15bcf7bb8aebdd810c58214d285"
+  },
+  "integration": {
+    "inputCount": 1116,
+    "changedInputs": [],
+    "productionJava": 418,
+    "productionKotlin": 228,
+    "boundaries": [
+      "No Gradle/APK",
+      "No raw host DEX revalidation",
+      "JVM platform/native doubles",
+      "No ART/pixels/device performance acceptance"
+    ]
+  },
+  "diffCheckExitCode": 0,
+  "baselineFailure": {
+    "command": [
+      "python3",
+      "scripts/check_monet.py",
+      "--first-visible",
+      "emoji-panel"
+    ],
+    "production": "unmodified baseline working-tree production before fix; added merged-path fixture",
+    "assertion": "merged emoji show crosses clipped ancestor on first draw",
+    "log": "baseline-emoji.txt",
+    "limit": "fixture later added unrelated offscreen sibling/direct mounted child assertions; this is not a device root-cause replay"
+  },
+  "excludedOldEvidence": "first-visible-final.exit and overwritten first-visible-final.log are not used as a matched success record",
+  "deviceEvidence": {
+    "installedVersion": "1.0.114",
+    "pid": 26459,
+    "session": "1795586597049",
+    "installedApkSha256": "82b2316dd8326b8bf900a8dfe26e6c8f8822d9e9feb547350d13f4808bdd8a68",
+    "observed": "show/accept/refresh/enqueue reached; first batch omitted emoji panel; first color write about 4.154 seconds later; plus was colored on switching",
+    "limit": "no pixel capture or identity of clipped ancestor; not proof of the unique device cause"
+  },
+  "acceptance": {
+    "sourceChecks": "passed",
+    "localGradleApk": "not run per project rules",
+    "ci": "not monitored",
+    "fixedVersionDevice": "pending",
+    "ART_R8_pixels_performance": "pending"
+  }
+}

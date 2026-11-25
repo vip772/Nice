@@ -302,6 +302,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private record ShapePlans(MonetDrawableTheme.Plan background, MonetDrawableTheme.Plan foreground) { }
     private final IdentityHashMap<View, ShapePlans> batchShapePlans = new IdentityHashMap<>();
     private final IdentityHashMap<View, Boolean> batchChatPath = new IdentityHashMap<>(MAX_DEPTH);
+    private final IdentityHashMap<View, Boolean> batchPanelPath = new IdentityHashMap<>(MAX_DEPTH);
     private final MonetDrawableTheme drawableTheme = new MonetDrawableTheme();
     private final MonetBackgroundColors backgroundColors;
     // zk.f supplies opaque SRC_ATOP filters and keeps alpha on the drawable. Equality is
@@ -2940,6 +2941,45 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 || walletKeyboardType != null && walletKeyboardType.isInstance(view);
     }
 
+    /** Preserve the route to a shown panel when its dirty root merges into a clipped ancestor. */
+    private int preparePanelPaths(View decor) {
+        int inspected = addPanelPaths(pendingEmojiVisibility, decor, 0);
+        return inspected < 0 ? -1 : addPanelPaths(pendingAppPanelVisibility, decor, inspected);
+    }
+    private int addPanelPaths(ArrayList<WeakReference<View>> panels, View decor, int inspected) {
+        for (var iterator = panels.iterator(); iterator.hasNext();) {
+            View panel = iterator.next().get();
+            if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()) { iterator.remove(); continue; }
+            if (panel.getRootView() != decor || !revealSurfaceRoot(panel) || foreign(panel)) continue;
+            boolean queued = false;
+            for (Root root : roots) {
+                View first = root.view.get();
+                if (!root.retiring && root.windowRoot.get() == decor && first != null
+                        && withinWindow(panel, first)) { queued = true; break; }
+            }
+            if (!queued) continue;
+            View current = panel;
+            for (int depth = 0; current != null && depth < MAX_DEPTH; depth++) {
+                if (++inspected > MAX_TRAVERSAL) return -1;
+                if (batchPanelPath.containsKey(current)) break;
+                if (batchPanelPath.size() == MAX_DEPTH) return -1;
+                batchPanelPath.put(current, Boolean.TRUE);
+                if (current == decor) break;
+                current = current.getParent() instanceof View parent ? parent : null;
+            }
+        }
+        return inspected;
+    }
+    private boolean revealedPanelAncestor(View view, View decor) {
+        if (pendingEmojiVisibility.isEmpty() && pendingAppPanelVisibility.isEmpty()) return revealSurfaceRoot(view);
+        // A reused adapter child can be queued directly, without walking through its panel root.
+        for (int depth = 0; view != null && depth < MAX_DEPTH; depth++) {
+            if (revealSurfaceRoot(view)) return true;
+            if (view == decor) break;
+            view = view.getParent() instanceof View parent ? parent : null;
+        }
+        return false;
+    }
     private boolean drawBatch(Bars owner) {
         if (drawingBatch) return false;
         Activity activity = owner.activity.get();
@@ -2952,7 +2992,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         batchWindow = owner;
         try {
             int inspected = prepareMountedChats(owner, decor);
-            boolean overflow = inspected < 0;
+            int panelInspected = preparePanelPaths(decor);
+            boolean overflow = inspected < 0 || panelInspected < 0;
+            if (!overflow) {
+                inspected += panelInspected;
+                overflow = inspected > MAX_TRAVERSAL;
+            }
             ViewGroup chat = bubbles && text && owner.layoutChatList != null ? owner.layoutChatList.get() : null;
             if (chat != null && (!chat.isAttachedToWindow() || chat.getRootView() != decor || !chat.isShown() || foreign(chat))) chat = null;
             if (chat != null && !addChatPath(chat, decor)) overflow = true;
@@ -2981,7 +3026,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     if (ancestor == decor) break;
                     ancestor = ancestor.getParent() instanceof View parent ? parent : null;
                 }
-                traversal[0].set(first, chatRoot, revealSurfaceRoot(first));
+                traversal[0].set(first, chatRoot, revealedPanelAncestor(first, decor));
                 while (depth > 0) {
                     Node node = traversal[depth - 1];
                     if (node.child == -1) {
@@ -3001,7 +3046,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         // Only traverse clipped ancestors on the exact path to this verified list;
                         // their backgrounds and unrelated clipped branches retain normal clipping.
                         boolean chatPath = shown && !visible && batchChatPath.containsKey(node.view);
-                        if (!shown || !visible && !node.chat && !chatPath) {
+                        boolean panelPath = shown && !visible && batchPanelPath.containsKey(node.view);
+                        if (!shown || !visible && !node.chat && !chatPath && !panelPath) {
                             traceView(MonetTrace.BATCH, shown ? "target_clipped" : "target_hidden", node.view, null);
                             rememberClipped(owner, node.view, shown);
                             node.view = null; depth--; continue;
@@ -3068,6 +3114,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             batchRoots.clear();
             batchShapePlans.clear();
             batchChatPath.clear();
+            batchPanelPath.clear();
             for (Node node : traversal) node.view = null;
             owner.clipRootScan = false;
             owner.clipRootSeen = false;

@@ -1,3 +1,4 @@
+> 1.0.115聊天面板合并路径：仅改变MonetServices批遍历，不新增／替换Hook，不变更成功观察阶段、共享目标、预算或公共适配器。沿用已登记面板弱引用及同窗待处理根；背景／系统栏交接与原生后写比较恢复保持，关联SDK检查覆盖真实共享管理器和沉浸消费者。命令结果及实机边界见[审查记录](evidence/monet-color/panel-merged-path/REVIEW.md)。
 # 1.0.112 莫奈首次显示：对精确识别的微信加号／表情／支付键盘子树，在入场裁剪期间仅为attached+shown节点预先应用颜色；另由FeatureContext管理View.setVisibility(I)V成功观察，仅在待处理支付键盘时捕获其后代VISIBLE写入并重入原窗口队列。普通离屏／隐藏节点仍遵循原筛选；弱引用有界并在关闭清理。31修改／26after／60句柄／62资源槽，4MiB及绘制额度不扩。用户对1.0.111的失败反馈、旧日志证据范围和本轮本地验证边界见[审查记录](evidence/monet-color/delayed-surface-trace/REVIEW.md)；新版实机仍待验收，不运行Gradle/APK。
 
 > 1.0.109聊天面板首次显示：莫奈 `ChatFooter.setAppPanelVisible(I)V` 与 `ChatFooterPanel.setVisibility(I)V` 两条精确成功观察经FeatureContext管理；仅已登记聊天窗口中的已附着面板在原生成功后入队，宿主参数／结果／异常及至多一次执行保持。复用已有 `ViewGroup.attachViewToParent(View,int,LayoutParams):void` 修改包装补识别面板适配器子项，无新增平台Hook/共享白名单。预算31修改／21after／55句柄／57会话槽、恢复账本与单任务槽边界、旧版真实失败对照和实机性能待验见[本轮审查](evidence/monet-color/chat-panels-109/REVIEW.md)。

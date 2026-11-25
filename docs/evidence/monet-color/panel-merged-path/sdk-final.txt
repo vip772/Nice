@@ -1,0 +1,21 @@
+PASS all production SDK/API102 types without production substitutions
+PASS 40 production live image configuration changes retain same owner/renderer; monotonic revision, 20 no-op snapshots and zero residual resources
+PASS actual Application resume/destroy forwards to renderer, independently of cold singleton timing
+PASS exact native chat/footer observers share with full immersive installer: both enable/close orders, 80 cycles, no conflict or owner cleanup interference
+PASS actual immersive/side/swipe production installers: both start/close orders, 80 cycles, real bound-row left quote and footer/chat lifecycle; full right-repeat media suite checked separately
+PASS 40 queued image cancellations retain only running work and cannot exhaust task capacity
+PASS production PNG read/decode/drawable path: cold existing launcher, 20 replacements, old-frame retention, stale-result rejection, mid-load tab switch, 20 page returns and disable restoration; codec/platform bodies are JVM fixtures
+PASS resources registered after close release immediately; failed cleanup remains retryable
+PASS first image late-install failure reports original cause, fails only immersive, preserves side owner and recovers with same configuration
+PASS actual immersive/message/side/swipe/mention/recall installers with inherited native dispatch: both install/close orders, 80 cycles and zero managed residue
+PASS touch sharing limited to exact ViewGroup dispatch and two reviewed owners
+PASS 40 background/return cycles with four native-named page/list opaque rewrites, recycled bitmap reload, images on all four tabs, unchanged owner and message-details state; Android elapsed time/pixels remain device-only
+PASS 20 cold owners preheat distinct home/chat before entry; occupied worker cannot delay synchronous chat component/layout attachment; no native-image blanking before host readiness; opacity/no-op reference reuse and independent close
+PASS CHAT cold-read nonblocking fallback, newer image/close/exit late-result isolation and identical-reference decode deduplication
+PASS first-chat and existing resume/shared consumers; JVM boundaries, not ART/pixels
+PASS retained 3180 declaration: LauncherUIBottomTabView.setTo(int):void instance/public; raw DEX is not revalidated
+PASS constructor Executable through production FeatureContext/RuntimeServices/API102: 20 generations, receiver/args, host once, success-only callback, original exception, late call and release; Chain remains a JVM double
+PASS real RuntimeServices/FeatureContext setTo + setBackgroundDrawable + setBackgroundColor sharing: both install/close orders x20, five physical hooks/ten independent subscriptions, exact integer/Drawable/Bitmap/null arguments, read-only callbacks, host once per target, native failure identity/no notification, independent close and late-generation silence
+PASS five-target failed last unhook retains phase/generic/physical reservations, blocks takeover and stays inert until control retry; retry releases all budgets and reopens; each of five native install positions x both owners rolls back and reopens with zero residue
+PASS actual current core and RuntimeServices exact-target after sharing; no Gradle/APK/device/CI operation
+PASS full SDK/API102 types, existing immersive consumers and exact-target sharing; inputs unchanged

@@ -1,0 +1,8 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS emoji panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close
+PASS emoji late child visibility: hidden on first scan, recolored after native VISIBLE event
+Exception in thread "main" java.lang.AssertionError: merged emoji show crosses clipped ancestor on first draw
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetFirstVisibleChecks.mergedPanelPath(MonetFirstVisibleChecks.java:245)
+	at com.nice.mm.runtime.host.monet.MonetFirstVisibleChecks.main(MonetFirstVisibleChecks.java:46)

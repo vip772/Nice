@@ -41,9 +41,9 @@ public final class MonetFirstVisibleChecks {
             case "hidden" -> hidden();
             case "quota" -> quota();
             case "boundaries" -> boundaries();
-            case "panels" -> { panel(false); panel(true); plusLateVisibility(); emojiLateVisibility(); panelBoundaries(); }
-            case "plus-panel" -> { panel(false); plusLateVisibility(); }
-            case "emoji-panel" -> { panel(true); emojiLateVisibility(); }
+            case "panels" -> { panel(false); panel(true); plusLateVisibility(); emojiLateVisibility(); mergedPanelPaths(); panelBoundaries(); }
+            case "plus-panel" -> { panel(false); plusLateVisibility(); mergedPanelPath(false); }
+            case "emoji-panel" -> { panel(true); emojiLateVisibility(); mergedPanelPath(true); }
             case "panel-boundaries" -> panelBoundaries();
             default -> throw new IllegalArgumentException("unknown suite");
         }
@@ -222,6 +222,47 @@ public final class MonetFirstVisibleChecks {
         }
         System.out.println("PASS " + (emoji ? "emoji" : "plus") + " panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close");
     }
+    private static void mergedPanelPaths() {
+        mergedPanelPath(false); mergedPanelPath(true);
+    }
+    /** Queue coalescing must preserve a real show event through a clipped ancestor. */
+    private static void mergedPanelPath(boolean emoji) {
+        for (int cycle = 0; cycle < 20; cycle++) try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var chat = new ChattingUILayout(c.activity); chat.setId(0x7f0a49c5); c.root.addView(chat);
+            var entrance = new ViewGroup(c.activity); chat.addView(entrance);
+            Panel panel = panel(c, emoji, entrance);
+            var page = new ViewGroup(c.activity); panel.view.addView(page);
+            var label = new TextView(c.activity); label.setTextColor(0xff000000); page.addView(label);
+            var unrelated = new TextView(c.activity); unrelated.setTextColor(0xff000000); unrelated.fixtureOffscreen = true; entrance.addView(unrelated);
+            var hidden = new TextView(c.activity); hidden.setTextColor(0xff000000);
+            hidden.setVisibility(View.GONE); page.addView(hidden);
+            c.enable(); c.root.getViewTreeObserver().draw();
+            entrance.fixtureOffscreen = true; unrelated.fixtureOffscreen = true;
+            entrance.setBackground(new ColorDrawable(0xffededed)); // ancestor queue owns the show request
+            panel.show.run();
+            c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(panel.view) == PALETTE.color(Role.BACKGROUND)
+                    && MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE),
+                    "merged " + (emoji ? "emoji" : "plus") + " show crosses clipped ancestor on first draw");
+            check(MonetRuntimeChecks.color(entrance) == 0xffededed, "path traversal does not recolor clipped ancestor");
+            check(MonetRuntimeChecks.text(unrelated) == 0xff000000 && MonetRuntimeChecks.text(hidden) == 0xff000000,
+                    "path does not admit unrelated clipped siblings or hidden panel children");
+            var reused = new View(c.activity); reused.setBackground(new ColorDrawable(0xffededed));
+            reused.fixtureOffscreen = true; page.fixtureAttachView(reused);
+            c.root.getViewTreeObserver().draw();
+            check(MonetRuntimeChecks.color(reused) == PALETTE.color(Role.BACKGROUND),
+                    "direct adapter child inherits its revealed panel rule through clipped ancestors");
+            int reads = label.fixtureVisibleRectReads;
+            for (int frame = 0; frame < 120; frame++) c.root.getViewTreeObserver().draw();
+            check(label.fixtureVisibleRectReads == reads && Handler.pending() == 0, "stable panel never retries clean frames");
+            c.disable();
+            check(MonetRuntimeChecks.color(panel.view) == 0xffededed && MonetRuntimeChecks.text(label) == 0xff000000,
+                    "merged panel close restores native colors and releases paths");
+        }
+        System.out.println("PASS merged clipped-ancestor " + (emoji ? "emoji" : "plus") + " path: 20 lifecycles, hidden/sibling isolation, stable frames, close");
+    }
+
     private static void plusLateVisibility() {
         try (var c = new MonetRuntimeChecks.Case()) {
             settings(c);
