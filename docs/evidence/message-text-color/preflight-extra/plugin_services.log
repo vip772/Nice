@@ -1,0 +1,15 @@
+PASS automatic startup without legacy flag, 20 rapid off/on generations, status push/dedup/unsubscribe/client death, selected removal and delete holds until worker death (Android/IPC doubles)
+PASS management ownership: single initial snapshot, old unsubscribe/death cannot cancel replacement, close releases client, full-inbox configuration/unsubscribe and deletion timeout preserve files after later worker death (IPC/time doubles)
+PASS mixed host/isolated registry: broker bind failure and binder death preserve trusted host state and real interpreter event; isolated old workers billed until death and reconnected session awaits fresh drained acknowledgement; IPC doubles only
+PASS production host/registry/catalog/task lifecycle: automatic selected start, startup load, missing attachment/removal, worker-before-ready, bounded detached event, recursion suppression, selected removal, old-token denial, reload, drained-before-death hold, broker-death hold, close/retry and 20 cycles (IPC/UI doubles)
+PASS trusted host real interpreter: before/after/replace, host exception recovery, post-proceed script failure at-most-once, 20 owners, 100 removable leases, loop/recursion budget, shutdown and zero hook residue (Android/native doubles)
+PASS real plugin file/config/LRU/path/count budgets, worker rejection, DB bounded cursor closure/database replacement, local HTTP/download/header/overflow/resource release, menu dispatch/20 cycles/partial rollback/unload retry, queued and delayed cancellation; Android/host/native doubles, Dex/JNI and UI device acceptance pending
+PASS production message adapters: native text/image/file signatures, accepted/rejected results, account/database replacement, send exception and copy-cancellation cleanup, existing destination preservation; explicit host doubles, no sends
+PASS production code adapter: DEX header/version/size/endian/signature/checksum, dex-backed Jar rejection/acceptance, SHA cache reuse/tamper/capacity, ELF bitness/ABI, private loader paths and foreign JNI caller rejection; loader double only, no ART/JNI execution
+PASS production UI owner: four-dialog cap, failed attachment, close deduplication, dispatch/dismiss failure retention and retry, late-show suppression, queue overflow and late callbacks; deterministic main queue, no Android windows
+PASS production management with platform off: list/delete and selected refusal; native file selector/wrapper intent, full attachment ZIP, four-archive cache refusal, lazy expiry and undelivered launch cancellation on close; explicit provider/OpenSDK/PendingIntent doubles, no sends
+PASS production plugin broker/isolated services: UID/session authentication, four-slot cap, separate bindings, per-plugin stop/death isolation, shutdown acknowledgement after death, late/dead callbacks, 20 cycles, load/event/unload and watchdog cancellation (platform doubles)
+PASS production isolated-service watchdog requests process exit for a real non-cooperative BeanShell loop; kill syscall is a platform double
+PASS service-body regression with real interpreter; Android Binder/UID/SELinux/kill behavior remains pending device validation
+
+EXIT=0

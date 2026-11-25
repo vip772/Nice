@@ -1,0 +1,15 @@
+{
+  "phase": "pre-integration",
+  "complete": false,
+  "checks": [
+    {
+      "check": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit": 0,
+      "seconds": 116.3
+    }
+  ]
+}

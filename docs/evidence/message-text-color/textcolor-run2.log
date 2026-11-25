@@ -1,0 +1,18 @@
+Note: /tmp/nice-textcolor-messages/textcolor/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS production text colour four selectors, text/link, same bind, gradient and exact baseline/protection restoration
+PASS production partial text/link failures, retry, retained cleanup budget, native install rollback and host-write preservation
+PASS production 128 binding admission/refusal, complete restore and 20 enable/bind/disable cycles
+Exception in thread "main" java.lang.AssertionError: cached null getter uses data fallback
+	at com.nice.mm.runtime.MessageTextColorChecks.check(MessageTextColorChecks.java:27)
+	at com.nice.mm.runtime.MessageTextColorChecks.stateLimitsAndLateCallbacks(MessageTextColorChecks.java:195)
+	at com.nice.mm.runtime.MessageTextColorChecks.main(MessageTextColorChecks.java:203)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_message_text_color.py", line 50, in <module>
+    if args.reuse_message_work: run(args.reuse_message_work,True)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_message_text_color.py", line 43, in run
+    subprocess.run(['java','-cp',str(extra)+':/tmp/join-json-20240303.jar:'+cp,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-textcolor-messages/textcolor:/tmp/join-json-20240303.jar:/tmp/nice-textcolor-messages:/tmp/nice-textcolor-messages/sdk:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar', 'com.nice.mm.runtime.MessageTextColorChecks']' returned non-zero exit status 1.

@@ -40,6 +40,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
                 FLOATING_EXTENSION_ROUTE, com.nice.mm.core.feature.MonetSettings.ROUTE) -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
+            featureRoute == com.nice.mm.core.feature.MessageTextColorSettings.GROUP_ROUTE -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
             featureRoute == MemberTitleSettings.ROUTE ||

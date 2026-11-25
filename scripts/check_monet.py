@@ -105,6 +105,13 @@ def main():
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetUiThemeChecks"], check=True)
         if options.module_theme:
             return 0
+        if not any((options.window_only, options.coverage_only, options.stability,
+                    options.missed_surface, options.chat_presentation, options.performance,
+                    options.first_visible, options.scene_boundary, options.translated_entry,
+                    options.profile_bands, options.bubble_source, options.resource_reuse,
+                    options.transition_lifecycle, options.footer_palette, options.cached_mount,
+                    options.background_ownership, options.deferred_detach)):
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetTextColorHandoffChecks"], check=True)
         if options.deferred_detach:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetDeferredDetachChecks", options.deferred_detach]).returncode
         if options.cached_mount:

@@ -46,19 +46,21 @@ public final class FeatureContextChecks {
             check(owner.size() == 0);
         }
         @Override public <K,V> BudgetCache<K,V> cache(String id) { return new BudgetCache<>(bytes, id, 2); }
-@SuppressWarnings("try")
+        @SuppressWarnings("try")
         @Override public AutoCloseable own(String id, AutoCloseable handle) throws Exception {
             AutoCloseable permit;
             try { permit = handles.reserve(id, 1); }
             catch (RuntimeException failure) { handle.close(); throw failure; }
-            return new AutoCloseable() {
+            return new DeferredCleanup() {
                 private boolean closed;
                 @Override public synchronized void close() throws Exception {
                     if (closed) return;
-                    closed = true;
                     handle.close();
+                    if (handle instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
                     permit.close();
+                    closed = true;
                 }
+                @Override public synchronized boolean cleanupComplete() { return closed; }
             };
         }
         @Override public AutoCloseable observe(Executable method, String id, Consumer<Executable> callback) throws Exception {
@@ -210,6 +212,29 @@ public final class FeatureContextChecks {
             paymentRegistry.close();
             check(paymentRegistry.states().get(AutoRedPacketSettings.ID).equals("DISABLED"));
 
+        }
+        // The real deferred cache API keeps weight reserved through failed/asynchronous cleanup.
+        try (Services services = new Services()) {
+            List<Throwable> failures = new ArrayList<>();
+            FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", failures::add);
+            boolean[] drained = {false};
+            registry.register(definition, context -> {
+                DeferredCleanup owner = new DeferredCleanup() {
+                    public void close() { }
+                    public boolean cleanupComplete() { return drained[0]; }
+                };
+                context.own(owner);
+                context.<String, String>cache(owner).put("retained", "state", 16);
+            });
+            registry.apply(on, 3180);
+            check(services.bytes.used() == 16);
+            registry.close();
+            check(services.bytes.used() == 16 && services.handles.used() == 1);
+            registry.apply(on, 3180);
+            check(services.bytes.used() == 16);
+            drained[0] = true;
+            registry.close(); registry.close();
+            check(services.bytes.used() == 0 && services.handles.used() == 0);
         }
         System.out.println("PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore");
     }

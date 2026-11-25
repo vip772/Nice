@@ -1,0 +1,5 @@
+Note: /tmp/nice-textcolor-messages/textcolor/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS production text colour four selectors, text/link, same bind, gradient and exact baseline/protection restoration
+PASS production partial text/link failures, retry, retained cleanup budget, native install rollback and host-write preservation
+PASS production 128 binding admission/refusal, complete restore and 20 enable/bind/disable cycles

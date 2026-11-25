@@ -1,0 +1,262 @@
+{
+  "source_delivery_checklist": "4/5 at audit time; final Git receipt stored in fixed external delivery directory",
+  "version": "1.0.120 (129)",
+  "base": "45aa8200357ab6a23fa3d103b9c230b64e6286ad",
+  "remote_checked": "45aa8200357ab6a23fa3d103b9c230b64e6286ad",
+  "checks": [
+    {
+      "check": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit": 0,
+      "seconds": 110.0
+    },
+    {
+      "check": "runtime-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "exit": 0,
+      "seconds": 111.7
+    },
+    {
+      "check": "page-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit": 0,
+      "seconds": 124.1
+    },
+    {
+      "check": "messages",
+      "command": [
+        "python3",
+        "scripts/check_message_details.py"
+      ],
+      "exit": 0,
+      "seconds": 123.6
+    },
+    {
+      "check": "textcolor",
+      "command": [
+        "python3",
+        "scripts/check_message_text_color.py",
+        "--reuse-message-work",
+        "/tmp/nice-textcolor-final-messages"
+      ],
+      "exit": 0,
+      "seconds": 20.8
+    },
+    {
+      "check": "monet",
+      "command": [
+        "python3",
+        "scripts/check_monet.py"
+      ],
+      "exit": 0,
+      "seconds": 30.1
+    },
+    {
+      "check": "host-status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "exit": 0,
+      "seconds": 8.9
+    },
+    {
+      "check": "coexistence",
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "exit": 0,
+      "seconds": 139.6
+    },
+    {
+      "check": "plugin-script",
+      "command": [
+        "python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "exit": 0,
+      "seconds": 11.6
+    },
+    {
+      "check": "plugin-services",
+      "command": [
+        "python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "exit": 0,
+      "seconds": 23.5
+    },
+    {
+      "check": "floating-runtime",
+      "command": [
+        "python3",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-textcolor-final-messages/sdk"
+      ],
+      "exit": 0,
+      "seconds": 30.0
+    },
+    {
+      "check": "floating-install",
+      "command": [
+        "python3",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-textcolor-final-messages/sdk",
+        "--work",
+        "/tmp/nice-textcolor-integrated-floating"
+      ],
+      "exit": 0,
+      "seconds": 58.6
+    },
+    {
+      "check": "recovery-signals",
+      "command": [
+        "python3",
+        "scripts/check_host_recovery_signals.py"
+      ],
+      "exit": 0,
+      "seconds": 8.2
+    }
+  ],
+  "all_exit_zero": true,
+  "input_count": 1312,
+  "inputs_stable": true,
+  "diff_check_exit": 0,
+  "sensitive_pattern_hits": [],
+  "local_links_missing": [],
+  "gradle_apk_r8": false,
+  "device_acceptance": false,
+  "files": [
+    "AGENTS.md",
+    "README.md",
+    "app/build.gradle.kts",
+    "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt",
+    "app/src/main/java/com/nice/mm/ui/NiceApp.kt",
+    "app/src/main/java/com/nice/mm/ui/TextColorPage.kt",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureContext.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java",
+    "core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java",
+    "core/src/test/java/com/nice/mm/core/FeatureContextChecks.java",
+    "core/src/test/java/com/nice/mm/core/MessageTextColorSettingChecks.java",
+    "core/src/test/java/com/nice/mm/core/UiFoundationChecks.java",
+    "docs/FEATURE_ONBOARDING.md",
+    "docs/MESSAGE_TEXT_COLOR.md",
+    "docs/evidence/message-text-color/DELIVERY.md",
+    "docs/evidence/message-text-color/REVIEW.md",
+    "docs/evidence/message-text-color/boundaries-expanded.log",
+    "docs/evidence/message-text-color/boundaries-first.log",
+    "docs/evidence/message-text-color/continued-results.json",
+    "docs/evidence/message-text-color/continued-worktree.txt",
+    "docs/evidence/message-text-color/current-checks.json",
+    "docs/evidence/message-text-color/current-driver.log",
+    "docs/evidence/message-text-color/host-status-missing-fixtures.log",
+    "docs/evidence/message-text-color/host-status-repaired.log",
+    "docs/evidence/message-text-color/integrated-remote-consumers/floating-install.log",
+    "docs/evidence/message-text-color/integrated-remote-consumers/floating-runtime.log",
+    "docs/evidence/message-text-color/integrated-remote-consumers/inputs-after.json",
+    "docs/evidence/message-text-color/integrated-remote-consumers/inputs-before.json",
+    "docs/evidence/message-text-color/integrated-remote-consumers/recovery-signals.log",
+    "docs/evidence/message-text-color/integrated-remote-consumers/results.json",
+    "docs/evidence/message-text-color/integrated/budget-report.txt",
+    "docs/evidence/message-text-color/integrated/coexistence.log",
+    "docs/evidence/message-text-color/integrated/host-status.log",
+    "docs/evidence/message-text-color/integrated/inputs-after.json",
+    "docs/evidence/message-text-color/integrated/inputs-before.json",
+    "docs/evidence/message-text-color/integrated/messages.log",
+    "docs/evidence/message-text-color/integrated/monet.log",
+    "docs/evidence/message-text-color/integrated/page-sdk.log",
+    "docs/evidence/message-text-color/integrated/plugin-script.log",
+    "docs/evidence/message-text-color/integrated/plugin-services.log",
+    "docs/evidence/message-text-color/integrated/project.log",
+    "docs/evidence/message-text-color/integrated/results.json",
+    "docs/evidence/message-text-color/integrated/runtime-sdk.log",
+    "docs/evidence/message-text-color/integrated/textcolor.log",
+    "docs/evidence/message-text-color/integration.json",
+    "docs/evidence/message-text-color/integration.log",
+    "docs/evidence/message-text-color/messages-current.exit",
+    "docs/evidence/message-text-color/messages-current.log",
+    "docs/evidence/message-text-color/monet-handoff-first.log",
+    "docs/evidence/message-text-color/monet-handoff-second.log",
+    "docs/evidence/message-text-color/page-current.exit",
+    "docs/evidence/message-text-color/page-current.log",
+    "docs/evidence/message-text-color/page-sdk-continued.log",
+    "docs/evidence/message-text-color/page-sdk-final.log",
+    "docs/evidence/message-text-color/page-sdk.log",
+    "docs/evidence/message-text-color/phase-driver.log",
+    "docs/evidence/message-text-color/phase-neat-driver.log",
+    "docs/evidence/message-text-color/phase-results.json",
+    "docs/evidence/message-text-color/pre-integration/budget-report.txt",
+    "docs/evidence/message-text-color/pre-integration/host-status.log",
+    "docs/evidence/message-text-color/pre-integration/inputs-after.json",
+    "docs/evidence/message-text-color/pre-integration/inputs-before.json",
+    "docs/evidence/message-text-color/pre-integration/messages.log",
+    "docs/evidence/message-text-color/pre-integration/monet.log",
+    "docs/evidence/message-text-color/pre-integration/page-sdk.log",
+    "docs/evidence/message-text-color/pre-integration/project.log",
+    "docs/evidence/message-text-color/pre-integration/results.json",
+    "docs/evidence/message-text-color/pre-integration/runtime-sdk.log",
+    "docs/evidence/message-text-color/pre-integration/textcolor.log",
+    "docs/evidence/message-text-color/preflight-extra/balance_coexistence.log",
+    "docs/evidence/message-text-color/preflight-extra/host_runtime_status.log",
+    "docs/evidence/message-text-color/preflight-extra/plugin_script.log",
+    "docs/evidence/message-text-color/preflight-extra/plugin_services.log",
+    "docs/evidence/message-text-color/preflight-extra/results.json",
+    "docs/evidence/message-text-color/project-continued.log",
+    "docs/evidence/message-text-color/project-current.exit",
+    "docs/evidence/message-text-color/project-current.log",
+    "docs/evidence/message-text-color/project-final.log",
+    "docs/evidence/message-text-color/runtime-guardrails.log",
+    "docs/evidence/message-text-color/runtime-sdk-continued.log",
+    "docs/evidence/message-text-color/runtime-sdk-final.log",
+    "docs/evidence/message-text-color/sdk-initial.log",
+    "docs/evidence/message-text-color/sdk-recheck.log",
+    "docs/evidence/message-text-color/source-function-audit.json",
+    "docs/evidence/message-text-color/source-identity.json",
+    "docs/evidence/message-text-color/textcolor-current.log",
+    "docs/evidence/message-text-color/textcolor-first.log",
+    "docs/evidence/message-text-color/textcolor-neat.log",
+    "docs/evidence/message-text-color/textcolor-run.log",
+    "docs/evidence/message-text-color/textcolor-run2.log",
+    "docs/evidence/message-text-color/textcolor-run3.log",
+    "docs/evidence/message-text-color/validation-inputs.json",
+    "docs/evidence/message-text-color/verification-driver.log",
+    "docs/evidence/message-text-color/verification-running.json",
+    "docs/evidence/message-text-color/verify-remote-consumers.py",
+    "docs/evidence/message-text-color/verify.py",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+    "runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java",
+    "runtime/src/main/java/com/nice/mm/runtime/features/textcolor/MessageTextColorFeature.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/message/MessageTargets.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/textcolor/TextColorResources.kt",
+    "scripts/check_host_runtime_status.py",
+    "scripts/check_message_text_color.py",
+    "scripts/check_monet.py",
+    "scripts/check_project.py",
+    "scripts/fixtures/message/ChatBindingChecks.java",
+    "scripts/fixtures/monet/MonetTextColorHandoffChecks.java",
+    "scripts/fixtures/textcolor/MessageTextColorChecks.java",
+    "scripts/fixtures/textcolor/platform/android/content/res/ColorStateList.java",
+    "scripts/fixtures/textcolor/platform/android/content/res/Configuration.java",
+    "scripts/fixtures/textcolor/platform/android/content/res/Resources.java",
+    "scripts/fixtures/textcolor/platform/android/graphics/LinearGradient.java",
+    "scripts/fixtures/textcolor/platform/android/graphics/Paint.java",
+    "scripts/fixtures/textcolor/platform/android/graphics/Shader.java",
+    "scripts/fixtures/textcolor/platform/android/text/TextPaint.java",
+    "scripts/fixtures/textcolor/platform/com/tencent/mm/ui/widget/MMNeat7extView.java"
+  ]
+}

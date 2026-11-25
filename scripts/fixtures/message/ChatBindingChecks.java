@@ -165,5 +165,79 @@ public final class ChatBindingChecks {
         }
         System.out.println("PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation");
     }
-    public static void main(String[] args) throws Throwable {orders();semantics();failures();threeOwners();}
+    private static void textColorContract() throws Throwable {
+        Method target = full();
+        check(SharedChatBindings.accepts(target, "message_text_color"), "Message text colour exact full target");
+        for (boolean colorFirst : new boolean[]{false, true})
+            for (boolean colorClosesFirst : new boolean[]{false, true})
+                try (var services = new RuntimeServices(api(), ignored -> {})) {
+                    var events = new ArrayList<String>();
+                    var details = (com.nice.mm.core.feature.FeatureInterceptor) call -> {
+                        events.add("details-before"); Object result = call.proceed(); events.add("details-after"); return result;
+                    };
+                    var color = (com.nice.mm.core.feature.FeatureInterceptor) call -> {
+                        events.add("color-before"); Object result = call.proceed(); events.add("color-after"); return result;
+                    };
+                    AutoCloseable first, second;
+                    if (colorFirst) {
+                        first = services.modify(target, "message_text_color", color);
+                        second = services.modify(target, "message_details", details);
+                    } else {
+                        first = services.modify(target, "message_details", details);
+                        second = services.modify(target, "message_text_color", color);
+                    }
+                    AutoCloseable colorLease = colorFirst ? first : second;
+                    AutoCloseable detailsLease = colorFirst ? second : first;
+                    check(nativeHooks.size() == 1, "Text colour shares one physical full hook");
+                    invoke(nativeHooks.get(target), new Object[]{3}, args -> { events.add("host"); return null; });
+                    check(events.equals(List.of("details-before", "color-before", "host", "color-after", "details-after")),
+                            "Text colour preserves reviewed outer message-details order");
+                    events.clear();
+                    (colorClosesFirst ? colorLease : detailsLease).close();
+                    check(nativeHooks.size() == 1, "Surviving text colour/details owner retains hook");
+                    invoke(nativeHooks.get(target), new Object[]{3}, args -> { events.add("host"); return null; });
+                    check(events.stream().filter("host"::equals).count() == 1, "Survivor executes host once");
+                    (colorClosesFirst ? detailsLease : colorLease).close();
+                    first.close(); second.close();
+                    for (int cycle = 0; cycle < 20; cycle++) {
+                        var lease = services.modify(target, "message_text_color", color);
+                        lease.close();
+                    }
+                    released(services);
+                }
+        System.out.println("PASS message text colour exact full binding, details coexistence, both close orders and 20 reopen cycles");
+    }
+
+    private static void textColorSuccessObservers() throws Throwable {
+        Method target=full();
+        for(String related:List.of("message_details","mention_extension","swipe_quote"))
+            for(boolean colorFirst:new boolean[]{false,true}) for(boolean colorCloseFirst:new boolean[]{false,true})
+                try(var services=new RuntimeServices(api(),ignored->{})) {
+                    int[] count={0,0};
+                    var peer=(com.nice.mm.core.feature.FeatureInterceptor)call->{count[1]++;return call.proceed();};
+                    AutoCloseable colorLease,peerLease;
+                    if(colorFirst){colorLease=services.after(target,"message_text_color",call->count[0]++);peerLease=services.modify(target,related,peer);}
+                    else{peerLease=services.modify(target,related,peer);colorLease=services.after(target,"message_text_color",call->count[0]++);}
+                    for(int cycle=0;cycle<20;cycle++) invoke(nativeHooks.get(target),new Object[]{3},args->null);
+                    check(count[0]==20 && count[1]==20,"Both consumers execute 20 successful bindings");
+                    var nativeFailure=new IllegalStateException("native bind failure");
+                    try{invoke(nativeHooks.get(target),new Object[]{3},args->{throw nativeFailure;});throw new AssertionError("native failure");}
+                    catch(Throwable error){check(error==nativeFailure,"Original native failure survives colour/peer");}
+                    check(count[0]==20,"Colour observes success only");
+                    (colorCloseFirst?colorLease:peerLease).close();
+                    invoke(nativeHooks.get(target),new Object[]{3},args->null);
+                    check(colorCloseFirst?count[0]==20:count[0]==21,"Colour close/survivor independence");
+                    (colorCloseFirst?peerLease:colorLease).close();released(services);
+                    for(int reopen=0;reopen<20;reopen++) {
+                        AutoCloseable c,p;
+                        if(colorFirst){c=services.after(target,"message_text_color",call->count[0]++);p=services.modify(target,related,peer);}
+                        else{p=services.modify(target,related,peer);c=services.after(target,"message_text_color",call->count[0]++);}
+                        invoke(nativeHooks.get(target),new Object[]{3},args->null);
+                        (colorCloseFirst?c:p).close();(colorCloseFirst?p:c).close();released(services);
+                    }
+                }
+        System.out.println("PASS production success-only text-colour subscription with details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue");
+    }
+
+    public static void main(String[] args) throws Throwable {orders();semantics();failures();threeOwners();textColorContract();textColorSuccessObservers();}
 }

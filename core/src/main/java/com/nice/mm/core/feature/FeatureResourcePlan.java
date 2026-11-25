@@ -8,7 +8,7 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    public static final long MAX_CACHE_BYTES = 96L * 1024 * 1024;
+    public static final long MAX_CACHE_BYTES = 98L * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)

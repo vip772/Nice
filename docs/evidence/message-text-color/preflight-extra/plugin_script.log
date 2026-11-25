@@ -1,0 +1,4 @@
+PASS real BeanShell load/unload/message/resume/missing callbacks, local state, 20 reopen cycles, process/file/network/thread/reflection/internal-access denial
+PASS non-cooperative real BeanShell loop terminates with its process; JVM process boundary is not Android isolated-service acceptance
+
+EXIT=0

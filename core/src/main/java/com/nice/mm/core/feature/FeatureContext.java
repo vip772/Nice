@@ -69,6 +69,20 @@ public final class FeatureContext {
         session.own(cache);
         return cache;
     }
+    /** Keep cache reservations charged until the owning deferred cleanup has actually finished. */
+    public <K, V> BudgetCache<K, V> cache(com.nice.mm.core.lifecycle.DeferredCleanup owner) {
+        Objects.requireNonNull(owner);
+        requireActive();
+        BudgetCache<K, V> cache = resources.cache(id());
+        session.own(new com.nice.mm.core.lifecycle.DeferredCleanup() {
+            private boolean complete;
+            @Override public synchronized void close() {
+                if (!complete && owner.cleanupComplete()) { cache.close(); complete = true; }
+            }
+            @Override public synchronized boolean cleanupComplete() { return complete; }
+        });
+        return cache;
+    }
     /** Observation after successful calls only; modifying hooks need a reviewed adapter. */
     public void observe(Executable method, Consumer<Executable> callback) throws Exception {
         requireActive();

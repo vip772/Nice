@@ -630,6 +630,28 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return current;
     }
 
+    /** Return only temporary foreground mappings before an explicit colour owner captures them. */
+    public static void releaseForeground(View view) {
+        if (!onMain() || !(view.getTag(TAG) instanceof State state)) return;
+        MonetServices owner = state.owner.get();
+        if (owner == null || !owner.active()) return;
+        owner.writing++;
+        try {
+            for (Property property : new Property[]{Property.NEAT_TEXT, Property.TEXT, Property.LINK}) {
+                Change change = state.changes.get(property);
+                if (change == null) continue;
+                if (owner.read(view, property) == change.applied()) owner.write(view, property, change.original());
+                owner.forgetColor(state, property);
+            }
+        } finally { owner.writing--; }
+    }
+
+    /** Rejoin the existing dirty-view queue after the explicit owner has restored its baseline. */
+    public static void refreshForeground(View view) {
+        MonetServices owner = installed;
+        if (onMain() && owner != null && owner.active()) owner.refresh(view);
+    }
+
     private boolean active() { return !closed && feature.isActive(); }
 
     private void start() throws Exception {

@@ -1,0 +1,40 @@
+{
+  "complete": true,
+  "inputs_stable": true,
+  "input_count": 1312,
+  "checks": [
+    {
+      "check": "floating-runtime",
+      "command": [
+        "python3",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-textcolor-final-messages/sdk"
+      ],
+      "exit": 0,
+      "seconds": 30.0
+    },
+    {
+      "check": "floating-install",
+      "command": [
+        "python3",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-textcolor-final-messages/sdk",
+        "--work",
+        "/tmp/nice-textcolor-integrated-floating"
+      ],
+      "exit": 0,
+      "seconds": 58.6
+    },
+    {
+      "check": "recovery-signals",
+      "command": [
+        "python3",
+        "scripts/check_host_recovery_signals.py"
+      ],
+      "exit": 0,
+      "seconds": 8.2
+    }
+  ]
+}

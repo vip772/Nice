@@ -1,0 +1,26 @@
+Production sources: working tree
+/root/Nice/scripts/fixtures/monet/MonetTextColorHandoffChecks.java:26: error: cannot find symbol
+                    Looper.onMain(() -> {
+                          ^
+  symbol:   method onMain(()->{ endp[...]M); })
+  location: class Looper
+/root/Nice/scripts/fixtures/monet/MonetTextColorHandoffChecks.java:37: error: cannot find symbol
+                    Looper.onMain(() -> {
+                          ^
+  symbol:   method onMain(()->{ view[...]w); })
+  location: class Looper
+/root/Nice/scripts/fixtures/monet/MonetTextColorHandoffChecks.java:52: error: cannot find symbol
+            Looper.onMain(() -> {
+                  ^
+  symbol:   method onMain(()->{ view[...]w); })
+  location: class Looper
+3 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_monet.py", line 174, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/root/Nice/scripts/check_monet.py", line 97, in main
+    subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(output),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-encoding', 'UTF-8', '-d', '/tmp/nice-monet-jvm-vppym0kq', '@/tmp/nice-monet-jvm-vppym0kq/javac.args']' returned non-zero exit status 1.

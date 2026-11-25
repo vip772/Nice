@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "check": "project",
+      "exit": 1,
+      "seconds": 12.7,
+      "log": "docs/evidence/message-text-color/project-continued.log"
+    },
+    {
+      "check": "page-sdk",
+      "exit": 0,
+      "seconds": 125.3,
+      "log": "docs/evidence/message-text-color/page-sdk-continued.log"
+    },
+    {
+      "check": "runtime-sdk",
+      "exit": 0,
+      "seconds": 118.3,
+      "log": "docs/evidence/message-text-color/runtime-sdk-continued.log"
+    }
+  ],
+  "input_changes_during_checks": [],
+  "diff_check_exit": 0,
+  "staged_files": [],
+  "device_acceptance": false,
+  "gradle_apk_r8_executed": false,
+  "submitted_or_pushed": false
+}

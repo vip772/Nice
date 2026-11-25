@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.MessageTextColorSettings
 import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MemberTitleSettings
@@ -19,6 +20,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == MessageTextColorSettings.GROUP_ROUTE || route == MessageTextColorSettings.ROUTE) {
+            TextColorPage(model, route == MessageTextColorSettings.ROUTE, navigate)
+            return
+        }
         if (route == ChatTimeStyleSettings.ROUTE || route == ChatTimeStyleSettings.ROUTE + "/format") {
             ChatTimeStylePage(model, route.endsWith("/format"), navigate)
             return
@@ -178,7 +183,8 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
             } else if (category == Categories.CHAT) {
-                listOf(ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
+                listOf(MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
+                    ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     QuickReadSettings.ROUTE to QuickReadSettings.TITLE,
                     RemoveRestrictionsSettings.ROUTE to RemoveRestrictionsSettings.TITLE).forEach { (target, title) ->
                     OutlinedCard(onClick = { navigate(target) }, modifier = Modifier.fillMaxWidth()) {

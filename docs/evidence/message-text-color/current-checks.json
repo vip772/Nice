@@ -1,0 +1,10 @@
+[
+  {
+    "check": "page",
+    "exit": 0
+  },
+  {
+    "check": "messages",
+    "exit": 0
+  }
+]

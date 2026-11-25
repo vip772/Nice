@@ -1,0 +1,10 @@
+{
+  "source_HEAD": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_branch": "dev",
+  "source_renderer": "/root/pl/app/src/main/java/t/mma/hooks/items/messagetextcolor/MessageTextColorFeature.kt",
+  "renderer_sha256": "560fd0f0d7485db400a4cdb47d0d6d65ec3d9c8d5f944acd634c2034de2ea585",
+  "source_message": "/root/pl/app/src/main/java/t/mma/hooks/api/model/WeChatMessage.kt",
+  "message_sha256": "00e3a98454be273e30b6d9dde707f98b22f75f987471ee46799db697993c68e5",
+  "nice_message_sha256": "717fb7e0a0eabb9dff6b1806d3c05e48155f6bb679f3e57704f19d5a158add60",
+  "message_equal_except_first_package_line": true
+}

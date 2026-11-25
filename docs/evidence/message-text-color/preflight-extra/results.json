@@ -1,0 +1,22 @@
+[
+  {
+    "check": "host_runtime_status",
+    "exit": 0,
+    "seconds": 7.6
+  },
+  {
+    "check": "balance_coexistence",
+    "exit": 0,
+    "seconds": 135.7
+  },
+  {
+    "check": "plugin_script",
+    "exit": 0,
+    "seconds": 9.9
+  },
+  {
+    "check": "plugin_services",
+    "exit": 0,
+    "seconds": 20.2
+  }
+]

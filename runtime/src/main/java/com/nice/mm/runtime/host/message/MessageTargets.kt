@@ -22,12 +22,16 @@ internal class MessageTargets(private val context: FeatureContext, private val l
         locate("message_details.item", listOf("MicroMsg.MvvmChattingItem", "[onBindView]"), "xl5.g",
             listOf("vv5.s0", "vv5.c", "int", "int", "boolean", "java.util.List"))
     }
-    fun binds(): List<Method> {
+    fun full(): Method {
         val holder = type("vv5.s0")
-        val full = runCatching { method(adapter().name, "E0", holder, Integer.TYPE) }.getOrElse {
+        return runCatching { method(adapter().name, "E0", holder, Integer.TYPE) }.getOrElse {
             locate("message_details.full", listOf("MicroMsg.ChattingDataAdapterV3", "_onBindViewHolder[", "msgInfo"),
                 adapter().name, listOf(holder.name, "int"))
         }
+    }
+    fun binds(): List<Method> {
+        val holder = type("vv5.s0")
+        val full = full()
         val payload = adapter().getMethod("F0", holder, Integer.TYPE, List::class.java).apply {
             check(returnType == Void.TYPE && !Modifier.isStatic(modifiers))
             isAccessible = true

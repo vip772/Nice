@@ -11,6 +11,11 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            MessageTextColorSettings.ID, MessageTextColorSettings.TITLE,
+            "聊天功能 文本颜色 消息文本颜色 左侧 右侧 浅色 深色 渐变 链接 取色器",
+            MessageTextColorSettings.ROUTE, MessageTextColorSettings.ENABLED, MessageTextColorSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 5,
+            new FeatureBudget(0, 4, 3, 0, 0, 1, MessageTextColorSettings.STATE_BYTES, 1, 1, 0)), new FeatureDefinition(
             ChatTimeStyleSettings.ID, ChatTimeStyleSettings.TITLE, "聊天功能 系统时间样式 会话时间样式 聊天时间 自定义时间 隐藏时间 时间格式",
             ChatTimeStyleSettings.ROUTE, ChatTimeStyleSettings.ENABLED, ChatTimeStyleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 6,

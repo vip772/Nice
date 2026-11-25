@@ -1,0 +1,101 @@
+{
+  "phase": "integrated",
+  "complete": true,
+  "inputs_stable": true,
+  "changed_inputs": [],
+  "input_count": 1312,
+  "checks": [
+    {
+      "check": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit": 0,
+      "seconds": 110.0
+    },
+    {
+      "check": "runtime-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_runtime_sdk.py"
+      ],
+      "exit": 0,
+      "seconds": 111.7
+    },
+    {
+      "check": "page-sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "exit": 0,
+      "seconds": 124.1
+    },
+    {
+      "check": "messages",
+      "command": [
+        "python3",
+        "scripts/check_message_details.py"
+      ],
+      "exit": 0,
+      "seconds": 123.6
+    },
+    {
+      "check": "textcolor",
+      "command": [
+        "python3",
+        "scripts/check_message_text_color.py",
+        "--reuse-message-work",
+        "/tmp/nice-textcolor-final-messages"
+      ],
+      "exit": 0,
+      "seconds": 20.8
+    },
+    {
+      "check": "monet",
+      "command": [
+        "python3",
+        "scripts/check_monet.py"
+      ],
+      "exit": 0,
+      "seconds": 30.1
+    },
+    {
+      "check": "host-status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "exit": 0,
+      "seconds": 8.9
+    },
+    {
+      "check": "coexistence",
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py"
+      ],
+      "exit": 0,
+      "seconds": 139.6
+    },
+    {
+      "check": "plugin-script",
+      "command": [
+        "python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "exit": 0,
+      "seconds": 11.6
+    },
+    {
+      "check": "plugin-services",
+      "command": [
+        "python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "exit": 0,
+      "seconds": 23.5
+    }
+  ]
+}

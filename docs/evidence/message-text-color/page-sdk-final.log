@@ -1,0 +1,1 @@
+COMMAND ['python3', 'scripts/check_payment_page_sdk.py']

@@ -1,0 +1,354 @@
+VERIFIED archive/stash 91 current tracked 16
+Updating f24d279..45aa820
+Fast-forward
+ AGENTS.md                                          |    4 +
+ README.md                                          |    2 +
+ .../nice/mm/core/feature/FeatureDefinitions.java   |    4 +-
+ docs/FLOATING_EXTENSION.md                         |    6 +-
+ .../footer-parameter-shadow-20261125/DELIVERY.md   |   51 +
+ .../footer-parameter-shadow-20261125/REVIEW.md     |   57 +
+ .../footer-parameter-shadow-20261125/budget.json   |   62 +
+ .../final-1/floating-install.log                   |   49 +
+ .../final-1/floating-install.result.json           |   16 +
+ .../final-1/floating-runtime.log                   |   12 +
+ .../final-1/floating-runtime.result.json           |   14 +
+ .../final-1/inputs-after.json                      | 1257 +++++++++++++++++++
+ .../final-1/inputs-before.json                     | 1257 +++++++++++++++++++
+ .../final-1/installer-input-sha256.json            |  129 ++
+ .../final-1/native-contracts.json                  |  835 +++++++++++++
+ .../final-1/native-contracts.log                   |    1 +
+ .../final-1/native-contracts.result.json           |   14 +
+ .../final-1/project.log                            |  300 +++++
+ .../final-1/project.result.json                    |   12 +
+ .../final-1/sdk-immersive.log                      |  465 ++++++++
+ .../final-1/sdk-immersive.result.json              |   12 +
+ .../final-1/sdk-input-sha256.json                  |  716 +++++++++++
+ .../final-1/summary.json                           |   78 ++
+ .../final-1/work.json                              |    4 +
+ .../final-2/floating-install.log                   |   50 +
+ .../final-2/floating-install.result.json           |   16 +
+ .../final-2/floating-runtime.log                   |   12 +
+ .../final-2/floating-runtime.result.json           |   14 +
+ .../final-2/inputs-after.json                      | 1257 +++++++++++++++++++
+ .../final-2/inputs-before.json                     | 1257 +++++++++++++++++++
+ .../final-2/installer-input-sha256.json            |  129 ++
+ .../final-2/native-contracts.json                  |  835 +++++++++++++
+ .../final-2/native-contracts.log                   |    1 +
+ .../final-2/native-contracts.result.json           |   14 +
+ .../final-2/project.log                            |  300 +++++
+ .../final-2/project.result.json                    |   12 +
+ .../final-2/sdk-immersive.log                      |  465 ++++++++
+ .../final-2/sdk-immersive.result.json              |   12 +
+ .../final-2/sdk-input-sha256.json                  |  716 +++++++++++
+ .../final-2/summary.json                           |   78 ++
+ .../final-2/work.json                              |    4 +
+ .../native-preflight.json                          |  835 +++++++++++++
+ .../old-recovery/result.json                       |   18 +
+ .../old-recovery/suite.log                         |   29 +
+ .../retained-shadow/standalone-pass.log            |   24 +
+ .../retained-shadow/synthetic-clip-negative.log    |   36 +
+ .../retirement-before/footer-versus-base.patch     |  105 ++
+ .../retirement-before/input-sha256.json            |    5 +
+ .../retirement-before/result.json                  |   16 +
+ .../retirement-before/suite.log                    |   44 +
+ .../footer-parameter-shadow-20261125/verify.py     |   78 ++
+ .../footer-repair-20261125/DELIVERY.md             |   44 +
+ .../footer-repair-20261125/REVIEW.md               |   60 +
+ .../database-startup-fixture-recheck.log           |   11 +
+ .../footer-repair-20261125/final/budget.json       |  121 ++
+ .../footer-repair-20261125/final/budget.py         |   45 +
+ .../final/continued/database-startup.log           |   11 +
+ .../final/continued/database-startup.result.json   |   12 +
+ .../final/continued/inputs-after.json              | 1259 ++++++++++++++++++++
+ .../final/continued/inputs-before.json             | 1259 ++++++++++++++++++++
+ .../final/continued/native-contracts.json          |  835 +++++++++++++
+ .../final/continued/native-contracts.log           |    1 +
+ .../final/continued/native-contracts.result.json   |   14 +
+ .../final/continued/project.log                    |  300 +++++
+ .../final/continued/project.result.json            |   12 +
+ .../final/continued/recovery-consumers.log         |   16 +
+ .../final/continued/recovery-consumers.result.json |   14 +
+ .../final/continued/reuse-proof.json               |   14 +
+ .../final/continued/summary.json                   |  139 +++
+ .../final/database-startup.log                     |  103 ++
+ .../final/database-startup.result.json             |   12 +
+ .../final/floating-header.log                      |   23 +
+ .../final/floating-header.result.json              |   16 +
+ .../final/floating-install.log                     |   37 +
+ .../final/floating-install.result.json             |   16 +
+ .../final/floating-runtime.log                     |   12 +
+ .../final/floating-runtime.result.json             |   14 +
+ .../footer-repair-20261125/final/host-recovery.log |    1 +
+ .../final/host-recovery.result.json                |   12 +
+ .../footer-repair-20261125/final/inputs-after.json | 1258 +++++++++++++++++++
+ .../final/inputs-before.json                       | 1258 +++++++++++++++++++
+ .../final/installer-input-sha256.json              |  127 ++
+ .../final/recovery-consumers.py                    |   86 ++
+ .../footer-repair-20261125/final/resume.py         |   96 ++
+ .../footer-repair-20261125/final/sdk-immersive.log |  465 ++++++++
+ .../final/sdk-immersive.result.json                |   12 +
+ .../final/sdk-input-sha256.json                    |  715 +++++++++++
+ .../footer-repair-20261125/final/summary.json      |   92 ++
+ .../footer-repair-20261125/final/verify.py         |   79 ++
+ .../footer-repair-20261125/final/work.json         |    4 +
+ .../footer-repair-20261125/host-replay-review.log  |    1 +
+ .../monet-merged-ancestor-after-attempt2.log       |    9 +
+ .../monet-merged-ancestor-after.log                |    9 +
+ .../monet-merged-ancestor-before.log               |   11 +
+ .../monet-merged-ancestor-full.log                 |  233 ++++
+ .../monet-merged-ancestor-full.result.json         |  140 +++
+ .../monet-review-current.log                       |  232 ++++
+ .../native-first-after-attempt1.log                |    9 +
+ .../native-first-after-attempt1.result.json        |   14 +
+ .../native-first-after-attempt2.log                |    6 +
+ .../native-first-after-attempt2.result.json        |   14 +
+ .../footer-repair-20261125/native-first-before.log |    8 +
+ .../native-first-before.result.json                |   16 +
+ .../native-first-cached-mount.log                  |  105 ++
+ .../native-first-cached-mount.result.json          |   18 +
+ .../native-first-final-cached.log                  |  105 ++
+ .../native-first-final-cached.result.json          |   18 +
+ .../native-first-final-footer.log                  |   13 +
+ .../native-first-final-footer.result.json          |   17 +
+ .../native-first-final-panels.log                  |   10 +
+ .../native-first-final-panels.result.json          |   18 +
+ .../native-first-final-summary.json                |   68 ++
+ .../native-first-footer-all.log                    |   12 +
+ .../native-first-footer-all.result.json            |   17 +
+ .../footer-repair-20261125/native-first-panels.log |   10 +
+ .../native-first-panels.result.json                |   18 +
+ .../footer-repair-20261125/native-first-review.md  |   45 +
+ .../footer-repair-20261125/native/inputs.json      |   14 +
+ .../footer-repair-20261125/native/s2.smali         | 1221 +++++++++++++++++++
+ .../footer-repair-20261125/native/t8-structure.txt |    8 +
+ .../footer-repair-20261125/native/u2.smali         |  215 ++++
+ .../footer-repair-20261125/native/v2.smali         |  177 +++
+ .../recovery-completion-precheck.log               |   37 +
+ .../recovery-driver-recheck.log                    |   14 +
+ .../recovery-signals-precheck.log                  |    4 +
+ .../footer-repair-20261125/rendering-attempt1.log  |   16 +
+ .../footer-repair-20261125/rendering-attempt2.log  |   30 +
+ .../footer-repair-20261125/rendering-attempt3.log  |   30 +
+ .../footer-repair-20261125/rendering-attempt4.log  |   30 +
+ .../footer-repair-20261125/rendering-attempt5.log  |   25 +
+ .../rendering-original-f24d279.log                 |   29 +
+ .../footer-repair-20261125/retain-native.py        |   42 +
+ .../mm/runtime/host/floating/FloatingChatFooter.kt |  272 ++++-
+ .../host/floating/FloatingFooterRecovery.kt        |  155 +++
+ .../runtime/host/floating/FloatingFooterShadow.kt  |  299 +++++
+ .../host/floating/FloatingMutationLedger.kt        |   39 +-
+ .../nice/mm/runtime/host/monet/MonetServices.java  |   85 +-
+ .../mm/runtime/platform/HostRecoverySignals.java   |   50 +-
+ scripts/check_floating_header.py                   |    2 +-
+ scripts/check_floating_install.py                  |   47 +-
+ scripts/check_floating_native_contracts.py         |    3 +
+ scripts/check_host_recovery_signals.py             |   93 +-
+ scripts/check_monet.py                             |    2 +-
+ scripts/fixtures/database-startup/platform.py      |   11 +-
+ .../floating/FloatingFooterRecoveryChecks.java     |  564 +++++++++
+ .../floating/FloatingFooterRenderingChecks.java    |  395 ++++++
+ .../floating/FloatingFooterShadowChecks.java       |  316 +++++
+ .../fixtures/floating/FloatingInstallerChecks.java |   29 +-
+ .../fixtures/monet/MonetFooterPaletteChecks.java   |  210 ++++
+ scripts/floating_install_fixtures.py               |  109 +-
+ 150 files changed, 25986 insertions(+), 87 deletions(-)
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/DELIVERY.md
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/REVIEW.md
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/budget.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/floating-install.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/floating-install.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/floating-runtime.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/floating-runtime.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/inputs-after.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/inputs-before.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/installer-input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/native-contracts.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/native-contracts.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/native-contracts.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/project.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/project.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/sdk-immersive.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/sdk-immersive.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/sdk-input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/summary.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-1/work.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/floating-install.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/floating-install.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/floating-runtime.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/floating-runtime.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/inputs-after.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/inputs-before.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/installer-input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/native-contracts.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/native-contracts.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/native-contracts.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/project.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/project.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/sdk-immersive.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/sdk-immersive.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/sdk-input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/summary.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/final-2/work.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/native-preflight.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/old-recovery/result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/old-recovery/suite.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/retained-shadow/standalone-pass.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/retained-shadow/synthetic-clip-negative.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/retirement-before/footer-versus-base.patch
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/retirement-before/input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/retirement-before/result.json
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/retirement-before/suite.log
+ create mode 100644 docs/evidence/floating-extension/footer-parameter-shadow-20261125/verify.py
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/DELIVERY.md
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/REVIEW.md
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/database-startup-fixture-recheck.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/budget.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/budget.py
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/database-startup.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/database-startup.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/inputs-after.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/inputs-before.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/native-contracts.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/native-contracts.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/native-contracts.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/project.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/project.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/recovery-consumers.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/recovery-consumers.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/reuse-proof.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/continued/summary.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/database-startup.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/database-startup.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/floating-header.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/floating-header.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/floating-install.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/floating-install.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/floating-runtime.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/floating-runtime.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/host-recovery.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/host-recovery.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/inputs-after.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/inputs-before.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/installer-input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/recovery-consumers.py
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/resume.py
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/sdk-immersive.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/sdk-immersive.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/sdk-input-sha256.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/summary.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/verify.py
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/final/work.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/host-replay-review.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/monet-merged-ancestor-after-attempt2.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/monet-merged-ancestor-after.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/monet-merged-ancestor-before.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/monet-merged-ancestor-full.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/monet-merged-ancestor-full.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/monet-review-current.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-after-attempt1.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-after-attempt1.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-after-attempt2.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-after-attempt2.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-before.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-before.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-cached-mount.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-cached-mount.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-cached.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-cached.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-footer.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-footer.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-panels.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-panels.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-final-summary.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-footer-all.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-footer-all.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-panels.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-panels.result.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native-first-review.md
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native/inputs.json
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native/s2.smali
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native/t8-structure.txt
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native/u2.smali
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/native/v2.smali
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/recovery-completion-precheck.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/recovery-driver-recheck.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/recovery-signals-precheck.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/rendering-attempt1.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/rendering-attempt2.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/rendering-attempt3.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/rendering-attempt4.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/rendering-attempt5.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/rendering-original-f24d279.log
+ create mode 100644 docs/evidence/floating-extension/footer-repair-20261125/retain-native.py
+ create mode 100644 runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterRecovery.kt
+ create mode 100644 runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterShadow.kt
+ create mode 100644 scripts/fixtures/floating/FloatingFooterRecoveryChecks.java
+ create mode 100644 scripts/fixtures/floating/FloatingFooterRenderingChecks.java
+ create mode 100644 scripts/fixtures/floating/FloatingFooterShadowChecks.java
+Auto-merging core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+Auto-merging runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java
+Auto-merging scripts/check_monet.py
+On branch dev
+Your branch is up to date with 'origin/dev'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+	modified:   app/src/main/java/com/nice/mm/ui/NiceApp.kt
+	modified:   core/src/main/java/com/nice/mm/core/feature/FeatureContext.java
+	modified:   core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+	modified:   core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java
+	modified:   core/src/test/java/com/nice/mm/core/FeatureContextChecks.java
+	modified:   core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+	modified:   docs/FEATURE_ONBOARDING.md
+	modified:   runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+	modified:   runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java
+	modified:   runtime/src/main/java/com/nice/mm/runtime/host/message/MessageTargets.kt
+	modified:   runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java
+	modified:   scripts/check_host_runtime_status.py
+	modified:   scripts/check_monet.py
+	modified:   scripts/check_project.py
+	modified:   scripts/fixtures/message/ChatBindingChecks.java
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/src/main/java/com/nice/mm/ui/TextColorPage.kt
+	core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java
+	core/src/test/java/com/nice/mm/core/MessageTextColorSettingChecks.java
+	docs/MESSAGE_TEXT_COLOR.md
+	docs/evidence/message-text-color/
+	runtime/src/main/java/com/nice/mm/runtime/features/textcolor/
+	runtime/src/main/java/com/nice/mm/runtime/host/textcolor/
+	scripts/check_message_text_color.py
+	scripts/fixtures/monet/MonetTextColorHandoffChecks.java
+	scripts/fixtures/textcolor/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+APPLY_EXIT 0
+ M app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+ M app/src/main/java/com/nice/mm/ui/NiceApp.kt
+ M core/src/main/java/com/nice/mm/core/feature/FeatureContext.java
+ M core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+ M core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java
+ M core/src/test/java/com/nice/mm/core/FeatureContextChecks.java
+ M core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+ M docs/FEATURE_ONBOARDING.md
+ M runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+ M runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java
+ M runtime/src/main/java/com/nice/mm/runtime/host/message/MessageTargets.kt
+ M runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java
+ M scripts/check_host_runtime_status.py
+ M scripts/check_monet.py
+ M scripts/check_project.py
+ M scripts/fixtures/message/ChatBindingChecks.java
+?? app/src/main/java/com/nice/mm/ui/TextColorPage.kt
+?? core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java
+?? core/src/test/java/com/nice/mm/core/MessageTextColorSettingChecks.java
+?? docs/MESSAGE_TEXT_COLOR.md
+?? docs/evidence/message-text-color/
+?? runtime/src/main/java/com/nice/mm/runtime/features/textcolor/
+?? runtime/src/main/java/com/nice/mm/runtime/host/textcolor/
+?? scripts/check_message_text_color.py
+?? scripts/fixtures/monet/MonetTextColorHandoffChecks.java
+?? scripts/fixtures/textcolor/

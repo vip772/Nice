@@ -1,0 +1,14 @@
+{
+  "before": "f24d2791738c30014ac36538f7479c5803cd3941",
+  "remote_integrated": "45aa8200357ab6a23fa3d103b9c230b64e6286ad",
+  "stash": "b7f5ed7271ca5810d8352a5f7d0024c8591f9ed6",
+  "restored_files": 91,
+  "auto_merged_files": [
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java",
+    "scripts/check_monet.py"
+  ],
+  "apply_exit": 0,
+  "backup": "/storage/emulated/0/1-Nice\u5907\u4efd/message-text-color-final/remote-integration",
+  "interrupted_stash_recovered": true
+}

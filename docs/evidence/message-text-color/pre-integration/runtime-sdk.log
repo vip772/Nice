@@ -1,0 +1,7 @@
+COMMAND ['python3', 'scripts/check_payment_runtime_sdk.py']
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_runtime_sdk.py", line 9, in <module>
+    subprocess.run([sys.executable, str(root / "scripts/check_payment_joint_sdk.py")],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/root/Nice/scripts/check_payment_joint_sdk.py']' died with <Signals.SIGTERM: 15>.

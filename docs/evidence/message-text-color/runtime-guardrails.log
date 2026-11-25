@@ -1,0 +1,5 @@
+usage: check_runtime_feature_optimizations.py [-h] --work WORK --suite
+                                              {home,music,records,diagnostics}
+                                              [--scenario SCENARIO]
+                                              [--production-revision PRODUCTION_REVISION]
+check_runtime_feature_optimizations.py: error: the following arguments are required: --work, --suite

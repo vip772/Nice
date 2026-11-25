@@ -1,0 +1,12 @@
+ M app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+ M app/src/main/java/com/nice/mm/ui/NiceApp.kt
+ M core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+ M runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+ M runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java
+ M runtime/src/main/java/com/nice/mm/runtime/host/message/MessageTargets.kt
+ M runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java
+?? app/src/main/java/com/nice/mm/ui/TextColorPage.kt
+?? core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java
+?? docs/evidence/message-text-color/
+?? runtime/src/main/java/com/nice/mm/runtime/features/textcolor/
+?? runtime/src/main/java/com/nice/mm/runtime/host/textcolor/

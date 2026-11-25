@@ -1,3 +1,5 @@
+> Nice 1.0.120（129）：移植独立「聊天功能 → 文本颜色 → 消息文本颜色」，默认关闭，四色与最多双色渐变统一备份，页面采用 Nice 主题。保留 full-bind 触发，通过共享成功观察、弱恢复账本及莫奈前景交接接入；关闭比较恢复，失败保留计费。声明缓存上限96→98MiB，新功能权重2MiB，非进程RAM实测。已整合远端45aa820的输入框修复；最终检查、来源差异、预算与待验收边界见[功能说明](docs/MESSAGE_TEXT_COLOR.md)、[审查](docs/evidence/message-text-color/REVIEW.md)和[交付](docs/evidence/message-text-color/DELIVERY.md)。不Gradle／本地APK、不操作手机、不追踪CI。
+
 > 同版本输入框修复：保持 Nice 1.0.119（128），补齐参数返回时已有聊天树接管和分批清理完成后的自动恢复，上置面板空壳不单独绘制卡片阴影，替换先归还旧卡；模块卡片同步当前莫奈色板，原生输入填充首录及合并祖先路径补齐。新增一个有所有权的恢复adapter句柄，未新增Hook／任务槽或扩大全局容量。本轮九组本地检查全部退出0，接续1257项输入无漂移（前五组核对哈希后保留、后四组续跑）；失败记录和实机待验边界见[修复审查](docs/evidence/floating-extension/footer-repair-20261125/REVIEW.md)，提交交付见[本轮记录](docs/evidence/floating-extension/footer-repair-20261125/DELIVERY.md)。
 
 > Nice 1.0.119（128）：在远端 1.0.118 系统时间样式基础修复分体悬浮标题栏返场掉色和左侧未读角标。原生背景交接后保存恢复基线，自绘卡片按当前莫奈只读色板取色；精确角标仅抑制绘制，保留原生返回和未读更新，切换／关闭比较恢复。新增 Hook／任务／预算均为 0；七组整合检查全部退出0、1250项输入无漂移，原版失败对照及实机待验边界见[整合交付](docs/evidence/floating-extension/header-reentry-20261125/DELIVERY.md)。本轮按用户最新授权拉取适配后统一提交推送，不 Gradle／本地 APK、不操作手机、不跟踪 CI。

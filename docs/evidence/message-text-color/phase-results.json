@@ -1,0 +1,12 @@
+[
+  {
+    "check": "monet-handoff-second",
+    "exit": 0,
+    "seconds": 26.2
+  },
+  {
+    "check": "textcolor-current",
+    "exit": 0,
+    "seconds": 19.4
+  }
+]

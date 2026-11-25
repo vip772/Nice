@@ -1,0 +1,5 @@
+COMMAND ['python3', 'scripts/check_project.py']
+PASS system time style default off, three modes, complete backup/restore, old backup defaults, validation and catalog
+PASS floating extension: 14 registered settings, numeric/type/layout validation, complete persistence/backup and old-config restore, four independent activation states, search/routes
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS two features/four independent default-off switches, 16 states, complete local/backup restore, legacy migration, search and no plus-menu setting
