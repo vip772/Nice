@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.homebar
 
+import android.content.Context
 import android.app.Activity
 import android.animation.Animator
 import android.view.View
@@ -11,8 +12,6 @@ import com.nice.mm.runtime.host.HostDomains
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
-import java.util.ArrayList
-import java.util.HashMap
 
 /** Resolve the reviewed 8.0.78/3180 contract once on the installation worker. */
 internal class HomeBarTargets(context: FeatureContext, private val loader: ClassLoader) {
@@ -94,20 +93,12 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
     val mainTabType = type("com.tencent.mm.ui.MainTabUI")
     val adapterType = type("com.tencent.mm.ui.MainTabUI\$TabsAdapter")
     val pagerType = type("com.tencent.mm.ui.mogic.WxViewPager")
-    private val fragmentStatePagerAdapterType = type("androidx.fragment.app.e2")
-    private val pagerAdapterType = type("androidx.viewpager.widget.a")
-    private val fragmentType = type("androidx.fragment.app.Fragment")
     val bottomType = type("com.tencent.mm.ui.LauncherUIBottomTabView")
     val launcherType = type("com.tencent.mm.ui.LauncherUI")
     private val homeType = type("com.tencent.mm.ui.HomeUI")
 
-    init {
-        check(adapterType.superclass === fragmentStatePagerAdapterType)
-    }
-
     val mainTabPager = assignableField(mainTabType, "mViewPager", pagerType)
     val mainTabAdapter = field(mainTabType, "mTabsAdapter", adapterType)
-    val mainTabFragments = field(mainTabType, "o", HashMap::class.java)
     val mainTabActivity = mainTabType.declaredFields.single {
         Activity::class.java.isAssignableFrom(it.type) && !Modifier.isStatic(it.modifiers)
     }.apply { isAccessible = true }
@@ -121,15 +112,8 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
     val pagerCurrent = method(pagerType, "getCurrentItem", Integer.TYPE)
     val pagerSet = method(pagerType, "setCurrentItem", Void.TYPE, Integer.TYPE, java.lang.Boolean.TYPE)
     val pagerSetNotify = method(pagerType, "setCurrentItemNotify", Void.TYPE, Integer.TYPE, java.lang.Boolean.TYPE)
-    val pagerAdapter = method(pagerType, "getAdapter", pagerAdapterType)
-    val pagerSetAdapter = method(pagerType, "setAdapter", Void.TYPE, pagerAdapterType)
 
-    val adapterFragments = field(fragmentStatePagerAdapterType, "mFragments", ArrayList::class.java)
-    val adapterSavedState = field(fragmentStatePagerAdapterType, "mSavedState", ArrayList::class.java)
-    val adapterPrimaryItem = field(fragmentStatePagerAdapterType, "mCurrentPrimaryItem", fragmentType)
 
-    val adapterCount = method(adapterType, "getCount", Integer.TYPE)
-    val adapterItem = method(adapterType, "getItem", fragmentType, Integer.TYPE)
     val pageScrolled = method(adapterType, "onPageScrolled", Void.TYPE, Integer.TYPE, java.lang.Float.TYPE, Integer.TYPE)
     val pageSelected = method(adapterType, "onPageSelected", Void.TYPE, Integer.TYPE)
     val tabClick = method(adapterType, "onTabClick", Void.TYPE, Integer.TYPE)
@@ -162,6 +146,8 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
 
     private val taskBarHideListener = type("com.tencent.mm.plugin.taskbar.ui.l0")
     private val taskBarCloseController = type("com.tencent.mm.plugin.taskbar.ui.b0")
+    val recentHideController = field(taskBarHideListener, "d", taskBarCloseController)
+    val recentControllerContext = field(taskBarCloseController, "d", Context::class.java)
     val recentHide = method(taskBarHideListener, "onAnimationStart", Void.TYPE, Animator::class.java)
     val recentClose = method(taskBarCloseController, "n", Void.TYPE, java.lang.Boolean.TYPE)
 
@@ -204,5 +190,5 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
     fun mainTab(activity: Activity): Any? = if (launcherType.isInstance(activity))
         launcherHome.invoke(activity)?.let { homeMainTab.invoke(it) } else null
 
-    fun pager(mainTab: Any): ViewGroup = mainTabPager.get(mainTab) as ViewGroup
+    fun pager(mainTab: Any): ViewGroup? = mainTabPager.get(mainTab) as? ViewGroup
 }

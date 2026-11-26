@@ -54,7 +54,24 @@
 
 所有整合版证据放在 `integrated/`。同目录原七组日志和 summary.json 保留为 `45aa820` 时点，不用于证明整合版通过。
 
-## 远端已有的独立前景交接边界
+## 接续最终回归与修复
+
+这组回归是对原 14 项整合检查的补充，专门冻结最后的 Compose 关闭与生产 owner 清理修正；不是把早先输入收据改写成新源码结果。四项最终续检均退出 0，完整日志、结果和输入哈希见[续检汇总](integrated/finalization/summary.json)。此前 r6/r7/r14-r17 的失败日志也保留在该目录的 `attempts/`，不以成功记录覆盖。
+
+| 范围 | 命令 | 最终结果 |
+| --- | --- | --- |
+| 完整项目守卫、设置／备份、生命周期及莫奈默认套件 | `python3 scripts/check_project.py` | 0；[日志](integrated/finalization/project.log) |
+| 全部 app/runtime/core/script-engine 生产源码 SDK37/API102/Compose 类型检查 | `python3 scripts/check_home_bar_ui.py --classes-dir <fresh> --report-dir <fresh>` | 0；769 个生产输入无变化、80 个依赖、无重复类；[结果](integrated/finalization/sdk-result.json) |
+| 底栏资源预算、真实生产 owner、共享目标、双窗口和沉浸原生 chrome | `python3 scripts/check_home_bar_runtime.py --sdk <final-sdk> --work <fresh> --suite all` | 0；[日志](integrated/finalization/homebar-runtime.log) 与[输入哈希](integrated/finalization/homebar-runtime-inputs.json) |
+| 实际 Compose 1.12.1 AAR 的父上下文、Recomposer 和生产 renderer 关闭 | `python3 scripts/check_home_bar_compose_mount.py --sdk <final-sdk> --production-inputs <final-report/inputs.json> --deps-lock <final-report/dependencies.json> --work <fresh>` | 0；[日志](integrated/finalization/compose-close.log) 与[结果](integrated/finalization/compose-close-result.json) |
+
+复核定位出一个生产 owner 时序缺口：关闭中的账本同步回调可能把同一主线程清理再次入队；owner 的完成标记先于该队列标志清零，造成控制器仍保留所有权句柄。现改为清理过程吸收本线程同步通知，清理外的迟到／异线程信号仍合并入既有单槽；仅在窗口、账本、图形预约、生命周期注册与待办标志全部清零后，才解除 owner 并请求控制侧 reconcile。回归继续证明异步 renderer 未真实退出时仍保留图形计费、无轮询，实际完成信号后再恢复。
+
+两个 Compose 关闭失败是 Android ViewGroup 替身缺少初始化状态及 `getChildAt` 越界语义；按平台契约补齐后，实际 Compose 清理回归通过。另一个点击动画断言原先的 3180 adapter 替身绕过 Hook dispatcher，已使其按真实拦截路径分发；断言未放宽。该运行时夹具及生产清理变化由最终全套 owner 检查复测。
+
+这轮没有改预算：底栏 18 修改／23 通用／3 转交／2 能力租约／0 任务槽／34 图形预约与 136 MiB 上限保持，整合后全局字节上限仍为 234 MiB（声明准入，不是 RAM 实测）。最终续检仍是 JVM／SDK 层证据，不替代 Android/R8、设备 ART、实际像素／触摸及至少 60 分钟同条件性能验收。
+
+
 
 审查复现了 `0d20f6b` 已有的关闭窗口：莫奈在控制线程失活、主线程恢复尚未执行时，`releaseForeground` 因 owner 非 active 而不交还仍持有的临时文字／链接基线。最小显式文字所有者协议随后接管，双方关闭后可能留下莫奈临时色。当前工作树与原始远端生产图均为 javac 0／该新增 driver 1；临时副本移除该 active 门禁的对照为 javac 0／driver 0。原生色、输出、命令、失败日志和输入清单见[独立复现](integrated/upstream-retired-foreground/REVIEW.md)。
 

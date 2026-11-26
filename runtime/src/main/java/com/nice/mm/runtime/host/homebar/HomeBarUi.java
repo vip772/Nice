@@ -29,6 +29,9 @@ public interface HomeBarUi extends DeferredCleanup {
         boolean longPress(int pagerIndex);
         AutoCloseable reserve(long bytes) throws Exception;
         void failure(Throwable failure);
+        /** Engine jobs have actually terminated. May arrive on any thread or during close;
+         * coalesce a main-thread cleanup retry rather than reentering renderer.close(). */
+        default void cleanupReady() { }
     }
 
     /** A partially created renderer remains reachable until its actual disposal succeeds. */
@@ -43,6 +46,8 @@ public interface HomeBarUi extends DeferredCleanup {
     }
 
     View view();
+    /** Called on main after parent attachment; implementations may establish and validate composition. */
+    default void mounted() { }
     void configure(Configuration configuration);
     void update(State state);
     void lifecycle(int state);

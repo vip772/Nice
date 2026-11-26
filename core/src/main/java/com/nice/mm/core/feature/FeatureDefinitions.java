@@ -17,11 +17,11 @@ public final class FeatureDefinitions {
             Set.of("com.tencent.mm"), Set.of(3180L), 5,
             new FeatureBudget(0, 4, 3, 0, 0, 1, MessageTextColorSettings.STATE_BYTES, 1, 1, 0)), new FeatureDefinition(
             FloatingHomeBarSettings.ID, FloatingHomeBarSettings.TITLE,
-            "美化功能 悬浮扩展 首页悬浮底栏 底部导航 页面排序 隐藏页面 液态玻璃 未读角标 滚动隐藏",
+            "美化功能 悬浮扩展 首页悬浮底栏 底部导航 固定页面 液态玻璃 未读角标 滚动隐藏",
             FloatingHomeBarSettings.ROUTE, FloatingHomeBarSettings.ENABLED, FloatingHomeBarSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 25,
-            // 22 subscriptions + owner/render leases; two graphics claims + old/new icon groups (34).
-            new FeatureBudget(20, 25, 3, 0, 0, 34, 136 * 1024 * 1024, 2, 0, 0)), new FeatureDefinition(
+            Set.of("com.tencent.mm"), Set.of(3180L), 23,
+            // 20 subscriptions + owner/render leases; two graphics claims + old/new icon groups (34).
+            new FeatureBudget(18, 23, 3, 0, 0, 34, 136 * 1024 * 1024, 2, 0, 0)), new FeatureDefinition(
             ChatTimeStyleSettings.ID, ChatTimeStyleSettings.TITLE, "聊天功能 系统时间样式 会话时间样式 聊天时间 自定义时间 隐藏时间 时间格式",
             ChatTimeStyleSettings.ROUTE, ChatTimeStyleSettings.ENABLED, ChatTimeStyleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 6,

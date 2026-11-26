@@ -1,0 +1,56 @@
+"""Only Android platform bodies; Compose/lifecycle/coroutines stay the original resolved classes."""
+SOURCES = {
+    'android/content/Context.java': '''package android.content; public class Context {
+        public Context getApplicationContext() { return this; }
+    }''',
+    'android/view/ViewParent.java': 'package android.view; public interface ViewParent { }',
+    'android/view/View.java': '''package android.view;
+    public class View {
+        private java.util.Map<Integer,Object> tags;
+        private ViewParent parent;
+        private int id;
+        public Object getTag(int key) { return tags == null ? null : tags.get(key); }
+        public void setTag(int key,Object value) { if(tags==null) tags=new java.util.HashMap<>(); if(value==null)tags.remove(key);else tags.put(key,value); }
+        public int tagCount() { return tags==null ? 0 : tags.size(); }
+        public ViewParent getParent() { return parent; }
+        public void parent(ViewParent value) { parent=value; }
+        public int getId() { return id; }
+        public void setId(int value) { id=value; }
+        public boolean isAttachedToWindow() { return true; }
+        public android.content.Context getContext() { return new android.content.Context(); }
+        public void requestLayout() { }
+        public void addOnAttachStateChangeListener(OnAttachStateChangeListener listener) { }
+        public void removeOnAttachStateChangeListener(OnAttachStateChangeListener listener) { }
+        public interface OnAttachStateChangeListener {
+            void onViewAttachedToWindow(View view);
+            void onViewDetachedFromWindow(View view);
+        }
+    }''',
+    'android/view/ViewGroup.java': '''package android.view; public class ViewGroup extends View implements ViewParent {
+        private final java.util.ArrayList<View> children=new java.util.ArrayList<>();
+        public boolean failRemoveOnce;
+        public void attachView(View child){children.add(child);child.parent(this);}
+        public int getChildCount(){return children.size();}
+        public View getChildAt(int index){return index<0||index>=children.size()?null:children.get(index);}
+        public void removeView(View child){if(failRemoveOnce){failRemoveOnce=false;throw new IllegalStateException("parent removal fixture");}children.remove(child);if(child.getParent()==this)child.parent(null);}
+        public static class LayoutParams { public int width,height; public LayoutParams(int w,int h){width=w;height=h;} }
+    }''',
+    'android/graphics/Bitmap.java': '''package android.graphics; public final class Bitmap {
+        public enum Config { ARGB_8888 }
+        private boolean recycled;
+        public static Bitmap createBitmap(int width,int height,Config config){return new Bitmap();}
+        public void recycle(){recycled=true;} public boolean isRecycled(){return recycled;}
+    }''',
+    'android/os/Build.java': 'package android.os; public final class Build { public static final class VERSION { public static int SDK_INT=35; } }',
+    'android/os/Looper.java': '''package android.os; public final class Looper {
+        private static final Looper MAIN=new Looper(); public static Looper getMainLooper(){return MAIN;}
+        public static Looper myLooper(){return MAIN;} public Thread getThread(){return Thread.currentThread();}
+    }''',
+    'android/os/Trace.java': '''package android.os; public final class Trace {
+        public static void beginSection(String name){} public static void endSection(){}
+        public static boolean isEnabled(){return false;}
+    }''',
+    'androidx/compose/ui/R.java': 'package androidx.compose.ui; public final class R { public static final class id { public static final int androidx_compose_ui_view_composition_context=123; } }',
+    'androidx/core/viewtree/R.java': 'package androidx.core.viewtree; public final class R { public static final class id { public static final int view_tree_disjoint_parent=124; } }',
+    'androidx/lifecycle/runtime/R.java': 'package androidx.lifecycle.runtime; public final class R { public static final class id { public static final int view_tree_lifecycle_owner=125; } }',
+}

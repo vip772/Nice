@@ -13,10 +13,8 @@ import com.nice.mm.core.feature.FloatingHomeBarSettings;
 import com.nice.mm.core.feature.QuickReadSettings;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,16 +25,18 @@ public final class FloatingHomeBarSettingChecks {
     private static final ConfigSchema SCHEMA = ConfigSchema.standard();
     private static final Set<String> FLOATING_IDS = Set.of(FloatingHomeBarSettings.ID,
             FloatingChatHeaderSettings.ID, FloatingChatFooterSettings.ID);
+    private static final String TAB_ORDER = FloatingHomeBarSettings.ID + ".tab_order";
+    private static final String ENABLED_TABS = FloatingHomeBarSettings.ID + ".enabled_tabs";
 
     public static void main(String[] args) throws Exception {
         defaultsAndValidation();
-        pageIdentityAndNormalization();
-        completeRestoreAndMigration();
-        rejectedInputPreservesConfirmedValues();
+        fixedPageIdentity();
+        completeRestoreAndRetiredMigration();
+        rejectsRetiredWritesAndInvalidLegacyValues();
         independentActivationAndCatalog();
-        System.out.println("PASS floating home bar settings: 13 registered INCLUDE keys, source defaults/limits, "
-                + "24 page orders x 16 selections including all hidden, complete persistence/backup and old-config restore, "
-                + "invalid/corrupt input rejection, eight independent floating activation states and real search/routes");
+        System.out.println("PASS floating home bar settings: 11 live INCLUDE keys, fixed four-page identity, "
+                + "retired page settings read-and-discard from old local/backup formats, "
+                + "invalid/corrupt input rejection, independent activation and catalog");
     }
 
     private static void defaultsAndValidation() {
@@ -44,8 +44,7 @@ public final class FloatingHomeBarSettingChecks {
                 Map.entry("enabled", false), Map.entry("floating", true), Map.entry("auto_hide", false),
                 Map.entry("backdrop", true), Map.entry("animate_page_change", true), Map.entry("finder_badge", true),
                 Map.entry("native_icons", false), Map.entry("hide_labels", false), Map.entry("blur_radius", 8),
-                Map.entry("gravity_highlight", false), Map.entry("scale_percent", 100),
-                Map.entry("tab_order", "0,1,2,3"), Map.entry("enabled_tabs", "0,1,2,3"));
+                Map.entry("gravity_highlight", false), Map.entry("scale_percent", 100));
         var actual = new HashMap<String, Object>();
         for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
             check(setting.featureId().equals(FloatingHomeBarSettings.ID), "independent setting owner");
@@ -56,9 +55,11 @@ public final class FloatingHomeBarSettingChecks {
             actual.put(setting.id().substring(FloatingHomeBarSettings.ID.length() + 1), setting.defaultValue());
             if (setting.type() == Boolean.class) reject(setting, "true");
         }
-        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 13
-                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 13, "all unique source settings");
-        check(actual.equals(expected), "source defaults retained and feature disabled by default");
+        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 11
+                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 11, "eleven unique live settings");
+        check(actual.equals(expected), "appearance defaults retained and feature disabled by default");
+        check(!SCHEMA.keys().stream().anyMatch(key -> key.id().equals(TAB_ORDER) || key.id().equals(ENABLED_TABS)),
+                "page order and visibility are not live schema settings");
         for (int radius = 0; radius <= 40; radius++) check(FloatingHomeBarSettings.BLUR_RADIUS.accepts(radius), "blur range");
         for (Object invalid : List.of(-1, 41, Integer.MAX_VALUE, Integer.MIN_VALUE, 8.0, "8", true)) {
             reject(FloatingHomeBarSettings.BLUR_RADIUS, invalid);
@@ -70,127 +71,157 @@ public final class FloatingHomeBarSettingChecks {
         for (Object invalid : List.of(-1, 49, 51, 149, 151, Integer.MAX_VALUE, Integer.MIN_VALUE, 100.0, "100", true)) {
             reject(FloatingHomeBarSettings.SCALE_PERCENT, invalid);
         }
-        for (String invalid : List.of("", "0", "0,1,2", "0,1,2,2", "0,1,2,4", "3,2,1,0,", "0, 1,2,3", "0,1,2,+3", "0,1,2,03")) {
-            reject(FloatingHomeBarSettings.TAB_ORDER, invalid);
-        }
-        for (String invalid : List.of("4", "-1", "0,0", "0,1,", ",0", "0,,1", "0, 1", "+1", "01", "0,1,2,3,0")) {
-            reject(FloatingHomeBarSettings.ENABLED_TABS, invalid);
-        }
-        reject(FloatingHomeBarSettings.TAB_ORDER, 123);
-        reject(FloatingHomeBarSettings.ENABLED_TABS, true);
+        check(!FloatingHomeBarSettings.TAB_INDICES.equals(List.of(3, 1, 0, 2)), "fixed logical tab identity/order");
     }
 
-    private static void pageIdentityAndNormalization() {
-        check(FloatingHomeBarSettings.normalizedTabOrder("3,3,invalid,8,1").equals(List.of(3, 1, 0, 2)),
-                "source order keeps valid first occurrences then appends missing pages");
-        check(FloatingHomeBarSettings.normalizedTabOrder("").equals(List.of(0, 1, 2, 3)), "empty order defaults");
-        check(FloatingHomeBarSettings.normalizedTabOrder(null).equals(List.of(0, 1, 2, 3)), "missing order defaults");
-        check(new ArrayList<>(FloatingHomeBarSettings.normalizedEnabledTabIndices("3,1,invalid,3,9"))
-                .equals(List.of(3, 1)), "source enabled set keeps insertion order without missing-page fallback");
-        check(FloatingHomeBarSettings.normalizedEnabledTabIndices("").isEmpty(), "all hidden stays empty");
-        check(FloatingHomeBarSettings.normalizedEnabledTabIndices(null).isEmpty(), "missing enabled selection is empty");
-        var orders = new ArrayList<List<Integer>>();
-        permutations(new ArrayList<>(), new LinkedHashSet<>(FloatingHomeBarSettings.TAB_INDICES), orders);
-        check(orders.size() == 24, "all source page permutations");
-        for (var order : orders) {
-            String rawOrder = FloatingHomeBarSettings.tabOrder(order);
-            check(FloatingHomeBarSettings.TAB_ORDER.accepts(rawOrder), "every complete order accepted");
-            check(FloatingHomeBarSettings.normalizedTabOrder(rawOrder).equals(order), "logical identities survive order");
-            for (int mask = 0; mask < 16; mask++) {
-                var selected = new ArrayList<Integer>();
-                for (int index : order) if ((mask & (1 << index)) != 0) selected.add(index);
-                String rawEnabled = FloatingHomeBarSettings.enabledTabs(selected);
-                check(FloatingHomeBarSettings.ENABLED_TABS.accepts(rawEnabled), "every ordered subset accepted");
-                check(FloatingHomeBarSettings.visibleTabIndices(rawOrder, rawEnabled).equals(selected),
-                        "visible pages retain logical identities and requested order");
-            }
-        }
-        check(List.of(0, 1, 2, 3).stream().map(FloatingHomeBarSettings::tabLabel).toList()
-                .equals(List.of("主页", "通讯录", "发现", "我")), "source tab labels retained");
-        expectIllegalArgument(() -> FloatingHomeBarSettings.tabOrder(List.of(0, 1, 2)));
-        expectIllegalArgument(() -> FloatingHomeBarSettings.enabledTabs(List.of(1, 1)));
-        expectIllegalArgument(() -> FloatingHomeBarSettings.enabledTabs(Arrays.asList(0, null)));
+    private static void fixedPageIdentity() {
+        check(FloatingHomeBarSettings.TAB_INDICES.equals(List.of(0, 1, 2, 3)), "fixed four native page indices");
+        check(FloatingHomeBarSettings.TAB_INDICES.stream().map(FloatingHomeBarSettings::tabLabel).toList()
+                .equals(List.of("主页", "通讯录", "发现", "我")), "fixed labels in native order");
         expectIllegalArgument(() -> FloatingHomeBarSettings.tabLabel(4));
         try {
-            FloatingHomeBarSettings.normalizedTabOrder("3").add(0);
-            throw new AssertionError("mutable normalized page order");
+            FloatingHomeBarSettings.TAB_INDICES.add(4);
+            throw new AssertionError("mutable fixed tab identities");
         } catch (UnsupportedOperationException expected) { }
-        try {
-            FloatingHomeBarSettings.normalizedEnabledTabIndices("1").add(0);
-            throw new AssertionError("mutable normalized page selection");
-        } catch (UnsupportedOperationException expected) { }
-    }
-
-    private static void permutations(List<Integer> prefix, Set<Integer> remaining, List<List<Integer>> result) {
-        if (remaining.isEmpty()) {
-            result.add(List.copyOf(prefix));
-            return;
-        }
-        for (int value : remaining) {
-            var nextPrefix = new ArrayList<>(prefix);
-            nextPrefix.add(value);
-            var nextRemaining = new LinkedHashSet<>(remaining);
-            nextRemaining.remove(value);
-            permutations(nextPrefix, nextRemaining, result);
-        }
     }
 
     private static Map<String, Object> configured() {
         var values = new HashMap<String, Object>(SCHEMA.defaults());
-        for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
-            if (setting.type() == Boolean.class) values.put(setting.id(), !(Boolean) setting.defaultValue());
-        }
+        values.put(FloatingHomeBarSettings.ENABLED.id(), true);
+        values.put(FloatingHomeBarSettings.FLOATING.id(), false);
+        values.put(FloatingHomeBarSettings.AUTO_HIDE.id(), true);
+        values.put(FloatingHomeBarSettings.BACKDROP.id(), false);
+        values.put(FloatingHomeBarSettings.ANIMATE_PAGE_CHANGE.id(), false);
+        values.put(FloatingHomeBarSettings.FINDER_BADGE.id(), false);
+        values.put(FloatingHomeBarSettings.NATIVE_ICONS.id(), true);
+        values.put(FloatingHomeBarSettings.HIDE_LABELS.id(), true);
         values.put(FloatingHomeBarSettings.BLUR_RADIUS.id(), 40);
+        values.put(FloatingHomeBarSettings.GRAVITY_HIGHLIGHT.id(), true);
         values.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 150);
-        values.put(FloatingHomeBarSettings.TAB_ORDER.id(), "3,1,0,2");
-        values.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "3,0");
         values.put(QuickReadSettings.ENABLED.id(), true);
         return values;
     }
 
-    private static void completeRestoreAndMigration() throws IOException {
-        var values = configured();
-        for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
-            check(!values.get(setting.id()).equals(setting.defaultValue()), "nondefault restore fixture " + setting.id());
-        }
-        var previousSchema = FeatureDefinitions.schema(FeatureDefinitions.all().stream()
-                .filter(definition -> !definition.id().equals(FloatingHomeBarSettings.ID)).toList());
-        var previous = new HashMap<String, Object>(previousSchema.defaults());
-        previous.put(FloatingChatHeaderSettings.ENABLED.id(), true);
-        previous.put(FloatingChatFooterSettings.PANEL_ABOVE.id(), false);
-        previous.put(QuickReadSettings.ENABLED.id(), true);
+    private static void completeRestoreAndRetiredMigration() throws IOException {
+        var oldSchema = oldHomeBarSchema(false);
+        var values = new HashMap<String, Object>(oldSchema.defaults());
+        values.putAll(configured());
+        values.put(TAB_ORDER, "3,1,0,2");
+        values.put(ENABLED_TABS, "3,0");
+        values.put(FloatingChatHeaderSettings.ENABLED.id(), true);
+        values.put(FloatingChatFooterSettings.PANEL_ABOVE.id(), false);
+        String retainedOrder = values.get(TAB_ORDER).toString();
+        String retainedEnabled = values.get(ENABLED_TABS).toString();
+
         for (boolean backup : List.of(false, true)) {
-            var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(SCHEMA, values, backup), backup);
-            check(restored.equals(values), "all appearance and page fields survive persistence/backup");
-            check(FeatureCatalog.enabled(SCHEMA, restored).equals(FeatureCatalog.enabled(SCHEMA, values)),
-                    "enabled directory uses restored configuration");
-            var migrated = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(previousSchema, previous, backup), backup);
+            byte[] bytes = ConfigCodec.encode(oldSchema, values, backup);
+            check(ConfigCodec.decode(oldSchema, bytes, backup).get(TAB_ORDER).equals(retainedOrder),
+                    "explicit old schema keeps its original page order semantics");
+            check(ConfigCodec.decode(oldSchema, bytes, backup).get(ENABLED_TABS).equals(retainedEnabled),
+                    "explicit old schema keeps its original page visibility semantics");
+            Map<String, Object> restored = ConfigCodec.decode(SCHEMA, bytes, backup);
+            check(restored.equals(ConfigCodec.decodeCurrentOrLegacy(bytes, backup)), "current and fallback decoding agree");
+            check(!restored.containsKey(TAB_ORDER) && !restored.containsKey(ENABLED_TABS),
+                    "retired page settings are discarded");
+            check(restored.keySet().stream().noneMatch(id -> id.startsWith(FloatingHomeBarSettings.ID + ".")
+                    && !FloatingHomeBarSettings.ALL_SETTINGS.stream().anyMatch(key -> key.id().equals(id))),
+                    "only the eleven live home-bar settings remain");
             for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
-                check(migrated.get(setting.id()).equals(setting.defaultValue()), "old configuration adds source default");
+                check(restored.get(setting.id()).equals(values.get(setting.id())),
+                        "remaining setting restored " + setting.id());
             }
-            for (var setting : previousSchema.keys()) {
-                check(migrated.get(setting.id()).equals(previous.get(setting.id())), "migration preserves existing setting");
+            check(Boolean.TRUE.equals(restored.get(FloatingChatHeaderSettings.ENABLED.id())),
+                    "unrelated feature preserved");
+            check(Boolean.FALSE.equals(restored.get(FloatingChatFooterSettings.PANEL_ABOVE.id())),
+                    "unrelated feature parameter preserved");
+            check(Boolean.TRUE.equals(restored.get(QuickReadSettings.ENABLED.id())), "other feature preserved");
+            byte[] exported = ConfigCodec.encode(SCHEMA, restored, backup);
+            check(ConfigCodec.decode(SCHEMA, exported, backup).equals(restored), "new backup round-trip");
+            String exportedText = new String(exported, java.nio.charset.StandardCharsets.ISO_8859_1);
+            check(!exportedText.contains("tab_order") && !exportedText.contains("enabled_tabs"),
+                    "new exports do not re-emit retired fields");
+        }
+
+        // A prior backup without the entire feature still gains defaults while preserving other settings.
+        var previous = FeatureDefinitions.schema(FeatureDefinitions.all().stream()
+                .filter(definition -> !definition.id().equals(FloatingHomeBarSettings.ID)).toList());
+        var previousValues = new HashMap<String, Object>(previous.defaults());
+        previousValues.put(FloatingChatHeaderSettings.ENABLED.id(), true);
+        previousValues.put(QuickReadSettings.ENABLED.id(), true);
+        for (boolean backup : List.of(false, true)) {
+            var migrated = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(previous, previousValues, backup), backup);
+            for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
+                check(migrated.get(setting.id()).equals(setting.defaultValue()), "missing old feature uses current default");
             }
-            values.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "");
-            var allHidden = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(SCHEMA, values, backup), backup);
-            check(allHidden.get(FloatingHomeBarSettings.ENABLED_TABS.id()).equals(""), "backup keeps intentional all-hidden selection");
-            values.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "3,0");
+            check(Boolean.TRUE.equals(migrated.get(FloatingChatHeaderSettings.ENABLED.id())),
+                    "pre-feature configuration preserves unrelated settings");
         }
     }
 
-    private static void rejectedInputPreservesConfirmedValues() throws IOException {
-        var confirmed = SCHEMA.validate(configured());
-        var candidate = new HashMap<String, Object>(confirmed);
-        candidate.put(FloatingHomeBarSettings.TAB_ORDER.id(), "0,0,2,3");
-        expectIllegalArgument(() -> SCHEMA.validate(candidate));
-        check(confirmed.equals(SCHEMA.validate(configured())), "failed edit leaves previous confirmed values intact");
-        byte[] backup = ConfigCodec.encode(SCHEMA, confirmed, true);
-        backup[backup.length - 1] ^= 1;
+    private static ConfigSchema oldHomeBarSchema(boolean permissive) {
+        var keys = new ArrayList<>(SCHEMA.keys());
+        java.util.function.Predicate<String> orderValidator = permissive
+                ? ignored -> true : value -> validLegacySequence(value, true);
+        java.util.function.Predicate<String> enabledValidator = permissive
+                ? ignored -> true : value -> validLegacySequence(value, false);
+        keys.add(new SettingKey<>(TAB_ORDER, FloatingHomeBarSettings.ID, String.class, "0,1,2,3", 1,
+                BackupPolicy.INCLUDE, orderValidator));
+        keys.add(new SettingKey<>(ENABLED_TABS, FloatingHomeBarSettings.ID, String.class, "0,1,2,3", 1,
+                BackupPolicy.INCLUDE, enabledValidator));
+        return new ConfigSchema(keys);
+    }
+
+    private static boolean validLegacySequence(String value, boolean complete) {
+        if (value.length() > 7 || value.isEmpty() && complete) return false;
+        String[] tokens = value.split(",", -1);
+        if (complete && tokens.length != 4) return false;
+        int seen = 0;
+        for (String token : tokens) {
+            if (token.length() != 1 || token.charAt(0) < '0' || token.charAt(0) > '3') return false;
+            int mask = 1 << (token.charAt(0) - '0');
+            if ((seen & mask) != 0) return false;
+            seen |= mask;
+        }
+        return !complete || seen == 0b1111;
+    }
+
+    private static void rejectsRetiredWritesAndInvalidLegacyValues() throws IOException {
+        for (Map.Entry<String, String> retired : List.of(Map.entry(TAB_ORDER, "3,1,0,2"),
+                Map.entry(ENABLED_TABS, "3,0"))) {
+            var input = new HashMap<String, Object>(SCHEMA.defaults());
+            input.put(retired.getKey(), retired.getValue());
+            expectIllegalArgument(() -> SCHEMA.validate(input));
+            try {
+                ConfigCodec.encode(SCHEMA, input, true);
+                throw new AssertionError("retired home-bar setting accepted for writing: " + retired.getKey());
+            } catch (IllegalArgumentException expected) { }
+        }
+        var oldSchema = oldHomeBarSchema(true);
+        for (Map.Entry<String, String> invalid : List.of(
+                Map.entry(TAB_ORDER, ""), Map.entry(TAB_ORDER, "0,0,1,2"),
+                Map.entry(TAB_ORDER, "0,1,2,4"), Map.entry(TAB_ORDER, "0, 1,2,3"),
+                Map.entry(ENABLED_TABS, "0,0"), Map.entry(ENABLED_TABS, "4"),
+                Map.entry(ENABLED_TABS, "0,1,"), Map.entry(ENABLED_TABS, "0,1,2,3,0"))) {
+            var oldValues = new HashMap<String, Object>(oldSchema.defaults());
+            oldValues.put(invalid.getKey(), invalid.getValue());
+            byte[] bytes = ConfigCodec.encode(oldSchema, oldValues, true);
+            try {
+                ConfigCodec.decode(SCHEMA, bytes, true);
+                throw new AssertionError("invalid retired home-bar setting accepted: " + invalid);
+            } catch (IOException expected) { }
+        }
+        var validEmpty = new HashMap<String, Object>(oldSchema.defaults());
+        validEmpty.put(ENABLED_TABS, "");
+        var restored = ConfigCodec.decode(SCHEMA,
+                ConfigCodec.encode(oldSchema, validEmpty, false), false);
+        check(!restored.containsKey(ENABLED_TABS), "valid historical all-hidden setting is discarded, not applied");
+
+        byte[] corrupt = ConfigCodec.encode(SCHEMA, configured(), true);
+        corrupt[corrupt.length - 1] ^= 1;
         try {
-            ConfigCodec.decodeCurrentOrLegacy(backup, true);
+            ConfigCodec.decodeCurrentOrLegacy(corrupt, true);
             throw new AssertionError("corrupt backup accepted");
         } catch (IOException expected) { }
-        check(confirmed.equals(SCHEMA.validate(configured())), "failed restore leaves confirmed values intact");
     }
 
     private static void independentActivationAndCatalog() throws IOException {
@@ -205,33 +236,35 @@ public final class FloatingHomeBarSettingChecks {
             values.put(FloatingHomeBarSettings.ENABLED.id(), homeBarEnabled);
             values.put(FloatingChatHeaderSettings.ENABLED.id(), headerEnabled);
             values.put(FloatingChatFooterSettings.ENABLED.id(), footerEnabled);
-            for (String selection : List.of("", "3", "3,0,2,1")) {
-                values.put(FloatingHomeBarSettings.ENABLED_TABS.id(), selection);
-                check(homeBar.enabledIn(values) == homeBarEnabled, "home bar activation is independent");
-                check(header.enabledIn(values) == headerEnabled, "header activation unchanged");
-                check(footer.enabledIn(values) == footerEnabled, "footer activation unchanged");
-                Set<String> expected = new HashSet<>();
-                if (homeBarEnabled) expected.add(homeBar.id());
-                if (headerEnabled) expected.add(header.id());
-                if (footerEnabled) expected.add(footer.id());
-                Set<String> enabled = FeatureCatalog.enabled(SCHEMA, values).stream()
-                        .map(FeatureCatalog.Entry::id).filter(FLOATING_IDS::contains).collect(Collectors.toSet());
-                check(enabled.equals(expected), "page options never activate other floating features");
-                for (boolean backup : List.of(false, true)) {
-                    var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(SCHEMA, values, backup), backup);
-                    check(restored.equals(values), "independent activations and all-hidden option restore");
-                }
+            check(homeBar.enabledIn(values) == homeBarEnabled, "home bar activation is independent");
+            check(header.enabledIn(values) == headerEnabled, "header activation unchanged");
+            check(footer.enabledIn(values) == footerEnabled, "footer activation unchanged");
+            Set<String> expected = new HashSet<>();
+            if (homeBarEnabled) expected.add(homeBar.id());
+            if (headerEnabled) expected.add(header.id());
+            if (footerEnabled) expected.add(footer.id());
+            Set<String> enabled = FeatureCatalog.enabled(SCHEMA, values).stream()
+                    .map(FeatureCatalog.Entry::id).filter(FLOATING_IDS::contains).collect(Collectors.toSet());
+            check(enabled.equals(expected), "page options never activate other floating features");
+            for (boolean backup : List.of(false, true)) {
+                var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(SCHEMA, values, backup), backup);
+                check(restored.equals(values), "all live settings and independent activations restore");
             }
         }
         check(homeBar.title().equals(FloatingHomeBarSettings.TITLE)
                 && homeBar.route().equals(FloatingHomeBarSettings.ROUTE), "consistent registered title and real route");
-        check(homeBar.settings().equals(FloatingHomeBarSettings.ALL_SETTINGS), "all settings registered on one independent definition");
+        check(homeBar.settings().equals(FloatingHomeBarSettings.ALL_SETTINGS), "eleven live settings registered");
         check(homeBar.activationSwitches().equals(List.of(FloatingHomeBarSettings.ENABLED)), "only explicit enabled switch activates");
         check(FeatureCatalog.search(FloatingHomeBarSettings.TITLE).equals(List.of(homeBar.catalogEntry())), "unique direct search");
-        for (String query : List.of("美化功能", "悬浮扩展")) {
-            check(FeatureCatalog.search(query).stream().anyMatch(entry -> entry.id().equals(homeBar.id())),
-                    "parent category and group search " + query);
+        for (String query : List.of("美化功能", "悬浮扩展", "页面排序", "隐藏页面")) {
+            boolean found = FeatureCatalog.search(query).stream().anyMatch(entry -> entry.id().equals(homeBar.id()));
+            boolean retiredSearch = query.equals("页面排序") || query.equals("隐藏页面");
+            check(found != retiredSearch, "catalog search phrase retirement: " + query);
         }
+        check(homeBar.budget().modifyingTargets() == 18 && homeBar.budget().handles() == 23
+                && homeBar.budget().ownedHandles() == 3 && homeBar.budget().capabilityLeases() == 2
+                && homeBar.budget().cacheEntries() == 34 && homeBar.budget().cacheBytes() == 136 * 1024 * 1024
+                && homeBar.resourceLimit() == 23, "updated resource/cleanup budget follows fixed-page installer");
     }
 
     private static void reject(SettingKey<?> setting, Object value) {

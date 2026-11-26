@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host.homebar
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -32,12 +33,9 @@ class HomeBarOwner private constructor(
 ) : DeferredCleanup, Application.ActivityLifecycleCallbacks {
     private val main = Handler(Looper.getMainLooper())
     private val cleanupToken = HostRecoverySignals.uiCleanupToken()
-    private val ledger = FloatingMutationLedger(context, 32)
+    private val ledger = FloatingMutationLedger(context, 32) { queueCleanup() }
     private val windows = IdentityHashMap<Any, WindowSession>()
-    private val remap = ThreadLocal<Boolean>()
     private val animate = ThreadLocal<Boolean>()
-    private val logicalCount = ThreadLocal<Boolean>()
-    private val requestedPages = S.visibleTabIndices(context.setting(S.TAB_ORDER), context.setting(S.ENABLED_TABS))
     private val renderResources = context.capability(HostDomains.HOME_BAR_RENDER).get()
     private lateinit var targets: HomeBarTargets
     @Volatile private var appearance = configuration { key -> context.setting(key) }
@@ -48,8 +46,9 @@ class HomeBarOwner private constructor(
     @Volatile private var bootstrapPending = false
     @Volatile private var refreshPending = false
     @Volatile private var cleanupPending = false
+    private var cleanupRunning = false
+    @Volatile private var retirementPending = false
     private var reported = false
-    private var recentHidden = false
 
     private fun active() = !closed && context.isActive
     private fun onMain() = Looper.myLooper() == Looper.getMainLooper()
@@ -70,107 +69,57 @@ class HomeBarOwner private constructor(
         }
     }
     private fun adapterSession(adapter: Any?) = adapter?.let { windows[targets.adapterMainTab.get(it)] }
+        ?.takeIf { it.active() }
     private fun pagerSession(pager: Any?) = windows.values.firstOrNull {
-        it.pager === pager || targets.mainTabPager.get(it.mainTab) === pager
+        it.active() && (it.pager === pager || targets.mainTabPager.get(it.mainTab) === pager)
     }
     private fun bottomSession(bottom: Any?) = windows.values.firstOrNull {
-        it.bottom === bottom || bottom is View && it.owns(bottom)
+        it.active() && (it.bottom === bottom || bottom is View && it.owns(bottom))
     }
 
     private fun start() {
         HostEnvironment.requireWorker()
         targets = HomeBarTargets(context, application.classLoader)
-        context.modify(targets.create) { call ->
-            val mainTab = call.receiver() ?: return@modify call.proceed()
-            // A fresh MainTabUI has no positional FragmentStatePagerAdapter cache yet.
-            val session = if (active() && onMain()) prepare(mainTab, requestedPages) else null
-            val result = call.proceed()
-            if (active() && session != null) safely { session.attach() }
-            result
+        after(targets.create) { call ->
+            // The native constructor deliberately leaves mViewPager null. Attach only after
+            // the host has successfully created its original four-page hierarchy.
+            call.receiver()?.let(::attachWindow)
         }
-        context.modify(targets.adapterCount) { call ->
-            val native = call.proceed()
-            val session = adapterSession(call.receiver())
-            if (session == null || !session.mapsPages()) native
-            else if (logicalCount.get() == true) 4 else session.pages.size
-        }
-        context.modify(targets.adapterItem) { call ->
-            val session = adapterSession(call.receiver())
-            if (session != null && session.mapsPages()) {
-                val index = call.argument(0) as Int
-                check(index in session.pages.indices) { "Home bar pager index outside frozen page set" }
-                call.argument(0, session.pages[index])
+        after(targets.pageScrolled) { call ->
+            adapterSession(call.receiver())?.let { session ->
+                session.selected = call.argument(0) as Int
+                session.offset = call.argument(1) as Float
+                if (session.selected != 0) {
+                    session.recentHidden = false
+                    session.scrollHidden = false
+                    session.scrollUpdated = false
+                }
+                session.publish()
             }
-            call.proceed()
         }
-        context.modify(targets.pageScrolled) { call ->
-            val session = adapterSession(call.receiver())
-            val index = call.argument(0) as Int
-            if (session != null && session.mapsPages() && index in session.pages.indices)
-                call.argument(0, session.pages[index])
-            try {
-                val result = call.proceed()
-                if (active() && onMain() && session != null) {
-                    session.selected = index
-                    session.offset = call.argument(1) as Float
-                    if (index != session.pages.indexOf(0)) {
-                        recentHidden = false
-                        session.scrollHidden = false
-                        session.scrollUpdated = false
-                    }
-                    session.publish()
-                }
-                result
-            } finally { call.argument(0, index) }
-        }
-        context.modify(targets.pageSelected) { call ->
-            val session = adapterSession(call.receiver())
-            val index = call.argument(0) as Int
-            if (session != null && session.mapsPages() && index in session.pages.indices)
-                call.argument(0, session.pages[index])
-            try {
-                val result = call.proceed()
-                if (active() && onMain() && session != null) {
-                    session.target = index
-                    session.publish()
-                }
-                result
-            } finally { call.argument(0, index) }
+        after(targets.pageSelected) { call ->
+            adapterSession(call.receiver())?.let { session ->
+                session.target = call.argument(0) as Int
+                session.publish()
+            }
         }
         context.modify(targets.tabClick) { call ->
-            val session = adapterSession(call.receiver())
-            if (session == null || !session.mapsPages()) return@modify call.proceed()
-            if (call.argument(0) !in session.pages) return@modify null
-            val previousRemap = remap.get(); val previousAnimate = animate.get()
-            remap.set(true); animate.set(true)
-            try { call.proceed() } finally {
-                restore(remap, previousRemap); restore(animate, previousAnimate)
-            }
+            if (adapterSession(call.receiver()) == null) return@modify call.proceed()
+            val previous = animate.get()
+            animate.set(true)
+            try { call.proceed() } finally { restore(animate, previous) }
         }
-        context.modify(targets.change) { call ->
-            val session = windows[call.receiver()]
-            if (session == null || !session.mapsPages()) return@modify call.proceed()
-            var logical = call.argument(0) as Int
-            if (logical !in session.pages) { logical = session.pages.first(); call.argument(0, logical) }
-            val previousRemap = remap.get(); val previousLogical = logicalCount.get()
-            remap.set(true); logicalCount.set(true)
-            try {
-                val result = call.proceed()
-                val pager = session.pager
-                val index = session.pages.indexOf(logical)
-                if (active() && pager != null && index >= 0 && targets.pagerCurrent.invoke(pager) != index)
-                    targets.pagerSet.invoke(pager, index, false)
-                result
-            } finally { restore(remap, previousRemap); restore(logicalCount, previousLogical) }
+        after(targets.change) { call ->
+            windows[call.receiver()]?.takeIf { it.active() }?.let { session ->
+                session.pager?.let { pager ->
+                    session.target = targets.pagerCurrent.invoke(pager) as Int
+                    session.publish()
+                }
+            }
         }
         for (method in listOf(targets.pagerSet, targets.pagerSetNotify)) context.modify(method) { call ->
-            val session = pagerSession(call.receiver())
-            if (session != null && session.mapsPages() && remap.get() == true) {
-                val index = session.pages.indexOf(call.argument(0) as Int)
-                if (index >= 0) call.argument(0, index)
-                logicalCount.set(false)
-                if (animatePages && animate.get() == true) call.argument(1, true)
-            }
+            if (active() && onMain() && pagerSession(call.receiver()) != null &&
+                animatePages && animate.get() == true) call.argument(1, true)
             call.proceed()
         }
         for ((method, kind) in listOf(targets.unread to 0, targets.contactUnread to 1,
@@ -190,27 +139,41 @@ class HomeBarOwner private constructor(
                 null
             }
         }
-        after(targets.recentHide) { recentHidden = true; windows.values.forEach { it.publish() } }
-        after(targets.recentClose) { recentHidden = false; windows.values.forEach { it.publish() } }
+        after(targets.recentHide) { call ->
+            recentSession(targets.recentHideController.get(call.receiver()))?.let { session ->
+                session.recentHidden = true
+                session.publish()
+            }
+        }
+        after(targets.recentClose) { call ->
+            recentSession(call.receiver())?.let { session ->
+                session.recentHidden = false
+                session.publish()
+            }
+        }
         after(targets.listScroll) { call ->
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.receiver() as? AbsListView
                 val first = list?.getChildAt(0)
-                if (first != null) homeSession()?.scroll(call.argument(1) as Int, first.top)
+                if (first != null) homeSession(list)?.scroll(call.argument(1) as Int, first.top)
             }
         }
-        after(targets.listState) { call -> homeSession()?.scrollState(call.argument(1) as Int) }
+        after(targets.listState) { call ->
+            homeSession(call.receiver() as? View)?.scrollState(call.argument(1) as Int)
+        }
         after(targets.recyclerScroll) { call ->
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.argument(0) as? ViewGroup
                 if (list != null) {
                     val index = targets.recyclerFirst.invoke(list) as Int
                     val first = list.getChildAt(0)
-                    if (index >= 0 && first != null) homeSession()?.scroll(index, first.top)
+                    if (index >= 0 && first != null) homeSession(list)?.scroll(index, first.top)
                 }
             }
         }
-        after(targets.recyclerState) { call -> homeSession()?.scrollState(call.argument(1) as Int) }
+        after(targets.recyclerState) { call ->
+            homeSession(call.argument(0) as? View)?.scrollState(call.argument(1) as Int)
+        }
         NativeFrostHandoff.install(context, targets.frostEnabledGetter, targets.frostEnabledSetter)
         context.modify(targets.frost) { call ->
             if (active() && onMain()) (call.receiver() as? View)?.let { view ->
@@ -235,24 +198,46 @@ class HomeBarOwner private constructor(
         if (!active() || activity.isDestroyed || activity.isFinishing) return
         val mainTab = targets.mainTab(activity) ?: return
         val existing = windows[mainTab]
-        if (existing != null) { existing.attach(); return }
-        // Cached positional adapters cannot be hot-reinterpreted. The source applies structural
-        // settings at launch; an already-created host retains its native page set until recreation.
-        val pager = targets.pager(mainTab)
+        if (existing != null) { attachWindow(mainTab); return }
+        val pager = targets.pager(mainTab) ?: return
         if (!pager.isAttachedToWindow) return
-        prepare(mainTab, NATIVE_PAGES).attach()
+        attachWindow(mainTab)
     }
-    private fun prepare(mainTab: Any, pages: List<Int>): WindowSession {
+    private fun attachWindow(mainTab: Any) {
+        val session = prepare(mainTab) ?: return
+        try { session.attach() } catch (failure: Throwable) {
+            val hasSurvivor = windows.values.any { it !== session && it.active() }
+            try {
+                if (session.close()) windows.remove(mainTab)
+            } catch (cleanup: Throwable) { failure.addSuppressed(cleanup) }
+            retirementPending = windows.values.any { it.needsCleanup() }
+            if (hasSurvivor) {
+                context.report(failure)
+                retryRetiredWindows()
+            } else failed(failure)
+        }
+    }
+    private fun prepare(mainTab: Any): WindowSession? {
         requireMain()
         windows[mainTab]?.let { return it }
-        check(windows.size < MAX_WINDOWS) { "Home bar window capacity exceeded" }
-        return WindowSession(mainTab, pages.toList()).also { windows[mainTab] = it }
+        if (windows.size >= MAX_WINDOWS) return null
+        return WindowSession(mainTab).also { windows[mainTab] = it }
     }
-    private fun homeSession() = windows.values.firstOrNull {
-        it.selected == it.pages.indexOf(0) && it.activity?.hasWindowFocus() == true
+    private fun homeSession(view: View?): WindowSession? {
+        val activity = view?.let(::activityOf) ?: return null
+        return windows.values.firstOrNull {
+            it.active() && it.activity === activity && it.selected == it.pages.indexOf(0)
+        }
+    }
+    private fun recentSession(controller: Any?): WindowSession? {
+        if (controller == null) return null
+        val context = targets.recentControllerContext.get(controller) as? android.content.Context ?: return null
+        val activity = activityOf(context) ?: return null
+        return windows.values.firstOrNull { it.active() && it.activity === activity }
     }
 
-    private inner class WindowSession(val mainTab: Any, val pages: List<Int>) : HomeBarUi.Callbacks {
+    private inner class WindowSession(val mainTab: Any) : HomeBarUi.Callbacks {
+        val pages = NATIVE_PAGES
         var activity: Activity? = targets.mainTabActivity.get(mainTab) as? Activity
         var pager: ViewGroup? = null
         var bottom: ViewGroup? = null
@@ -260,6 +245,7 @@ class HomeBarOwner private constructor(
         var ui: HomeBarUi? = null
         private val children = ArrayList<Pair<View, ViewGroup.LayoutParams>>(8)
         private val frost = ArrayList<View>(2)
+        private val mutationTargets = java.util.WeakHashMap<View, Boolean>()
         private val frostOwner = Any()
         private var listener: View.OnClickListener? = null
         private var probe: View? = null
@@ -268,7 +254,6 @@ class HomeBarOwner private constructor(
         private var lastTap = 0L
         private var lastState: HomeBarUi.State? = null
         private var lastAppearance = appearance
-        private var pagerRestore: HomeBarPagerRestore? = null
         val unreadChanged = BooleanArray(4)
         var selected = 0
         var target = 0
@@ -277,14 +262,18 @@ class HomeBarOwner private constructor(
         var contactUnread = 0
         var finderUnread = 0
         var finderDot = false
+        var recentHidden = false
         var scrollHidden = false
         var scrollUpdated = false
         private var scrollPosition = -1
         private var scrollTop = 0
         private var scrollingManually = false
         private var dragSawDownward = false
-        fun mapsPages() = active() && !retiring && pages.isNotEmpty()
         override fun active() = this@HomeBarOwner.active() && !retiring
+        fun needsCleanup() = retiring
+        override fun cleanupReady() {
+            try { queueCleanup() } catch (failure: Throwable) { context.report(failure) }
+        }
         fun owns(view: View): Boolean = activity === activityOf(view)
 
         fun attach() {
@@ -292,8 +281,8 @@ class HomeBarOwner private constructor(
             if (!active()) return
             if (attached) { positionBar(); return }
             activity = targets.mainTabActivity.get(mainTab) as Activity
-            pager = targets.pager(mainTab)
-            adapter = targets.mainTabAdapter.get(mainTab)
+            pager = targets.pager(mainTab) ?: return
+            adapter = targets.mainTabAdapter.get(mainTab) ?: return
             val content = pager?.parent as? ViewGroup ?: return
             val nativeBottom = (0 until content.childCount).map { content.getChildAt(it) }
                 .singleOrNull { targets.bottomType.isInstance(it) } as? ViewGroup ?: return
@@ -324,9 +313,12 @@ class HomeBarOwner private constructor(
             }
             // Retain every detached native child before mutation, including a setter throwing after write.
             attached = true
+            // Mount and establish the real composition before suppressing native navigation.
+            // addView may assign a parent and then throw from Compose's attach callback.
+            positionBar()
+            if (!active()) return
             suppressExistingFrost(checkNotNull(activity).window.decorView)
             for ((child, _) in children) if (child.parent === nativeBottom) nativeBottom.removeView(child)
-            positionBar()
         }
         private fun nativeIcons(root: ViewGroup): Map<Int, View> {
             val result = HashMap<Int, View>(4)
@@ -351,17 +343,29 @@ class HomeBarOwner private constructor(
             val nativeBottom = bottom ?: return
             val bar = ui?.view()
             val content = pager?.parent as? ViewGroup ?: return
-            val floating = appearance.floating() || pages.isEmpty()
-            ledger.mutate(nativeBottom) { nativeBottom.visibility = if (floating) View.GONE else View.VISIBLE }
+            val floating = appearance.floating()
             if (bar == null) return
             val parent = if (floating) content else nativeBottom
-            if (bar.parent === parent) return
-            (bar.parent as? ViewGroup)?.removeView(bar)
-            ledger.mutate(content) { content.clipChildren = false; content.clipToPadding = false }
-            (bar as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
-            bar.z = if (floating) checkNotNull(pager).z + 1f else 0f
-            val params = if (floating) FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM) else ViewGroup.LayoutParams(-1, -2)
-            parent.addView(bar, if (floating) content.indexOfChild(pager) else -1, params)
+            if (bar.parent !== parent) {
+                (bar.parent as? ViewGroup)?.removeView(bar)
+                mutate(content) { content.clipChildren = false; content.clipToPadding = false }
+                (bar as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
+                bar.z = if (floating) checkNotNull(pager).z + 1f else 0f
+                val params = if (floating) FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM) else ViewGroup.LayoutParams(-1, -2)
+                parent.addView(bar, if (floating) content.indexOfChild(pager) else -1, params)
+            }
+            // Parent identity alone cannot prove that a previous attach created a composition.
+            ui?.mounted()
+            if (!active()) return
+            val visibility = if (floating) View.GONE else View.VISIBLE
+            if (nativeBottom.visibility != visibility) mutate(nativeBottom) { nativeBottom.visibility = visibility }
+        }
+        private fun mutate(view: View, action: () -> Unit) {
+            if (!mutationTargets.containsKey(view)) {
+                check(mutationTargets.size < 32) { "Home bar window restoration capacity exceeded" }
+                mutationTargets[view] = true
+            }
+            ledger.mutate(view, action)
         }
         private fun state() = HomeBarUi.State(selected, target, offset, unread, contactUnread,
             finderUnread, finderDot, recentHidden, scrollHidden)
@@ -403,7 +407,9 @@ class HomeBarOwner private constructor(
             return true
         }
         override fun reserve(bytes: Long): AutoCloseable = renderResources.reserve(bytes)
-        override fun failure(failure: Throwable) = failed(failure)
+        override fun failure(failure: Throwable) {
+            if (active()) failed(failure)
+        }
         fun scrollState(state: Int) {
             scrollingManually = state == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL
             if (scrollingManually) dragSawDownward = false
@@ -463,8 +469,6 @@ class HomeBarOwner private constructor(
                 if (child.parent == null) nativeBottom.addView(child, minOf(index, nativeBottom.childCount), params)
                 else check(child.parent === nativeBottom) { "Home bar native child now belongs to another parent" }
             }
-            // Every independent native resource is restored even if another cleanup failed.
-            retire { if (!restorePager()) pending = true }
             if (nativeBottom != null) {
                 val methods = arrayOf(targets.unread, targets.contactUnread, targets.finderUnread, targets.finderDot)
                 val values: Array<Any> = arrayOf(unread, contactUnread, finderUnread, finderDot)
@@ -481,24 +485,23 @@ class HomeBarOwner private constructor(
                     frostIterator.remove()
                 }
             }
+            // A retired Activity must release its own view claims while another window remains
+            // active. Whole-generation close uses ledger.close after invalidation instead.
+            if (this@HomeBarOwner.active()) {
+                val mutations = mutationTargets.keys.iterator()
+                while (mutations.hasNext()) {
+                    val view = mutations.next()
+                    retire { ledger.release(view); mutations.remove() }
+                }
+            }
             first?.let { throw it }
             if (pending) return false
+            mutationTargets.clear()
             children.clear(); listener = null; probe = null
             adapter = null; bottom = null; pager = null; activity = null
             return true
         }
-        private fun restorePager(): Boolean {
-            if (pages == NATIVE_PAGES || pages.isEmpty()) return true
-            val host = activity ?: targets.mainTabActivity.get(mainTab) as? Activity ?: return true
-            val nativePager = pager ?: targets.mainTabPager.get(mainTab) ?: return true
-            val nativeAdapter = adapter ?: targets.mainTabAdapter.get(mainTab) ?: return true
-            val currentIndex = targets.pagerCurrent.invoke(nativePager) as Int
-            val logicalItem = pages.getOrNull(currentIndex)
-                ?: pages.getOrElse(target) { pages.first() }
-            val restore = pagerRestore ?: HomeBarPagerRestore(targets, host, nativePager, mainTab,
-                nativeAdapter, logicalItem, true).also { pagerRestore = it }
-            return restore.restore()
-        }
+
     }
     private fun applyConfiguration(values: Map<String, Any>) {
         if (!active()) return
@@ -532,17 +535,27 @@ class HomeBarOwner private constructor(
             registered = false
         }
         if (!complete) attempt {
-            if (onMain()) cleanOnMain() else synchronized(this) {
-                if (!cleanupPending) {
-                    cleanupPending = true
-                    if (!main.post(cleanup)) {
-                        cleanupPending = false
-                        error("Home bar cleanup queue rejected")
-                    }
-                }
-            }
+            if (onMain()) cleanOnMain() else queueCleanup()
         }
         failure?.let { throw it }
+    }
+    /** Completion signals merge into the existing bounded main cleanup slot; never poll. */
+    private fun queueCleanup() {
+        // A synchronous owner-close pass is already reconciling this ledger/renderer signal.
+        // Queue only signals that arrive after the pass or from a non-main completion thread.
+        if (onMain() && cleanupRunning) return
+        synchronized(this) {
+            if (complete || cleanupPending || (!closed && !retirementPending)) return
+            cleanupPending = true
+            if (!main.post(cleanup)) {
+                cleanupPending = false
+                error("Home bar cleanup queue rejected")
+            }
+        }
+    }
+    private fun retryRetiredWindows() {
+        if (!retirementPending) return
+        try { queueCleanup() } catch (failure: Throwable) { context.report(failure) }
     }
     private val cleanup = Runnable {
         synchronized(this) { cleanupPending = false }
@@ -550,28 +563,41 @@ class HomeBarOwner private constructor(
     }
     private fun cleanOnMain() {
         requireMain()
-        var first: Throwable? = null
-        val iterator = windows.entries.iterator()
-        while (iterator.hasNext()) {
-            val session = iterator.next().value
-            try { if (session.close()) iterator.remove() }
-            catch (failure: Throwable) { if (first == null) first = failure else first.addSuppressed(failure) }
+        if (cleanupRunning) return
+        cleanupRunning = true
+        try {
+            var first: Throwable? = null
+            val iterator = windows.entries.iterator()
+            while (iterator.hasNext()) {
+                val session = iterator.next().value
+                if (!closed && !session.needsCleanup()) continue
+                try { if (session.close()) iterator.remove() }
+                catch (failure: Throwable) { if (first == null) first = failure else first.addSuppressed(failure) }
+            }
+            retirementPending = windows.values.any { it.needsCleanup() }
+            if (closed) ledger.close()
+            if (closed && windows.isEmpty() && ledger.cleanupComplete() && renderResources.outstanding() == 0
+                && !registered && !bootstrapPending && !refreshPending && !cleanupPending) {
+                complete = true
+                if (activeOwner === this) activeOwner = null
+                HostRecoverySignals.uiCleanupCompleted(cleanupToken)
+            }
+            first?.let { throw it }
+        } finally {
+            cleanupRunning = false
         }
-        ledger.close()
-        if (windows.isEmpty() && ledger.cleanupComplete() && renderResources.outstanding() == 0) {
-            complete = true
-            if (activeOwner === this) activeOwner = null
-            HostRecoverySignals.uiCleanupCompleted(cleanupToken)
-        }
-        first?.let { throw it }
     }
     override fun cleanupComplete() = complete && !registered && !bootstrapPending && !refreshPending && !cleanupPending
     override fun onActivityCreated(activity: Activity, state: Bundle?) { }
     override fun onActivityStarted(activity: Activity) {
-        if (active()) safely { windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.STARTED) } }
+        if (!active()) return
+        retryRetiredWindows()
+        safely { windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.STARTED) } }
     }
     override fun onActivityResumed(activity: Activity) {
-        if (active()) safely {
+        if (!active()) return
+        retryRetiredWindows()
+        safely {
             recover(activity)
             windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.RESUMED) }
         }
@@ -588,14 +614,19 @@ class HomeBarOwner private constructor(
         val iterator = windows.entries.iterator()
         while (iterator.hasNext()) {
             val session = iterator.next().value
-            if (session.activity === activity) try { if (session.close()) iterator.remove() }
+            if (session.activity === activity) try {
+                retirementPending = true
+                if (session.close()) iterator.remove()
+            }
             catch (problem: Throwable) {
                 if (failure == null) failure = problem else failure.addSuppressed(problem)
             }
         }
-        // Reinstallation may synchronously close every session. Do not invalidate the
-        // collection while a lifecycle callback still holds its native-window iterator.
-        failure?.let(::failed)
+        retirementPending = windows.values.any { it.needsCleanup() }
+        if (failure != null) {
+            context.report(failure)
+            retryRetiredWindows()
+        }
     }
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) { }
 
@@ -619,16 +650,17 @@ class HomeBarOwner private constructor(
         private fun restore(local: ThreadLocal<Boolean>, previous: Boolean?) {
             if (previous == null) local.remove() else local.set(previous)
         }
-        private fun activityOf(view: View): Activity? {
-            var current = view.context
+        private fun activityOf(source: Context): Activity? {
+            var current = source
             repeat(16) {
-                if (current is Activity) return current as Activity
+                if (current is Activity) return current
                 val next = (current as? android.content.ContextWrapper)?.baseContext ?: return null
                 if (next === current) return null
                 current = next
             }
             return null
         }
+        private fun activityOf(view: View): Activity? = activityOf(view.context)
         private fun configuration(value: (com.nice.mm.core.config.SettingKey<*>) -> Any): HomeBarUi.Configuration =
             HomeBarUi.Configuration(value(S.FLOATING) as Boolean, value(S.AUTO_HIDE) as Boolean,
                 value(S.BACKDROP) as Boolean, value(S.FINDER_BADGE) as Boolean,

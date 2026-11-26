@@ -24,7 +24,7 @@ public class DisplayMetrics {public float density=1,scaledDensity=1;public int w
 
     activity = result["android/app/Activity.java"]
     at = activity.rfind("}")
-    result["android/app/Activity.java"] = activity[:at] + "public boolean hasWindowFocus(){return true;}" + activity[at:]
+    result["android/app/Activity.java"] = activity[:at] + "public boolean windowFocus=true;public boolean hasWindowFocus(){return windowFocus;}" + activity[at:]
     view = result["android/view/View.java"]
     at = view.rfind("}")
     result["android/view/View.java"] = view[:at] + """
@@ -165,9 +165,9 @@ public class FrostedContentView extends android.view.View {
  public void nativeState(boolean enabled,int radius,int color,int top,int bottom){f=enabled;g=radius;h=color;i=top;m=bottom;}
 }'''
     result["com/tencent/mm/plugin/taskbar/ui/l0.java"] = r'''package com.tencent.mm.plugin.taskbar.ui;
-public class l0 {public int starts,ends;public void onAnimationStart(android.animation.Animator value){starts++;}public void onAnimationEnd(android.animation.Animator value){ends++;}}'''
+public class l0 {public final b0 d;public int starts,ends;public l0(b0 value){d=value;}public void onAnimationStart(android.animation.Animator value){starts++;}public void onAnimationEnd(android.animation.Animator value){ends++;}}'''
     result["com/tencent/mm/plugin/taskbar/ui/b0.java"] = r'''package com.tencent.mm.plugin.taskbar.ui;
-public class b0 {public int closes;public void n(boolean value){closes++;}}'''
+public class b0 {public final android.content.Context d;public int closes;public b0(android.content.Context value){d=value;}public void n(boolean value){closes++;}}'''
     result["com/tencent/mm/ui/conversation/ConversationListView.java"] = r'''package com.tencent.mm.ui.conversation;
 public class ConversationListView extends android.widget.AbsListView {public int scrolls,states;public ConversationListView(android.content.Context c){super(c);}public void onScroll(android.widget.AbsListView view,int first,int visible,int total){scrolls++;}public void onScroll(android.view.View view,int first,int visible,int total){}public void onScrollStateChanged(android.widget.AbsListView view,int state){states++;}}'''
     result["androidx/recyclerview/widget/RecyclerView.java"] = r'''package androidx.recyclerview.widget;
@@ -175,7 +175,7 @@ public class RecyclerView extends android.view.ViewGroup {public RecyclerView(an
     result["po5/y.java"] = r'''package po5;
 public class y {public int scrolls,states;public void onScrolled(androidx.recyclerview.widget.RecyclerView view,int dx,int dy){scrolls++;}public void onScrollStateChanged(androidx.recyclerview.widget.RecyclerView view,int state){states++;}}'''
     result["com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java"] = r'''package com.tencent.mm.ui.conversation.recycler;
-public class ConversationRecyclerView extends androidx.recyclerview.widget.RecyclerView {public ConversationRecyclerView(android.content.Context c){super(c);}public int getFirstVisiblePosition(){return 0;}}'''
+public class ConversationRecyclerView extends androidx.recyclerview.widget.RecyclerView {public int first;public ConversationRecyclerView(android.content.Context c){super(c);}public int getFirstVisiblePosition(){return first;}public void first(int value){first=value;}}'''
     result["com/tencent/mm/ui/HomeUI.java"] = r'''package com.tencent.mm.ui;
 public class HomeUI {private final MainTabUI mainTab;public HomeUI(MainTabUI tab){mainTab=tab;}public MainTabUI getMainTabUI(){return mainTab;}}'''
     result["com/tencent/mm/ui/LauncherUI.java"] = r'''package com.tencent.mm.ui;
@@ -202,7 +202,7 @@ public class MainTabUI$TabsAdapter extends androidx.fragment.app.e2 {
  public MainTabUI$TabsAdapter(com.tencent.mm.ui.MainTabUI owner,androidx.fragment.app.FragmentActivity activity,com.tencent.mm.ui.mogic.WxViewPager pager){super(activity.getSupportFragmentManager(),0);this$0=owner;mViewPager=pager;pager.setAdapter(this);}
  public int getCount(){return 4;}public androidx.fragment.app.Fragment getItem(int position){return this$0.page(position);}
  public void onPageScrolled(int position,float offset,int pixels){}public void onPageSelected(int position){}public void onPageSelected(long position){}
- public void onTabClick(int logical){this$0.a(logical);}
+ public void onTabClick(int logical){java.lang.reflect.Method target;try{target=getClass().getDeclaredMethod("onTabClick",Integer.TYPE);}catch(Exception failure){throw new IllegalStateException(failure);}com.tencent.mm.ui.PagerTrace.invoke(target,this,new Object[]{logical},args->{this$0.a((Integer)args[0]);return null;});}
 }'''
 
     # The host's renderer is an explicit app/UI boundary double. It tracks configuration,
@@ -211,13 +211,19 @@ public class MainTabUI$TabsAdapter extends androidx.fragment.app.e2 {
 import android.app.Activity;import android.view.View;import android.widget.FrameLayout;import com.nice.mm.runtime.host.homebar.HomeBarUi;import java.util.List;
 public final class ComposeHomeBar {
  public static final java.util.List<Renderer> created=new java.util.ArrayList<>();
- public static Renderer create(Activity activity,View pager,List<HomeBarUi.Tab> tabs,HomeBarUi.Configuration config,HomeBarUi.State state,HomeBarUi.Callbacks callbacks)throws Exception{Renderer renderer=new Renderer(activity,tabs,config,state,callbacks);renderer.charge=callbacks.reserve(256);created.add(renderer);return renderer;}
- public static void reset(){created.clear();}
+ public static boolean failMountOnce,failAttachAfterWriteOnce,failReserveOnce;
+ public static Renderer create(Activity activity,View pager,List<HomeBarUi.Tab> tabs,HomeBarUi.Configuration config,HomeBarUi.State state,HomeBarUi.Callbacks callbacks)throws Exception{if(failReserveOnce){failReserveOnce=false;callbacks.reserve(136L*1024*1024);throw new AssertionError("Expected home-bar graphics reservation refusal");}Renderer renderer=new Renderer(activity,tabs,config,state,callbacks);renderer.charge=callbacks.reserve(256);created.add(renderer);return renderer;}
+ public static void reset(){created.clear();failMountOnce=false;failAttachAfterWriteOnce=false;}
  public static final class Renderer implements HomeBarUi {
-  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,closeCalls;public boolean closed,failCloseOnce;public AutoCloseable charge;
-  Renderer(Activity a,List<Tab> t,Configuration c,State s,Callbacks cb){activity=a;tabs=List.copyOf(t);configuration=c;state=s;callbacks=cb;view=new FrameLayout(a);}
-  public View view(){return view;}public void configure(Configuration value){configuration=value;configureCalls++;}public void update(State value){state=value;updateCalls++;}public void lifecycle(int value){lifecycle=value;}
-  public void close()throws Exception{closeCalls++;if(closed)return;if(failCloseOnce){failCloseOnce=false;return;}if(charge!=null){charge.close();charge=null;}closed=true;}
+  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,closeCalls,mountedCalls,nativeChildrenAtFailedMount=-1,nativeVisibilityAtFailedMount=-1;public boolean closed,failCloseOnce,throwCloseOnce,compositionReady,deferCloseUntilSignal;public AutoCloseable charge;
+  Renderer(Activity a,List<Tab> t,Configuration c,State s,Callbacks cb){activity=a;tabs=List.copyOf(t);configuration=c;state=s;callbacks=cb;view=new FrameLayout(a){
+   @Override public void parent(android.view.ViewParent value){super.parent(value);if(value!=null&&failAttachAfterWriteOnce){failAttachAfterWriteOnce=false;throw new IllegalStateException("Compose attach after parent write fixture");}}
+  };}
+  public View view(){return view;}
+  public void mounted(){mountedCalls++;if(view.getParent()==null)throw new AssertionError("Composition requires a parent");if(failMountOnce){failMountOnce=false;android.view.ViewGroup decor=(android.view.ViewGroup)activity.getWindow().getDecorView();for(int i=0;i<decor.getChildCount();i++){if(decor.getChildAt(i) instanceof com.tencent.mm.ui.LauncherUIBottomTabView bottom){nativeChildrenAtFailedMount=bottom.getChildCount();nativeVisibilityAtFailedMount=bottom.getVisibility();}}throw new IllegalStateException("Compose mount fixture");}compositionReady=true;}
+  public void configure(Configuration value){configuration=value;configureCalls++;}public void update(State value){state=value;updateCalls++;}public void lifecycle(int value){lifecycle=value;}
+  public void close()throws Exception{closeCalls++;if(closed)return;if(throwCloseOnce){throwCloseOnce=false;throw new IllegalStateException("retiring renderer cleanup fixture");}if(failCloseOnce){failCloseOnce=false;return;}if(deferCloseUntilSignal)return;if(charge!=null){charge.close();charge=null;}closed=true;}
+  public void finishClose(){deferCloseUntilSignal=false;callbacks.cleanupReady();}
   public boolean cleanupComplete(){return closed;}
  }
  private ComposeHomeBar(){}

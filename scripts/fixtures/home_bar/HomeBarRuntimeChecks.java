@@ -5,7 +5,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.ViewGroup;
 import androidx.viewpager.widget.ViewPager;
+import com.nice.mm.core.config.BackupPolicy;
+import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.config.SettingKey;
 import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.feature.FloatingHomeBarSettings;
@@ -34,10 +37,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Production owner lifecycle/page restoration against explicit 3180 and Android JVM bodies. */
+/** Production owner lifecycle and fixed native pages against explicit 3180 and Android JVM bodies. */
 public final class HomeBarRuntimeChecks {
     private static final String OWNER = FloatingHomeBarSettings.ID;
+    private static final List<Integer> NATIVE_PAGES = List.of(0, 1, 2, 3);
     private static final Map<Executable, XposedInterface.Hooker> HOOKS = new HashMap<>();
+    private record PagerCall(int page, boolean smooth) { }
+    private static final List<PagerCall> PAGER_CALLS = new ArrayList<>();
 
     @FunctionalInterface private interface ThrowingAction { void run() throws Throwable; }
 
@@ -66,9 +72,17 @@ public final class HomeBarRuntimeChecks {
     }
 
     private static void installDispatcher() {
+        PAGER_CALLS.clear();
         PagerTrace.dispatcher = (target, receiver, arguments, host) -> {
+            PagerTrace.NativeCall tracedHost = next -> {
+                if (receiver instanceof ViewPager
+                        && (target.getName().equals("setCurrentItem") || target.getName().equals("setCurrentItemNotify"))) {
+                    PAGER_CALLS.add(new PagerCall((Integer) next[0], (Boolean) next[1]));
+                }
+                return host.run(next);
+            };
             XposedInterface.Hooker hooker = HOOKS.get(target);
-            if (hooker == null) return host.run(arguments);
+            if (hooker == null) return tracedHost.run(arguments);
             List<Object> chainArguments = new ArrayList<>(Arrays.asList(arguments));
             int[] hostCalls = {0};
             XposedInterface.Chain chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class,
@@ -80,11 +94,11 @@ public final class HomeBarRuntimeChecks {
                             check(++hostCalls[0] == 1, "One intercepted native call proceeds at most once");
                             Object[] next = values == null || values.length == 0
                                     ? arguments : (Object[]) values[0];
-                            yield host.run(next);
+                            yield tracedHost.run(next);
                         }
                         case "proceedWith" -> {
                             check(++hostCalls[0] == 1, "One intercepted native call proceeds at most once");
-                            yield host.run((Object[]) values[1]);
+                            yield tracedHost.run((Object[]) values[1]);
                         }
                         default -> throw new AssertionError("Unexpected chain call: " + method);
                     });
@@ -254,19 +268,43 @@ public final class HomeBarRuntimeChecks {
         return created.get(created.size() - 1);
     }
 
+    private static String ownerCleanupState() throws Exception {
+        Class<?> ownerType = com.nice.mm.runtime.host.homebar.HomeBarOwner.class;
+        var activeField = ownerType.getDeclaredField("activeOwner");
+        activeField.setAccessible(true);
+        var owner = (com.nice.mm.runtime.host.homebar.HomeBarOwner) activeField.get(null);
+        if (owner == null) return "activeOwner=null";
+        var ledger = (com.nice.mm.core.lifecycle.DeferredCleanup) field(owner, "ledger");
+        var render = (HomeBarRenderResources) field(owner, "renderResources");
+        return "ownerComplete=" + owner.cleanupComplete()
+                + ",closed=" + field(owner, "closed")
+                + ",complete=" + field(owner, "complete")
+                + ",registered=" + field(owner, "registered")
+                + ",cleanupPending=" + field(owner, "cleanupPending")
+                + ",retirementPending=" + field(owner, "retirementPending")
+                + ",windows=" + ((Map<?, ?>) field(owner, "windows")).size()
+                + ",ledgerComplete=" + ledger.cleanupComplete()
+                + ",renderOutstanding=" + render.outstanding();
+    }
+
     private static void assertZero(Fixture fixture) throws Exception {
         check(HOOKS.isEmpty(), "All physical hooks retired");
-        for (String name : List.of("handles", "ownedHandles", "capabilityLeases", "cacheBytes", "cacheEntries"))
-            check(used(fixture.services, name, OWNER) == 0L, "Zero " + name + " charge after cleanup");
+        Map<String, Long> charges = new HashMap<>();
+        for (String resource : List.of("handles", "ownedHandles", "capabilityLeases", "cacheBytes", "cacheEntries"))
+            charges.put(resource, used(fixture.services, resource, OWNER));
+        check(charges.values().stream().allMatch(amount -> amount == 0L),
+                "Zero feature charges after cleanup; used=" + charges + ", state="
+                        + fixture.registry.states() + ", errors=" + fixture.errors
+                        + ", lifecycle=" + fixture.application.lifecycleSnapshot()
+                        + ", ownerDetails=" + ownerCleanupState());
         check(fixture.application.lifecycleSnapshot().isEmpty(), "Activity lifecycle callback unregistered");
     }
 
-    private static void mappedPagesAndRetry() throws Throwable {
+    private static void fixedPagesAndRetry() throws Throwable {
         HOOKS.clear();
         installDispatcher();
+        PagerTrace.reset();
         try (Fixture fixture = new Fixture()) {
-            fixture.configuration.put(FloatingHomeBarSettings.TAB_ORDER.id(), "3,1,0,2");
-            fixture.configuration.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "3,0");
             fixture.enableOnWorker();
 
             final MainTabUI[] mainTabRef = new MainTabUI[1];
@@ -274,6 +312,8 @@ public final class HomeBarRuntimeChecks {
             onMain(() -> {
                 LauncherUI activity = new LauncherUI();
                 MainTabUI mainTab = activity.getHomeUI().getMainTabUI();
+                check(field(mainTab, "mViewPager") == null && field(mainTab, "mTabsAdapter") == null,
+                        "The native constructor has not created the pager or adapter");
                 ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
                 FrostedContentView frost = new FrostedContentView(activity);
                 frost.nativeState(true, 4, 11, 12, 13);
@@ -292,23 +332,61 @@ public final class HomeBarRuntimeChecks {
             }
             ViewPager pager = pager(mainTab);
             LauncherUIBottomTabView nativeBottom = bottom(mainTab);
-            Method countMethod = pager.getAdapter().getClass().getDeclaredMethod("getCount");
-            check(((Number) invokeNative(countMethod, pager.getAdapter(), new Object[0])).intValue() == 2,
-                    "Ordered enabled pages replace the native count");
-            check(pager.liveLogicalPages().equals(List.of(3, 0)), "Native adapter receives the frozen logical page order");
+            Object nativeAdapter = pager.getAdapter();
+            Map<Integer, Object> nativeFragments = new HashMap<>(mainTab.o);
+            List<String> nativePagerEvents = List.copyOf(PagerTrace.events);
+            int nativeAttaches = PagerTrace.attachCalls;
+            int nativeDetaches = PagerTrace.detachCalls;
+            Method countMethod = nativeAdapter.getClass().getDeclaredMethod("getCount");
+            check(((Number) invokeNative(countMethod, nativeAdapter, new Object[0])).intValue() == 4,
+                    "The native adapter retains its original four-page count");
+            check(pager.liveLogicalPages().equals(NATIVE_PAGES)
+                            && renderer().tabs.stream().map(tab -> tab.logicalIndex()).toList().equals(NATIVE_PAGES),
+                    "The original native pages and renderer both use fixed native order");
+            check(!HOOKS.containsKey(countMethod)
+                            && HOOKS.keySet().stream().noneMatch(target -> target.getDeclaringClass() == nativeAdapter.getClass()
+                                    && target.getName().equals("getItem")),
+                    "Page management no longer hooks native adapter count or item creation");
             check(nativeBottom.getChildCount() == 0 && nativeBottom.getVisibility() == android.view.View.GONE,
                     "Native children are detached only while the owned bar is attached");
-            check(used(fixture.services, "handles", OWNER) == 25L
+            check(used(fixture.services, "handles", OWNER) == 23L
                             && used(fixture.services, "ownedHandles", OWNER) == 3L,
-                    "Declared hook, capability and owner partitions cover the installed generation exactly");
+                    "Twenty subscriptions, two capability leases and one owner use the exact declared partitions");
             check(used(fixture.services, "cacheBytes", OWNER) == 256L
                             && used(fixture.services, "cacheEntries", OWNER) == 1L,
                     "The actual renderer reservation is charged before use");
 
+            for (int page : List.of(3, 1, 2, 0)) {
+                int nativeChanges = mainTab.nativeChanges;
+                PAGER_CALLS.clear();
+                onMain(() -> renderer().callbacks.select(page));
+                check(mainTab.nativeChanges == nativeChanges + 1
+                                && pager.getCurrentItem() == page && renderer().state.targetIndex() == page,
+                        "Selecting native tab " + page + " preserves its index and performs one host change");
+                check(PAGER_CALLS.equals(List.of(new PagerCall(page, true))),
+                        "Enabled click animation changes only the smooth flag for native page " + page + "; calls=" + PAGER_CALLS);
+            }
             Method change = MainTabUI.class.getDeclaredMethod("a", int.class);
-            onMain(() -> invokeNative(change, mainTab, new Object[] {0}));
-            check(pager.getCurrentItem() == 1 && renderer().state.targetIndex() == 1,
-                    "Immediate native selection updates the mapped pager target without requiring scroll callbacks");
+            PAGER_CALLS.clear();
+            onMain(() -> invokeNative(change, mainTab, new Object[] {2}));
+            check(pager.getCurrentItem() == 2 && renderer().state.targetIndex() == 2
+                            && PAGER_CALLS.equals(List.of(new PagerCall(2, false))),
+                    "Programmatic native selection keeps its index and does not inherit click animation");
+            Method scrolled = nativeAdapter.getClass().getDeclaredMethod("onPageScrolled", int.class, float.class, int.class);
+            for (int page : List.of(0, 1, 2)) {
+                onMain(() -> invokeNative(scrolled, nativeAdapter, new Object[] {page, 0.375f, 37}));
+                check(renderer().state.selectedIndex() == page && renderer().state.scrollOffset() == 0.375f,
+                        "Native swipe progress stays in page space at " + page);
+                final int destination = page + 1;
+                onMain(() -> {
+                    pager.setCurrentItem(destination, false);
+                    invokeNative(scrolled, nativeAdapter, new Object[] {destination, 0f, 0});
+                });
+                check(pager.getCurrentItem() == destination
+                                && renderer().state.selectedIndex() == destination
+                                && renderer().state.targetIndex() == destination && renderer().state.scrollOffset() == 0f,
+                        "Settled native swipe publishes the same selected and target page " + destination);
+            }
 
             Method unread = LauncherUIBottomTabView.class.getDeclaredMethod("k", int.class);
             onMain(() -> invokeNative(unread, nativeBottom, new Object[] {7}));
@@ -332,29 +410,43 @@ public final class HomeBarRuntimeChecks {
             int nativeHooks = HOOKS.size();
             fixture.configuration.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 150);
             fixture.configuration.put(FloatingHomeBarSettings.FLOATING.id(), false);
-            fixture.configuration.put(FloatingHomeBarSettings.TAB_ORDER.id(), "0,1,2,3");
-            fixture.configuration.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "0,1,2,3");
+            fixture.configuration.put(FloatingHomeBarSettings.ANIMATE_PAGE_CHANGE.id(), false);
             fixture.applyOnWorker();
             Handler.drain();
             check(renderer() == liveRenderer && HOOKS.size() == nativeHooks
                             && renderer().configuration.scalePercent() == 150
                             && !renderer().configuration.floating(),
                     "Appearance updates flow through the production configure hook without reinstalling owner or targets");
-            check(((Number) invokeNative(countMethod, pager.getAdapter(), new Object[0])).intValue() == 2
-                            && pager.liveLogicalPages().equals(List.of(3, 0)),
-                    "Structural configuration stays frozen until a fresh native page set is created");
+            PAGER_CALLS.clear();
+            onMain(() -> liveRenderer.callbacks.select(1));
+            check(pager.getCurrentItem() == 1 && liveRenderer.state.targetIndex() == 1
+                            && PAGER_CALLS.equals(List.of(new PagerCall(1, false))),
+                    "Disabling click animation retains native page identity and the host's immediate flag");
+            onMain(() -> invokeNative(change, mainTab, new Object[] {3}));
+            check(pager.getCurrentItem() == 3 && liveRenderer.state.targetIndex() == 3,
+                    "Immediate selection updates the real target without requiring a scroll callback");
+            check(pager.getAdapter() == nativeAdapter && mainTab.o.equals(nativeFragments)
+                            && pager.liveLogicalPages().equals(NATIVE_PAGES),
+                    "Ordinary configuration and navigation retain the same adapter and original page objects");
 
-            PagerTrace.failFragmentClearOnce = true;
+            liveRenderer.failCloseOnce = true;
             fixture.disableOnMain();
-            check("FAILED".equals(fixture.registry.states().get(OWNER)) && pager.getAdapter() == null,
-                    "Failed positional-cache clearing retains the owner and reports failed cleanup");
+            check("FAILED".equals(fixture.registry.states().get(OWNER))
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L,
+                    "Incomplete renderer disposal retains the actual owner and graphics charge");
+            check(pager.getAdapter() == nativeAdapter && pager.getCurrentItem() == 3,
+                    "A cleanup retry never detaches or remaps the native adapter");
             fixture.retryDisableOnMain();
 
             check("DISABLED".equals(fixture.registry.states().get(OWNER)), "Explicit control retry completes cleanup");
-            check(pager.getAdapter().getCount() == 4 && pager.liveLogicalPages().equals(List.of(0, 1, 2, 3)),
-                    "Native positional cache is rebuilt with all original pages");
-            check(pager.getCurrentItem() == 0,
-                    "Closing after an immediate selection restores the actual mapped page, not a stale settled index");
+            check(pager.getAdapter() == nativeAdapter && pager.getAdapter().getCount() == 4
+                            && pager.liveLogicalPages().equals(NATIVE_PAGES) && mainTab.o.equals(nativeFragments),
+                    "Closing preserves the original native adapter, page count and fragment objects");
+            check(pager.getCurrentItem() == 3,
+                    "Closing preserves the immediate native selection without rebuilding or selecting another page");
+            check(PagerTrace.attachCalls == nativeAttaches && PagerTrace.detachCalls == nativeDetaches
+                            && PagerTrace.events.equals(nativePagerEvents),
+                    "Navigation, configuration and cleanup add no pager detach, cache clear or adapter reattachment");
             check(nativeBottom.getChildCount() == 4 && nativeBottom.getVisibility() == android.view.View.VISIBLE,
                     "Native bottom children and visibility return after cleanup retry");
             check(nativeBottom.unread == 7, "Latest host unread value is handed back to the native bottom bar");
@@ -364,7 +456,7 @@ public final class HomeBarRuntimeChecks {
             com.nice.mm.host.homebar.ComposeHomeBar.reset();
         }
         check(HOOKS.isEmpty(), "No native hooks survive fixture shutdown");
-        System.out.println("PASS production HomeBarOwner/FeatureRegistry: ordered page mapping, immediate selection restore, unread/frost handoff, failed pager-cache clear retry, zero resource residue");
+        System.out.println("PASS production HomeBarOwner/FeatureRegistry: fixed four-page click/swipe identity, animation scope, unchanged native adapter/fragments on close, unread/frost handoff, retained renderer cleanup debt/retry and zero residue");
     }
 
     private static void repeatedReopenings() throws Throwable {
@@ -372,11 +464,26 @@ public final class HomeBarRuntimeChecks {
         installDispatcher();
         try (Fixture fixture = new Fixture()) {
             for (int round = 0; round < 20; round++) {
-                fixture.configuration.put(FloatingHomeBarSettings.TAB_ORDER.id(), "0,1,2,3");
-                fixture.configuration.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "0,1,2,3");
                 fixture.enableOnWorker();
                 MainTabUI mainTab = createHome(fixture);
-                check(renderer().view().getParent() != null, "Renderer attached in reopen cycle " + round);
+                var liveRenderer = renderer();
+                check(liveRenderer.view().getParent() != null && liveRenderer.compositionReady
+                                && liveRenderer.mountedCalls >= 1,
+                        "Renderer establishes its composition in reopen cycle " + round);
+                int mountedBeforeHandoff = liveRenderer.mountedCalls;
+                fixture.configuration.put(FloatingHomeBarSettings.FLOATING.id(), false);
+                fixture.applyOnWorker();
+                Handler.drain();
+                check(renderer() == liveRenderer && liveRenderer.compositionReady
+                                && liveRenderer.view().getParent() == bottom(mainTab),
+                        "Normal mode moves the same live composition into native bottom in cycle " + round);
+                fixture.configuration.put(FloatingHomeBarSettings.FLOATING.id(), true);
+                fixture.applyOnWorker();
+                Handler.drain();
+                check(renderer() == liveRenderer && liveRenderer.compositionReady
+                                && liveRenderer.view().getParent() == pager(mainTab).getParent()
+                                && liveRenderer.mountedCalls == mountedBeforeHandoff + 2,
+                        "Floating mode remounts the same live composition without recreation in cycle " + round);
                 fixture.disableOnMain();
                 check("DISABLED".equals(fixture.registry.states().get(OWNER)),
                         "Independent disable succeeds in reopen cycle " + round);
@@ -424,26 +531,62 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS production partial native-child removal restores original order; incomplete renderer disposal retains graphics and isolates late callbacks until retry");
     }
 
-    private static void allHidden() throws Throwable {
-        HOOKS.clear();
-        installDispatcher();
-        try (Fixture fixture = new Fixture()) {
-            fixture.configuration.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "");
-            fixture.enableOnWorker();
-            MainTabUI mainTab = createHome(fixture);
-            LauncherUIBottomTabView nativeBottom = bottom(mainTab);
-            check(nativeBottom.getVisibility() == android.view.View.GONE && nativeBottom.getChildCount() == 0,
-                    "Empty page selection hides the whole navigation bar");
-            check(pager(mainTab).liveLogicalPages().equals(List.of(0, 1, 2, 3)),
-                    "All-hidden source behavior keeps native page content");
-            check(used(fixture.services, "cacheBytes", OWNER) == 0L,
-                    "All-hidden selection creates no unnecessary renderer");
-            fixture.disableOnMain();
-            check(nativeBottom.getVisibility() == android.view.View.VISIBLE && nativeBottom.getChildCount() == 4,
-                    "Closing all-hidden selection restores native navigation");
-            assertZero(fixture);
+    private static void retiredPageConfigurations() throws Throwable {
+        for (boolean backup : List.of(false, true)) for (String enabled : List.of("3,0", "")) {
+            HOOKS.clear();
+            installDispatcher();
+            PagerTrace.reset();
+            try (Fixture fixture = new Fixture()) {
+                // Encode actual old local/backup bytes and cross the production compatibility boundary.
+                // The permissive writer is only an input constructor; production decode owns validation.
+                String orderId = OWNER + ".tab_order";
+                String enabledId = OWNER + ".enabled_tabs";
+                var keys = new ArrayList<SettingKey<?>>(fixture.schema.keys());
+                keys.add(new SettingKey<>(orderId, OWNER, String.class, "0,1,2,3", 1,
+                        BackupPolicy.INCLUDE, value -> true));
+                keys.add(new SettingKey<>(enabledId, OWNER, String.class, "0,1,2,3", 1,
+                        BackupPolicy.INCLUDE, value -> true));
+                fixture.configuration.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 125);
+                var expected = Map.copyOf(fixture.configuration);
+                var oldValues = new HashMap<String, Object>(fixture.configuration);
+                oldValues.put(orderId, "3,1,0,2");
+                oldValues.put(enabledId, enabled);
+                byte[] encoded = ConfigCodec.encode(new ConfigSchema(keys), oldValues, backup);
+                var migrated = ConfigCodec.decodeCurrentOrLegacy(encoded, backup);
+                check(migrated.equals(expected) && !migrated.containsKey(orderId) && !migrated.containsKey(enabledId),
+                        "Retirement discards only old page fields while preserving live configuration");
+                fixture.configuration.clear();
+                fixture.configuration.putAll(migrated);
+                fixture.enableOnWorker();
+                MainTabUI mainTab = createHome(fixture);
+                ViewPager pager = pager(mainTab);
+                Object nativeAdapter = pager.getAdapter();
+                int attached = PagerTrace.attachCalls;
+                check(pager.getAdapter().getCount() == 4 && pager.liveLogicalPages().equals(NATIVE_PAGES)
+                                && renderer().tabs.stream().map(tab -> tab.logicalIndex()).toList().equals(NATIVE_PAGES),
+                        "Old sorted/partly-hidden/all-hidden " + (backup ? "backup" : "local")
+                                + " values always render all four pages in native order");
+                check(renderer().view().getParent() != null && renderer().configuration.scalePercent() == 125
+                                && used(fixture.services, "cacheBytes", OWNER) == 256L,
+                        "Old all-hidden values cannot suppress the new renderer or its graphics reservation");
+                for (int page : NATIVE_PAGES) {
+                    onMain(() -> renderer().callbacks.select(page));
+                    check(pager.getCurrentItem() == page && renderer().state.targetIndex() == page,
+                            "Every fixed page remains selectable after retired configuration migration");
+                }
+                fixture.disableOnMain();
+                check("DISABLED".equals(fixture.registry.states().get(OWNER))
+                                && bottom(mainTab).getVisibility() == android.view.View.VISIBLE
+                                && bottom(mainTab).getChildCount() == 4,
+                        "Migrated configuration closes with original native navigation restored");
+                check(pager.getAdapter() == nativeAdapter && pager.getCurrentItem() == 3
+                                && PagerTrace.detachCalls == 0 && PagerTrace.attachCalls == attached,
+                        "Migrated configuration never rebuilds or remaps the native adapter on close");
+                assertZero(fixture);
+                com.nice.mm.host.homebar.ComposeHomeBar.reset();
+            }
         }
-        System.out.println("PASS production all-hidden page selection: native content retained, no graphics allocation, whole navigation restored on close");
+        System.out.println("PASS production old local/backup codec migration: sorted/partly-hidden/all-hidden fields discarded, eleven live settings retained, fixed four-page rendering/navigation and unchanged adapter on close");
     }
 
     private static void sharedFrostOwnership() throws Throwable {
@@ -460,8 +603,6 @@ public final class HomeBarRuntimeChecks {
                     installDispatcher();
                     try (Fixture fixture = new Fixture()) {
                         fixture.registerImmersiveChrome();
-                        fixture.configuration.put(FloatingHomeBarSettings.TAB_ORDER.id(), "3,1,0,2");
-                        fixture.configuration.put(FloatingHomeBarSettings.ENABLED_TABS.id(), "3,0");
                         fixture.configuration.put(homeFirst ? homeKey : immersiveKey, true);
                         fixture.applyOnWorker();
                         LauncherUI activity = new LauncherUI();
@@ -488,11 +629,11 @@ public final class HomeBarRuntimeChecks {
                             Map<Object, Integer> logicalTabs = (Map<Object, Integer>)
                                     field(fixture.immersiveRuntime, "launcherTabIndices");
                             invokeNative(MainTabUI.class.getDeclaredMethod("a", int.class), mainTab, new Object[] {0});
-                            check(pager(mainTab).getCurrentItem() == 1 && logicalTabs.get(activity) == 0,
-                                    "Actual immersive change observer sees logical page zero after home-bar remap");
-                            pager(mainTab).setCurrentItem(0, false);
-                            check(logicalTabs.get(activity) == 3 && renderer().state.targetIndex() == 0,
-                                    "Actual immersive selected observer receives logical page three, not pager position zero");
+                            check(pager(mainTab).getCurrentItem() == 0 && logicalTabs.get(activity) == 0,
+                                    "Actual immersive change observer and pager share native page zero");
+                            pager(mainTab).setCurrentItem(3, false);
+                            check(logicalTabs.get(activity) == 3 && renderer().state.targetIndex() == 3,
+                                    "Actual immersive and home-bar selected observers share native page three");
                             check(!frost.rawEnabled() && frost.getFrostedEnabled(),
                                     "Both actual owners share one logical request while native frost is suppressed");
                             for (boolean afterWrite : new boolean[] {false, true}) {
@@ -540,11 +681,397 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS actual HomeBarOwner + immersive native-chrome component: both enable/close orders, 80 cycles, logical getter feedback, native false/true requests, before/after-write failures, retained final-restore debt/retry and zero charges; explicit JVM rendering boundary");
     }
 
+    private static void recoveryAndMountFailures() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            LauncherUI activity = new LauncherUI();
+            MainTabUI mainTab = activity.getHomeUI().getMainTabUI();
+            AtomicReference<Integer> recoveryRequests = new AtomicReference<>(0);
+            try (var signals = com.nice.mm.runtime.platform.HostRecoverySignals.open(
+                    fixture.application, () -> false, () -> recoveryRequests.updateAndGet(count -> count + 1))) {
+                onMain(() -> signals.onActivityResumed(activity));
+                fixture.enableOnWorker();
+                Handler.drain();
+                onMain(() -> fixture.application.resume(activity));
+                check(field(mainTab, "mViewPager") == null && fixture.errors.isEmpty()
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.isEmpty()
+                                && "ENABLED".equals(fixture.registry.states().get(OWNER)),
+                        "Bootstrap and resume before native creation safely skip the null pager");
+                onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), mainTab, new Object[0]));
+                Handler.drain();
+                check(renderer().compositionReady && renderer().mountedCalls == 1
+                                && renderer().view().getParent() != null,
+                        "Successful native creation establishes composition after the original hierarchy exists");
+                fixture.disableOnMain();
+                check(recoveryRequests.get() == 1 && Handler.pending() == 0
+                                && used(fixture.services, "ownedHandles", OWNER) == 0L,
+                        "Synchronous owner cleanup releases its retained slot before signalling the control worker: "
+                                + ownerCleanupState());
+            }
+            fixture.applyOnWorker();
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        for (boolean attachAfterWrite : List.of(false, true)) {
+            HOOKS.clear();
+            installDispatcher();
+            try (Fixture fixture = new Fixture()) {
+                fixture.enableOnWorker();
+                com.nice.mm.host.homebar.ComposeHomeBar.failAttachAfterWriteOnce = attachAfterWrite;
+                com.nice.mm.host.homebar.ComposeHomeBar.failMountOnce = !attachAfterWrite;
+                MainTabUI mainTab = createHome(fixture);
+                var failedRenderer = renderer();
+                LauncherUIBottomTabView nativeBottom = bottom(mainTab);
+                check("FAILED".equals(fixture.registry.states().get(OWNER)) && !fixture.errors.isEmpty(),
+                        "Failed composition/partial attachment invalidates its production generation");
+                check(nativeBottom.getVisibility() == android.view.View.VISIBLE
+                                && nativeBottom.getChildCount() == 4
+                                && ((Number) field(nativeBottom, "removals")).intValue() == 0,
+                        "Failed mounting never removes original native children and leaves navigation visible");
+                if (!attachAfterWrite) {
+                    check(failedRenderer.nativeChildrenAtFailedMount == 4
+                                    && failedRenderer.nativeVisibilityAtFailedMount == android.view.View.VISIBLE,
+                            "At the exact failing mounted callback all native children and visibility remain intact");
+                }
+                check(failedRenderer.cleanupComplete() && failedRenderer.view().getParent() == null
+                                && pager(mainTab).getAdapter().getCount() == 4
+                                && pager(mainTab).liveLogicalPages().equals(NATIVE_PAGES),
+                        "Failure after parent assignment fully disposes the retained renderer without changing native pages");
+                fixture.disableOnMain();
+                assertZero(fixture);
+                com.nice.mm.host.homebar.ComposeHomeBar.reset();
+            }
+        }
+        System.out.println("PASS production bootstrap/resume with null pager, create-after-host mount, exact pre-suppression mount failure snapshot and partial-parent-write rollback");
+    }
+
+    private static void deferredCleanupSignal() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI mainTab = createHome(fixture);
+            var retiring = renderer();
+            retiring.deferCloseUntilSignal = true;
+            fixture.disableOnMain();
+            check("FAILED".equals(fixture.registry.states().get(OWNER))
+                            && !retiring.cleanupComplete() && !retiring.callbacks.active()
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L
+                            && used(fixture.services, "ownedHandles", OWNER) > 0L,
+                    "Cancelling a live renderer retains its graphics and owner charge until actual completion");
+            check(Handler.pending() == 0, "Incomplete disposal does not arm polling or cleanup retries");
+            retiring.finishClose();
+            retiring.finishClose();
+            check(Handler.pending() == 1 && !retiring.cleanupComplete()
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L,
+                    "Repeated actual-completion signals merge into one queued main cleanup without premature release");
+            Handler.drain();
+            check(retiring.cleanupComplete() && retiring.view().getParent() == null
+                            && used(fixture.services, "cacheBytes", OWNER) == 0L && Handler.pending() == 0,
+                    "The signalled main cleanup releases the actual renderer reservation without polling");
+            fixture.retryDisableOnMain();
+            check("DISABLED".equals(fixture.registry.states().get(OWNER))
+                            && bottom(mainTab).getChildCount() == 4
+                            && bottom(mainTab).getVisibility() == android.view.View.VISIBLE,
+                    "The existing control retry reconciles the completed owner with native navigation restored");
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS production delayed renderer termination: retained accounting, no polling, coalesced completion signal, actual main cleanup and existing control reconciliation");
+    }
+
+    private static void scrollNativePage(MainTabUI mainTab, int position) throws Throwable {
+        Object adapter = pager(mainTab).getAdapter();
+        Method scrolled = adapter.getClass().getDeclaredMethod("onPageScrolled", int.class, float.class, int.class);
+        onMain(() -> invokeNative(scrolled, adapter, new Object[] {position, 0f, 0}));
+    }
+
+    private static void windowScopedAuxiliaryEvents() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.configuration.put(FloatingHomeBarSettings.AUTO_HIDE.id(), true);
+            fixture.enableOnWorker();
+            MainTabUI tabA = createHome(fixture);
+            var rendererA = renderer();
+            LauncherUI activityA = (LauncherUI) tabA.a;
+            var taskbarA = new com.tencent.mm.plugin.taskbar.ui.b0(activityA);
+            var hideA = new com.tencent.mm.plugin.taskbar.ui.l0(taskbarA);
+            Method hide = com.tencent.mm.plugin.taskbar.ui.l0.class.getDeclaredMethod("onAnimationStart",
+                    android.animation.Animator.class);
+            onMain(() -> invokeNative(hide, hideA, new Object[] {null}));
+            check(rendererA.state.recentHidden(), "Recent-use hide is scoped to the controller's Activity");
+
+            MainTabUI tabB = createHome(fixture);
+            var rendererB = renderer();
+            LauncherUI activityB = (LauncherUI) tabB.a;
+            check(!rendererB.state.recentHidden(), "A newly created window does not inherit another window's recent hide");
+            activityA.windowFocus = false;
+            activityB.windowFocus = true;
+            var taskbarB = new com.tencent.mm.plugin.taskbar.ui.b0(activityB);
+            var hideB = new com.tencent.mm.plugin.taskbar.ui.l0(taskbarB);
+            onMain(() -> invokeNative(hide, hideB, new Object[] {null}));
+            check(rendererA.state.recentHidden() && rendererB.state.recentHidden(),
+                    "Independent recent-use hide events update both owners only after their own event");
+
+            Method closeRecent = com.tencent.mm.plugin.taskbar.ui.b0.class.getDeclaredMethod("n", boolean.class);
+            onMain(() -> invokeNative(closeRecent, taskbarA, new Object[] {true}));
+            check(!rendererA.state.recentHidden() && rendererB.state.recentHidden(),
+                    "Closing Activity A's recent-use panel does not reveal Activity B's bar");
+
+            scrollNativePage(tabA, 1);
+            check(!rendererA.state.recentHidden() && rendererB.state.recentHidden(),
+                    "A retired page event clears only its own recent-use state");
+            scrollNativePage(tabA, 0);
+            scrollNativePage(tabB, 0);
+
+            var list = new com.tencent.mm.ui.conversation.ConversationListView(activityA);
+            list.addView(new android.view.View(activityA));
+            Method listState = com.tencent.mm.ui.conversation.ConversationListView.class.getDeclaredMethod(
+                    "onScrollStateChanged", android.widget.AbsListView.class, int.class);
+            Method listScroll = com.tencent.mm.ui.conversation.ConversationListView.class.getDeclaredMethod(
+                    "onScroll", android.widget.AbsListView.class, int.class, int.class, int.class);
+            onMain(() -> {
+                invokeNative(listState, list, new Object[] {list, 1});
+                invokeNative(listScroll, list, new Object[] {list, 0, 1, 10});
+                invokeNative(listScroll, list, new Object[] {list, 1, 1, 10});
+            });
+            check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                    "Background Activity A list/state callbacks cannot hide focused Activity B's bar");
+
+            scrollNativePage(tabA, 1);
+            scrollNativePage(tabA, 0);
+            var recycler = new com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView(activityA);
+            recycler.addView(new android.view.View(activityA));
+            var recyclerOwner = new po5.y();
+            Method recyclerScroll = po5.y.class.getDeclaredMethod("onScrolled",
+                    androidx.recyclerview.widget.RecyclerView.class, int.class, int.class);
+            Method recyclerState = po5.y.class.getDeclaredMethod("onScrollStateChanged",
+                    androidx.recyclerview.widget.RecyclerView.class, int.class);
+            onMain(() -> {
+                invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 1});
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
+                recycler.first(1);
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
+            });
+            check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                    "Recycler callbacks are attributed to their view Activity, not current window focus");
+            fixture.disableOnMain();
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS two-window recent-use/list/recycler callbacks: activity-scoped state, background source routing, active session guard and independent close");
+    }
+
+    private static void twoWindowMountFailureIsolation() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI tabA = createHome(fixture);
+            var rendererA = renderer();
+            int hooks = HOOKS.size();
+            LauncherUI activityB = new LauncherUI();
+            MainTabUI tabB = activityB.getHomeUI().getMainTabUI();
+            com.nice.mm.host.homebar.ComposeHomeBar.failMountOnce = true;
+            onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), tabB, new Object[0]));
+            Handler.drain();
+            var failed = renderer();
+            check("ENABLED".equals(fixture.registry.states().get(OWNER)) && rendererA.callbacks.active()
+                            && !failed.callbacks.active() && failed.cleanupComplete() && failed.view().getParent() == null
+                            && HOOKS.size() == hooks && used(fixture.services, "cacheBytes", OWNER) == 256L,
+                    "Second-window mount failure cleans only that session and keeps the active owner charged correctly");
+            check(bottom(tabB).getChildCount() == 4 && bottom(tabB).getVisibility() == android.view.View.VISIBLE
+                            && pager(tabA).getAdapter().getCount() == 4,
+                    "Failed second-window composition restores B's native UI and leaves A's adapter intact");
+            onMain(() -> fixture.application.resume(activityB));
+            Handler.drain();
+            var recovered = renderer();
+            check(recovered != failed && recovered.compositionReady && recovered.view().getParent() != null
+                            && rendererA.callbacks.active() && "ENABLED".equals(fixture.registry.states().get(OWNER))
+                            && used(fixture.services, "cacheBytes", OWNER) == 512L,
+                    "A later Activity resume retries B without reinstalling or replacing A");
+            fixture.disableOnMain();
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS second-window mount failure: B rolls back locally, A stays active, later resume recovers B, exact shared hooks/accounting preserved");
+    }
+
+    private static void secondWindowGraphicsRefusalIsIsolated() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI tabA = createHome(fixture);
+            var rendererA = renderer();
+            int hooks = HOOKS.size();
+            LauncherUI activityB = new LauncherUI();
+            MainTabUI tabB = activityB.getHomeUI().getMainTabUI();
+            com.nice.mm.host.homebar.ComposeHomeBar.failReserveOnce = true;
+            onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), tabB, new Object[0]));
+            Handler.drain();
+            check("ENABLED".equals(fixture.registry.states().get(OWNER)) && rendererA.callbacks.active()
+                            && HOOKS.size() == hooks && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == 1
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L,
+                    "Second-window ResourceBudget refusal rolls back only B and preserves A's exact charge/hooks");
+            check(bottom(tabB).getChildCount() == 4 && bottom(tabB).getVisibility() == android.view.View.VISIBLE
+                            && pager(tabA).getAdapter().getCount() == 4 && !fixture.errors.isEmpty(),
+                    "Rejected second renderer leaves native B visible, A navigable and the refusal reportable");
+            onMain(() -> rendererA.callbacks.select(3));
+            check(pager(tabA).getCurrentItem() == 3 && rendererA.state.targetIndex() == 3,
+                    "Existing A navigation remains live after B's graphics reservation is rejected");
+            fixture.disableOnMain();
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS second-window graphics ResourceBudget rejection: failed lease rollback, B native restore and uninterrupted A hooks/navigation/charge");
+    }
+
+    private static void thirdWindowCapacityIsIsolated() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI tabA = createHome(fixture);
+            var rendererA = renderer();
+            MainTabUI tabB = createHome(fixture);
+            var rendererB = renderer();
+            int hooks = HOOKS.size();
+            check(used(fixture.services, "cacheBytes", OWNER) == 512L, "Two admitted windows pay two renderer reservations");
+
+            LauncherUI activityC = new LauncherUI();
+            MainTabUI tabC = activityC.getHomeUI().getMainTabUI();
+            onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), tabC, new Object[0]));
+            Handler.drain();
+            check("ENABLED".equals(fixture.registry.states().get(OWNER)) && HOOKS.size() == hooks
+                            && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == 2
+                            && rendererA.callbacks.active() && rendererB.callbacks.active(),
+                    "A third window is refused locally without aborting the shared generation");
+            check(bottom(tabC).getChildCount() == 4 && bottom(tabC).getVisibility() == android.view.View.VISIBLE
+                            && used(fixture.services, "cacheBytes", OWNER) == 512L,
+                    "Capacity refusal leaves C's native bar intact and allocates no renderer resources");
+            onMain(() -> fixture.application.destroy(activityC));
+            check("ENABLED".equals(fixture.registry.states().get(OWNER)) && rendererA.callbacks.active()
+                            && rendererB.callbacks.active() && HOOKS.size() == hooks,
+                    "Destroying an unowned over-capacity Activity cannot affect existing sessions");
+            onMain(() -> rendererA.callbacks.select(1));
+            onMain(() -> rendererB.callbacks.select(2));
+            check(pager(tabA).getCurrentItem() == 1 && pager(tabB).getCurrentItem() == 2,
+                    "Both admitted windows remain navigable after capacity rejection");
+            fixture.disableOnMain();
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS third-window capacity rejection: no generation failure, no extra renderer/charge, A/B state and hooks remain intact through C destroy");
+    }
+
+    private static void windowRetirementWithSurvivor() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI survivorTab = createHome(fixture);
+            var survivor = renderer();
+            var survivorBottom = bottom(survivorTab);
+            var survivorContent = (ViewGroup) pager(survivorTab).getParent();
+            var oldContents = new ArrayList<ViewGroup>();
+            var oldBottoms = new ArrayList<LauncherUIBottomTabView>();
+            int hookCount = HOOKS.size();
+            for (int cycle = 0; cycle < 20; cycle++) {
+                LauncherUI retiringActivity = new LauncherUI();
+                MainTabUI retiringTab = retiringActivity.getHomeUI().getMainTabUI();
+                ViewGroup originalContent = (ViewGroup) retiringActivity.getWindow().getDecorView();
+                originalContent.setClipChildren(true);
+                originalContent.setClipToPadding(true);
+                onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), retiringTab, new Object[0]));
+                Handler.drain();
+                var retiring = renderer();
+                var originalBottom = bottom(retiringTab);
+                oldContents.add(originalContent);
+                oldBottoms.add(originalBottom);
+                check(retiring != survivor && retiring.compositionReady
+                                && used(fixture.services, "cacheBytes", OWNER) == 512L,
+                        "Two independent windows hold their actual renderer reservations in cycle " + cycle);
+                retiring.deferCloseUntilSignal = true;
+                int errors = fixture.errors.size();
+                onMain(() -> fixture.application.destroy(retiringActivity));
+                check("ENABLED".equals(fixture.registry.states().get(OWNER))
+                                && !retiring.callbacks.active() && survivor.callbacks.active()
+                                && !retiring.cleanupComplete() && survivor.compositionReady
+                                && used(fixture.services, "cacheBytes", OWNER) == 512L,
+                        "A retiring window keeps its charge while the same owner and peer remain enabled");
+                onMain(() -> {
+                    retiring.callbacks.select(1);
+                    retiring.callbacks.failure(new IllegalStateException("late retired-window renderer fixture"));
+                });
+                check(fixture.errors.size() == errors && survivor.callbacks.active()
+                                && "ENABLED".equals(fixture.registry.states().get(OWNER)) && HOOKS.size() == hookCount,
+                        "Retired-window callbacks cannot invalidate or reinstall the surviving window");
+                retiring.finishClose();
+                retiring.finishClose();
+                check(Handler.pending() == 1, "Retired-window completion uses one bounded main cleanup slot");
+                Handler.drain();
+                check(retiring.cleanupComplete() && retiring.view().getParent() == null
+                                && used(fixture.services, "cacheBytes", OWNER) == 256L
+                                && survivor.callbacks.active() && Handler.pending() == 0,
+                        "Signalled retirement releases only the old window while the peer remains live");
+                for (int index = 0; index < oldContents.size(); index++) {
+                    check(oldContents.get(index).getClipChildren() && oldContents.get(index).getClipToPadding()
+                                    && oldBottoms.get(index).getVisibility() == android.view.View.VISIBLE
+                                    && oldBottoms.get(index).getChildCount() == 4,
+                            "Strongly retained old native content/visibility claims restore after cycle " + cycle);
+                }
+                check(!survivorContent.getClipChildren() && !survivorContent.getClipToPadding()
+                                && survivorBottom.getVisibility() == android.view.View.GONE
+                                && survivor.view().getParent() == survivorContent,
+                        "Retiring old windows never restores or detaches the survivor's native resources");
+                onMain(() -> survivor.callbacks.select(2));
+                check(pager(survivorTab).getCurrentItem() == 2 && survivor.state.targetIndex() == 2,
+                        "Surviving fixed-page navigation stays functional in retirement cycle " + cycle);
+            }
+            LauncherUI failingActivity = new LauncherUI();
+            MainTabUI failingTab = failingActivity.getHomeUI().getMainTabUI();
+            onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), failingTab, new Object[0]));
+            Handler.drain();
+            var failingRenderer = renderer();
+            failingRenderer.throwCloseOnce = true;
+            int errorsBeforeFailure = fixture.errors.size();
+            onMain(() -> fixture.application.destroy(failingActivity));
+            check("ENABLED".equals(fixture.registry.states().get(OWNER)) && survivor.callbacks.active()
+                            && !failingRenderer.callbacks.active() && !failingRenderer.cleanupComplete()
+                            && used(fixture.services, "cacheBytes", OWNER) == 512L
+                            && fixture.errors.size() == errorsBeforeFailure + 1 && Handler.pending() == 1,
+                    "One retiring renderer exception is reported and retained without invalidating its survivor");
+            Handler.drain();
+            check(failingRenderer.cleanupComplete() && failingRenderer.view().getParent() == null
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L
+                            && "ENABLED".equals(fixture.registry.states().get(OWNER))
+                            && survivor.callbacks.active() && HOOKS.size() == hookCount,
+                    "A bounded retirement retry releases only the failed window and leaves the live peer untouched");
+            check(fixture.errors.size() == errorsBeforeFailure + 1,
+                    "Successful retirement retry does not duplicate the original cleanup report");
+            check(fixture.errors.size() == 1, "Only the injected retiring-window cleanup exception was reported: " + fixture.errors);
+            fixture.disableOnMain();
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS production two-window retirement: 20 strongly retained old native trees, restored per-window mutations, inactive late failures, signalled cleanup and uninterrupted peer navigation/accounting");
+    }
+
     public static void main(String[] args) throws Throwable {
+        recoveryAndMountFailures();
+        deferredCleanupSignal();
+        windowScopedAuxiliaryEvents();
+        twoWindowMountFailureIsolation();
+        secondWindowGraphicsRefusalIsIsolated();
+        thirdWindowCapacityIsIsolated();
+        windowRetirementWithSurvivor();
         sharedFrostOwnership();
-        mappedPagesAndRetry();
+        fixedPagesAndRetry();
         partialChildrenAndDeferredRenderer();
-        allHidden();
+        retiredPageConfigurations();
         repeatedReopenings();
     }
 

@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -105,6 +106,7 @@ class ComposeHomeBar private constructor(
     private var state by mutableStateOf(initialState)
     private val resources = RenderResources(callbacks)
     private var composeView: ComposeView? = null
+    private var compositionEngine: HomeBarCompositionEngine? = null
     private var closing = false
     private var complete = false
     private var compositionDisposed = false
@@ -123,10 +125,20 @@ class ComposeHomeBar private constructor(
             composeView = view
             resources.ensureGraphics(pager, configuration, tabs.size)
             val moduleResources = activity.createPackageContext("com.nice.mm", 0).resources
+            val engine = HomeBarCompositionEngine(
+                AndroidUiDispatcher.CurrentThread,
+                onFailure = callbacks::failure,
+                onTerminated = callbacks::cleanupReady,
+            )
+            // Retain the engine before starting its coroutine so partial setup remains cleanable.
+            compositionEngine = engine
             view.apply {
                 setViewTreeLifecycleOwner(this@ComposeHomeBar)
                 setViewTreeSavedStateRegistryOwner(this@ComposeHomeBar)
                 setViewTreeViewModelStoreOwner(this@ComposeHomeBar)
+                // The native host has no Compose window owners. An explicit session parent avoids
+                // windowRecomposer's contentChild lookup without changing host root/decor tags.
+                setParentCompositionContext(engine.recomposer)
                 // A temporary detach during a parent handoff must not dispose navigation state.
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 clipChildren = false
@@ -142,17 +154,29 @@ class ComposeHomeBar private constructor(
                     }
                 }
             }
+            engine.start()
         } catch (failure: Throwable) {
             // Reservations remain attached to this renderer until every actual cleanup succeeds.
             try { close() } catch (cleanup: Throwable) {
                 failure.addSuppressed(cleanup)
-                throw HomeBarUi.CreationFailure(failure, this)
             }
+            if (!cleanupComplete()) throw HomeBarUi.CreationFailure(failure, this)
             throw failure
         }
     }
 
     override fun view(): View = requireNotNull(composeView)
+
+    override fun mounted() {
+        requireMainThread()
+        check(!closing && callbacks.active())
+        val view = requireNotNull(composeView)
+        check(view.parent != null)
+        // Explicit parentContext permits this before a native window has dispatched attachment.
+        // If an earlier creation failed, createComposition retries rather than trusting the parent.
+        view.createComposition()
+        check(view.hasComposition)
+    }
 
     override fun update(state: HomeBarUi.State) {
         requireMainThread()
@@ -170,6 +194,7 @@ class ComposeHomeBar private constructor(
     override fun lifecycle(state: Int) {
         requireMainThread()
         if (closing || !callbacks.active()) return
+        compositionEngine?.started(state >= HomeBarUi.STARTED)
         registry.currentState = when (state) {
             HomeBarUi.RESUMED -> Lifecycle.State.RESUMED
             HomeBarUi.STARTED -> Lifecycle.State.STARTED
@@ -189,6 +214,8 @@ class ComposeHomeBar private constructor(
                 if (failure == null) failure = problem else failure!!.addSuppressed(problem)
             }
         }
+        // Stop the session engine, not the host window's engine. Cancellation alone is not release.
+        attempt { compositionEngine?.close() }
         // Each platform observer has its own retryable handle, independent of Compose disposal.
         attempt { resources.closeObservers() }
         if (!compositionDisposed) attempt {
@@ -204,10 +231,16 @@ class ComposeHomeBar private constructor(
             storesCleared = true
         }
         attempt { (view?.parent as? ViewGroup)?.removeView(view) }
-        // Graphics can still be referenced by a failed disposal, so retain their permits to retry.
-        if (compositionDisposed && view?.parent == null) attempt { resources.close() }
+        // Failed disposal or still-running coroutine children can retain graphics; keep permits.
+        val engineTerminated = compositionEngine?.cleanupComplete() != false
+        if (compositionDisposed && view?.parent == null && engineTerminated) attempt { resources.close() }
         failure?.let { throw it }
-        check(compositionDisposed && lifecycleDestroyed && storesCleared && view?.parent == null)
+        // Normal coroutine cancellation may finish asynchronously. The completion signal retries
+        // this same renderer; it must not fail/reinstall another live window in the meantime.
+        if (!engineTerminated) return
+        check(compositionDisposed && lifecycleDestroyed && storesCleared && view?.parent == null) {
+            "Home bar renderer cleanup incomplete"
+        }
         // view() remains usable for the runtime's final parent/identity check after close().
         complete = true
     }
