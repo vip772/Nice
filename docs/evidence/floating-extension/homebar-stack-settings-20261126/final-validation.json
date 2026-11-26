@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returncode": 0,
+  "inputs": 1394,
+  "changed_inputs": [],
+  "previous_input_receipts_verified": {
+    "final-compile/inputs.json": 786,
+    "runtime/input-sha256.json": 121,
+    "mount/inputs-after.json": 9
+  }
+}

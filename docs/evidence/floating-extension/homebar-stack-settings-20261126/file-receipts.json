@@ -1,0 +1,127 @@
+[
+  {
+    "file": "checks.json",
+    "raw_sha256": "ca0d74de2a93bd3ef1ee6c14947d0cde46cbc370ef5026961b358ae9766981df",
+    "archived_sha256": "ca0d74de2a93bd3ef1ee6c14947d0cde46cbc370ef5026961b358ae9766981df"
+  },
+  {
+    "file": "final-validation.json",
+    "raw_sha256": "4960650f6fc628cedc4a68a2d687a25801f9af0753f012f06100b2c4bf095ce4",
+    "archived_sha256": "4960650f6fc628cedc4a68a2d687a25801f9af0753f012f06100b2c4bf095ce4"
+  },
+  {
+    "file": "project.log",
+    "raw_sha256": "e4b38065c425d429e03c219466a3ead80f3992fdb5f23dd31fc2297fa9b9f2bc",
+    "archived_sha256": "e4b38065c425d429e03c219466a3ead80f3992fdb5f23dd31fc2297fa9b9f2bc"
+  },
+  {
+    "file": "homebar-runtime.log",
+    "raw_sha256": "63e44a4924b938062a787d130c535f507c922bf74812882ebfbc7100da244afe",
+    "archived_sha256": "63e44a4924b938062a787d130c535f507c922bf74812882ebfbc7100da244afe"
+  },
+  {
+    "file": "compose-mount.log",
+    "raw_sha256": "41ce539ef96450d0ff88275301abb6a60c0dfd448a113e3506c34afd2e9f00c5",
+    "archived_sha256": "41ce539ef96450d0ff88275301abb6a60c0dfd448a113e3506c34afd2e9f00c5"
+  },
+  {
+    "file": "native-contract.log",
+    "raw_sha256": "630dbd6137531b50a162c16b675a6b5905c3c85d6cc3dfff943dce2fc10442ae",
+    "archived_sha256": "630dbd6137531b50a162c16b675a6b5905c3c85d6cc3dfff943dce2fc10442ae"
+  },
+  {
+    "file": "native-contract.json",
+    "raw_sha256": "fb02c6dda0141b6132b48c774c5daf1359a9ac5b55cb188ffe03c0f9283f975e",
+    "archived_sha256": "fb02c6dda0141b6132b48c774c5daf1359a9ac5b55cb188ffe03c0f9283f975e"
+  },
+  {
+    "file": "settings.log",
+    "raw_sha256": "6d134cb4e25cd130001973499e4299a4680d0e5da1e8095cc2d77de5a5f1e298",
+    "archived_sha256": "6d134cb4e25cd130001973499e4299a4680d0e5da1e8095cc2d77de5a5f1e298"
+  },
+  {
+    "file": "content-target.log",
+    "raw_sha256": "d276c6d556ce56ab1e384ce78e41de3cf43e1832c9e7fa2aa43384e740bc0377",
+    "archived_sha256": "d276c6d556ce56ab1e384ce78e41de3cf43e1832c9e7fa2aa43384e740bc0377"
+  },
+  {
+    "file": "content-target.txt",
+    "raw_sha256": "62c87c83ac0a7e9763f5278bef748dc890815cb16ca5a2fc6d244b48b2db828a",
+    "archived_sha256": "62c87c83ac0a7e9763f5278bef748dc890815cb16ca5a2fc6d244b48b2db828a"
+  },
+  {
+    "file": "receipt-tail-check.log",
+    "raw_sha256": "da05e3fae2d21f402af436ec81e1f87c76598d0b8a815eb59388df75ab9303cb",
+    "archived_sha256": "da05e3fae2d21f402af436ec81e1f87c76598d0b8a815eb59388df75ab9303cb"
+  },
+  {
+    "file": "receipt-tail-check.json",
+    "raw_sha256": "501e17c8c576c6d1023517fd047a65899546a06ab30efafa80e12fb17394091e",
+    "archived_sha256": "501e17c8c576c6d1023517fd047a65899546a06ab30efafa80e12fb17394091e"
+  },
+  {
+    "file": "compile-result.json",
+    "raw_sha256": "f8d6418dd7f3eb60f71f7c8d3d91b8c7f918f8cb29dc26a3af91f776ead145b3",
+    "archived_sha256": "f8d6418dd7f3eb60f71f7c8d3d91b8c7f918f8cb29dc26a3af91f776ead145b3"
+  },
+  {
+    "file": "compile-inputs.json",
+    "raw_sha256": "972b736d8b64a9f8b0f1c96799f4f0339f344a7b3898e16b14293cfca6805906",
+    "archived_sha256": "972b736d8b64a9f8b0f1c96799f4f0339f344a7b3898e16b14293cfca6805906"
+  },
+  {
+    "file": "compile-dependencies.json",
+    "raw_sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+    "archived_sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e"
+  },
+  {
+    "file": "compile-android-requirements.json",
+    "raw_sha256": "66578d38b970c68edcf0a9b7a22198453ccb4a81b279bb56053bdadc677bc034",
+    "archived_sha256": "66578d38b970c68edcf0a9b7a22198453ccb4a81b279bb56053bdadc677bc034"
+  },
+  {
+    "file": "compile.log",
+    "raw_sha256": "2906190b9725fd8da4429b3506c50794eeb4ff46124f8e31a8b0b2a4db087e53",
+    "archived_sha256": "2906190b9725fd8da4429b3506c50794eeb4ff46124f8e31a8b0b2a4db087e53"
+  },
+  {
+    "file": "runtime-inputs.json",
+    "raw_sha256": "38f939e482441e391ac768d3bd39c386966663ebd5577fd348131260037c7a99",
+    "archived_sha256": "38f939e482441e391ac768d3bd39c386966663ebd5577fd348131260037c7a99"
+  },
+  {
+    "file": "mount-inputs.json",
+    "raw_sha256": "5407bec47e4502fbc43e8b3686b78a70255273f91b00a7e1e374fac3e6968a24",
+    "archived_sha256": "5407bec47e4502fbc43e8b3686b78a70255273f91b00a7e1e374fac3e6968a24"
+  },
+  {
+    "file": "final-inputs.json",
+    "raw_sha256": "eb861aa858200a50393f5ba47adec8b68b8e51e2f2facc6af99d29ccdf3e3d18",
+    "archived_sha256": "eb861aa858200a50393f5ba47adec8b68b8e51e2f2facc6af99d29ccdf3e3d18"
+  },
+  {
+    "file": "dependency-recovery.json",
+    "raw_sha256": "04ffb03ed42a7048fd443d58a68b5c11a963fae8818aa77fd7a7cb46ca98a8e5",
+    "archived_sha256": "04ffb03ed42a7048fd443d58a68b5c11a963fae8818aa77fd7a7cb46ca98a8e5"
+  },
+  {
+    "file": "dependency-downloads.json",
+    "raw_sha256": "8dc28571c7c49422b5395d770ddbda10448fbccdc528c5287d9d2cd0ae4bd5e0",
+    "archived_sha256": "8dc28571c7c49422b5395d770ddbda10448fbccdc528c5287d9d2cd0ae4bd5e0"
+  },
+  {
+    "file": "compile_locked.py",
+    "raw_sha256": "d63557515cbf85c701396fda4c32f0ef2d3f0e23116e78cfc2df39ef0523d7de",
+    "archived_sha256": "d63557515cbf85c701396fda4c32f0ef2d3f0e23116e78cfc2df39ef0523d7de"
+  },
+  {
+    "file": "check_compile_receipt.py",
+    "raw_sha256": "549853f6484d77d58448b71e61d89424e74cf0d35d79e82bc2be878792f1c47e",
+    "archived_sha256": "549853f6484d77d58448b71e61d89424e74cf0d35d79e82bc2be878792f1c47e"
+  },
+  {
+    "file": "native/positionBar.smali.txt",
+    "raw_sha256": "47b58daa0c0c9304d41df4ff4c696d2fc2283dda035803ab9dc31f1d82685009",
+    "archived_sha256": "f26ef67f031620ba4489ab9a35f82ea71b752213440b7b058fa4b95186f3d754"
+  }
+]

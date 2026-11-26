@@ -19,7 +19,6 @@ import com.nice.mm.core.feature.HomeTextColorSettings as H
 internal fun TextColorPage(model: SettingsModel, messagePage: Boolean, navigate: (String) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(if (messagePage) S.TITLE else S.GROUP_TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
         if (!messagePage) {
             PaymentSwitchRow(com.nice.mm.core.feature.MessageBubbleSettings.TITLE,
                 model.value(com.nice.mm.core.feature.MessageBubbleSettings.ENABLED), !model.busy) {
@@ -41,6 +40,7 @@ internal fun TextColorPage(model: SettingsModel, messagePage: Boolean, navigate:
                 Text("首页文字颜色设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
             }
         } else {
+            PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
             Text("分别设置自己与对方消息在浅色、深色模式下的颜色，支持单色和水平双色渐变。",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             listOf(S.LEFT_LIGHT to "左侧浅色", S.RIGHT_LIGHT to "右侧浅色",

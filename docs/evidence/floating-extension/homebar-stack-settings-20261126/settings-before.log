@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_settings_rows.py", line 23, in <module>
+    check_text_group()
+  File "/root/Nice/scripts/check_settings_rows.py", line 12, in check_text_group
+    assert switch not in before, 'Message switch must not be rendered before both branches'
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: Message switch must not be rendered before both branches

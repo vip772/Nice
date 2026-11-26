@@ -3,6 +3,7 @@ package com.nice.mm.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -47,7 +48,8 @@ private fun FloatingFeatureRow(
     openSettings: () -> Unit
 ) {
     OutlinedCard(onClick = openSettings, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f).padding(end = 12.dp),
                 style = MaterialTheme.typography.titleMedium)
             Switch(checked = model.value(enabledKey), enabled = !model.busy,

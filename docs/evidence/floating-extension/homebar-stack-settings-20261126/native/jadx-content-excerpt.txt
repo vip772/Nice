@@ -1,0 +1,15 @@
+JADX partial output; 2 errors. Critical branch cross-checked in Smali.
+                return hp2.a;
+            case 4:
+                ds dsVar = (ds) this.e;
+                js jsVar2 = (js) obj;
+                int intValue2 = ((Integer) obj2).intValue();
+                ii0 ii0Var2 = (ii0) jsVar2;
+                if (ii0Var2.P(intValue2 & 1, (intValue2 & 3) != 2)) {
+                    int i2 = ds.p;
+                    dsVar.b(ii0Var2, 8);
+                } else {
+                    ii0Var2.S();
+                }
+                return hp2.a;
+            case 5:

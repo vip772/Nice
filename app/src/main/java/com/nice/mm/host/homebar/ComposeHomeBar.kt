@@ -150,7 +150,8 @@ class ComposeHomeBar private constructor(
                         LocalResources provides moduleResources,
                         LocalLifecycleOwner provides this@ComposeHomeBar,
                     ) {
-                        NiceTheme(theme) { Content() }
+                        // Qualify the owner: ComposeView also has a Content() composable.
+                        NiceTheme(theme) { this@ComposeHomeBar.HomeBarContent() }
                     }
                 }
             }
@@ -268,7 +269,7 @@ class ComposeHomeBar private constructor(
     }
 
     @Composable
-    private fun Content() {
+    private fun HomeBarContent() {
         if (!resources.active()) return
         val snapshot = state
         val scale = configuration.scalePercent().coerceIn(50, 150) / 100f

@@ -1,6 +1,6 @@
 # 首页悬浮底栏
 
-版本：Nice 1.0.121（130）。入口：功能 → 美化功能 → 悬浮扩展 → 首页悬浮底栏。
+当前源码修复版本：Nice 1.0.124（133）；初始移植版本1.0.121（130）。入口：功能 → 美化功能 → 悬浮扩展 → 首页悬浮底栏。
 
 从用户附件 WeKit 的首页底栏实现移植。独立功能 ID 为 `floating_home_bar`，默认关闭；标题栏、输入框和底栏分别计入搜索、已开启目录及功能数量。设置页面使用 Nice Material 3 主题，共用开关、滑块、页面滚动与配置接口。原项目设置入口、主题组件及品牌文案不进入 Nice。
 
@@ -60,6 +60,8 @@ ComposeView 使用独立 LifecycleOwner、SavedStateRegistryOwner 和 ViewModelS
 字节预约随实际视口和密度计算，136 MiB 不承诺任意两窗口均准入。更大／高密度视口或未释放的旧资源可使第二窗口拒绝；在平台图形建立前拒绝并按失败清理恢复原生界面。来源库在 Android 13 以下会跳过不支持的液态玻璃着色器路径，普通底栏与其他来源回退行为保持。实际图形驱动、ART、像素和性能需单独验收。
 
 ## 验证与验收
+
+1.0.124通过与故障APK完全匹配的mapping和DEX指令确认：ComposeView.apply内未限定的Content调用误指ComposeView.Content，首次组合递归发生于addView同步附着中；现改为显式this@ComposeHomeBar.HomeBarContent入口，并把实际编译字节码调用目标检查接入SDK工具。上一轮positioning守卫无法打断此内部组合递归。详情及新版待验收范围见[本轮审查](evidence/floating-extension/homebar-stack-settings-20261126/REVIEW.md)。
 
 当前本地证据、命令、失败记录、依赖锁及输入哈希见[移植审查](evidence/floating-extension/home-bar-20261126/REVIEW.md)和[整合交付](evidence/floating-extension/home-bar-20261126/DELIVERY.md)；最后 Compose 关闭／owner 清理续检日志及保留失败对照见[续检汇总](evidence/floating-extension/home-bar-20261126/integrated/finalization/summary.json)。本地检查包括真实 SDK/API102/Compose 定向编译、完整项目守卫、原始 APK/DEX/smali 合同、真实资源分配器、底栏生产安装器、磨砂双消费者组件及完整沉浸关联回归。Android／宿主行为体在 JVM 回归中明确使用替身，不据此认定实机通过。
 

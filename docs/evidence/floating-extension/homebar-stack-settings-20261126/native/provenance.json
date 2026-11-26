@@ -1,0 +1,23 @@
+{
+  "base_head": "e4a3504b7043e61e09866227302656d56c9cab72",
+  "installed_apk_version": "1.0.123 (132)",
+  "apk_sha256": "dd57bbd87922c1e321c3aaf71e234abbd18114bec5c71e84153aadb95bf2bd16",
+  "mapping_archive_sha256": "fb961c4bdd16fb52186a38bc050e9375d31a769cf1cb6afc3392e5d42c6fb873",
+  "mapping_txt_sha256": "37c5649253202fb01d85573b41f6e2b540d524c22e24101f52d10d881b77ed6b",
+  "r8_marker": {
+    "backend": "dex",
+    "compilation-mode": "release",
+    "has-checksums": false,
+    "min-api": 27,
+    "pg-map-id": "c8eca73d5442334bf706bafe837898ab229da522aba2d8ef02613724ec26a522",
+    "r8-mode": "full",
+    "version": "9.1.31"
+  },
+  "mapping_id": "c8eca73d5442334bf706bafe837898ab229da522aba2d8ef02613724ec26a522",
+  "mapping_matches_apk": true,
+  "reported_frame": "com.nice.mm.runtime.host.homebar.HomeBarOwner$WindowSession.positionBar:179",
+  "retraced_source": "HomeBarOwner.kt:358 (parent.addView)",
+  "raw_mapping_apk_and_user_logs_committed": false,
+  "dexsql_version": "0.1.1",
+  "jadx_boundary": "Existing owner/renderer context produced Java with errors; q.invoke is inconsistent (2 errors); critical branches verified against DEX Smali, not assumed correct Java"
+}

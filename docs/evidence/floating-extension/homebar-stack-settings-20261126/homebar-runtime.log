@@ -1,0 +1,85 @@
+app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt:74:44: warning: 'val systemWindowInsetBottom: Int' is deprecated. Deprecated in Java.
+            maxOf(source.rootWindowInsets?.systemWindowInsetBottom ?: 0, ceil(48f * metrics.density).toInt())
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt:462:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                    if (first == null) first = failure else first!!.addSuppressed(failure)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt:536:68: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = problem else failure?.addSuppressed(problem)
+                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:286:18: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:287:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:288:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:372:58: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+        var originalNavigationBarColor = activity.window.navigationBarColor
+                                                         ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:375:33: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                activity.window.navigationBarDividerColor
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:541:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:596:19: warning: expression is unused.
+        release { Unit }
+                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:1766:68: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = problem else failure!!.addSuppressed(problem)
+                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3048:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3853:24: warning: unnecessary safe call on a non-null receiver of type 'String'.
+        return "8.0.78"?.takeIf { it.isNotBlank() }?.also { chatChromeVersionName = it }
+                       ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4157:13: warning: 'when' is exhaustive so 'else' is redundant here.
+            else -> false
+            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4718:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor != Color.TRANSPARENT)
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4719:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = Color.TRANSPARENT
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4721:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                if (window.navigationBarDividerColor != Color.TRANSPARENT)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4722:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor = Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4744:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor == Color.TRANSPARENT) {
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4745:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = state.originalNavigationBarColor
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4750:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor == Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4752:24: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarDividerColor = state.originalNavigationBarDividerColor
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS real HomeBarRenderResources/ResourceBudget: exact byte/entry limits, byte-refusal entry rollback, other-owner isolation, zero/negative/overflow refusal, pending disposal keeps all charge, retry/closed admission, idempotent release and 20 zero-residue generations
+PASS real RuntimeServices central render domain: lazy registration, exact declared 142606336-byte partition, rejected byte/lease rollback, failed disposal retains graphics+capability charge, cleanup/reopen20 returns zero
+PASS actual app RenderResources + HomeBarRenderResources/ResourceBudget: two graphics plus both windows' old/new icon groups peak at 34 entries, swatch/final-filled exclusion, entry/byte refusal rollback, 136 MiB viewport rejection, configuration reuse and zero-residue bitmap/permit disposal; no Compose or native pixels
+PASS production SharedHomeBarTargets/RuntimeServices: exact 3180 target-owner contracts, one physical hook, per-owner charges, independent close, 20 reopen cycles, all management-entry conflicts, failed unhook retained/retried
+PASS production bootstrap/resume with null pager, create-after-host mount, exact pre-suppression mount failure snapshot and partial-parent-write rollback
+PASS production delayed renderer termination: retained accounting, no polling, coalesced completion signal, actual main cleanup and existing control reconciliation
+PASS two-window recent-use/list/recycler callbacks: activity-scoped state, background source routing, active session guard and independent close
+PASS second-window mount failure: B rolls back locally, A stays active, later resume recovers B, exact shared hooks/accounting preserved
+PASS second-window graphics ResourceBudget rejection: failed lease rollback, B native restore and uninterrupted A hooks/navigation/charge
+PASS third-window capacity rejection: no generation failure, no extra renderer/charge, A/B state and hooks remain intact through C destroy
+PASS production two-window retirement: 20 strongly retained old native trees, restored per-window mutations, inactive late failures, signalled cleanup and uninterrupted peer navigation/accounting
+PASS actual HomeBarOwner + immersive native-chrome component: both enable/close orders, 80 cycles, logical getter feedback, native false/true requests, before/after-write failures, retained final-restore debt/retry and zero charges; explicit JVM rendering boundary
+PASS production HomeBarOwner/FeatureRegistry: fixed four-page click/swipe identity, animation scope, unchanged native adapter/fragments on close, unread/frost handoff, retained renderer cleanup debt/retry and zero residue
+PASS production partial native-child removal restores original order; incomplete renderer disposal retains graphics and isolates late callbacks until retry
+PASS production old local/backup codec migration: sorted/partly-hidden/all-hidden fields discarded, eleven live settings retained, fixed four-page rendering/navigation and unchanged adapter on close
+PASS production HomeBarOwner: 20 install/render/disable cycles leave no hook, capability, graphics, listener or native-view residue
+PASS home-bar production budget/owner regressions; source hashes retained; explicit JVM host/platform boundaries

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_home_bar_content.py", line 39, in <module>
+    report = check(args.classes)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_home_bar_content.py", line 25, in check
+    raise AssertionError('Renderer setContent invokes ComposeView.Content and re-enters itself: '
+AssertionError: Renderer setContent invokes ComposeView.Content and re-enters itself: 46: invokevirtual #1338               // Method androidx/compose/ui/platform/ComposeView.Content:(Landroidx/compose/runtime/Composer;I)V

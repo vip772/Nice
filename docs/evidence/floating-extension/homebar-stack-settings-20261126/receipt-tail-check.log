@@ -1,0 +1,3 @@
+PASS compiled renderer calls its own HomeBarContent; zero ComposeView.Content calls
+PASS all app/runtime SDK/Compose compilation; 0 unchanged inputs; no duplicate classes; /tmp/nice-homebar-stack-20261126/receipt-final
+PASS actual SDK tool receipt tail: old compiled content rejected in receipt/process; fixed compiled content accepted

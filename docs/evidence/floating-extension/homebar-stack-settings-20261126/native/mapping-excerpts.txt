@@ -1,0 +1,62 @@
+androidx.compose.ui.platform.ComposeView -> ds:
+# {"id":"sourceFile","fileName":"ComposeView.android.kt"}
+    androidx.compose.runtime.MutableState content -> n
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Lpm1;"}
+    boolean shouldCreateCompositionOnAttachedToWindow -> o
+    int $r8$clinit -> p
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>(android.content.Context,android.util.AttributeSet,int):602:602 -> <init>
+    1:4:void <init>(android.content.Context,android.util.AttributeSet,int,int,kotlin.jvm.internal.DefaultConstructorMarker):604 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/app/Activity;)V"}
+    5:11:void <init>(android.content.Context,android.util.AttributeSet,int):607:607 -> <init>
+    5:11:void <init>(android.content.Context,android.util.AttributeSet,int,int,kotlin.jvm.internal.DefaultConstructorMarker):604 -> <init>
+    1:35:void Content(androidx.compose.runtime.Composer,int):614:614 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ljs;I)V"}
+    36:51:void Content(androidx.compose.runtime.Composer,int):615:615 -> b
+    52:58:void androidx.compose.runtime.GapComposer.endGroup():658:658 -> b
+    52:58:void androidx.compose.runtime.GapComposer.endReplaceGroup():398 -> b
+    52:58:void Content(androidx.compose.runtime.Composer,int):615 -> b
+    59:69:void Content(androidx.compose.runtime.Composer,int):615:615 -> b
+    70:72:void Content(androidx.compose.runtime.Composer,int):614:614 -> b
+    73:83:void Content(androidx.compose.runtime.Composer,int):616:616 -> b
+    84:86:void androidx.compose.runtime.RecomposeScopeImpl.updateScope(kotlin.jvm.functions.Function2):249:249 -> b
+    84:86:void Content(androidx.compose.runtime.Composer,int):616 -> b
+    1:7:java.lang.CharSequence getAccessibilityClassName():619:619 -> getAccessibilityClassName
+    1:3:boolean getShouldCreateCompositionOnAttachedToWindow():610:610 -> getShouldCreateCompositionOnAttachedToWindow
+    1:1:void getShouldCreateCompositionOnAttachedToWindow$annotations():0:0 -> getShouldCreateCompositionOnAttachedToWindow$annotations
+
+    1724:1728:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0 -> invoke
+    1729:1748:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0:0 -> invoke
+    1749:1756:kotlin.Unit com.nice.mm.host.homebar.ComposeHomeBar.lambda$0$0$0$0(androidx.compose.ui.platform.ComposeView,androidx.compose.runtime.Composer,int):0:0 -> invoke
+    1749:1756:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0 -> invoke
+    1757:1768:kotlin.Unit com.nice.mm.host.homebar.ComposeHomeBar.lambda$0$0$0$0(androidx.compose.ui.platform.ComposeView,androidx.compose.runtime.Composer,int):153:153 -> invoke
+    1757:1768:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0 -> invoke
+    1769:1781:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0:0 -> invoke
+    1782:1791:kotlin.Unit androidx.compose.foundation.layout.BoxKt.Box$lambda$1(androidx.compose.ui.Modifier,int,androidx.compose.runtime.Composer,int):0:0 -> invoke
+    1782:1791:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0 -> invoke
+    1792:1801:java.lang.Object AbstractComposeView$$ExternalSyntheticLambda0.invoke(java.lang.Object,java.lang.Object):0:0 -> invoke
+
+    1:17:void positionBar():343:343 -> positionBar
+    18:20:void positionBar():344:344 -> positionBar
+    21:24:void positionBar():346:346 -> positionBar
+    25:27:void positionBar():368:368 -> positionBar
+    28:39:void positionBar():347:347 -> positionBar
+    40:63:void positionBar():348:348 -> positionBar
+    64:66:void positionBar():368:368 -> positionBar
+    67:81:void positionBar():349:349 -> positionBar
+    82:87:void positionBar():351:351 -> positionBar
+    88:104:void positionBar():353:353 -> positionBar
+    105:112:void positionBar():354:354 -> positionBar
+    113:129:void positionBar():355:355 -> positionBar
+    130:157:void positionBar():356:356 -> positionBar
+    158:172:void positionBar():357:357 -> positionBar
+    173:181:void positionBar():358:358 -> positionBar
+    182:188:void positionBar():362:362 -> positionBar
+    189:194:void positionBar():364:364 -> positionBar
+    195:203:void positionBar():368:368 -> positionBar
+    204:217:void positionBar():366:366 -> positionBar
+    218:227:void positionBar():368:368 -> positionBar
+    2:10:kotlin.Unit positionBar$lambda$0(android.view.ViewGroup):354:354 -> positionBar$lambda$0
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/view/ViewGroup;)Lhp2;"}
+    1:6:kotlin.Unit positionBar$lambda$2(android.view.ViewGroup,int):366:366 -> positionBar$lambda$2
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/view/ViewGroup;I)Lhp2;"}

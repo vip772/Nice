@@ -1,0 +1,8 @@
+PASS single independent bubble/message/home switch with matching settings route; detail switch retained
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_settings_rows.py", line 35, in <module>
+    check_floating_rows()
+  File "/root/Nice/scripts/check_settings_rows.py", line 25, in check_floating_rows
+    assert 'heightIn(min = 52.dp)' in row, 'Floating row must use compact 52dp minimum, not an 80dp padded switch'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Floating row must use compact 52dp minimum, not an 80dp padded switch

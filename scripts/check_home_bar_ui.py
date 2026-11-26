@@ -341,8 +341,18 @@ def main():
                                           '-d', str(output), *[str(path) for path in sources if path.suffix == '.java']])
         returncode = result.returncode or (java_result.returncode if java_result else 0)
         changed = [path for path, checksum in snapshot.items() if digest(ROOT / path) != checksum]
+        content_target_verified = False
+        if returncode == 0:
+            from check_home_bar_content import check as check_content_target
+            try:
+                (options.report_dir / 'content-target.txt').write_text(check_content_target(output))
+                content_target_verified = True
+            except (AssertionError, subprocess.CalledProcessError) as failure:
+                (options.report_dir / 'content-target-error.txt').write_text(str(failure) + '\n')
+                returncode = 1
         receipt = {'returncode': returncode, 'kotlin_returncode': result.returncode,
                    'java_returncode': java_result.returncode if java_result else None,
+                   'content_target_verified': content_target_verified,
                    'input_count': len(snapshot), 'changed_inputs': changed,
                    'dependency_count': len(files), 'duplicate_classes': 0, 'gradle': False, 'apk': False,
                    'scope': 'All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler'}

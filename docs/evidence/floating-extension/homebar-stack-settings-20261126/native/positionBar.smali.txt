@@ -1,0 +1,165 @@
+# file_id=0 method_idx=14982 source="/storage/emulated/0/1-Nice备份/homebar-stack-settings-20261126/installed-1.0.123-132.apk" entry="classes.dex" descriptor="Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positionBar()V"
+.method public final positionBar()V
+    .registers 11
+
+    invoke-virtual {v10}, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->active()Z
+    move-result v0
+    if-eqz v0, :label_00e2
+    iget-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->attached:Z
+    if-eqz v0, :label_00e2
+    iget-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    if-eqz v0, :label_0010
+    goto/16 :label_00e2
+    :label_0010
+    const/4 v0, 0x1
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    const/4 v0, 0x0
+    :label_0014
+    iget-object v1, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->bottom:Landroid/view/ViewGroup;
+    :label_0016
+    if-nez v1, :label_001b
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    return-void
+    :label_001b
+    iget-object v2, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->ui:Lcom/nice/mm/runtime/host/homebar/HomeBarUi;
+    if-eqz v2, :label_00dc
+    invoke-interface {v2}, Lcom/nice/mm/runtime/host/homebar/HomeBarUi;->view()Landroid/view/View;
+    move-result-object v2
+    if-nez v2, :label_0027
+    goto/16 :label_00dc
+    :label_0027
+    iget-object v3, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->pager:Landroid/view/ViewGroup;
+    const/4 v4, 0x0
+    if-eqz v3, :label_0034
+    invoke-virtual {v3}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+    move-result-object v3
+    goto :label_0035
+    :label_0031
+    move-exception v1
+    goto/16 :label_00df
+    :label_0034
+    move-object v3, v4
+    :label_0035
+    instance-of v5, v3, Landroid/view/ViewGroup;
+    if-eqz v5, :label_003c
+    check-cast v3, Landroid/view/ViewGroup;
+    :label_003b
+    goto :label_003d
+    :label_003c
+    move-object v3, v4
+    :label_003d
+    if-nez v3, :label_0042
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    return-void
+    :label_0042
+    iget-object v5, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->this$0:Lcom/nice/mm/runtime/host/homebar/HomeBarOwner;
+    invoke-static {v5}, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner;->access$getAppearance$p(Lcom/nice/mm/runtime/host/homebar/HomeBarOwner;)Lcom/nice/mm/runtime/host/homebar/HomeBarUi$Configuration;
+    move-result-object v5
+    invoke-virtual {v5}, Lcom/nice/mm/runtime/host/homebar/HomeBarUi$Configuration;->floating()Z
+    move-result v5
+    if-eqz v5, :label_0050
+    move-object v6, v3
+    goto :label_0051
+    :label_0050
+    move-object v6, v1
+    :label_0051
+    invoke-virtual {v2}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+    move-result-object v7
+    if-eq v7, v6, :label_00bc
+    invoke-virtual {v2}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+    move-result-object v7
+    instance-of v8, v7, Landroid/view/ViewGroup;
+    if-eqz v8, :label_0062
+    check-cast v7, Landroid/view/ViewGroup;
+    goto :label_0063
+    :label_0062
+    move-object v7, v4
+    :label_0063
+    if-eqz v7, :label_0068
+    invoke-virtual {v7, v2}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+    :label_0068
+    new-instance v7, Lcom/nice/mm/runtime/host/homebar/e;
+    invoke-direct {v7, v3}, Lcom/nice/mm/runtime/host/homebar/e;-><init>(Landroid/view/ViewGroup;)V
+    invoke-direct {v10, v3, v7}, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->mutate(Landroid/view/View;Lug0;)V
+    instance-of v7, v2, Landroid/view/ViewGroup;
+    if-eqz v7, :label_0077
+    move-object v4, v2
+    check-cast v4, Landroid/view/ViewGroup;
+    :label_0077
+    if-eqz v4, :label_007f
+    invoke-virtual {v4, v0}, Landroid/view/ViewGroup;->setClipChildren(Z)V
+    invoke-virtual {v4, v0}, Landroid/view/ViewGroup;->setClipToPadding(Z)V
+    :label_007f
+    if-eqz v5, :label_0095
+    iget-object v4, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->pager:Landroid/view/ViewGroup;
+    if-eqz v4, :label_008d
+    invoke-virtual {v4}, Landroid/view/View;->getZ()F
+    move-result v4
+    const/high16 v7, 0x3f800000
+    add-float/2addr v4, v7
+    goto :label_0096
+    :label_008d
+    const-string v1, "Required value was null."
+    new-instance v2, Ljava/lang/IllegalStateException;
+    invoke-direct {v2, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+    throw v2
+    :label_0095
+    const/4 v4, 0x0
+    :label_0096
+    invoke-virtual {v2, v4}, Landroid/view/View;->setZ(F)V
+    const/4 v4, -0x2
+    const/4 v7, -0x1
+    if-eqz v5, :label_00a5
+    new-instance v8, Landroid/widget/FrameLayout$LayoutParams;
+    const/16 v9, 0x50
+    invoke-direct {v8, v7, v4, v9}, Landroid/widget/FrameLayout$LayoutParams;-><init>(III)V
+    goto :label_00aa
+    :label_00a5
+    new-instance v8, Landroid/view/ViewGroup$LayoutParams;
+    invoke-direct {v8, v7, v4}, Landroid/view/ViewGroup$LayoutParams;-><init>(II)V
+    :label_00aa
+    if-eqz v5, :label_00b2
+    iget-object v4, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->pager:Landroid/view/ViewGroup;
+    invoke-virtual {v3, v4}, Landroid/view/ViewGroup;->indexOfChild(Landroid/view/View;)I
+    move-result v7
+    :label_00b2
+    invoke-virtual {v6, v2, v7, v8}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
+    iget-object v2, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->ui:Lcom/nice/mm/runtime/host/homebar/HomeBarUi;
+    if-eqz v2, :label_00bc
+    invoke-interface {v2}, Lcom/nice/mm/runtime/host/homebar/HomeBarUi;->mounted()V
+    :label_00bc
+    invoke-virtual {v10}, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->active()Z
+    move-result v2
+    :label_00c0
+    if-nez v2, :label_00c5
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    return-void
+    :label_00c5
+    if-eqz v5, :label_00ca
+    const/16 v2, 0x8
+    goto :label_00cb
+    :label_00ca
+    move v2, v0
+    :label_00cb
+    invoke-virtual {v1}, Landroid/view/View;->getVisibility()I
+    move-result v3
+    if-eq v3, v2, :label_00d9
+    new-instance v3, Lcom/nice/mm/runtime/host/homebar/f;
+    invoke-direct {v3, v1, v2}, Lcom/nice/mm/runtime/host/homebar/f;-><init>(Landroid/view/ViewGroup;I)V
+    invoke-direct {v10, v1, v3}, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->mutate(Landroid/view/View;Lug0;)V
+    :label_00d9
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    return-void
+    :label_00dc
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    return-void
+    :label_00df
+    iput-boolean v0, v10, Lcom/nice/mm/runtime/host/homebar/HomeBarOwner$WindowSession;->positioning:Z
+    throw v1
+    :label_00e2
+    return-void
+    .catchall {:label_0014 .. :label_0016} :label_0031
+    .catchall {:label_001b .. :label_003b} :label_0031
+    .catchall {:label_0042 .. :label_00c0} :label_0031
+    .catchall {:label_00cb .. :label_00d9} :label_0031
+.end method

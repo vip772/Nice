@@ -1,0 +1,86 @@
+[
+  {
+    "name": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "seconds": 106.97
+  },
+  {
+    "name": "homebar-runtime",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_runtime.py",
+      "--suite",
+      "all",
+      "--sdk",
+      "/tmp/nice-homebar-stack-20261126/final-classes",
+      "--work",
+      "/tmp/nice-homebar-stack-20261126/runtime"
+    ],
+    "returncode": 0,
+    "seconds": 62.03
+  },
+  {
+    "name": "compose-mount",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_compose_mount.py",
+      "--sdk",
+      "/tmp/nice-homebar-stack-20261126/final-classes",
+      "--production-inputs",
+      "/tmp/nice-homebar-stack-20261126/final-compile/inputs.json",
+      "--deps-lock",
+      "/tmp/nice-homebar-stack-20261126/final-compile/dependencies.json",
+      "--work",
+      "/tmp/nice-homebar-stack-20261126/mount"
+    ],
+    "returncode": 0,
+    "seconds": 32.09
+  },
+  {
+    "name": "native-contract",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_native.py",
+      "--output",
+      "/tmp/nice-homebar-stack-20261126/native-contract.json"
+    ],
+    "returncode": 0,
+    "seconds": 2.58
+  },
+  {
+    "name": "settings",
+    "command": [
+      "python3",
+      "scripts/check_settings_rows.py"
+    ],
+    "returncode": 0,
+    "seconds": 0.11
+  },
+  {
+    "name": "content-target",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_content.py",
+      "--classes",
+      "/tmp/nice-homebar-stack-20261126/final-classes",
+      "--report",
+      "/tmp/nice-homebar-stack-20261126/content-target.txt"
+    ],
+    "returncode": 0,
+    "seconds": 0.96
+  },
+  {
+    "name": "diff-check",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "returncode": 0,
+    "seconds": 0.67
+  }
+]

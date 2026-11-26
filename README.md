@@ -1,3 +1,5 @@
+> Nice 1.0.124（133）：删除消息文本颜色重复开关，悬浮扩展三条目收紧为52dp最小高度；用与故障APK完全匹配的R8 mapping、DexSQL和Smali确认首次组合误调ComposeView.Content的递归，改为显式HomeBarContent入口。真实SDK/API102/Compose全量786项编译及字节码调用目标检查通过，预算不变；全部本地回归与Git交付见[本轮审查](docs/evidence/floating-extension/homebar-stack-settings-20261126/REVIEW.md)及[交付记录](docs/evidence/floating-extension/homebar-stack-settings-20261126/DELIVERY.md)。新版显示、ART、Android/R8及长期性能待验收；不Gradle／本地APK、不操作微信、不追踪CI。以下为历史快照。
+
 > Nice 1.0.122（131）远端整合：拉取并快进合入远端首页悬浮底栏及修复，适配保留本地首页文字颜色、消息气泡与消息文本颜色；缓存声明总上限按独立申报合计至366MiB。整合后项目、消息/API102、首页文字颜色、消息文本颜色、气泡、底栏资源／中央共存、恢复及归档专项通过；设置页全量SDK/Compose检查因Maven TLS超时阻塞，细节见[整合交付](docs/evidence/remote-integration-20261126/DELIVERY.md)。未运行Gradle／APK，Android/R8、ART、真实显示／触摸和长期性能待验收。
 
 > Nice 1.0.121（130）：新增独立「美化功能 → 悬浮扩展 → 首页悬浮底栏」，保留附件的页面管理、角标、手势、自动隐藏及液态玻璃；13 项统一备份，设置使用 Nice 主题，渲染按实际生命周期及图形预算管理。与四页沉浸共享磨砂交还，失败清理保留计费并可重试；来源、预算和本地验证见[功能说明](docs/FLOATING_HOME_BAR.md)与[移植审查](docs/evidence/floating-extension/home-bar-20261126/REVIEW.md)。保留远端 0d20f6b 的消息文本颜色，按用户最新授权整合后统一提交推送，见[交付记录](docs/evidence/floating-extension/home-bar-20261126/DELIVERY.md)；Android/R8、ART、真实显示／触摸和长期性能待验收，未运行 Gradle／本地 APK、不操作手机、不追踪 CI。
