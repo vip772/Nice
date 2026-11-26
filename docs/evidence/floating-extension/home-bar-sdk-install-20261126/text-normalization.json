@@ -1,0 +1,17 @@
+{
+  "agp-9.1-notes.txt": {
+    "original_sha256": "323142c4ad3cb98d8b9d9c8e62062ee9813ed647dd49a5caa911858ea16713bc",
+    "stored_sha256": "6f2a438717e28b9b25605b10c1d8aef2cd6f8c93a3ec2af298e61f27c748a6b9",
+    "transformation": "strip line-ending whitespace and trailing empty lines only"
+  },
+  "android17-setup.txt": {
+    "original_sha256": "e88be4706294bdb4d9fc3971cde4c3a2d9e94c0f89ba8954fbcdf4b2943d1c14",
+    "stored_sha256": "d9d72d5523894bf67b485a2dc13979adb1d48a9b8b76904f63893d8e072c9029",
+    "transformation": "strip line-ending whitespace and trailing empty lines only"
+  },
+  "ci-sdk-failure.log": {
+    "original_sha256": "29a45ada11e9b087cefcf99bc85bff7c298d9a96ae7c56f4e0fb0c15d31d55e2",
+    "stored_sha256": "f0fa320bccb53ac61c35dbda963ed19d506767c8373e045c5ee1f30b0af27326",
+    "transformation": "strip line-ending whitespace and trailing empty lines only"
+  }
+}

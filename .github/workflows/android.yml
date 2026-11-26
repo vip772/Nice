@@ -21,10 +21,12 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
+          # API 37.0 platform metadata requires Command-line Tools 22 or newer.
+          cmdline-tools-version: '15859902'
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
       - name: Install SDK
-        run: sdkmanager 'platforms;android-36' 'platforms;android-37' 'build-tools;36.0.0'
+        run: sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Architecture and lifecycle checks
         run: python3 scripts/check_project.py
       - name: Restore fixed signing key

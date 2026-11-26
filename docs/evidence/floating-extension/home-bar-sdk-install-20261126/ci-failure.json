@@ -1,0 +1,11 @@
+{
+  "attachment": "logs_123746699801.zip",
+  "attachment_sha256": "db21d24df0b51f41c597b9f2c81c847a9500ff5e5475e9e7efeb87be67f9645e",
+  "failed_commit": "ebb6b52b28f890888054db37fad3169eea84ec39",
+  "failed_step": "Install SDK",
+  "exit_code": 1,
+  "step_log_sha256": "29a45ada11e9b087cefcf99bc85bff7c298d9a96ae7c56f4e0fb0c15d31d55e2",
+  "source_compile_reached": false,
+  "project_checks_reached": false,
+  "agp_build_reached": false
+}

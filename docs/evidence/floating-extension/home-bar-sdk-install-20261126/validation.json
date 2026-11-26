@@ -1,0 +1,83 @@
+{
+  "verified_at_utc": "2026-11-26T02:00:14.765682+00:00",
+  "baseline_head": "ebb6b52b28f890888054db37fad3169eea84ec39",
+  "workflow_sha256": "ab35e0aaa433b4cbbebb0bdc9db6e5124f3a53d711aee9cb123c03cd8a219899",
+  "tracked_changed_paths": [
+    ".github/workflows/android.yml",
+    "docs/FLOATING_HOME_BAR.md"
+  ],
+  "production_source_changes": false,
+  "project": {
+    "receipt_recovered_from_previous_turn": true,
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "log_sha256": "ddeaef426d9aafb082331ae5d91216cd9e64c29ffe9c846d49565dd698efca1a",
+    "gradle": false,
+    "apk": false
+  },
+  "sdk_query": {
+    "version_exit": 0,
+    "list_exit": 0,
+    "log_sha256": "06d53a84c439147f6297ccf563120aabe0e625dd0c9a8622bca99a6a11de07e9",
+    "required_packages": {
+      "platforms;android-36": [
+        "platforms;android-36                                                            | 2                 | Android SDK Platform 36"
+      ],
+      "platforms;android-37.0": [
+        "platforms;android-37.0                                                          | 2                 | Android SDK Platform 37.0"
+      ],
+      "build-tools;36.0.0": [
+        "build-tools;36.0.0                                                              | 36.0.0            | Android SDK Build-Tools 36"
+      ]
+    },
+    "complete_sdk_install_executed": false
+  },
+  "official_inputs": {
+    "repository_sha256": "ae1b7f98379c17f2f78fc60bca3013a861a6528f4ca4fe33447e1563c5c1164a",
+    "tools_archive_sha256": "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583",
+    "recorded_hashes_match": true
+  },
+  "workflow_parse_and_parameters": {
+    "yaml_version": "6.0.2",
+    "yaml_parse": true,
+    "sdk_package_arguments": [
+      "sdkmanager",
+      "platforms;android-36",
+      "platforms;android-37.0",
+      "build-tools;36.0.0"
+    ],
+    "setup_android_build_id": "15859902",
+    "java_version": "17",
+    "workflow_sha256": "ab35e0aaa433b4cbbebb0bdc9db6e5124f3a53d711aee9cb123c03cd8a219899",
+    "returncode": 0
+  },
+  "initial_format_attempt": {
+    "returncode": 1,
+    "reason": "PyYAML was unavailable before parsing; installed PyYAML6.0.2 in a temporary directory, project dependencies unchanged"
+  },
+  "git_diff_check": {
+    "returncode": 0
+  },
+  "gradle_executed": false,
+  "apk_build_executed": false,
+  "ci_polled": false,
+  "evidence_sha256": {
+    "REVIEW.md": "7b5455c46b1925f9bc5d90a32e137fb9f5419531665ace857826de1e73614257",
+    "agp-9.1-notes.txt": "6f2a438717e28b9b25605b10c1d8aef2cd6f8c93a3ec2af298e61f27c748a6b9",
+    "android17-setup.txt": "d9d72d5523894bf67b485a2dc13979adb1d48a9b8b76904f63893d8e072c9029",
+    "ci-failure.json": "12c52efa7d6378412826ad432930cb96486ef4121e72ecf04e558380e37acbc2",
+    "ci-sdk-failure.log": "f0fa320bccb53ac61c35dbda963ed19d506767c8373e045c5ee1f30b0af27326",
+    "official-sdk-verification.json": "f0af14ea32cf3328937486c5c1b7fa7ad4d9474eaedbcb04b9d95e3ae347a333",
+    "project-result.json": "0cfa41b04f0cbb79d198ca9c0e69bc1521e780d5ac16c56d04486cbc3e7734d6",
+    "project.log": "ddeaef426d9aafb082331ae5d91216cd9e64c29ffe9c846d49565dd698efca1a",
+    "text-normalization.json": "f0c62a5a3ded8cdd7725c17ff99f8a66e6deb91db091bc71b362b6a0ca29c8e9",
+    "workflow-result.json": "0bb92588aceb32be66e8f1996bd432887b909a6bd562ec01b2922a996e5141ad"
+  },
+  "initial_staged_diff_check": {
+    "returncode": 2,
+    "reason": "External SDK log and two official text snapshots contained trailing whitespace; normalized whitespace only and preserved original/stored SHA256 values in text-normalization.json"
+  }
+}

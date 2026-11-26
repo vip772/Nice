@@ -65,6 +65,8 @@ ComposeView 使用独立 LifecycleOwner、SavedStateRegistryOwner 和 ViewModelS
 
 当前本地证据、命令、失败记录、依赖锁及输入哈希见[移植审查](evidence/floating-extension/home-bar-20261126/REVIEW.md)。本地检查包括真实 SDK/API102/Compose 定向编译、完整项目守卫、原始 APK/DEX/smali 合同、真实资源分配器、底栏生产安装器、磨砂双消费者组件及完整沉浸关联回归。Android／宿主行为体在 JVM 回归中明确使用替身，不据此认定实机通过。
 
+后续 CI 在 SDK 安装阶段因裸 `platforms;android-37` 包名失败；已改用官方 `platforms;android-37.0` 并固定 Command-line Tools22.0。项目检查退出0、YAML和参数验证通过；完整 Android 构建仍待CI验收，详见[SDK 安装修复](evidence/floating-extension/home-bar-sdk-install-20261126/REVIEW.md)。
+
 用户实机需核验四页排序／隐藏与重启、角标、双击主页、长按发现、两种底栏模式、滚动和小程序隐藏、返回首页、前后台与横竖屏；分别与标题栏、输入框、莫奈、四页沉浸及置顶分组同开、按两种顺序关闭。Android/R8 构建、真实 ART Hook、绘制／触摸、至少 60 分钟帧耗时、CPU、分配／GC 与长期内存趋势均待验收。
 
 按用户最新授权，拉取远端更新并完成适配后统一中文提交推送，整合检查及交付凭据见[交付记录](evidence/floating-extension/home-bar-20261126/DELIVERY.md)。不运行 Gradle／本地 APK 构建，不操作手机，不追踪 CI。

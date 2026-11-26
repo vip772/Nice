@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returncode": 0,
+  "log_sha256": "ddeaef426d9aafb082331ae5d91216cd9e64c29ffe9c846d49565dd698efca1a",
+  "gradle": false,
+  "apk": false
+}

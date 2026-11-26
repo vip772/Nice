@@ -1,0 +1,61 @@
+{
+  "repository_url": "https://dl.google.com/android/repository/repository2-3.xml",
+  "repository_sha256": "ae1b7f98379c17f2f78fc60bca3013a861a6528f4ca4fe33447e1563c5c1164a",
+  "bare_android37_published": false,
+  "packages": [
+    {
+      "path": "platforms;android-37.0",
+      "channel": "channel-0",
+      "display_name": "Android SDK Platform 37.0",
+      "archive": {
+        "size": "67281901",
+        "checksum": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
+        "url": "platform-37.0_r02.zip"
+      }
+    },
+    {
+      "path": "cmdline-tools;22.0",
+      "channel": "channel-0",
+      "display_name": "Android SDK Command-line Tools",
+      "archive": {
+        "size": "181833628",
+        "checksum": "040d3996a65543d22ec4bf73e4c37aa37a8d4af4",
+        "url": "commandlinetools-linux-15859902_latest.zip"
+      }
+    }
+  ],
+  "tools_archive": {
+    "url": "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip",
+    "package": "cmdline-tools;22.0",
+    "setup_android_build_id": "15859902",
+    "size": 181833628,
+    "sha1_matches_repository": true,
+    "sha256": "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583"
+  },
+  "sdkmanager_result": {
+    "java": "openjdk version \"17.0.21.0.3\" 2026-10-24\nOpenJDK Runtime Environment (build 17.0.21.0.3+1-1-24.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 17.0.21.0.3+1-1-24.04.1-Ubuntu, mixed mode, sharing)",
+    "version_exit": 0,
+    "tools_version": "22.0\n\nWARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.\nThe 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.\nTo learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)",
+    "list_exit": 0,
+    "required_packages": {
+      "platforms;android-37.0": [
+        "platforms;android-37.0                                                          | 2                 | Android SDK Platform 37.0"
+      ],
+      "platforms;android-36": [
+        "platforms;android-36                                                            | 2                 | Android SDK Platform 36"
+      ],
+      "build-tools;36.0.0": [
+        "build-tools;36.0.0                                                              | 36.0.0            | Android SDK Build-Tools 36"
+      ]
+    },
+    "bare_android37_listed": false
+  },
+  "local_platform": {
+    "path": "/tmp/nice-android37-sdk/platform-37.0_r02.zip",
+    "bytes": 67281901,
+    "sha256": "840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d",
+    "metadata": {
+      "android-37.0/source.properties": "Pkg.Desc=Android SDK Platform 17\nPkg.UserSrc=false\nPlatform.Version=17\nPlatform.CodeName=\nPkg.Revision=2\nAndroidVersion.ApiLevel=37.0\nAndroidVersion.CodeName=\nAndroidVersion.ExtensionLevel=22\nAndroidVersion.IsBaseSdk=true\nAndroidVersion.PreviewSdkInt=0\nAndroidVersion.BetaVersion=\nLayoutlib.Api=15\nLayoutlib.Revision=1\nPlatform.MinToolsRev=22\n"
+    }
+  }
+}

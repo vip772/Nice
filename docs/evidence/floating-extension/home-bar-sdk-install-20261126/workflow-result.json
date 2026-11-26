@@ -1,0 +1,14 @@
+{
+  "yaml_version": "6.0.2",
+  "yaml_parse": true,
+  "sdk_package_arguments": [
+    "sdkmanager",
+    "platforms;android-36",
+    "platforms;android-37.0",
+    "build-tools;36.0.0"
+  ],
+  "setup_android_build_id": "15859902",
+  "java_version": "17",
+  "workflow_sha256": "ab35e0aaa433b4cbbebb0bdc9db6e5124f3a53d711aee9cb123c03cd8a219899",
+  "returncode": 0
+}
