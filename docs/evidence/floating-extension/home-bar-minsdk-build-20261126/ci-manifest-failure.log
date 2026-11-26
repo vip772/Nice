@@ -1,0 +1,10 @@
+2026-11-26T02:04:17.3767600Z /home/runner/work/Nice/Nice/app/src/main/AndroidManifest.xml Error:
+2026-11-26T02:04:17.3768291Z
+2026-11-26T02:04:17.3788815Z 	uses-sdk:minSdkVersion 27 cannot be smaller than version 33 declared in library [top.yukonga.miuix.kmp:miuix-blur-android:0.9.4-rc01] /home/runner/.gradle/caches/9.3.1/transforms/88b0dbe89cc728be6091bbe8e30047f8/transformed/miuix-blur/AndroidManifest.xml as the library might be using APIs not available in 27
+2026-11-26T02:04:17.3791407Z > Task :app:processReleaseMainManifest FAILED
+2026-11-26T02:04:17.3791892Z
+2026-11-26T02:04:17.3816785Z 	Suggestion: use a compatible library with a minSdk of at most 27,
+2026-11-26T02:04:17.3818226Z See https://developer.android.com/r/studio-ui/build/manifest-merger for more information about the manifest merger.
+2026-11-26T02:04:17.3853317Z 		or increase this project's minSdk version to at least 33,
+2026-11-26T02:04:17.3853882Z
+2026-11-26T02:04:17.3877033Z 		or use tools:overrideLibrary="top.yukonga.miuix.kmp.blur" to force usage (may lead to runtime failures)

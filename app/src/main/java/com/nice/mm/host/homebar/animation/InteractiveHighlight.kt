@@ -8,8 +8,10 @@
 // Licensed under GPL-3.0
 package com.nice.mm.host.homebar.animation
 
-import android.annotation.SuppressLint
 import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.DoNotInline
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
@@ -30,11 +32,27 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.intellij.lang.annotations.Language
 
-@SuppressLint("NewApi")
-class InteractiveHighlight(
+/** Common code never exposes the Android RuntimeShader implementation. */
+internal interface InteractiveHighlight : AutoCloseable {
+    val modifier: Modifier
+    val gestureModifier: Modifier
+    override fun close()
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+internal object InteractiveHighlightApi33 {
+    @DoNotInline
+    fun create(
+        animationScope: CoroutineScope,
+        position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset },
+    ): InteractiveHighlight = ShaderInteractiveHighlight(animationScope, position)
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private class ShaderInteractiveHighlight(
     val animationScope: CoroutineScope,
-    val position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset }
-) {
+    val position: (size: Size, offset: Offset) -> Offset,
+) : InteractiveHighlight {
 
     private val pressProgressAnimationSpec =
         spring(0.5f, 300f, 0.001f)
@@ -51,7 +69,7 @@ class InteractiveHighlight(
     private var positionJob: Job? = null
     val offset: Offset get() = positionAnimation.value - startPosition
 
-    fun close() {
+    override fun close() {
         transitionJob?.cancel()
         positionJob?.cancel()
     }
@@ -73,7 +91,7 @@ half4 main(float2 coord) {
 """
         )
 
-    val modifier: Modifier =
+    override val modifier: Modifier =
         Modifier.drawWithContent {
             val progress = pressProgressAnimation.value
             if (progress > 0f) {
@@ -101,8 +119,8 @@ half4 main(float2 coord) {
             drawContent()
         }
 
-    val gestureModifier: Modifier =
-        Modifier.pointerInput(this@InteractiveHighlight) {
+    override val gestureModifier: Modifier =
+        Modifier.pointerInput(this@ShaderInteractiveHighlight) {
             inspectDragGestures(
                 onDragStart = { down ->
                     startPosition = down.position

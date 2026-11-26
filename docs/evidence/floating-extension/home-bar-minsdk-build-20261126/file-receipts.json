@@ -1,0 +1,310 @@
+[
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/compile/dependencies.json",
+    "stored": "compile-dependencies.json",
+    "source_sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+    "stored_sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/compile/inputs.json",
+    "stored": "compile-inputs.json",
+    "source_sha256": "c6102448e6e6e58c285e25c7683f0ec065b851076cee51de3ae1d4c1e0386cb4",
+    "stored_sha256": "c6102448e6e6e58c285e25c7683f0ec065b851076cee51de3ae1d4c1e0386cb4",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/compile/result.json",
+    "stored": "compile-result.json",
+    "source_sha256": "68e44f5f1ee33aea3fd8effabd28fd0ac1a119746785fb6bc9c7931e56eaac5f",
+    "stored_sha256": "68e44f5f1ee33aea3fd8effabd28fd0ac1a119746785fb6bc9c7931e56eaac5f",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/compile/android-requirements.json",
+    "stored": "compile-android-requirements.json",
+    "source_sha256": "66578d38b970c68edcf0a9b7a22198453ccb4a81b279bb56053bdadc677bc034",
+    "stored_sha256": "66578d38b970c68edcf0a9b7a22198453ccb4a81b279bb56053bdadc677bc034",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126-compile-r2.log",
+    "stored": "compile.log",
+    "source_sha256": "6d847266d102fa234d147e2369e307e80e00d9270652af80926d19b8dd354827",
+    "stored_sha256": "6d847266d102fa234d147e2369e307e80e00d9270652af80926d19b8dd354827",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/dependency-changes.json",
+    "stored": "dependency-changes.json",
+    "source_sha256": "acfeac497ca1b9a492eaafcf55434b5e53f4af2fcda77fbaf2b94d2258d3dafe",
+    "stored_sha256": "acfeac497ca1b9a492eaafcf55434b5e53f4af2fcda77fbaf2b94d2258d3dafe",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/nice-readonly-linkage-scan.py",
+    "stored": "audit/nice-readonly-linkage-scan.py",
+    "source_sha256": "f8e0e03e32b80fee90b9eeed3f7da63620e15c4917a2734a0440d9bcbbbe795e",
+    "stored_sha256": "f8e0e03e32b80fee90b9eeed3f7da63620e15c4917a2734a0440d9bcbbbe795e",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/nice-readonly-linkage-scan.py.log",
+    "stored": "audit/nice-readonly-linkage-scan.py.log",
+    "source_sha256": "46b5637f1aece4fbc6e64101518f955fb6e35c4b2ed7cbcb766c6c1d2cd1f3fb",
+    "stored_sha256": "46b5637f1aece4fbc6e64101518f955fb6e35c4b2ed7cbcb766c6c1d2cd1f3fb",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/precise-missing-members.json",
+    "stored": "audit/precise-missing-members.json",
+    "source_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "stored_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/precise-missing-types.json",
+    "stored": "audit/precise-missing-types.json",
+    "source_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "stored_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/new-libraries-platform-members.json",
+    "stored": "audit/new-libraries-platform-members.json",
+    "source_sha256": "81b613a73e1fdc511d9bd7e3c128bd04bf1ce80fefa2a0537e8557798ce8a904",
+    "stored_sha256": "81b613a73e1fdc511d9bd7e3c128bd04bf1ce80fefa2a0537e8557798ce8a904",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/new-libraries-major-versions.json",
+    "stored": "audit/new-libraries-major-versions.json",
+    "source_sha256": "1f0f6b229aba4b8058a02e98dcacc31ef5197c0a957fb422f31750ff4a83509c",
+    "stored_sha256": "1f0f6b229aba4b8058a02e98dcacc31ef5197c0a957fb422f31750ff4a83509c",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/duplicate-classes.json",
+    "stored": "audit/duplicate-classes.json",
+    "source_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "stored_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/java-resource-collisions.json",
+    "stored": "audit/java-resource-collisions.json",
+    "source_sha256": "7960cc0e2bb599192567e75cc79b0e29f5168b118b34270f3f2ba24d52814474",
+    "stored_sha256": "7960cc0e2bb599192567e75cc79b0e29f5168b118b34270f3f2ba24d52814474",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/nice-readonly-other-build-risk-scan.py",
+    "stored": "audit/nice-readonly-other-build-risk-scan.py",
+    "source_sha256": "feeccfd9cdfbc010d65d1b394add96b29ef557177a77864e129b7a9fa98214dc",
+    "stored_sha256": "feeccfd9cdfbc010d65d1b394add96b29ef557177a77864e129b7a9fa98214dc",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/summary.json",
+    "stored": "audit/summary.json",
+    "source_sha256": "859cc3a6d6e0c5e988d192a3d9cdb73747d015dcf37c406ee1f562423d3e5fb9",
+    "stored_sha256": "859cc3a6d6e0c5e988d192a3d9cdb73747d015dcf37c406ee1f562423d3e5fb9",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/new-libraries-missing-types.json",
+    "stored": "audit/new-libraries-missing-types.json",
+    "source_sha256": "21e20f090a6041b0166cd6fe49a6e258ef78c96080d9adf063530f2b184e3d08",
+    "stored_sha256": "21e20f090a6041b0166cd6fe49a6e258ef78c96080d9adf063530f2b184e3d08",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/audit/aar-metadata.json",
+    "stored": "audit/aar-metadata.json",
+    "source_sha256": "906124b226a1b721ba31a02bdf047c49f4c2239b8302f3eb4f9fad03ba3b3963",
+    "stored_sha256": "906124b226a1b721ba31a02bdf047c49f4c2239b8302f3eb4f9fad03ba3b3963",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-manifests-final-20261126/result.json",
+    "stored": "manifest/result.json",
+    "source_sha256": "84fc0bc62ef544a1fe09d193fd2bd32da662dc2420af334777735ed12a6a92c4",
+    "stored_sha256": "84fc0bc62ef544a1fe09d193fd2bd32da662dc2420af334777735ed12a6a92c4",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-manifests-final-20261126/baseline.log",
+    "stored": "manifest/baseline.log",
+    "source_sha256": "fa220abc6d9d68cf973e87dd330584c96268b29566fb4646f7ee9a5ed56d619f",
+    "stored_sha256": "fa220abc6d9d68cf973e87dd330584c96268b29566fb4646f7ee9a5ed56d619f",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-manifests-final-20261126/current.log",
+    "stored": "manifest/current.log",
+    "source_sha256": "7d708b377cbf15b40b29b603fb5cf81f0657f4874b3b8f9d748355471b099bf9",
+    "stored_sha256": "7d708b377cbf15b40b29b603fb5cf81f0657f4874b3b8f9d748355471b099bf9",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-manifests-final-20261126/current-merged.xml",
+    "stored": "manifest/current-merged.xml",
+    "source_sha256": "174930b231128910602bd171537551af2b5bc9769bcf5cfdae1d2285a1323a3b",
+    "stored_sha256": "783577541860f9b587b2b2394ec9b4bc8e7a0c87cb8bb67d5103dcc72a140c0b",
+    "whitespace_normalized": true
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api27.log",
+    "stored": "api/api27.log",
+    "source_sha256": "c0daba453bfaa595a15a71506f4d66be5cd36782df8635ca2e51f4eba239c90d",
+    "stored_sha256": "c0daba453bfaa595a15a71506f4d66be5cd36782df8635ca2e51f4eba239c90d",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api28.log",
+    "stored": "api/api28.log",
+    "source_sha256": "9ecdfd516d53389862b473e24c9fadc1252badeb44e747803615294ce4e414fb",
+    "stored_sha256": "9ecdfd516d53389862b473e24c9fadc1252badeb44e747803615294ce4e414fb",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api29.log",
+    "stored": "api/api29.log",
+    "source_sha256": "5b40c8472c5721deadb99d606bdd41878fb69aaf0f11d362b1fd1b270a961632",
+    "stored_sha256": "5b40c8472c5721deadb99d606bdd41878fb69aaf0f11d362b1fd1b270a961632",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api30.log",
+    "stored": "api/api30.log",
+    "source_sha256": "21ec9603354f5d32e0bf97584769a3118ba70fcdbf66986111193a4dcfd23149",
+    "stored_sha256": "21ec9603354f5d32e0bf97584769a3118ba70fcdbf66986111193a4dcfd23149",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api31.log",
+    "stored": "api/api31.log",
+    "source_sha256": "71cfb9a0459b40ebd5fca9cca3a3f0f773d7fc9c3eefc9a3a1776877bb0be3e2",
+    "stored_sha256": "71cfb9a0459b40ebd5fca9cca3a3f0f773d7fc9c3eefc9a3a1776877bb0be3e2",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api32.log",
+    "stored": "api/api32.log",
+    "source_sha256": "a543b7500d0bd715a9452f96ba427f8cd77a86ba8a6962ad79b07d16bab7ec1c",
+    "stored_sha256": "a543b7500d0bd715a9452f96ba427f8cd77a86ba8a6962ad79b07d16bab7ec1c",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/api33.log",
+    "stored": "api/api33.log",
+    "source_sha256": "79cd3b47bf1223aab6404b23631627b7085452dce524aad6999d813e6b16cefe",
+    "stored_sha256": "79cd3b47bf1223aab6404b23631627b7085452dce524aad6999d813e6b16cefe",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-r2-20261126/result.json",
+    "stored": "api/result.json",
+    "source_sha256": "c4a96b790632cd23ca98b3a451261a73d383f0b1dfcaff64c42e522a87f61eeb",
+    "stored_sha256": "c4a96b790632cd23ca98b3a451261a73d383f0b1dfcaff64c42e522a87f61eeb",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-resources-final-20261126.log",
+    "stored": "resources.log",
+    "source_sha256": "d677e2da9a58f809f5615bed704b7581e3de9e6bd6ee3e37bdcf045be25084a7",
+    "stored_sha256": "d677e2da9a58f809f5615bed704b7581e3de9e6bd6ee3e37bdcf045be25084a7",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-resources-final-20261126/input-sha256.json",
+    "stored": "resources-inputs.json",
+    "source_sha256": "09352231a558bc978cb0db71bfbe5fd4022964ef3f75787060188c025a7a3faa",
+    "stored_sha256": "09352231a558bc978cb0db71bfbe5fd4022964ef3f75787060188c025a7a3faa",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-readonly-other-build-risk-20261126/resolver-regression-result-final.json",
+    "stored": "resolver/resolver-regression-result-final.json",
+    "source_sha256": "7377469999ed6be26c68ebb4b20471b4df45250f4c8cb3601d06bac5f0b3f179",
+    "stored_sha256": "7377469999ed6be26c68ebb4b20471b4df45250f4c8cb3601d06bac5f0b3f179",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-readonly-other-build-risk-20261126/resolver-old-negative-final.log",
+    "stored": "resolver/resolver-old-negative-final.log",
+    "source_sha256": "cdc605aa533bb37f84f48447c86b21ae66a64e93e91b8e0ec269cf8a8c94aba1",
+    "stored_sha256": "cdc605aa533bb37f84f48447c86b21ae66a64e93e91b8e0ec269cf8a8c94aba1",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-readonly-other-build-risk-20261126/resolver-current-final.log",
+    "stored": "resolver/resolver-current-final.log",
+    "source_sha256": "6683bcf53e9cd471cfac03063fbd428700097162dda0525954c8f6cfcf456c44",
+    "stored_sha256": "6683bcf53e9cd471cfac03063fbd428700097162dda0525954c8f6cfcf456c44",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126-compile.log",
+    "stored": "attempts/dependency-network.log",
+    "source_sha256": "de055bb69b9eda05035eaf178abd7d5e47cd57b8098404587e9668fa8e532d00",
+    "stored_sha256": "de055bb69b9eda05035eaf178abd7d5e47cd57b8098404587e9668fa8e532d00",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-manifest-run.log",
+    "stored": "attempts/manifest-driver-duplicate-id.log",
+    "source_sha256": "a17f7eea599003b1591dd6f57e00863c92d03613a372843eeafba0939c210904",
+    "stored_sha256": "eacd01d3dd3c1902d52830d73c529503473e9e7107f2a859b5acc0ea05948e62",
+    "whitespace_normalized": true
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-manifest-run-r2.log",
+    "stored": "attempts/manifest-driver-namespace.log",
+    "source_sha256": "081a77c3363610776913eea5a9f694887af5ffb94c31ad082405f35dd82793cd",
+    "stored_sha256": "081a77c3363610776913eea5a9f694887af5ffb94c31ad082405f35dd82793cd",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-api-final-20261126/api27.log",
+    "stored": "attempts/api-jre-config.log",
+    "source_sha256": "8185f204ec5b2be76a361c24fb56006487e7da61792975c03008eddd7860ff50",
+    "stored_sha256": "8185f204ec5b2be76a361c24fb56006487e7da61792975c03008eddd7860ff50",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-closeout-20261126/project.log",
+    "stored": "project.log",
+    "source_sha256": "022f199b014f9be0f664c4807483d5af6116cfec9bbfa50b8e6b9b8566fe169b",
+    "stored_sha256": "022f199b014f9be0f664c4807483d5af6116cfec9bbfa50b8e6b9b8566fe169b",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-closeout-20261126/project-result.json",
+    "stored": "project-result.json",
+    "source_sha256": "e7b1c74c018378153e10a0eba8147def1b0a5ef0bb903e306b123c2ddfc17bbc",
+    "stored_sha256": "e7b1c74c018378153e10a0eba8147def1b0a5ef0bb903e306b123c2ddfc17bbc",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-closeout-20261126/inputs-before.json",
+    "stored": "inputs-before.json",
+    "source_sha256": "33d1125820d4d30f5f490a2b6f6ddfd8a1c95ff967823dcf567d6913e57874c3",
+    "stored_sha256": "33d1125820d4d30f5f490a2b6f6ddfd8a1c95ff967823dcf567d6913e57874c3",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-closeout-20261126/inputs-after.json",
+    "stored": "inputs-after.json",
+    "source_sha256": "33d1125820d4d30f5f490a2b6f6ddfd8a1c95ff967823dcf567d6913e57874c3",
+    "stored_sha256": "33d1125820d4d30f5f490a2b6f6ddfd8a1c95ff967823dcf567d6913e57874c3",
+    "whitespace_normalized": false
+  },
+  {
+    "source": "/tmp/nice-build-minsdk-final-20261126/mirror-prefill.json",
+    "stored": "mirror-prefill.json",
+    "source_sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+    "stored_sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+    "whitespace_normalized": false
+  }
+]

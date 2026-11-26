@@ -57,3 +57,7 @@ for suite in ("check_member_title_core.py", "check_member_title_protocol.py", "c
 # Check page scroll ownership and shared home title ownership with JDK-only fixtures.
 subprocess.run(["python3", str(root / "scripts/check_member_title_page.py"), "--source-only"], check=True)
 subprocess.run(["python3", str(root / "scripts/check_home_scroll_title.py")], check=True)
+
+# Keep dependency compatibility regressions in the existing CI/JDK-only entrypoint.
+subprocess.run(["python3", str(root / "scripts/check_android_dependency_metadata.py")], check=True)
+subprocess.run(["python3", str(root / "scripts/check_home_bar_resolver.py")], check=True)

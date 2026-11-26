@@ -1,0 +1,23 @@
+{
+  "new_library_classes": 7941,
+  "unresolved_type_owners": 0,
+  "unresolved_member_owners": 0,
+  "reflection_owners": 0,
+  "majors": {
+    "com/composables/icons-material-symbols-cmp-android/2.2.1/icons-material-symbols-cmp-android-2.2.1.aar": {
+      "61": 7
+    },
+    "com/composables/icons-material-symbols-outlined-cmp-android/2.2.1/icons-material-symbols-outlined-cmp-android-2.2.1.aar": {
+      "61": 3932
+    },
+    "com/composables/icons-material-symbols-outlined-filled-cmp-android/2.2.1/icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar": {
+      "61": 3932
+    },
+    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.4-rc01/miuix-blur-android-0.9.4-rc01.aar": {
+      "65": 66
+    },
+    "top/yukonga/miuix/kmp/miuix-shader-android/0.9.4-rc01/miuix-shader-android-0.9.4-rc01.aar": {
+      "65": 4
+    }
+  }
+}

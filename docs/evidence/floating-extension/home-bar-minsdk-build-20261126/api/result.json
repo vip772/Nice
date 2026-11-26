@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "sdk": 27,
+      "returncode": 0
+    },
+    {
+      "sdk": 28,
+      "returncode": 0
+    },
+    {
+      "sdk": 29,
+      "returncode": 0
+    },
+    {
+      "sdk": 30,
+      "returncode": 0
+    },
+    {
+      "sdk": 31,
+      "returncode": 0
+    },
+    {
+      "sdk": 32,
+      "returncode": 0
+    },
+    {
+      "sdk": 33,
+      "returncode": 0
+    }
+  ],
+  "scope": "Production common entry and original libraries on JVM21; Build fixture and forbidden API33 boundary",
+  "art": false,
+  "r8": false,
+  "pixels": false
+}

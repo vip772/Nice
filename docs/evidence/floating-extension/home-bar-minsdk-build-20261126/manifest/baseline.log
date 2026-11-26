@@ -1,0 +1,5 @@
+Manifest merger failed : uses-sdk:minSdkVersion 27 cannot be smaller than version 33 declared in library /tmp/nice-build-minsdk-manifests-final-20261126/miuix-blur-android-0.9.4-rc01.aar.xml as the library might be using APIs not available in 27
+	Suggestion: use a compatible library with a minSdk of at most 27,
+		or increase this project's minSdk version to at least 33,
+		or use tools:overrideLibrary="top.yukonga.miuix.kmp.blur" to force usage (may lead to runtime failures)
+MERGE_RESULT=ERROR

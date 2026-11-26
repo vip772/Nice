@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_ui.py", line 352, in <module>
+    main()
+  File "/root/workspace/Nice/scripts/check_home_bar_ui.py", line 266, in main
+    files, lock = resolve()
+                  ^^^^^^^^^
+  File "/root/workspace/Nice/scripts/check_home_bar_ui.py", line 224, in resolve
+    path = fetch(group, artifact, version, suffix)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/Nice/scripts/check_home_bar_ui.py", line 52, in fetch
+    raise RuntimeError(f'Cannot fetch {relative}: {failures or "not published"}')
+RuntimeError: Cannot fetch androidx/lifecycle/lifecycle-viewmodel-savedstate/2.8.7/lifecycle-viewmodel-savedstate-2.8.7.aar: ['<urlopen error _ssl.c:993: The handshake operation timed out>']

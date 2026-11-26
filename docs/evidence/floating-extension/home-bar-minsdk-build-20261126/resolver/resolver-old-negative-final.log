@@ -1,0 +1,100 @@
+test_conflicting_constraints_on_unused_modules_do_not_affect_the_graph (__main__.ResolverChecks.test_conflicting_constraints_on_unused_modules_do_not_affect_the_graph) ... ok
+test_final_release_orders_after_its_prereleases (__main__.ResolverChecks.test_final_release_orders_after_its_prereleases) ... FAIL
+test_kgp_default_stdlib_and_compose_version_mismatch (__main__.ResolverChecks.test_kgp_default_stdlib_and_compose_version_mismatch) ... ERROR
+test_late_atomic_constraint_upgrades_an_already_selected_module_only (__main__.ResolverChecks.test_late_atomic_constraint_upgrades_an_already_selected_module_only) ... FAIL
+test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies (__main__.ResolverChecks.test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies) ... FAIL
+test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata (__main__.ResolverChecks.test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata) ... ERROR
+test_strict_conflict_rejects_instead_of_silently_selecting_a_version (__main__.ResolverChecks.test_strict_conflict_rejects_instead_of_silently_selecting_a_version) ... FAIL
+test_unsupported_range_is_rejected_without_truncating_its_upper_bound (__main__.ResolverChecks.test_unsupported_range_is_rejected_without_truncating_its_upper_bound) ... FAIL
+test_versionless_dependency_receives_later_atomic_constraint (__main__.ResolverChecks.test_versionless_dependency_receives_later_atomic_constraint) ... ERROR
+
+======================================================================
+ERROR: test_kgp_default_stdlib_and_compose_version_mismatch (__main__.ResolverChecks.test_kgp_default_stdlib_and_compose_version_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 155, in test_kgp_default_stdlib_and_compose_version_mismatch
+    self.assertEqual(selected['org:jetbrains:kotlin:kotlin-stdlib'], '2.4.20')
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'org:jetbrains:kotlin:kotlin-stdlib'
+
+======================================================================
+ERROR: test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata (__main__.ResolverChecks.test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 149, in test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata
+    self.assertEqual(selected['org:jetbrains:kotlin:kotlin-stdlib'], '2.5.0')
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'org:jetbrains:kotlin:kotlin-stdlib'
+
+======================================================================
+ERROR: test_versionless_dependency_receives_later_atomic_constraint (__main__.ResolverChecks.test_versionless_dependency_receives_later_atomic_constraint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 128, in test_versionless_dependency_receives_later_atomic_constraint
+    self.assertEqual(selected['tests:legacy'], '2.0.0')
+                     ~~~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'tests:legacy'
+
+======================================================================
+FAIL: test_final_release_orders_after_its_prereleases (__main__.ResolverChecks.test_final_release_orders_after_its_prereleases)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 160, in test_final_release_orders_after_its_prereleases
+    self.assertLess(resolver.version_key('1.12.0-rc10'), resolver.version_key('1.12.0'))
+AssertionError: ((0, 1), (0, 12), (0, 0), (1, 'rc10')) not less than ((0, 1), (0, 12), (0, 0))
+
+======================================================================
+FAIL: test_late_atomic_constraint_upgrades_an_already_selected_module_only (__main__.ResolverChecks.test_late_atomic_constraint_upgrades_an_already_selected_module_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 109, in test_late_atomic_constraint_upgrades_an_already_selected_module_only
+    self.assertEqual(selected['tests:legacy'], '2.0.0')
+AssertionError: '1.0.0' != '2.0.0'
+- 1.0.0
+? ^
++ 2.0.0
+? ^
+
+
+======================================================================
+FAIL: test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies (__main__.ResolverChecks.test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 99, in test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies
+    self.assertEqual(selected['androidx:compose:ui:ui'], '2.0.0')
+AssertionError: '1.0.0' != '2.0.0'
+- 1.0.0
+? ^
++ 2.0.0
+? ^
+
+
+======================================================================
+FAIL: test_strict_conflict_rejects_instead_of_silently_selecting_a_version (__main__.ResolverChecks.test_strict_conflict_rejects_instead_of_silently_selecting_a_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 131, in test_strict_conflict_rejects_instead_of_silently_selecting_a_version
+    with self.assertRaisesRegex(RuntimeError, 'Strict Maven version conflict'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+======================================================================
+FAIL: test_unsupported_range_is_rejected_without_truncating_its_upper_bound (__main__.ResolverChecks.test_unsupported_range_is_rejected_without_truncating_its_upper_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 140, in test_unsupported_range_is_rejected_without_truncating_its_upper_bound
+    self.resolve_graph([requirement('tests', 'legacy', '[1.0.0,2.0.0)')])
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 88, in resolve_graph
+    _, lock = resolver.resolve()
+              ^^^^^^^^^^^^^^^^^^
+  File "/tmp/nice-readonly-other-build-risk-20261126/resolver-head52f3220.py", line 100, in resolve
+    module = fetch(group, artifact, version, '.module', optional=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/Nice/scripts/check_home_bar_resolver.py", line 72, in fetch
+    self.assertIn((group, artifact, version), graph,
+AssertionError: ('tests', 'legacy', '1.0.0') not found in {('androidx.compose.material3', 'material3', '1.0.0'): {}, ('androidx.compose.material', 'material-icons-extended', '1.0.0'): {}, ('androidx.compose.ui', 'ui', '1.0.0'): {}, ('androidx.compose.foundation', 'foundation', '1.0.0'): {}, ('org.jetbrains.kotlin', 'kotlin-stdlib', '2.4.20'): {}, ('org.jetbrains.kotlin', 'kotlin-compiler-embeddable', '2.4.20'): {}, ('org.jetbrains.kotlin', 'kotlin-compose-compiler-plugin-embeddable', '2.4.20'): {}, ('tests', 'entry', '1.0.0'): {'dependencies': [{'group': 'tests', 'module': 'legacy', 'version': {'requires': '[1.0.0,2.0.0)'}}]}} : A constraint must not introduce an otherwise unused module
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.027s
+
+FAILED (failures=5, errors=3)

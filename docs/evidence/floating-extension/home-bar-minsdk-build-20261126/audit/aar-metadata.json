@@ -1,0 +1,997 @@
+[
+  {
+    "path": "androidx/activity/activity/1.10.1/activity-1.10.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.activity",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/activity/activity-compose/1.10.1/activity-compose-1.10.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.activity.compose",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/activity/activity-ktx/1.10.1/activity-ktx-1.10.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.activity.ktx",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/annotation/annotation-experimental/1.4.1/annotation-experimental-1.4.1.aar",
+    "min_sdk": "19",
+    "target_sdk": null,
+    "package": "androidx.annotation.experimental",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.aar",
+    "min_sdk": "14",
+    "target_sdk": null,
+    "package": "androidx.arch.core",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "33",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/autofill/autofill/1.0.0/autofill-1.0.0.aar",
+    "min_sdk": "14",
+    "target_sdk": "28",
+    "package": "androidx.autofill",
+    "aar_metadata": {},
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/animation/animation-android/1.12.1/animation-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.animation",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-assumevalues class androidx.compose.animation.IsLookaheadAnimationVisualDebuggingEnabledKt {\n    boolean isLookaheadAnimationVisualDebuggingEnabledDefault return false;\n}\n\n-assumenosideeffects class * {\n    static androidx.compose.animation.LookaheadAnimationVisualDebugConfig *(...) return null;\n}\n\n-assumenosideeffects class androidx.compose.animation.LookaheadAnimationVisualDebugHelperKt {\n    public static void LookaheadAnimationVisualDebugging(...);\n}"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/animation/animation-core-android/1.12.1/animation-core-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.animation.core",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/foundation/foundation-android/1.12.1/foundation-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.foundation",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n}\n\n"
+    },
+    "jni": [],
+    "res_count": 86
+  },
+  {
+    "path": "androidx/compose/foundation/foundation-layout-android/1.12.1/foundation-layout-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.foundation.layout",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/material/material-icons-core-android/1.7.8/material-icons-core-android-1.7.8.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.compose.material.icons",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/compose/material/material-icons-extended-android/1.7.8/material-icons-extended-android-1.7.8.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.compose.material.icons.extended",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/compose/material/material-ripple-android/1.12.1/material-ripple-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.material.ripple",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/material3/material3-android/1.4.0/material3-android-1.4.0.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.compose.material3",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.6.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 87
+  },
+  {
+    "path": "androidx/compose/runtime/runtime-android/1.12.1/runtime-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.runtime",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-assumenosideeffects public class androidx.compose.runtime.ComposerKt {\n    void sourceInformation(androidx.compose.runtime.Composer,java.lang.String);\n    void sourceInformationMarkerStart(androidx.compose.runtime.Composer,int,java.lang.String);\n    void sourceInformationMarkerEnd(androidx.compose.runtime.Composer);\n}\n\n# Composer's class initializer doesn't do anything but create an EMPTY object. Marking the\n# initializers as having no side effects can help encourage shrinkers to merge/devirtualize Composer\n# with ComposerImpl.\n-assumenosideeffects public class androidx.compose.runtime.Composer {\n    void <clinit>();\n}\n-assumenosideeffects public class androidx.compose.runtime.ComposerImpl {\n    void <clinit>();\n}\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.runtime.** {\n    # java.lang.Void == methods that return Nothing\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n\n    # For functions generating error messages\n    static java.lang.String exceptionMessage*(...);\n    java.lang.String exceptionMessage*(...);\n\n    static void compose*RuntimeError(...);\n    static java.lang.Void compose*RuntimeError(...);\n}\n\n# Runtime uses this field to enable group key based stack trace collection.\n-assumevalues class androidx.compose.runtime.tooling.ComposeStackTraceMode {\n     private static boolean isMinified return true;\n}\n\n# Assume the experimental link-buffer composer is not enabled\n-assumevalues public class androidx.compose.runtime.ComposeRuntimeFlags {\n    static boolean isLinkBufferComposerEnabled return false;\n}\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/runtime/runtime-annotation-android/1.12.1/runtime-annotation-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.runtime.annotation",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/runtime/runtime-retain-android/1.12.1/runtime-retain-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.runtime.retain",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/runtime/runtime-saveable-android/1.12.1/runtime-saveable-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.runtime.saveable",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/compose/ui/ui-android/1.12.1/ui-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.ui",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# We supply these as stubs and are able to link to them at runtime\n# because they are hidden public classes in Android. We don't want\n# R8 to complain about them not being there during optimization.\n-dontwarn android.view.RenderNode\n-dontwarn android.view.DisplayListCanvas\n-dontwarn android.view.HardwareCanvas\n\n-keepclassmembers class androidx.compose.ui.platform.ViewLayerContainer {\n    protected void dispatchGetDisplayList();\n}\n\n-keepclassmembers class androidx.compose.ui.platform.AndroidComposeView {\n    android.view.View findViewByAccessibilityIdTraversal(int);\n}\n\n# Users can create Modifier.Node instances that implement multiple Modifier.Node interfaces,\n# so we cannot tell whether two modifier.node instances are of the same type without using\n# reflection to determine the class type. See b/265188224 for more context.\n-keep,allowobfuscation,allowshrinking class * extends androidx.compose.ui.node.ModifierNodeElement\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n    # For functions generating error messages\n    static java.lang.String exceptionMessage*(...);\n    java.lang.String exceptionMessage*(...);\n}\n\n# When pointer input modifier nodes are added dynamically and have the same keys (common when\n# developers `Unit` for their keys), we need a way to differentiate them and using a\n# functional interface and comparing classes allows us to do that.\n-keepnames class androidx.compose.ui.input.pointer.PointerInputEventHandler {\n    *;\n}\n\n"
+    },
+    "jni": [],
+    "res_count": 88
+  },
+  {
+    "path": "androidx/compose/ui/ui-geometry-android/1.12.1/ui-geometry-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.ui.geometry",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/ui/ui-graphics-android/1.12.1/ui-graphics-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.ui.graphics",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}\n-keepclassmembers class androidx.compose.ui.graphics.layer.view.ViewLayerContainer {\n    protected void dispatchGetDisplayList();\n}\n-keepclassmembers class androidx.compose.ui.graphics.layer.view.PlaceholderHardwareCanvas {\n    public int drawRenderNode(...);\n    public boolean isHardwareAccelerated();\n}\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/compose/ui/ui-text-android/1.12.1/ui-text-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.ui.text",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "9.1.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/compose/ui/ui-unit-android/1.12.1/ui-unit-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.ui.unit",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/compose/ui/ui-util-android/1.12.1/ui-util-android-1.12.1.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.compose.ui.util",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# Keep all the functions created to throw an exception. We don't want these functions to be\n# inlined in any way, which R8 will do by default. The whole point of these functions is to\n# reduce the amount of code generated at the call site.\n-keepclassmembers,allowshrinking,allowobfuscation class androidx.compose.**.* {\n    static void throw*Exception(...);\n    static void throw*ExceptionForNullCheck(...);\n    # For methods returning Nothing\n    static java.lang.Void throw*Exception(...);\n    static java.lang.Void throw*ExceptionForNullCheck(...);\n}\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/core/core/1.16.0/core-1.16.0.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.core",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.6.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Never inline methods, but allow shrinking and obfuscation.\n-keepclassmembernames,allowobfuscation,allowshrinking class androidx.core.view.ViewCompat$Api* {\n  <methods>;\n}\n-keepclassmembernames,allowobfuscation,allowshrinking class androidx.core.view.WindowInsetsCompat$*Impl* {\n  <methods>;\n}\n-keepclassmembernames,allowobfuscation,allowshrinking class androidx.core.app.NotificationCompat$*$Api*Impl {\n  <methods>;\n}\n-keepclassmembernames,allowobfuscation,allowshrinking class androidx.core.os.UserHandleCompat$Api*Impl {\n  <methods>;\n}\n-keepclassmembernames,allowobfuscation,allowshrinking class androidx.core.widget.EdgeEffectCompat$Api*Impl {\n  <methods>;\n}\n"
+    },
+    "jni": [],
+    "res_count": 123
+  },
+  {
+    "path": "androidx/core/core-ktx/1.16.0/core-ktx-1.16.0.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.core.ktx",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.6.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.core.viewtree",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.aar",
+    "min_sdk": "14",
+    "target_sdk": null,
+    "package": "androidx.customview.poolingcontainer",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "32",
+      "minAndroidGradlePluginVersion": "1.0.0"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.aar",
+    "min_sdk": "14",
+    "target_sdk": null,
+    "package": "androidx.emoji2",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.graphics.path",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-keepclasseswithmembers class androidx.graphics.path.** {\n    native <methods>;\n}\n"
+    },
+    "jni": [
+      "jni/",
+      "jni/x86_64/",
+      "jni/x86_64/libandroidx.graphics.path.so",
+      "jni/arm64-v8a/",
+      "jni/arm64-v8a/libandroidx.graphics.path.so",
+      "jni/armeabi-v7a/",
+      "jni/armeabi-v7a/libandroidx.graphics.path.so",
+      "jni/x86/",
+      "jni/x86/libandroidx.graphics.path.so"
+    ],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.aar",
+    "min_sdk": "14",
+    "target_sdk": null,
+    "package": "androidx.interpolator",
+    "aar_metadata": {},
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-livedata-core/2.9.4/lifecycle-livedata-core-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.livedata.core",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-process/2.9.4/lifecycle-process-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.process",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# this rule is need to work properly when app is compiled with api 28, see b/142778206\n-keepclassmembers class * extends androidx.lifecycle.EmptyActivityLifecycleCallbacks { *; }"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-runtime-android/2.9.4/lifecycle-runtime-android-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.runtime",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-keepattributes AnnotationDefault,\n                RuntimeVisibleAnnotations,\n                RuntimeVisibleParameterAnnotations,\n                RuntimeVisibleTypeAnnotations\n\n-keepclassmembers enum androidx.lifecycle.Lifecycle$Event {\n    <fields>;\n}\n\n-keep class * implements androidx.lifecycle.GeneratedAdapter {\n    <init>(...);\n}\n\n-keepclassmembers class ** {\n    @androidx.lifecycle.OnLifecycleEvent *;\n}\n\n# The deprecated `android.app.Fragment` creates `Fragment` instances using reflection.\n# See: b/338958225, b/341537875\n-keepclasseswithmembers,allowobfuscation public class androidx.lifecycle.ReportFragment {\n    public <init>();\n}\n\n# this rule is need to work properly when app is compiled with api 28, see b/142778206\n# Also this rule prevents registerIn from being inlined.\n-keepclassmembers class androidx.lifecycle.ReportFragment$LifecycleCallbacks { *; }\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-runtime-compose-android/2.9.4/lifecycle-runtime-compose-android-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.runtime.compose",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "35",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.6.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Workaround for https://issuetracker.google.com/issues/346808608\n#\n# `androidx.lifecycle.compose.LocalLifecycleOwner` will reflectively lookup for\n# `androidx.compose.ui.platform.LocalLifecycleOwner` to ensure backward compatibility\n# when using Lifecycle 2.8+ with Compose 1.6.\n#\n# We need to keep the getter if the code using this is included.\n#\n# We need to suppress `ShrinkerUnresolvedReference` because the `LocalComposition` is in a\n# different module.\n#\n#noinspection ShrinkerUnresolvedReference\n-if public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {\n    public static *** getLocalLifecycleOwner();\n}\n-keep public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {\n    public static *** getLocalLifecycleOwner();\n}\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-runtime-ktx-android/2.9.4/lifecycle-runtime-ktx-android-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.ktx",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-viewmodel-android/2.9.4/lifecycle-viewmodel-android-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.viewmodel",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-keepclassmembers,allowobfuscation class * extends androidx.lifecycle.ViewModel {\n    <init>();\n}\n\n-keepclassmembers,allowobfuscation class * extends androidx.lifecycle.AndroidViewModel {\n    <init>(android.app.Application);\n}\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-viewmodel-ktx/2.9.4/lifecycle-viewmodel-ktx-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.viewmodel.ktx",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/lifecycle/lifecycle-viewmodel-savedstate-android/2.9.4/lifecycle-viewmodel-savedstate-android-2.9.4.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.lifecycle.viewmodel.savedstate",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-keepclassmembers,allowobfuscation class * extends androidx.lifecycle.ViewModel {\n    <init>(androidx.lifecycle.SavedStateHandle);\n}\n\n-keepclassmembers,allowobfuscation class * extends androidx.lifecycle.AndroidViewModel {\n    <init>(android.app.Application,androidx.lifecycle.SavedStateHandle);\n}\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/profileinstaller/profileinstaller/1.4.0/profileinstaller-1.4.0.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.profileinstaller",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/savedstate/savedstate-android/1.3.2/savedstate-android-1.3.2.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.savedstate",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2019 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n-keepclassmembers,allowobfuscation class * implements androidx.savedstate.SavedStateRegistry$AutoRecreated {\n    <init>();\n}\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/savedstate/savedstate-compose-android/1.3.2/savedstate-compose-android-1.3.2.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.savedstate.compose",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Workaround for https://issuetracker.google.com/issues/346808608\n#\n# `androidx.savedstate.compose.LocalSavedStateRegistryOwner` will reflectively lookup for\n# `androidx.compose.ui.platform.LocalSavedStateRegistryOwner` to ensure backward compatibility\n# when using SavedState >= 1.3 with Compose <= 1.7.\n#\n# We need to keep the getter if the code using this is included.\n#\n# We need to suppress `ShrinkerUnresolvedReference` because the `LocalComposition` is in a\n# different module.\n#\n#noinspection ShrinkerUnresolvedReference\n-if public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {\n    public static *** getLocalSavedStateRegistryOwner();\n}\n-keep public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {\n    public static *** getLocalSavedStateRegistryOwner();\n}\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/savedstate/savedstate-ktx/1.3.2/savedstate-ktx-1.3.2.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "androidx.savedstate.ktx",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.aar",
+    "min_sdk": "14",
+    "target_sdk": "31",
+    "package": "androidx.startup",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "31",
+      "minAndroidGradlePluginVersion": "1.0.0"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# It's important that we preserve initializer names, given they are used in the AndroidManifest.xml.\n-keepnames class * extends androidx.startup.Initializer\n\n# These Proguard rules ensures that ComponentInitializers are are neither shrunk nor obfuscated,\n# and are a part of the primary dex file. This is because they are discovered and instantiated\n# during application startup.\n-keep class * extends androidx.startup.Initializer {\n    # Keep the public no-argument constructor while allowing other methods to be optimized.\n    <init>();\n}\n\n-assumenosideeffects class androidx.startup.StartupLogger { public static <methods>; }\n"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/tracing/tracing/1.2.0/tracing-1.2.0.aar",
+    "min_sdk": "14",
+    "target_sdk": null,
+    "package": "androidx.tracing",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "33",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.aar",
+    "min_sdk": "14",
+    "target_sdk": "28",
+    "package": "androidx.versionedparcelable",
+    "aar_metadata": {},
+    "consumer_rules": {
+      "proguard.txt": "-keep class * implements androidx.versionedparcelable.VersionedParcelable\n-keep public class android.support.**Parcelizer { *; }\n-keep public class androidx.**Parcelizer { *; }\n-keep public class androidx.versionedparcelable.ParcelImpl\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "androidx/window/window/1.5.0/window-1.5.0.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.window",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Copyright (C) 2020 The Android Open Source Project\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\n# A rule that will keep classes that implement SidecarInterface$SidecarCallback if Sidecar seems\n# be used. See b/157286362 and b/165268619 for details.\n# TODO(b/208543178) investigate how to pass header jar to R8 so we don't need this rule\n-if class androidx.window.layout.adapter.sidecar.SidecarCompat {\n  public *** setExtensionCallback(androidx.window.layout.adapter.sidecar.ExtensionInterfaceCompat$ExtensionCallbackInterface);\n}\n-keep class androidx.window.layout.adapter.sidecar.SidecarCompat$TranslatingCallback,\n androidx.window.layout.adapter.sidecar.DistinctElementSidecarCallback {\n  public *** onDeviceStateChanged(androidx.window.sidecar.SidecarDeviceState);\n  public *** onWindowLayoutChanged(android.os.IBinder, androidx.window.sidecar.SidecarWindowLayoutInfo);\n}\n# Required for window area API reflection guard\n-keep interface androidx.window.area.reflectionguard.* {*;}\n# Required to support kotlin-reflect\n-keep,allowshrinking class androidx.window.layout.adapter.extensions.MulticastConsumer {\n  void accept(androidx.window.extensions.layout.WindowLayoutInfo);\n}\n-keep interface androidx.window.reflection.Consumer2 {\n  public *** accept(***);\n}\n-keep interface androidx.window.reflection.Predicate2 {\n  public *** test(***);\n}\n-keep interface androidx.window.reflection.JFunction2 {\n  public *** apply(***);\n}"
+    },
+    "jni": [],
+    "res_count": 1
+  },
+  {
+    "path": "androidx/window/window-core-android/1.5.0/window-core-android-1.5.0.aar",
+    "min_sdk": "23",
+    "target_sdk": null,
+    "package": "androidx.window.core",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "34",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "8.1.1",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "# Intentionally empty proguard rules to indicate this library is safe to shrink\n"
+    },
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "com/composables/icons-material-symbols-cmp-android/2.2.1/icons-material-symbols-cmp-android-2.2.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "com.composables.icons.materialsymbols",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "1",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "com/composables/icons-material-symbols-outlined-cmp-android/2.2.1/icons-material-symbols-outlined-cmp-android-2.2.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "com.composables.icons.materialsymbols.outlined",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "1",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "com/composables/icons-material-symbols-outlined-filled-cmp-android/2.2.1/icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "com.composables.icons.materialsymbols.outlinedfilled",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "1",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "dev/rikka/ndk/thirdparty/cxx/1.2.0/cxx-1.2.0.aar",
+    "min_sdk": "16",
+    "target_sdk": "31",
+    "package": "dev.rikka.ndk.thirdparty.libcxx",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "1"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "org/luckypray/dexkit/2.0.1/dexkit-2.0.1.aar",
+    "min_sdk": "21",
+    "target_sdk": null,
+    "package": "org.luckypray.dexkit",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "1",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {
+      "proguard.txt": "-keepclasseswithmembers,includedescriptorclasses class org.luckypray.dexkit.** {\r\n    native <methods>;\r\n    long token;\r\n}"
+    },
+    "jni": [
+      "jni/",
+      "jni/arm64-v8a/",
+      "jni/arm64-v8a/libdexkit.so",
+      "jni/armeabi-v7a/",
+      "jni/armeabi-v7a/libdexkit.so",
+      "jni/x86/",
+      "jni/x86/libdexkit.so",
+      "jni/x86_64/",
+      "jni/x86_64/libdexkit.so"
+    ],
+    "res_count": 0
+  },
+  {
+    "path": "top/yukonga/miuix/kmp/miuix-blur-android/0.9.4-rc01/miuix-blur-android-0.9.4-rc01.aar",
+    "min_sdk": "33",
+    "target_sdk": null,
+    "package": "top.yukonga.miuix.kmp.blur",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  },
+  {
+    "path": "top/yukonga/miuix/kmp/miuix-shader-android/0.9.4-rc01/miuix-shader-android-0.9.4-rc01.aar",
+    "min_sdk": "24",
+    "target_sdk": null,
+    "package": "top.yukonga.miuix.kmp.shader",
+    "aar_metadata": {
+      "aarFormatVersion": "1.0",
+      "aarMetadataVersion": "1.0",
+      "minCompileSdk": "37",
+      "minCompileMinorSdk": "0",
+      "minCompileSdkExtension": "0",
+      "minAndroidGradlePluginVersion": "1.0.0",
+      "coreLibraryDesugaringEnabled": "false"
+    },
+    "consumer_rules": {},
+    "jni": [],
+    "res_count": 0
+  }
+]

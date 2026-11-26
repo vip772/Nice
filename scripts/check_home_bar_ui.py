@@ -53,51 +53,133 @@ def fetch(group: str, artifact: str, version: str, suffix: str, optional: bool =
 
 
 def version_key(version: str):
-    return tuple((0, int(p)) if p.isdigit() else (1, p) for p in re.split(r'[.\-+]', version))
+    match = re.fullmatch(r'(\d+(?:\.\d+)*)(.*)', version)
+    if not match:
+        raise RuntimeError(f'Unsupported Maven version: {version}')
+    numbers = list(map(int, match.group(1).split('.')))
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers.pop()
+    suffix = match.group(2).lower().lstrip('.-+_')
+    qualifier = re.match(r'[a-z]+', suffix)
+    rank = {'dev': 0, 'snapshot': 0, 'alpha': 1, 'a': 1, 'beta': 2,
+            'b': 2, 'rc': 3, 'cr': 3}.get(qualifier.group() if qualifier else '', 4)
+    # A final release sorts after its prereleases, including multi-digit rc numbers.
+    tail = tuple((0, int(part)) if part.isdigit() else (1, part)
+                 for part in re.findall(r'\d+|[a-z]+', suffix))
+    return tuple(numbers), rank, tail
+
+
+def version_requirement(value) -> tuple[str | None, bool]:
+    """Support the fixed requirements in this graph; reject unknown rich constraints."""
+    strict = False
+    if isinstance(value, dict):
+        if value.get('rejects') or value.get('rejectAll'):
+            raise RuntimeError(f'Unsupported Maven rejection constraint: {value}')
+        strict = bool(value.get('strictly'))
+        required = value.get('strictly') or value.get('requires')
+        if not required and value.get('prefers'):
+            raise RuntimeError(f'Unsupported preference-only Maven constraint: {value}')
+        value = required
+    if not value:
+        return None, strict
+    if value.startswith('[') and value.endswith(']') and ',' not in value:
+        value, strict = value[1:-1], True
+    if any(marker in value for marker in ('[', ']', '(', ')', ',', '+', '${')) or value.startswith('latest.'):
+        raise RuntimeError(f'Unsupported dynamic Maven version: {value}')
+    version_key(value)
+    return value, strict
 
 
 def resolve() -> tuple[list[Path], list[dict]]:
     metadata = (ROOT / 'app/build.gradle.kts').read_text()
+    build = (ROOT / 'build.gradle.kts').read_text()
     bom_version = re.search(r'androidx.compose:compose-bom:([^"\s]+)', metadata).group(1)
-    kotlin_version = re.search(r'plugin.compose"\) version "([^"]+)', (ROOT / 'build.gradle.kts').read_text()).group(1)
+    kotlin_version = re.search(r'plugin.compose"\) version "([^"]+)', build).group(1)
+    kgp_versions = set(re.findall(r'kotlin-gradle-plugin:([^"\s]+)', build))
+    if kgp_versions != {kotlin_version}:
+        raise RuntimeError('Expected an explicit KGP version matching the Compose compiler; '
+                           f'KGP={sorted(kgp_versions)}, Compose={kotlin_version}')
+    properties = ROOT / 'gradle.properties'
+    if properties.is_file() and re.search(r'^\s*kotlin\.stdlib\.default\.dependency\s*=\s*false\s*$',
+                                         properties.read_text(), re.MULTILINE):
+        raise RuntimeError('KGP default stdlib dependency is disabled; declare its version explicitly')
     bom_path = fetch('androidx.compose', 'compose-bom', bom_version, '.pom')
     bom = ET.fromstring(bom_path.read_bytes())
-    forced = {}
-    for dep in bom.findall('.//m:dependency', NS):
-        forced[(dep.findtext('m:groupId', namespaces=NS), dep.findtext('m:artifactId', namespaces=NS))] = dep.findtext('m:version', namespaces=NS)
-    for artifact in ('kotlin-stdlib', 'kotlin-stdlib-jdk7', 'kotlin-stdlib-jdk8', 'kotlin-reflect', 'kotlin-script-runtime'):
-        forced[('org.jetbrains.kotlin', artifact)] = kotlin_version
+    minimums = {}
+    for dep in bom.findall('m:dependencyManagement/m:dependencies/m:dependency', NS):
+        key = (dep.findtext('m:groupId', namespaces=NS), dep.findtext('m:artifactId', namespaces=NS))
+        version, strict = version_requirement(dep.findtext('m:version', namespaces=NS))
+        if strict or not version:
+            raise RuntimeError(f'Unsupported Compose BOM constraint: {key}')
+        minimums[key] = version
     selected = {}
     results = {}
     pending = []
+    appeared = set()
+    strict_versions = {}
+
+    def check_strict(key, version):
+        strict = strict_versions.get(key, set())
+        if strict and (len(strict) != 1 or version not in strict):
+            raise RuntimeError(f'Strict Maven version conflict: {key}: {sorted(strict)} vs {version}')
+
+    def request(group, artifact, value=None, *, constraint=False):
+        if group.startswith('org.jetbrains.compose.'):
+            # Preserve the app's exclusions of the Multiplatform Compose wrappers.
+            return
+        key = (group, artifact)
+        version, strict = version_requirement(value)
+        if strict:
+            strict_versions.setdefault(key, set()).add(version)
+        if constraint:
+            if version and (key not in minimums or version_key(version) > version_key(minimums[key])):
+                minimums[key] = version
+            # Constraints only select versions for modules present through actual dependencies.
+            if key not in appeared:
+                return
+        else:
+            appeared.add(key)
+        choices = [item for item in (version, minimums.get(key), selected.get(key)) if item]
+        if not choices:
+            return  # A versionless dependency may receive a constraint later in the traversal.
+        version = max(choices, key=version_key)
+        check_strict(key, version)
+        pending.append((group, artifact, version))
+
     dependency_metadata = metadata + '\n' + (ROOT / 'runtime/build.gradle.kts').read_text()
     for coordinate in re.findall(r'(?:implementation|compileOnly)\("([^"()]+:[^"()]+:[^"()]+)"\)', dependency_metadata):
-        group, artifact, version = coordinate.split(':')
-        pending.append((group, artifact, version))
+        request(*coordinate.split(':'))
     for group, artifact in [
         ('androidx.compose.material3', 'material3'),
         ('androidx.compose.material', 'material-icons-extended'),
         ('androidx.compose.ui', 'ui'),
         ('androidx.compose.foundation', 'foundation'),
     ]:
-        pending.append((group, artifact, forced[(group, artifact)]))
-    pending += [('org.jetbrains.kotlin', 'kotlin-compiler-embeddable', kotlin_version),
-                ('org.jetbrains.kotlin', 'kotlin-compose-compiler-plugin-embeddable', kotlin_version)]
+        request(group, artifact)
+    # KGP adds this default dependency at its own version. It is a normal request, so a
+    # higher transitive stdlib is never silently downgraded to the compiler's version.
+    request('org.jetbrains.kotlin', 'kotlin-stdlib', kotlin_version)
+    request('org.jetbrains.kotlin', 'kotlin-compiler-embeddable', kotlin_version)
+    request('org.jetbrains.kotlin', 'kotlin-compose-compiler-plugin-embeddable', kotlin_version)
 
     while pending:
         group, artifact, version = pending.pop(0)
-        if group.startswith('org.jetbrains.compose.'):
-            # The app explicitly excludes the Multiplatform wrappers; these point back to the
-            # same AndroidX classes. AndroidX dependencies above provide the single BOM version.
-            continue
-        version = forced.get((group, artifact), version)
-        if version.startswith('['):
-            version = version.strip('[]').split(',')[0]
         key = (group, artifact)
+        version = max((version, minimums.get(key, version)), key=version_key)
+        check_strict(key, version)
         if key in selected and version_key(selected[key]) >= version_key(version):
             continue
         selected[key] = version
-        module = fetch(group, artifact, version, '.module', optional=True)
+        coordinate_path = CACHE / group.replace('.', '/') / artifact / version / f'{artifact}-{version}'
+        cached_module = coordinate_path.with_name(coordinate_path.name + '.module')
+        if cached_module.is_file():
+            module = fetch(group, artifact, version, '.module')
+        else:
+            # Maven publications advertise Gradle metadata in their POM. A cached POM-only
+            # compiler artifact must not repeatedly probe an unpublished optional .module.
+            publication_pom = fetch(group, artifact, version, '.pom')
+            module = (fetch(group, artifact, version, '.module')
+                      if 'published-with-gradle-metadata' in publication_pom.read_text() else None)
         node = None
         if module:
             variants = json.loads(module.read_text()).get('variants', [])
@@ -113,8 +195,8 @@ def resolve() -> tuple[list[Path], list[dict]]:
                     continue
                 if platform not in (None, 'androidJvm', 'jvm') or env not in (None, 'android', 'standard-jvm'):
                     continue
-                build = attrs.get('com.android.build.api.attributes.BuildTypeAttr')
-                if build not in (None, 'release'):
+                build_type = attrs.get('com.android.build.api.attributes.BuildTypeAttr')
+                if build_type not in (None, 'release'):
                     continue
                 candidates.append(variant)
             candidates.sort(key=lambda item: (
@@ -125,25 +207,21 @@ def resolve() -> tuple[list[Path], list[dict]]:
                 node = candidates[0]
                 if 'available-at' in node:
                     target = node['available-at']
-                    pending.append((target['group'], target['module'], target['version']))
+                    request(target['group'], target['module'], target['version'])
                     results[key] = []
                     continue
         if node is not None:
+            for dep in node.get('dependencyConstraints', []):
+                request(dep['group'], dep['module'], dep.get('version'), constraint=True)
             for dep in node.get('dependencies', []):
-                requested = dep.get('version', {})
-                requested = requested.get('requires') or requested.get('strictly') or requested.get('prefers')
-                if requested:
-                    pending.append((dep['group'], dep['module'], requested))
+                request(dep['group'], dep['module'], dep.get('version'))
             files = []
             for item in node.get('files', []):
                 filename = item['url']
                 if not filename.endswith(('.jar', '.aar')):
                     continue
                 suffix = filename.removeprefix(f'{artifact}-{version}')
-                path = fetch(group, artifact, version, suffix)
-                if item.get('sha256') and digest(path) != item['sha256']:
-                    raise RuntimeError(f'Maven metadata SHA-256 mismatch: {path.name}')
-                files.append(path)
+                files.append((group, artifact, version, suffix, item.get('sha256')))
             results[key] = files
             continue
 
@@ -161,17 +239,25 @@ def resolve() -> tuple[list[Path], list[dict]]:
         for dep in pom.findall('m:dependencies/m:dependency', NS):
             if text(dep, 'scope', 'compile') not in ('compile', 'runtime') or text(dep, 'optional') == 'true':
                 continue
-            dg, da, dv = text(dep, 'groupId'), text(dep, 'artifactId'), text(dep, 'version')
-            dv = forced.get((dg, da), dv)
-            if not dv or '${' in dv:
-                raise RuntimeError(f'Unresolved Maven dependency: {group}:{artifact}:{version} -> {dg}:{da}:{dv}')
-            pending.append((dg, da, dv))
+            request(text(dep, 'groupId'), text(dep, 'artifactId'), text(dep, 'version'))
         packaging = text(pom, 'packaging', 'jar')
         # OSGi's bundle packaging publishes a normal JVM jar in Maven repositories.
         extension = 'jar' if packaging == 'bundle' else packaging
-        results[key] = [] if packaging == 'pom' else [fetch(group, artifact, version, '.' + extension)]
+        results[key] = [] if packaging == 'pom' else [(group, artifact, version, '.' + extension, None)]
 
-    files = sorted({file for group, artifacts in results.items() for file in artifacts})
+    unresolved = appeared - selected.keys()
+    if unresolved:
+        raise RuntimeError(f'Maven dependencies have no version or active constraint: {sorted(unresolved)}')
+    # Resolve all version constraints before downloading binaries. Superseded intermediate
+    # versions need metadata only and must not pollute the final classpath or its lock.
+    files = set()
+    for artifacts in results.values():
+        for group, artifact, version, suffix, expected in artifacts:
+            path = fetch(group, artifact, version, suffix)
+            if expected and digest(path) != expected:
+                raise RuntimeError(f'Maven metadata SHA-256 mismatch: {path.name}')
+            files.add(path)
+    files = sorted(files)
     lock = [{'path': str(path.relative_to(CACHE)), 'sha256': digest(path), 'bytes': path.stat().st_size} for path in files]
     lock.append({'path': str(bom_path.relative_to(CACHE)), 'sha256': digest(bom_path), 'bytes': bom_path.stat().st_size})
     return files, lock
@@ -186,6 +272,10 @@ def main():
     files, lock = resolve()
     options.report_dir.mkdir(parents=True, exist_ok=True)
     (options.report_dir / 'dependencies.json').write_text(json.dumps(lock, indent=2) + '\n')
+    from android_dependency_metadata import check as check_android_metadata
+    requirements = check_android_metadata(ROOT, files)
+    (options.report_dir / 'android-requirements.json').write_text(json.dumps(requirements, indent=2) + '\n')
+    print(f'PASS actual AAR manifest/metadata requirements: {requirements["aar_count"]} libraries')
     if options.deps_only:
         print(f'PASS resolved {len(files)} Android/JVM artifacts; lock: {options.report_dir / "dependencies.json"}')
         return

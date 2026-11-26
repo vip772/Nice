@@ -1,0 +1,97 @@
+{
+  "baseline": "52f3220cd611a8ba5fad86221c2606710016f966",
+  "version": "1.0.121 (130)",
+  "project": {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 140.76,
+    "input_count": 1342,
+    "changed_inputs": [],
+    "log_sha256": "022f199b014f9be0f664c4807483d5af6116cfec9bbfa50b8e6b9b8566fe169b",
+    "gradle": false,
+    "apk": false
+  },
+  "compile": {
+    "returncode": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0,
+    "input_count": 768,
+    "changed_inputs": [],
+    "dependency_count": 80,
+    "duplicate_classes": 0,
+    "gradle": false,
+    "apk": false,
+    "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+  },
+  "manifest": {
+    "baseline": 1,
+    "current": 0,
+    "library_manifests": 56,
+    "min_sdk": 27,
+    "inputs_match": true
+  },
+  "api": {
+    "results": [
+      {
+        "sdk": 27,
+        "returncode": 0
+      },
+      {
+        "sdk": 28,
+        "returncode": 0
+      },
+      {
+        "sdk": 29,
+        "returncode": 0
+      },
+      {
+        "sdk": 30,
+        "returncode": 0
+      },
+      {
+        "sdk": 31,
+        "returncode": 0
+      },
+      {
+        "sdk": 32,
+        "returncode": 0
+      },
+      {
+        "sdk": 33,
+        "returncode": 0
+      }
+    ],
+    "scope": "Production common entry and original libraries on JVM21; Build fixture and forbidden API33 boundary",
+    "art": false,
+    "r8": false,
+    "pixels": false
+  },
+  "current_input_checks": {
+    "project": {
+      "input_count": 1342,
+      "changed": []
+    },
+    "compile": {
+      "input_count": 768,
+      "changed": []
+    },
+    "resources": {
+      "input_count": 98,
+      "changed": []
+    }
+  },
+  "dependency_files_including_bom": 81,
+  "stored_receipts_verified": 44,
+  "gradle": false,
+  "apk": false,
+  "lint": false,
+  "r8": false,
+  "art": false,
+  "ci_queries": false,
+  "closeout_initial_failure": "Link checker ran before validation.json generation; source/tests unaffected; corrected ordering",
+  "document_links_verified": 35,
+  "diff_check_returncode": 0
+}

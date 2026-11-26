@@ -67,6 +67,8 @@ ComposeView 使用独立 LifecycleOwner、SavedStateRegistryOwner 和 ViewModelS
 
 后续 CI 在 SDK 安装阶段因裸 `platforms;android-37` 包名失败；已改用官方 `platforms;android-37.0` 并固定 Command-line Tools22.0。项目检查退出0、YAML和参数验证通过；完整 Android 构建仍待CI验收，详见[SDK 安装修复](evidence/floating-extension/home-bar-sdk-install-20261126/REVIEW.md)。
 
+后续 Manifest 合并因玻璃库声明 minSdk33 与 Nice 的 minSdk27 冲突；已增加单库明确豁免，并在四处绘制和原生高光创建前隔离 API33 调用。真实合并器旧失败／当前成功、768项生产源码完整SDK编译、55个AAR要求审查及最终项目检查通过；解析器同步补齐 BOM／module 约束，最低系统和版本号保持，完整 Android／Lint／R8 仍待 CI。详见[Manifest 兼容修复](evidence/floating-extension/home-bar-minsdk-build-20261126/REVIEW.md)。
+
 用户实机需核验四页排序／隐藏与重启、角标、双击主页、长按发现、两种底栏模式、滚动和小程序隐藏、返回首页、前后台与横竖屏；分别与标题栏、输入框、莫奈、四页沉浸及置顶分组同开、按两种顺序关闭。Android/R8 构建、真实 ART Hook、绘制／触摸、至少 60 分钟帧耗时、CPU、分配／GC 与长期内存趋势均待验收。
 
 按用户最新授权，拉取远端更新并完成适配后统一中文提交推送，整合检查及交付凭据见[交付记录](evidence/floating-extension/home-bar-20261126/DELIVERY.md)。不运行 Gradle／本地 APK 构建，不操作手机，不追踪 CI。

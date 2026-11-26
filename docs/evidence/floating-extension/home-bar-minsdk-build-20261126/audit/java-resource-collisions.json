@@ -1,0 +1,10 @@
+{
+  "META-INF/com.android.tools/proguard/coroutines.pro": [
+    "kotlinx-coroutines-android-1.9.0.jar",
+    "kotlinx-coroutines-core-jvm-1.9.0.jar"
+  ],
+  "META-INF/proguard/coroutines.pro": [
+    "kotlinx-coroutines-android-1.9.0.jar",
+    "kotlinx-coroutines-core-jvm-1.9.0.jar"
+  ]
+}

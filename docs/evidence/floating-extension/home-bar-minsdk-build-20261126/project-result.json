@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 140.76,
+  "input_count": 1342,
+  "changed_inputs": [],
+  "log_sha256": "022f199b014f9be0f664c4807483d5af6116cfec9bbfa50b8e6b9b8566fe169b",
+  "gradle": false,
+  "apk": false
+}

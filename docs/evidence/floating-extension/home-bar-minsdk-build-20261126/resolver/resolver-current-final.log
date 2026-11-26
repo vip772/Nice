@@ -1,0 +1,14 @@
+test_conflicting_constraints_on_unused_modules_do_not_affect_the_graph (__main__.ResolverChecks.test_conflicting_constraints_on_unused_modules_do_not_affect_the_graph) ... ok
+test_final_release_orders_after_its_prereleases (__main__.ResolverChecks.test_final_release_orders_after_its_prereleases) ... ok
+test_kgp_default_stdlib_and_compose_version_mismatch (__main__.ResolverChecks.test_kgp_default_stdlib_and_compose_version_mismatch) ... ok
+test_late_atomic_constraint_upgrades_an_already_selected_module_only (__main__.ResolverChecks.test_late_atomic_constraint_upgrades_an_already_selected_module_only) ... ok
+test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies (__main__.ResolverChecks.test_normal_bom_and_kgp_requests_never_downgrade_higher_dependencies) ... ok
+test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata (__main__.ResolverChecks.test_pom_only_publication_keeps_dependencies_without_probing_gradle_metadata) ... ok
+test_strict_conflict_rejects_instead_of_silently_selecting_a_version (__main__.ResolverChecks.test_strict_conflict_rejects_instead_of_silently_selecting_a_version) ... ok
+test_unsupported_range_is_rejected_without_truncating_its_upper_bound (__main__.ResolverChecks.test_unsupported_range_is_rejected_without_truncating_its_upper_bound) ... ok
+test_versionless_dependency_receives_later_atomic_constraint (__main__.ResolverChecks.test_versionless_dependency_receives_later_atomic_constraint) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.230s
+
+OK

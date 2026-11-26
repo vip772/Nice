@@ -1,0 +1,54 @@
+{
+  "androidx/collection/collection-ktx": {
+    "before": "1.4.2",
+    "after": "1.5.0"
+  },
+  "androidx/lifecycle/lifecycle-common-java8": {
+    "before": "2.6.1",
+    "after": "2.9.4"
+  },
+  "androidx/lifecycle/lifecycle-livedata-core": {
+    "before": "2.6.1",
+    "after": "2.9.4"
+  },
+  "androidx/lifecycle/lifecycle-process": {
+    "before": "2.4.1",
+    "after": "2.9.4"
+  },
+  "androidx/lifecycle/lifecycle-viewmodel-android": {
+    "before": "2.9.2",
+    "after": "2.9.4"
+  },
+  "androidx/lifecycle/lifecycle-viewmodel-ktx": {
+    "before": "2.9.2",
+    "after": "2.9.4"
+  },
+  "androidx/lifecycle/lifecycle-viewmodel-savedstate": {
+    "before": "2.6.1",
+    "after": null
+  },
+  "androidx/lifecycle/lifecycle-viewmodel-savedstate-android": {
+    "before": null,
+    "after": "2.9.4"
+  },
+  "androidx/savedstate/savedstate-ktx": {
+    "before": "1.3.1",
+    "after": "1.3.2"
+  },
+  "org/jetbrains/kotlin/kotlin-reflect": {
+    "before": "2.4.20",
+    "after": "1.6.10"
+  },
+  "org/jetbrains/kotlin/kotlin-stdlib-common": {
+    "before": "1.8.22",
+    "after": null
+  },
+  "org/jetbrains/kotlin/kotlin-stdlib-jdk7": {
+    "before": "2.4.20",
+    "after": "1.8.20"
+  },
+  "org/jetbrains/kotlin/kotlin-stdlib-jdk8": {
+    "before": "2.4.20",
+    "after": "1.8.20"
+  }
+}

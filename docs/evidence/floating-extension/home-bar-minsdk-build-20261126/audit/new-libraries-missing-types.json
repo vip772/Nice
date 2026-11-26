@@ -1,0 +1,89 @@
+{
+  "com/composables/icons-material-symbols-cmp-android/2.2.1/icons-material-symbols-cmp-android-2.2.1.aar": {},
+  "com/composables/icons-material-symbols-outlined-cmp-android/2.2.1/icons-material-symbols-outlined-cmp-android-2.2.1.aar": {},
+  "com/composables/icons-material-symbols-outlined-filled-cmp-android/2.2.1/icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar": {},
+  "top/yukonga/miuix/kmp/miuix-blur-android/0.9.4-rc01/miuix-blur-android-0.9.4-rc01.aar": {
+    "top/yukonga/miuix/kmp/blur/Backdrop": [
+      "kotlin/Function1"
+    ],
+    "top/yukonga/miuix/kmp/blur/BackdropEffectScopeImpl": [
+      "kotlin/Function1",
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/BackdropEffectScopeKt": [
+      "kotlin/Function1",
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/BackdropEffectsKt": [
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/DrawBackdropElement": [
+      "kotlin/Function0",
+      "kotlin/Function1",
+      "kotlin/Function2"
+    ],
+    "top/yukonga/miuix/kmp/blur/DrawBackdropModifierKt": [
+      "kotlin/Function0",
+      "kotlin/Function1",
+      "kotlin/Function2"
+    ],
+    "top/yukonga/miuix/kmp/blur/DrawBackdropNode$LevelTarget": [
+      "kotlin/Function0"
+    ],
+    "top/yukonga/miuix/kmp/blur/DrawBackdropNode": [
+      "kotlin/Function0",
+      "kotlin/Function1",
+      "kotlin/Function2"
+    ],
+    "top/yukonga/miuix/kmp/blur/LayerBackdrop": [
+      "kotlin/Function1"
+    ],
+    "top/yukonga/miuix/kmp/blur/LayerBackdropKt": [
+      "kotlin/Function1"
+    ],
+    "top/yukonga/miuix/kmp/blur/RuntimeShaderCache": [
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/RuntimeShaderCacheImpl": [
+      "kotlinx/coroutines/internal/SynchronizedObject",
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/RuntimeShaderKt": [
+      "androidx/compose/ui/graphics/Shader",
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/highlight/BloomStroke": [
+      "androidx/compose/ui/graphics/Shader"
+    ],
+    "top/yukonga/miuix/kmp/blur/highlight/HighlightStyle": [
+      "androidx/compose/ui/graphics/Shader"
+    ],
+    "top/yukonga/miuix/kmp/blur/highlight/HighlightStyleKt": [
+      "top/yukonga/miuix/kmp/blur/RuntimeShader"
+    ],
+    "top/yukonga/miuix/kmp/blur/internal/InverseLayerScope": [
+      "kotlin/Function1"
+    ],
+    "top/yukonga/miuix/kmp/blur/internal/LayerRecorderKt": [
+      "kotlin/Function1"
+    ],
+    "top/yukonga/miuix/kmp/blur/internal/ShadersKt": [
+      "uminanceAmount",
+      "uminanceValues"
+    ],
+    "top/yukonga/miuix/kmp/blur/internal/ShapeProvider": [
+      "kotlin/Function0"
+    ]
+  },
+  "top/yukonga/miuix/kmp/miuix-shader-android/0.9.4-rc01/miuix-shader-android-0.9.4-rc01.aar": {
+    "top/yukonga/miuix/kmp/shader/AndroidRuntimeShader": [
+      "androidx/compose/ui/graphics/Shader"
+    ],
+    "top/yukonga/miuix/kmp/shader/RuntimeShader": [
+      "androidx/compose/ui/graphics/Shader"
+    ],
+    "top/yukonga/miuix/kmp/shader/RuntimeShader_androidKt": [
+      "androidx/compose/ui/graphics/Shader"
+    ]
+  }
+}

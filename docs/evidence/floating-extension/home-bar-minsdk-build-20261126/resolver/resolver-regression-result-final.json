@@ -1,0 +1,37 @@
+{
+  "current": {
+    "command": [
+      "python3",
+      "scripts/check_home_bar_resolver.py"
+    ],
+    "returncode": 0,
+    "tests": 9,
+    "log": "/tmp/nice-readonly-other-build-risk-20261126/resolver-current-final.log",
+    "sha256": "6683bcf53e9cd471cfac03063fbd428700097162dda0525954c8f6cfcf456c44"
+  },
+  "old_negative": {
+    "command": [
+      "python3",
+      "scripts/check_home_bar_resolver.py",
+      "--module",
+      "/tmp/nice-readonly-other-build-risk-20261126/resolver-head52f3220.py"
+    ],
+    "returncode": 1,
+    "tests": 9,
+    "failures": 5,
+    "errors": 3,
+    "log": "/tmp/nice-readonly-other-build-risk-20261126/resolver-old-negative-final.log",
+    "sha256": "cdc605aa533bb37f84f48447c86b21ae66a64e93e91b8e0ec269cf8a8c94aba1",
+    "source_sha256": "9821fde7e3b86ff710cb6621217d6eaca5d0cf7ae433d0147ed72ba94827181c"
+  },
+  "resolver_helpers_sha256": "3875555d0dbd60a4c555a093d054cf6e8f7e8ef1b7589af9e2068b328e2a0a68",
+  "regression_source_sha256": "01ace27f6d2bc20e3acda2e1d3fa5d79ba560bf123fa93a21cc6352174ea7b14",
+  "review_sha256": "766c6dbf977fedacaad28a781737fe41bf033f36712a8e42dd9a33f8b6fb2785",
+  "git_diff_check": 0,
+  "default_network_attempts_stopped": true,
+  "final_dependency_lock": "Parent handles cache prefill and final full check; no successful lock claimed by child",
+  "gradle": false,
+  "apk": false,
+  "ci_queries": false,
+  "commit": false
+}

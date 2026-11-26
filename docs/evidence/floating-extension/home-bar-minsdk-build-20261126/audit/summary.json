@@ -1,0 +1,24 @@
+{
+  "dependency_inputs": 81,
+  "all_dependency_hashes_match": true,
+  "production_inputs": 768,
+  "changed_production_inputs": [],
+  "aars": 55,
+  "minSdk_above_27": [
+    {
+      "path": "top/yukonga/miuix/kmp/miuix-blur-android/0.9.4-rc01/miuix-blur-android-0.9.4-rc01.aar",
+      "minSdk": "33"
+    }
+  ],
+  "metadata_above_current": [],
+  "duplicate_classes": 0,
+  "java_resource_collisions": 2,
+  "new_library_unresolved_type_classes": {
+    "com/composables/icons-material-symbols-cmp-android/2.2.1/icons-material-symbols-cmp-android-2.2.1.aar": 0,
+    "com/composables/icons-material-symbols-outlined-cmp-android/2.2.1/icons-material-symbols-outlined-cmp-android-2.2.1.aar": 0,
+    "com/composables/icons-material-symbols-outlined-filled-cmp-android/2.2.1/icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar": 0,
+    "top/yukonga/miuix/kmp/miuix-blur-android/0.9.4-rc01/miuix-blur-android-0.9.4-rc01.aar": 20,
+    "top/yukonga/miuix/kmp/miuix-shader-android/0.9.4-rc01/miuix-shader-android-0.9.4-rc01.aar": 3
+  },
+  "caveat": "Retained manual Maven resolution, not actual Gradle dependency graph. Compiler/daemon/buildtool jars removed. Constant pool scan includes annotation and unreachable references and is not R8."
+}

@@ -1,0 +1,164 @@
+{
+  "top/yukonga/miuix/kmp/blur/internal/RenderEffectCompat_androidKt": [
+    {
+      "owner": "android/graphics/RenderEffect",
+      "member": "createChainEffect",
+      "descriptor": "(Landroid/graphics/RenderEffect;Landroid/graphics/RenderEffect;)Landroid/graphics/RenderEffect;"
+    },
+    {
+      "owner": "android/graphics/RenderEffect",
+      "member": "createRuntimeShaderEffect",
+      "descriptor": "(Landroid/graphics/RuntimeShader;Ljava/lang/String;)Landroid/graphics/RenderEffect;"
+    },
+    {
+      "owner": "android/graphics/RenderEffect",
+      "member": "createOffsetEffect",
+      "descriptor": "(FF)Landroid/graphics/RenderEffect;"
+    },
+    {
+      "owner": "android/graphics/BlendMode",
+      "member": "SRC_OVER",
+      "descriptor": "Landroid/graphics/BlendMode;"
+    },
+    {
+      "owner": "android/graphics/RenderEffect",
+      "member": "createBlendModeEffect",
+      "descriptor": "(Landroid/graphics/RenderEffect;Landroid/graphics/RenderEffect;Landroid/graphics/BlendMode;)Landroid/graphics/RenderEffect;"
+    },
+    {
+      "owner": "android/graphics/Shader$TileMode",
+      "member": "CLAMP",
+      "descriptor": "Landroid/graphics/Shader$TileMode;"
+    },
+    {
+      "owner": "android/graphics/RenderEffect",
+      "member": "createBlurEffect",
+      "descriptor": "(FFLandroid/graphics/Shader$TileMode;)Landroid/graphics/RenderEffect;"
+    },
+    {
+      "owner": "android/graphics/RenderEffect",
+      "member": "createBlurEffect",
+      "descriptor": "(FFLandroid/graphics/RenderEffect;Landroid/graphics/Shader$TileMode;)Landroid/graphics/RenderEffect;"
+    }
+  ],
+  "top/yukonga/miuix/kmp/blur/sensor/DeviceTilt_androidKt$rememberDeviceTilt$1$1$listener$1": [
+    {
+      "owner": "android/hardware/SensorEvent",
+      "member": "values",
+      "descriptor": "[F"
+    },
+    {
+      "owner": "android/hardware/SensorManager",
+      "member": "getRotationMatrixFromVector",
+      "descriptor": "([F[F)V"
+    },
+    {
+      "owner": "android/hardware/SensorManager",
+      "member": "getOrientation",
+      "descriptor": "([F[F)[F"
+    }
+  ],
+  "top/yukonga/miuix/kmp/blur/sensor/DeviceTilt_androidKt": [
+    {
+      "owner": "android/hardware/SensorManager",
+      "member": "registerListener",
+      "descriptor": "(Landroid/hardware/SensorEventListener;Landroid/hardware/Sensor;I)Z"
+    },
+    {
+      "owner": "android/hardware/SensorManager",
+      "member": "unregisterListener",
+      "descriptor": "(Landroid/hardware/SensorEventListener;)V"
+    },
+    {
+      "owner": "android/content/Context",
+      "member": "getSystemService",
+      "descriptor": "(Ljava/lang/String;)Ljava/lang/Object;"
+    },
+    {
+      "owner": "android/hardware/SensorManager",
+      "member": "getDefaultSensor",
+      "descriptor": "(I)Landroid/hardware/Sensor;"
+    }
+  ],
+  "top/yukonga/miuix/kmp/shader/AndroidRuntimeShader": [
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setFloatUniform",
+      "descriptor": "(Ljava/lang/String;F)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setFloatUniform",
+      "descriptor": "(Ljava/lang/String;FF)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setFloatUniform",
+      "descriptor": "(Ljava/lang/String;FFF)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setFloatUniform",
+      "descriptor": "(Ljava/lang/String;FFFF)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setFloatUniform",
+      "descriptor": "(Ljava/lang/String;[F)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setIntUniform",
+      "descriptor": "(Ljava/lang/String;I)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setIntUniform",
+      "descriptor": "(Ljava/lang/String;II)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setIntUniform",
+      "descriptor": "(Ljava/lang/String;III)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setIntUniform",
+      "descriptor": "(Ljava/lang/String;IIII)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setIntUniform",
+      "descriptor": "(Ljava/lang/String;[I)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setColorUniform",
+      "descriptor": "(Ljava/lang/String;I)V"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "setInputShader",
+      "descriptor": "(Ljava/lang/String;Landroid/graphics/Shader;)V"
+    }
+  ],
+  "top/yukonga/miuix/kmp/shader/RenderEffect_androidKt": [
+    {
+      "owner": "android/os/Build$VERSION",
+      "member": "SDK_INT",
+      "descriptor": "I"
+    }
+  ],
+  "top/yukonga/miuix/kmp/shader/RuntimeShader_androidKt": [
+    {
+      "owner": "android/os/Build$VERSION",
+      "member": "SDK_INT",
+      "descriptor": "I"
+    },
+    {
+      "owner": "android/graphics/RuntimeShader",
+      "member": "<init>",
+      "descriptor": "(Ljava/lang/String;)V"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+baseline: Exception in thread "main" java.lang.IllegalArgumentException: Multiple entries with same key: applicationId=com.nice.mm and applicationId=com.nice.mm
+	at com.google.common.collect.ImmutableMap.conflictException(ImmutableMap.java:384)
+	at com.google.common.collect.ImmutableMap.checkNoConflict(ImmutableMap.java:378)
+	at com.google.common.collect.RegularImmutableMap.checkNoConflictInKeyBucket(RegularImmutableMap.java:249)
+	at com.google.common.collect.RegularImmutableMap.fromEntryArrayCheckingBucketOverflow(RegularImmutableMap.java:136)
+	at com.google.common.collect.RegularImmutableMap.fromEntryArray(RegularImmutableMap.java:98)
+	at com.google.common.collect.ImmutableMap$Builder.build(ImmutableMap.java:581)
+	at com.google.common.collect.ImmutableMap$Builder.buildOrThrow(ImmutableMap.java:609)
+	at com.google.common.collect.ImmutableMap$Builder.build(ImmutableMap.java:596)
+	at com.android.manifmerger.ManifestMerger2$Invoker.merge(ManifestMerger2.java:2202)
+	at ManifestMergeCheck.main(ManifestMergeCheck.java:20)
+
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_android_manifest_merge.py", line 113, in <module>
+    main()
+  File "/root/workspace/Nice/scripts/check_android_manifest_merge.py", line 99, in main
+    assert result.returncode == 1 and 'minSdkVersion 27' in result.stdout and 'version 33' in result.stdout, result.stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Exception in thread "main" java.lang.IllegalArgumentException: Multiple entries with same key: applicationId=com.nice.mm and applicationId=com.nice.mm
+	at com.google.common.collect.ImmutableMap.conflictException(ImmutableMap.java:384)
+	at com.google.common.collect.ImmutableMap.checkNoConflict(ImmutableMap.java:378)
+	at com.google.common.collect.RegularImmutableMap.checkNoConflictInKeyBucket(RegularImmutableMap.java:249)
+	at com.google.common.collect.RegularImmutableMap.fromEntryArrayCheckingBucketOverflow(RegularImmutableMap.java:136)
+	at com.google.common.collect.RegularImmutableMap.fromEntryArray(RegularImmutableMap.java:98)
+	at com.google.common.collect.ImmutableMap$Builder.build(ImmutableMap.java:581)
+	at com.google.common.collect.ImmutableMap$Builder.buildOrThrow(ImmutableMap.java:609)
+	at com.google.common.collect.ImmutableMap$Builder.build(ImmutableMap.java:596)
+	at com.android.manifmerger.ManifestMerger2$Invoker.merge(ManifestMerger2.java:2202)
+	at ManifestMergeCheck.main(ManifestMergeCheck.java:20)

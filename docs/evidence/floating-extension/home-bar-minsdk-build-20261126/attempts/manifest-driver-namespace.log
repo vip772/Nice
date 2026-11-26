@@ -1,0 +1,23 @@
+baseline: Manifest merger failed : uses-sdk:minSdkVersion 27 cannot be smaller than version 33 declared in library /tmp/nice-build-minsdk-manifests-r2-20261126/miuix-blur-android-0.9.4-rc01.aar.xml as the library might be using APIs not available in 27
+	Suggestion: use a compatible library with a minSdk of at most 27,
+		or increase this project's minSdk version to at least 33,
+		or use tools:overrideLibrary="top.yukonga.miuix.kmp.blur" to force usage (may lead to runtime failures)
+MERGE_RESULT=ERROR
+
+current: Error: Error while saving blame file, build will continue
+Error: The prefix "ns0" for attribute "ns0:name" associated with an element type "uses-permission" is not bound.
+Manifest merger executed successfully
+MERGE_RESULT=SUCCESS
+
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_android_manifest_merge.py", line 112, in <module>
+    main()
+  File "/root/workspace/Nice/scripts/check_android_manifest_merge.py", line 101, in main
+    merged_node = ET.parse(merged).getroot()
+                  ^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/xml/etree/ElementTree.py", line 1204, in parse
+    tree.parse(source, parser)
+  File "/opt/python/lib/python3.12/xml/etree/ElementTree.py", line 569, in parse
+    self._root = parser._parse_whole(source)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+xml.etree.ElementTree.ParseError: unbound prefix: line 13, column 4

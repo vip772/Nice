@@ -1,0 +1,12 @@
+{
+  "baseline": "52f3220cd611a8ba5fad86221c2606710016f966",
+  "uploaded_log_sha256": "2af555f72fa1fdf2f60387fd19db4a2c942472c0a07b45fe0913683290da120d",
+  "retained_log": "/tmp/nice-build-dd5bcc17-aj6ixp2l/0_verify.txt",
+  "excerpt_original_lines": [
+    1731,
+    1740
+  ],
+  "failed_task": ":app:processReleaseMainManifest",
+  "failure": "app minSdk27 vs top.yukonga.miuix.kmp:miuix-blur-android:0.9.4-rc01 minSdk33",
+  "queried_ci": false
+}

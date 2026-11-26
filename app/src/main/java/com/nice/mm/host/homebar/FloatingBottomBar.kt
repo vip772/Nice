@@ -70,7 +70,7 @@ import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
 import com.nice.mm.host.homebar.animation.DampedDragAnimation
-import com.nice.mm.host.homebar.animation.InteractiveHighlight
+import com.nice.mm.host.homebar.animation.InteractiveHighlightApi33
 import com.nice.mm.host.homebar.liquid.InnerShadow
 import com.nice.mm.host.homebar.liquid.innerShadow
 import com.nice.mm.host.homebar.liquid.lens
@@ -83,7 +83,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
-import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
 import top.yukonga.miuix.kmp.blur.highlight.Highlight
 import top.yukonga.miuix.kmp.blur.highlight.LightPosition
@@ -402,13 +401,11 @@ fun <T> FloatingBottomBar(
         }
     }
 
-    // Keep the same compatibility guard as the old InstallerX implementation.
-    // If your InteractiveHighlight has already been made safe on older Android versions,
-    // this can be simplified to KernelSU's unguarded version.
+    // The factory preserves the API boundary; the common path only sees safe modifiers/cleanup.
     val interactiveHighlight =
         if (isLiquidGlassMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             remember(animationScope, tabWidthPx, dampedDragAnimation, isLtr) {
-                InteractiveHighlight(
+                InteractiveHighlightApi33.create(
                     animationScope = animationScope,
                     position = { size, _ ->
                         Offset(
@@ -462,7 +459,7 @@ fun <T> FloatingBottomBar(
                     )
                     .then(
                         if (isLiquidGlassMode) {
-                            Modifier.drawBackdrop(
+                            Modifier.drawHomeBarBackdrop(
                                 backdrop = backdrop,
                                 shape = { pillShape },
                                 effects = {
@@ -485,7 +482,7 @@ fun <T> FloatingBottomBar(
                                 onDrawSurface = { drawRect(containerColor) },
                             )
                         } else if (isBlurMode) {
-                            Modifier.drawBackdrop(
+                            Modifier.drawHomeBarBackdrop(
                                 backdrop = backdrop,
                                 shape = { pillShape },
                                 effects = {
@@ -527,7 +524,7 @@ fun <T> FloatingBottomBar(
                         .alpha(0f)
                         .layerBackdrop(tabsBackdrop)
                         .graphicsLayer { translationX = panelOffset }
-                        .drawBackdrop(
+                        .drawHomeBarBackdrop(
                             backdrop = backdrop,
                             shape = { pillShape },
                             effects = {
@@ -562,7 +559,7 @@ fun <T> FloatingBottomBar(
                             val progressOffset = dampedDragAnimation.value * tabWidthPx
                             translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                         }
-                        .drawBackdrop(
+                        .drawHomeBarBackdrop(
                             backdrop = combinedBackdrop,
                             shape = { pillShape },
                             effects = {
