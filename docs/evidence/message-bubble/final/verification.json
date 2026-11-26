@@ -1,0 +1,96 @@
+{
+  "head": "0d20f6b49872a2e24d86d4160b72675e6fdbddcf",
+  "branch": "dev",
+  "versionName": "1.0.121",
+  "versionCode": 130,
+  "localChecklistCompleted": 3,
+  "localChecklistTotal": 3,
+  "inputCount": 1351,
+  "unchanged": true,
+  "changed": [],
+  "uniqueChecksPassed": 12,
+  "checks": [
+    {
+      "name": "message-sdk-2",
+      "exitCode": 0,
+      "log": "message-sdk-2.log",
+      "logSha256": "791d57a74d627a611de678b5c5129618e615d00fd2dceccf0efe4aabe922f66a"
+    },
+    {
+      "name": "text-color",
+      "exitCode": 0,
+      "log": "text-color.log",
+      "logSha256": "013afaeb525be37b62a9e8ee836c069d998d026ddce413b90b97ed7fa5d9c7e7"
+    },
+    {
+      "name": "bubble-runtime",
+      "exitCode": 0,
+      "log": "bubble-runtime.log",
+      "logSha256": "b423c58c69ab8150644934e4338c006ffb6f660bcf2e5900bef7fae8cf69728d"
+    },
+    {
+      "name": "bubble-monet",
+      "exitCode": 0,
+      "log": "bubble-monet.log",
+      "logSha256": "d7a68dd7bab2035c798681e420727a02b8fb978555532b0b68227ac40c48aa33"
+    },
+    {
+      "name": "source-review",
+      "exitCode": 0,
+      "log": "source-review.log",
+      "logSha256": "3b3b793c16f7c093199f5121d431c73f724bce09d960523d76dd81512a1252d4"
+    },
+    {
+      "name": "home-color",
+      "exitCode": 0,
+      "log": "home-color.log",
+      "logSha256": "44e12e8bfcfd968b9e0ea833c9e7f47507a58c84b5bb15c71aef57ddbd599237"
+    },
+    {
+      "name": "home-monet",
+      "exitCode": 0,
+      "log": "home-monet.log",
+      "logSha256": "03759d821feb9c3f7705ba2c57dd5647deed7669405e09e2b26567564dd1e0b2"
+    },
+    {
+      "name": "restore",
+      "exitCode": 0,
+      "log": "restore.log",
+      "logSha256": "cd9f1b008af170c3213b28c5b863ac77fcfc8b005d073cae53f24d57d1f528ee"
+    },
+    {
+      "name": "project",
+      "exitCode": 0,
+      "log": "project.log",
+      "logSha256": "945a2cac655a7278236dee03a6d0560813a33482c1fdef0e11b7125c3ba9f6c8"
+    },
+    {
+      "name": "leaf",
+      "exitCode": 0,
+      "log": "leaf.log",
+      "logSha256": "244eab114a853019f96a99ad55510b7713da27cf0ad2c7f2ffcf6b803c5c900c"
+    },
+    {
+      "name": "payment-page-sdk-2",
+      "exitCode": 0,
+      "log": "payment-page-sdk-2.log",
+      "logSha256": "e9f520c9c282ff809c3f513771dd96bdde14c823d1e4dad1b15dbeaa4e741ed0"
+    },
+    {
+      "name": "archive",
+      "exitCode": 0,
+      "log": "archive.log",
+      "logSha256": "56191c4e047706d2fa55b30c3198c5f6e2df7a0dfcea8bec96964d36f531e4f3"
+    }
+  ],
+  "gitDiffCheckExitCode": 0,
+  "indexEmpty": true,
+  "staged": false,
+  "committed": false,
+  "pushed": false,
+  "androidBuildPerformed": false,
+  "deviceAcceptance": "pending",
+  "longTermPerformance": "pending",
+  "documentationLinks": "all delivered local file links resolve",
+  "scope": "Source, allowed local SDK/JVM/static/Compose checks and documentation only. Not Android/R8, ART, pixels or long-term performance acceptance."
+}

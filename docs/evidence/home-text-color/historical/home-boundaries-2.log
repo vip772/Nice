@@ -1,0 +1,23 @@
+PASS frozen 3180 DEX hashes and eight exact native declarations (including source O/P bridges)
+Note: /tmp/nice-home-color-resume-work/homecolor/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS source conversation/contact/preference roles, native exclusions, empty values, gradient, native host once/error and compare-restore
+PASS production modern holder identity, both RecyclerView bridges, fixed contacts and NoMeasuredTextView source paths
+PASS all 9 install rollback positions, partial writes, failed cleanup charged/retried, isolated restoration and 20 enable/disable/late-post cycles
+PASS 256/257 live rows, 512/513 owners and callbacks, coalescing, no eviction, platform refusal and full return
+PASS tree/text exact boundaries, failure cleanup and native Neat replacement identity isolation
+Exception in thread "main" java.lang.IllegalArgumentException: Invalid setting: home_extension.enabled
+	at com.nice.mm.core.config.ConfigSchema.validate(ConfigSchema.java:43)
+	at com.nice.mm.core.feature.FeatureRegistry.apply(FeatureRegistry.java:62)
+	at com.nice.mm.runtime.HomeTextColorChecks$Run.flush(HomeTextColorChecks.java:81)
+	at com.nice.mm.runtime.HomeTextColorChecks.sharedHomeChain(HomeTextColorChecks.java:300)
+	at com.nice.mm.runtime.HomeTextColorChecks.main(HomeTextColorChecks.java:330)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_home_text_color.py", line 66, in <module>
+    if args.reuse_message_work: run(args.reuse_message_work,True)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_home_text_color.py", line 58, in run
+    subprocess.run(['java','-cp',str(extra)+':/tmp/join-json-20240303.jar:'+cp,
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-home-color-resume-work/homecolor:/tmp/join-json-20240303.jar:/tmp/nice-home-color-resume-work/homecolor:/tmp/nice-home-color-resume-work/textcolor:/tmp/nice-home-color-resume-work:/tmp/nice-home-color-resume-work/sdk:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar', 'com.nice.mm.runtime.HomeTextColorChecks']' returned non-zero exit status 1.

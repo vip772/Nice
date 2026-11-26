@@ -12,6 +12,10 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.MessageBubbleSettings.ID,
+                        context -> com.nice.mm.runtime.features.bubble.MessageBubbleFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.HomeTextColorSettings.ID,
+                        context -> com.nice.mm.runtime.features.homecolor.HomeTextColorFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageTextColorSettings.ID,
                         context -> com.nice.mm.runtime.features.textcolor.MessageTextColorFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.FloatingHomeBarSettings.ID,

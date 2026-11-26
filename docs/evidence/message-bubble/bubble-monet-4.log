@@ -1,0 +1,22 @@
+java.lang.IllegalStateException: Host service requires worker thread
+	at com.nice.mm.runtime.host.HostEnvironment.requireWorker(HostEnvironment.java:13)
+	at com.nice.mm.runtime.host.bubble.BubbleImageOwner.prepare(BubbleImageOwner.kt:41)
+	at com.nice.mm.runtime.host.monet.BubbleMonetChecks$Renderer.lambda$new$3(BubbleMonetChecks.java:41)
+	at com.nice.mm.core.feature.FeatureRegistry.lambda$apply$3(FeatureRegistry.java:81)
+	at com.nice.mm.core.feature.FeatureController.enable(FeatureController.java:78)
+	at com.nice.mm.core.feature.FeatureRegistry.apply(FeatureRegistry.java:81)
+	at com.nice.mm.runtime.host.monet.BubbleMonetChecks$Renderer.lambda$new$4(BubbleMonetChecks.java:47)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Exception in thread "main" java.lang.AssertionError: actual renderer with admitted image/state contexts
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.BubbleMonetChecks$Renderer.<init>(BubbleMonetChecks.java:49)
+	at com.nice.mm.runtime.host.monet.BubbleMonetChecks.main(BubbleMonetChecks.java:71)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_message_bubble_monet.py", line 45, in <module>
+    if a.work:a.work.mkdir(parents=True,exist_ok=True);run(a.work,a.message_work)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_message_bubble_monet.py", line 42, in run
+    subprocess.run(['java','-ea','-cp',cp,'com.nice.mm.runtime.host.monet.BubbleMonetChecks'],check=True,timeout=120)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-cp', '/tmp/nice-message-bubble/monet:/tmp/nice-message-bubble/integration/sdk:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar', 'com.nice.mm.runtime.host.monet.BubbleMonetChecks']' returned non-zero exit status 1.

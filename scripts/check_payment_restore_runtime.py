@@ -1,6 +1,7 @@
 """Run real ConfigStore/MediaStore/archive with explicit Android disk/SQLite doubles."""
 from pathlib import Path
 import os, tempfile, subprocess
+from bubble_image_fixtures import SOURCES as BUBBLE_IMAGES
 root=Path(__file__).resolve().parents[1]
 fixtures={
 'android/net/Uri.java':'''package android.net;public class Uri {public static Uri parse(String s){return new Uri();}public Uri buildUpon(){return this;}public Uri path(String s){return this;}public Uri appendPath(String s){return this;}public Uri build(){return this;}}''',
@@ -28,16 +29,33 @@ static byte[] archive(Path root,String text)throws Exception {byte[] content=tex
  static void reject(ConfigStore store,byte[] bytes,Map<String,Object> before)throws Exception {try{store.restore(new ByteArrayInputStream(bytes));throw new AssertionError("invalid backup accepted");}catch(IOException expected){}if(!store.read().equals(before))throw new AssertionError("rejected restore changed original");}
  public static void main(String[] args)throws Exception {Path root=Files.createTempDirectory("restore-check");try {var context=new android.content.Context(root.toFile());var store=new ConfigStore(context);var before=store.read();for(String presence:List.of("hb_unknown","hb_stats_count","hb_auto_enable,")){var invalid=new TreeMap<String,Object>(before);invalid.put(AutoRedPacketSettings.PRESENT.id(),presence);reject(store,raw(invalid),before);}var invalidTransfer=new TreeMap<String,Object>(before);invalidTransfer.put(AutoTransferSettings.PRESENT.id(),"transfer_unknown");reject(store,raw(invalidTransfer),before);byte[] a=archive(root,"first"),b=archive(root,"second");android.util.AtomicFile.fail=true;try{store.restore(new ByteArrayInputStream(a));throw new AssertionError("failure accepted");}catch(IOException expected){}finally{android.util.AtomicFile.fail=false;}if(!store.read().equals(before))throw new AssertionError("original changed");File[] files=root.resolve("payment-media").toFile().listFiles();if(files!=null&&files.length!=0)throw new AssertionError("rollback leaked attachments");Files.createFile(root.resolve(PaymentAmountStore.NAME));PaymentAmountStore.failReplace=true;try{store.restore(new ByteArrayInputStream(a));throw new AssertionError();}catch(IOException expected){}finally{PaymentAmountStore.failReplace=false;Files.delete(root.resolve(PaymentAmountStore.NAME));}if(!store.read().equals(before))throw new AssertionError();files=root.resolve("payment-media").toFile().listFiles();if(files!=null&&files.length!=0)throw new AssertionError();var executor=Executors.newFixedThreadPool(2);try{var f=executor.submit(()->{store.restore(new ByteArrayInputStream(a));return true;});var g=executor.submit(()->{new ConfigStore(context).restore(new ByteArrayInputStream(b));return true;});f.get(10,TimeUnit.SECONDS);g.get(10,TimeUnit.SECONDS);}finally{executor.shutdownNow();}var current=store.read();var media=new PaymentMediaStore(context);for(var entry:media.referenced(current).entrySet())media.verify(entry.getKey(),entry.getValue());if(!Boolean.TRUE.equals(current.get("auto_redpacket.hb_auto_enable")))throw new AssertionError("config lost");try(var paths=Files.list(root.resolve("cache"))){if(paths.count()!=0)throw new AssertionError("staging leaked");}System.out.println("PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution");}finally{try(var paths=Files.walk(root)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}}}}
 '''}
+for name, text in BUBBLE_IMAGES.items():
+    if name not in fixtures: fixtures[name] = text
+fixtures['android/graphics/Bitmap.java'] = fixtures['android/graphics/Bitmap.java'].replace('public int getWidth()', 'public int getAllocationByteCount(){return width*height*4;}public int getWidth()')
+fixtures['BubbleRestoreChecks.java'] = (root / 'scripts/fixtures/bubble/restore/BubbleRestoreChecks.java').read_text()
 fixtures['RestoreValidationChecks.java'] = (root / 'scripts/fixtures/restore/RestoreValidationChecks.java').read_text()
 with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     work = Path(tmp)
-    sources = list((root / 'core/src/main/java').rglob('*.java'))
+    android = Path('/usr/lib/android-sdk/platforms/android-36/android.jar')
+    libs = Path('/tmp/pl-kotlin-libs')
+    stdlib = libs/'kotlin-stdlib-2.4.0.jar'
+    core = list((root/'core/src/main/java').rglob('*.java'))
+    subprocess.run(['javac','--release','17','-cp',str(android),'-d',tmp,*map(str,core),
+        str(root/'runtime/src/main/java/com/nice/mm/runtime/host/HostEnvironment.java')],check=True)
+    cp = ':'.join(map(str,[work,android,stdlib]))
+    subprocess.run(['java','-Xmx384m','-cp',':'.join(map(str,libs.glob('*.jar'))),
+        'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17',
+        '-classpath',cp,'-d',tmp,str(root/'runtime/src/main/java/com/nice/mm/runtime/host/bubble/MessageBubbleImage.kt'),
+        str(root/'runtime/src/main/java/com/nice/mm/runtime/config/BubbleMediaValidation.kt'),
+        str(root/'runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java'),
+        str(root/'runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java')],check=True)
+    sources = []
     for name, text in fixtures.items():
         path = work / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         sources.append(path)
-    for name in ['ConfigStore', 'PaymentMediaStore', 'PaymentBackupArchive']:
+    for name in ['ConfigStore', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol']:
         relative = 'runtime/src/main/java/com/nice/mm/runtime/config/' + name + '.java'
         if name == 'ConfigStore' and os.environ.get('NICE_RESTORE_REVISION'):
             archived = work / 'production' / (name + '.java')
@@ -48,6 +66,7 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         else:
             sources.append(root / relative)
     jar = '/tmp/join-json-20240303.jar'
-    subprocess.run(['javac', '--release', '17', '-cp', jar, '-d', tmp, *map(str, sources)], check=True)
-    subprocess.run(['java', '-cp', tmp + ':' + jar, 'RestoreValidationChecks'], check=True, timeout=30)
-    subprocess.run(['java', '-cp', tmp + ':' + jar, 'RestoreChecks'], check=True, timeout=30)
+    subprocess.run(['javac', '--release', '17', '-cp', cp+':'+jar, '-d', tmp, *map(str, sources)], check=True)
+    subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'RestoreValidationChecks'], check=True, timeout=30)
+    subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'RestoreChecks'], check=True, timeout=30)
+    subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'BubbleRestoreChecks'], check=True, timeout=45)

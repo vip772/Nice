@@ -1,0 +1,13 @@
+runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt:974:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+Note: /tmp/nice-message-bubble/final-integration/bubble/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS production image owner: 14 slots, dedup, 512/513 aliases, unpublished recycle, published debt, cancellation and allocation refusal
+PASS production exact item binding/source types, 8 day/direction modes, native-once/failure, rebind, comparison restore and no bind I/O
+PASS padding-only host writes, missing category/native fallback, dark fallback, 256/257 row boundary and pre-I/O weighted refusal
+PASS actual source digest validation, post-decode cancellation recycle, main flag-only close and scratch deletion debt/retry
+PASS production partial background/text failures, retained restoration debt/control retry, install rollback and absent-media failure
+PASS actual bubble/message-color 80 enable/close-order cycles, nested full/item and explicit native-baseline handoff; all exact shared item owners
+PASS actual archive 14 images/config, hashes, missing/32MiB+1 refusal, validated import and no scratch residue; Android decoding is a double
+PASS current production bubble graph and no-drift checks; native acceptance remains pending

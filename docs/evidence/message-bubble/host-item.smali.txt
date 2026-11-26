@@ -1,0 +1,1446 @@
+# file_id=0 method_idx=63283 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V"
+.method public h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V
+    .registers 61
+
+    move-object/from16 v1, v54
+    move-object/from16 v2, v55
+    move/from16 v3, v57
+    move-object/from16 v0, v56
+    check-cast v0, Lam5/d;
+    const-string v4, "holder"
+    invoke-static {v2, v4}, Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+    const-string v4, "item"
+    invoke-static {v0, v4}, Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+    iget-object v4, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v4, :label_002b
+    invoke-virtual {v4}, Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;->getData()Ljava/util/List;
+    move-result-object v4
+    if-eqz v4, :label_002b
+    invoke-interface {v4, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Lam5/d;
+    if-eqz v4, :label_002b
+    iget-object v4, v4, Lam5/d;->d:Lhn5/a;
+    iget-object v4, v4, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    goto :label_002c
+    :label_002b
+    const/4 v4, 0x0
+    :label_002c
+    if-nez v4, :label_0030
+    goto/16 :label_0ac1
+    :label_0030
+    iget-object v6, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v6, v6, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v6}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    iget-object v6, v0, Lam5/d;->i:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    const-string/jumbo v7, "null cannot be cast to non-null type com.tencent.mm.ui.chatting.viewitems.ChattingItem.BaseViewHolder"
+    if-eqz v6, :label_0058
+    iget-object v6, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    invoke-virtual {v6}, Landroid/view/View;->getTag()Ljava/lang/Object;
+    move-result-object v6
+    invoke-static {v6, v7}, Lkotlin/jvm/internal/o;->f(Ljava/lang/Object;Ljava/lang/String;)V
+    check-cast v6, Lcom/tencent/mm/ui/chatting/viewitems/h0;
+    iget-object v8, v0, Lam5/d;->i:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    invoke-virtual {v6, v8}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->setChattingItem(Lcom/tencent/mm/ui/chatting/viewitems/b0;)V
+    iget-object v6, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    iget-object v8, v0, Lam5/d;->i:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    const v9, 0x7f0a103c
+    invoke-virtual {v6, v9, v8}, Landroid/view/View;->setTag(ILjava/lang/Object;)V
+    :label_0058
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v8
+    invoke-virtual {v4}, Lim/c8;->getMsgId()J
+    move-result-wide v10
+    iget-object v6, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v6, :label_0067
+    iget-wide v14, v6, Lcom/tencent/mm/ui/chatting/adapter/k;->P:J
+    goto :label_0069
+    :label_0067
+    const-wide/16 v14, 0x0
+    :label_0069
+    cmp-long v6, v10, v14
+    if-nez v6, :label_006f
+    const/4 v6, 0x1
+    goto :label_0070
+    :label_006f
+    const/4 v6, 0x0
+    :label_0070
+    new-instance v14, Ljava/lang/StringBuilder;
+    const-string v15, "[onBindView] finish position:"
+    invoke-direct {v14, v15}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v14, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v12, " msgId:"
+    invoke-virtual {v14, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object/from16 v60, v12
+    invoke-virtual {v4}, Lim/c8;->getMsgId()J
+    move-result-wide v11
+    invoke-virtual {v14, v11, v12}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v11, " svrId:"
+    invoke-virtual {v14, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Lim/c8;->F0()J
+    move-result-wide v12
+    invoke-virtual {v14, v12, v13}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v12, " createtime:"
+    invoke-virtual {v14, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Lcom/tencent/mm/storage/e9;->getCreateTime()J
+    move-result-wide v12
+    invoke-virtual {v14, v12, v13}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v12, " type:"
+    invoke-virtual {v14, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Lcom/tencent/mm/storage/e9;->getType()I
+    move-result v13
+    invoke-virtual {v14, v13}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v13, " send:"
+    invoke-virtual {v14, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Lim/c8;->z0()I
+    move-result v5
+    invoke-virtual {v14, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v5, " talker:"
+    invoke-virtual {v14, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Lim/c8;->N0()Ljava/lang/String;
+    move-result-object v10
+    invoke-virtual {v14, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v10, " msgSep:"
+    invoke-virtual {v14, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-wide/from16 v17, v8
+    invoke-virtual {v4}, Lim/c8;->D0()J
+    move-result-wide v8
+    invoke-virtual {v14, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v8, " time:"
+    invoke-virtual {v14, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object/from16 v19, v8
+    invoke-virtual {v4}, Lcom/tencent/mm/storage/e9;->getCreateTime()J
+    move-result-wide v8
+    invoke-virtual {v14, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v8, " convertView@:"
+    invoke-virtual {v14, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget-object v9, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    invoke-virtual {v9}, Ljava/lang/Object;->hashCode()I
+    move-result v9
+    invoke-virtual {v14, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v9, " ,viewHolder@:"
+    invoke-virtual {v14, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object/from16 v20, v9
+    invoke-virtual/range {v55 .. v55}, Ljava/lang/Object;->hashCode()I
+    move-result v9
+    invoke-virtual {v14, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v9, " isShowHistoryMsgTip:"
+    invoke-virtual {v14, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v14, v6}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v14}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v9
+    const-string v14, "MicroMsg.MvvmChattingItem"
+    invoke-static {v14, v9}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v9, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    move-object/from16 v29, v8
+    const-string v8, "itemView"
+    invoke-static {v9, v8}, Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    new-instance v8, Lxl5/c;
+    invoke-direct {v8, v2}, Lxl5/c;-><init>(Lvv5/s0;)V
+    move-object/from16 v30, v10
+    iget-object v10, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v10, v10, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    move-object/from16 v31, v5
+    invoke-virtual {v9}, Landroid/view/View;->getTag()Ljava/lang/Object;
+    move-result-object v5
+    invoke-static {v5, v7}, Lkotlin/jvm/internal/o;->f(Ljava/lang/Object;Ljava/lang/String;)V
+    check-cast v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-object/from16 v32, v13
+    iget-object v13, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    move-object/from16 v33, v12
+    iget-object v12, v0, Lam5/d;->e:Ljava/lang/String;
+    invoke-static {v12}, Lkc6/o0;->P(Ljava/lang/CharSequence;)Z
+    move-result v12
+    const/16 v16, 0x1
+    xor-int/lit8 v12, v12, 0x1
+    invoke-static {v12}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v12
+    move-object/from16 v34, v11
+    new-instance v11, Ljava/util/ArrayList;
+    invoke-direct {v11}, Ljava/util/ArrayList;-><init>()V
+    sget-object v21, Lzm0/c;->a:Ljava/lang/ThreadLocal;
+    const/16 v21, 0x0
+    invoke-static/range {v21 .. v21}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-virtual {v11, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v11}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v11}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/kt/CommonKt"
+    const-string/jumbo v24, "visibleIf"
+    const-string v25, "(Landroid/view/View;Ljava/lang/Boolean;)Landroid/view/View;"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setVisibility"
+    const-string v28, "(I)V"
+    move-object/from16 v21, v13
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v3, 0x0
+    invoke-virtual {v11, v3}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v11
+    check-cast v11, Ljava/lang/Integer;
+    invoke-virtual {v11}, Ljava/lang/Integer;->intValue()I
+    move-result v3
+    new-instance v11, Ljava/util/ArrayList;
+    invoke-direct {v11}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-virtual {v11, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v11}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v11}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v24, "dealItemView"
+    const-string v25, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setVisibility"
+    const-string v28, "(I)V"
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v3, 0x0
+    invoke-virtual {v11, v3}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v11
+    check-cast v11, Ljava/lang/Integer;
+    invoke-virtual {v11}, Ljava/lang/Integer;->intValue()I
+    move-result v3
+    invoke-virtual {v13, v3}, Landroid/view/View;->setVisibility(I)V
+    const-string v22, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v23, "dealItemView"
+    const-string v24, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const-string v22, "com/tencent/mm/kt/CommonKt"
+    const-string/jumbo v23, "visibleIf"
+    const-string v24, "(Landroid/view/View;Ljava/lang/Boolean;)Landroid/view/View;"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v12, v13}, Lpp0/u;->E(Ljava/lang/Boolean;Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Landroid/view/View;
+    const/16 v11, 0x8
+    if-nez v3, :label_0259
+    new-instance v3, Ljava/util/ArrayList;
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v12
+    invoke-virtual {v3, v12}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v3}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v3}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/kt/CommonKt"
+    const-string/jumbo v24, "visibleIf"
+    const-string v25, "(Landroid/view/View;Ljava/lang/Boolean;)Landroid/view/View;"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setVisibility"
+    const-string v28, "(I)V"
+    move-object/from16 v21, v13
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v12, 0x0
+    invoke-virtual {v3, v12}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Ljava/lang/Integer;
+    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
+    move-result v3
+    new-instance v12, Ljava/util/ArrayList;
+    invoke-direct {v12}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-virtual {v12, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v12}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v12}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v24, "dealItemView"
+    const-string v25, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setVisibility"
+    const-string v28, "(I)V"
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v3, 0x0
+    invoke-virtual {v12, v3}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v12
+    check-cast v12, Ljava/lang/Integer;
+    invoke-virtual {v12}, Ljava/lang/Integer;->intValue()I
+    move-result v3
+    invoke-virtual {v13, v3}, Landroid/view/View;->setVisibility(I)V
+    const-string v22, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v23, "dealItemView"
+    const-string v24, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const-string v22, "com/tencent/mm/kt/CommonKt"
+    const-string/jumbo v23, "visibleIf"
+    const-string v24, "(Landroid/view/View;Ljava/lang/Boolean;)Landroid/view/View;"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    :label_0259
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    iget-object v12, v0, Lam5/d;->e:Ljava/lang/String;
+    invoke-virtual {v3, v12}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    new-instance v12, Lxl5/d;
+    invoke-direct {v12, v1, v10}, Lxl5/d;-><init>(Lxl5/g;Lcom/tencent/mm/storage/e9;)V
+    invoke-virtual {v3, v12}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->historyMsgTip:Landroid/view/View;
+    if-eqz v3, :label_02f8
+    if-eqz v6, :label_02b5
+    new-instance v6, Ljava/util/ArrayList;
+    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
+    const/4 v12, 0x0
+    invoke-static {v12}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v13
+    invoke-virtual {v6, v13}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v6}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v6}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v24, "dealItemView"
+    const-string v25, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setVisibility"
+    const-string v28, "(I)V"
+    move-object/from16 v21, v3
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v12, 0x0
+    invoke-virtual {v6, v12}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v6
+    check-cast v6, Ljava/lang/Integer;
+    invoke-virtual {v6}, Ljava/lang/Integer;->intValue()I
+    move-result v6
+    invoke-virtual {v3, v6}, Landroid/view/View;->setVisibility(I)V
+    const-string v22, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v23, "dealItemView"
+    const-string v24, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_02f8
+    :label_02b5
+    new-instance v6, Ljava/util/ArrayList;
+    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v12
+    invoke-virtual {v6, v12}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v6}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v6}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v24, "dealItemView"
+    const-string v25, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setVisibility"
+    const-string v28, "(I)V"
+    move-object/from16 v21, v3
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v12, 0x0
+    invoke-virtual {v6, v12}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v6
+    check-cast v6, Ljava/lang/Integer;
+    invoke-virtual {v6}, Ljava/lang/Integer;->intValue()I
+    move-result v6
+    invoke-virtual {v3, v6}, Landroid/view/View;->setVisibility(I)V
+    const-string v22, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v23, "dealItemView"
+    const-string v24, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    :label_02f8
+    iget-object v3, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v3, :label_0306
+    iget-wide v12, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->S:J
+    const-wide/16 v21, -0x1
+    cmp-long v3, v12, v21
+    if-nez v3, :label_0306
+    const/4 v3, 0x1
+    goto :label_0307
+    :label_0306
+    const/4 v3, 0x0
+    :label_0307
+    iget-object v12, v1, Lxl5/g;->f:Lgk5/d;
+    if-eqz v3, :label_03f1
+    const-class v3, Ltn3/c4;
+    invoke-static {v3}, Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;
+    move-result-object v13
+    check-cast v13, Ltn3/c4;
+    check-cast v13, Lcom/tencent/mm/plugin/messenger/foundation/h2;
+    invoke-virtual {v13}, Lcom/tencent/mm/plugin/messenger/foundation/h2;->lj()Lcom/tencent/mm/storage/f9;
+    move-result-object v13
+    invoke-virtual {v12}, Lgk5/d;->x()Ljava/lang/String;
+    move-result-object v11
+    invoke-virtual {v13}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-static {v11}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v21
+    if-eqz v21, :label_0331
+    move-object/from16 v35, v4
+    move-object/from16 v37, v7
+    move-object/from16 v38, v14
+    move-object/from16 v36, v15
+    const/4 v3, 0x0
+    goto/16 :label_03d9
+    :label_0331
+    invoke-virtual {v13, v11}, Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v6
+    invoke-static {v3}, Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;
+    move-result-object v3
+    check-cast v3, Ltn3/c4;
+    check-cast v3, Lcom/tencent/mm/plugin/messenger/foundation/h2;
+    invoke-virtual {v3}, Lcom/tencent/mm/plugin/messenger/foundation/h2;->fj()Lvn3/x;
+    move-result-object v3
+    check-cast v3, Lcom/tencent/mm/storage/w4;
+    move-object/from16 v35, v4
+    invoke-virtual {v3, v11}, Lcom/tencent/mm/storage/w4;->Z0(Ljava/lang/String;)J
+    move-result-wide v3
+    invoke-virtual {v13, v6}, Lcom/tencent/mm/storage/f9;->uc(Ljava/lang/String;)Z
+    move-result v21
+    if-eqz v21, :label_037a
+    move-object/from16 v36, v15
+    invoke-static {}, Ldx0/e3;->l()Ldx0/e3;
+    move-result-object v15
+    move-object/from16 v37, v7
+    new-instance v7, Lcom/tencent/mm/storage/f9$$t2;
+    move-object/from16 v21, v7
+    move-object/from16 v22, v13
+    move-object/from16 v23, v6
+    move-object/from16 v24, v11
+    move-wide/from16 v25, v3
+    invoke-direct/range {v21 .. v26}, Lcom/tencent/mm/storage/f9$$t2;-><init>(Lcom/tencent/mm/storage/f9;Ljava/lang/String;Ljava/lang/String;J)V
+    move-object/from16 v38, v14
+    new-instance v14, Lcom/tencent/mm/storage/f9$$u2;
+    move-object/from16 v21, v14
+    move-wide/from16 v24, v3
+    move-object/from16 v26, v11
+    invoke-direct/range {v21 .. v26}, Lcom/tencent/mm/storage/f9$$u2;-><init>(Lcom/tencent/mm/storage/f9;Ljava/lang/String;JLjava/lang/String;)V
+    const-string v3, "getFirstMsg"
+    invoke-virtual {v15, v3, v7, v14}, Ldx0/e3;->g(Ljava/lang/String;Lr96/a;Lr96/a;)Lcom/tencent/mm/storage/e9;
+    move-result-object v3
+    goto :label_03d9
+    :label_037a
+    move-object/from16 v37, v7
+    move-object/from16 v38, v14
+    move-object/from16 v36, v15
+    invoke-virtual {v13, v6}, Lcom/tencent/mm/storage/f9;->Ud(Ljava/lang/String;)Z
+    move-result v7
+    if-eqz v7, :label_0397
+    sget-object v21, Ldx0/b3;->a:Ldx0/b3;
+    iget-object v7, v13, Lcom/tencent/mm/storage/f9;->r:Lqf5/k0;
+    move-object/from16 v22, v7
+    move-object/from16 v23, v6
+    move-object/from16 v24, v11
+    move-wide/from16 v25, v3
+    invoke-virtual/range {v21 .. v26}, Ldx0/b3;->a0(Lqf5/k0;Ljava/lang/String;Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;
+    move-result-object v3
+    goto :label_03d9
+    :label_0397
+    new-instance v7, Lcom/tencent/mm/storage/e9;
+    invoke-direct {v7}, Lcom/tencent/mm/storage/e9;-><init>()V
+    new-instance v14, Ljava/lang/StringBuilder;
+    const-string/jumbo v15, "select * from "
+    invoke-direct {v14, v15}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v14, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v6, " where"
+    invoke-virtual {v14, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v13, v3, v4}, Lcom/tencent/mm/storage/f9;->K1(J)Ljava/lang/String;
+    move-result-object v3
+    invoke-virtual {v14, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v13, v11}, Lcom/tencent/mm/storage/f9;->db(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+    invoke-virtual {v14, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string/jumbo v3, "order by createTime ASC limit 1"
+    invoke-virtual {v14, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v14}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v3
+    iget-object v4, v13, Lcom/tencent/mm/storage/f9;->r:Lqf5/k0;
+    const/4 v6, 0x2
+    const/4 v11, 0x0
+    invoke-interface {v4, v3, v11, v6}, Lqf5/k0;->f(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;
+    move-result-object v3
+    invoke-interface {v3}, Landroid/database/Cursor;->moveToFirst()Z
+    move-result v4
+    if-eqz v4, :label_03d5
+    invoke-virtual {v7, v3}, Lcom/tencent/mm/storage/e9;->convertFrom(Landroid/database/Cursor;)V
+    :label_03d5
+    invoke-interface {v3}, Landroid/database/Cursor;->close()V
+    move-object v3, v7
+    :label_03d9
+    if-eqz v3, :label_03e7
+    iget-object v4, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-nez v4, :label_03e0
+    goto :label_03f9
+    :label_03e0
+    invoke-virtual {v3}, Lim/c8;->getMsgId()J
+    move-result-wide v6
+    iput-wide v6, v4, Lcom/tencent/mm/ui/chatting/adapter/k;->S:J
+    goto :label_03f9
+    :label_03e7
+    iget-object v3, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-nez v3, :label_03ec
+    goto :label_03f9
+    :label_03ec
+    const-wide/16 v6, 0x0
+    iput-wide v6, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->S:J
+    goto :label_03f9
+    :label_03f1
+    move-object/from16 v35, v4
+    move-object/from16 v37, v7
+    move-object/from16 v38, v14
+    move-object/from16 v36, v15
+    :label_03f9
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->noMoreMsgTip:Landroid/view/View;
+    if-eqz v3, :label_04ac
+    iget-object v3, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v3, :label_0408
+    iget-boolean v4, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->U:Z
+    const/4 v6, 0x1
+    if-ne v4, v6, :label_0408
+    const/4 v4, 0x1
+    goto :label_0409
+    :label_0408
+    const/4 v4, 0x0
+    :label_0409
+    if-eqz v4, :label_0463
+    if-eqz v3, :label_0419
+    invoke-virtual {v10}, Lim/c8;->getMsgId()J
+    move-result-wide v6
+    iget-wide v3, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->S:J
+    cmp-long v3, v6, v3
+    if-nez v3, :label_0419
+    const/4 v3, 0x1
+    goto :label_041a
+    :label_0419
+    const/4 v3, 0x0
+    :label_041a
+    if-eqz v3, :label_0463
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->noMoreMsgTip:Landroid/view/View;
+    new-instance v4, Ljava/util/ArrayList;
+    invoke-direct {v4}, Ljava/util/ArrayList;-><init>()V
+    const/4 v6, 0x0
+    invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v7
+    invoke-virtual {v4, v7}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v4}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v4}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v40
+    const-string v41, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v42, "dealItemView"
+    const-string v43, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v44, "android/view/View_EXEC_"
+    const-string/jumbo v45, "setVisibility"
+    const-string v46, "(I)V"
+    move-object/from16 v39, v3
+    invoke-static/range {v39 .. v46}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v6, 0x0
+    invoke-virtual {v4, v6}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Ljava/lang/Integer;
+    invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
+    move-result v4
+    invoke-virtual {v3, v4}, Landroid/view/View;->setVisibility(I)V
+    const-string v40, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v41, "dealItemView"
+    const-string v42, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v43, "android/view/View_EXEC_"
+    const-string/jumbo v44, "setVisibility"
+    const-string v45, "(I)V"
+    invoke-static/range {v39 .. v45}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_04ac
+    :label_0463
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->noMoreMsgTip:Landroid/view/View;
+    new-instance v4, Ljava/util/ArrayList;
+    invoke-direct {v4}, Ljava/util/ArrayList;-><init>()V
+    const/16 v6, 0x8
+    invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v6
+    invoke-virtual {v4, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v4}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v4}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v47
+    const-string v48, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v49, "dealItemView"
+    const-string v50, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v51, "android/view/View_EXEC_"
+    const-string/jumbo v52, "setVisibility"
+    const-string v53, "(I)V"
+    move-object/from16 v46, v3
+    invoke-static/range {v46 .. v53}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v6, 0x0
+    invoke-virtual {v4, v6}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Ljava/lang/Integer;
+    invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
+    move-result v4
+    invoke-virtual {v3, v4}, Landroid/view/View;->setVisibility(I)V
+    const-string v22, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v23, "dealItemView"
+    const-string v24, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setVisibility"
+    const-string v27, "(I)V"
+    move-object/from16 v21, v3
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    :label_04ac
+    invoke-interface {v0}, Lam5/a;->i()Z
+    move-result v3
+    if-eqz v3, :label_06d5
+    iget-boolean v3, v0, Lam5/d;->g:Z
+    if-eqz v3, :label_06d5
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    instance-of v3, v3, Lhn5/b;
+    if-eqz v3, :label_06d5
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->convertView:Landroid/view/View;
+    instance-of v4, v3, Lcom/tencent/mm/ui/chatting/viewitems/jh;
+    if-eqz v4, :label_04cb
+    check-cast v3, Lcom/tencent/mm/ui/chatting/viewitems/jh;
+    invoke-virtual {v12}, Lgk5/d;->I()Z
+    move-result v4
+    invoke-virtual {v3, v4}, Lcom/tencent/mm/ui/chatting/viewitems/jh;->setInterceptTouchEvent(Z)V
+    :label_04cb
+    invoke-virtual {v5, v8}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->setChatHolder(Lcom/tencent/mm/ui/chatting/adapter/q;)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    invoke-virtual {v3}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->d0()Z
+    move-result v3
+    if-eqz v3, :label_04f2
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    iget-object v4, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v4, v4, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v3, v12, v4}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->C(Lgk5/d;Lcom/tencent/mm/storage/e9;)Ljava/lang/String;
+    move-result-object v3
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    iget-object v6, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v6, v6, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v4, v5, v12, v6, v3}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->p(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    iget-object v6, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v6, v6, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v4, v5, v12, v3, v6}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->o(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Ljava/lang/String;Lcom/tencent/mm/storage/e9;)V
+    :label_04f2
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    iget-object v4, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v4, v4, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v3, v5, v4}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->J(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lcom/tencent/mm/storage/e9;)V
+    iget-object v3, v0, Lam5/d;->h:Lhn5/a1;
+    if-nez v3, :label_0500
+    goto :label_050c
+    :label_0500
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    invoke-virtual {v4}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object v4
+    invoke-virtual {v4}, Ljava/lang/Class;->getName()Ljava/lang/String;
+    move-result-object v4
+    iput-object v4, v3, Lhn5/a1;->b:Ljava/lang/String;
+    :label_050c
+    iget-object v3, v0, Lam5/d;->h:Lhn5/a1;
+    if-eqz v3, :label_0553
+    iget-object v4, v3, Lhn5/a1;->a:Lr96/a;
+    if-eqz v4, :label_0515
+    goto :label_0550
+    :label_0515
+    iget-object v4, v3, Lhn5/a1;->e:Ljava/util/List;
+    check-cast v4, Ljava/util/ArrayList;
+    invoke-virtual {v4}, Ljava/util/ArrayList;->clear()V
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v6
+    iget-object v11, v3, Lhn5/a1;->c:Ljava/util/List;
+    check-cast v11, Ljava/util/ArrayList;
+    invoke-virtual {v11}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+    move-result-object v11
+    :label_0528
+    invoke-interface {v11}, Ljava/util/Iterator;->hasNext()Z
+    move-result v13
+    if-eqz v13, :label_0549
+    invoke-interface {v11}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v13
+    check-cast v13, Lr96/l;
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v14
+    invoke-interface {v13, v5}, Lr96/l;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v21
+    sub-long v21, v21, v14
+    invoke-static/range {v21 .. v22}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v13
+    invoke-virtual {v4, v13}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    goto :label_0528
+    :label_0549
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v13
+    sub-long/2addr v13, v6
+    iput-wide v13, v3, Lhn5/a1;->f:J
+    :label_0550
+    sget-object v3, Lc96/f0;->a:Lc96/f0;
+    goto :label_0554
+    :label_0553
+    const/4 v3, 0x0
+    :label_0554
+    if-eqz v3, :label_06cf
+    invoke-virtual {v5}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->getAdapterPosition()I
+    move-result v3
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    iget-object v6, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v6, v6, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v4, v5, v3, v12, v6}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->m(Lcom/tencent/mm/ui/chatting/viewitems/h0;ILgk5/d;Lcom/tencent/mm/storage/e9;)V
+    sget-boolean v3, Lxl5/b;->a:Z
+    invoke-static {}, Llb2/e;->g()Llb2/e;
+    move-result-object v3
+    new-instance v4, Lcom/tencent/mm/repairer/config/chatting/asyncbind/RepairerConfigChatListAsyncBind_ShowDebugView;
+    invoke-direct {v4}, Lcom/tencent/mm/repairer/config/chatting/asyncbind/RepairerConfigChatListAsyncBind_ShowDebugView;-><init>()V
+    invoke-virtual {v3, v4}, Llb2/e;->c(Lod5/e;)I
+    move-result v3
+    const/4 v4, 0x1
+    if-ne v3, v4, :label_0577
+    move v3, v4
+    goto :label_0578
+    :label_0577
+    const/4 v3, 0x0
+    :label_0578
+    if-eqz v3, :label_057d
+    invoke-static {v5, v12, v4}, Lxl5/i;->a(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Z)V
+    :label_057d
+    invoke-static {}, Lxl5/b;->a()Z
+    move-result v3
+    if-eqz v3, :label_0715
+    iget-object v3, v0, Lam5/d;->h:Lhn5/a1;
+    if-eqz v3, :label_05be
+    iget-object v4, v3, Lhn5/a1;->e:Ljava/util/List;
+    check-cast v4, Ljava/util/ArrayList;
+    invoke-virtual {v4}, Ljava/util/ArrayList;->size()I
+    iget-object v3, v3, Lhn5/a1;->d:Ljava/util/List;
+    check-cast v3, Ljava/util/ArrayList;
+    invoke-virtual {v3}, Ljava/util/ArrayList;->size()I
+    new-instance v6, Ljava/util/ArrayList;
+    invoke-direct {v6}, Ljava/util/ArrayList;-><init>()V
+    invoke-virtual {v4}, Ljava/util/ArrayList;->size()I
+    move-result v7
+    const/4 v11, 0x0
+    :label_059f
+    if-ge v11, v7, :label_05b4
+    invoke-virtual {v3, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v13
+    invoke-virtual {v4, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v14
+    new-instance v15, Lc96/l;
+    invoke-direct {v15, v13, v14}, Lc96/l;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+    invoke-virtual {v6, v15}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    add-int/lit8 v11, v11, 0x1
+    goto :label_059f
+    :label_05b4
+    new-instance v3, Lxl5/h;
+    invoke-direct {v3}, Lxl5/h;-><init>()V
+    invoke-static {v6, v3}, Ld96/n0;->H0(Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/util/List;
+    move-result-object v3
+    goto :label_05bf
+    :label_05be
+    const/4 v3, 0x0
+    :label_05bf
+    new-instance v4, Ljava/lang/StringBuilder;
+    const-string v6, "["
+    invoke-direct {v4, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const/4 v7, 0x1
+    new-array v11, v7, [Ljava/lang/Object;
+    iget-object v13, v0, Lam5/d;->h:Lhn5/a1;
+    if-eqz v13, :label_05d0
+    iget-wide v13, v13, Lhn5/a1;->f:J
+    goto :label_05d2
+    :label_05d0
+    const-wide/16 v13, 0x0
+    :label_05d2
+    long-to-float v13, v13
+    const v14, 0x49742400
+    div-float/2addr v13, v14
+    invoke-static {v13}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    move-result-object v13
+    const/4 v15, 0x0
+    aput-object v13, v11, v15
+    invoke-static {v11, v7}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
+    move-result-object v11
+    const-string v7, "%.2f"
+    invoke-static {v7, v11}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v11
+    const-string v13, "format(...)"
+    invoke-static {v11, v13}, Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string/jumbo v11, "ms]["
+    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget-object v11, v0, Lam5/d;->h:Lhn5/a1;
+    if-eqz v11, :label_05fd
+    iget-object v11, v11, Lhn5/a1;->b:Ljava/lang/String;
+    goto :label_05fe
+    :label_05fd
+    const/4 v11, 0x0
+    :label_05fe
+    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v11, "] "
+    invoke-virtual {v4, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    if-eqz v3, :label_068d
+    new-instance v11, Ljava/util/ArrayList;
+    const/16 v15, 0xa
+    invoke-static {v3, v15}, Ld96/d0;->p(Ljava/lang/Iterable;I)I
+    move-result v15
+    invoke-direct {v11, v15}, Ljava/util/ArrayList;-><init>(I)V
+    invoke-interface {v3}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+    move-result-object v15
+    :label_0617
+    invoke-interface {v15}, Ljava/util/Iterator;->hasNext()Z
+    move-result v21
+    if-eqz v21, :label_0676
+    invoke-interface {v15}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v21
+    move-object/from16 v14, v21
+    check-cast v14, Lc96/l;
+    move-object/from16 v21, v15
+    new-instance v15, Ljava/lang/StringBuilder;
+    invoke-direct {v15, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    move-object/from16 v23, v6
+    iget-object v6, v14, Lc96/l;->d:Ljava/lang/Object;
+    check-cast v6, Ljava/lang/Number;
+    invoke-virtual {v6}, Ljava/lang/Number;->intValue()I
+    move-result v6
+    invoke-virtual {v15, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const/16 v6, 0x3a
+    invoke-virtual {v15, v6}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+    iget-object v6, v14, Lc96/l;->e:Ljava/lang/Object;
+    check-cast v6, Ljava/lang/Number;
+    invoke-virtual {v6}, Ljava/lang/Number;->floatValue()F
+    move-result v6
+    const v14, 0x49742400
+    div-float/2addr v6, v14
+    invoke-static {v6}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    move-result-object v6
+    filled-new-array {v6}, [Ljava/lang/Object;
+    move-result-object v6
+    const/4 v14, 0x1
+    invoke-static {v6, v14}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
+    move-result-object v6
+    invoke-static {v7, v6}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v6
+    invoke-static {v6, v13}, Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-virtual {v15, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string/jumbo v6, "ms]"
+    invoke-virtual {v15, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v15}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v11, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    move-object/from16 v15, v21
+    move-object/from16 v6, v23
+    const v14, 0x49742400
+    goto :label_0617
+    :label_0676
+    const-string v40, ";"
+    const/16 v41, 0x0
+    const/16 v42, 0x0
+    const/16 v43, 0x0
+    const/16 v44, 0x0
+    const/16 v45, 0x0
+    const/16 v46, 0x3e
+    const/16 v47, 0x0
+    move-object/from16 v39, v11
+    invoke-static/range {v39 .. v47}, Ld96/n0;->f0(Ljava/lang/Iterable;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lr96/l;ILjava/lang/Object;)Ljava/lang/String;
+    move-result-object v6
+    goto :label_068e
+    :label_068d
+    const/4 v6, 0x0
+    :label_068e
+    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v4
+    const-string/jumbo v6, "nalecyxucost"
+    invoke-static {v6, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v4, v12, Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+    const-class v6, Lbk5/m0;
+    invoke-virtual {v4, v6}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v4
+    check-cast v4, Lbk5/m0;
+    check-cast v4, Lbk5/y;
+    iget-object v4, v4, Lbk5/y;->f:Lbk5/v;
+    invoke-virtual {v0}, Lam5/d;->h()I
+    move-result v6
+    if-nez v3, :label_06b3
+    invoke-virtual {v4}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    goto :label_0715
+    :label_06b3
+    iget-object v4, v4, Lbk5/v;->p:Lbk5/f;
+    iget-object v4, v4, Lbk5/f;->a:Ljava/util/Map;
+    invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v6
+    invoke-interface {v4, v6}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v7
+    if-nez v7, :label_06c9
+    new-instance v7, Ljava/util/ArrayList;
+    invoke-direct {v7}, Ljava/util/ArrayList;-><init>()V
+    invoke-interface {v4, v6, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    :label_06c9
+    check-cast v7, Ljava/util/List;
+    invoke-interface {v7, v3}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+    goto :label_0715
+    :label_06cf
+    new-instance v0, Ljava/lang/Exception;
+    invoke-direct {v0}, Ljava/lang/Exception;-><init>()V
+    throw v0
+    :label_06d5
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->convertView:Landroid/view/View;
+    instance-of v4, v3, Lcom/tencent/mm/ui/chatting/viewitems/jh;
+    if-eqz v4, :label_06e4
+    check-cast v3, Lcom/tencent/mm/ui/chatting/viewitems/jh;
+    invoke-virtual {v12}, Lgk5/d;->I()Z
+    move-result v4
+    invoke-virtual {v3, v4}, Lcom/tencent/mm/ui/chatting/viewitems/jh;->setInterceptTouchEvent(Z)V
+    :label_06e4
+    sget-object v3, Lcom/tencent/mm/ui/chatting/adapter/m;->a:Lc96/g;
+    invoke-virtual {v5, v8}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->setChatHolder(Lcom/tencent/mm/ui/chatting/adapter/q;)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    invoke-virtual {v3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    iget-object v4, v0, Lam5/d;->d:Lhn5/a;
+    iget-object v4, v4, Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v3}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->d0()Z
+    move-result v6
+    if-eqz v6, :label_0703
+    invoke-virtual {v3, v12, v4}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->C(Lgk5/d;Lcom/tencent/mm/storage/e9;)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3, v5, v12, v4, v6}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->p(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lcom/tencent/mm/storage/e9;Ljava/lang/String;)V
+    invoke-virtual {v3, v5, v12, v6, v4}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->o(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Ljava/lang/String;Lcom/tencent/mm/storage/e9;)V
+    goto :label_0704
+    :label_0703
+    const/4 v6, 0x0
+    :label_0704
+    invoke-virtual {v3, v5, v4}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->J(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lcom/tencent/mm/storage/e9;)V
+    invoke-virtual {v3, v5, v12, v0, v6}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->n(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lam5/d;Ljava/lang/String;)V
+    invoke-virtual {v5}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->getAdapterPosition()I
+    move-result v6
+    invoke-virtual {v3, v5, v6, v12, v4}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->m(Lcom/tencent/mm/ui/chatting/viewitems/h0;ILgk5/d;Lcom/tencent/mm/storage/e9;)V
+    const/4 v3, 0x0
+    invoke-static {v5, v12, v3}, Lxl5/i;->a(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Z)V
+    :label_0715
+    iget-object v3, v12, Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+    const-class v4, Lak5/e;
+    invoke-virtual {v3, v4}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v3
+    check-cast v3, Lak5/e;
+    check-cast v3, Lcom/tencent/mm/ui/chatting/component/v2;
+    iget-object v3, v3, Lcom/tencent/mm/ui/chatting/component/v2;->m:Lcom/tencent/mm/pluginsdk/ui/i0;
+    const-string v6, "getChatBgAttr(...)"
+    invoke-static {v3, v6}, Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    invoke-virtual {v6}, Landroid/view/View;->getVisibility()I
+    move-result v6
+    iget-object v7, v12, Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+    const/4 v11, 0x0
+    if-nez v6, :label_07cb
+    iget-boolean v6, v3, Lcom/tencent/mm/pluginsdk/ui/i0;->b:Z
+    if-eqz v6, :label_0744
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    const/high16 v13, 0x40000000
+    const v14, 0x3f99999a
+    iget v15, v3, Lcom/tencent/mm/pluginsdk/ui/i0;->c:I
+    invoke-virtual {v6, v13, v14, v14, v15}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
+    goto :label_074a
+    :label_0744
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    const/4 v13, 0x0
+    invoke-virtual {v6, v11, v11, v11, v13}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
+    :label_074a
+    iget-boolean v6, v3, Lcom/tencent/mm/pluginsdk/ui/i0;->d:Z
+    if-eqz v6, :label_07b1
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    invoke-virtual {v7, v4}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v4
+    check-cast v4, Lak5/e;
+    check-cast v4, Lcom/tencent/mm/ui/chatting/component/v2;
+    invoke-virtual {v4}, Lcom/tencent/mm/ui/chatting/component/v2;->u0()I
+    move-result v4
+    invoke-virtual {v6, v4}, Landroid/view/View;->setBackgroundResource(I)V
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    invoke-virtual {v12}, Lgk5/d;->g()Landroid/app/Activity;
+    move-result-object v6
+    invoke-virtual {v6}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v6
+    const v13, 0x7f0600f3
+    invoke-virtual {v6, v13}, Landroid/content/res/Resources;->getColor(I)I
+    move-result v6
+    invoke-virtual {v4, v6}, Landroid/widget/TextView;->setTextColor(I)V
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    iget v6, v1, Lxl5/g;->m:I
+    iget v13, v1, Lxl5/g;->i:I
+    invoke-virtual {v4, v6, v13, v6, v13}, Landroid/widget/TextView;->setPadding(IIII)V
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    invoke-virtual {v4}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+    move-result-object v4
+    instance-of v6, v4, Landroid/view/ViewGroup$MarginLayoutParams;
+    if-eqz v6, :label_0789
+    check-cast v4, Landroid/view/ViewGroup$MarginLayoutParams;
+    goto :label_078a
+    :label_0789
+    const/4 v4, 0x0
+    :label_078a
+    if-eqz v4, :label_07cb
+    invoke-virtual {v12}, Lgk5/d;->g()Landroid/app/Activity;
+    move-result-object v6
+    invoke-virtual {v6}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v6
+    const v13, 0x7f070273
+    invoke-virtual {v6, v13}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+    move-result v6
+    invoke-virtual {v12}, Lgk5/d;->g()Landroid/app/Activity;
+    move-result-object v14
+    invoke-virtual {v14}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v14
+    invoke-virtual {v14, v13}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+    move-result v13
+    const/4 v14, 0x0
+    invoke-virtual {v4, v14, v6, v14, v13}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    invoke-virtual {v6, v4}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    goto :label_07cb
+    :label_07b1
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    invoke-virtual {v12}, Lgk5/d;->g()Landroid/app/Activity;
+    move-result-object v6
+    invoke-virtual {v6}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v6
+    const v13, 0x7f0600f5
+    invoke-virtual {v6, v13}, Landroid/content/res/Resources;->getColor(I)I
+    move-result v6
+    invoke-virtual {v4, v6}, Landroid/widget/TextView;->setTextColor(I)V
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->timeTV:Landroid/widget/TextView;
+    const/4 v6, 0x0
+    invoke-virtual {v4, v6}, Landroid/view/View;->setBackgroundColor(I)V
+    :label_07cb
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->userTV:Landroid/widget/TextView;
+    if-eqz v4, :label_0829
+    invoke-virtual {v4}, Landroid/view/View;->getVisibility()I
+    move-result v4
+    if-nez v4, :label_0829
+    invoke-virtual {v12}, Lgk5/d;->x()Ljava/lang/String;
+    move-result-object v4
+    const-string/jumbo v6, "qqmail"
+    invoke-static {v4, v6}, Lkotlin/jvm/internal/o;->c(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v4
+    if-nez v4, :label_0829
+    invoke-virtual {v10}, Lcom/tencent/mm/storage/e9;->getType()I
+    move-result v4
+    const v6, 0x13000031
+    if-eq v4, v6, :label_0829
+    iget-boolean v4, v3, Lcom/tencent/mm/pluginsdk/ui/i0;->e:Z
+    if-eqz v4, :label_081c
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->userTV:Landroid/widget/TextView;
+    const/4 v4, -0x1
+    invoke-virtual {v3, v4}, Landroid/widget/TextView;->setTextColor(I)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->userTV:Landroid/widget/TextView;
+    invoke-virtual {v3}, Landroid/view/View;->getContext()Landroid/content/Context;
+    move-result-object v4
+    const/4 v6, 0x2
+    invoke-static {v4, v6}, Lke5/a;->b(Landroid/content/Context;I)I
+    move-result v4
+    int-to-float v4, v4
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->userTV:Landroid/widget/TextView;
+    invoke-virtual {v6}, Landroid/view/View;->getContext()Landroid/content/Context;
+    move-result-object v6
+    const/4 v13, 0x1
+    invoke-static {v6, v13}, Lke5/a;->b(Landroid/content/Context;I)I
+    move-result v6
+    int-to-float v6, v6
+    invoke-virtual {v12}, Lgk5/d;->s()Landroid/content/res/Resources;
+    move-result-object v12
+    const v13, 0x7f060026
+    invoke-virtual {v12, v13}, Landroid/content/res/Resources;->getColor(I)I
+    move-result v12
+    invoke-virtual {v3, v4, v11, v6, v12}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
+    goto :label_0829
+    :label_081c
+    iget-object v4, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->userTV:Landroid/widget/TextView;
+    iget v3, v3, Lcom/tencent/mm/pluginsdk/ui/i0;->a:I
+    invoke-virtual {v4, v3}, Landroid/widget/TextView;->setTextColor(I)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->userTV:Landroid/widget/TextView;
+    const/4 v4, 0x0
+    invoke-virtual {v3, v11, v11, v11, v4}, Landroid/widget/TextView;->setShadowLayer(FFFI)V
+    :label_0829
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->maskView:Landroid/view/View;
+    if-eqz v3, :label_0834
+    invoke-static {v10}, Lrn3/m1;->a(Lcom/tencent/mm/storage/e9;)Lcom/tencent/mm/plugin/msg/MsgIdTalker;
+    move-result-object v4
+    invoke-virtual {v3, v4}, Landroid/view/View;->setTag(Ljava/lang/Object;)V
+    :label_0834
+    const-class v3, Lak5/k0;
+    invoke-virtual {v7, v3}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v4
+    check-cast v4, Lak5/k0;
+    invoke-virtual {v10}, Lim/c8;->getMsgId()J
+    move-result-wide v11
+    check-cast v4, Lcom/tencent/mm/ui/chatting/component/ta;
+    invoke-virtual {v4, v11, v12}, Lcom/tencent/mm/ui/chatting/component/ta;->y0(J)Z
+    move-result v4
+    if-eqz v4, :label_085f
+    invoke-virtual {v7, v3}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v3
+    check-cast v3, Lak5/k0;
+    invoke-virtual {v10}, Lim/c8;->getMsgId()J
+    move-result-wide v6
+    check-cast v3, Lcom/tencent/mm/ui/chatting/component/ta;
+    invoke-virtual {v3, v6, v7}, Lcom/tencent/mm/ui/chatting/component/ta;->u0(J)J
+    move-result-wide v6
+    const-wide/16 v11, 0x0
+    cmp-long v3, v6, v11
+    if-ltz v3, :label_085f
+    const/4 v4, 0x0
+    :label_085f
+    iget-object v3, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v3, :label_086a
+    iget-boolean v3, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->T:Z
+    const/4 v6, 0x1
+    if-ne v3, v6, :label_086a
+    const/4 v3, 0x1
+    goto :label_086b
+    :label_086a
+    const/4 v3, 0x0
+    :label_086b
+    if-eqz v3, :label_0875
+    invoke-static {v10}, Lcom/tencent/mm/ui/chatting/adapter/m;->a(Lcom/tencent/mm/storage/e9;)Z
+    move-result v3
+    if-eqz v3, :label_0875
+    if-eqz v4, :label_0883
+    :label_0875
+    iget-object v3, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v3, :label_0880
+    iget-boolean v3, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->V:Z
+    const/4 v4, 0x1
+    if-ne v3, v4, :label_0880
+    const/4 v3, 0x1
+    goto :label_0881
+    :label_0880
+    const/4 v3, 0x0
+    :label_0881
+    if-eqz v3, :label_08b0
+    :label_0883
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->checkBox:Landroid/widget/CheckBox;
+    if-eqz v3, :label_089c
+    iget-object v4, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v4, :label_0898
+    iget-object v4, v4, Lcom/tencent/mm/ui/chatting/adapter/k;->W:Ljava/util/concurrent/CopyOnWriteArraySet;
+    if-eqz v4, :label_0898
+    invoke-static {v10}, Lrn3/m1;->a(Lcom/tencent/mm/storage/e9;)Lcom/tencent/mm/plugin/msg/MsgIdTalker;
+    move-result-object v6
+    invoke-virtual {v4, v6}, Ljava/util/concurrent/CopyOnWriteArraySet;->contains(Ljava/lang/Object;)Z
+    move-result v4
+    goto :label_0899
+    :label_0898
+    const/4 v4, 0x0
+    :label_0899
+    invoke-virtual {v3, v4}, Landroid/widget/CompoundButton;->setChecked(Z)V
+    :label_089c
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->maskView:Landroid/view/View;
+    if-eqz v3, :label_08ab
+    iget-object v4, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v4, :label_08a7
+    iget-object v4, v4, Lcom/tencent/mm/ui/chatting/adapter/k;->X:Landroid/view/View$OnClickListener;
+    goto :label_08a8
+    :label_08a7
+    const/4 v4, 0x0
+    :label_08a8
+    invoke-virtual {v3, v4}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    :label_08ab
+    const/4 v3, 0x1
+    invoke-virtual {v5, v3}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->showEditView(Z)V
+    goto :label_08b4
+    :label_08b0
+    const/4 v3, 0x0
+    invoke-virtual {v5, v3}, Lcom/tencent/mm/ui/chatting/viewitems/h0;->showEditView(Z)V
+    :label_08b4
+    new-instance v3, Ljava/util/ArrayList;
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+    const/high16 v4, 0x3f800000
+    invoke-static {v4}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    move-result-object v4
+    invoke-virtual {v3, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v3}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v3}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v22
+    const-string v23, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v24, "dealItemView"
+    const-string v25, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v26, "android/view/View_EXEC_"
+    const-string/jumbo v27, "setAlpha"
+    const-string v28, "(F)V"
+    move-object/from16 v21, v9
+    invoke-static/range {v21 .. v28}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v4, 0x0
+    invoke-virtual {v3, v4}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, Ljava/lang/Float;
+    invoke-virtual {v3}, Ljava/lang/Float;->floatValue()F
+    move-result v3
+    invoke-virtual {v9, v3}, Landroid/view/View;->setAlpha(F)V
+    const-string v22, "com/tencent/mm/ui/chatting/mvvm/MvvmChattingItem"
+    const-string v23, "dealItemView"
+    const-string v24, "(Landroid/view/View;Lcom/tencent/mm/ui/chatting/mvvm/item/MvvmMsgInfo;ZLcom/tencent/mm/ui/chatting/mvvm/MvvmChattingItem$MvvmChattingViewHolder;)V"
+    const-string v25, "android/view/View_EXEC_"
+    const-string/jumbo v26, "setAlpha"
+    const-string v27, "(F)V"
+    invoke-static/range {v21 .. v27}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    instance-of v4, v3, Lzl5/h;
+    if-eqz v4, :label_0902
+    check-cast v3, Lzl5/h;
+    goto :label_0903
+    :label_0902
+    const/4 v3, 0x0
+    :label_0903
+    iget-object v4, v8, Lxl5/c;->b:Lvv5/s0;
+    instance-of v6, v4, Lzl5/e;
+    if-eqz v6, :label_090d
+    move-object v7, v4
+    check-cast v7, Lzl5/e;
+    goto :label_090e
+    :label_090d
+    const/4 v7, 0x0
+    :label_090e
+    if-eqz v3, :label_091b
+    if-eqz v7, :label_091b
+    invoke-interface {v3, v0}, Lzl5/h;->a(Lam5/d;)Lzl5/f;
+    move-result-object v3
+    iput-object v3, v7, Lzl5/e;->n:Lzl5/f;
+    const/4 v3, 0x0
+    iput-object v3, v7, Lzl5/e;->o:Lzl5/a;
+    :label_091b
+    iget-object v3, v5, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    instance-of v5, v3, Lzl5/c;
+    if-eqz v5, :label_0925
+    move-object v11, v3
+    check-cast v11, Lzl5/c;
+    goto :label_0926
+    :label_0925
+    const/4 v11, 0x0
+    :label_0926
+    if-eqz v6, :label_092c
+    move-object v3, v4
+    check-cast v3, Lzl5/e;
+    goto :label_092d
+    :label_092c
+    const/4 v3, 0x0
+    :label_092d
+    if-eqz v11, :label_093b
+    if-eqz v3, :label_093b
+    invoke-interface {v11, v0}, Lzl5/c;->b(Lam5/d;)Lzl5/a;
+    move-result-object v0
+    iput-object v0, v3, Lzl5/e;->o:Lzl5/a;
+    const/4 v0, 0x0
+    iput-object v0, v3, Lzl5/e;->n:Lzl5/f;
+    goto :label_093c
+    :label_093b
+    const/4 v0, 0x0
+    :label_093c
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    iget-object v3, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v3, :label_0954
+    iget-object v3, v3, Lcom/tencent/mm/ui/chatting/adapter/k;->Q:Ljava/util/Map;
+    if-eqz v3, :label_0954
+    check-cast v3, Ljava/util/HashMap;
+    invoke-virtual {v3}, Ljava/util/HashMap;->entrySet()Ljava/util/Set;
+    move-result-object v3
+    if-eqz v3, :label_0954
+    invoke-interface {v3}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
+    move-result-object v5
+    goto :label_0955
+    :label_0954
+    move-object v5, v0
+    :label_0955
+    const-string v3, ""
+    if-eqz v5, :label_096a
+    :label_0959
+    invoke-interface {v5}, Ljava/util/Iterator;->hasNext()Z
+    move-result v0
+    const/4 v4, 0x1
+    if-ne v0, v4, :label_096b
+    move/from16 v16, v4
+    goto :label_096d
+    :label_0963
+    move-exception v0
+    goto :label_09ba
+    :label_0965
+    move-exception v0
+    move-object/from16 v5, v38
+    const/4 v4, 0x0
+    goto :label_09c3
+    :label_096a
+    const/4 v4, 0x1
+    :label_096b
+    const/16 v16, 0x0
+    :label_096d
+    if-eqz v16, :label_09c9
+    invoke-interface {v5}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/util/Map$Entry;
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
+    move-result-object v6
+    check-cast v6, Ljava/lang/Number;
+    invoke-virtual {v6}, Ljava/lang/Number;->longValue()J
+    move-result-wide v6
+    invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/ref/WeakReference;
+    if-eqz v0, :label_0955
+    invoke-virtual {v0}, Ljava/lang/ref/Reference;->get()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/view/View;
+    iget-object v8, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    if-ne v0, v8, :label_0955
+    iget-object v0, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v0, :label_09a5
+    iget-object v0, v0, Lcom/tencent/mm/ui/chatting/adapter/k;->Q:Ljava/util/Map;
+    if-eqz v0, :label_09a5
+    invoke-static {v6, v7}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v4
+    check-cast v0, Ljava/util/HashMap;
+    invoke-virtual {v0, v4}, Ljava/util/HashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/ref/WeakReference;
+    :label_09a5
+    iget-object v0, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v0, :label_09c9
+    iget-object v0, v0, Lcom/tencent/mm/ui/chatting/adapter/k;->R:Ljava/util/Map;
+    if-eqz v0, :label_09c9
+    invoke-static {v6, v7}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v4
+    check-cast v0, Ljava/util/HashMap;
+    invoke-virtual {v0, v4}, Ljava/util/HashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/Integer;
+    :label_09b9
+    goto :label_09c9
+    :label_09ba
+    const/4 v4, 0x0
+    new-array v4, v4, [Ljava/lang/Object;
+    move-object/from16 v5, v38
+    invoke-static {v5, v0, v3, v4}, Lcom/tencent/mars/xlog/Log;->printErrStackTrace(Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+    goto :label_09cb
+    :label_09c3
+    new-array v4, v4, [Ljava/lang/Object;
+    invoke-static {v5, v0, v3, v4}, Lcom/tencent/mars/xlog/Log;->printErrStackTrace(Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+    goto :label_09cb
+    :label_09c9
+    move-object/from16 v5, v38
+    :label_09cb
+    iget-object v0, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v0, :label_09ea
+    iget-object v0, v0, Lcom/tencent/mm/ui/chatting/adapter/k;->Q:Ljava/util/Map;
+    if-eqz v0, :label_09ea
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->getMsgId()J
+    move-result-wide v3
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v3
+    new-instance v4, Ljava/lang/ref/WeakReference;
+    iget-object v6, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    invoke-direct {v4, v6}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+    check-cast v0, Ljava/util/HashMap;
+    invoke-virtual {v0, v3, v4}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/ref/WeakReference;
+    :label_09ea
+    invoke-virtual/range {v35 .. v35}, Lcom/tencent/mm/storage/e9;->J2()Z
+    move-result v0
+    if-eqz v0, :label_0a10
+    iget-object v0, v1, Lxl5/g;->h:Lcom/tencent/mm/ui/chatting/adapter/k;
+    if-eqz v0, :label_0a10
+    iget-object v0, v0, Lcom/tencent/mm/ui/chatting/adapter/k;->R:Ljava/util/Map;
+    if-eqz v0, :label_0a10
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->getMsgId()J
+    move-result-wide v3
+    invoke-static {v3, v4}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v3
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->z0()I
+    move-result v4
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v4
+    check-cast v0, Ljava/util/HashMap;
+    invoke-virtual {v0, v3, v4}, Ljava/util/HashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/Integer;
+    :label_0a10
+    iget-object v0, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    if-eqz v0, :label_0a2c
+    invoke-virtual {v0}, Landroid/view/View;->getTag()Ljava/lang/Object;
+    move-result-object v3
+    move-object/from16 v4, v37
+    invoke-static {v3, v4}, Lkotlin/jvm/internal/o;->f(Ljava/lang/Object;Ljava/lang/String;)V
+    check-cast v3, Lcom/tencent/mm/ui/chatting/viewitems/h0;
+    iget-object v3, v3, Lcom/tencent/mm/ui/chatting/viewitems/h0;->chattingItem:Lcom/tencent/mm/ui/chatting/viewitems/b0;
+    invoke-virtual {v3}, Lcom/tencent/mm/ui/chatting/viewitems/b0;->M()Z
+    move-result v3
+    if-eqz v3, :label_0a2c
+    iget-object v3, v1, Lxl5/g;->n:Landroid/view/View$OnLayoutChangeListener;
+    invoke-virtual {v0, v3}, Landroid/view/View;->addOnLayoutChangeListener(Landroid/view/View$OnLayoutChangeListener;)V
+    :label_0a2c
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v3
+    new-instance v0, Ljava/lang/StringBuilder;
+    move-object/from16 v6, v36
+    invoke-direct {v0, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    move/from16 v6, v57
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v60
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->getMsgId()J
+    move-result-wide v6
+    invoke-virtual {v0, v6, v7}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v34
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->F0()J
+    move-result-wide v6
+    invoke-virtual {v0, v6, v7}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v33
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lcom/tencent/mm/storage/e9;->getType()I
+    move-result v6
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v32
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->z0()I
+    move-result v6
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v31
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->N0()Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v30
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lim/c8;->D0()J
+    move-result-wide v6
+    invoke-virtual {v0, v6, v7}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v19
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v35 .. v35}, Lcom/tencent/mm/storage/e9;->getCreateTime()J
+    move-result-wide v6
+    invoke-virtual {v0, v6, v7}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v29
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget-object v6, v2, Landroidx/recyclerview/widget/k3;->itemView:Landroid/view/View;
+    invoke-virtual {v6}, Ljava/lang/Object;->hashCode()I
+    move-result v6
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    move-object/from16 v6, v20
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual/range {v55 .. v55}, Ljava/lang/Object;->hashCode()I
+    move-result v2
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v2, " cost:"
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sub-long v3, v3, v17
+    invoke-virtual {v0, v3, v4}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string/jumbo v2, "ms "
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v5, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    :label_0ac1
+    return-void
+    .catch Ljava/lang/RuntimeException; {:label_0959 .. :label_09b9} :label_0965
+    .catchall {:label_0959 .. :label_09b9} :label_0963
+.end method

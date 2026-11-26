@@ -1,0 +1,6 @@
+PASS source-identical 14 slot tuples, four image-rule functions and full Drawable body (branding only); decode ownership adaptations separately reviewed
+PASS leaf bubble model: 14 source slots, 16 INCLUDE settings, default-off, all 32 mode/direction/category combinations, same-kind fallback and config binary round-trip
+Boundary: not attachment archive, feature registration, Hook installation, UI or device acceptance
+PASS production image leaf: pixel/edge/file exact limits, white/black/transparent contrast, raw and compiled chunk/padding, ordinary stretch, pressed alpha/filter/state, worker guard and failed decode/crop recycle
+Boundary: Android bitmap decoding, real NinePatch/Canvas, host attachment, lifecycle aliases, ART/pixels/performance NOT tested
+PASS current-tree leaf SDK compilation, model/image checks and source/input consistency; not feature completion

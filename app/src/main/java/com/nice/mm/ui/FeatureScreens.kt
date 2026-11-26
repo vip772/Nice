@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.HomeTextColorSettings
 import com.nice.mm.core.feature.MessageTextColorSettings
 import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
@@ -20,6 +21,14 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == com.nice.mm.core.feature.MessageBubbleSettings.ROUTE || route.startsWith(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE + "/")) {
+            MessageBubblePage(model, route, navigate)
+            return
+        }
+        if (route == HomeTextColorSettings.ROUTE) {
+            HomeTextColorPage(model)
+            return
+        }
         if (route == MessageTextColorSettings.GROUP_ROUTE || route == MessageTextColorSettings.ROUTE) {
             TextColorPage(model, route == MessageTextColorSettings.ROUTE, navigate)
             return

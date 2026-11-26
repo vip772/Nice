@@ -1,0 +1,52 @@
+HEAD 0d20f6b49872a2e24d86d4160b72675e6fdbddcf
+branch dev
+index: empty
+diff-check: exit 0
+No staging, commit or push performed. Working tree intentionally retained.
+
+M README.md
+ M app/build.gradle.kts
+ M app/src/main/java/com/nice/mm/SettingsModel.kt
+ M app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+ M app/src/main/java/com/nice/mm/ui/GradientEditor.kt
+ M app/src/main/java/com/nice/mm/ui/TextColorPage.kt
+ M core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+ M core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java
+ M core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java
+ M core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+ M runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+ M runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java
+ M runtime/src/main/java/com/nice/mm/runtime/SharedHomeSurfaceTargets.java
+ M runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java
+ M runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java
+ M runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java
+ M runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt
+ M scripts/check_payment_restore_runtime.py
+ M scripts/check_project.py
+?? app/src/main/java/com/nice/mm/ui/HomeTextColorPage.kt
+?? app/src/main/java/com/nice/mm/ui/MessageBubblePage.kt
+?? core/src/main/java/com/nice/mm/core/feature/HomeTextColorSettings.java
+?? core/src/main/java/com/nice/mm/core/feature/MessageBubbleSettings.java
+?? core/src/test/java/com/nice/mm/core/HomeTextColorSettingChecks.java
+?? core/src/test/java/com/nice/mm/core/MessageBubbleSettingChecks.java
+?? docs/HOME_TEXT_COLOR.md
+?? docs/MESSAGE_BUBBLE.md
+?? docs/evidence/home-text-color/
+?? docs/evidence/message-bubble/
+?? runtime/src/main/java/com/nice/mm/runtime/config/BubbleMediaValidation.kt
+?? runtime/src/main/java/com/nice/mm/runtime/features/bubble/
+?? runtime/src/main/java/com/nice/mm/runtime/features/homecolor/
+?? runtime/src/main/java/com/nice/mm/runtime/host/bubble/
+?? runtime/src/main/java/com/nice/mm/runtime/host/homecolor/
+?? scripts/bubble_image_fixtures.py
+?? scripts/bubble_runtime_fixtures.py
+?? scripts/check_home_text_color.py
+?? scripts/check_home_text_color_monet.py
+?? scripts/check_home_text_color_source.py
+?? scripts/check_message_bubble.py
+?? scripts/check_message_bubble_leaf.py
+?? scripts/check_message_bubble_monet.py
+?? scripts/check_message_bubble_source.py
+?? scripts/fixtures/bubble/
+?? scripts/fixtures/homecolor/
+?? scripts/home_text_color_fixtures.py

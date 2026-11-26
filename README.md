@@ -1,4 +1,11 @@
+> Nice 1.0.122（131）远端整合：拉取并快进合入远端首页悬浮底栏及修复，适配保留本地首页文字颜色、消息气泡与消息文本颜色；缓存声明总上限按独立申报合计至366MiB。整合后项目、消息/API102、首页文字颜色、消息文本颜色、气泡、底栏资源／中央共存、恢复及归档专项通过；设置页全量SDK/Compose检查因Maven TLS超时阻塞，细节见[整合交付](docs/evidence/remote-integration-20261126/DELIVERY.md)。未运行Gradle／APK，Android/R8、ART、真实显示／触摸和长期性能待验收。
+
 > Nice 1.0.121（130）：新增独立「美化功能 → 悬浮扩展 → 首页悬浮底栏」，保留附件的页面管理、角标、手势、自动隐藏及液态玻璃；13 项统一备份，设置使用 Nice 主题，渲染按实际生命周期及图形预算管理。与四页沉浸共享磨砂交还，失败清理保留计费并可重试；来源、预算和本地验证见[功能说明](docs/FLOATING_HOME_BAR.md)与[移植审查](docs/evidence/floating-extension/home-bar-20261126/REVIEW.md)。保留远端 0d20f6b 的消息文本颜色，按用户最新授权整合后统一提交推送，见[交付记录](docs/evidence/floating-extension/home-bar-20261126/DELIVERY.md)；Android/R8、ART、真实显示／触摸和长期性能待验收，未运行 Gradle／本地 APK、不操作手机、不追踪 CI。
+
+> Nice 1.0.121（130）本地交付：独立「聊天功能 → 文本颜色与气泡 → 消息气泡」接入14图片槽、默认关闭开关、普通／九宫格图片、精确item绑定、消息文字／莫奈所有权交接及完整附件备份。保留首页文字颜色已有修改。源码／允许本地检查及文档清单3/3，12组最终检查退出0、1351项非文档输入哈希一致；缓存上限102→230MiB、附件64→78／256→704MiB均有容量依据，不是RAM实测。不暂存、不提交、不推送，不Gradle／本地APK、不操作手机或追踪CI；Android/R8、ART／真实显示／触摸与长期性能待统一实机验收。见[功能说明](docs/MESSAGE_BUBBLE.md)、[审查](docs/evidence/message-bubble/REVIEW.md)和[本地交付](docs/evidence/message-bubble/DELIVERY.md)。
+
+> 历史前阶段快照（首页文字颜色）：独立“首页文字颜色”源码、12组允许检查与交付记录已闭环，1344项验证输入一致；入口分组显示名统一为“文本颜色与气泡”，气泡尚未在此快照实施。缓存申报上限98→102MiB，非RAM实测；Android/R8、ART／实际显示及长期性能待验收。不暂存、不提交、不推送，不Gradle／本地APK、不操作手机或追踪CI。见[功能说明](docs/HOME_TEXT_COLOR.md)、[审查](docs/evidence/home-text-color/REVIEW.md)与[交付](docs/evidence/home-text-color/DELIVERY.md)。
+
 
 > Nice 1.0.120（129）：移植独立「聊天功能 → 文本颜色 → 消息文本颜色」，默认关闭，四色与最多双色渐变统一备份，页面采用 Nice 主题。保留 full-bind 触发，通过共享成功观察、弱恢复账本及莫奈前景交接接入；关闭比较恢复，失败保留计费。声明缓存上限96→98MiB，新功能权重2MiB，非进程RAM实测。已整合远端45aa820的输入框修复；最终检查、来源差异、预算与待验收边界见[功能说明](docs/MESSAGE_TEXT_COLOR.md)、[审查](docs/evidence/message-text-color/REVIEW.md)和[交付](docs/evidence/message-text-color/DELIVERY.md)。不Gradle／本地APK、不操作手机、不追踪CI。
 

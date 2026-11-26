@@ -39,6 +39,7 @@ internal fun GradientEditor(
     colorStops: Int = 3,
     enabled: Boolean = true,
     collapseDuplicate: Boolean = false,
+    onRestoreDefault: (() -> Unit)? = null,
     onSave: (String) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -88,7 +89,16 @@ internal fun GradientEditor(
                 val valid = hex.matches(Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"))
                 OutlinedTextField(value = hex, onValueChange = { hex = it.take(9) }, label = { Text("#RRGGBB / #AARRGGBB") }, singleLine = true, isError = !valid)
                 TextButton(onClick = { stops = stops.toMutableList().also { it[selected] = hex } }, enabled = valid) { Text("应用颜色值") }
-                TextButton(onClick = { selected = 0; stops = normalized(defaultValue) }) { Text("恢复默认") }
+                TextButton(onClick = {
+                    val restore = onRestoreDefault
+                    if (restore == null) {
+                        selected = 0
+                        stops = normalized(defaultValue)
+                    } else {
+                        restore()
+                        open = false
+                    }
+                }, enabled = enabled) { Text("恢复默认") }
             }
         }, confirmButton = {
             TextButton(onClick = {

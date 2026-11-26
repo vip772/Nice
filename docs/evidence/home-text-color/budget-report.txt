@@ -1,0 +1,24 @@
+from pathlib import Path
+import json,subprocess,tempfile,shutil
+root=Path('/root/Nice')
+probe='''import com.nice.mm.core.feature.*;public final class BudgetReport {public static void main(String[] args){var p=new FeatureResourcePlan(FeatureDefinitions.all());System.out.println("features="+p.features());System.out.println("cacheLimit="+FeatureResourcePlan.MAX_CACHE_BYTES);REPLACE}}'''
+fields=['modifyingTargets','handles','ownedHandles','observations','taskSlots','cacheEntries','cacheBytes','capabilityLeases','afterTargets','scopedTargets']
+probe=probe.replace('REPLACE',''.join('System.out.println("'+f+'="+p.total(FeatureBudget::'+f+'));' for f in fields))
+report={}
+for label in ('baseline','current'):
+ with tempfile.TemporaryDirectory(prefix='nice-home-budget-') as path:
+  work=Path(path);src=work/'src';shutil.copytree(root/'core/src/main/java',src)
+  if label=='baseline':
+   for name in ('FeatureDefinitions.java','FeatureResourcePlan.java'):
+    relative='core/src/main/java/com/nice/mm/core/feature/'+name
+    (src/'com/nice/mm/core/feature'/name).write_bytes(subprocess.check_output(['git','show','HEAD:'+relative],cwd=root))
+  java=work/'BudgetReport.java';java.write_text(probe)
+  subprocess.run(['javac','--release','17','-d',str(work),*map(str,src.rglob('*.java')),str(java)],check=True)
+  output=subprocess.check_output(['java','-cp',str(work),'BudgetReport'],text=True)
+  report[label]={k:int(v) for k,v in (line.split('=') for line in output.splitlines())}
+report['delta']={k:report['current'][k]-report['baseline'][k] for k in report['current']}
+report['stateWeightBytes']={'metadata':2097152,'restoreOwners':1048576,'keyedCallbacks':262144,'boundedTraversal':524288,'weakIndexesAndLRU':262144}
+assert sum(report['stateWeightBytes'].values())==4*1024*1024
+report['notes']=['Declared weighted admission, not measured RAM.','Metadata includes 15 x 256 maps, 1024 aggregate holder fields and bounded native-name payloads.','Existing independent message, Monet, immersive and extension declarations unchanged; no capability reduced.','Static callback quotas and deferred cache ownership prevent a second generation escaping outstanding debt.']
+(root/'docs/evidence/home-text-color/budget.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(report,ensure_ascii=False,indent=2))

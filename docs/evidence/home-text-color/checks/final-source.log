@@ -1,0 +1,2 @@
+COMMAND ["python3", "scripts/check_home_text_color_source.py", "--output", "docs/evidence/home-text-color/source-diff.json"]
+PASS 33 source-identical business predicates/getters/setters/width functions; ownership changes separately listed

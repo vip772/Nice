@@ -1,0 +1,23 @@
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:52: error: package MemberTitleConfigProtocol does not exist
+    public android.os.Bundle updateMemberTitle(MemberTitleConfigProtocol.Request request) throws IOException {
+                                                                        ^
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java:56: error: cannot find symbol
+            var values = MemberTitleConfigProtocol.apply(readLocked(), request);
+                         ^
+  symbol:   variable MemberTitleConfigProtocol
+  location: class ConfigStore
+/tmp/nice-restore-sc82hehg/BubbleRestoreChecks.java:21: error: reference to Path is ambiguous
+        Path root=Files.createTempDirectory("bubble-restore-");
+        ^
+  both interface java.nio.file.Path in java.nio.file and class android.graphics.Path in android.graphics match
+/tmp/nice-restore-sc82hehg/BubbleRestoreChecks.java:56: error: reference to Path is ambiguous
+        }finally{try(var walk=Files.walk(root)){for(Path p:walk.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}}
+                                                    ^
+  both interface java.nio.file.Path in java.nio.file and class android.graphics.Path in android.graphics match
+4 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_restore_runtime.py", line 69, in <module>
+    subprocess.run(['javac', '--release', '17', '-cp', cp+':'+jar, '-d', tmp, *map(str, sources)], check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-cp', '/tmp/nice-restore-sc82hehg:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/join-json-20240303.jar', '-d', '/tmp/nice-restore-sc82hehg', '/tmp/nice-restore-sc82hehg/android/net/Uri.java', '/tmp/nice-restore-sc82hehg/android/os/Looper.java', '/tmp/nice-restore-sc82hehg/android/os/Bundle.java', '/tmp/nice-restore-sc82hehg/android/database/sqlite/SQLiteException.java', '/tmp/nice-restore-sc82hehg/android/os/ParcelFileDescriptor.java', '/tmp/nice-restore-sc82hehg/android/content/Context.java', '/tmp/nice-restore-sc82hehg/android/content/ContentResolver.java', '/tmp/nice-restore-sc82hehg/android/util/AtomicFile.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/config/RuntimeDiagnostics.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/config/PaymentConfigProtocol.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/config/AnalysisConfigProtocol.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/config/SnsFakeConfigProtocol.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/host/groupbar/GroupBarStore.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/config/PaymentAmountStore.java', '/tmp/nice-restore-sc82hehg/com/nice/mm/runtime/config/TransferRecordStore.java', '/tmp/nice-restore-sc82hehg/RestoreChecks.java', '/tmp/nice-restore-sc82hehg/android/R.java', '/tmp/nice-restore-sc82hehg/android/graphics/Rect.java', '/tmp/nice-restore-sc82hehg/android/graphics/Color.java', '/tmp/nice-restore-sc82hehg/android/graphics/ColorFilter.java', '/tmp/nice-restore-sc82hehg/android/graphics/PixelFormat.java', '/tmp/nice-restore-sc82hehg/android/graphics/Paint.java', '/tmp/nice-restore-sc82hehg/android/graphics/Bitmap.java', '/tmp/nice-restore-sc82hehg/android/graphics/BitmapFactory.java', '/tmp/nice-restore-sc82hehg/android/graphics/Canvas.java', '/tmp/nice-restore-sc82hehg/android/graphics/NinePatch.java', '/tmp/nice-restore-sc82hehg/android/graphics/drawable/Drawable.java', '/tmp/nice-restore-sc82hehg/BubbleRestoreChecks.java', '/tmp/nice-restore-sc82hehg/RestoreValidationChecks.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java']' returned non-zero exit status 1.

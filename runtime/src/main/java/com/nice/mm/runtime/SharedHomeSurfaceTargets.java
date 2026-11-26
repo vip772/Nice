@@ -27,6 +27,7 @@ final class SharedHomeSurfaceTargets {
         return visibility
                         && (owner.equals("home_side_panel") || owner.equals("four_page_immersive"))
                 || binding
-                        && (owner.equals("home_extension") || owner.equals("four_page_immersive"));
+                        && (owner.equals("home_extension") || owner.equals("four_page_immersive")
+                            || owner.equals("home_text_color") && declaring.equals("com.tencent.mm.ui.conversation.o2"));
     }
 }

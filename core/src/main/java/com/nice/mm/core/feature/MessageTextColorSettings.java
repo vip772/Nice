@@ -12,7 +12,7 @@ public final class MessageTextColorSettings {
     public static final String ID = "message_text_color";
     public static final String TITLE = "消息文本颜色";
     public static final String GROUP_ROUTE = "text-color";
-    public static final String GROUP_TITLE = "文本颜色";
+    public static final String GROUP_TITLE = "文本颜色与气泡";
     public static final String ROUTE = GROUP_ROUTE + "/message";
     public static final SettingKey<Boolean> ENABLED = new SettingKey<>(ID + ".enabled", ID,
             Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);

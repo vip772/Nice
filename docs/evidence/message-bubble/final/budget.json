@@ -1,0 +1,12 @@
+{"featuresBefore":34,"featuresAfter":35,"maxCacheBytes":241172480,"totals":{
+"modifyingTargets":{"before":400,"increment":1,"after":401},
+"handles":{"before":1022,"increment":6,"after":1028},
+"ownedHandles":{"before":414,"increment":5,"after":419},
+"observations":{"before":32,"increment":0,"after":32},
+"taskSlots":{"before":58,"increment":0,"after":58},
+"cacheEntries":{"before":21757,"increment":2,"after":21759},
+"cacheBytes":{"before":106528768,"increment":134217728,"after":240746496},
+"capabilityLeases":{"before":42,"increment":1,"after":43},
+"afterTargets":{"before":207,"increment":0,"after":207},
+"scopedTargets":{"before":4,"increment":0,"after":4}
+}}

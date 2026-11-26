@@ -24,6 +24,13 @@ public final class PaymentMediaStore {
         return file;
     }
     public String importDocument(Context context, Uri uri, String extension) throws IOException {
+        return importDocument(context, uri, extension, PaymentBackupArchive.MAX_ATTACHMENT_BYTES, file -> { });
+    }
+    @FunctionalInterface public interface Validator { void validate(File file) throws IOException; }
+    /** Validate staged bytes before immutable publication; existing callers keep their original limit. */
+    public String importDocument(Context context, Uri uri, String extension, long maxBytes, Validator validator) throws IOException {
+        if (maxBytes <= 0 || maxBytes > PaymentBackupArchive.MAX_ATTACHMENT_BYTES) throw new IOException("Media limit");
+        Objects.requireNonNull(validator);
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) throw new IOException("Media requires worker");
         if (!extension.matches("[a-z0-9]{1,10}")) throw new IOException("Invalid media extension");
         if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Media directory unavailable");
@@ -39,12 +46,15 @@ public final class PaymentMediaStore {
                 byte[] block = new byte[8192]; int n;
                 while ((n = input.read(block)) != -1) {
                     total += n;
-                    if (total > PaymentBackupArchive.MAX_ATTACHMENT_BYTES) throw new IOException("Media capacity");
+                    if (total > maxBytes) throw new IOException("Media capacity");
+                    if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Media cancelled");
                     digest.update(block, 0, n); output.write(block, 0, n);
                 }
                 output.getFD().sync();
             }
             if (total == 0) throw new IOException("Empty media");
+            validator.validate(temporary);
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Media cancelled");
             String id = hex(digest.digest()) + "." + extension;
             publish(id, temporary);
             return PREFIX + id;
@@ -75,7 +85,7 @@ public final class PaymentMediaStore {
     static Set<String> referenceIds(Map<String,?> configuration) throws IOException {
         Set<String> result = new TreeSet<>();
         var pattern = java.util.regex.Pattern.compile("nice-media:([a-f0-9]{64}(?:\\.[a-z0-9]{1,10})?)(?![a-zA-Z0-9.])");
-        for (var entry : configuration.entrySet()) if ((entry.getKey().startsWith("auto_redpacket.") || entry.getKey().startsWith("auto_transfer.") || entry.getKey().startsWith("home_extension.home_") || entry.getKey().startsWith("home_side_panel.") || entry.getKey().startsWith("four_page_immersive.")) && entry.getValue() instanceof String text) {
+        for (var entry : configuration.entrySet()) if ((entry.getKey().startsWith("auto_redpacket.") || entry.getKey().startsWith("auto_transfer.") || entry.getKey().startsWith("home_extension.home_") || entry.getKey().startsWith("home_side_panel.") || entry.getKey().startsWith("four_page_immersive.") || entry.getKey().startsWith("message_bubble.")) && entry.getValue() instanceof String text) {
             var matcher = pattern.matcher(text);
             while (matcher.find()) {
                 result.add(matcher.group(1));

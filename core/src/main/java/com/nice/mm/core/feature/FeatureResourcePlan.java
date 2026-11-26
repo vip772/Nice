@@ -8,8 +8,8 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Retain the 98 MiB text-color baseline plus the independent 136 MiB home-bar envelope.
-    public static final long MAX_CACHE_BYTES = 234L * 1024 * 1024;
+    // Preserve 98 MiB baseline, home text 4 MiB, bubbles 128 MiB and home bar 136 MiB.
+    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L) * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)

@@ -1,0 +1,14 @@
+PASS actual ConfigStore raw/ZIP rejects unknown, wrong-policy and trailing presence before writes; non-default config/media preserved; explicit-empty and retired-wish migration retained
+PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution
+Exception in thread "main" java.lang.RuntimeException: Stub!
+	at org.json.JSONTokener.<init>(JSONTokener.java:72)
+	at com.nice.mm.runtime.config.ConfigStore.validatePaymentCollections(ConfigStore.java:411)
+	at com.nice.mm.runtime.config.ConfigStore.restore(ConfigStore.java:514)
+	at BubbleRestoreChecks.reject(BubbleRestoreChecks.java:17)
+	at BubbleRestoreChecks.main(BubbleRestoreChecks.java:34)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_restore_runtime.py", line 72, in <module>
+    subprocess.run(['java', '-cp', cp + ':' + jar, 'BubbleRestoreChecks'], check=True, timeout=45)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-restore-_ft0g1bn:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/join-json-20240303.jar', 'BubbleRestoreChecks']' returned non-zero exit status 1.

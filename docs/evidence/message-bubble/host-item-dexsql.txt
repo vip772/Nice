@@ -1,0 +1,58 @@
++------------------+------+-------------------------------------------------+--------------+
+| class_descriptor | name | descriptor                                      | access_flags |
++------------------+------+-------------------------------------------------+--------------+
+| Lxl5/g;          | h    | Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | 1            |
++------------------+------+-------------------------------------------------+--------------+
++--------+--------+
+| method | callee |
++--------+--------+
++--------+--------+
++-------------------------------------------------+--------------------------------------------------------------------------------------------------------+
+| method                                          | callee                                                                                                 |
++-------------------------------------------------+--------------------------------------------------------------------------------------------------------+
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V                                      |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V                                      |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;->getData()Ljava/util/List;                        |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/util/List;->get(I)Ljava/lang/Object;                                                             |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/Object;->getClass()Ljava/lang/Class;                                                        |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Landroid/view/View;->getTag()Ljava/lang/Object;                                                        |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lkotlin/jvm/internal/o;->f(Ljava/lang/Object;Ljava/lang/String;)V                                      |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lcom/tencent/mm/ui/chatting/viewitems/h0;->setChattingItem(Lcom/tencent/mm/ui/chatting/viewitems/b0;)V |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Landroid/view/View;->setTag(ILjava/lang/Object;)V                                                      |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/System;->currentTimeMillis()J                                                               |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lim/c8;->getMsgId()J                                                                                   |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V                                                 |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lim/c8;->getMsgId()J                                                                                   |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lim/c8;->F0()J                                                                                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lcom/tencent/mm/storage/e9;->getCreateTime()J                                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lcom/tencent/mm/storage/e9;->getType()I                                                                |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lim/c8;->z0()I                                                                                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lim/c8;->N0()Ljava/lang/String;                                                                        |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lim/c8;->D0()J                                                                                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Lcom/tencent/mm/storage/e9;->getCreateTime()J                                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/Object;->hashCode()I                                                                        |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/Object;->hashCode()I                                                                        |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;                                          |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;                         |
+| Lxl5/g;->h(Lvv5/s0;Lvv5/c;IIZLjava/util/List;)V | Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;                                          |
++-------------------------------------------------+--------------------------------------------------------------------------------------------------------+

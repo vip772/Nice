@@ -71,6 +71,7 @@ final class SharedChatBindings {
                 && Arrays.equals(args, new String[]{"vv5.s0", "int", "java.util.List"});
         return feature.equals("message_details") && (item || full || payload)
                 || feature.equals("message_text_color") && full
+                || feature.equals("message_bubble") && item
                 || feature.equals("chat_time_style") && item
                 || feature.equals("anti_recall") && item
                 || feature.equals("mention_extension") && full
@@ -81,8 +82,8 @@ final class SharedChatBindings {
         return switch (feature) {
             case "game_emoji_result", "message_details", "message_forward", "conversation_analysis" -> 0;
             case "home_side_panel", "home_extension", "floating_chat_header", "floating_home_bar" -> 0;
-            case "pinned_groups", "floating_chat_footer" -> 1;
-            case "four_page_immersive", "swipe_quote" -> 2;
+            case "pinned_groups", "floating_chat_footer", "home_text_color" -> 1;
+            case "four_page_immersive", "swipe_quote", "message_bubble" -> 2;
             // The self-recall gate precedes the VoIP success observer on IEvent.e().
             case "remove_restrictions" -> 4;
             default -> 3;

@@ -1,0 +1,13 @@
+INFO  - loading ...
+ERROR - Visitor init failed: ProcessAnonymous
+java.lang.IndexOutOfBoundsException: Index: 0
+	at java.base/java.util.Collections$EmptyList.get(Collections.java:4808)
+	at jadx.core.dex.visitors.ProcessAnonymous.markAnonymousClass(ProcessAnonymous.java:84)
+	at jadx.core.dex.visitors.ProcessAnonymous.init(ProcessAnonymous.java:47)
+	at jadx.core.dex.nodes.RootNode.runPreDecompileStage(RootNode.java:282)
+	at jadx.api.JadxDecompiler.load(JadxDecompiler.java:118)
+	at jadx.cli.JadxCLI.processAndSave(JadxCLI.java:48)
+	at jadx.cli.JadxCLI.execute(JadxCLI.java:36)
+	at jadx.cli.JadxCLI.main(JadxCLI.java:20)
+INFO  - Saving class 'com.tencent.mm.ui.gd' to file '/tmp/nice-home-text-color/gd.java'
+INFO  - done

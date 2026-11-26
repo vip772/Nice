@@ -285,6 +285,8 @@ class MessageTextColorRuntime private constructor(
         val textView = target.textView
         // Hand back only Monet's temporary text/link baseline before capturing source state.
         try {
+            com.nice.mm.runtime.host.bubble.BubbleTextHandoff.yield(view)
+            if (textView !== view) com.nice.mm.runtime.host.bubble.BubbleTextHandoff.yield(textView)
             MonetServices.releaseForeground(view)
             if (textView !== view) MonetServices.releaseForeground(textView)
         } catch (failure: Throwable) {
@@ -1113,6 +1115,7 @@ class MessageTextColorRuntime private constructor(
         itemMethodCache.clear(); itemListFieldCache.clear(); holderRootFieldCache.clear()
         neatViewClassCache.clear(); neatMethodCache.clear(); neatMethodMissCache.clear()
         neatFieldCache.clear(); neatFieldMissCache.clear()
+        com.nice.mm.runtime.host.bubble.BubbleTextHandoff.messageStop(this)
         cleaned = true
     }
     override fun cleanupComplete() = cleaned && resources.drained()
@@ -1125,6 +1128,7 @@ class MessageTextColorRuntime private constructor(
             val owner = MessageTextColorRuntime(context, application, resources)
             context.own(owner)
             context.cache<String, Any>(owner).put("text-color-state", owner, S.STATE_BYTES.toLong())
+            com.nice.mm.runtime.host.bubble.BubbleTextHandoff.messageStart(owner)
             owner.start()
         }
         private val NATIVE_GETTERS = listOf("getMsgId", "getMsgID", "getId", "getType", "getTalker", "getIsSend", "getContent")

@@ -1,0 +1,57 @@
+{
+  "baseline": {
+    "features": 33,
+    "cacheLimit": 102760448,
+    "modifyingTargets": 393,
+    "handles": 1011,
+    "ownedHandles": 412,
+    "observations": 32,
+    "taskSlots": 58,
+    "cacheEntries": 21756,
+    "cacheBytes": 102334464,
+    "capabilityLeases": 42,
+    "afterTargets": 205,
+    "scopedTargets": 4
+  },
+  "current": {
+    "features": 34,
+    "cacheLimit": 106954752,
+    "modifyingTargets": 400,
+    "handles": 1022,
+    "ownedHandles": 414,
+    "observations": 32,
+    "taskSlots": 58,
+    "cacheEntries": 21757,
+    "cacheBytes": 106528768,
+    "capabilityLeases": 42,
+    "afterTargets": 207,
+    "scopedTargets": 4
+  },
+  "delta": {
+    "features": 1,
+    "cacheLimit": 4194304,
+    "modifyingTargets": 7,
+    "handles": 11,
+    "ownedHandles": 2,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 1,
+    "cacheBytes": 4194304,
+    "capabilityLeases": 0,
+    "afterTargets": 2,
+    "scopedTargets": 0
+  },
+  "stateWeightBytes": {
+    "metadata": 2097152,
+    "restoreOwners": 1048576,
+    "keyedCallbacks": 262144,
+    "boundedTraversal": 524288,
+    "weakIndexesAndLRU": 262144
+  },
+  "notes": [
+    "Declared weighted admission, not measured RAM.",
+    "Metadata includes 15 x 256 maps, 1024 aggregate holder fields and bounded native-name payloads.",
+    "Existing independent message, Monet, immersive and extension declarations unchanged; no capability reduced.",
+    "Static callback quotas and deferred cache ownership prevent a second generation escaping outstanding debt."
+  ]
+}

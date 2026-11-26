@@ -531,6 +531,16 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             }
         } } catch (_: RejectedExecutionException) { homeCitiesLoading = false; message = "查询繁忙，请稍后重试。" }
     }
+    fun importBubbleImage(slot: com.nice.mm.core.feature.MessageBubbleSettings.Slot, uri: Uri) {
+        var reference = ""
+        operate("气泡图片已选择", status = false, completed = { update(slot.setting(), reference) }) {
+            val app = getApplication<Application>()
+            reference = com.nice.mm.runtime.config.PaymentMediaStore(app).importDocument(app, uri, "image",
+                com.nice.mm.core.feature.MessageBubbleSettings.MAX_FILE_BYTES) { file ->
+                com.nice.mm.runtime.config.BubbleMediaValidation.validateImage(file)
+            }
+        }
+    }
     fun importHomeMedia(key: com.nice.mm.core.config.SettingKey<String>, uri: Uri, allowVideo: Boolean) {
         require(key in listOf(com.nice.mm.core.feature.HomeExtensionSettings.HOME_EXTENSION_PHOTO,
             com.nice.mm.core.feature.HomeExtensionSettings.HOME_CALENDAR_BACKGROUND,

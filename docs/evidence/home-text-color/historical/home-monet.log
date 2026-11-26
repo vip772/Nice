@@ -1,0 +1,16 @@
+/root/Nice/scripts/fixtures/homecolor/HomeMonetChecks.java:62: error: method setTag in class View cannot be applied to given types;
+                text.setTag("nickname_tv");text.setText("native fixture title");text.setTextColor(0xff000000);row.addView(text);c.root.addView(row);
+                    ^
+  required: int,Object
+  found:    String
+  reason: actual and formal argument lists differ in length
+1 error
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_home_text_color_monet.py", line 52, in <module>
+    args.work.mkdir(parents=True,exist_ok=True);run(args.work,args.message_work)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_home_text_color_monet.py", line 42, in run
+    subprocess.run(['javac','--release','17','-cp',cp,'-d',str(work),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-cp', '/tmp/nice-home-monet-resume-work:/tmp/nice-home-color-resume-work/sdk:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar', '-d', '/tmp/nice-home-monet-resume-work', '/root/Nice/scripts/fixtures/homecolor/HomeMonetChecks.java']' returned non-zero exit status 1.

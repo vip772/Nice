@@ -1,0 +1,21 @@
+runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt:974:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+/tmp/nice-message-bubble/integration/bubble/src/android/view/View.java:167: error: method getPaddingTop() is already defined in class View
+    public int getPaddingTop() {return padTop;}
+               ^
+/tmp/nice-message-bubble/integration/bubble/src/android/view/View.java:169: error: method getPaddingBottom() is already defined in class View
+    public int getPaddingBottom() {return padBottom;}
+               ^
+Note: /tmp/nice-message-bubble/integration/bubble/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+2 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_message_bubble.py", line 42, in <module>
+    if a.reuse_message_work:run(a.reuse_message_work,True)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/Nice/scripts/check_message_bubble.py", line 34, in run
+    subprocess.run(['javac','--release','17','-cp',cp,'-d',str(extra),*map(str,paths)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-cp', '/tmp/nice-message-bubble/integration/bubble:/tmp/nice-message-bubble/integration/textcolor:/tmp/nice-message-bubble/integration:/tmp/nice-message-bubble/integration/sdk:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/usr/lib/android-sdk/platforms/android-36/android.jar', '-d', '/tmp/nice-message-bubble/integration/bubble', '/tmp/nice-message-bubble/integration/bubble/src/android/R.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/Rect.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/Color.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/ColorFilter.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/PixelFormat.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/Bitmap.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/BitmapFactory.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/Canvas.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/NinePatch.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/Paint.java', '/tmp/nice-message-bubble/integration/bubble/src/android/graphics/drawable/Drawable.java', '/tmp/nice-message-bubble/integration/bubble/src/android/view/View.java', '/tmp/nice-message-bubble/integration/bubble/src/android/widget/TextView.java', '/tmp/nice-message-bubble/integration/bubble/src/android/content/res/ColorStateList.java', '/tmp/nice-message-bubble/integration/bubble/src/android/content/res/Resources.java', '/tmp/nice-message-bubble/integration/bubble/src/android/net/Uri.java', '/tmp/nice-message-bubble/integration/bubble/src/android/content/ContentResolver.java', '/tmp/nice-message-bubble/integration/bubble/src/com/tencent/mm/ui/chatting/viewitems/BubbleHolder.java', '/tmp/nice-message-bubble/integration/bubble/src/com/nice/mm/runtime/BubbleItem.java', '/tmp/nice-message-bubble/integration/bubble/src/com/tencent/mm/ui/widget/MMNeat7extView.java', '/root/Nice/scripts/fixtures/bubble/runtime/MessageBubbleChecks.java']' returned non-zero exit status 1.

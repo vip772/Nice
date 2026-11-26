@@ -495,7 +495,16 @@ public final class ConfigStore {
         BufferedInputStream buffered = new BufferedInputStream(input);
         buffered.mark(4); int first = buffered.read(); int second = buffered.read(); buffered.reset();
         if (first != 0x50 || second != 0x4b) {
-            replaceConfiguration(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(buffered), true));
+            var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(buffered), true);
+            PaymentMediaStore media = new PaymentMediaStore(context);
+            var bubbleConfiguration = new HashMap<String, Object>();
+            restored.forEach((key, value) -> {
+                if (key.startsWith("message_bubble.")) bubbleConfiguration.put(key, value);
+            });
+            var bubbleAttachments = media.referenced(bubbleConfiguration);
+            for (var attachment : bubbleAttachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+            BubbleMediaValidation.validateReferences(restored, bubbleAttachments);
+            replaceConfiguration(restored);
             return;
         }
         File staging = new File(context.getCacheDir(), "payment-restore-" + UUID.randomUUID());
@@ -507,6 +516,9 @@ public final class ConfigStore {
             PaymentMediaStore media = new PaymentMediaStore(context);
             if (!PaymentMediaStore.referenceIds(restored.configuration()).equals(restored.attachments().keySet()))
                 throw new IOException("Archive attachments do not match configuration");
+            // Stage validation runs before publication and outside the shared media lock.
+            for (var attachment : restored.attachments().entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+            BubbleMediaValidation.validateReferences(restored.configuration(), restored.attachments());
             synchronized (PaymentMediaStore.LOCK) {
                 List<String> published = new ArrayList<>();
                 try {

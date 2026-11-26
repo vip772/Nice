@@ -1,0 +1,303 @@
+PASS homepage colors: source grammar/native defaults, independent activation, backup/migration, catalog and 7+2 target/4MiB declaration
+PASS system time style default off, three modes, complete backup/restore, old backup defaults, validation and catalog
+PASS floating extension: 14 registered settings, numeric/type/layout validation, complete persistence/backup and old-config restore, four independent activation states, search/routes
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS two features/four independent default-off switches, 16 states, complete local/backup restore, legacy migration, search and no plus-menu setting
+PASS analysis default-off/catalog, 14 settings local/backup round-trip, two secret exclusions, prior-schema migration, capacities and settings-only no-hook-reinstall
+PASS SNS wire malformed/duplicate/UTF8/unknown field preservation; timeline/profile literal-safe and idempotent SQL transformations, disjoint-table pass-through
+PASS 100 deterministic close/cancel handoffs: no queued work after close, both futures cancelled, zero queue/owner residue
+PASS real executor dequeue-before-run: cancellation releases unclaimed task, late run executes no body
+PASS non-cooperative running work retains charge/reopen gate; queued cancellation does not cancel independent owner
+PASS Future completion before run-finally retains task ownership and original failure
+PASS task self-close and executor rejection: no deadlock, queued body blocked, no leaked reservation
+PASS pinned group default-off metadata/catalog, five complete backup settings, old Nice migration and numeric/text capacity bounds
+PASS: three SNS fake features default off, searchable, independent, fully backed up and migrated
+PASS side/immersive default-off, unique metadata, finite numeric limits, full backup/local roundtrip, old-schema migration and independent home weather
+PASS homepage default-off/catalog, eight-contact limits, attachment safety, all-settings local/backup roundtrip and previous schema migration
+PASS one-key termination default-off, activation/count, local/backup roundtrip and previous schema migration
+PASS game result default-off activation/count/search, all 72 mode/result combinations, full persistence/backup and previous Nice schema migration
+PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation
+PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, search catalog, logging and SNS defaults/persistence/backup/migration
+PASS: full control mailbox, reserved refresh/close, FIFO, coalescing, explicit rejection, failure isolation, reentrant refresh, idle close
+PASS: shared task saturation/cancel/reopen, hook dedup/isolation/late callback/unhook poison/install rollback, weighted cache isolation/release
+PASS 128 feature declarations/registry generations and independent partitions; undeclared/duplicate/envelope refusal; 1024-setting persistence/backup round-trips; cross-cache entry quotas; capability final/orphan cleanup retry; unsupported state; lock-free native install/close race and failed unhook retry. No native Hook/performance acceptance
+PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip
+PASS custom balance: source amount rules, all eight switch combinations, one catalog entry, nine-key backup round-trip, old backup defaults, invalid and corrupt input rejection
+PASS profile settings: five independent activators, ten backup settings, previous-version migration, Unicode tails, colors, validation and search
+PASS message details settings: default off, fourteen complete backup settings, three positions, previous-version migration, capacity validation and search
+PASS message text colour settings: default off, five INCLUDE settings, normalization, backup/migration, catalog and declared budget
+PASS all six media settings: default-off, searchable routes, INCLUDE, full codec backup/persistence roundtrip, four enabled catalog entries, prior-schema migration and corrupt/capacity validation
+PASS swipe default off, two independent switches, searchable route, INCLUDE backup/persistence and prior-schema migration
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse
+PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations
+PASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race
+PASS: keyed callbacks replacement, rejection, stale callbacks, cleanup and running-generation budget
+PASS: retired wish local/backup decode preserves other settings, rejects retired writes and invalid data
+PASS: production reply capacity two-owner 64-chain/4MiB bounds, independent 32-chain/2MiB quotas, both release orders and byte-rejection count rollback
+PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge
+PASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation
+PASS: statistics source identity, counters, integer arithmetic, local persistence and backup exclusion
+PASS: statistics refusal/conflict recovery, bounded timed retries, ambiguous counter no-repeat, idempotent amount retry, stale/duplicate receipts, close and capacities
+PASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close
+PASS plugin default-off selection/config backup, UTF8 catalog, symlink escape, size/entry/process/encoding refusal
+PASS plugin display order/config backup and exact old startup migration; full ZIP/Dex/So/empty directory, links/traversal/count/size/cancellation refusal, existing output preservation and safe recursive deletion
+PASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)
+PASS: production host session missing/dead/restart token, 20 death cycles, early resume/touch rejection, stale callback isolation, idempotent unlink, task-root removal vs child finish, recreation
+PASS: javac parsed 42 actual payment Java sources; no type or host integration verification
+PASS member-title core defaults, rules, Unicode, ARGB, bounded codec and config backup
+PASS member-title roomdata roles, malformed inputs, capacity and immutable result
+PASS member-title Bundle fields, per-member compare-and-merge, disabled rejection, reset and backup
+PASS production shared writes on nine targets and 720 reopen sequences; pinned then title, native once, rejection, in-flight close and retry
+PASS real Monet policy: neutral chrome/containers, independent tint/link switches, alpha, semantic/media protection and paired bubble foregrounds
+PASS production Drawable adapter compiles against Android SDK
+PASS actual MonetDrawableTheme: 12 cases (including three selector variants)
+PASS actual MonetDrawableTheme: Android 8.1 int[] gradient contract
+SDK signatures and JVM Drawable properties passed. Android ART and rendering remain unverified.
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS module native background/policy parity: 96768 cases; 2 seeds, AUTO/LIGHT/DARK x light/dark uiMode, 16 gates, 56 RGBs, 9 alphas and transport
+PASS module theme snapshot, source, mode, gates, alpha, contrast and launch transport
+PASS production Monet foreground handoff: 80 enable/close order cycles, explicit text/link protection, rejoin and failed setter retry; renderer tested separately
+PASS Monet diagnostic opt-in, expiry, normal control, apply, native write, restore, reserved surface slots and independent caps
+PASS live settings return, stopped-window callback and cross-window queue compaction
+PASS same-palette multi-window configuration, late native rewrite, bounded refresh and stopped-window exclusion
+PASS search-entered ChattingUI, chat bubble and profile multi-window recovery
+PASS real Monet owner/core: native-dispatch doubles, 31 modifiers/26 successful observers, state lists, embedded-content and module-root protection, handoff both orders, bar icon masks/foreign writes/partial rollback, 24 enable cycles, config/night/palette, custom/pre12 idle, late callbacks, weighted cache refusal/recovery, bounded traversal/queue, install/cleanup failures/reopen gate
+PASS window repair: startup window retains native colors
+Window probe [resume]: decor=Application/fff5f4fe middle=ContextWrapper/fffaf9ff childBg=fffaf9ff,fffaf9ff,fffaf9ff; hooks=57 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fff5f4fe middle=Application/fffaf9ff childBg=fffaf9ff,fffaf9ff,fffaf9ff; hooks=57 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+Journal probe: children=1161 bytes=8704/4194304 entries=7 rejected=0 tail=fffaf9ff/ff1d1c23
+PASS no-op labels, empty containers and untinted images leave room for the last eligible view under 4 MiB
+PASS exact 3180 direct-paint controls: MMSwitch state/click/enabled, Neat canvas/wrapper, WeImage, opaque bitmap exclusions and reversible close
+PASS trusted 3180 incoming/outgoing NinePatch selector clones, chat boundary, shared-template identity, padding, contrast and native restoration
+PASS independent chat resources, stopped-window completion, context replacement and direct-route coexistence
+PASS 20 Me fill cases: light/dark, exact list hierarchy, padding, both handoff orders and native restore
+PASS WeChat 3180 rounded receive/send bubbles: light/dark, fractional DPI, rebind, exclusions and restore
+PASS Me story light/dark layers, both bands, null transition and immersive handoff
+PASS verified payment and general card skins, artwork and native rebind/restore
+PASS chat layout full batch, consumed roots, no duplicate pre-draw scan and late setters
+PASS attached, shown chat rows prepare before viewport entry, ordinary clipping stays event-driven
+PASS layout quota refusal writes zero rows, retains the root without polling and retries all rows after release
+PASS real chat fallback ImageView content, opaque wallpaper protection and image handoff suspend/resume/compare restoration
+PASS native TabIconView paint filters, one-call reload, stable repeated-resume identity and compare restoration without bitmap mutation
+PASS exact native chat/actionbar successful repaint signals preserve host input and execute queued rendering without resource loads
+PASS native navigation light/dark, zero-area, left/right geometry, icon pairing and compare restoration
+PASS8 real Monet navigation-background handoffs: enable/close orders, C-only claim, status isolation, native later writes and recoloring baseline
+PASS ColorDrawable in-place native rewrite refresh and color-aware compare restoration preserve later host writes
+First draw themed rows: 120/120
+PASS direct color/drawable/null row rewrites before draw without Activity resume
+PASS detached descendant retirement over 80 retained holders; journal returns to baseline
+PASS clipped, scrolling, stopped/resumed windows without idle polling
+PASS actual title layers, controller bypass, both handoff orders and failed detached restore ownership
+PASS 60 failed retirements terminate, quota rejection never paints a prefix, and clipped overflow responds to layout
+PASS null-current StateListDrawable fails closed without Monet crash
+PASS text color mapping cache invalidates on native background and role changes
+PASS cold launcher/decor-context and active chat windows before bootstrap; foreign window rejected
+PASS 120 semantic rows / 24 repeated writes: zero temporary journal states or queued work
+PASS 24 cached-row detach/rebind cycles and immediate reattachment without unrelated journal scans
+PASS 64 dirty bubble roots coalesce within the chat subtree and leave unrelated content unvisited
+PASS 64 clipped roots retain viewport entry coverage without unrelated full-window scans
+PASS chat canvas in-place native color updates, retint and compare-only restoration
+PASS 80 repeated setters reuse mapping and preserve semantic updates
+PASS 24 raw recycler attach/detach cycles: synchronous paired color, targeted recovery, no growth
+PASS translucent system bars, late opaque native update and latest-baseline restoration
+PASS partial Neat/background/title writes preserve rollback and native failure diagnostics
+PASS GONE-only clip overflow: 120 scroll events schedule zero work, layout visibility change still themes
+PASS 24 entries x two listener orders, first draw paired colors, 120 clean frames without scans
+PASS 24 hidden-cache entries x two hidden-frame modes without another layout, attach or Activity resume
+PASS late completion quota refusal: no prefix, no polling, actual layout retries
+PASS native cancellation, foreign observer and stopped-window frame isolation
+PASS plus panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close
+PASS emoji panel: 24 shows x three dispatch phases, adapter children, image preservation, stable frames and close
+PASS plus late child visibility: hidden on first scan, recolored after native VISIBLE event
+PASS emoji late child visibility: hidden on first scan, recolored after native VISIBLE event
+PASS merged clipped-ancestor plus path: 20 lifecycles, hidden/sibling isolation, stable frames, close
+PASS merged clipped-ancestor emoji path: 20 lifecycles, hidden/sibling isolation, stable frames, close
+PASS 1000 non-chat attaches: at most three total parent reads, zero window probes or color journal growth
+PASS panel scope/stopped/quota/event-only retry/native later-write boundaries and unrelated attach budget
+PASS stale-visible direct attach: 24 entries; JVM display-list input ordering, not pixels
+PASS late OnDraw writes and native exception identity; JVM inputs, not HWUI pixels
+PASS RecyclerView/AdapterView, RecyclerView subclass and adapter direct attach paint before first draw and restore on close
+PASS WcPayKeyboard normal/single-action visibility queues dialog subtree and restores on removal; adapter-index overflow and system-bars-only gate covered
+PASS 20 deferred-attachment dialog/popup cycles, independent cleanup, adapter rebinds, wallet keyboard visibility and native removal failures
+PASS background/foreground tint ownership transfer, clear and replaced-leaf restoration
+PASS direct canvas source/in-place writes and partial setter restoration
+PASS worker media/main-thread shape invalidation overlap and 120 media-only events without scans
+PASS light/dark tinted controls, paired foregrounds and vector-to-media source restoration
+PASS light/dark off-window entry recordings: both bubble sides, cached translation reveal, hidden/detached/sibling protection and 120 clean frames
+PASS light/dark 24 reopen/fast-recycle and new/history insert cycles; paired roles, retirement and native restore
+PASS translated-entry quota refusal: zero prefix, no polling and real-event retry
+PASS friend-profile native/forced light/dark: both background bands, text/icon contrast, VAS-like application contexts, image/custom-color protection, story switch and restore
+PASS XML exact sources, unrelated resource/body/ancestor/selector/filter rejection, late native replacement and close
+PASS cached patch provenance across template replacement, native cloning/fullscreen and successful resource writes
+PASS 2048 weak source bound, declared cache charge, refusal/retry and close release
+PASS missing application/window template snapshots fail closed or use verified application provenance
+PASS mutable Android Theme key keeps identical resource snapshot lookup stable
+PASS real owner decodes, native Theme mutates before main publication, both bubbles color, direct route coexists and close releases resources
+PASS bubble-source regressions on real production owner, explicit host/Android doubles; device fix acceptance remains pending
+PASS 24 profile/transparent/preference native reuses, scope/unknown protection, handoff, palette change and cleanup
+PASS 24 cached card rebinds, selector state semantics, outside-chat/unknown/filter rejection and close
+PASS one shared 2048-source bound and declared total cache charge across profile/cards/bubbles
+PASS AOSP instance alpha/level on native clone, later native writes, handoff/resume and close
+PASS SURFACE-to-Story/card first conflicts, already owned rollback, both selector orders and missing-first UNKNOWN priority
+PASS verified resource identity reuse: profile/story/preference/card, exact scope, native filters, handoff, palette and close; ART/pixels pending
+stopped profile after unrelated ha.p0: bg=ffededed watches=0 resumes=2/2
+PASS lifecycle unrelated-stopped
+own stopped-visible config: bg=fff5f4fe watches=1 other=ffededed
+PASS lifecycle own-window-config
+attached exit destroyed=false: attached=true shown=true bg=fff5f4fe tags=2
+attached exit destroyed=false: attached=true shown=true bg=fff5f4fe tags=2
+attached exit destroyed=true: attached=true shown=true bg=fff5f4fe tags=2
+attached exit destroyed=true: attached=true shown=true bg=fff5f4fe tags=2
+PASS lifecycle attached-exit
+resume off-window recording=ffdfd8ff revealed=ffdfd8ff tags=2
+PASS lifecycle resume-recording
+PASS160 exact ChatFooter first recordings: light/dark, bubbles on/off, direct/wrapped clipped mount, no native layout; hidden/sibling isolation, 120 clean frames and close
+PASS direct clipped p6x/d9e native background writes after mount-hint consumption, old drawable recovery and latest close
+PASS8 consumed-mount Footer native writes merged into clipped ancestors: both event orders, light/dark, bubbles gates, sibling isolation and clean-frame idle
+PASS footer first recording with bubbles off and 5000 clipped message rows without spending the probe on rows
+PASS footer first-record detached/outside-chat/hidden-parent/foreign-parent/wrong-host/stopped-window boundaries
+PASS footer shared 4MiB whole-batch refusal, no polling, native-event retry and close
+PASS footer mount discovery/path and color walk share the existing 4096-node cap
+PASS footer light/dark, 24 enable/close cycles, four native p4 branch modes, input fill/stroke and old background replacement
+PASS footer Paint.setColor realistic ARGB, native animation alpha and latest-alpha close
+PASS footer unknown fills/IDs, native tint/filter and compare-restore isolation
+PASS 24 same-View p4/v1 ID switches, mutually exclusive paid snapshots and final close
+PASS shared 4MiB admission denial, later native retry, failed input close retains paid snapshot and lifecycle recovery
+cached mount standalone=false wrapped=false cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=false cycle=23 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=false wrapped=true cycle=23 first=ffdfd8ff layouts=1/1
+PASS cached direct/wrapped mounts, 24 reuses and stable frames: Launcher ordinary container
+cached mount standalone=true wrapped=false cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=false cycle=23 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=0 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=1 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=2 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=3 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=4 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=5 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=6 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=7 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=8 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=9 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=10 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=11 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=12 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=13 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=14 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=15 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=16 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=17 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=18 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=19 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=20 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=21 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=22 first=ffdfd8ff layouts=1/1
+cached mount standalone=true wrapped=true cycle=23 first=ffdfd8ff layouts=1/1
+PASS cached direct/wrapped mounts, 24 reuses and stable frames: ChattingUI jmc
+PASS two shown lists, hidden/detached/unknown scope and window isolation
+PASS mount quota admission, no polling, real-event retry and close
+PASS mount probe and color scan share the 4096-node hard limit
+ordinary group-row childCountReads=2
+PASS 24 normal group-row additions use one color walk and no extra message-tree mount probe
+PASS exact background colour ownership, native Paint/filter/tint priority, every selector leaf, bounded refusal and cleanup; ART/pixels pending
+before actual detach destroyed=false finishing=false bg=fff5f4fe tags=2 watches=1
+actual detach destroyed=false finishing=false bg=ffededed tags=0 watches=0 bytes=2048/2048
+before actual detach destroyed=true finishing=false bg=fff5f4fe tags=2 watches=1
+actual detach destroyed=true finishing=false bg=ffededed tags=0 watches=0 bytes=2048/2048
+before actual detach destroyed=false finishing=true bg=fff5f4fe tags=2 watches=1
+actual detach destroyed=false finishing=true bg=ffededed tags=0 watches=0 bytes=2048/2048
+PASS deferred close, listener removal failure and explicit cleanup retry
+PASS 24 actual detach/re-add operations before retirement, no lost baseline
+PASS 32 shared roots, safe watcher refusal and next-control bounded fallback
+PASS exact old/new Window system-bar identities and different native baselines
+PASS ordinary stop remains independent of removed/finishing exit windows
+PASS weak Activity expiry keeps exit frames and actual detach releases exact root/bar ownership
+PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified
+Production sources: working tree
+PASS category/search/enabled/direct route, single page scroll, independent dialog and draft/switch source contracts
+PASS 80 cross-owner enable/close order cycles, same-owner double leases, host-once and latest successful native baseline
+PASS pinned-only without global hook, one/two wrapper chains, requested visibility values and per-entry nested native dispatch
+PASS before/after native failures, partial hide/restore, last-owner retry and comparison-only recovery
+PASS fixed row/owner capacities, rejection without prefix/eviction and 120 stable ensures without setter work
+PASS exact row class/id boundaries, unrelated setters, main-thread ownership and weak-view entry shape
+PASS exact list/recycler TaskBar ownership, layout rejection, wrapper transitions and fixed title isolation
+PASS actual HomeScrollTitleSuppression helper; native interception, pixels and device performance remain unverified
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS: XML, application identity and initial source boundary guardrails
+PASS: no launcher or LSP settings entry, retired sample feature

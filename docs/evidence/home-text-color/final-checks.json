@@ -1,0 +1,124 @@
+{
+  "project": {
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 118.17,
+    "log": "docs/evidence/home-text-color/checks/final-project.log"
+  },
+  "home": {
+    "command": [
+      "python3",
+      "scripts/check_home_text_color.py",
+      "--work",
+      "/tmp/nice-home-text-color/final-graph"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 235.632,
+    "log": "docs/evidence/home-text-color/checks/final-home.log"
+  },
+  "home-monet": {
+    "command": [
+      "python3",
+      "scripts/check_home_text_color_monet.py",
+      "--message-work",
+      "/tmp/nice-home-text-color/final-graph",
+      "--work",
+      "/tmp/nice-home-text-color/final-monet"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 37.485,
+    "log": "docs/evidence/home-text-color/checks/final-home-monet.log"
+  },
+  "sdk": {
+    "command": [
+      "env",
+      "NICE_PAYMENT_RUNTIME_CHECKS=1",
+      "python3",
+      "scripts/check_payment_joint_sdk.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 149.061,
+    "log": "docs/evidence/home-text-color/checks/final-sdk.log"
+  },
+  "compose": {
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 115.273,
+    "log": "docs/evidence/home-text-color/checks/final-compose.log"
+  },
+  "home-extension": {
+    "command": [
+      "python3",
+      "scripts/check_home_extension.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 179.806,
+    "log": "docs/evidence/home-text-color/checks/final-home-extension.log"
+  },
+  "source": {
+    "command": [
+      "python3",
+      "scripts/check_home_text_color_source.py",
+      "--output",
+      "docs/evidence/home-text-color/source-diff.json"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 0.473,
+    "log": "docs/evidence/home-text-color/checks/final-source.log"
+  },
+  "monet": {
+    "command": [
+      "python3",
+      "scripts/check_monet.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 33.565,
+    "log": "docs/evidence/home-text-color/checks/final-monet.log"
+  },
+  "immersive": {
+    "command": [
+      "env",
+      "NICE_CHAT_WORK=/tmp/nice-home-text-color/final-immersive",
+      "python3",
+      "scripts/check_immersive_first_chat.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 150.439,
+    "log": "docs/evidence/home-text-color/checks/final-immersive.log"
+  },
+  "sharing": {
+    "command": [
+      "python3",
+      "scripts/check_monet_tab_sharing.py",
+      "--work",
+      "/tmp/nice-home-text-color/final-immersive"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 8.454,
+    "log": "docs/evidence/home-text-color/checks/final-sharing.log"
+  },
+  "home-side": {
+    "command": [
+      "python3",
+      "scripts/check_home_side.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 0.822,
+    "log": "docs/evidence/home-text-color/checks/final-home-side.log"
+  },
+  "budget": {
+    "command": [
+      "python3",
+      "/tmp/nice-home-text-color/budget-report.py"
+    ],
+    "returnCode": 0,
+    "elapsedSeconds": 14.426,
+    "log": "docs/evidence/home-text-color/checks/final-budget.log"
+  }
+}
