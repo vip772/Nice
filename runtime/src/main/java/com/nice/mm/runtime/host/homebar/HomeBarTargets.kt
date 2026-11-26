@@ -110,8 +110,6 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
     val launcherHome = method(launcherType, "getHomeUI", homeType)
     val homeMainTab = method(homeType, "getMainTabUI", mainTabType)
     val pagerCurrent = method(pagerType, "getCurrentItem", Integer.TYPE)
-    val pagerSet = method(pagerType, "setCurrentItem", Void.TYPE, Integer.TYPE, java.lang.Boolean.TYPE)
-    val pagerSetNotify = method(pagerType, "setCurrentItemNotify", Void.TYPE, Integer.TYPE, java.lang.Boolean.TYPE)
 
 
     val pageScrolled = method(adapterType, "onPageScrolled", Void.TYPE, Integer.TYPE, java.lang.Float.TYPE, Integer.TYPE)

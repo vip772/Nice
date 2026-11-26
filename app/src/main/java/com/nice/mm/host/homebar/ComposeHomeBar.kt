@@ -9,9 +9,9 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -44,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -145,7 +147,7 @@ class ComposeHomeBar private constructor(
                 clipToPadding = false
                 setContent {
                     // Material3 accessibility strings belong to the module APK. Platform APIs,
-                    // windows and the gravity sensor still use the real host Activity context.
+                    // windows still use the real host Activity context.
                     CompositionLocalProvider(
                         LocalResources provides moduleResources,
                         LocalLifecycleOwner provides this@ComposeHomeBar,
@@ -278,10 +280,14 @@ class ComposeHomeBar private constructor(
             Density(baseDensity.density * scale, baseDensity.fontScale)
         }
         val dark = isSystemInDarkTheme()
-        val icons = remember(configuration.nativeIcons(), dark) {
+        val icons = remember(configuration.nativeIcons(), dark, theme) {
             try {
-                if (configuration.nativeIcons()) tabs.associate { tab ->
-                    tab.logicalIndex() to readNativeIcons(requireNotNull(tab.nativeIcon()), resources)
+                if (configuration.nativeIcons()) NativeIconBitmaps(resources).use { owned ->
+                    val result = tabs.associate { tab ->
+                        tab.logicalIndex() to readNativeIcons(requireNotNull(tab.nativeIcon()), owned)
+                    }
+                    owned.commit()
+                    result
                 } else emptyMap()
             } catch (failure: Throwable) {
                 callbacks.failure(failure)
@@ -299,14 +305,25 @@ class ComposeHomeBar private constructor(
             }
         }
         if (icons == null) return
-        val background = if (dark) Color(0xFF191919) else Color(0xFFF7F7F7)
-        val active = if (configuration.nativeIcons()) {
-            icons.getValue(tabs.first().logicalIndex()).activeColor
-        } else MaterialTheme.colorScheme.primary
-        val inactive = if (dark) Color(0xFF999999) else Color(0xFF181818)
+        val monetColors = theme?.colorsFor(dark)
+        val palette = homeBarColors(
+            nativeIcons = configuration.nativeIcons(),
+            surfaces = monetColors?.surfaces() == true,
+            accents = monetColors?.accents() == true,
+            text = monetColors?.text() == true,
+            background = if (dark) 0xFF191919.toInt() else 0xFFF7F7F7.toInt(),
+            nativeActive = icons[tabs.first().logicalIndex()]?.activeColor?.toArgb() ?: 0,
+            nativeInactive = if (dark) 0xFF999999.toInt() else 0xFF181818.toInt(),
+            primary = MaterialTheme.colorScheme.primary.toArgb(),
+            surface = MaterialTheme.colorScheme.surface.toArgb(),
+            onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant.toArgb(),
+        )
+        val active = Color(palette.active)
+        val container = Color(palette.container)
+        val inactive = Color(palette.inactive)
         if (!configuration.floating()) {
             CompositionLocalProvider(LocalDensity provides scaledDensity) {
-                NavigationBar(Modifier.fillMaxWidth().height(56.dp), containerColor = background) {
+                NavigationBar(Modifier.fillMaxWidth().height(56.dp), containerColor = container) {
                     tabs.forEachIndexed { index, tab ->
                         val selected = index == snapshot.selectedIndex()
                         val next = index == snapshot.selectedIndex() + 1
@@ -326,7 +343,7 @@ class ComposeHomeBar private constructor(
                             icon = {
                                 TabBadge(tab.logicalIndex(), snapshot) {
                                     Crossfade(filled, animationSpec = tween(200), label = "homeBarIcon") {
-                                        TabIcon(tab, it, tint, icons)
+                                        TabIcon(tab, it, tint, icons, if (it) palette.tintNativeActive else palette.tintNativeInactive)
                                     }
                                 }
                             },
@@ -369,17 +386,17 @@ class ComposeHomeBar private constructor(
                             scaleY = scaleX
                         },
                     mode = if (configuration.backdrop()) FloatingBottomBarMode.LiquidGlass else FloatingBottomBarMode.None,
-                    colors = FloatingBottomBarDefaults.colors(background, active, inactive, active),
+                    colors = FloatingBottomBarDefaults.colors(container, active, inactive, active),
                     onSelectedTabTap = { index -> if (tabs[index].logicalIndex() == 0) select(index, selected = true) },
                     onTabLongPress = { index -> if (tabs[index].logicalIndex() == 2) longPress(index) else false },
                     liquidGlassBlurRadius = configuration.blurRadius().coerceIn(0, 40).dp,
-                    dynamicGravityHighlight = configuration.gravityHighlight(),
                     renderResources = resources,
                     iconContent = { tab, index, previewSelected ->
                         val selected = if (configuration.nativeIcons()) previewSelected else index == snapshot.targetIndex()
                         TabBadge(tab.logicalIndex(), snapshot) {
                             Crossfade(selected, animationSpec = tween(200), label = "homeBarFloatingIcon") {
-                                TabIcon(tab, it, androidx.compose.material3.LocalContentColor.current, icons)
+                                TabIcon(tab, it, androidx.compose.material3.LocalContentColor.current, icons,
+                                    if (it) palette.tintNativeActive else palette.tintNativeInactive)
                             }
                         }
                     },
@@ -411,10 +428,11 @@ class ComposeHomeBar private constructor(
     }
 
     @Composable
-    private fun TabIcon(tab: HomeBarUi.Tab, filled: Boolean, tint: Color, icons: Map<Int, NativeIcons>) {
+    private fun TabIcon(tab: HomeBarUi.Tab, filled: Boolean, tint: Color, icons: Map<Int, NativeIcons>, tintNative: Boolean) {
         if (configuration.nativeIcons()) {
             val images = icons.getValue(tab.logicalIndex())
-            Image(if (filled) images.filled else images.outlined, tab.label(), Modifier.size(24.dp))
+            Image(if (filled) images.filled else images.outlined, tab.label(), Modifier.size(24.dp),
+                colorFilter = if (tintNative) ColorFilter.tint(tint) else null)
         } else {
             Icon(symbol(tab.logicalIndex(), filled), tab.label(), tint = tint)
         }
@@ -458,7 +476,7 @@ private fun Modifier.onHomeBarLongPress(block: () -> Unit): Modifier = pointerIn
 private data class NativeIcons(val outlined: ImageBitmap, val filled: ImageBitmap, val activeColor: Color)
 
 /** The host's own drawing and color filter provide the exact native icon snapshots. */
-private fun readNativeIcons(icon: View, resources: RenderResources): NativeIcons {
+private fun readNativeIcons(icon: View, resources: NativeIconBitmaps): NativeIcons {
     val fields = icon.javaClass.declaredFields.onEach { it.isAccessible = true }
     val bitmaps = fields.filter { it.type == Bitmap::class.java }.map { it.get(icon) as Bitmap }
     val width = bitmaps.maxOf { it.width }
@@ -474,7 +492,7 @@ private fun readNativeIcons(icon: View, resources: RenderResources): NativeIcons
         draw.invoke(icon, Canvas(bitmap))
         return bitmap.asImageBitmap()
     }
-    return try {
+    try {
         val outlined = render(0)
         val activePaint = paints.single { it.alpha == 0 }
         val swatch = resources.bitmap(1, 1)
@@ -486,7 +504,8 @@ private fun readNativeIcons(icon: View, resources: RenderResources): NativeIcons
             })
             activeColor = Color(swatch.getPixel(0, 0))
         } finally { resources.recycle(swatch) }
-        NativeIcons(outlined, render(255), activeColor)
+        val filled = render(255)
+        return NativeIcons(outlined, filled, activeColor)
     } finally {
         focusAlpha.setInt(icon, originalAlpha)
         paints.forEachIndexed { index, paint -> paint.alpha = paintAlphas[index] }

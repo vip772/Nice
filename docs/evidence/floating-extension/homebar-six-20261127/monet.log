@@ -1,0 +1,4 @@
+Production sources: working tree
+PASS monet: nine independent backup settings, defaults/validation/migration, 1050 light/dark palettes, contrast, system roles and immutable inputs
+PASS module native background/policy parity: 96768 cases; 2 seeds, AUTO/LIGHT/DARK x light/dark uiMode, 16 gates, 56 RGBs, 9 alphas and transport
+PASS module theme snapshot, source, mode, gates, alpha, contrast and launch transport

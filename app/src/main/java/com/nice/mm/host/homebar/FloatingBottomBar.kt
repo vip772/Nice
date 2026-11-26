@@ -89,13 +89,8 @@ import top.yukonga.miuix.kmp.blur.highlight.LightPosition
 import top.yukonga.miuix.kmp.blur.highlight.LightSource
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.sensor.DeviceTilt
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.sign
-import kotlin.math.sin
-import kotlin.math.sqrt
 import androidx.compose.material3.LocalContentColor as M3LocalContentColor
 
 private val LocalFloatingBottomBarContentColor = staticCompositionLocalOf { Color.Unspecified }
@@ -152,47 +147,7 @@ private val iosIndicatorSpecular: Highlight = Highlight(
     ),
 )
 
-// Mirrors miuix-blur HighlightStyle's LIGHT_REF — keep in sync.
-private const val LIGHT_REF_X = 0.5f
-private const val LIGHT_REF_Y = 0.7f
-private const val GRAVITY_DIR_THRESHOLD_SQ = 0.01f // |g_xy| > 0.1, ≈ 6° tilt
-
-/** Tracks gravity for a `dualPeak` highlight's primary light, with an extra UV-clockwise offset on top. */
-@Composable
-private fun rememberGravityRotatedHighlight(
-    base: Highlight,
-    tilt: DeviceTilt,
-    extraDegrees: Float = 0f,
-): Highlight {
-    val baseStyle = base.style as BloomStroke
-    val rotatedPrimary = remember(tilt, baseStyle.primaryLight, extraDegrees) {
-        val basePrimary = baseStyle.primaryLight
-        val gx = tilt.gravityX
-        val gy = tilt.gravityY
-        val gMagSq = gx * gx + gy * gy
-        val (lx0, ly0) = if (gMagSq > GRAVITY_DIR_THRESHOLD_SQ) {
-            val invMag = 1f / sqrt(gMagSq)
-            (gx * invMag) to (gy * invMag)
-        } else {
-            0f to -1f
-        }
-        val rad = extraDegrees * PI / 180.0
-        val c = cos(rad).toFloat()
-        val s = sin(rad).toFloat()
-        val lx = c * lx0 - s * ly0
-        val ly = s * lx0 + c * ly0
-        basePrimary.copy(
-            position = LightPosition(
-                x = LIGHT_REF_X + lx,
-                y = LIGHT_REF_Y + ly,
-                z = basePrimary.position.z,
-            ),
-        )
-    }
-    return remember(base, rotatedPrimary) {
-        base.copy(style = baseStyle.copy(primaryLight = rotatedPrimary))
-    }
-}
+private val staticHighlight: Highlight = iosIndicatorSpecular
 
 @Composable
 fun <T> FloatingBottomBar(
@@ -208,7 +163,6 @@ fun <T> FloatingBottomBar(
     onSelectedTabTap: ((index: Int) -> Unit)? = null,
     onTabLongPress: ((index: Int) -> Boolean)? = null,
     liquidGlassBlurRadius: Dp = 4.dp,
-    dynamicGravityHighlight: Boolean = true,
     renderResources: RenderResources,
 ) {
     val isInDark = isSystemInDarkTheme()
@@ -231,14 +185,15 @@ fun <T> FloatingBottomBar(
     var totalWidthPx by remember { mutableFloatStateOf(0f) }
 
     val offsetAnimation = remember { Animatable(0f) }
-    val offsetJob = remember { arrayOfNulls<Job>(1) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val offsetReturnJob = remember { arrayOfNulls<Job>(1) }
     val rubberBandPx = with(density) { 4.dp.toPx() }
     val panelOffset by remember(rubberBandPx) {
         derivedStateOf {
             if (totalWidthPx == 0f) {
                 0f
             } else {
-                val fraction = (offsetAnimation.value / totalWidthPx).fastCoerceIn(-1f, 1f)
+                val fraction = ((dragOffset + offsetAnimation.value) / totalWidthPx).fastCoerceIn(-1f, 1f)
                 rubberBandPx * fraction.sign * EaseOut.transform(abs(fraction))
             }
         }
@@ -272,6 +227,9 @@ fun <T> FloatingBottomBar(
                 position.x in 0f..totalWidthPx
             },
             onDragStarted = { position ->
+                offsetReturnJob[0]?.cancel()
+                offsetReturnJob[0] = null
+                dragOffset = 0f
                 gestureIndices[0] = currentIndex
                 gestureIndices[1] = indexAt(position.x)
                 updateValue(gestureIndices[1].toFloat())
@@ -282,17 +240,23 @@ fun <T> FloatingBottomBar(
                     currentIndex = targetIndex
                     onSelectedUpdated(targetIndex)
                 }
-                updateValue(targetIndex.toFloat())
-                offsetJob[0]?.cancel()
-                offsetJob[0] = animationScope.launch {
+                finishDrag(targetIndex.toFloat())
+                val returnFrom = dragOffset + offsetAnimation.value
+                dragOffset = 0f
+                offsetReturnJob[0]?.cancel()
+                offsetReturnJob[0] = animationScope.launch {
+                    offsetAnimation.snapTo(returnFrom)
                     offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
                 }
             },
             onDragCancelled = {
                 currentIndex = gestureIndices[0]
-                updateValue(gestureIndices[0].toFloat())
-                offsetJob[0]?.cancel()
-                offsetJob[0] = animationScope.launch {
+                finishDrag(gestureIndices[0].toFloat())
+                val returnFrom = dragOffset + offsetAnimation.value
+                dragOffset = 0f
+                offsetReturnJob[0]?.cancel()
+                offsetReturnJob[0] = animationScope.launch {
+                    offsetAnimation.snapTo(returnFrom)
                     offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
                 }
             },
@@ -302,10 +266,7 @@ fun <T> FloatingBottomBar(
                         (targetValue + dragAmount.x / tabWidthPx * if (isLtr) 1f else -1f)
                             .fastCoerceIn(0f, (tabsCount - 1).toFloat())
                     )
-                    offsetJob[0]?.cancel()
-                    offsetJob[0] = animationScope.launch {
-                        offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x)
-                    }
+                    dragOffset += dragAmount.x
                 }
             },
             onTap = {
@@ -322,7 +283,7 @@ fun <T> FloatingBottomBar(
     DisposableEffect(dampedDragAnimation) {
         onDispose {
             dampedDragAnimation.close()
-            offsetJob[0]?.cancel()
+            offsetReturnJob[0]?.cancel()
         }
     }
 
@@ -424,13 +385,8 @@ fun <T> FloatingBottomBar(
         onDispose { interactiveHighlight?.close() }
     }
 
-    val tilt = if (isLiquidGlassMode && dynamicGravityHighlight) {
-        rememberHomeBarDeviceTilt(renderResources).value
-    } else {
-        DeviceTilt.Zero
-    }
-    val baseHighlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, tilt, extraDegrees = -45f)
-    val pillHighlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, tilt, extraDegrees = 90f)
+    val baseHighlight = staticHighlight
+    val pillHighlight = staticHighlight
 
     val combinedBackdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop)
 

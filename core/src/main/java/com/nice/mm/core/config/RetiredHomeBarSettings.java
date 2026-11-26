@@ -3,13 +3,16 @@ package com.nice.mm.core.config;
 import com.nice.mm.core.feature.FloatingHomeBarSettings;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 
-/** Read-only compatibility for home-bar page-order/visibility fields removed from the live schema. */
+/** Read-only compatibility for retired home-bar page fields and animation/highlight switches. */
 final class RetiredHomeBarSettings {
     private static final String PREFIX = FloatingHomeBarSettings.ID + ".";
     private static final Map<String, Boolean> SEQUENCES = Map.of(
             PREFIX + "tab_order", true,
             PREFIX + "enabled_tabs", false);
+    private static final Set<String> BOOLEAN_KEYS = Set.of(
+            PREFIX + "animate_page_change", PREFIX + "gravity_highlight");
 
     private RetiredHomeBarSettings() { }
 
@@ -19,13 +22,15 @@ final class RetiredHomeBarSettings {
                 .anyMatch(key -> key.id().equals(FloatingHomeBarSettings.ENABLED.id()));
         if (!currentHomeBar) return;
         for (String id : SEQUENCES.keySet()) {
-            if (schema.keys().stream().anyMatch(key -> key.id().equals(id))) return;
-        }
-        for (String id : SEQUENCES.keySet()) {
-            if (!values.containsKey(id)) continue;
+            if (schema.keys().stream().anyMatch(key -> key.id().equals(id)) || !values.containsKey(id)) continue;
             Object value = values.get(id);
             if (!(value instanceof String text) || !validSequence(text, SEQUENCES.get(id)))
                 throw new IOException("Invalid retired home-bar page setting");
+            values.remove(id);
+        }
+        for (String id : BOOLEAN_KEYS) {
+            if (schema.keys().stream().anyMatch(key -> key.id().equals(id)) || !values.containsKey(id)) continue;
+            if (!(values.get(id) instanceof Boolean)) throw new IOException("Invalid retired home-bar boolean setting");
             values.remove(id);
         }
     }

@@ -1,0 +1,5 @@
+44: invokespecial #1420               // Method HomeBarContent:(Landroidx/compose/runtime/Composer;I)V
+8: invokespecial #1420               // Method HomeBarContent:(Landroidx/compose/runtime/Composer;I)V
+8: invokespecial #1420               // Method HomeBarContent:(Landroidx/compose/runtime/Composer;I)V
+8: invokespecial #1420               // Method HomeBarContent:(Landroidx/compose/runtime/Composer;I)V
+8: invokespecial #1420               // Method HomeBarContent:(Landroidx/compose/runtime/Composer;I)V

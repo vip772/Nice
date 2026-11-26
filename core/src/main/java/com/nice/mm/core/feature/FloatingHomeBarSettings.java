@@ -22,18 +22,16 @@ public final class FloatingHomeBarSettings {
     public static final SettingKey<Boolean> FLOATING = bool("floating", true);
     public static final SettingKey<Boolean> AUTO_HIDE = bool("auto_hide", false);
     public static final SettingKey<Boolean> BACKDROP = bool("backdrop", true);
-    public static final SettingKey<Boolean> ANIMATE_PAGE_CHANGE = bool("animate_page_change", true);
     public static final SettingKey<Boolean> FINDER_BADGE = bool("finder_badge", true);
     public static final SettingKey<Boolean> NATIVE_ICONS = bool("native_icons", false);
     public static final SettingKey<Boolean> HIDE_LABELS = bool("hide_labels", false);
     public static final SettingKey<Integer> BLUR_RADIUS = key("blur_radius", Integer.class, 8,
             value -> value >= MIN_BLUR_RADIUS && value <= MAX_BLUR_RADIUS);
-    public static final SettingKey<Boolean> GRAVITY_HIGHLIGHT = bool("gravity_highlight", false);
     public static final SettingKey<Integer> SCALE_PERCENT = key("scale_percent", Integer.class, 100,
             value -> value >= MIN_SCALE_PERCENT && value <= MAX_SCALE_PERCENT && value % SCALE_STEP == 0);
     public static final List<SettingKey<?>> ALL_SETTINGS = List.of(
-            ENABLED, FLOATING, AUTO_HIDE, BACKDROP, ANIMATE_PAGE_CHANGE, FINDER_BADGE,
-            NATIVE_ICONS, HIDE_LABELS, BLUR_RADIUS, GRAVITY_HIGHLIGHT, SCALE_PERCENT);
+            ENABLED, FLOATING, AUTO_HIDE, BACKDROP, FINDER_BADGE,
+            NATIVE_ICONS, HIDE_LABELS, BLUR_RADIUS, SCALE_PERCENT);
 
     public static String tabLabel(int wechatIndex) {
         if (!TAB_INDICES.contains(wechatIndex)) throw new IllegalArgumentException("Invalid home tab index");

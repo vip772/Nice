@@ -31,20 +31,51 @@ public final class FloatingHomeBarSettingChecks {
     public static void main(String[] args) throws Exception {
         defaultsAndValidation();
         fixedPageIdentity();
+        retiredBooleanMigration();
         completeRestoreAndRetiredMigration();
         rejectsRetiredWritesAndInvalidLegacyValues();
         independentActivationAndCatalog();
-        System.out.println("PASS floating home bar settings: 11 live INCLUDE keys, fixed four-page identity, "
+        System.out.println("PASS floating home bar settings: 9 live INCLUDE keys, fixed four-page identity, "
                 + "retired page settings read-and-discard from old local/backup formats, "
                 + "invalid/corrupt input rejection, independent activation and catalog");
+    }
+
+    private static void retiredBooleanMigration() throws IOException {
+        var keys = new ArrayList<>(SCHEMA.keys());
+        var ids = List.of("floating_home_bar.animate_page_change", "floating_home_bar.gravity_highlight");
+        for (String id : ids) keys.add(new SettingKey<>(id, FloatingHomeBarSettings.ID, Boolean.class,
+                false, 1, BackupPolicy.INCLUDE, value -> true));
+        var old = new ConfigSchema(keys);
+        for (boolean backup : List.of(false, true)) for (boolean enabled : List.of(false, true)) {
+            var values = new HashMap<String, Object>(old.defaults());
+            values.putAll(configured());
+            for (String id : ids) values.put(id, enabled);
+            byte[] encoded = ConfigCodec.encode(old, values, backup);
+            check(ConfigCodec.decode(old, encoded, backup).equals(values), "old schema retains removed booleans");
+            var decoded = ConfigCodec.decode(SCHEMA, encoded, backup);
+            check(decoded.equals(configured()), "removed booleans discarded without losing other settings");
+            for (String id : ids) {
+                check(!decoded.containsKey(id), "retired boolean absent from current schema");
+                var invalid = new HashMap<String, Object>(decoded); invalid.put(id, true);
+                expectIllegalArgument(() -> SCHEMA.validate(invalid));
+            }
+        }
+        var malformedKeys = new ArrayList<>(SCHEMA.keys());
+        malformedKeys.add(new SettingKey<>(ids.get(0), FloatingHomeBarSettings.ID, String.class,
+                "true", 1, BackupPolicy.INCLUDE, value -> true));
+        var malformed = new ConfigSchema(malformedKeys);
+        try {
+            ConfigCodec.decode(SCHEMA, ConfigCodec.encode(malformed, malformed.defaults(), true), true);
+            throw new AssertionError("wrong retired boolean type accepted");
+        } catch (IOException expected) { }
     }
 
     private static void defaultsAndValidation() {
         var expected = Map.<String, Object>ofEntries(
                 Map.entry("enabled", false), Map.entry("floating", true), Map.entry("auto_hide", false),
-                Map.entry("backdrop", true), Map.entry("animate_page_change", true), Map.entry("finder_badge", true),
+                Map.entry("backdrop", true), Map.entry("finder_badge", true),
                 Map.entry("native_icons", false), Map.entry("hide_labels", false), Map.entry("blur_radius", 8),
-                Map.entry("gravity_highlight", false), Map.entry("scale_percent", 100));
+                Map.entry("scale_percent", 100));
         var actual = new HashMap<String, Object>();
         for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
             check(setting.featureId().equals(FloatingHomeBarSettings.ID), "independent setting owner");
@@ -55,8 +86,8 @@ public final class FloatingHomeBarSettingChecks {
             actual.put(setting.id().substring(FloatingHomeBarSettings.ID.length() + 1), setting.defaultValue());
             if (setting.type() == Boolean.class) reject(setting, "true");
         }
-        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 11
-                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 11, "eleven unique live settings");
+        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 9
+                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 9, "nine unique live settings");
         check(actual.equals(expected), "appearance defaults retained and feature disabled by default");
         check(!SCHEMA.keys().stream().anyMatch(key -> key.id().equals(TAB_ORDER) || key.id().equals(ENABLED_TABS)),
                 "page order and visibility are not live schema settings");
@@ -91,12 +122,10 @@ public final class FloatingHomeBarSettingChecks {
         values.put(FloatingHomeBarSettings.FLOATING.id(), false);
         values.put(FloatingHomeBarSettings.AUTO_HIDE.id(), true);
         values.put(FloatingHomeBarSettings.BACKDROP.id(), false);
-        values.put(FloatingHomeBarSettings.ANIMATE_PAGE_CHANGE.id(), false);
         values.put(FloatingHomeBarSettings.FINDER_BADGE.id(), false);
         values.put(FloatingHomeBarSettings.NATIVE_ICONS.id(), true);
         values.put(FloatingHomeBarSettings.HIDE_LABELS.id(), true);
         values.put(FloatingHomeBarSettings.BLUR_RADIUS.id(), 40);
-        values.put(FloatingHomeBarSettings.GRAVITY_HIGHLIGHT.id(), true);
         values.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 150);
         values.put(QuickReadSettings.ENABLED.id(), true);
         return values;
@@ -125,7 +154,7 @@ public final class FloatingHomeBarSettingChecks {
                     "retired page settings are discarded");
             check(restored.keySet().stream().noneMatch(id -> id.startsWith(FloatingHomeBarSettings.ID + ".")
                     && !FloatingHomeBarSettings.ALL_SETTINGS.stream().anyMatch(key -> key.id().equals(id))),
-                    "only the eleven live home-bar settings remain");
+                    "only the nine live home-bar settings remain");
             for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
                 check(restored.get(setting.id()).equals(values.get(setting.id())),
                         "remaining setting restored " + setting.id());
@@ -253,7 +282,7 @@ public final class FloatingHomeBarSettingChecks {
         }
         check(homeBar.title().equals(FloatingHomeBarSettings.TITLE)
                 && homeBar.route().equals(FloatingHomeBarSettings.ROUTE), "consistent registered title and real route");
-        check(homeBar.settings().equals(FloatingHomeBarSettings.ALL_SETTINGS), "eleven live settings registered");
+        check(homeBar.settings().equals(FloatingHomeBarSettings.ALL_SETTINGS), "nine live settings registered");
         check(homeBar.activationSwitches().equals(List.of(FloatingHomeBarSettings.ENABLED)), "only explicit enabled switch activates");
         check(FeatureCatalog.search(FloatingHomeBarSettings.TITLE).equals(List.of(homeBar.catalogEntry())), "unique direct search");
         for (String query : List.of("美化功能", "悬浮扩展", "页面排序", "隐藏页面")) {

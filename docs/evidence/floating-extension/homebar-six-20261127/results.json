@@ -1,0 +1,132 @@
+[
+  {
+    "label": "sdk",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_ui.py",
+      "--report-dir",
+      "/tmp/nice-homebar-delivery-20261127/final/compile",
+      "--classes-dir",
+      "/tmp/nice-homebar-delivery-20261127/final/sdk"
+    ],
+    "returncode": 0,
+    "seconds": 167.334,
+    "log": "sdk.log"
+  },
+  {
+    "label": "runtime",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_runtime.py",
+      "--sdk",
+      "/tmp/nice-homebar-delivery-20261127/final/sdk",
+      "--suite",
+      "all",
+      "--work",
+      "/tmp/nice-homebar-delivery-20261127/final/runtime"
+    ],
+    "returncode": 0,
+    "seconds": 55.887,
+    "log": "runtime.log"
+  },
+  {
+    "label": "mount",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_compose_mount.py",
+      "--sdk",
+      "/tmp/nice-homebar-delivery-20261127/final/sdk",
+      "--production-inputs",
+      "/tmp/nice-homebar-delivery-20261127/final/compile/inputs.json",
+      "--deps-lock",
+      "/tmp/nice-homebar-delivery-20261127/final/compile/dependencies.json",
+      "--work",
+      "/tmp/nice-homebar-delivery-20261127/final/mount"
+    ],
+    "returncode": 0,
+    "seconds": 28.812,
+    "log": "mount.log"
+  },
+  {
+    "label": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "seconds": 112.974,
+    "log": "project.log"
+  },
+  {
+    "label": "drag-colors",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_drag.py"
+    ],
+    "returncode": 0,
+    "seconds": 10.35,
+    "log": "drag-colors.log"
+  },
+  {
+    "label": "monet",
+    "command": [
+      "python3",
+      "scripts/check_monet.py",
+      "--module-theme"
+    ],
+    "returncode": 0,
+    "seconds": 9.181,
+    "log": "monet.log"
+  },
+  {
+    "label": "native",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_native.py",
+      "--output",
+      "/tmp/nice-homebar-delivery-20261127/final/native-contracts.json"
+    ],
+    "returncode": 0,
+    "seconds": 2.626,
+    "log": "native.log"
+  },
+  {
+    "label": "budget-compile",
+    "command": [
+      "javac",
+      "--release",
+      "17",
+      "-cp",
+      "/tmp/nice-homebar-delivery-20261127/final/sdk",
+      "-d",
+      "/tmp/nice-homebar-delivery-20261127/final",
+      "/tmp/NiceHomebarBudgetReport.java"
+    ],
+    "returncode": 0,
+    "seconds": 1.585,
+    "log": "budget-compile.log"
+  },
+  {
+    "label": "budget",
+    "command": [
+      "java",
+      "-cp",
+      "/tmp/nice-homebar-delivery-20261127/final:/tmp/nice-homebar-delivery-20261127/final/sdk",
+      "NiceHomebarBudgetReport"
+    ],
+    "returncode": 0,
+    "seconds": 0.665,
+    "log": "budget.log"
+  },
+  {
+    "label": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "returncode": 0,
+    "seconds": 2.704,
+    "log": "diff.log"
+  }
+]

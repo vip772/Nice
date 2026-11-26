@@ -89,7 +89,8 @@ def run(work):
         kotlin = sorted((RUNTIME / "host/homebar").glob("*.kt"))
         kotlin += [RUNTIME / "host/floating/FloatingMutationLedger.kt", RUNTIME / "host/NativeFrostHandoff.kt",
                    RUNTIME / "host/immersive/BackgroundBeautyRuntime.kt",
-                   ROOT / "app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt"]
+                   ROOT / "app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt",
+                   ROOT / "app/src/main/java/com/nice/mm/host/homebar/NativeIconBitmaps.kt"]
         driver_names = ["HomeBarCentralBudgetChecks", "HomeBarAppResourceChecks"]
         if args.suite in ("all", "central"):
             driver_names.append("HomeBarSharedTargetChecks")

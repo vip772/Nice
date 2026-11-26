@@ -10,6 +10,7 @@ import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.FloatingHomeBarSettings;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.host.homebar.RenderResources;
+import com.nice.mm.host.homebar.NativeIconBitmaps;
 import com.nice.mm.runtime.host.homebar.HomeBarRenderResources;
 import com.nice.mm.runtime.host.homebar.HomeBarUi;
 import java.util.ArrayList;
@@ -31,11 +32,12 @@ public final class HomeBarAppResourceChecks {
         long entryLimit = Long.getLong("nice.homebar.app.entryLimit", BUDGET.cacheEntries());
         jointIconRecomposition(entryLimit);
         byteRefusalReturnsEntry();
+        partialIconFailureReleasesEarlierBitmaps();
         largeViewportRefusesBeforeAllocation();
         configureDoesNotChargeAgain();
         System.out.println("PASS actual app RenderResources + HomeBarRenderResources/ResourceBudget: "
                 + "two graphics plus both windows' old/new icon groups peak at 34 entries, "
-                + "swatch/final-filled exclusion, entry/byte refusal rollback, 136 MiB viewport rejection, "
+                + "partial icon rollback, entry/byte refusal, 136 MiB viewport rejection, "
                 + "configuration reuse and zero-residue bitmap/permit disposal; no Compose or native pixels");
     }
 
@@ -74,23 +76,24 @@ public final class HomeBarAppResourceChecks {
         harness.empty("two-window icon recomposition");
     }
 
-    /** Same allocation order as readNativeIcons: outlined, temporary swatch, release swatch, filled. */
+    /** Same allocation order as readNativeIcons: outlined and filled; the Monet swatch is recycled inline. */
     private static List<Bitmap> nativeIconGroup(RenderResources renderer, Harness harness) {
         long beforeEntries = harness.entries.used();
         long beforeBytes = harness.bytes.used();
         List<Bitmap> result = new ArrayList<>();
-        for (int tab = 0; tab < 4; tab++) {
-            Bitmap outlined = renderer.bitmap(72, 72);
-            result.add(outlined);
-            long outlinedEntries = harness.entries.used();
-            Bitmap swatch = renderer.bitmap(1, 1);
-            check(harness.entries.used() == outlinedEntries + 1, "swatch is independently charged");
-            renderer.recycle(swatch);
-            check(swatch.isRecycled() && harness.entries.used() == outlinedEntries,
-                    "swatch is actually recycled and uncharged before filled allocation");
-            result.add(renderer.bitmap(72, 72));
-            check(harness.entries.used() == beforeEntries + result.size(),
-                    "native icon group holds only outlined/filled, never an extra swatch");
+        try (NativeIconBitmaps owned = new NativeIconBitmaps(renderer)) {
+            for (int tab = 0; tab < 4; tab++) {
+                Bitmap outlined = owned.bitmap(72, 72);
+                result.add(outlined);
+                Bitmap swatch = owned.bitmap(1, 1);
+                check(harness.entries.used() == beforeEntries + result.size() + 1,
+                        "native color swatch is admitted while the outlined icon remains held");
+                owned.recycle(swatch);
+                result.add(owned.bitmap(72, 72));
+                check(harness.entries.used() == beforeEntries + result.size(),
+                        "only outlined/filled survive the inline swatch");
+            }
+            owned.commit();
         }
         check(result.size() == 8 && harness.entries.used() == beforeEntries + 8
                         && harness.bytes.used() == beforeBytes + 8L * 72 * 72 * 4,
@@ -98,6 +101,43 @@ public final class HomeBarAppResourceChecks {
         return result;
     }
 
+    private static void partialIconFailureReleasesEarlierBitmaps() throws Exception {
+        Harness harness = new Harness(4096, 8);
+        RenderResources renderer = harness.renderer();
+        List<Bitmap> constructed = new ArrayList<>();
+        try {
+            // Exercise the production group transaction, including earlier tabs and a live swatch.
+            try (NativeIconBitmaps owned = new NativeIconBitmaps(renderer)) {
+                constructed.add(owned.bitmap(8, 8));
+                constructed.add(owned.bitmap(8, 8));
+                constructed.add(owned.bitmap(8, 8));
+                constructed.add(owned.bitmap(1, 1));
+                throw new IllegalStateException("injected later-tab draw failure");
+            } catch (IllegalStateException expected) {
+                check(constructed.size() == 4, "failure occurs after earlier tab and current swatch");
+            }
+            check(constructed.stream().allMatch(Bitmap::isRecycled) && harness.entries.used() == 0
+                            && harness.bytes.used() == 0 && harness.central.outstanding() == 0,
+                    "production rollback returns every earlier-tab and partial-tab permit");
+            try (NativeIconBitmaps owned = new NativeIconBitmaps(renderer)) {
+                Bitmap retained = owned.bitmap(8, 8);
+                Bitmap swatch = owned.bitmap(1, 1);
+                owned.recycle(swatch);
+                owned.commit();
+                check(swatch.isRecycled() && !retained.isRecycled(), "only installed icon transfers");
+                renderer.recycle(retained);
+            }
+            try (NativeIconBitmaps owned = new NativeIconBitmaps(renderer)) {
+                for (int i = 0; i < 8; i++) owned.bitmap(1, 1);
+                rejected(() -> owned.bitmap(1, 1));
+            }
+            check(harness.entries.used() == 0 && harness.bytes.used() == 0,
+                    "capacity refusal does not strand a partial icon group");
+        } finally {
+            renderer.close(); harness.close();
+        }
+        harness.empty("partial native icon rollback");
+    }
     private static void byteRefusalReturnsEntry() throws Exception {
         Harness harness = new Harness(32, 2);
         RenderResources renderer = harness.renderer();
@@ -169,7 +209,7 @@ public final class HomeBarAppResourceChecks {
     private static HomeBarUi.Configuration configuration(boolean floating, boolean backdrop, boolean nativeIcons,
                                                           int radius, int scale) {
         return new HomeBarUi.Configuration(floating, true, backdrop, true, false, nativeIcons,
-                radius, true, scale);
+                radius, scale);
     }
 
     /** Only platform metrics and dimensions are faked; the production allocator computes every byte. */

@@ -13,7 +13,7 @@ public interface HomeBarUi extends DeferredCleanup {
 
     record Configuration(boolean floating, boolean autoHide, boolean backdrop,
                          boolean finderBadge, boolean hideLabels, boolean nativeIcons,
-                         int blurRadius, boolean gravityHighlight, int scalePercent) { }
+                         int blurRadius, int scalePercent) { }
 
     record Tab(int logicalIndex, String label, View nativeIcon) { }
 

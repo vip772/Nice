@@ -17,16 +17,12 @@ internal fun FloatingHomeBarPage(model: SettingsModel) {
     val backdrop = model.value(S.BACKDROP)
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
     HomeBarSwitch(model, S.ENABLED, "启用首页悬浮底栏")
-    HomeBarSwitch(model, S.ANIMATE_PAGE_CHANGE, "启用页面切换动画",
-        "点击标签时滑动切换页面，而非直接跳转")
     HomeBarSwitch(model, S.FLOATING, "使用悬浮底栏")
     if (floating) {
         HomeBarSwitch(model, S.AUTO_HIDE, "自动隐藏底栏",
             "在主页对话列表向下滑动时带动画隐藏底栏，向上滑动恢复")
         HomeBarSwitch(model, S.BACKDROP, "启用液态玻璃效果")
         if (backdrop) {
-            HomeBarSwitch(model, S.GRAVITY_HIGHLIGHT, "动态重力高光",
-                "根据设备姿态旋转玻璃高光，会持续使用旋转传感器")
             FloatingIntegerSlider(model, S.BLUR_RADIUS, "模糊半径",
                 S.MIN_BLUR_RADIUS..S.MAX_BLUR_RADIUS, unit = "px")
             if (model.value(S.BLUR_RADIUS) == 0) {

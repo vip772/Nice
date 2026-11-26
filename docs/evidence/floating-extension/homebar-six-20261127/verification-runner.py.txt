@@ -1,0 +1,33 @@
+from pathlib import Path
+import hashlib,json,subprocess,sys,time
+root=Path('/root/Nice'); out=Path('/tmp/nice-homebar-delivery-20261127/final'); out.mkdir(parents=True,exist_ok=False)
+def inputs():
+    names=set(subprocess.check_output(['git','ls-files','-c','-o','--exclude-standard','-z'],cwd=root).decode().split('\0'))
+    return {n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in sorted(names) if n and (root/n).is_file() and Path(n).parts[0] in ('app','core','runtime','script-engine','scripts') and (Path(n).suffix in ('.java','.kt','.kts','.py','.xml','.pro','.json'))}
+before=inputs(); (out/'inputs-before.json').write_text(json.dumps(before,indent=2)+'\n')
+sdk=out/'sdk'; comp=out/'compile'
+commands=[
+ ('sdk',['python3','scripts/check_home_bar_ui.py','--report-dir',str(comp),'--classes-dir',str(sdk)]),
+ ('runtime',['python3','scripts/check_home_bar_runtime.py','--sdk',str(sdk),'--suite','all','--work',str(out/'runtime')]),
+ ('mount',['python3','scripts/check_home_bar_compose_mount.py','--sdk',str(sdk),'--production-inputs',str(comp/'inputs.json'),'--deps-lock',str(comp/'dependencies.json'),'--work',str(out/'mount')]),
+ ('project',['python3','scripts/check_project.py']),
+ ('drag-colors',['python3','scripts/check_home_bar_drag.py']),
+ ('monet',['python3','scripts/check_monet.py','--module-theme']),
+ ('native',['python3','scripts/check_home_bar_native.py','--output',str(out/'native-contracts.json')]),
+ ('budget-compile',['javac','--release','17','-cp',str(sdk),'-d',str(out),'/tmp/NiceHomebarBudgetReport.java']),
+ ('budget',['java','-cp',str(out)+':'+str(sdk),'NiceHomebarBudgetReport']),
+ ('diff',['git','diff','--check']),
+]
+results=[]
+for label,command in commands:
+    started=time.monotonic()
+    with (out/(label+'.log')).open('w') as log:
+        result=subprocess.run(command,cwd=root,stdout=log,stderr=subprocess.STDOUT)
+    record={'label':label,'command':command,'returncode':result.returncode,'seconds':round(time.monotonic()-started,3),'log':label+'.log'}
+    results.append(record); (out/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
+    print(label, 'exit',result.returncode,flush=True)
+    if result.returncode:
+        print((out/(label+'.log')).read_text()[-4500:],flush=True); sys.exit(result.returncode)
+after=inputs(); (out/'inputs-after.json').write_text(json.dumps(after,indent=2)+'\n')
+assert before==after, 'Final verification inputs drifted'
+print('PASS final verification unchanged inputs:',len(before),flush=True)

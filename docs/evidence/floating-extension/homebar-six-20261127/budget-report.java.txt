@@ -1,0 +1,13 @@
+import com.nice.mm.core.feature.*;
+public final class NiceHomebarBudgetReport {
+  public static void main(String[] args) {
+    var plan = new FeatureResourcePlan(FeatureDefinitions.all());
+    var own = plan.budget("floating_home_bar");
+    System.out.printf("{\"features\":%d,\"declarations\":{\"modifyingTargets\":%d,\"handles\":%d,\"ownedHandles\":%d,\"observations\":%d,\"taskSlots\":%d,\"cacheEntries\":%d,\"cacheBytes\":%d,\"capabilityLeases\":%d,\"afterTargets\":%d,\"scopedTargets\":%d},\"globalCacheByteCeiling\":%d,\"homebar\":{\"modifyingTargets\":%d,\"handles\":%d,\"ownedHandles\":%d,\"taskSlots\":%d,\"cacheEntries\":%d,\"cacheBytes\":%d,\"capabilityLeases\":%d}}%n",
+        plan.features(),plan.total(FeatureBudget::modifyingTargets),plan.total(FeatureBudget::handles),
+        plan.total(FeatureBudget::ownedHandles),plan.total(FeatureBudget::observations),plan.total(FeatureBudget::taskSlots),
+        plan.total(FeatureBudget::cacheEntries),plan.total(FeatureBudget::cacheBytes),plan.total(FeatureBudget::capabilityLeases),
+        plan.total(FeatureBudget::afterTargets),plan.total(FeatureBudget::scopedTargets),FeatureResourcePlan.MAX_CACHE_BYTES,
+        own.modifyingTargets(),own.handles(),own.ownedHandles(),own.taskSlots(),own.cacheEntries(),own.cacheBytes(),own.capabilityLeases());
+  }
+}

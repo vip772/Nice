@@ -364,9 +364,9 @@ public final class HomeBarRuntimeChecks {
                     "Page management no longer hooks native adapter count or item creation");
             check(nativeBottom.getChildCount() == 0 && nativeBottom.getVisibility() == android.view.View.GONE,
                     "Native children are detached only while the owned bar is attached");
-            check(used(fixture.services, "handles", OWNER) == 23L
+            check(used(fixture.services, "handles", OWNER) == 20L
                             && used(fixture.services, "ownedHandles", OWNER) == 3L,
-                    "Twenty subscriptions, two capability leases and one owner use the exact declared partitions");
+                    "Seventeen subscriptions, two capability leases and one owner use the exact declared partitions");
             check(used(fixture.services, "cacheBytes", OWNER) == 256L
                             && used(fixture.services, "cacheEntries", OWNER) == 1L,
                     "The actual renderer reservation is charged before use");
@@ -378,8 +378,8 @@ public final class HomeBarRuntimeChecks {
                 check(mainTab.nativeChanges == nativeChanges + 1
                                 && pager.getCurrentItem() == page && renderer().state.targetIndex() == page,
                         "Selecting native tab " + page + " preserves its index and performs one host change");
-                check(PAGER_CALLS.equals(List.of(new PagerCall(page, true))),
-                        "Enabled click animation changes only the smooth flag for native page " + page + "; calls=" + PAGER_CALLS);
+                check(PAGER_CALLS.equals(List.of(new PagerCall(page, false))),
+                        "Native click keeps the original smooth flag for native page " + page + "; calls=" + PAGER_CALLS);
             }
             Method change = MainTabUI.class.getDeclaredMethod("a", int.class);
             PAGER_CALLS.clear();
@@ -425,7 +425,6 @@ public final class HomeBarRuntimeChecks {
             int nativeHooks = HOOKS.size();
             fixture.configuration.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 150);
             fixture.configuration.put(FloatingHomeBarSettings.FLOATING.id(), false);
-            fixture.configuration.put(FloatingHomeBarSettings.ANIMATE_PAGE_CHANGE.id(), false);
             fixture.applyOnWorker();
             Handler.drain();
             check(renderer() == liveRenderer && HOOKS.size() == nativeHooks
@@ -601,7 +600,7 @@ public final class HomeBarRuntimeChecks {
                 com.nice.mm.host.homebar.ComposeHomeBar.reset();
             }
         }
-        System.out.println("PASS production old local/backup codec migration: sorted/partly-hidden/all-hidden fields discarded, eleven live settings retained, fixed four-page rendering/navigation and unchanged adapter on close");
+        System.out.println("PASS production old local/backup codec migration: sorted/partly-hidden/all-hidden fields discarded, nine live settings retained, fixed four-page rendering/navigation and unchanged adapter on close");
     }
 
     private static void sharedFrostOwnership() throws Throwable {
@@ -877,6 +876,17 @@ public final class HomeBarRuntimeChecks {
             });
             check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
                     "Recycler callbacks are attributed to their view Activity, not current window focus");
+            // These production hooks observe conversation lists only, never contacts/discover.
+            // Visibility callbacks from inactive conversation pages must not hide those tabs.
+            for (int page : new int[] {1, 2}) {
+                scrollNativePage(tabA, page);
+                onMain(() -> {
+                    invokeNative(listState, list, new Object[] {list, 1});
+                    invokeNative(listScroll, list, new Object[] {list, 3, 1, 10});
+                    invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 30});
+                });
+                check(!rendererA.state.scrollHidden(), "inactive conversation callbacks cannot hide contacts/discover");
+            }
             fixture.disableOnMain();
             assertZero(fixture);
             com.nice.mm.host.homebar.ComposeHomeBar.reset();

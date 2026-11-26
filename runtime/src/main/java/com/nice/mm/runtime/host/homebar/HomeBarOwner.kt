@@ -35,11 +35,10 @@ class HomeBarOwner private constructor(
     private val cleanupToken = HostRecoverySignals.uiCleanupToken()
     private val ledger = FloatingMutationLedger(context, 32) { queueCleanup() }
     private val windows = IdentityHashMap<Any, WindowSession>()
-    private val animate = ThreadLocal<Boolean>()
     private val renderResources = context.capability(HostDomains.HOME_BAR_RENDER).get()
     private lateinit var targets: HomeBarTargets
     @Volatile private var appearance = configuration { key -> context.setting(key) }
-    @Volatile private var animatePages = context.setting(S.ANIMATE_PAGE_CHANGE)
+
     @Volatile private var closed = false
     @Volatile private var complete = false
     @Volatile private var registered = false
@@ -70,9 +69,6 @@ class HomeBarOwner private constructor(
     }
     private fun adapterSession(adapter: Any?) = adapter?.let { windows[targets.adapterMainTab.get(it)] }
         ?.takeIf { it.active() }
-    private fun pagerSession(pager: Any?) = windows.values.firstOrNull {
-        it.active() && (it.pager === pager || targets.mainTabPager.get(it.mainTab) === pager)
-    }
     private fun bottomSession(bottom: Any?) = windows.values.firstOrNull {
         it.active() && (it.bottom === bottom || bottom is View && it.owns(bottom))
     }
@@ -103,12 +99,6 @@ class HomeBarOwner private constructor(
                 session.publish()
             }
         }
-        context.modify(targets.tabClick) { call ->
-            if (adapterSession(call.receiver()) == null) return@modify call.proceed()
-            val previous = animate.get()
-            animate.set(true)
-            try { call.proceed() } finally { restore(animate, previous) }
-        }
         after(targets.change) { call ->
             windows[call.receiver()]?.takeIf { it.active() }?.let { session ->
                 session.pager?.let { pager ->
@@ -116,11 +106,6 @@ class HomeBarOwner private constructor(
                     session.publish()
                 }
             }
-        }
-        for (method in listOf(targets.pagerSet, targets.pagerSetNotify)) context.modify(method) { call ->
-            if (active() && onMain() && pagerSession(call.receiver()) != null &&
-                animatePages && animate.get() == true) call.argument(1, true)
-            call.proceed()
         }
         for ((method, kind) in listOf(targets.unread to 0, targets.contactUnread to 1,
                                       targets.finderUnread to 2, targets.finderDot to 3)) {
@@ -513,7 +498,6 @@ class HomeBarOwner private constructor(
     }
     private fun applyConfiguration(values: Map<String, Any>) {
         if (!active()) return
-        animatePages = values[S.ANIMATE_PAGE_CHANGE.id()] as? Boolean ?: S.ANIMATE_PAGE_CHANGE.defaultValue()
         val next = configuration { key -> values[key.id()] ?: key.defaultValue() }
         // Palette changes are delivered by the same configuration event even when no
         // home-bar appearance option changed. The renderer compares its theme snapshot.
@@ -655,9 +639,6 @@ class HomeBarOwner private constructor(
             val owner = activeOwner ?: return
             try { owner.applyConfiguration(values) } catch (failure: Throwable) { owner.failed(failure) }
         }
-        private fun restore(local: ThreadLocal<Boolean>, previous: Boolean?) {
-            if (previous == null) local.remove() else local.set(previous)
-        }
         private fun activityOf(source: Context): Activity? {
             var current = source
             repeat(16) {
@@ -673,6 +654,6 @@ class HomeBarOwner private constructor(
             HomeBarUi.Configuration(value(S.FLOATING) as Boolean, value(S.AUTO_HIDE) as Boolean,
                 value(S.BACKDROP) as Boolean, value(S.FINDER_BADGE) as Boolean,
                 value(S.HIDE_LABELS) as Boolean, value(S.NATIVE_ICONS) as Boolean,
-                value(S.BLUR_RADIUS) as Int, value(S.GRAVITY_HIGHLIGHT) as Boolean, value(S.SCALE_PERCENT) as Int)
+                value(S.BLUR_RADIUS) as Int, value(S.SCALE_PERCENT) as Int)
     }
 }

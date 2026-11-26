@@ -11,6 +11,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -67,16 +70,25 @@ class DampedDragAnimation(
     private val mutatorMutex = MutatorMutex()
 
     private val velocityTracker = VelocityTracker()
-    // One live coroutine per animation channel. A new drag target replaces the pending target;
-    // composition disposal remains the single owner of all channels and long-press jobs.
-    private var valueJob: Job? = null
-    private var velocityJob: Job? = null
+    private var requestedValue by mutableFloatStateOf(initialValue)
+    private var dragging = false
+    private var closed = false
+    private val dragUpdates = DragTargetUpdates(
+        animationScope,
+        nextFrame = { awaitFrame() },
+        apply = { target ->
+            valueAnimation.snapTo(target)
+            updateVelocity()
+        },
+    )
+    // Composition disposal owns all animation jobs and the bounded gesture consumer.
     private var pressJob: Job? = null
     private var releaseJob: Job? = null
     private var programmaticJob: Job? = null
+    private var longPressJob: Job? = null
 
     val value: Float get() = valueAnimation.value
-    val targetValue: Float get() = valueAnimation.targetValue
+    val targetValue: Float get() = requestedValue
     val pressProgress: Float get() = pressProgressAnimation.value
     val scaleX: Float get() = scaleXAnimation.value
     val scaleY: Float get() = scaleYAnimation.value
@@ -89,7 +101,6 @@ class DampedDragAnimation(
         var movedBeyondTouchSlop = false
         var longPressTriggered = false
         var longPressConsumed = false
-        var longPressJob: Job? = null
 
         try {
             inspectDragGestures(
@@ -98,8 +109,9 @@ class DampedDragAnimation(
                     movedBeyondTouchSlop = false
                     longPressTriggered = false
                     longPressConsumed = false
-                    onDragStarted(down.position)
+                    beginDrag()
                     press()
+                    onDragStarted(down.position)
                     longPressJob = animationScope.launch {
                         delay(longPressTimeoutMillis)
                         longPressTriggered = true
@@ -154,12 +166,20 @@ class DampedDragAnimation(
             }
         } finally {
             longPressJob?.cancel()
+            longPressJob = null
+            if (dragging && !closed) {
+                onDragCancelled()
+                release()
+            }
         }
     }
 
     fun close() {
-        valueJob?.cancel()
-        velocityJob?.cancel()
+        closed = true
+        dragging = false
+        dragUpdates.close()
+        longPressJob?.cancel()
+        longPressJob = null
         pressJob?.cancel()
         releaseJob?.cancel()
         programmaticJob?.cancel()
@@ -167,7 +187,7 @@ class DampedDragAnimation(
 
     fun press() {
         releaseJob?.cancel()
-        velocityTracker.resetTracking()
+        if (closed) return
         pressJob?.cancel()
         pressJob = animationScope.launch {
             launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
@@ -177,13 +197,14 @@ class DampedDragAnimation(
     }
 
     fun release() {
+        if (closed) return
         releaseJob?.cancel()
         releaseJob = animationScope.launch {
             awaitFrame()
             if (value != targetValue) {
-                val threshold = (valueRange.endInclusive - valueRange.start) * 0.025f
+                val threshold = maxOf(visibilityThreshold, (valueRange.endInclusive - valueRange.start) * 0.025f)
                 snapshotFlow { valueAnimation.value }
-                    .filter { abs(it - valueAnimation.targetValue) < threshold }
+                    .filter { abs(it - targetValue) <= threshold }
                     .first()
             }
             launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
@@ -192,20 +213,35 @@ class DampedDragAnimation(
         }
     }
 
+    private fun beginDrag() {
+        if (closed) return
+        programmaticJob?.cancel()
+        releaseJob?.cancel()
+        dragging = true
+        velocityTracker.resetTracking()
+        dragUpdates.start()
+    }
+
     fun updateValue(value: Float) {
-        val targetValue = value.coerceIn(valueRange)
-        valueJob?.cancel()
-        valueJob = animationScope.launch {
-            valueAnimation.animateTo(targetValue, valueAnimationSpec) { updateVelocity() }
-        }
+        if (!dragging || closed) return
+        requestedValue = value.coerceIn(valueRange)
+        dragUpdates.offer(requestedValue)
+    }
+
+    fun finishDrag(value: Float) {
+        animateToValue(value)
     }
 
     fun animateToValue(value: Float) {
+        if (closed) return
+        dragging = false
+        dragUpdates.stop()
+        requestedValue = value.coerceIn(valueRange)
         programmaticJob?.cancel()
         programmaticJob = animationScope.launch {
             mutatorMutex.mutate {
                 press()
-                val targetValue = value.coerceIn(valueRange)
+                val targetValue = requestedValue
                 launch { valueAnimation.animateTo(targetValue, valueAnimationSpec) }
                 if (velocity != 0f) {
                     launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
@@ -215,14 +251,13 @@ class DampedDragAnimation(
         }
     }
 
-    private fun updateVelocity() {
+    private suspend fun updateVelocity() {
         velocityTracker.addPosition(
-            System.currentTimeMillis(),
+            System.nanoTime() / 1_000_000L,
             Offset(value, 0f)
         )
         val range = valueRange.endInclusive - valueRange.start
         val targetVelocity = if (range > 0f) velocityTracker.calculateVelocity().x / range else 0f
-        velocityJob?.cancel()
-        velocityJob = animationScope.launch { velocityAnimation.animateTo(targetVelocity, velocityAnimationSpec) }
+        velocityAnimation.snapTo(targetVelocity)
     }
 }
