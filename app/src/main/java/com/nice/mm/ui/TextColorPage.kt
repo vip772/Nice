@@ -28,15 +28,16 @@ internal fun TextColorPage(model: SettingsModel, messagePage: Boolean, navigate:
             OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                 Text("消息气泡设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
             }
+            PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
+                model.update(S.ENABLED, it)
+            }
             OutlinedCard(onClick = { navigate(S.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                 Text("消息文本颜色设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
             }
-            PaymentSwitchRow(H.TITLE,
-                model.value(H.ENABLED), !model.busy) {
+            PaymentSwitchRow(H.TITLE, model.value(H.ENABLED), !model.busy) {
                 model.update(H.ENABLED, it)
             }
-            OutlinedCard(onClick = { navigate(H.ROUTE) },
-                modifier = Modifier.fillMaxWidth()) {
+            OutlinedCard(onClick = { navigate(H.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                 Text("首页文字颜色设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
             }
         } else {

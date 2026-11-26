@@ -120,6 +120,21 @@ public final class HomeBarRuntimeChecks {
         field.setAccessible(true);
         return field.get(receiver);
     }
+    private static void reenterPositionBar() {
+        try {
+            var ownerField = com.nice.mm.runtime.host.homebar.HomeBarOwner.class.getDeclaredField("activeOwner");
+            ownerField.setAccessible(true);
+            Object owner = ownerField.get(null);
+            var windowsField = owner.getClass().getDeclaredField("windows");
+            windowsField.setAccessible(true);
+            Object session = ((Map<?, ?>) windowsField.get(owner)).values().iterator().next();
+            Method position = session.getClass().getDeclaredMethod("positionBar");
+            position.setAccessible(true);
+            position.invoke(session);
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError("Could not dispatch reentrant positionBar callback", failure);
+        }
+    }
 
     private static long used(RuntimeServices services, String resource, String owner) throws Exception {
         var budget = (ResourceBudget) field(services, resource);
@@ -698,7 +713,12 @@ public final class HomeBarRuntimeChecks {
                                 && com.nice.mm.host.homebar.ComposeHomeBar.created.isEmpty()
                                 && "ENABLED".equals(fixture.registry.states().get(OWNER)),
                         "Bootstrap and resume before native creation safely skip the null pager");
+                com.nice.mm.host.homebar.ComposeHomeBar.reenterPositionOnce = HomeBarRuntimeChecks::reenterPositionBar;
                 onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), mainTab, new Object[0]));
+                check(renderer().mountedCalls == 1 && renderer().compositionReady
+                                && com.nice.mm.host.homebar.ComposeHomeBar.reenterPositionOnce == null
+                                && fixture.errors.isEmpty(),
+                        "A synchronous mount callback reentering positionBar does not recursively remount Compose");
                 Handler.drain();
                 check(renderer().compositionReady && renderer().mountedCalls == 1
                                 && renderer().view().getParent() != null,

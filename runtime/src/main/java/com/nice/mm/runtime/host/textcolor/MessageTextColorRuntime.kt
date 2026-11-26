@@ -501,7 +501,7 @@ class MessageTextColorRuntime private constructor(
             }
             current = current.superclass
         }
-        neatViewClassCache.putIfAbsent(clazz, result)
+        neatViewClassCache.putIfAbsentIfAvailable(clazz, result)
         return result
     }
 
@@ -612,7 +612,7 @@ class MessageTextColorRuntime private constructor(
         val method = neatMethodCache[key] ?: run {
             if (neatMethodMissCache.contains(key)) return null
             KavaReflector.findCompatibleMethod(view.javaClass, name, *args)?.also {
-                neatMethodCache.putIfAbsent(key, it)
+                neatMethodCache.putIfAbsentIfAvailable(key, it)
             } ?: run {
                 neatMethodMissCache.add(key)
                 return null
@@ -628,7 +628,7 @@ class MessageTextColorRuntime private constructor(
         val field = neatFieldCache[clazz] ?: run {
             if (neatFieldMissCache.contains(clazz)) return null
             KavaReflector.findFieldRecursive(clazz, "x")?.also {
-                neatFieldCache.putIfAbsent(clazz, it)
+                neatFieldCache.putIfAbsentIfAvailable(clazz, it)
             } ?: run {
                 neatFieldMissCache.add(clazz)
                 return null
@@ -930,7 +930,9 @@ class MessageTextColorRuntime private constructor(
         )
         if (resolved != null) {
             synchronized(nativeMessageCache) {
-                nativeMessageCache[source] = WeakReference(resolved)
+                if (nativeMessageCache.containsKey(source) || nativeMessageCache.size < 128) {
+                    nativeMessageCache[source] = WeakReference(resolved)
+                }
             }
         }
         return resolved

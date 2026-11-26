@@ -250,6 +250,7 @@ class HomeBarOwner private constructor(
         private var listener: View.OnClickListener? = null
         private var probe: View? = null
         private var attached = false
+        private var positioning = false
         private var retiring = false
         private var lastTap = 0L
         private var lastState: HomeBarUi.State? = null
@@ -339,26 +340,33 @@ class HomeBarOwner private constructor(
             return result
         }
         fun positionBar() {
-            if (!active() || !attached) return
-            val nativeBottom = bottom ?: return
-            val bar = ui?.view()
-            val content = pager?.parent as? ViewGroup ?: return
-            val floating = appearance.floating()
-            if (bar == null) return
-            val parent = if (floating) content else nativeBottom
-            if (bar.parent !== parent) {
-                (bar.parent as? ViewGroup)?.removeView(bar)
-                mutate(content) { content.clipChildren = false; content.clipToPadding = false }
-                (bar as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
-                bar.z = if (floating) checkNotNull(pager).z + 1f else 0f
-                val params = if (floating) FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM) else ViewGroup.LayoutParams(-1, -2)
-                parent.addView(bar, if (floating) content.indexOfChild(pager) else -1, params)
+            if (!active() || !attached || positioning) return
+            positioning = true
+            try {
+                val nativeBottom = bottom ?: return
+                val bar = ui?.view() ?: return
+                val content = pager?.parent as? ViewGroup ?: return
+                val floating = appearance.floating()
+                val parent = if (floating) content else nativeBottom
+                val needsMount = bar.parent !== parent
+                if (needsMount) {
+                    (bar.parent as? ViewGroup)?.removeView(bar)
+                    mutate(content) { content.clipChildren = false; content.clipToPadding = false }
+                    (bar as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
+                    bar.z = if (floating) checkNotNull(pager).z + 1f else 0f
+                    val params = if (floating) FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM) else ViewGroup.LayoutParams(-1, -2)
+                    parent.addView(bar, if (floating) content.indexOfChild(pager) else -1, params)
+                    // Mount only after a real parent transition. Mounting can synchronously dispatch
+                    // attachment/layout callbacks; the guard prevents those callbacks re-entering this
+                    // method and recursively recreating the same Compose composition.
+                    ui?.mounted()
+                }
+                if (!active()) return
+                val visibility = if (floating) View.GONE else View.VISIBLE
+                if (nativeBottom.visibility != visibility) mutate(nativeBottom) { nativeBottom.visibility = visibility }
+            } finally {
+                positioning = false
             }
-            // Parent identity alone cannot prove that a previous attach created a composition.
-            ui?.mounted()
-            if (!active()) return
-            val visibility = if (floating) View.GONE else View.VISIBLE
-            if (nativeBottom.visibility != visibility) mutate(nativeBottom) { nativeBottom.visibility = visibility }
         }
         private fun mutate(view: View, action: () -> Unit) {
             if (!mutationTargets.containsKey(view)) {

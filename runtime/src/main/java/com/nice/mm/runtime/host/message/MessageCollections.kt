@@ -20,6 +20,12 @@ internal class MessageConcurrentMap<K : Any, V : Any> : ConcurrentHashMap<K, V>(
         if (!containsKey(key) && size >= 256) throw RejectedExecutionException("Message reflection capacity")
         return super.putIfAbsent(key, value)
     }
+    /** Optional reflection memoization may be skipped at capacity; callers still use the resolved value. */
+    fun putIfAbsentIfAvailable(key: K, value: V): V? = synchronized(this) {
+        val existing = super.get(key)
+        if (existing != null || size >= 256) return@synchronized existing
+        super.putIfAbsent(key, value)
+    }
 }
 internal fun <T : Any> messageConcurrentSet(): MutableSet<T> =
     java.util.Collections.newSetFromMap(MessageConcurrentMap<T, Boolean>())

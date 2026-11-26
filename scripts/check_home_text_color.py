@@ -33,6 +33,14 @@ def contracts():
     page = (ROOT/'app/src/main/java/com/nice/mm/ui/HomeTextColorPage.kt').read_text()
     screens = (ROOT/'app/src/main/java/com/nice/mm/ui/FeatureScreens.kt').read_text()
     group = (ROOT/'app/src/main/java/com/nice/mm/ui/TextColorPage.kt').read_text()
+    bubble_switch=group.index('MessageBubbleSettings.ENABLED')
+    bubble_page=group.index('MessageBubbleSettings.ROUTE')
+    message_switch=group.index('PaymentSwitchRow(S.TITLE', bubble_page)
+    message_page=group.index('navigate(S.ROUTE)')
+    home_switch=group.index('PaymentSwitchRow(H.TITLE')
+    home_page=group.index('navigate(H.ROUTE)')
+    assert bubble_switch < bubble_page < message_switch < message_page < home_switch < home_page, \
+        'Each text/bubble settings page must follow its own switch in the group list'
     navigation = (ROOT/'app/src/main/java/com/nice/mm/ui/NiceApp.kt').read_text()
     editor = (ROOT/'app/src/main/java/com/nice/mm/ui/GradientEditor.kt').read_text()
     assert all(token in page for token in ('MaterialTheme', 'PaymentSwitchRow', 'GradientEditor', 'collapseDuplicate = false', 'colorStops = 2'))

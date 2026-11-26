@@ -281,7 +281,7 @@ class HomeTextColorRuntime private constructor(
             // Same named-first lookup as the source, cached once per holder class.
             val named = KavaReflector.findFieldRecursive(holder.javaClass, "itemView")
             if (named != null) {
-                holderRootFieldCache.putIfAbsent(holder.javaClass, named)
+                holderRootFieldCache.putIfAbsentIfAvailable(holder.javaClass, named)
                 return@run named
             }
             var current: Class<*>? = holder.javaClass
@@ -294,7 +294,7 @@ class HomeTextColorRuntime private constructor(
                 current = current.superclass
             }
             if (found == null) holderRootFieldMisses.add(holder.javaClass)
-            found?.also { holderRootFieldCache.putIfAbsent(holder.javaClass, it) }
+            found?.also { holderRootFieldCache.putIfAbsentIfAvailable(holder.javaClass, it) }
         }
         return field?.let { KavaReflector.readField(it, holder) as? View }
     }
@@ -638,7 +638,7 @@ class HomeTextColorRuntime private constructor(
             return null
         }
         check(name.length <= 256) { "Homepage resource-name capacity" }
-        viewResourceNameCache.putIfAbsent(view.id, name)
+        viewResourceNameCache.putIfAbsentIfAvailable(view.id, name)
         return viewResourceNameCache[view.id] ?: name
     }
     private fun isLikelyTime(row: View, candidate: TextCandidate, primarySize: Float): Boolean {
@@ -685,7 +685,7 @@ class HomeTextColorRuntime private constructor(
         val method = wrappedTextMethodCache[clazz] ?: run {
             if (wrappedTextMethodMisses.contains(clazz)) return view as? TextView
             KavaReflector.findCompatibleMethod(clazz, "getWrappedTextView")?.also {
-                wrappedTextMethodCache.putIfAbsent(clazz, it)
+                wrappedTextMethodCache.putIfAbsentIfAvailable(clazz, it)
             } ?: run {
                 wrappedTextMethodMisses.add(clazz)
                 return view as? TextView
@@ -704,7 +704,7 @@ class HomeTextColorRuntime private constructor(
         val method = neatTextMethodCache[clazz] ?: run {
             if (neatTextMethodMisses.contains(clazz)) return textView.text ?: ""
             KavaReflector.findCompatibleMethod(clazz, "a")?.also {
-                neatTextMethodCache.putIfAbsent(clazz, it)
+                neatTextMethodCache.putIfAbsentIfAvailable(clazz, it)
             } ?: run {
                 neatTextMethodMisses.add(clazz)
                 return textView.text ?: ""
@@ -794,7 +794,7 @@ class HomeTextColorRuntime private constructor(
             }
             current = current.superclass
         }
-        neatClassCache.putIfAbsent(clazz, result)
+        neatClassCache.putIfAbsentIfAvailable(clazz, result)
         return result
     }
     private fun isNoMeasuredTextView(view: View): Boolean {
@@ -809,7 +809,7 @@ class HomeTextColorRuntime private constructor(
             }
             current = current.superclass
         }
-        noMeasuredClassCache.putIfAbsent(clazz, result)
+        noMeasuredClassCache.putIfAbsentIfAvailable(clazz, result)
         return result
     }
     private fun noMeasuredTextAccess(view: View): NoMeasuredTextAccess? {
@@ -845,7 +845,7 @@ class HomeTextColorRuntime private constructor(
             }
             return null
         }
-        noMeasuredAccessCache.putIfAbsent(clazz, access)
+        noMeasuredAccessCache.putIfAbsentIfAvailable(clazz, access)
         return noMeasuredAccessCache[clazz] ?: access
     }
     private fun isExcludedPreferencePage(row: View): Boolean {
@@ -866,7 +866,7 @@ class HomeTextColorRuntime private constructor(
         val method = neatColorMethodCache[clazz] ?: run {
             if (neatColorMethodMisses.contains(clazz)) return
             KavaReflector.findCompatibleMethod(clazz, "setTextColor", color)?.also {
-                neatColorMethodCache.putIfAbsent(clazz, it)
+                neatColorMethodCache.putIfAbsentIfAvailable(clazz, it)
             } ?: run {
                 neatColorMethodMisses.add(clazz)
                 return

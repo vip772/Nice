@@ -25,6 +25,16 @@ public final class MessageTextColorChecks {
     private static final int ORIGINAL = 0xff123456;
     private static final int APPLIED = 0xff315579;
     private static void check(boolean value, String label) { if (!value) throw new AssertionError(label); }
+    private static void boundedOptionalReflectionCache() {
+        var cache = new com.nice.mm.runtime.host.message.MessageConcurrentMap<Integer, Integer>();
+        for (int key = 0; key < 256; key++) cache.putIfAbsentIfAvailable(key, key);
+        check(cache.size() == 256, "optional reflection cache fills its declared bound");
+        check(cache.putIfAbsentIfAvailable(256, 256) == null && cache.size() == 256
+                        && !cache.containsKey(256),
+                "optional reflection cache skips retention at capacity without throwing or growing");
+        check(cache.putIfAbsentIfAvailable(7, 999) == 7 && cache.get(7) == 7,
+                "optional cache preserves existing entries at capacity");
+    }
     private static Method target() throws Exception {
         return com.tencent.mm.ui.chatting.adapter.k.class.getMethod("E0", vv5.s0.class, int.class);
     }
@@ -270,5 +280,5 @@ public final class MessageTextColorChecks {
         System.out.println("PASS production row scan 512/513 and depth 32/33, voice/quote/VoIP/record branches and positive/absent native metadata reuse");
     }
 
-    public static void main(String[] args) throws Throwable { basic(); failures(); capacity(); stateLimitsAndLateCallbacks(); neatWrapperOwnership(); boundedFallbacksAndBranches(); }
+    public static void main(String[] args) throws Throwable { boundedOptionalReflectionCache(); basic(); failures(); capacity(); stateLimitsAndLateCallbacks(); neatWrapperOwnership(); boundedFallbacksAndBranches(); }
 }
