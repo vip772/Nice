@@ -1,0 +1,8 @@
+COMMAND: java -Xmx192m -ea -cp /tmp/nice-monet-retired-handoff-20261126.ftLlpZ/run2/fixed-classes:/tmp/nice-monet-retired-handoff-20261126.ftLlpZ/run2/current/classes com.nice.mm.runtime.host.monet.MonetRetiredForegroundChecks
+MAPPED text=ff1d1c23 link=ff60499c
+WINDOW closed registry=FAILED pending=1
+CAPTURE text=ff000000 link=ff576b95
+FINAL text=ff000000 link=ff576b95 expectedText=ff000000 expectedLink=ff576b95
+PASS retired Monet foreground handoff restores both native baselines
+
+EXIT: 0

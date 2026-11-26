@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_runtime.py",
+    "--sdk",
+    "/tmp/nice-homebar-integrated-20261126/firstchat/sdk",
+    "--work",
+    "/tmp/nice-homebar-integrated-20261126/homebar",
+    "--suite",
+    "all"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "homebar.log",
+  "gradle": false,
+  "apk": false
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_message_details.py"
+  ],
+  "env": {
+    "NICE_MESSAGE_WORK": "/tmp/nice-homebar-integrated-20261126/messages-r2"
+  },
+  "returncode": 0,
+  "log": "messages-r2.log",
+  "gradle": false,
+  "apk": false
+}

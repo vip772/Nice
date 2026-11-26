@@ -1,0 +1,460 @@
+package com.nice.mm.host.homebar
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.os.Looper
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.composables.icons.materialsymbols.MaterialSymbols
+import com.composables.icons.materialsymbols.outlined.Contacts
+import com.composables.icons.materialsymbols.outlined.Explore
+import com.composables.icons.materialsymbols.outlined.Home
+import com.composables.icons.materialsymbols.outlined.Person
+import com.composables.icons.materialsymbols.outlinedfilled.Contacts
+import com.composables.icons.materialsymbols.outlinedfilled.Explore
+import com.composables.icons.materialsymbols.outlinedfilled.Home
+import com.composables.icons.materialsymbols.outlinedfilled.Person
+import com.nice.mm.runtime.host.homebar.HomeBarUi
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+import com.nice.mm.ui.theme.NiceTheme
+import java.lang.reflect.Method
+
+/** A session-owned renderer. Runtime owns host navigation and forwards the real lifecycle. */
+class ComposeHomeBar private constructor(
+    activity: Activity,
+    private val pager: View,
+    private val tabs: List<HomeBarUi.Tab>,
+    configuration: HomeBarUi.Configuration,
+    initialState: HomeBarUi.State,
+    private val callbacks: HomeBarUi.Callbacks,
+) : HomeBarUi, LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
+    private val registry = LifecycleRegistry(this)
+    private val savedState = SavedStateRegistryController.create(this)
+    override val lifecycle: Lifecycle get() = registry
+    override val savedStateRegistry: SavedStateRegistry get() = savedState.savedStateRegistry
+    override val viewModelStore = ViewModelStore()
+    private var configuration by mutableStateOf(configuration)
+    private var theme by mutableStateOf(MonetUiTheme.snapshot())
+    private var state by mutableStateOf(initialState)
+    private val resources = RenderResources(callbacks)
+    private var composeView: ComposeView? = null
+    private var closing = false
+    private var complete = false
+    private var compositionDisposed = false
+    private var lifecycleDestroyed = false
+    private var storesCleared = false
+
+    init {
+        requireMainThread()
+        require(tabs.isNotEmpty() && tabs.size <= 4)
+        savedState.performAttach()
+        savedState.performRestore(null)
+        registry.currentState = Lifecycle.State.CREATED
+        try {
+            val view = ComposeView(activity)
+            // Retain the view before allocating or installing content so partial setup is retryable.
+            composeView = view
+            resources.ensureGraphics(pager, configuration, tabs.size)
+            val moduleResources = activity.createPackageContext("com.nice.mm", 0).resources
+            view.apply {
+                setViewTreeLifecycleOwner(this@ComposeHomeBar)
+                setViewTreeSavedStateRegistryOwner(this@ComposeHomeBar)
+                setViewTreeViewModelStoreOwner(this@ComposeHomeBar)
+                // A temporary detach during a parent handoff must not dispose navigation state.
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                clipChildren = false
+                clipToPadding = false
+                setContent {
+                    // Material3 accessibility strings belong to the module APK. Platform APIs,
+                    // windows and the gravity sensor still use the real host Activity context.
+                    CompositionLocalProvider(
+                        LocalResources provides moduleResources,
+                        LocalLifecycleOwner provides this@ComposeHomeBar,
+                    ) {
+                        NiceTheme(theme) { Content() }
+                    }
+                }
+            }
+        } catch (failure: Throwable) {
+            // Reservations remain attached to this renderer until every actual cleanup succeeds.
+            try { close() } catch (cleanup: Throwable) {
+                failure.addSuppressed(cleanup)
+                throw HomeBarUi.CreationFailure(failure, this)
+            }
+            throw failure
+        }
+    }
+
+    override fun view(): View = requireNotNull(composeView)
+
+    override fun update(state: HomeBarUi.State) {
+        requireMainThread()
+        if (!closing && callbacks.active() && this.state != state) this.state = state
+    }
+
+    override fun configure(configuration: HomeBarUi.Configuration) {
+        requireMainThread()
+        if (closing || !callbacks.active()) return
+        resources.ensureGraphics(pager, configuration, tabs.size)
+        theme = MonetUiTheme.snapshot()
+        this.configuration = configuration
+    }
+
+    override fun lifecycle(state: Int) {
+        requireMainThread()
+        if (closing || !callbacks.active()) return
+        registry.currentState = when (state) {
+            HomeBarUi.RESUMED -> Lifecycle.State.RESUMED
+            HomeBarUi.STARTED -> Lifecycle.State.STARTED
+            else -> Lifecycle.State.CREATED
+        }
+    }
+
+    override fun close() {
+        requireMainThread()
+        if (complete) return
+        closing = true
+        resources.beginClose()
+        val view = composeView
+        var failure: Throwable? = null
+        fun attempt(action: () -> Unit) {
+            try { action() } catch (problem: Throwable) {
+                if (failure == null) failure = problem else failure!!.addSuppressed(problem)
+            }
+        }
+        // Each platform observer has its own retryable handle, independent of Compose disposal.
+        attempt { resources.closeObservers() }
+        if (!compositionDisposed) attempt {
+            view?.disposeComposition()
+            compositionDisposed = true
+        }
+        if (!lifecycleDestroyed) attempt {
+            registry.currentState = Lifecycle.State.DESTROYED
+            lifecycleDestroyed = true
+        }
+        if (!storesCleared) attempt {
+            viewModelStore.clear()
+            storesCleared = true
+        }
+        attempt { (view?.parent as? ViewGroup)?.removeView(view) }
+        // Graphics can still be referenced by a failed disposal, so retain their permits to retry.
+        if (compositionDisposed && view?.parent == null) attempt { resources.close() }
+        failure?.let { throw it }
+        check(compositionDisposed && lifecycleDestroyed && storesCleared && view?.parent == null)
+        // view() remains usable for the runtime's final parent/identity check after close().
+        complete = true
+    }
+
+    override fun cleanupComplete(): Boolean = complete
+
+    private fun select(index: Int, selected: Boolean = false) {
+        if (closing || !callbacks.active()) return
+        try {
+            composeView?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+            if (selected) callbacks.tapSelected(index) else callbacks.select(index)
+        } catch (failure: Throwable) { callbacks.failure(failure) }
+    }
+
+    private fun longPress(index: Int): Boolean {
+        if (closing || !callbacks.active()) return false
+        return try {
+            callbacks.longPress(index).also { accepted ->
+                if (accepted) composeView?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            }
+        } catch (failure: Throwable) {
+            callbacks.failure(failure)
+            false
+        }
+    }
+
+    @Composable
+    private fun Content() {
+        if (!resources.active()) return
+        val snapshot = state
+        val scale = configuration.scalePercent().coerceIn(50, 150) / 100f
+        val baseDensity = LocalDensity.current
+        val scaledDensity = remember(baseDensity, scale) {
+            Density(baseDensity.density * scale, baseDensity.fontScale)
+        }
+        val dark = isSystemInDarkTheme()
+        val icons = remember(configuration.nativeIcons(), dark) {
+            try {
+                if (configuration.nativeIcons()) tabs.associate { tab ->
+                    tab.logicalIndex() to readNativeIcons(requireNotNull(tab.nativeIcon()), resources)
+                } else emptyMap()
+            } catch (failure: Throwable) {
+                callbacks.failure(failure)
+                null
+            }
+        }
+        DisposableEffect(icons) {
+            onDispose {
+                icons?.values?.forEach { item ->
+                    for (image in listOf(item.outlined, item.filled)) {
+                        try { resources.recycle(image.asAndroidBitmap()) }
+                        catch (failure: Throwable) { callbacks.failure(failure) }
+                    }
+                }
+            }
+        }
+        if (icons == null) return
+        val background = if (dark) Color(0xFF191919) else Color(0xFFF7F7F7)
+        val active = if (configuration.nativeIcons()) {
+            icons.getValue(tabs.first().logicalIndex()).activeColor
+        } else MaterialTheme.colorScheme.primary
+        val inactive = if (dark) Color(0xFF999999) else Color(0xFF181818)
+        if (!configuration.floating()) {
+            CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                NavigationBar(Modifier.fillMaxWidth().height(56.dp), containerColor = background) {
+                    tabs.forEachIndexed { index, tab ->
+                        val selected = index == snapshot.selectedIndex()
+                        val next = index == snapshot.selectedIndex() + 1
+                        val offset = snapshot.scrollOffset().coerceIn(0f, 1f)
+                        val tint = when {
+                            selected -> lerpColor(active, inactive, offset)
+                            next -> lerpColor(inactive, active, offset)
+                            else -> inactive
+                        }
+                        val filled = if (offset < 0.5f) selected else next
+                        NavigationBarItem(
+                            selected = selected && offset < 0.5f,
+                            onClick = { select(index, selected = true) },
+                            modifier = if (tab.logicalIndex() == 2) {
+                                Modifier.onHomeBarLongPress { longPress(index) }
+                            } else Modifier,
+                            icon = {
+                                TabBadge(tab.logicalIndex(), snapshot) {
+                                    Crossfade(filled, animationSpec = tween(200), label = "homeBarIcon") {
+                                        TabIcon(tab, it, tint, icons)
+                                    }
+                                }
+                            },
+                            label = null,
+                            alwaysShowLabel = false,
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = active.copy(alpha = 0.15f),
+                                selectedIconColor = active, unselectedIconColor = inactive,
+                                selectedTextColor = active, unselectedTextColor = inactive,
+                            ),
+                        )
+                    }
+                }
+            }
+            return
+        }
+
+        Box(Modifier.fillMaxWidth()) {
+            val hide by animateFloatAsState(
+                targetValue = if (snapshot.recentHidden() ||
+                    (configuration.autoHide() && snapshot.scrollHidden())) 1f else 0f,
+                animationSpec = tween(300, easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)),
+                label = "homeBarHide",
+            )
+            var height by remember { mutableIntStateOf(0) }
+            val bottomPadding = 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            CompositionLocalProvider(LocalDensity provides scaledDensity) {
+                FloatingBottomBar(
+                    items = tabs,
+                    selectedIndex = { snapshot.targetIndex() },
+                    onSelected = { select(it) },
+                    backdrop = rememberViewBackdrop(pager, this@ComposeHomeBar, resources),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .onSizeChanged { height = it.height }
+                        .padding(bottom = bottomPadding)
+                        .graphicsLayer {
+                            translationY = hide * height
+                            alpha = 1f - hide
+                            scaleX = 1f - 0.15f * hide
+                            scaleY = scaleX
+                        },
+                    mode = if (configuration.backdrop()) FloatingBottomBarMode.LiquidGlass else FloatingBottomBarMode.None,
+                    colors = FloatingBottomBarDefaults.colors(background, active, inactive, active),
+                    onSelectedTabTap = { index -> if (tabs[index].logicalIndex() == 0) select(index, selected = true) },
+                    onTabLongPress = { index -> if (tabs[index].logicalIndex() == 2) longPress(index) else false },
+                    liquidGlassBlurRadius = configuration.blurRadius().coerceIn(0, 40).dp,
+                    dynamicGravityHighlight = configuration.gravityHighlight(),
+                    renderResources = resources,
+                    iconContent = { tab, index, previewSelected ->
+                        val selected = if (configuration.nativeIcons()) previewSelected else index == snapshot.targetIndex()
+                        TabBadge(tab.logicalIndex(), snapshot) {
+                            Crossfade(selected, animationSpec = tween(200), label = "homeBarFloatingIcon") {
+                                TabIcon(tab, it, androidx.compose.material3.LocalContentColor.current, icons)
+                            }
+                        }
+                    },
+                    labelContent = { tab, _ ->
+                        if (!configuration.hideLabels()) Text(
+                            tab.label(), fontSize = 11.sp, lineHeight = 14.sp,
+                            maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun TabBadge(index: Int, state: HomeBarUi.State, content: @Composable () -> Unit) {
+        val count = when (index) {
+            0 -> state.unread()
+            1 -> state.contactUnread()
+            2 -> if (configuration.finderBadge()) state.finderUnread() else 0
+            else -> 0
+        }
+        val dot = index == 2 && configuration.finderBadge() && state.finderDot()
+        BadgedBox(badge = {
+            if (count > 0) Badge(containerColor = Color(0xFFFF3B30)) {
+                Text(if (count <= 99) count.toString() else "99+", color = Color.White, fontSize = 10.sp)
+            } else if (dot) Badge(containerColor = Color(0xFFFF3B30))
+        }) { content() }
+    }
+
+    @Composable
+    private fun TabIcon(tab: HomeBarUi.Tab, filled: Boolean, tint: Color, icons: Map<Int, NativeIcons>) {
+        if (configuration.nativeIcons()) {
+            val images = icons.getValue(tab.logicalIndex())
+            Image(if (filled) images.filled else images.outlined, tab.label(), Modifier.size(24.dp))
+        } else {
+            Icon(symbol(tab.logicalIndex(), filled), tab.label(), tint = tint)
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        fun create(activity: Activity, pager: View, tabs: List<HomeBarUi.Tab>,
+                   configuration: HomeBarUi.Configuration, state: HomeBarUi.State,
+                   callbacks: HomeBarUi.Callbacks): HomeBarUi =
+            ComposeHomeBar(activity, pager, tabs.toList(), configuration, state, callbacks)
+    }
+}
+
+private fun requireMainThread() {
+    check(Looper.myLooper() === Looper.getMainLooper()) { "Home bar renderer requires main thread" }
+}
+
+private fun symbol(index: Int, filled: Boolean): ImageVector = when (index) {
+    0 -> if (filled) MaterialSymbols.OutlinedFilled.Home else MaterialSymbols.Outlined.Home
+    1 -> if (filled) MaterialSymbols.OutlinedFilled.Contacts else MaterialSymbols.Outlined.Contacts
+    2 -> if (filled) MaterialSymbols.OutlinedFilled.Explore else MaterialSymbols.Outlined.Explore
+    else -> if (filled) MaterialSymbols.OutlinedFilled.Person else MaterialSymbols.Outlined.Person
+}
+
+private fun lerpColor(start: Color, stop: Color, fraction: Float): Color = Color(
+    start.red + (stop.red - start.red) * fraction,
+    start.green + (stop.green - start.green) * fraction,
+    start.blue + (stop.blue - start.blue) * fraction,
+    start.alpha + (stop.alpha - start.alpha) * fraction,
+)
+
+private fun Modifier.onHomeBarLongPress(block: () -> Unit): Modifier = pointerInput(block) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+        block()
+    }
+}
+
+private data class NativeIcons(val outlined: ImageBitmap, val filled: ImageBitmap, val activeColor: Color)
+
+/** The host's own drawing and color filter provide the exact native icon snapshots. */
+private fun readNativeIcons(icon: View, resources: RenderResources): NativeIcons {
+    val fields = icon.javaClass.declaredFields.onEach { it.isAccessible = true }
+    val bitmaps = fields.filter { it.type == Bitmap::class.java }.map { it.get(icon) as Bitmap }
+    val width = bitmaps.maxOf { it.width }
+    val height = bitmaps.maxOf { it.height }
+    val focusAlpha = fields.single { it.type == Int::class.javaPrimitiveType }
+    val originalAlpha = focusAlpha.getInt(icon)
+    val paints = fields.filter { it.type == Paint::class.java }.map { it.get(icon) as Paint }
+    val paintAlphas = paints.map { it.alpha }
+    val draw: Method = icon.javaClass.getDeclaredMethod("onDraw", Canvas::class.java).apply { isAccessible = true }
+    fun render(alpha: Int): ImageBitmap {
+        focusAlpha.setInt(icon, alpha)
+        val bitmap = resources.bitmap(width, height)
+        draw.invoke(icon, Canvas(bitmap))
+        return bitmap.asImageBitmap()
+    }
+    return try {
+        val outlined = render(0)
+        val activePaint = paints.single { it.alpha == 0 }
+        val swatch = resources.bitmap(1, 1)
+        val activeColor: Color
+        try {
+            Canvas(swatch).drawPaint(Paint().apply {
+                color = android.graphics.Color.WHITE
+                colorFilter = activePaint.colorFilter
+            })
+            activeColor = Color(swatch.getPixel(0, 0))
+        } finally { resources.recycle(swatch) }
+        NativeIcons(outlined, render(255), activeColor)
+    } finally {
+        focusAlpha.setInt(icon, originalAlpha)
+        paints.forEachIndexed { index, paint -> paint.alpha = paintAlphas[index] }
+    }
+}

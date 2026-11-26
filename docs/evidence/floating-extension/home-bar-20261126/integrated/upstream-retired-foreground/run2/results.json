@@ -1,0 +1,25 @@
+[
+  {
+    "label": "current",
+    "revision": "working-tree",
+    "compileExit": 0,
+    "testExit": 1,
+    "inputCount": 255,
+    "inputsStable": true
+  },
+  {
+    "label": "current-temporary-fix",
+    "compileExit": 0,
+    "testExit": 0,
+    "change": "releaseForeground permits the TAG owning retired owner to return its original baseline",
+    "sourceSHA256": "3bd4e9873621327fe74c813f9180a6f4f07dafd76a28ee88fd39c4626781f6cf"
+  },
+  {
+    "label": "upstream",
+    "revision": "0d20f6b",
+    "compileExit": 0,
+    "testExit": 1,
+    "inputCount": 254,
+    "inputsStable": true
+  }
+]

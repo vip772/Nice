@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_message_text_color.py",
+    "--reuse-message-work",
+    "/tmp/nice-homebar-integrated-20261126/messages-r2"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "textcolor-r2.log",
+  "gradle": false,
+  "apk": false
+}

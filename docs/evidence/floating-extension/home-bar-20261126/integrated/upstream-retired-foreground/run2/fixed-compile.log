@@ -1,0 +1,3 @@
+COMMAND: javac -J-Xmx256m --release 17 -encoding UTF-8 -cp /tmp/nice-monet-retired-handoff-20261126.ftLlpZ/run2/current/classes -d /tmp/nice-monet-retired-handoff-20261126.ftLlpZ/run2/fixed-classes /tmp/nice-monet-retired-handoff-20261126.ftLlpZ/run2/fixed-source/MonetServices.java
+
+EXIT: 0

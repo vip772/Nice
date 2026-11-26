@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_immersive_first_chat.py"
+  ],
+  "env": {
+    "NICE_CHAT_WORK": "/tmp/nice-homebar-integrated-20261126/firstchat"
+  },
+  "returncode": 0,
+  "log": "immersive.log",
+  "gradle": false,
+  "apk": false
+}

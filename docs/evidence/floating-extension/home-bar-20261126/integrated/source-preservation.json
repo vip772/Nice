@@ -1,0 +1,224 @@
+{
+  "remote_base": "0d20f6b49872a2e24d86d4160b72675e6fdbddcf",
+  "remote_production_files": {
+    "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt": {
+      "reference_sha256": "27e330a605c63ee8738940aa7dd58a0c78b000176e40b25f0bfffb8cf05cd5b7",
+      "current_sha256": "27e330a605c63ee8738940aa7dd58a0c78b000176e40b25f0bfffb8cf05cd5b7",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/ui/NiceApp.kt": {
+      "reference_sha256": "1b0dd1956e40c111a8f4ee0c6ab6aa03e921e5989090543c435357e93ca63e45",
+      "current_sha256": "1b0dd1956e40c111a8f4ee0c6ab6aa03e921e5989090543c435357e93ca63e45",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/ui/TextColorPage.kt": {
+      "reference_sha256": "2a0f448ad14f77fb506c26ba01b72f16854a36569936a3819d3bf7e5062bcc7c",
+      "current_sha256": "2a0f448ad14f77fb506c26ba01b72f16854a36569936a3819d3bf7e5062bcc7c",
+      "identical": true
+    },
+    "core/src/main/java/com/nice/mm/core/feature/FeatureContext.java": {
+      "reference_sha256": "df37da12381547732c9996102b9e1ea4fe79c118417aae01baa40fa758fc7f33",
+      "current_sha256": "df37da12381547732c9996102b9e1ea4fe79c118417aae01baa40fa758fc7f33",
+      "identical": true
+    },
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java": {
+      "reference_sha256": "8d297cd36df581e4048474006dbabdff0b68471c6e9e5f3b5b7b10e0ffd84443",
+      "current_sha256": "935d91dd663de84ac399faba633eaf496c0c04b35d42a3421c4027eb44952532",
+      "identical": false
+    },
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java": {
+      "reference_sha256": "f439dae16836e46b6bdb5dc1b643de0c402b28ef2fc76ef43b4b7eea2ed7e2c4",
+      "current_sha256": "6d554f84db04825b6a7ac8d9aacd52349b71fd8e142644376d7946fddfded7b0",
+      "identical": false
+    },
+    "core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java": {
+      "reference_sha256": "c89ea0db749bf3e8ee17eb6515d308ee3fa711e1b41f8bd56881ac25ad68b1c6",
+      "current_sha256": "c89ea0db749bf3e8ee17eb6515d308ee3fa711e1b41f8bd56881ac25ad68b1c6",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java": {
+      "reference_sha256": "ef9f692a90ae5d27bb54168b34dd30bd6f4ce7ce1f7bd71287bbba54738fe721",
+      "current_sha256": "72c6379f2d296cbdc9de2cbfe36a0a1548bb933a1ffbd8a7f394b58ac65ad6ff",
+      "identical": false
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java": {
+      "reference_sha256": "f204b540937fab9ba9526840f0da780ee5f84dbe043b03c04d020a616da09653",
+      "current_sha256": "b70220fff83fc8be05354cd5de55aba4d57a0f865ac02a2fb82b2e2e812b022b",
+      "identical": false
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/features/textcolor/MessageTextColorFeature.kt": {
+      "reference_sha256": "8b865687ea05ebfc70c6bd080677e4a01a0ba970349d1d5162a2ba4a5fdd3e2c",
+      "current_sha256": "8b865687ea05ebfc70c6bd080677e4a01a0ba970349d1d5162a2ba4a5fdd3e2c",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/message/MessageTargets.kt": {
+      "reference_sha256": "41dcb31882ad11f1879f5a21884abf3f0b0aebd9c39482314117ad19ac2d62b0",
+      "current_sha256": "41dcb31882ad11f1879f5a21884abf3f0b0aebd9c39482314117ad19ac2d62b0",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": {
+      "reference_sha256": "d056cdedd26595d3af4ec1f6cab39f3e55b2f89c201f4190a54065a095197b63",
+      "current_sha256": "d056cdedd26595d3af4ec1f6cab39f3e55b2f89c201f4190a54065a095197b63",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt": {
+      "reference_sha256": "41bea14db79e9bc7993c3ebcb2e5a3f92502038c2d775d15afbe631e70d7d425",
+      "current_sha256": "41bea14db79e9bc7993c3ebcb2e5a3f92502038c2d775d15afbe631e70d7d425",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/textcolor/TextColorResources.kt": {
+      "reference_sha256": "5a07e5643589ef19d82f8fb109303228e972f86983ffecd2ca0560ea9ac527a9",
+      "current_sha256": "5a07e5643589ef19d82f8fb109303228e972f86983ffecd2ca0560ea9ac527a9",
+      "identical": true
+    }
+  },
+  "homebar_production_files": {
+    "app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt": {
+      "reference_sha256": "243f6574217a0c95dcde68c794acde16468b58be75e73d8bb11027649fa77cad",
+      "current_sha256": "243f6574217a0c95dcde68c794acde16468b58be75e73d8bb11027649fa77cad",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/DragGestureInspector.kt": {
+      "reference_sha256": "7835f007192995f1e702393940be54be2e7fe13b989f65806f8b27609c584ed8",
+      "current_sha256": "7835f007192995f1e702393940be54be2e7fe13b989f65806f8b27609c584ed8",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/FloatingBottomBar.kt": {
+      "reference_sha256": "9dc3ec04221c1ac279404f9b22f7055852ec68f35251af7100b02a9e2feee121",
+      "current_sha256": "9dc3ec04221c1ac279404f9b22f7055852ec68f35251af7100b02a9e2feee121",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/HomeBarDeviceTilt.kt": {
+      "reference_sha256": "f62dcfcfa032adac90dd92378153b394fddf4ee332c0502ff2a96db8d9044f55",
+      "current_sha256": "f62dcfcfa032adac90dd92378153b394fddf4ee332c0502ff2a96db8d9044f55",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt": {
+      "reference_sha256": "5dac20ee2a8aec5df22934b9cc438742bf57bad8747f6812f2caabea013aa100",
+      "current_sha256": "5dac20ee2a8aec5df22934b9cc438742bf57bad8747f6812f2caabea013aa100",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/ViewBackdrop.kt": {
+      "reference_sha256": "638aecca7b3c6ca93102e8d37e4751e519bf354e631dc4a2b722d9ae48c1948e",
+      "current_sha256": "638aecca7b3c6ca93102e8d37e4751e519bf354e631dc4a2b722d9ae48c1948e",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/ViewBackdropCaptureState.kt": {
+      "reference_sha256": "6ab2a901f22f098260b1c7699a7ce1209d7537924e82450acf3c7fbff13a39de",
+      "current_sha256": "6ab2a901f22f098260b1c7699a7ce1209d7537924e82450acf3c7fbff13a39de",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/animation/DampedDragAnimation.kt": {
+      "reference_sha256": "a912db2dc2c3ffbc294c3079b7f40060abf5923e74dd7661d33ff1836072f7fc",
+      "current_sha256": "a912db2dc2c3ffbc294c3079b7f40060abf5923e74dd7661d33ff1836072f7fc",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/animation/InteractiveHighlight.kt": {
+      "reference_sha256": "199bfef4f769d5f9790842b8cd81a75517c3f6de27ad83283cc755a12095647b",
+      "current_sha256": "199bfef4f769d5f9790842b8cd81a75517c3f6de27ad83283cc755a12095647b",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/liquid/CombinedBackdrop.kt": {
+      "reference_sha256": "01df18a21af3c974bc092ec44f1c4aa1048487967ffd541189ee42950ff9cde0",
+      "current_sha256": "01df18a21af3c974bc092ec44f1c4aa1048487967ffd541189ee42950ff9cde0",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/liquid/InnerShadow.kt": {
+      "reference_sha256": "84dd330fb904972ce1aa4e02ea5a9010346a48246923bbe350dc15bf16f1767d",
+      "current_sha256": "84dd330fb904972ce1aa4e02ea5a9010346a48246923bbe350dc15bf16f1767d",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/liquid/Lens.kt": {
+      "reference_sha256": "c719e61dc39cb74917c51a180d31204a015cc8ad905aae541a160f821a4689a6",
+      "current_sha256": "c719e61dc39cb74917c51a180d31204a015cc8ad905aae541a160f821a4689a6",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/host/homebar/liquid/Vibrancy.kt": {
+      "reference_sha256": "207c810870dae2980a6ea2a48b414e083e1032c828a75341b5c18fb16fb9718a",
+      "current_sha256": "207c810870dae2980a6ea2a48b414e083e1032c828a75341b5c18fb16fb9718a",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/ui/FloatingExtensionPage.kt": {
+      "reference_sha256": "973740f85dba9d21f4ca3061da3b4c960e637211c337dfd96f2ff0cb013c1ed0",
+      "current_sha256": "973740f85dba9d21f4ca3061da3b4c960e637211c337dfd96f2ff0cb013c1ed0",
+      "identical": true
+    },
+    "app/src/main/java/com/nice/mm/ui/FloatingHomeBarPage.kt": {
+      "reference_sha256": "8e0089b82f8c4115ba7bd4c66c5e33f9ea474509984b5858586a5e9c10fd610f",
+      "current_sha256": "8e0089b82f8c4115ba7bd4c66c5e33f9ea474509984b5858586a5e9c10fd610f",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java": {
+      "reference_sha256": "c06247f60e9ff732f8869b1a24cc78adb837d671a75e4a89a19c2f5a1d6d0aaa",
+      "current_sha256": "c06247f60e9ff732f8869b1a24cc78adb837d671a75e4a89a19c2f5a1d6d0aaa",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java": {
+      "reference_sha256": "9da8fc9d203f9cfc118cb85c8106af305e6cedd66e14f9b4c2258cb280059e15",
+      "current_sha256": "72c6379f2d296cbdc9de2cbfe36a0a1548bb933a1ffbd8a7f394b58ac65ad6ff",
+      "identical": false
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java": {
+      "reference_sha256": "afdcab2a31ceb6309e660639a6d216a6befff6ba9cc04779546b2898388f3ba0",
+      "current_sha256": "afdcab2a31ceb6309e660639a6d216a6befff6ba9cc04779546b2898388f3ba0",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java": {
+      "reference_sha256": "d30a3a8d2f2d9ac1af4b0364bcb9493843e37f41378cc0dcbece6602f9150465",
+      "current_sha256": "b70220fff83fc8be05354cd5de55aba4d57a0f865ac02a2fb82b2e2e812b022b",
+      "identical": false
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/SharedHomeBarTargets.java": {
+      "reference_sha256": "fa33c1694098e193d401f2c075935dfc9164e5240d20363a22f5a4ba1e3c703b",
+      "current_sha256": "fa33c1694098e193d401f2c075935dfc9164e5240d20363a22f5a4ba1e3c703b",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/features/floating/FloatingHomeBarFeature.java": {
+      "reference_sha256": "28378191bc0da2346731351f1d44ea03b818dbd4c1f5894e98e74ff7959a4473",
+      "current_sha256": "28378191bc0da2346731351f1d44ea03b818dbd4c1f5894e98e74ff7959a4473",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/HostDomains.java": {
+      "reference_sha256": "7af7cc5d55b88d9941bcbe3d7a3fdd293c7aa2685d0903c6114b83da30b30075",
+      "current_sha256": "7af7cc5d55b88d9941bcbe3d7a3fdd293c7aa2685d0903c6114b83da30b30075",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/NativeFrostHandoff.kt": {
+      "reference_sha256": "dfccc6188089b30c34ee323fdce2941f63bfec3cdef33a338a4ff37e170094ce",
+      "current_sha256": "dfccc6188089b30c34ee323fdce2941f63bfec3cdef33a338a4ff37e170094ce",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt": {
+      "reference_sha256": "c36f6afea1c90739f738326292827e68ab5d0034525126b99395eb67d883842f",
+      "current_sha256": "c36f6afea1c90739f738326292827e68ab5d0034525126b99395eb67d883842f",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarPagerRestore.kt": {
+      "reference_sha256": "a477743a5c5a082b387e7954443de6aef89eec55417a4faa35da5f6a4c78b928",
+      "current_sha256": "a477743a5c5a082b387e7954443de6aef89eec55417a4faa35da5f6a4c78b928",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarRenderResources.java": {
+      "reference_sha256": "aff0ac62d72d7bedef3773a70a4cba9fa9d1689f30eca227a6528a6ca7878157",
+      "current_sha256": "aff0ac62d72d7bedef3773a70a4cba9fa9d1689f30eca227a6528a6ca7878157",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarTargets.kt": {
+      "reference_sha256": "09654b2bcab9ad2747273d7df0c06a7d41ad334e3eb52710f96e7d27a05cbda7",
+      "current_sha256": "09654b2bcab9ad2747273d7df0c06a7d41ad334e3eb52710f96e7d27a05cbda7",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java": {
+      "reference_sha256": "822fea3dfe6e432e544ba65563015c25d04caa8124a09f3a0914ea4c86680333",
+      "current_sha256": "822fea3dfe6e432e544ba65563015c25d04caa8124a09f3a0914ea4c86680333",
+      "identical": true
+    },
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt": {
+      "reference_sha256": "e0e32647176ffadde76496ad6dc672330d5a74fbb3ad6fbd48c839cb5b5441b7",
+      "current_sha256": "e0e32647176ffadde76496ad6dc672330d5a74fbb3ad6fbd48c839cb5b5441b7",
+      "identical": true
+    }
+  },
+  "scope": "Hash preservation plus explicitly reviewed merged definitions/plan/installers/bindings; not runtime or ART acceptance",
+  "audit_correction": "Initial checker wrongly expected only SharedChatBindings to differ from 3919d1a; the remote MessageTextColorFeature installer addition in RuntimeFeatures is also expected. No production change made for this correction."
+}

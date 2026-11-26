@@ -1,0 +1,8 @@
+{
+  "changed": [
+    "scripts/fixtures/balance/ModificationBudgetChecks.java"
+  ],
+  "production_changed": false,
+  "reason": "Expand distinct JVM proxy target pool with Math methods to cover current 474 physical partition slots plus an overflow probe. Original assertions preserved. Failed textcolor.log retained; full messages and textcolor suites rerun against corrected fixture.",
+  "final_input_count": 1310
+}

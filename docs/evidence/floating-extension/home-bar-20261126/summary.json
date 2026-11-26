@@ -1,0 +1,91 @@
+{
+  "created_at": "2026-11-26T00:36:37.109614+00:00",
+  "version": "1.0.120",
+  "version_code": 129,
+  "branch": "dev",
+  "head": "45aa8200357ab6a23fa3d103b9c230b64e6286ad",
+  "staged": false,
+  "committed": false,
+  "pushed": false,
+  "gradle": false,
+  "apk": false,
+  "phone_operations": false,
+  "ci_followed": false,
+  "checks_passed": 7,
+  "checks": [
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "exit_code": 0,
+      "log": "project.log",
+      "sha256": "df825fd22bbdda6136fd2aae936c6e65208f25297519d97d901735b177fcc3aa"
+    },
+    {
+      "name": "sdk-compose",
+      "command": "python3 scripts/check_home_bar_ui.py --classes-dir /tmp/nice-homebar-delivery-20261126/sdk --report-dir /tmp/nice-homebar-delivery-20261126/ui-report",
+      "exit_code": 0,
+      "log": "sdk-compose.log",
+      "sha256": "48dacfdfcb40720d4dbe7a1e53cc12ae3c0e33fcfe04442df5777606af76dfef"
+    },
+    {
+      "name": "homebar-runtime",
+      "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-homebar-firstchat-final-20261126/sdk --work /tmp/nice-homebar-runtime-delivery-r9 --suite all",
+      "exit_code": 0,
+      "log": "homebar-runtime.log",
+      "sha256": "5e131fe800114094b6e14ce9e3cf4403fc06ac151fad2b42a734f8c571403309"
+    },
+    {
+      "name": "immersive-consumers",
+      "command": "NICE_CHAT_WORK=/tmp/nice-homebar-firstchat-final-20261126 python3 scripts/check_immersive_first_chat.py",
+      "exit_code": 0,
+      "log": "immersive-consumers.log",
+      "sha256": "d5f23a35e3ea886087921c3ef62590bb0a7e45bad0b1188c49d89fbe5ab84ca6"
+    },
+    {
+      "name": "monet-sharing",
+      "command": "python3 scripts/check_monet_tab_sharing.py --work /tmp/nice-homebar-firstchat-final-20261126",
+      "exit_code": 0,
+      "log": "monet-sharing.log",
+      "sha256": "0e026e4ca855ebc82a2a90550b48a8f4666fc5ecd8db125e3a8e20373ae86fce"
+    },
+    {
+      "name": "pinned-consumers",
+      "command": "python3 /tmp/nice-homebar-pinned-existing-sdk-runner.py --sdk-work /tmp/nice-homebar-firstchat-final-20261126 --work /tmp/nice-homebar-pinned-final-20261126-r1",
+      "exit_code": 0,
+      "log": "pinned-consumers.log",
+      "sha256": "8aeff968e68057612ed6e7f46036ea3a19314f8307c37ac6baade717dfc2583c"
+    },
+    {
+      "name": "native-contract",
+      "command": "python3 scripts/check_home_bar_native.py --output /tmp/nice-homebar-delivery-native-20261126.json",
+      "exit_code": 0,
+      "log": "native-contract.log",
+      "sha256": "94cf99fdc6aac736b939217822fe9c1a05d98da0053e128aa69b04294ad36c15"
+    }
+  ],
+  "final_input_check": {
+    "input_count": 1293,
+    "changed": [],
+    "unchanged": true
+  },
+  "sdk_production_inputs": 762,
+  "dependency_artifacts": 81,
+  "negative_control": {
+    "scope": "Actual app allocator with previous 32-entry limit only",
+    "raw_exit_code": 1,
+    "expected_failure": true,
+    "log": "old32-negative.log"
+  },
+  "fixture_failures": [
+    "fixture-key-failure.log",
+    "fixture-readiness-failure.log"
+  ],
+  "input_scope_note": "R9 freeze includes final fixture readiness correction. Production SDK762 inputs remain unchanged. Earlier suites retain their own stamped inputs; the readiness correction affects only the homebar driver, recompiled and rerun in R9.",
+  "boundaries": [
+    "No Android resource merge/Gradle dependency arbitration/R8/APK acceptance",
+    "JVM platform/host/Chain/bitmap/Compose UI boundaries are explicit doubles",
+    "34-entry test arranges allocation overlap; no actual Compose scheduling or device pixels claimed",
+    "Large/high-density second window can be refused by the 136 MiB graphics admission limit",
+    "ART, native rendering/touch, API<33 source glass limitations and >=60-minute performance remain unaccepted"
+  ]
+}

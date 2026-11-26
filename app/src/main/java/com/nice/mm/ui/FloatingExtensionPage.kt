@@ -17,6 +17,7 @@ import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
 import com.nice.mm.core.feature.FloatingChatFooterSettings as Footer
 import com.nice.mm.core.feature.FloatingChatHeaderSettings as Header
+import com.nice.mm.core.feature.FloatingHomeBarSettings as HomeBar
 import kotlin.math.roundToInt
 
 internal const val FLOATING_EXTENSION_ROUTE = "floating-extension"
@@ -28,10 +29,12 @@ internal fun FloatingExtensionPage(model: SettingsModel, section: String, naviga
     when (section) {
         "header" -> FloatingHeaderSettingsPage(model)
         "footer" -> FloatingFooterSettingsPage(model)
+        "home-bar" -> FloatingHomeBarPage(model)
         else -> {
             Text(FLOATING_EXTENSION_TITLE, style = MaterialTheme.typography.headlineSmall)
             FloatingFeatureRow(model, Header.TITLE, Header.ENABLED) { navigate(Header.ROUTE) }
             FloatingFeatureRow(model, Footer.TITLE, Footer.ENABLED) { navigate(Footer.ROUTE) }
+            FloatingFeatureRow(model, HomeBar.TITLE, HomeBar.ENABLED) { navigate(HomeBar.ROUTE) }
         }
     }
 }
@@ -60,12 +63,12 @@ private fun FloatingHeaderSettingsPage(model: SettingsModel) {
     PaymentChoiceRow("布局", if (separated) 1 else 0, listOf("一体式", "分体式"), !model.busy) {
         model.update(Header.LAYOUT_STYLE, if (it == 1) "SEPARATED" else "INTEGRATED")
     }
-    if (separated) IntegerSlider(model, Header.COMPONENT_GAP, "组件间距", 0..24)
-    IntegerSlider(model, Header.CORNER_RADIUS, "圆角", 0..32)
-    IntegerSlider(model, Header.SIDE_MARGIN, "侧边距", 0..32)
-    IntegerSlider(model, Header.TOP_GAP, "顶部间距", 0..24)
-    IntegerSlider(model, Header.CARD_GAP, "下方卡片间距", 0..24)
-    IntegerSlider(model, Header.ELEVATION, "阴影", 0..16)
+    if (separated) FloatingIntegerSlider(model, Header.COMPONENT_GAP, "组件间距", 0..24)
+    FloatingIntegerSlider(model, Header.CORNER_RADIUS, "圆角", 0..32)
+    FloatingIntegerSlider(model, Header.SIDE_MARGIN, "侧边距", 0..32)
+    FloatingIntegerSlider(model, Header.TOP_GAP, "顶部间距", 0..24)
+    FloatingIntegerSlider(model, Header.CARD_GAP, "下方卡片间距", 0..24)
+    FloatingIntegerSlider(model, Header.ELEVATION, "阴影", 0..16)
 }
 
 @Composable
@@ -74,21 +77,29 @@ private fun FloatingFooterSettingsPage(model: SettingsModel) {
     PaymentSwitchRow("表情与工具菜单显示在输入框上方", model.value(Footer.PANEL_ABOVE), !model.busy) {
         model.update(Footer.PANEL_ABOVE, it)
     }
-    IntegerSlider(model, Footer.CORNER_RADIUS, "圆角", 0..32)
-    IntegerSlider(model, Footer.SIDE_MARGIN, "侧边距", 0..32)
-    IntegerSlider(model, Footer.BOTTOM_GAP, "底部间距", 0..24)
-    IntegerSlider(model, Footer.ELEVATION, "阴影", 0..16)
+    FloatingIntegerSlider(model, Footer.CORNER_RADIUS, "圆角", 0..32)
+    FloatingIntegerSlider(model, Footer.SIDE_MARGIN, "侧边距", 0..32)
+    FloatingIntegerSlider(model, Footer.BOTTOM_GAP, "底部间距", 0..24)
+    FloatingIntegerSlider(model, Footer.ELEVATION, "阴影", 0..16)
 }
 
 @Composable
-private fun IntegerSlider(model: SettingsModel, key: SettingKey<Int>, title: String, range: IntRange) {
+internal fun FloatingIntegerSlider(
+    model: SettingsModel,
+    key: SettingKey<Int>,
+    title: String,
+    range: IntRange,
+    unit: String = "dp",
+    step: Int = 1
+) {
     val value = model.value(key).coerceIn(range)
     Column {
-        Text("$title：${value}dp", style = MaterialTheme.typography.bodyMedium)
+        Text("$title：$value$unit", style = MaterialTheme.typography.bodyMedium)
         Slider(value = value.toFloat(), onValueChange = {
-            model.update(key, it.roundToInt().coerceIn(range), deferred = true)
+            val snapped = range.first + ((it - range.first) / step).roundToInt() * step
+            model.update(key, snapped.coerceIn(range), deferred = true)
         }, valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = (range.last - range.first - 1).coerceAtLeast(0), enabled = !model.busy,
+            steps = ((range.last - range.first) / step - 1).coerceAtLeast(0), enabled = !model.busy,
             onValueChangeFinished = model::flushEdits)
     }
 }

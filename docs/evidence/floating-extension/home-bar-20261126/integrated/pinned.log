@@ -1,0 +1,45 @@
+COMMAND: python3 docs/evidence/floating-extension/home-bar-20261126/pinned-existing-sdk-runner.py --sdk-work /tmp/nice-homebar-integrated-20261126/firstchat --work /tmp/nice-homebar-integrated-20261126/pinned
+REUSE verified completed first-chat SDK; skipping exactly two original SDK compiler calls.
+Original pinned suite PASS text below inherits the verified SDK result; no SDK recompile occurs.
+PASS all production core/runtime/script SDK/API102 types; no production substitutions
+PASS nine exact database targets; 720 independent reopen/close sequences, readonly observation, recall short circuit, native once and exception identity
+PASS database installation rollback, quota refusal, failed-unhook quarantine and retry
+PASS three-owner exact touch chain, 80 reopen cycles, stable order, native boolean result and independent closes
+PASS both native conversation touch overrides, fixed pinned/immersive order, 80 cycles and unreviewed owner refusal
+PASS real RuntimeServices payment/anti-recall shared database write: both install/close orders, guard before observation, native once, argument rollback, host/module failures, late callbacks, failed-unhook retry, budgets, 20 reopen cycles, all three backends
+PASS production group normalization, 5+5 cap, ordered name/member roundtrip, malformed/type/duplicate/foreign-field rejection, all-setting backup and unified write/import validation
+PASS: payment reflection inherited/private access, primitive dispatch, null ambiguity rejection, host and constructor failure execute once
+PASS real RuntimeServices payment/anti-recall shared database write: both install/close orders, guard before observation, native once, argument rollback, host/module failures, late callbacks, failed-unhook retry, budgets, 20 reopen cycles, all three backends
+PASS script/redpacket/transfer production message adapter: six install orders, independent plugin close, 20 cycles each, one physical target and host-once
+PASS script/redpacket/transfer production message adapter: six install orders, independent plugin close, 20 cycles each, one physical target and host-once
+PASS production RuntimeServices payment message sharing: both exact 3180 targets, both install/close orders, independent subscriptions, host once, host/module failures, argument restoration, duplicate/unreviewed refusal, install rollback, late callbacks, unhook failure/retry, budget rejection and 20 reopen cycles per target; API102 proxy/host fixtures, not Android acceptance
+PASS real payment rule dependencies: default/template/custom/disabled bindings, white/black lists consumed by filter, group identity, per-rule mode overrides global, statistics-only cache reuse, changed-source invalidation, immutable templates, group inheritance/explicit empty, four-slot bound, full-budget fallback/recovery, immutable nested steps and closed-generation byte release, no storage writes
+PASS: payment handles cross-runtime 64-owner budget, rejection cleanup, release/reopen, cleanup Error retry, failed physical unhook retains target until successful retry
+PASS observe/after shared read-only physical Hook, host-once/failure propagation, both close orders, 20 cycles, bidirectional modify/scoped conflicts and failed after/scoped unhook retry
+PASS: message service interface key, fresh lookup, unavailable/wrong service and null storage
+PASS: production FeatureUi resume registration, two owners, native once, both close orders, 20 cycles
+PASS: self recall: successful native completion, local wording/type/storage/media/event protection, video retry completion, delayed overwrite/invalid passthrough, failure passthrough, scope exit, 20 cycles
+PASS: recall notice real worker local/server aliases: serialized persistence, one insert, two completions
+PASS: recall records local/server identity, talker/account isolation, dedup, 8192 limit/eviction, corrupt rejection, atomic persistence, reopen, close release
+PASS: shared binding observers: two owners, exception isolation, independent close, 20 cycles, install rollback
+PASS: native notice adapter fixture: provider, two feature owners, exact time/reserved/real msgId, exception cleanup, host passthrough, independent close
+PASS: production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity
+PASS: mention notices: processing/queued/completed replay, account switch, persisted replay
+PASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback
+PASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles
+PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback
+PASS real runtime adapters/ownership and existing direct consumers; native/Android execution is a JVM double
+/root/workspace/Nice/scripts/fixtures/pinned/PinnedGroupInstallChecks.java:74: warning: Unsafe is internal proprietary API and may be removed in a future release
+            var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); unsafeField.setAccessible(true);
+                                      ^
+/root/workspace/Nice/scripts/fixtures/pinned/PinnedGroupInstallChecks.java:75: warning: Unsafe is internal proprietary API and may be removed in a future release
+            var allocator = (sun.misc.Unsafe) unsafeField.get(null);
+                                     ^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+2 warnings
+PASS real pinned installer: 20 database-null, 20 empty-account and 20 missing-write cold waits; no owner/hook leaks; explicit ready retry installs normally
+PASS production pinned-group installer: default off, 25 full enable/close cycles, live config keeps owner/targets, native-install failure rollback, no active owner or hooks after cleanup (explicit platform/host doubles)
+PASS original pinned javac/JVM drivers; exact current stamped SDK reused; all inputs and SDK classes unchanged.
+
+exit: 0

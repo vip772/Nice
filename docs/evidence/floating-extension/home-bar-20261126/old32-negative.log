@@ -1,0 +1,8 @@
+Exception in thread "main" java.util.concurrent.RejectedExecutionException: Resource budget exceeded
+	at com.nice.mm.core.lifecycle.ResourceBudget.reserve(ResourceBudget.java:38)
+	at com.nice.mm.runtime.host.homebar.HomeBarRenderResources.reserve(HomeBarRenderResources.java:22)
+	at com.nice.mm.runtime.HomeBarAppResourceChecks$Harness.reserve(HomeBarAppResourceChecks.java:212)
+	at com.nice.mm.host.homebar.RenderResources.bitmap(RenderResources.kt:139)
+	at com.nice.mm.runtime.HomeBarAppResourceChecks.nativeIconGroup(HomeBarAppResourceChecks.java:83)
+	at com.nice.mm.runtime.HomeBarAppResourceChecks.jointIconRecomposition(HomeBarAppResourceChecks.java:56)
+	at com.nice.mm.runtime.HomeBarAppResourceChecks.main(HomeBarAppResourceChecks.java:32)

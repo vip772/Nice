@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_message_text_color.py"
+  ],
+  "env": {},
+  "returncode": 1,
+  "log": "textcolor.log",
+  "gradle": false,
+  "apk": false
+}

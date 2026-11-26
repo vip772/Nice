@@ -19,6 +19,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 () -> com.nice.mm.runtime.host.HostLocators.directory(identity));
         capabilities.register(com.nice.mm.runtime.host.HostDomains.DEX,
                 () -> com.nice.mm.runtime.host.HostLocators.open(identity));
+        capabilities.register(com.nice.mm.runtime.host.HostDomains.HOME_BAR_RENDER,
+                () -> new com.nice.mm.runtime.host.homebar.HomeBarRenderResources(cacheBytes, cacheEntries));
     }
     @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
@@ -126,6 +128,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings homeSurfaceTargets;
     private final SharedChatBindings viewGroupTouchTargets;
     private final SharedChatBindings floatingTargets;
+    private final SharedChatBindings homeBarTargets;
     private final SharedChatBindings eventDispatch;
     private final SharedSnsTargets snsTargets;
     private static final ResourceBudget TRANSFER_HANDLES = new ResourceBudget(128, 64, 8);
@@ -171,6 +174,9 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         floatingTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "floating_surface_sharing", callback),
                 handles, errors, SharedFloatingTargets::accepts, 3);
+        homeBarTargets = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "home_bar_sharing", callback),
+                handles, errors, SharedHomeBarTargets::accepts, SharedHomeBarTargets.CAPACITY);
         eventDispatch = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "event_dispatch_sharing", callback),
                 handles, errors, (method, owner) -> SharedEventDispatch.acceptsModify(method, owner)
@@ -251,6 +257,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
+        if (SharedHomeBarTargets.accepts(method, feature)) return homeBarTargets.subscribe(method, feature, callback);
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
@@ -267,6 +274,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedHomeBarTargets.accepts(method, feature)) return homeBarTargets.subscribe(method, feature, callback);
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
@@ -367,7 +375,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 return () -> { handle.close(); quota.close(); };
             } catch (Exception | Error failure) { quota.close(); throw failure; }
         }
-        SharedChatBindings registry = SharedFloatingTargets.accepts(method, feature) ? floatingTargets
+        SharedChatBindings registry = SharedHomeBarTargets.accepts(method, feature) ? homeBarTargets
+                : SharedFloatingTargets.accepts(method, feature) ? floatingTargets
                 : SharedEventDispatch.acceptsAfter(method, feature) ? eventDispatch
                 : SharedHomeSurfaceTargets.accepts(method, feature) ? homeSurfaceTargets
                 : SharedForwardTargets.accepts(method, feature) ? forwardTargets

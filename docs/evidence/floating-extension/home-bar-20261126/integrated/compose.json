@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_ui.py",
+    "--classes-dir",
+    "/tmp/nice-homebar-integrated-20261126/compose-sdk",
+    "--report-dir",
+    "/root/workspace/Nice/docs/evidence/floating-extension/home-bar-20261126/integrated/compose"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "compose.log",
+  "gradle": false,
+  "apk": false
+}

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_host_runtime_status.py"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "host-status.log",
+  "gradle": false,
+  "apk": false
+}

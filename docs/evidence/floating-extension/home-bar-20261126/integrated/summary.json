@@ -1,0 +1,271 @@
+{
+  "created_at": "2026-11-26T01:09:26.979699+00:00",
+  "version": "1.0.121",
+  "version_code": 130,
+  "base": "0d20f6b49872a2e24d86d4160b72675e6fdbddcf",
+  "checks_passed": 14,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "project.log",
+      "gradle": false,
+      "apk": false,
+      "name": "project",
+      "sha256": "cd0c0045f8694ea902a1e4f10dc6cedd33c4a80652d0ec6ced101f583ee6881d"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--classes-dir",
+        "/tmp/nice-homebar-integrated-20261126/compose-sdk",
+        "--report-dir",
+        "/root/workspace/Nice/docs/evidence/floating-extension/home-bar-20261126/integrated/compose"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "compose.log",
+      "gradle": false,
+      "apk": false,
+      "name": "compose",
+      "sha256": "dae9bdf67b2515aea2705c7d0482c0453fbeb714836e6848d2fd0a2d41539892"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "env": {
+        "NICE_CHAT_WORK": "/tmp/nice-homebar-integrated-20261126/firstchat"
+      },
+      "returncode": 0,
+      "log": "immersive.log",
+      "gradle": false,
+      "apk": false,
+      "name": "immersive",
+      "sha256": "2090a5b444d72c08a8b0bbffb4707363ce55fc9d02535c2ebc89b5731a41684e"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_home_bar_runtime.py",
+        "--sdk",
+        "/tmp/nice-homebar-integrated-20261126/firstchat/sdk",
+        "--work",
+        "/tmp/nice-homebar-integrated-20261126/homebar",
+        "--suite",
+        "all"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "homebar.log",
+      "gradle": false,
+      "apk": false,
+      "name": "homebar",
+      "sha256": "ba3af860c38d68ab024be6fa5a3d788bbc4be101611c621eea855e43cf71b71c"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_monet_tab_sharing.py",
+        "--work",
+        "/tmp/nice-homebar-integrated-20261126/firstchat"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "sharing.log",
+      "gradle": false,
+      "apk": false,
+      "name": "sharing",
+      "sha256": "3eeabe847ac540cff8920482217b79da88f9ec11f83055423152e4242b58d4f0"
+    },
+    {
+      "command": [
+        "python3",
+        "docs/evidence/floating-extension/home-bar-20261126/pinned-existing-sdk-runner.py",
+        "--sdk-work",
+        "/tmp/nice-homebar-integrated-20261126/firstchat",
+        "--work",
+        "/tmp/nice-homebar-integrated-20261126/pinned"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "pinned.log",
+      "gradle": false,
+      "apk": false,
+      "name": "pinned",
+      "sha256": "374739199b15de7bde395f1b2c59f296d9f3d670b97c8fa957c23dbed50454bb"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_message_details.py"
+      ],
+      "env": {
+        "NICE_MESSAGE_WORK": "/tmp/nice-homebar-integrated-20261126/messages-r2"
+      },
+      "returncode": 0,
+      "log": "messages-r2.log",
+      "gradle": false,
+      "apk": false,
+      "name": "messages-r2",
+      "sha256": "8341c793b5b30555e3a9dbfa3ba0f292ba15895ea775146b747e6cb0c20a0dcd"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_message_text_color.py",
+        "--reuse-message-work",
+        "/tmp/nice-homebar-integrated-20261126/messages-r2"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "textcolor-r2.log",
+      "gradle": false,
+      "apk": false,
+      "name": "textcolor-r2",
+      "sha256": "be76b6563f4f5bbfa959fd610d000e30607102f24b30448840aea3976fa5ca84"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "host-status.log",
+      "gradle": false,
+      "apk": false,
+      "name": "host-status",
+      "sha256": "8051e119a432b14f3f55b1dd16d42463ab4bb0e92eca32e9d6fb61f78a724b6a"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_host_database_startup.py"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "database-startup.log",
+      "gradle": false,
+      "apk": false,
+      "name": "database-startup",
+      "sha256": "22b50ee3085a1f8fb7544aa9c1805b75203c63fde5d20e756a949da13546baa4"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_host_recovery_signals.py"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "recovery.log",
+      "gradle": false,
+      "apk": false,
+      "name": "recovery",
+      "sha256": "548451d4103ad270ad8c34006b823647bf3cad493b546b9e12549952fee6dce3"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-homebar-integrated-20261126/firstchat/sdk",
+        "--work",
+        "/tmp/nice-homebar-integrated-20261126/floating-install",
+        "--suite",
+        "all"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "floating-install.log",
+      "gradle": false,
+      "apk": false,
+      "name": "floating-install",
+      "sha256": "21e1cfbb53b0902acab2cfb724b305223da1adc9774359159f66831cb60e1d85"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-homebar-integrated-20261126/firstchat/sdk"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "floating-runtime.log",
+      "gradle": false,
+      "apk": false,
+      "name": "floating-runtime",
+      "sha256": "a8878cc6b12d36fcdfbe0bcc774a124b73152a78adf0cb6d42ea157313401e00"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_home_bar_native.py",
+        "--output",
+        "/root/workspace/Nice/docs/evidence/floating-extension/home-bar-20261126/integrated/native-contract.json"
+      ],
+      "env": {},
+      "returncode": 0,
+      "log": "native.log",
+      "gradle": false,
+      "apk": false,
+      "name": "native",
+      "sha256": "e50e123100e6d0bec71d76dc09e28039cf58e2501a87283c0af7f0b6e2caeead"
+    }
+  ],
+  "final_input_count": 1310,
+  "final_inputs_unchanged": true,
+  "production_unchanged_since_first_check": true,
+  "intentional_fixture_delta": [
+    "scripts/fixtures/balance/ModificationBudgetChecks.java"
+  ],
+  "fixture_delta_scope": "Initial message run stopped before behavioral suites because its JDK proxy method inventory was smaller than current 474-slot partition total. Only Math proxy methods were added; all capacity assertions retained. Complete message and color suites rerun against final fixture. Other completed checks did not use this driver.",
+  "sdk_production_inputs": 767,
+  "dependency_artifacts": 81,
+  "sdk_compilation_result": {
+    "returncode": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0,
+    "input_count": 767,
+    "changed_inputs": [],
+    "dependency_count": 81,
+    "duplicate_classes": 0,
+    "gradle": false,
+    "apk": false,
+    "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+  },
+  "retained_failed_attempts": [
+    {
+      "name": "textcolor",
+      "returncode": 1,
+      "log": "textcolor.log",
+      "reason": "Distinct fixture targets available assertion, corrected target inventory only"
+    }
+  ],
+  "upstream_boundary": {
+    "path": "upstream-retired-foreground/evidence.json",
+    "current_driver_exit": 1,
+    "upstream_driver_exit": 1,
+    "temporary_fix_driver_exit": 0,
+    "production_changed": false,
+    "joint_text_renderer_executed": false,
+    "introduced_by_homebar": false
+  },
+  "gradle": false,
+  "apk": false,
+  "phone_operations": false,
+  "ci_followed": false,
+  "platform_boundaries": [
+    "SDK/Compose types do not validate AGP/resource merge/R8/Gradle arbitration",
+    "JVM Android/host/API102/bitmap/UI doubles do not establish ART/pixels/touch",
+    "136 MiB homebar envelope can reject a second large/high-density window",
+    "Device rendering, touch and >=60-minute performance remain unaccepted"
+  ]
+}

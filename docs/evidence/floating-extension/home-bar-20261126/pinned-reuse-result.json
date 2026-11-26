@@ -1,0 +1,27 @@
+{
+  "source": "/root/workspace/Nice/scripts/check_pinned_groups.py",
+  "source_sha256": "8327f433e168cb85567b3d2eee98a75d258f4ea1c155ff9b0d36ef3f4c8bf01e",
+  "sdk_work": "/tmp/nice-homebar-firstchat-final-20261126",
+  "sdk_target": "/tmp/nice-homebar-firstchat-final-20261126/sdk",
+  "sdk_stamp": "/tmp/nice-homebar-firstchat-final-20261126/sdk-input-sha256.json",
+  "sdk_stamp_sha256": "0577d30db2f07d9fe17bcdedabc42ff69b679da7937546d37c2bd70626bceaae",
+  "sdk_input_count": 723,
+  "production_source_count": 680,
+  "sdk_class_count": 1628,
+  "fixture_input_count": 471,
+  "removed_call_sites": [
+    "exact original K2JVMCompiler SDK compilation",
+    "exact original javac SDK compilation"
+  ],
+  "preserved_suites": [
+    "PinnedGroupSharingChecks",
+    "PinnedGroupModelChecks",
+    "RuntimeHookChecks",
+    "PinnedGroupInstallChecks"
+  ],
+  "gradle": false,
+  "apk": false,
+  "sdk_recompiled": false,
+  "status": "passed",
+  "returncode": 0
+}

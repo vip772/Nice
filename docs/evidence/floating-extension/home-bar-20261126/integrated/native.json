@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_native.py",
+    "--output",
+    "/root/workspace/Nice/docs/evidence/floating-extension/home-bar-20261126/integrated/native-contract.json"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "native.log",
+  "gradle": false,
+  "apk": false
+}

@@ -4,13 +4,13 @@ plugins {
 }
 android {
     namespace = "com.nice.mm"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.nice.mm"
         minSdk = 27
         targetSdk = 35
-        versionCode = 129
-        versionName = "1.0.120"
+        versionCode = 130
+        versionName = "1.0.121"
     }
     signingConfigs {
         create("fixedRelease") {
@@ -49,11 +49,24 @@ dependencies {
         .builtBy(":runtime:extractXposedApi"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.activity:activity-ktx:1.10.1")
-    implementation(platform("androidx.compose:compose-bom:2025.04.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.core:core-ktx:1.16.0")
+    // Exact source renderer dependencies; AndroidX Compose is selected by the BOM above.
+    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.4-rc01") {
+        exclude(group = "org.jetbrains.compose.foundation")
+        exclude(group = "org.jetbrains.compose.animation")
+        exclude(group = "org.jetbrains.compose.ui")
+        exclude(group = "org.jetbrains.compose.runtime")
+    }
+    implementation("com.composables:icons-material-symbols-outlined-cmp:2.2.1") {
+        exclude(group = "org.jetbrains.compose.foundation")
+    }
+    implementation("com.composables:icons-material-symbols-outlined-filled-cmp:2.2.1") {
+        exclude(group = "org.jetbrains.compose.foundation")
+    }
 }

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_host_database_startup.py"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "database-startup.log",
+  "gradle": false,
+  "apk": false
+}

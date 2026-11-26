@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "project.log",
+  "gradle": false,
+  "apk": false
+}

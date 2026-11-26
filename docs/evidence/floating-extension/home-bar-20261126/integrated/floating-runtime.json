@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-homebar-integrated-20261126/firstchat/sdk"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "floating-runtime.log",
+  "gradle": false,
+  "apk": false
+}

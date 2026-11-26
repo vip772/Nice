@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_host_recovery_signals.py"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "recovery.log",
+  "gradle": false,
+  "apk": false
+}

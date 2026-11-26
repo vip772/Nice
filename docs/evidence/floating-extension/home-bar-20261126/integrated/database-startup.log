@@ -1,0 +1,14 @@
+COMMAND: python3 scripts/check_host_database_startup.py
+Production sources=working-tree; SHA256=0a3f6adb650c131e107ab798fd82492db63719c55ae7e01012caf063adf9ac8c
+PASS behavioral baseline gate: actual null host field becomes quiet WAITING
+PASS actual HostDirectory: storage/f null marker, ready identity, host exception identity, cursor close, worker/closed/write/reflection failures
+PASS 20 cold-start rounds alternating storage/f null; all five readiness arrival points; no resume needed; healthy generation/shared directory lease retained
+PASS always-null 5-retry bound, zero residual callbacks, no dependency-notification restart, next-resume finite restart
+PASS feature/config/runtime cancellation and manually delivered late callbacks; legacy event-only overload and unregister retry
+PASS asynchronous abort recovery gate, stale generation isolation and expired timer cannot consume a new wait window
+PASS real host/reflection failures are FAILED with owner IDs; failed rollback retains capability and budget charges, blocks replacement until explicit cleanup retry
+PASS actual HostRuntime/control/recovery wiring: WAITING Chinese health, partial feature truth, quiet startup, timer-only install, idle suppression, feature/config/close cancellation and late callbacks
+PASS database startup production JVM regression; no sleeps or wall-clock timer waits
+BOUNDARY: real Java production classes; Android/host/service/installer protocol doubles; no ART, Binder, real main Looper, WeChat field timing, business installer or device acceptance.
+
+exit: 0

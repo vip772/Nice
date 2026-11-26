@@ -1,0 +1,225 @@
+"""Explicit 3180 platform bodies for the production home-bar owner regressions.
+
+AndroidX pager bodies implement only the observed lifecycle calls required by the
+owner tests. They are host doubles, not Android/ART validation.
+"""
+
+
+def extend(fixtures):
+    result = {name: text for name, text in fixtures.items()
+              if name.startswith(("android/", "androidx/")) or name == "com/tencent/wcdb/support/CancellationSignal.java"}
+
+    def add(name, members):
+        source = result[name]
+        at = source.rfind("}")
+        result[name] = source[:at] + members + source[at:]
+
+    add("android/graphics/Bitmap.java", """
+ public enum Config {ARGB_8888}
+ public static Bitmap createBitmap(int width,int height,Config config){return new Bitmap(width,height,0);}
+""")
+    add("android/view/WindowInsets.java", "public int getSystemWindowInsetBottom(){return nav;}")
+    result["android/util/DisplayMetrics.java"] = """package android.util;
+public class DisplayMetrics {public float density=1,scaledDensity=1;public int widthPixels=1080,heightPixels=2400;}"""
+
+    activity = result["android/app/Activity.java"]
+    at = activity.rfind("}")
+    result["android/app/Activity.java"] = activity[:at] + "public boolean hasWindowFocus(){return true;}" + activity[at:]
+    view = result["android/view/View.java"]
+    at = view.rfind("}")
+    result["android/view/View.java"] = view[:at] + """
+ public float getZ(){return getElevation()+getTranslationZ();}
+ public void setZ(float value){setTranslationZ(value-getElevation());}
+""" + view[at:]
+    result["android/view/ViewGroup.java"] = result["android/view/ViewGroup.java"].replace(
+        "children.add(index,value);", "children.add(index<0?children.size():index,value);")
+
+    result["com/tencent/mm/ui/PagerTrace.java"] = r'''package com.tencent.mm.ui;
+public final class PagerTrace {
+ public static final java.util.List<String> events=new java.util.ArrayList<>();
+ public static boolean failFragmentClearOnce,failSavedStateClearOnce,failAttachAfterInstallOnce;
+ public static int detachCalls,attachCalls;
+ public interface NativeCall {Object run(Object[] arguments)throws Throwable;}
+ public interface Dispatcher {Object invoke(java.lang.reflect.Method target,Object receiver,Object[] arguments,NativeCall host)throws Throwable;}
+ public static Dispatcher dispatcher;
+ public static Object invoke(java.lang.reflect.Method target,Object receiver,Object[] arguments,NativeCall host){
+  try{return dispatcher==null?host.run(arguments):dispatcher.invoke(target,receiver,arguments,host);}
+  catch(Throwable failure){if(failure instanceof RuntimeException value)throw value;if(failure instanceof Error value)throw value;throw new IllegalStateException(failure);}
+ }
+ public static void reset(){events.clear();failFragmentClearOnce=false;failSavedStateClearOnce=false;failAttachAfterInstallOnce=false;detachCalls=0;attachCalls=0;}
+ private PagerTrace(){}
+}'''
+    result["androidx/fragment/app/Fragment.java"] = r'''package androidx.fragment.app;
+public class Fragment {public final int logicalIndex;private boolean added=true;public Fragment(int index){logicalIndex=index;}public boolean isAdded(){return added;}public void setAdded(boolean value){added=value;}@Override public boolean equals(Object value){return this==value;}@Override public String toString(){return "fragment:"+logicalIndex;}}'''
+    result["androidx/fragment/app/Fragment$SavedState.java"] = r'''package androidx.fragment.app;
+public final class Fragment$SavedState {public final int logicalIndex;public Fragment$SavedState(int index){logicalIndex=index;}}'''
+    result["androidx/fragment/app/i2.java"] = r'''package androidx.fragment.app;
+public final class i2 {public i2 j(Fragment fragment){com.tencent.mm.ui.PagerTrace.events.add("transaction-remove:"+fragment.logicalIndex);return this;}public void g(){com.tencent.mm.ui.PagerTrace.events.add("transaction-commit");}}'''
+    result["androidx/fragment/app/FragmentManager.java"] = r'''package androidx.fragment.app;
+public final class FragmentManager {public i2 beginTransaction(){com.tencent.mm.ui.PagerTrace.events.add("begin-transaction");return new i2();}public Fragment$SavedState saveFragmentInstanceState(Fragment fragment){return new Fragment$SavedState(fragment.logicalIndex);}}'''
+    result["androidx/viewpager/widget/a.java"] = r'''package androidx.viewpager.widget;
+public abstract class a {public abstract int getCount();}'''
+    result["androidx/fragment/app/e2.java"] = r'''package androidx.fragment.app;
+import android.view.ViewGroup;import java.util.ArrayList;
+public abstract class e2 extends androidx.viewpager.widget.a {
+ private i2 mCurTransaction;
+ private Fragment mCurrentPrimaryItem;
+ private boolean mExecutingFinishUpdate;
+ private final FragmentManager mFragmentManager;
+ private final ArrayList<Fragment> mFragments=new TrackedList<>("fragments");
+ private final ArrayList<Fragment$SavedState> mSavedState=new TrackedList<>("saved-state");
+ public e2(FragmentManager manager,int behavior){mFragmentManager=manager;}
+ public abstract Fragment getItem(int position);
+ public Object instantiateItem(ViewGroup container,int position){
+   if(position<mFragments.size()&&mFragments.get(position)!=null)return mFragments.get(position);
+  while(mFragments.size()<=position)mFragments.add(null);
+  java.lang.reflect.Method target;try{target=getClass().getDeclaredMethod("getItem",Integer.TYPE);}catch(Exception failure){throw new IllegalStateException(failure);}Fragment fragment=(Fragment)com.tencent.mm.ui.PagerTrace.invoke(target,this,new Object[]{position},args->getItem((Integer)args[0]));mFragments.set(position,fragment);
+  com.tencent.mm.ui.PagerTrace.events.add("instantiate:"+fragment.logicalIndex);return fragment;
+ }
+ public void destroyItem(ViewGroup container,int position,Object object){
+  Fragment fragment=(Fragment)object;
+  com.tencent.mm.ui.PagerTrace.events.add("destroyItem:"+fragment.logicalIndex);
+  if(mCurTransaction==null)mCurTransaction=mFragmentManager.beginTransaction();
+  while(mSavedState.size()<=position)mSavedState.add(null);
+  mSavedState.set(position,fragment.isAdded()?mFragmentManager.saveFragmentInstanceState(fragment):null);
+  while(mFragments.size()<=position)mFragments.add(null);
+  mFragments.set(position,null);mCurTransaction.j(fragment);
+  if(fragment.equals(mCurrentPrimaryItem))mCurrentPrimaryItem=null;
+ }
+ public void finishUpdate(ViewGroup container){
+  if(mCurTransaction!=null&&!mExecutingFinishUpdate){
+   mExecutingFinishUpdate=true;try{mCurTransaction.g();}finally{mExecutingFinishUpdate=false;}
+   mCurTransaction=null;
+  }
+  com.tencent.mm.ui.PagerTrace.events.add("finishUpdate");
+ }
+ private static final class TrackedList<E> extends ArrayList<E> {
+  private final String label;TrackedList(String name){label=name;}
+  @Override public void clear(){
+   if(label.equals("fragments")&&com.tencent.mm.ui.PagerTrace.failFragmentClearOnce){com.tencent.mm.ui.PagerTrace.failFragmentClearOnce=false;throw new IllegalStateException("fragment cache clear fixture");}
+   if(label.equals("saved-state")&&com.tencent.mm.ui.PagerTrace.failSavedStateClearOnce){com.tencent.mm.ui.PagerTrace.failSavedStateClearOnce=false;throw new IllegalStateException("saved state clear fixture");}
+   com.tencent.mm.ui.PagerTrace.events.add("clear:"+label);super.clear();
+  }
+ }
+}'''
+    result["androidx/viewpager/widget/ViewPager.java"] = r'''package androidx.viewpager.widget;
+import android.content.Context;import android.view.ViewGroup;import java.util.ArrayList;
+public class ViewPager extends ViewGroup {
+ private a adapter;private int currentItem;private final ArrayList<Object> live=new ArrayList<>();
+ public ViewPager(Context context){super(context);}
+ public a getAdapter(){return adapter;}
+ public void setAdapter(a next){
+  if(next==adapter)return;
+  if(next==null){com.tencent.mm.ui.PagerTrace.detachCalls++;com.tencent.mm.ui.PagerTrace.events.add("setAdapter:null:begin");
+   if(adapter instanceof androidx.fragment.app.e2 old){for(int i=live.size()-1;i>=0;i--)old.destroyItem(this,i,live.get(i));old.finishUpdate(this);}
+   live.clear();adapter=null;currentItem=0;com.tencent.mm.ui.PagerTrace.events.add("setAdapter:null:done");return;
+  }
+  adapter=next;live.clear();java.lang.reflect.Method countMethod;try{countMethod=next.getClass().getDeclaredMethod("getCount");}catch(Exception failure){throw new IllegalStateException(failure);}int count=((Number)com.tencent.mm.ui.PagerTrace.invoke(countMethod,next,new Object[0],args->next.getCount())).intValue();
+  if(count<0||count>8)throw new IllegalStateException("fixture adapter count");
+  if(next instanceof androidx.fragment.app.e2 state){for(int i=0;i<count;i++)live.add(state.instantiateItem(this,i));state.finishUpdate(this);}
+  com.tencent.mm.ui.PagerTrace.attachCalls++;com.tencent.mm.ui.PagerTrace.events.add("setAdapter:restore:"+count);
+  if(com.tencent.mm.ui.PagerTrace.failAttachAfterInstallOnce){com.tencent.mm.ui.PagerTrace.failAttachAfterInstallOnce=false;throw new IllegalStateException("attach completed then reported failure fixture");}
+ }
+ public int getCurrentItem(){return currentItem;}
+ public void setCurrentItem(int value,boolean smooth){java.lang.reflect.Method target;try{target=androidx.viewpager.widget.ViewPager.class.getDeclaredMethod("setCurrentItem",Integer.TYPE,Boolean.TYPE);}catch(Exception failure){throw new IllegalStateException(failure);}com.tencent.mm.ui.PagerTrace.invoke(target,this,new Object[]{value,smooth},args->{setCurrentNative((Integer)args[0],(Boolean)args[1]);return null;});}
+  private void setCurrentNative(int value,boolean smooth){if(adapter!=null&&(value<0||value>=adapter.getCount()))throw new IndexOutOfBoundsException("pager item "+value);currentItem=value;notifyPageSelected();}
+  private void notifyPageSelected(){if(adapter instanceof com.tencent.mm.ui.MainTabUI$TabsAdapter tabs){try{java.lang.reflect.Method selected=tabs.getClass().getDeclaredMethod("onPageSelected",Integer.TYPE);com.tencent.mm.ui.PagerTrace.invoke(selected,tabs,new Object[]{currentItem},args->{tabs.onPageSelected((Integer)args[0]);return null;});}catch(Exception failure){throw new IllegalStateException(failure);}}}
+  public java.util.List<Integer> liveLogicalPages(){java.util.ArrayList<Integer> result=new java.util.ArrayList<>();for(Object item:live)result.add(((androidx.fragment.app.Fragment)item).logicalIndex);return java.util.List.copyOf(result);}
+
+ public void setCurrentItemNotify(int value,boolean smooth){setCurrentItem(value,smooth);}
+}'''
+    result["androidx/fragment/app/FragmentActivity.java"] = r'''package androidx.fragment.app;
+public class FragmentActivity extends android.app.Activity {private final FragmentManager manager=new FragmentManager();public FragmentManager getSupportFragmentManager(){return manager;}}'''
+    result["com/tencent/mm/ui/MMFragmentActivity.java"] = r'''package com.tencent.mm.ui;
+public class MMFragmentActivity extends androidx.fragment.app.FragmentActivity {}'''
+    result["com/tencent/mm/ui/mogic/WxViewPager.java"] = r'''package com.tencent.mm.ui.mogic;
+public class WxViewPager extends androidx.viewpager.widget.ViewPager {public WxViewPager(android.content.Context c){super(c);}public void setCurrentItemNotify(int i,boolean smooth){super.setCurrentItemNotify(i,smooth);}}'''
+    result["com/tencent/mm/ui/base/CustomViewPager.java"] = r'''package com.tencent.mm.ui.base;
+public class CustomViewPager extends com.tencent.mm.ui.mogic.WxViewPager {public CustomViewPager(android.content.Context c){super(c);}public boolean dispatchTouchEvent(android.view.MotionEvent event){return false;}}'''
+    result["com/tencent/mm/ui/TabIconView.java"] = r'''package com.tencent.mm.ui;
+public class TabIconView extends android.view.View {public TabIconView(android.content.Context c){super(c);}}'''
+    result["com/tencent/mm/ui/LauncherUIBottomTabView.java"] = r'''package com.tencent.mm.ui;
+public class LauncherUIBottomTabView extends android.widget.LinearLayout {
+ public static int failRemovalAt;private int removals;
+ @Override public void removeView(android.view.View child){if(++removals==failRemovalAt){failRemovalAt=0;throw new IllegalStateException("partial native child removal fixture");}super.removeView(child);}
+ private android.view.View.OnClickListener click;public int unread,contactUnread,finderUnread;public boolean finderDot;
+ public LauncherUIBottomTabView(android.content.Context c){super(c);}
+ public void k(int value){unread=value;}public void i(int value){contactUnread=value;}public void j(int value){finderUnread=value;}public void f(boolean value){finderDot=value;}
+  public int getMainTabUnread(){return unread;}public int getContactTabUnread(){return contactUnread;}public int getFriendTabUnread(){return finderUnread;}public boolean getShowFriendPoint(){return finderDot;}
+ public void click(android.view.View.OnClickListener value){click=value;}public android.view.View.OnClickListener click(){return click;}
+}'''
+    result["com/tencent/mm/ui/FrostedContentView.java"] = r'''package com.tencent.mm.ui;
+public class FrostedContentView extends android.view.View {
+ private boolean f;private int g,h,i,m;public int nativeCalls;public boolean failBeforeWrite,failAfterWrite;
+ private static final java.lang.reflect.Method GET=target("getFrostedEnabled"),SET=target("setFrostedEnabled",Boolean.TYPE);
+ private static java.lang.reflect.Method target(String name,Class<?>... types){try{return FrostedContentView.class.getDeclaredMethod(name,types);}catch(Exception failure){throw new IllegalStateException(failure);}}
+ public FrostedContentView(android.content.Context c){super(c);}
+ public void a(boolean enabled,int radius,float color){nativeCalls++;setFrostedEnabled(enabled);g=radius;h=Float.floatToIntBits(color);}
+ public boolean getFrostedEnabled(){return (Boolean)PagerTrace.invoke(GET,this,new Object[0],args->f);}
+ public void setFrostedEnabled(boolean v){PagerTrace.invoke(SET,this,new Object[]{v},args->{if(failBeforeWrite){failBeforeWrite=false;throw new IllegalStateException("frost before write");}f=(Boolean)args[0];if(failAfterWrite){failAfterWrite=false;throw new IllegalStateException("frost after write");}return null;});}
+ public boolean rawEnabled(){return f;}
+ public int getBlurRadius(){return g;}public void setBlurRadius(int v){g=v;}
+ public int getFrostedColor(){return h;}public void setFrostedColor(int v){h=v;}
+ public int getTopBlurAreaHeight(){return i;}public void setTopBlurAreaHeight(int v){i=v;}
+ public int getBottomBlurAreaHeight(){return m;}public void setBottomBlurAreaHeight(int v){m=v;}
+ public void nativeState(boolean enabled,int radius,int color,int top,int bottom){f=enabled;g=radius;h=color;i=top;m=bottom;}
+}'''
+    result["com/tencent/mm/plugin/taskbar/ui/l0.java"] = r'''package com.tencent.mm.plugin.taskbar.ui;
+public class l0 {public int starts,ends;public void onAnimationStart(android.animation.Animator value){starts++;}public void onAnimationEnd(android.animation.Animator value){ends++;}}'''
+    result["com/tencent/mm/plugin/taskbar/ui/b0.java"] = r'''package com.tencent.mm.plugin.taskbar.ui;
+public class b0 {public int closes;public void n(boolean value){closes++;}}'''
+    result["com/tencent/mm/ui/conversation/ConversationListView.java"] = r'''package com.tencent.mm.ui.conversation;
+public class ConversationListView extends android.widget.AbsListView {public int scrolls,states;public ConversationListView(android.content.Context c){super(c);}public void onScroll(android.widget.AbsListView view,int first,int visible,int total){scrolls++;}public void onScroll(android.view.View view,int first,int visible,int total){}public void onScrollStateChanged(android.widget.AbsListView view,int state){states++;}}'''
+    result["androidx/recyclerview/widget/RecyclerView.java"] = r'''package androidx.recyclerview.widget;
+public class RecyclerView extends android.view.ViewGroup {public RecyclerView(android.content.Context c){super(c);}}'''
+    result["po5/y.java"] = r'''package po5;
+public class y {public int scrolls,states;public void onScrolled(androidx.recyclerview.widget.RecyclerView view,int dx,int dy){scrolls++;}public void onScrollStateChanged(androidx.recyclerview.widget.RecyclerView view,int state){states++;}}'''
+    result["com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java"] = r'''package com.tencent.mm.ui.conversation.recycler;
+public class ConversationRecyclerView extends androidx.recyclerview.widget.RecyclerView {public ConversationRecyclerView(android.content.Context c){super(c);}public int getFirstVisiblePosition(){return 0;}}'''
+    result["com/tencent/mm/ui/HomeUI.java"] = r'''package com.tencent.mm.ui;
+public class HomeUI {private final MainTabUI mainTab;public HomeUI(MainTabUI tab){mainTab=tab;}public MainTabUI getMainTabUI(){return mainTab;}}'''
+    result["com/tencent/mm/ui/LauncherUI.java"] = r'''package com.tencent.mm.ui;
+public class LauncherUI extends MMFragmentActivity {private final HomeUI home;public LauncherUI(){home=new HomeUI(new MainTabUI(this));}public HomeUI getHomeUI(){return home;}public void onCreate(android.os.Bundle state){}public void onPause(){}public void onResume(){}public void onDestroy(){}public void onWindowFocusChanged(boolean focused){}}'''
+    result["com/tencent/mm/ui/MainTabUI.java"] = r'''package com.tencent.mm.ui;
+import android.view.View;import android.view.ViewGroup;import android.widget.FrameLayout;import java.util.HashMap;
+public class MainTabUI {
+ public final MMFragmentActivity a;private com.tencent.mm.ui.base.CustomViewPager mViewPager;private MainTabUI$TabsAdapter mTabsAdapter;public final HashMap<Integer,Object> o=new HashMap<>();
+ public int nativeChanges;
+ public MainTabUI(MMFragmentActivity activity){a=activity;}
+ public void d(){
+  ViewGroup content=(ViewGroup)a.getWindow().getDecorView();mViewPager=new com.tencent.mm.ui.base.CustomViewPager(a);content.addView(mViewPager);
+  LauncherUIBottomTabView bottom=new LauncherUIBottomTabView(a);content.addView(bottom);
+  for(int i=0;i<4;i++){android.widget.FrameLayout tab=new android.widget.FrameLayout(a);tab.setTag(i);tab.addView(new TabIconView(a));bottom.addView(tab);}
+  bottom.click(v->nativeChanges++);mTabsAdapter=new MainTabUI$TabsAdapter(this,a,mViewPager);
+ }
+ public void a(int logical){nativeChanges++;mViewPager.setCurrentItem(logical,false);}public void a(int logical,boolean animated){}public void a(long logical){}
+ public void b(int a,int b){}public void c(int value){}public int i(){return mViewPager==null?0:mViewPager.getCurrentItem();}
+ public androidx.fragment.app.Fragment page(int logical){return (androidx.fragment.app.Fragment)o.computeIfAbsent(logical,k->new androidx.fragment.app.Fragment(logical));}
+}'''
+    result["com/tencent/mm/ui/MainTabUI$TabsAdapter.java"] = r'''package com.tencent.mm.ui;
+public class MainTabUI$TabsAdapter extends androidx.fragment.app.e2 {
+ private final com.tencent.mm.ui.MainTabUI this$0;private final com.tencent.mm.ui.mogic.WxViewPager mViewPager;
+ public MainTabUI$TabsAdapter(com.tencent.mm.ui.MainTabUI owner,androidx.fragment.app.FragmentActivity activity,com.tencent.mm.ui.mogic.WxViewPager pager){super(activity.getSupportFragmentManager(),0);this$0=owner;mViewPager=pager;pager.setAdapter(this);}
+ public int getCount(){return 4;}public androidx.fragment.app.Fragment getItem(int position){return this$0.page(position);}
+ public void onPageScrolled(int position,float offset,int pixels){}public void onPageSelected(int position){}public void onPageSelected(long position){}
+ public void onTabClick(int logical){this$0.a(logical);}
+}'''
+
+    # The host's renderer is an explicit app/UI boundary double. It tracks configuration,
+    # lifecycle and a real production resource reservation, but does not render pixels.
+    result["com/nice/mm/host/homebar/ComposeHomeBar.java"] = r'''package com.nice.mm.host.homebar;
+import android.app.Activity;import android.view.View;import android.widget.FrameLayout;import com.nice.mm.runtime.host.homebar.HomeBarUi;import java.util.List;
+public final class ComposeHomeBar {
+ public static final java.util.List<Renderer> created=new java.util.ArrayList<>();
+ public static Renderer create(Activity activity,View pager,List<HomeBarUi.Tab> tabs,HomeBarUi.Configuration config,HomeBarUi.State state,HomeBarUi.Callbacks callbacks)throws Exception{Renderer renderer=new Renderer(activity,tabs,config,state,callbacks);renderer.charge=callbacks.reserve(256);created.add(renderer);return renderer;}
+ public static void reset(){created.clear();}
+ public static final class Renderer implements HomeBarUi {
+  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,closeCalls;public boolean closed,failCloseOnce;public AutoCloseable charge;
+  Renderer(Activity a,List<Tab> t,Configuration c,State s,Callbacks cb){activity=a;tabs=List.copyOf(t);configuration=c;state=s;callbacks=cb;view=new FrameLayout(a);}
+  public View view(){return view;}public void configure(Configuration value){configuration=value;configureCalls++;}public void update(State value){state=value;updateCalls++;}public void lifecycle(int value){lifecycle=value;}
+  public void close()throws Exception{closeCalls++;if(closed)return;if(failCloseOnce){failCloseOnce=false;return;}if(charge!=null){charge.close();charge=null;}closed=true;}
+  public boolean cleanupComplete(){return closed;}
+ }
+ private ComposeHomeBar(){}
+}'''
+    return result

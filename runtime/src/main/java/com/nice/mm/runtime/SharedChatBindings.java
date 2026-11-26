@@ -80,7 +80,7 @@ final class SharedChatBindings {
     private static int order(String feature) {
         return switch (feature) {
             case "game_emoji_result", "message_details", "message_forward", "conversation_analysis" -> 0;
-            case "home_side_panel", "home_extension", "floating_chat_header" -> 0;
+            case "home_side_panel", "home_extension", "floating_chat_header", "floating_home_bar" -> 0;
             case "pinned_groups", "floating_chat_footer" -> 1;
             case "four_page_immersive", "swipe_quote" -> 2;
             // The self-recall gate precedes the VoIP success observer on IEvent.e().

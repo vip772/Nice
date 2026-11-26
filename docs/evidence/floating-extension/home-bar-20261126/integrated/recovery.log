@@ -1,0 +1,4 @@
+COMMAND: python3 scripts/check_host_recovery_signals.py
+PASS: weak runtime cleanup tokens, completion-before-FAILED registry race with coalesced successor, failure/recovery generations, idle gate, late callbacks, unregister retry, register rollback and 700 paired resume/cleanup events merged; Android lifecycle is substituted
+
+exit: 0

@@ -14,6 +14,8 @@ final class RuntimeFeatures {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
                 Map.entry(com.nice.mm.core.feature.MessageTextColorSettings.ID,
                         context -> com.nice.mm.runtime.features.textcolor.MessageTextColorFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.FloatingHomeBarSettings.ID,
+                        context -> com.nice.mm.runtime.features.floating.FloatingHomeBarFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.FloatingChatHeaderSettings.ID,
                         context -> com.nice.mm.runtime.features.floating.FloatingExtensionFeature.installHeader(context, application)),
                 Map.entry(com.nice.mm.core.feature.FloatingChatFooterSettings.ID,

@@ -116,6 +116,8 @@ public final class FeatureRegistry implements AutoCloseable {
             }
             return true;
         }
+        if (FloatingHomeBarSettings.ID.equals(definition.id()))
+            return Objects.equals(next.get(FloatingHomeBarSettings.ENABLED.id()), previous.get(FloatingHomeBarSettings.ENABLED.id()));
         if (ChatTimeStyleSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(ChatTimeStyleSettings.ENABLED.id()), previous.get(ChatTimeStyleSettings.ENABLED.id()));
         if (MemberTitleSettings.ID.equals(definition.id()))

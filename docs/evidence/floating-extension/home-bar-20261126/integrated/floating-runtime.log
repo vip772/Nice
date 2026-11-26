@@ -1,0 +1,15 @@
+COMMAND: python3 scripts/check_floating_runtime.py --sdk /tmp/nice-homebar-integrated-20261126/firstchat/sdk
+PASS production WindowLayoutHandoff: 2880 three-owner cycles, all enable/close permutations, stable no-write, native rebase and before/after setter failures
+PASS production transparent status coordinator: 80 two-owner cycles, stable no-write, native colors and before/after setter failure retries
+PASS shared production managers: four owners, both orders, 40 cycles, exactly-once host, exception/late/installation/unhook boundaries
+PASS real restoration ledger: independent edges, equal window claims, native later writes, failed cleanup retry, bounded batches and late callbacks
+PASS layered ledger restore before/after-write failure retries: scalar/reference layers and later native writes
+PASS actual status ledger cleanup retry retains Monet reservation until restoration succeeds
+PASS floating/immersive background handoff: both close orders, retired-owner baseline and remaining floating layer
+PASS real floating/immersive padding coordinator: 200 stable updates, both close orders, native rebase, failed-release retry and batch isolation
+PASS padding before/after-write failures: 16 release/set scenarios, stable remaining owner, explicit retry/close and native later writes
+PASS Monet background handoff releases are bounded to 24 per cleanup turn
+PASS production floating restore policy and API 27-29/30+ status inset selection
+PASS current floating production shared hooks, compare-restore and padding; explicit JVM bodies, not installers/ART/pixels/performance
+
+exit: 0

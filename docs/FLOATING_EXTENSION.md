@@ -1,6 +1,8 @@
 # 悬浮扩展
 
-版本：Nice 1.0.119（128）。入口：功能 → 美化功能 → 悬浮扩展。
+版本：Nice 1.0.121（130）。入口：功能 → 美化功能 → 悬浮扩展。
+
+1.0.121 新增独立「首页悬浮底栏」，保留附件中的页面管理、角标、手势、自动隐藏及液态玻璃，使用 Nice 配置、主题和资源生命周期；标题栏、输入框和底栏分别默认关闭。13 项设置完整备份，图形资源及共享磨砂有明确计费／失败恢复边界。范围及本地验证见[底栏说明](FLOATING_HOME_BAR.md)与[移植审查](evidence/floating-extension/home-bar-20261126/REVIEW.md)。按用户最新授权整合远端消息文本颜色后统一提交推送，见[交付记录](evidence/floating-extension/home-bar-20261126/DELIVERY.md)；下文为标题栏／输入框历史记录。
 
 同版本后续修复：恢复扫描剪除隐藏／AdapterView 列表分支，缓存聊天的既有 `C1` 成功刷新可在确认可见、附着和直接父容器合法后重新接管；圆角裁剪不再投射平台阴影，由有界子所有者仅在卡片矩形外绘制可调阴影，替换及失败清理保留重试。Hook、任务、声明额度及版本号不变。前者已确证的范围是漏接管／样式恢复缺口，“聊天整页消失”的设备根因仍未唯一确定；新版真实显示、Android/R8、ART 与长期性能待验收。验证与交付见[本轮审查](evidence/floating-extension/footer-parameter-shadow-20261125/REVIEW.md)及[交付记录](evidence/floating-extension/footer-parameter-shadow-20261125/DELIVERY.md)；最终五组本地检查全部退出0，1255项生产／验证输入前后哈希一致。
 

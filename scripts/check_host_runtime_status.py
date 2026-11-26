@@ -22,7 +22,8 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
- # Existing palette/time services are outside this HostRuntime/status fixture's behavior boundary.
+ # Feature configuration services are outside this HostRuntime/status fixture's behavior boundary.
+ 'com/nice/mm/runtime/host/homebar/HomeBarOwner.java': 'package com.nice.mm.runtime.host.homebar;public final class HomeBarOwner {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/monet/MonetServices.java': 'package com.nice.mm.runtime.host.monet;public final class MonetServices {public static void configurePalette(android.content.Context context,java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/chattime/ChatTimeStyleRuntime.java': 'package com.nice.mm.runtime.host.chattime;public final class ChatTimeStyleRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/monet/MonetUiTheme.java': 'package com.nice.mm.runtime.host.monet;public final class MonetUiTheme {public static volatile boolean fail;public static volatile java.util.Map<String,Object> configuration=java.util.Map.of();public static void configure(android.app.Application app,java.util.Map<String,Object> values){if(fail)throw new IllegalStateException("fixture palette unavailable");configuration=java.util.Map.copyOf(values);}public static void clear(){configuration=java.util.Map.of();}}',

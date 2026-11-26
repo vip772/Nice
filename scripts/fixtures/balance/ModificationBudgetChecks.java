@@ -10,8 +10,9 @@ import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 
 /** Production physical reservations/native adapter, explicit API102 boundary proxy. */
 public final class ModificationBudgetChecks {
+    // Keep enough distinct proxy targets for every declared owner plus the overflow probe.
     private static final List<Method> METHODS = java.util.stream.Stream.of(
-                    String.class, java.util.Arrays.class, java.util.Collections.class)
+                    String.class, java.util.Arrays.class, java.util.Collections.class, Math.class)
             .flatMap(type -> Arrays.stream(type.getDeclaredMethods()))
             .distinct().sorted(Comparator.comparing(Method::toString)).toList();
     private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }

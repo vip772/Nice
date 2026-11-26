@@ -169,6 +169,7 @@ public final class HostRuntime implements AutoCloseable {
             if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
             features.apply(configuration, version);
             if (version == 3180L) com.nice.mm.runtime.host.monet.MonetServices.configurePalette(context, configuration);
+            com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(configuration);
             com.nice.mm.runtime.host.chattime.ChatTimeStyleRuntime.configure(configuration);
             com.nice.mm.runtime.host.membertitle.MemberTitleServices.configure(configuration);
             com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(configuration);

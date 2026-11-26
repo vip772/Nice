@@ -26,6 +26,7 @@ import android.view.ViewTreeObserver
 import android.widget.AbsListView
 import android.widget.ImageView
 import android.widget.ScrollView
+import com.nice.mm.runtime.host.NativeFrostHandoff
 import com.nice.mm.runtime.host.immersive.ImmersiveLog as HLog
 import com.nice.mm.runtime.host.immersive.ImmersiveReflection as KavaReflector
 import java.lang.ref.WeakReference
@@ -408,6 +409,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private val surfaceOwners = WeakValueMap<View, HostState>()
     private val listAdapters = WeakHashMap<View, Any>()
     private val bounceColors = WeakHashMap<View, MutableMap<java.lang.reflect.Method, Any?>>()
+    private val nativeFrostClaims = WeakHashMap<View, Boolean>()
+    private val nativeFrostOwner = Any()
+    private var nativeFrostHooksInstalled = false
     private var restoringBounce = false
     @Volatile private var backgroundRenderingEnabled = false
     private var backgroundHooksInstalled = false
@@ -1756,19 +1760,36 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 .filter { activity == null || findActivity(it.key) === activity }
                 .map { it.key to it.value.toMap() }
         restoringBounce = true
+        var failure: Throwable? = null
+        fun restore(action: () -> Unit) {
+            try { action() } catch (problem: Throwable) {
+                if (failure == null) failure = problem else failure!!.addSuppressed(problem)
+            }
+        }
         try {
             entries.forEach { (view, colors) ->
-                colors.forEach { (method, color) ->
-                    if (ImmersiveForeignSurfaces.contains(view)) {
-                        ImmersiveForeignSurfaces.onNativeWrite(view, method, color as? Drawable)
-                    } else KavaReflector.invoke(method, view, color)
+                restore {
+                    colors.forEach { (method, color) ->
+                        if (ImmersiveForeignSurfaces.contains(view)) {
+                            ImmersiveForeignSurfaces.onNativeWrite(view, method, color as? Drawable)
+                        } else KavaReflector.invoke(method, view, color)
+                    }
+                    bounceColors.remove(view)
+                    initializedChrome.remove(view)
                 }
-                bounceColors.remove(view)
-                initializedChrome.remove(view)
             }
+            nativeFrostClaims.keys.filter { activity == null || findActivity(it) === activity }
+                .toList().forEach { view ->
+                    restore {
+                        NativeFrostHandoff.release(view, nativeFrostOwner)
+                        nativeFrostClaims.remove(view)
+                        initializedChrome.remove(view)
+                    }
+                }
         } finally {
             restoringBounce = false
         }
+        failure?.let { throw it }
     }
 
     private val actualViewBackgroundField by lazy {
@@ -4268,62 +4289,23 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     "setFrostedEnabled",
                     Boolean::class.javaPrimitiveType!!,
                 ) ?: return
-            val enabled = KavaReflector.invoke(getter, view) as? Boolean ?: return
-            val values = bounceColors.getOrPut(view) { LinkedHashMap() }
-            if (!values.containsKey(setter) || enabled) values[setter] = enabled
-            if (enabled) {
-                surfaceMutationDepth++
+            if (!nativeFrostHooksInstalled) {
                 try {
-                    KavaReflector.invoke(setter, view, false)
-                } finally {
-                    surfaceMutationDepth--
+                    NativeFrostHandoff.install(context.feature, getter, setter)
+                    nativeFrostHooksInstalled = true
+                } catch (failure: Throwable) {
+                    context.feature.report(failure)
+                    invalidate()
+                    context.feature.abortInstallation()
+                    if (installationThread === Thread.currentThread()) throw failure
+                    return
                 }
             }
-            KavaReflector.findMethodRecursive(
-                    view.javaClass,
-                    "dispatchDraw",
-                    android.graphics.Canvas::class.java,
-                )
-                ?.let { draw ->
-                    hookOnce(
-                        "source-47",
-                        draw,
-                        before = { param ->
-                            val target = param.thisObject as? View ?: return@hookOnce
-                            val owner = findActivity(target) ?: return@hookOnce
-                            if (
-                                !restoringBounce &&
-                                    states[owner] != null &&
-                                    bounceColors[target]?.containsKey(setter) == true
-                            ) {
-                                if (KavaReflector.invoke(getter, target) == true) {
-                                    bounceColors[target]!![setter] = true
-                                    surfaceMutationDepth++
-                                    try {
-                                        KavaReflector.invoke(setter, target, false)
-                                    } finally {
-                                        surfaceMutationDepth--
-                                    }
-                                }
-                            }
-                        },
-                    )
-                }
-            hookOnce(
-                "source-48",
-                setter,
-                before = { param ->
-                    val target = param.thisObject as? View ?: return@hookOnce
-                    if (
-                        !restoringBounce &&
-                            surfaceMutationDepth == 0 &&
-                            bounceColors[target]?.containsKey(setter) == true
-                    ) {
-                        bounceColors[target]!![setter] = param.args[0]
-                        param.args[0] = false
-                    }
-                },
-            )
+            if (!nativeFrostClaims.containsKey(view)) {
+                check(nativeFrostClaims.size < 16) { "Immersive native frost capacity exceeded" }
+                nativeFrostClaims[view] = true
+            }
+            NativeFrostHandoff.claim(view, nativeFrostOwner, getter, setter)
         }
         if (view.javaClass.name == "androidx.appcompat.widget.ActionBarContainer") {
             if (ImmersiveForeignSurfaces.contains(view)) return

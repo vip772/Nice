@@ -1,0 +1,48 @@
+{
+  "scope": "Isolated production Monet foreground endpoint protocol reproduction; no repository changes",
+  "workingDirectory": "/root/workspace/Nice",
+  "upstreamRevision": "0d20f6b49872a2e24d86d4160b72675e6fdbddcf",
+  "command": "python3 -B /tmp/nice-monet-retired-handoff-20261126.ftLlpZ/reproduce.py",
+  "driver": "MonetRetiredForegroundChecks.java",
+  "driverKind": "New same-package JVM driver reusing unchanged MonetRuntimeChecks.Case and unchanged scripts/fixtures/monet/platform.py",
+  "production": ["actual core Java sources", "actual host/monet Java sources", "actual MonetFeature.java"],
+  "memoryLimits": {"javacMaxMiB": 256, "javaMaxMiB": 192, "parallelCompilations": 1},
+  "results": [
+    {"variant": "current integrated worktree", "compileExit": 0, "driverExit": 1, "inputs": 255, "inputsStable": true, "compileLog": "run2/current-compile.log", "driverLog": "run2/current-test.log"},
+    {"variant": "0d20f6b actual Git archive", "compileExit": 0, "driverExit": 1, "inputs": 254, "inputsStable": true, "compileLog": "run2/upstream-compile.log", "driverLog": "run2/upstream-test.log"},
+    {"variant": "current temporary one-line guard change", "compileExit": 0, "driverExit": 0, "compileLog": "run2/fixed-compile.log", "driverLog": "run2/fixed-test.log", "source": "run2/fixed-source/MonetServices.java"}
+  ],
+  "observedWindow": {"registryState": "FAILED", "mainCleanupCallbacksPending": 1},
+  "colors": {
+    "nativeText": "ff000000", "nativeLink": "ff576b95",
+    "mappedText": "ff1d1c23", "mappedLink": "ff60499c",
+    "currentAndUpstreamCapturedText": "ff1d1c23", "currentAndUpstreamCapturedLink": "ff60499c",
+    "currentAndUpstreamFinalText": "ff1d1c23", "currentAndUpstreamFinalLink": "ff60499c",
+    "temporaryFixCapturedAndFinalText": "ff000000", "temporaryFixCapturedAndFinalLink": "ff576b95"
+  },
+  "failedAssertion": "both owners closed: original native text must survive late handoff",
+  "minimalFix": {
+    "method": "MonetServices.releaseForeground(View)",
+    "before": "if (owner == null || !owner.active()) return;",
+    "after": "if (owner == null) return;",
+    "reason": "The exact TAG owning retired owner still holds a compare-restorable foreground baseline until its cleanup finishes. Returning this baseline does not activate or repaint that owner."
+  },
+  "attribution": {
+    "introducedByHomeBarIntegration": false,
+    "requiresHomeBarEnabled": false,
+    "homeBarInstallerExecuted": false,
+    "reason": "The current graph and the upstream graph fail identically. The Case registry registers only the Monet feature; no home-bar runtime or installer executes."
+  },
+  "boundaries": [
+    "This executes real production Monet/core lifecycle code and the real releaseForeground/refreshForeground endpoints.",
+    "The explicit foreground owner is a small protocol driver copied in behavior from MonetTextColorHandoffChecks; actual MessageTextColorRuntime was NOT compiled or executed as a joint runtime in this reproduction.",
+    "Android View/Looper/Handler, native methods and Hook dispatch use the existing explicit JVM doubles unchanged.",
+    "The driver deliberately places the endpoint takeover after control-thread invalidation and before the queued main cleanup. Native full-bind recoloring is not exercised; if native code rewrites the original colors before takeover, this particular stale-baseline precondition can disappear.",
+    "This confirms an existing upstream endpoint/lifecycle window, not a newly introduced home-bar regression or a device ART/pixel result.",
+    "No repository files, phone state, CI, Gradle or APK outputs were modified. Temporary sources and logs only."
+  ],
+  "retainedPreparationFailure": {"compileExit": 1, "log": "current-compile.log", "reason": "First driver used getCurrentTextColor absent from the existing minimal TextView double; driver changed to the double's existing getTextColors().getDefaultColor(), without modifying platform fixtures."},
+  "sourceManifests": ["run2/current/inputs-before.json", "run2/upstream/inputs-before.json"],
+  "runnerExit": 0,
+  "runnerExitMeaning": "The runner required the expected per-driver results current=1, temporary-fix=0, upstream=1."
+}

@@ -1,0 +1,19 @@
+COMMAND: javac -J-Xmx256m --release 17 -encoding UTF-8 -d /tmp/nice-monet-retired-handoff-20261126.ftLlpZ/current/classes @/tmp/nice-monet-retired-handoff-20261126.ftLlpZ/current/javac.args
+/tmp/nice-monet-retired-handoff-20261126.ftLlpZ/MonetRetiredForegroundChecks.java:62: error: cannot find symbol
+            if (view.getCurrentTextColor() == CUSTOM) view.setTextColor(baselineText);
+                    ^
+  symbol:   method getCurrentTextColor()
+  location: variable view of type TextView
+/tmp/nice-monet-retired-handoff-20261126.ftLlpZ/MonetRetiredForegroundChecks.java:69: error: cannot find symbol
+                    view.getCurrentTextColor(), view.getLinkTextColors().getDefaultColor(), NATIVE_TEXT, NATIVE_LINK);
+                        ^
+  symbol:   method getCurrentTextColor()
+  location: variable view of type TextView
+/tmp/nice-monet-retired-handoff-20261126.ftLlpZ/MonetRetiredForegroundChecks.java:70: error: cannot find symbol
+            check(view.getCurrentTextColor() == NATIVE_TEXT,
+                      ^
+  symbol:   method getCurrentTextColor()
+  location: variable view of type TextView
+3 errors
+
+EXIT: 1

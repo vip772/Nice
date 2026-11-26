@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-homebar-integrated-20261126/firstchat/sdk",
+    "--work",
+    "/tmp/nice-homebar-integrated-20261126/floating-install",
+    "--suite",
+    "all"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "floating-install.log",
+  "gradle": false,
+  "apk": false
+}

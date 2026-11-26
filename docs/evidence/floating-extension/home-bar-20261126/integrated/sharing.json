@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_monet_tab_sharing.py",
+    "--work",
+    "/tmp/nice-homebar-integrated-20261126/firstchat"
+  ],
+  "env": {},
+  "returncode": 0,
+  "log": "sharing.log",
+  "gradle": false,
+  "apk": false
+}

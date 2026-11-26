@@ -1,0 +1,17 @@
+{
+  "source": "Read-only user attachment, WeKit-master; reliable upstream Git commit unavailable",
+  "files": {
+    "app/src/main/java/dev/ujhhgtg/wekit/features/items/beautify/ReplaceNavigationBar.kt": "6ce8f6940485cebf650315aaabd74ea6e2365b39cac5d4392bcbf2bc38b1f62c",
+    "gradle/libs.versions.toml": "0b5e0e5279147cc7421e3eb95d77885b82a36eaa5169e549ca5ef30ad5a3b4d2",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/FloatingBottomBar.kt": "1c20587acd3d39005bdd4116445241bb8fbcff40a513d8ced7133c9c1074220a",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/ViewBackdrop.kt": "383b21c91737b69af8a82d2806594653683439955dbe0976e6b999f3a3a87742",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/ViewBackdropCaptureState.kt": "af6a10f5e7f6c2e77fa12947d6f813837a301410162bfd16d944291d0b709486",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/DragGestureInspector.kt": "8b97411825b56751c9c29e04f32c89e18b078813ea4b653e3bf1dcfa044a5f15",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/animation/DampedDragAnimation.kt": "e14ee848836758ddca8dfac083ad209bfe566951e8e38beac3f00c4c59634488",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/animation/InteractiveHighlight.kt": "73abb6b3f5f1ec36c7594d4aa3a22279a061825242f6ca52b3e2015967863e44",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/liquid/CombinedBackdrop.kt": "800078066c62558cf9750279803e24f1d7d54cd7d6f5e9791a66880e6cd213c7",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/liquid/InnerShadow.kt": "1e80ae4fdcd3ff6d5cdd618764eb572511155530f53244a6dee2d4d07397f60e",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/liquid/Lens.kt": "c507e64e58e7f49b71835645251286ebd7fa87fe23908dcf8ab7d950e556b8f0",
+    "app/src/main/java/dev/ujhhgtg/wekit/ui/content/liquid/Vibrancy.kt": "50fb6e67fb9a42350952ffdb37b0904a9fd535d35d66d94d93314a1a99dd8556"
+  }
+}
