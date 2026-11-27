@@ -198,7 +198,9 @@ class HomeBarOwner private constructor(
                 if (session.close()) windows.remove(mainTab)
             } catch (cleanup: Throwable) { failure.addSuppressed(cleanup) }
             retirementPending = windows.values.any { it.needsCleanup() }
-            if (hasSurvivor) {
+            if (hasSurvivor || failure is java.util.concurrent.RejectedExecutionException) {
+                // A refused renderer accepted no graphics resource. Keep the native bar and
+                // hooks usable; a later STARTED/RESUMED event can retry without a new generation.
                 context.report(failure)
                 retryRetiredWindows()
             } else failed(failure)
@@ -238,7 +240,7 @@ class HomeBarOwner private constructor(
         private var probe: View? = null
         private var attached = false
         private var positioning = false
-        private var retiring = false
+        @Volatile private var retiring = false
         private var lastTap = 0L
         private var lastState: HomeBarUi.State? = null
         private var lastAppearance = appearance
@@ -404,13 +406,13 @@ class HomeBarOwner private constructor(
         override fun reserve(bytes: Long): AutoCloseable = renderResources.reserve(bytes)
         override fun failure(failure: Throwable) {
             if (!active()) return
-            if (failure is HomeBarUi.RenderingFailure) {
-                // Unwind the failing traversal before disposal/removal. Reuse the owned cleanup
-                // slot and native restoration ledger, never reinstall the same failure per frame.
-                retiring = true
-                retirementPending = true
-                try { context.report(failure) } finally { queueCleanup() }
-            } else failed(failure)
+            // Renderer callbacks are local to this window, including graphics admission and
+            // composition failures. Invalidating the feature generation here also tears down a
+            // healthy peer and can immediately retry the same allocation under memory pressure.
+            // Unwind the current callback before disposal; retry only on a later host lifecycle.
+            retiring = true
+            retirementPending = true
+            try { context.report(failure) } finally { queueCleanup() }
         }
         fun scrollState(state: Int) {
             scrollingManually = state == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL

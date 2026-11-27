@@ -959,6 +959,37 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS second-window graphics ResourceBudget rejection: failed lease rollback, B native restore and uninterrupted A hooks/navigation/charge");
     }
 
+    private static void firstWindowGraphicsRefusalStaysRecoverable() throws Throwable {
+        for (int cycle=0; cycle<20; cycle++) {
+            HOOKS.clear(); installDispatcher();
+            try (Fixture fixture=new Fixture()) {
+                fixture.enableOnWorker();
+                int[] recoveries={0};
+                fixture.services.setRecovery(()->recoveries[0]++);
+                int hooks=HOOKS.size();
+                LauncherUI activity=new LauncherUI();
+                MainTabUI tab=activity.getHomeUI().getMainTabUI();
+                ResourceBudget budget=(ResourceBudget)field(fixture.services,"cacheBytes");
+                try (AutoCloseable pressure=budget.reserve(OWNER,136L*1024*1024)) {
+                    onMain(()->invokeNative(MainTabUI.class.getDeclaredMethod("d"),tab,new Object[0]));
+                    Handler.drain();
+                    check("ENABLED".equals(fixture.registry.states().get(OWNER)) && recoveries[0]==0
+                                    && HOOKS.size()==hooks && com.nice.mm.host.homebar.ComposeHomeBar.created.isEmpty(),
+                            "First-window admission refusal keeps the installed owner; no immediate generation retry");
+                    check(bottom(tab).getChildCount()==4 && bottom(tab).getVisibility()==android.view.View.VISIBLE
+                                    && budget.used(OWNER)==136L*1024*1024,
+                            "Failed renderer preserves native navigation and every pre-existing byte charge");
+                }
+                onMain(()->fixture.application.start(activity)); Handler.drain();
+                check(renderer().callbacks.active() && renderer().compositionReady && recoveries[0]==0
+                                && used(fixture.services,"cacheBytes",OWNER)==256L && HOOKS.size()==hooks,
+                        "After pressure drains, a real STARTED event recovers without reinstalling hooks");
+                fixture.disableOnMain(); assertZero(fixture);
+            }
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS first-window real byte-budget refusal: 20 cycles, unchanged generation/hooks/native UI, no retry loop, STARTED recovery and zero residue");
+    }
     private static void thirdWindowCapacityIsIsolated() throws Throwable {
         HOOKS.clear();
         installDispatcher();
@@ -1090,7 +1121,7 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS production two-window retirement: 20 strongly retained old native trees, restored per-window mutations, inactive late failures, signalled cleanup and uninterrupted peer navigation/accounting");
     }
 
-    private static void renderingFailureRetiresOnlyItsWindow() throws Throwable {
+    private static void renderingFailureRetiresOnlyItsWindow(boolean capacity) throws Throwable {
         for (int cycle = 0; cycle < 20; cycle++) {
             HOOKS.clear();
             installDispatcher();
@@ -1107,12 +1138,20 @@ public final class HomeBarRuntimeChecks {
                 int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
                 int errors = fixture.errors.size();
                 var cause = new IllegalStateException("LayoutNode should be attached to an owner");
-                var failure = new com.nice.mm.runtime.host.homebar.HomeBarUi.RenderingFailure(cause);
+                final RuntimeException failure;
+                if (capacity) {
+                    try {
+                        failing.callbacks.reserve(136L * 1024 * 1024);
+                        throw new AssertionError("Expected real production graphics budget refusal");
+                    } catch (java.util.concurrent.RejectedExecutionException rejected) {
+                        failure = rejected;
+                    }
+                } else failure = new com.nice.mm.runtime.host.homebar.HomeBarUi.RenderingFailure(cause);
                 onMain(() -> failing.callbacks.failure(failure));
                 check(!failing.callbacks.active() && failing.closeCalls == 0 && Handler.pending() == 1,
                         "Draw failure invalidates immediately but never disposes inside the draw callback");
                 check(fixture.errors.size() == errors + 1 && fixture.errors.get(errors) == failure
-                                && failure.getCause() == cause,
+                                && (capacity || failure.getCause() == cause),
                         "One original cause is preserved for the failed window");
                 onMain(() -> failing.callbacks.failure(failure));
                 check(fixture.errors.size() == errors + 1 && Handler.pending() == 1,
@@ -1135,7 +1174,7 @@ public final class HomeBarRuntimeChecks {
             }
             com.nice.mm.host.homebar.ComposeHomeBar.reset();
         }
-        System.out.println("PASS production owner draw-failure retirement: 20 two-window cycles, deferred native restoration, preserved cause, no reinstall loop, late callbacks and peer isolation");
+        System.out.println("PASS production owner draw/resource-failure retirement: 20 two-window cycles, deferred native restoration, preserved cause, no reinstall loop, late callbacks and peer isolation");
     }
 
     @SuppressWarnings("unchecked")
@@ -1228,11 +1267,13 @@ public final class HomeBarRuntimeChecks {
         }
         coldRegistrationOrder();
         coldStartedRecovery();
-        renderingFailureRetiresOnlyItsWindow();
+        renderingFailureRetiresOnlyItsWindow(false);
+        renderingFailureRetiresOnlyItsWindow(true);
         recoveryAndMountFailures();
         deferredCleanupSignal();
         windowScopedAuxiliaryEvents();
         twoWindowMountFailureIsolation();
+        firstWindowGraphicsRefusalStaysRecoverable();
         secondWindowGraphicsRefusalIsIsolated();
         thirdWindowCapacityIsIsolated();
         windowRetirementWithSurvivor();

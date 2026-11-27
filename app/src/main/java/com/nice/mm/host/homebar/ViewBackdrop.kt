@@ -1,5 +1,6 @@
 package com.nice.mm.host.homebar
 
+import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.compose.runtime.Composable
@@ -51,7 +52,11 @@ fun rememberViewBackdrop(
     sourceView: View,
     lifecycleOwner: LifecycleOwner,
     resources: RenderResources,
-): ViewBackdrop {
+    enabled: Boolean = true,
+): Backdrop {
+    // The consumer has no native-backdrop effects in these modes. Do not create a source layer
+    // or observers that would otherwise redraw and retain the entire native pager for no output.
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return EmptyViewBackdrop
     val graphicsLayer = rememberGraphicsLayer()
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
@@ -77,6 +82,16 @@ fun rememberViewBackdrop(
     return backdrop
 }
 
+/** No layer, native view reference, observer or capture when the consumer has no effects. */
+private object EmptyViewBackdrop : Backdrop {
+    override val isCoordinatesDependent: Boolean = false
+    override fun DrawScope.drawBackdrop(
+        density: Density,
+        coordinates: LayoutCoordinates?,
+        layerBlock: (GraphicsLayerScope.() -> Unit)?,
+        downscaleFactor: Int,
+    ) = Unit
+}
 /** Retained outside the composition until each platform unregister has actually succeeded. */
 private class ViewBackdropObservation(
     private val source: View,

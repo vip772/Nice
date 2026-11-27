@@ -387,7 +387,7 @@ class ComposeHomeBar private constructor(
                     items = tabs,
                     selectedIndex = { snapshot.targetIndex() },
                     onSelected = { select(it) },
-                    backdrop = rememberViewBackdrop(pager, this@ComposeHomeBar, resources),
+                    backdrop = rememberViewBackdrop(pager, this@ComposeHomeBar, resources, enabled = configuration.backdrop()),
                     modifier = Modifier.align(Alignment.BottomCenter)
                         .onSizeChanged { height = it.height }
                         .padding(bottom = bottomPadding)

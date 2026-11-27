@@ -15,7 +15,7 @@ app = root / 'app/src/main/java/com/nice/mm/host/homebar'
 runtime = root / 'runtime/src/main/java/com/nice/mm/runtime/host/homebar'
 source = app / 'ViewBackdrop.kt'
 s = source.read_text()
-draw = s.split('    override fun DrawScope.drawBackdrop(', 1)[1]
+draw = s.split('class ViewBackdrop(', 1)[1].split('    override fun DrawScope.drawBackdrop(', 1)[1]
 assert 'recordSource(' not in draw and 'view.draw(' not in draw, 'Native View.draw still runs inside Compose draw'
 assert 'backdrop.captureBeforeDraw()' in s.split('private val preDraw =', 1)[1].split('private val layout =', 1)[0]
 assert 'private fun recordSource(key:' in s
@@ -32,9 +32,13 @@ assert 'HomeBarHostView(activity, drawGuard)' in renderer.read_text()
 assert 'host.addView(view, FrameLayout.LayoutParams(-1, -2))' in renderer.read_text()
 assert 'val mount = hostView ?: view' in renderer.read_text()
 owner = runtime / 'HomeBarOwner.kt'
-o = owner.read_text().split('if (failure is HomeBarUi.RenderingFailure)', 1)[1].split('} else failed(failure)', 1)[0]
+o = owner.read_text().split('override fun failure(failure: Throwable)', 1)[1].split('fun scrollState', 1)[0]
 assert 'retiring = true' in o and 'retirementPending = true' in o and 'queueCleanup()' in o
-assert 'requestReinstallation' not in o
+assert 'requestReinstallation' not in o and 'failed(failure)' not in o
+entry = s.split('fun rememberViewBackdrop(', 1)[1].split('val graphicsLayer = rememberGraphicsLayer()', 1)[0]
+assert 'if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return EmptyViewBackdrop' in entry
+assert 'enabled = configuration.backdrop()' in renderer.read_text()
+assert 'private object EmptyViewBackdrop : Backdrop' in s
 print('PASS source integration: native capture precedes Compose draw; native Compose host guarded; deferred per-window retirement')
 before = {}
 if not args.source_only:

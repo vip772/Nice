@@ -85,6 +85,12 @@ public final class HostRuntime implements AutoCloseable {
         }); } catch (RejectedExecutionException ignored) { close(); }
     }
     private void connectConfiguration() {
+        // A restart need not wait for Nice's broadcast dispatch when Android still grants this
+        // process access. Failed/missing access retains the original fixed-host handshake below.
+        if (com.nice.mm.runtime.config.ConfigConnectionReceiver.connectIfGranted(context, this::refresh)) {
+            installSettingsEntry();
+            return;
+        }
         AtomicBoolean delivered = new AtomicBoolean();
         java.util.function.IntConsumer complete = result -> {
             if (closed.get() || !delivered.compareAndSet(false, true)) return;
