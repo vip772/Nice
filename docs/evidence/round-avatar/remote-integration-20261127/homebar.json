@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_runtime.py",
+    "--sdk",
+    "/tmp/nice-round-avatar-integration/sdk",
+    "--work",
+    "/tmp/nice-round-homebar-integration"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 51.148,
+  "logSha256": "2ed27d8ce839d3277b2862152667016983f5c2c49418079df6d5e3be0d30fa09"
+}

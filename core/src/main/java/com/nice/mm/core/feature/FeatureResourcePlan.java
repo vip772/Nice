@@ -8,16 +8,16 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Preserve existing envelopes. Avatar adds 32 MiB reachable bitmap debt, 12 MiB scratch,
-    // and 8 MiB bounded weak restoration/classifier/menu identity metadata; not process RAM.
-    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L) * 1024 * 1024;
+    // Preserve all previous envelopes (418 MiB). Round avatar adds 32 MiB live/scratch
+    // outputs and 1 MiB bounded weak metadata. This is an admission ceiling, not RAM.
+    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L) * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
             throw new IllegalArgumentException("Feature declaration capacity exceeded");
         Map<String, FeatureBudget> next = new HashMap<>();
         for (FeatureDefinition definition : definitions) {
-            if (java.util.Set.of("database_write_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing", "floating_surface_sharing", "home_bar_sharing")
+            if (java.util.Set.of("database_write_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing", "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing")
                     .contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
                 throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
@@ -69,6 +69,7 @@ public final class FeatureResourcePlan {
         addAdapter(result, "event_dispatch_sharing", 1);
         addAdapter(result, "floating_surface_sharing", 3);
         addAdapter(result, "home_bar_sharing", 5);
+        addAdapter(result, "avatar_shape_sharing", 5);
         addAdapter(result, "native_system_notice", Math.toIntExact(total(FeatureBudget::scopedTargets)));
         return Map.copyOf(result);
     }

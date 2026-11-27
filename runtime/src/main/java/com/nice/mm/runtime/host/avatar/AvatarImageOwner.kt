@@ -43,10 +43,11 @@ internal class AvatarImageOwner(
     private var working = false
     private var reported = false
 
-    /** Same source radius mask/default/clamp; no artificial circle or unrelated round-avatar mode. */
+    /** Source radius/default/clamp; an active shape lease supplies the source round-avatar precedence. */
     fun bitmap(reference: String?, factor: Float, width: Int = 0, height: Int = 0): Bitmap? {
         if (reference.isNullOrEmpty() || closed || !feature.isActive()) return null
-        val radius = factor.takeIf { it > 0f }?.coerceAtMost(.5f) ?: .1f
+        val nativeRadius = factor.takeIf { it > 0f }?.coerceAtMost(.5f) ?: .1f
+        val radius = if (width == 0) AvatarShapeState.factor(nativeRadius) else nativeRadius
         if (width !in 0..1024 || height !in 0..1024 || (width == 0) != (height == 0)) return null
         val key = Key(reference, radius, width, height)
         var schedule = false
@@ -73,7 +74,7 @@ internal class AvatarImageOwner(
         for (reference in references.distinct()) {
             check(active()) { "Avatar generation closed" }
             if (feature.setting(S.DESKTOP_SHORTCUT)) load(Key(reference, .1f, desktopSize, desktopSize))
-            load(Key(reference, .1f))
+            load(Key(reference, AvatarShapeState.factor(.1f)))
         }
     }
 

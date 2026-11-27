@@ -44,6 +44,7 @@ final class SharedChatBindings {
     private final Consumer<Throwable> errors;
     private final java.util.function.BiPredicate<Executable,String> contract;
     private final int capacity;
+    private final java.util.function.ToIntBiFunction<Executable,String> ordering;
 
     SharedChatBindings(Installer installer, ResourceBudget handles,
                          Consumer<Throwable> errors) {
@@ -51,6 +52,12 @@ final class SharedChatBindings {
     }
     SharedChatBindings(Installer installer, ResourceBudget handles, Consumer<Throwable> errors,
                        java.util.function.BiPredicate<Executable,String> contract, int capacity) {
+        this(installer, handles, errors, contract, capacity, (method, owner) -> order(owner));
+    }
+    SharedChatBindings(Installer installer, ResourceBudget handles, Consumer<Throwable> errors,
+                       java.util.function.BiPredicate<Executable,String> contract, int capacity,
+                       java.util.function.ToIntBiFunction<Executable,String> ordering) {
+        this.ordering = Objects.requireNonNull(ordering);
         this.installer = installer;
         this.handles = handles;
         this.errors = errors;
@@ -119,7 +126,7 @@ final class SharedChatBindings {
                 next[next.length - 1] = callback;
                 // Reviewed outer owners run first regardless of installation order. Game results
                 // precede mention selection; chat details enclose swipe and mention row binding.
-                Arrays.sort(next, java.util.Comparator.comparingInt(value -> order(value.feature)));
+                Arrays.sort(next, java.util.Comparator.comparingInt(value -> ordering.applyAsInt(method, value.feature)));
                 subscription = new Subscription(method, target, callback, permit);
                 if (!created) target.callbacks = next;
             }

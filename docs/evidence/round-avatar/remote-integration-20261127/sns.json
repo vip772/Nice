@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_sns_recall.py"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 130.645,
+  "logSha256": "d9875d682f4e9b68069bedcd0216578a11be9f492a40aeb094b1229df30047c5"
+}

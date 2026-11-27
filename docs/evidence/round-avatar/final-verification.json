@@ -1,0 +1,70 @@
+{
+  "head": "9430470f9de4a3c8a4ae6a79c9ad7ff95263e08d",
+  "branch": "dev",
+  "localOriginDev": "9430470f9de4a3c8a4ae6a79c9ad7ff95263e08d",
+  "remoteFetchDuringFinalCheck": false,
+  "stagedFiles": [],
+  "diffCheck": 0,
+  "finalInputCount": 1386,
+  "finalInputDrift": [],
+  "deliveryFileCountExcludingSelfManifests": 101,
+  "sourceWorktree": "",
+  "successfulLogs": {
+    "project-final": {
+      "returnCode": 0,
+      "logSha256": "9a172a7ecf1665bfe1f74d508252842353cbb8e08b04e7cef95d1422a4e8172e"
+    },
+    "runtime-final": {
+      "returnCode": 0,
+      "logSha256": "72ece839849a3ab58946e6cea28d42977e6897e55460ca3ff283348d2fd54688"
+    },
+    "runtime-delivery": {
+      "returnCode": 0,
+      "logSha256": "d121f96438cbd6a9e324a9bcba47bec8d563f1cc3f0ede9de523adc81d2c19fe"
+    },
+    "ui-sdk-final": {
+      "returnCode": 0,
+      "logSha256": "3b2683b1852c865a990904e89dc86e03420d6e3eb53735c570d7783506a2c201"
+    },
+    "shared-consumers-final": {
+      "returnCode": 0,
+      "logSha256": "c1a7be8b711a5c68ffd0f634d081abd87a4131c36e8b22c48a9b74f6f401a628"
+    },
+    "sns-final-second": {
+      "returnCode": 0,
+      "logSha256": "da330c27348354e503be425df7564a6f6257b85e6377dff6c8c74c538f25a842"
+    },
+    "pinned-final": {
+      "returnCode": 0,
+      "logSha256": "7e9ce1b5505a3c73ae5f292054dc033c76393c1a5322ab87c4f28cfea550fa60"
+    },
+    "home-final": {
+      "returnCode": 0,
+      "logSha256": "ce143d009455e587fab234df009f724a71185baeb5a339bcc3695617f58d43d6"
+    },
+    "framework-hooks": {
+      "returnCode": 0,
+      "logSha256": "ce4879fcbcb5e78dd98e23ec2070607b0b410be87914d758991d952bafb29377"
+    },
+    "restore": {
+      "returnCode": 0,
+      "logSha256": "fa3867063186b0d1e8d3beaaef3c68307d7a61c3dd373eccc266f7e6e4aebfa1"
+    },
+    "floating": {
+      "returnCode": 0,
+      "logSha256": "d83d8d21ffb2ff5dc9e5c8e9904af8fdf51d1784499886a4afb5e3a0df1f8d3c"
+    },
+    "homebar": {
+      "returnCode": 0,
+      "logSha256": "2ed27d8ce839d3277b2862152667016983f5c2c49418079df6d5e3be0d30fa09"
+    }
+  },
+  "historicalFailuresPreserved": [
+    "shared-consumers.rc=1",
+    "sns-final.rc=1"
+  ],
+  "version": "1.0.128 (137), unchanged during local-only task",
+  "status": "4/4 source/local delivery; device and Android/R8 acceptance pending",
+  "gitActions": "No staging, commit or push",
+  "limits": "No Gradle/APK/R8/ART/device/CI or measured RAM/performance evidence"
+}

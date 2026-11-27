@@ -38,7 +38,10 @@ def check_avatar_row():
     assert 'OutlinedCard(onClick = { navigate(S.ROUTE) }' in group
     assert 'checked = model.value(S.ENABLED)' in group
     assert 'onCheckedChange = { model.update(S.ENABLED, it) }' in group
-    print('PASS compact 52dp avatar entry retains independent switch and settings navigation')
+    assert group.count('heightIn(min = 52.dp)') == 2, 'Both avatar entries must keep the compact sibling size'
+    assert 'navigate(com.nice.mm.core.feature.RoundAvatarSettings.ROUTE)' in group
+    assert 'model.update(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED, it)' in group
+    print('PASS both compact 52dp avatar entries retain independent switches and settings navigation')
 
 
 if __name__ == '__main__':

@@ -66,6 +66,15 @@ internal fun CustomAvatarPage(model: SettingsModel, route: String, navigate: (St
                     onCheckedChange = { model.update(S.ENABLED, it) })
             }
         }
+        OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.RoundAvatarSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(com.nice.mm.core.feature.RoundAvatarSettings.TITLE, Modifier.weight(1f).padding(end = 12.dp),
+                    style = MaterialTheme.typography.titleMedium)
+                Switch(checked = model.value(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED), enabled = !model.busy,
+                    onCheckedChange = { model.update(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED, it) })
+            }
+        }
         return
     }
     val id = CustomAvatarNavigation.editId(route)

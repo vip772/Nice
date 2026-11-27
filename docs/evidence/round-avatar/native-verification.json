@@ -1,0 +1,39 @@
+{
+  "sourceHead": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "sourceWorktree": "",
+  "sourceHashesMatchBaseline": true,
+  "sourceHashes": {
+    "RoundAvatarFeature.kt": "c3f5963c1e9f5ff640946ff34aa2e28ae0e748434e3ca2610970bc9233ff5a82",
+    "RoundAvatarSettings.kt": "ea80d32ca63cceeac722dadc88e541390d53be2acaf647e15925f047e4bdbbd8",
+    "RoundAvatarSettingsProvider.kt": "a3838f45135fdf77af1c4d405e175faf0d698a94c95fc3be9cccc48ae37f2161"
+  },
+  "apkSha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "hostVersion": "8.0.78 / 3180",
+  "dex": [
+    {
+      "name": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "matchesApk": true
+    },
+    {
+      "name": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "matchesApk": true
+    },
+    {
+      "name": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "matchesApk": true
+    }
+  ],
+  "reusedStaticEvidence": {
+    "native-declarations.txt": "88b3602e256d68a6e17b54fac5d8ea16d6df3cf2159b7aab06edd777fe7ae7b3",
+    "native-worker-callers.txt": "9b41c9b173edadc2736306fedccd3bc0d7df496ab8f8f9caafe55b6404445609",
+    "native-worker.java.txt": "d5e0d10bca202555f8d71e9743ea2bf6b22391d7a420d056f283bf5120a5a783",
+    "native-avatar-notification.smali.txt": "6ca6ce87456fc62e34f8dc94b09366d443c2b8151478f3b0d6221ec440d5eb02",
+    "native-notification-chain.smali.txt": "00e0daeb8022339d5e6593c7d2eb6f070122e8b8fa3908d6998678cc663629aa"
+  },
+  "sequence": "Previously retained DexSQL declarations/callers, JADX worker context and Smali mask; this continuation reverified file hashes, not a new reverse or device run",
+  "mask": "ctor radius arg2/mask arg5 and static c radius arg3/mask arg6; clear only bit 4 before native defaulting",
+  "scope": "Static signatures and provenance only; no ART or notification delivery claim"
+}

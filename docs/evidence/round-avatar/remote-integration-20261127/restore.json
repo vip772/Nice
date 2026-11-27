@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_restore_runtime.py"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 26.314,
+  "logSha256": "fa3867063186b0d1e8d3beaaef3c68307d7a61c3dd373eccc266f7e6e4aebfa1"
+}

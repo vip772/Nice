@@ -1,0 +1,20 @@
+{
+  "featuresBefore": 37,
+  "featuresAfter": 38,
+  "cacheCeilingBefore": 438304768,
+  "cacheCeilingAfter": 472907776,
+  "modifyingTargets": {"before": 430, "added": 7, "after": 437},
+  "handles": {"before": 1075, "added": 11, "after": 1086},
+  "ownedHandles": {"before": 430, "added": 3, "after": 433},
+  "observations": {"before": 32, "added": 0, "after": 32},
+  "taskSlots": {"before": 60, "added": 0, "after": 60},
+  "cacheEntries": {"before": 21795, "added": 1, "after": 21796},
+  "cacheBytes": {"before": 437878784, "added": 34603008, "after": 472481792},
+  "capabilityLeases": {"before": 47, "added": 1, "after": 48},
+  "afterTargets": {"before": 208, "added": 0, "after": 208},
+  "scopedTargets": {"before": 4, "added": 0, "after": 4},
+  "physicalPartitionTotal": {"before": 491, "after": 503},
+  "handlePartitionTotal": {"before": 1376, "after": 1392},
+  "newAdapterPhysicalCapacity": 5,
+  "scope": "Declared admission weights, not installed hook counts or measured RAM; other feature definitions unchanged by diff"
+}

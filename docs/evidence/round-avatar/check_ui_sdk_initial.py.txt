@@ -1,0 +1,46 @@
+"""One-shot current full SDK/Compose check using SHA-verified existing offline dependencies; no Gradle/APK."""
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+ROOT=Path('/root/Nice')
+HERE=ROOT/'docs/evidence/round-avatar'
+CACHE=Path('/tmp/nice-homebar-sdk-deps')
+LOCK=ROOT/'docs/evidence/floating-extension/homebar-stack-settings-20261126/compile-dependencies.json'
+WORK=Path('/tmp/nice-round-ui-20261127')
+REPORT=HERE/'ui-sdk'
+META=('build.gradle.kts','settings.gradle.kts','app/build.gradle.kts','core/build.gradle.kts','runtime/build.gradle.kts','script-engine/build.gradle.kts','gradle.properties')
+sys.path.insert(0,str(ROOT/'scripts'))
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def snapshot():
+    paths=[p for m in ('app','core','runtime','script-engine') for p in (ROOT/m/'src').rglob('*') if p.is_file() and p.suffix in ('.kt','.java')]
+    paths += [p for p in (ROOT/'scripts').rglob('*') if p.is_file() and p.suffix in ('.py','.java','.kt')]
+    paths += [ROOT/m for m in META]
+    return {str(p.relative_to(ROOT)):sha(p) for p in sorted(set(paths))}
+assert not WORK.exists() and not REPORT.exists(), 'Never overwrite compile evidence'
+REPORT.mkdir()
+normalize=lambda b:re.sub(rb'version(Name|Code)\s*=\s*[^\r\n]+',rb'version\1=VERSION',b)
+metadata={m:normalize(subprocess.check_output(['git','show','9430470:'+m],cwd=ROOT))==normalize((ROOT/m).read_bytes()) for m in META}
+assert all(metadata.values()),metadata
+rows=json.loads(LOCK.read_text())
+for row in rows:
+    assert sha(CACHE/row['path'])==row['sha256'],row['path']
+files=[CACHE/row['path'] for row in rows if Path(row['path']).suffix in ('.jar','.aar')]
+before=snapshot();(HERE/'ui-inputs-before.json').write_text(json.dumps(before,indent=2)+'\n')
+spec=importlib.util.spec_from_file_location('round_ui_checker',ROOT/'scripts/check_home_bar_ui.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+m.resolve=lambda:(files,rows)
+sys.argv=['check_home_bar_ui.py','--report-dir',str(REPORT),'--classes-dir',str(WORK/'sdk')]
+try:
+    m.main();code=0
+except SystemExit as e:code=e.code if isinstance(e.code,int) else 1
+except Exception:
+    import traceback;traceback.print_exc();code=1
+after=snapshot();(HERE/'ui-inputs-after.json').write_text(json.dumps(after,indent=2)+'\n')
+changed=sorted(k for k in set(before)|set(after) if before.get(k)!=after.get(k))
+(HERE/'ui-verification.json').write_text(json.dumps({'exitCode':code,'changedInputs':changed,'inputCount':len(before),'metadataMatch':metadata,'dependencyLock':str(LOCK),'dependenciesVerified':len(rows),'scope':'full current SDK/API102/K2/Compose/javac and original bytecode/metadata guards; no Gradle/APK/R8/ART/device'},indent=2)+'\n')
+assert not changed,'Input drift'
+raise SystemExit(code)

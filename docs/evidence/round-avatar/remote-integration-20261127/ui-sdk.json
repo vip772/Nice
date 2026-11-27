@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "docs/evidence/round-avatar/check_ui_sdk.py",
+    "--tag",
+    "integration",
+    "--baseline",
+    "7b1a9a5ccaa75b75521aa624e0f7848136e0e917",
+    "--version-name",
+    "1.0.130",
+    "--version-code",
+    "139"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 129.137,
+  "logSha256": "ca77b2e6285da981a48a5e2e4ec75f240fd1276efb40282a3f1a06d46f53a078"
+}

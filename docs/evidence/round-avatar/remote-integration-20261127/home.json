@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_extension.py"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 179.304,
+  "logSha256": "8c12123c28868a737c6c57ff49078c779c46a9928e3f35e59ae98e7322cc16f0"
+}

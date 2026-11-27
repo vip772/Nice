@@ -21,6 +21,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (route == com.nice.mm.core.feature.RoundAvatarSettings.ROUTE) {
+            RoundAvatarPage(model)
+            return
+        }
         if (CustomAvatarNavigation.owns(route)) {
             CustomAvatarPage(model, route, navigate)
             return

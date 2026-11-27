@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 121.425,
+  "logSha256": "738544a6c7755d6ab641e4dc02b0828ac3230289e42bc9931aa2fb6990e0a28c"
+}

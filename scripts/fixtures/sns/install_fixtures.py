@@ -5,6 +5,15 @@ from pinned_group_install_fixtures import extend as pinned
 
 def extend(root):
     f = pinned(root)
+    # Handler.drain uses this boundary. The inherited no-op onMain left
+    # myLooper() null inside a dispatched callback; preserve the thread marker
+    # and the native send-thread assertion rather than weaken that assertion.
+    looper = f['android/os/Looper.java']
+    before = 'public static void onMain(Runnable r){r.run();}'
+    assert before in looper
+    f['android/os/Looper.java'] = looper.replace(before,
+        'public static void onMain(Runnable r){boolean previous=fixtureMainThread;'
+        'fixtureMainThread=true;try{r.run();}finally{fixtureMainThread=previous;}}')
     f['android/content/ContentValues.java'] = '''package android.content;
 public class ContentValues extends java.util.HashMap<String,Object> {
  public ContentValues(){}public ContentValues(int capacity){super(capacity);}public ContentValues(ContentValues other){super(other);}

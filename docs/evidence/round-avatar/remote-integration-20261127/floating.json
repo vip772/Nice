@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_floating_runtime.py",
+    "--sdk",
+    "/tmp/nice-round-avatar-integration/sdk"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 21.327,
+  "logSha256": "d83d8d21ffb2ff5dc9e5c8e9904af8fdf51d1784499886a4afb5e3a0df1f8d3c"
+}

@@ -1,0 +1,39 @@
+import com.nice.mm.core.feature.*;
+import java.util.*;
+import java.util.function.ToLongFunction;
+/** Reads the real compiled definitions; the sole added feature is excluded for baseline totals. */
+public final class RoundAvatarBudgetSnapshot {
+    public static void main(String[] args) {
+        var after = new FeatureResourcePlan(FeatureDefinitions.all());
+        var before = new FeatureResourcePlan(FeatureDefinitions.all().stream()
+                .filter(definition -> !definition.id().equals(RoundAvatarSettings.ID)).toList());
+        var fields = new LinkedHashMap<String, ToLongFunction<FeatureBudget>>();
+        fields.put("modifyingTargets", FeatureBudget::modifyingTargets);
+        fields.put("handles", FeatureBudget::handles);
+        fields.put("ownedHandles", FeatureBudget::ownedHandles);
+        fields.put("observations", FeatureBudget::observations);
+        fields.put("taskSlots", FeatureBudget::taskSlots);
+        fields.put("cacheEntries", FeatureBudget::cacheEntries);
+        fields.put("cacheBytes", FeatureBudget::cacheBytes);
+        fields.put("capabilityLeases", FeatureBudget::capabilityLeases);
+        fields.put("afterTargets", FeatureBudget::afterTargets);
+        fields.put("scopedTargets", FeatureBudget::scopedTargets);
+        var json = new StringJoiner(",\n", "{\n", "\n}\n");
+        json.add("  \"featuresBefore\": " + before.features());
+        json.add("  \"featuresAfter\": " + after.features());
+        json.add("  \"cacheCeilingBefore\": " + (418L * 1024 * 1024));
+        json.add("  \"cacheCeilingAfter\": " + FeatureResourcePlan.MAX_CACHE_BYTES);
+        for (var field : fields.entrySet()) {
+            long old = before.total(field.getValue()), current = after.total(field.getValue());
+            json.add("  \"" + field.getKey() + "\": {\"before\": " + old + ", \"added\": "
+                    + (current - old) + ", \"after\": " + current + "}");
+        }
+        long physical = after.modifyingPartitions().values().stream().mapToLong(Integer::longValue).sum();
+        long handles = after.handlePartitions().values().stream().mapToLong(Long::longValue).sum();
+        json.add("  \"physicalPartitionTotal\": {\"before\": " + (physical - 12) + ", \"after\": " + physical + "}");
+        json.add("  \"handlePartitionTotal\": {\"before\": " + (handles - 16) + ", \"after\": " + handles + "}");
+        json.add("  \"newAdapterPhysicalCapacity\": 5");
+        json.add("  \"scope\": \"Declared admission weights, not installed hook counts or measured RAM; other feature definitions unchanged by diff\"");
+        System.out.print(json);
+    }
+}

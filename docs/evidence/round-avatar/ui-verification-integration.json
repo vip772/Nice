@@ -1,0 +1,20 @@
+{
+  "exitCode": 0,
+  "changedInputs": [],
+  "inputCount": 1387,
+  "metadataMatch": {
+    "build.gradle.kts": true,
+    "settings.gradle.kts": true,
+    "app/build.gradle.kts": true,
+    "core/build.gradle.kts": true,
+    "runtime/build.gradle.kts": true,
+    "script-engine/build.gradle.kts": true,
+    "gradle.properties": true
+  },
+  "metadataBaseline": "7b1a9a5ccaa75b75521aa624e0f7848136e0e917",
+  "expectedVersionName": "1.0.130",
+  "expectedVersionCode": 139,
+  "dependencyLock": "/root/Nice/docs/evidence/floating-extension/homebar-stack-settings-20261126/compile-dependencies.json",
+  "dependenciesVerified": 81,
+  "scope": "full current SDK/API102/K2/Compose/javac and original bytecode/metadata guards; no Gradle/APK/R8/ART/device"
+}

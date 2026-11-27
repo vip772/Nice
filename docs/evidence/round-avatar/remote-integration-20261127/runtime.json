@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_round_avatar.py",
+    "--work",
+    "/tmp/nice-round-avatar-integration"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 129.079,
+  "logSha256": "49a5dbffc0e6d80c45fcc969eaf4b73fbfa7aa2ea2aef82a917742a209d5e0d5"
+}

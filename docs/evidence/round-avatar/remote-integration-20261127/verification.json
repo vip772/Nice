@@ -1,0 +1,143 @@
+{
+  "baseHead": "7b1a9a5ccaa75b75521aa624e0f7848136e0e917",
+  "branch": "dev",
+  "version": "1.0.130 (139)",
+  "frozenInputCount": 1387,
+  "inputDrift": [],
+  "successfulChecks": {
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 121.425,
+      "logSha256": "738544a6c7755d6ab641e4dc02b0828ac3230289e42bc9931aa2fb6990e0a28c"
+    },
+    "runtime": {
+      "command": [
+        "python3",
+        "scripts/check_round_avatar.py",
+        "--work",
+        "/tmp/nice-round-avatar-integration"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 129.079,
+      "logSha256": "49a5dbffc0e6d80c45fcc969eaf4b73fbfa7aa2ea2aef82a917742a209d5e0d5"
+    },
+    "ui-sdk": {
+      "command": [
+        "python3",
+        "docs/evidence/round-avatar/check_ui_sdk.py",
+        "--tag",
+        "integration",
+        "--baseline",
+        "7b1a9a5ccaa75b75521aa624e0f7848136e0e917",
+        "--version-name",
+        "1.0.130",
+        "--version-code",
+        "139"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 129.137,
+      "logSha256": "ca77b2e6285da981a48a5e2e4ec75f240fd1276efb40282a3f1a06d46f53a078"
+    },
+    "shared-consumers": {
+      "command": [
+        "python3",
+        "scripts/check_game_emoji.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 131.709,
+      "logSha256": "3ba89e799ad82528e2857656c761b9098bc67d4f4c5339699f569dcab7ae168a"
+    },
+    "pinned": {
+      "command": [
+        "python3",
+        "scripts/check_pinned_groups.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 125.206,
+      "logSha256": "6f53f09923ed9cb4c7a1117ec064f69903e7729bc8d71aa911e50de3a9ee56a4"
+    },
+    "home": {
+      "command": [
+        "python3",
+        "scripts/check_home_extension.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 179.304,
+      "logSha256": "8c12123c28868a737c6c57ff49078c779c46a9928e3f35e59ae98e7322cc16f0"
+    },
+    "sns": {
+      "command": [
+        "python3",
+        "scripts/check_sns_recall.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 130.645,
+      "logSha256": "d9875d682f4e9b68069bedcd0216578a11be9f492a40aeb094b1229df30047c5"
+    },
+    "restore": {
+      "command": [
+        "python3",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 26.314,
+      "logSha256": "fa3867063186b0d1e8d3beaaef3c68307d7a61c3dd373eccc266f7e6e4aebfa1"
+    },
+    "floating": {
+      "command": [
+        "python3",
+        "scripts/check_floating_runtime.py",
+        "--sdk",
+        "/tmp/nice-round-avatar-integration/sdk"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 21.327,
+      "logSha256": "d83d8d21ffb2ff5dc9e5c8e9904af8fdf51d1784499886a4afb5e3a0df1f8d3c"
+    },
+    "homebar": {
+      "command": [
+        "python3",
+        "scripts/check_home_bar_runtime.py",
+        "--sdk",
+        "/tmp/nice-round-avatar-integration/sdk",
+        "--work",
+        "/tmp/nice-round-homebar-integration"
+      ],
+      "returnCode": 0,
+      "elapsedSeconds": 51.148,
+      "logSha256": "2ed27d8ce839d3277b2862152667016983f5c2c49418079df6d5e3be0d30fa09"
+    }
+  },
+  "backupFiles": 103,
+  "backupMissing": [],
+  "backupAdapted": [
+    "AGENTS.md",
+    "README.md",
+    "app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt",
+    "docs/HOOK_COMPATIBILITY.md",
+    "docs/ROUND_AVATAR.md",
+    "docs/evidence/round-avatar/DELIVERY.md",
+    "docs/evidence/round-avatar/REVIEW.md",
+    "docs/evidence/round-avatar/baseline.json",
+    "docs/evidence/round-avatar/check_ui_sdk.py",
+    "scripts/check_project.py"
+  ],
+  "upstreamFiles": 37,
+  "upstreamByteIdentical": 31,
+  "upstreamAdapted": [
+    "AGENTS.md",
+    "README.md",
+    "app/build.gradle.kts",
+    "app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt",
+    "scripts/check_project.py",
+    "scripts/check_settings_rows.py"
+  ],
+  "sourceHashMatch": true,
+  "deliveryFileCount": 150,
+  "gitStatusAtAudit": "M  AGENTS.md\nM  README.md\nM  app/build.gradle.kts\nM  app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt\nM  app/src/main/java/com/nice/mm/ui/FeatureScreens.kt\nM  app/src/main/java/com/nice/mm/ui/NiceApp.kt\nA  app/src/main/java/com/nice/mm/ui/RoundAvatarPage.kt\nM  core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java\nM  core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java\nA  core/src/main/java/com/nice/mm/core/feature/RoundAvatarSettings.java\nA  core/src/test/java/com/nice/mm/core/RoundAvatarSettingChecks.java\nM  core/src/test/java/com/nice/mm/core/UiFoundationChecks.java\nM  docs/HOOK_COMPATIBILITY.md\nA  docs/ROUND_AVATAR.md\nA  docs/evidence/round-avatar/DELIVERY.md\nA  docs/evidence/round-avatar/REVIEW.md\nAM docs/evidence/round-avatar/baseline.json\nA  docs/evidence/round-avatar/budget-current.json\nA  docs/evidence/round-avatar/budget-snapshot.java.txt\nA  docs/evidence/round-avatar/check_ui_sdk.py\nA  docs/evidence/round-avatar/check_ui_sdk_initial.py.txt\nA  docs/evidence/round-avatar/delivery-round-result.json\nA  docs/evidence/round-avatar/delivery-sdk-inputs.json\nA  docs/evidence/round-avatar/final-verification.json\nA  docs/evidence/round-avatar/final-worktree-files.json\nA  docs/evidence/round-avatar/floating.log\nA  docs/evidence/round-avatar/floating.rc\nA  docs/evidence/round-avatar/framework-hooks.log\nA  docs/evidence/round-avatar/framework-hooks.rc\nA  docs/evidence/round-avatar/home-final.log\nA  docs/evidence/round-avatar/home-final.rc\nA  docs/evidence/round-avatar/homebar.log\nA  docs/evidence/round-avatar/homebar.rc\nA  docs/evidence/round-avatar/native-verification.json\nA  docs/evidence/round-avatar/pinned-final.log\nA  docs/evidence/round-avatar/pinned-final.rc\nA  docs/evidence/round-avatar/project-final.log\nA  docs/evidence/round-avatar/project-final.rc\nA  docs/evidence/round-avatar/project-first.log\nA  docs/evidence/round-avatar/project-first.rc\nA  docs/evidence/round-avatar/project-fourth.log\nA  docs/evidence/round-avatar/project-fourth.rc\nA  docs/evidence/round-avatar/project-second.log\nA  docs/evidence/round-avatar/project-second.rc\nA  docs/evidence/round-avatar/project-third.log\nA  docs/evidence/round-avatar/remote-integration-20261127/DELIVERY.md\nAM docs/evidence/round-avatar/remote-integration-20261127/REVIEW.md\nA  docs/evidence/round-avatar/remote-integration-20261127/budget-current.json\nAM docs/evidence/round-avatar/remote-integration-20261127/delivery-files.json\nA  docs/evidence/round-avatar/remote-integration-20261127/floating.json\nA  docs/evidence/round-avatar/remote-integration-20261127/floating.log\nA  docs/evidence/round-avatar/remote-integration-20261127/floating.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/home.json\nA  docs/evidence/round-avatar/remote-integration-20261127/home.log\nA  docs/evidence/round-avatar/remote-integration-20261127/home.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/homebar-inputs.json\nA  docs/evidence/round-avatar/remote-integration-20261127/homebar.json\nA  docs/evidence/round-avatar/remote-integration-20261127/homebar.log\nA  docs/evidence/round-avatar/remote-integration-20261127/homebar.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/pinned.json\nA  docs/evidence/round-avatar/remote-integration-20261127/pinned.log\nA  docs/evidence/round-avatar/remote-integration-20261127/pinned.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/project.json\nA  docs/evidence/round-avatar/remote-integration-20261127/project.log\nA  docs/evidence/round-avatar/remote-integration-20261127/project.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/restore.json\nA  docs/evidence/round-avatar/remote-integration-20261127/restore.log\nA  docs/evidence/round-avatar/remote-integration-20261127/restore.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/runtime-round-result.json\nA  docs/evidence/round-avatar/remote-integration-20261127/runtime-sdk-inputs.json\nA  docs/evidence/round-avatar/remote-integration-20261127/runtime.json\nA  docs/evidence/round-avatar/remote-integration-20261127/runtime.log\nA  docs/evidence/round-avatar/remote-integration-20261127/runtime.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/shared-consumers.json\nA  docs/evidence/round-avatar/remote-integration-20261127/shared-consumers.log\nA  docs/evidence/round-avatar/remote-integration-20261127/shared-consumers.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/sns.json\nA  docs/evidence/round-avatar/remote-integration-20261127/sns.log\nA  docs/evidence/round-avatar/remote-integration-20261127/sns.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/ui-sdk.json\nA  docs/evidence/round-avatar/remote-integration-20261127/ui-sdk.log\nA  docs/evidence/round-avatar/remote-integration-20261127/ui-sdk.rc\nA  docs/evidence/round-avatar/remote-integration-20261127/verification.json\nAM docs/evidence/round-avatar/remote-integration-20261127/verify_integration.py\nA  docs/evidence/round-avatar/restore.log\nA  docs/evidence/round-avatar/restore.rc\nA  docs/evidence/round-avatar/runtime-delivery.log\nA  docs/evidence/round-avatar/runtime-delivery.rc\nA  docs/evidence/round-avatar/runtime-final.log\nA  docs/evidence/round-avatar/runtime-final.rc\nA  docs/evidence/round-avatar/runtime-first.log\nA  docs/evidence/round-avatar/runtime-first.rc\nA  docs/evidence/round-avatar/runtime-second.log\nA  docs/evidence/round-avatar/runtime-second.rc\nA  docs/evidence/round-avatar/runtime-third.log\nA  docs/evidence/round-avatar/runtime-third.rc\nA  docs/evidence/round-avatar/sdk-first.log\nA  docs/evidence/round-avatar/sdk-first.rc\nA  docs/evidence/round-avatar/shared-consumers-final.log\nA  docs/evidence/round-avatar/shared-consumers-final.rc\nA  docs/evidence/round-avatar/shared-consumers-second.log\nA  docs/evidence/round-avatar/shared-consumers-second.rc\nA  docs/evidence/round-avatar/shared-consumers.log\nA  docs/evidence/round-avatar/shared-consumers.rc\nA  docs/evidence/round-avatar/sns-final-second.log\nA  docs/evidence/round-avatar/sns-final-second.rc\nA  docs/evidence/round-avatar/sns-final.log\nA  docs/evidence/round-avatar/sns-final.rc\nA  docs/evidence/round-avatar/ui-inputs-after-final.json\nA  docs/evidence/round-avatar/ui-inputs-after-integration.json\nA  docs/evidence/round-avatar/ui-inputs-after.json\nA  docs/evidence/round-avatar/ui-inputs-before-final.json\nA  docs/evidence/round-avatar/ui-inputs-before-integration.json\nA  docs/evidence/round-avatar/ui-inputs-before.json\nA  docs/evidence/round-avatar/ui-sdk-final.log\nA  docs/evidence/round-avatar/ui-sdk-final.rc\nA  docs/evidence/round-avatar/ui-sdk-final/android-requirements.json\nA  docs/evidence/round-avatar/ui-sdk-final/content-target.txt\nA  docs/evidence/round-avatar/ui-sdk-final/dependencies.json\nA  docs/evidence/round-avatar/ui-sdk-final/inputs.json\nA  docs/evidence/round-avatar/ui-sdk-final/result.json\nA  docs/evidence/round-avatar/ui-sdk-integration/android-requirements.json\nA  docs/evidence/round-avatar/ui-sdk-integration/content-target.txt\nA  docs/evidence/round-avatar/ui-sdk-integration/dependencies.json\nA  docs/evidence/round-avatar/ui-sdk-integration/inputs.json\nA  docs/evidence/round-avatar/ui-sdk-integration/result.json\nA  docs/evidence/round-avatar/ui-sdk.log\nA  docs/evidence/round-avatar/ui-sdk.rc\nA  docs/evidence/round-avatar/ui-sdk/android-requirements.json\nA  docs/evidence/round-avatar/ui-sdk/content-target.txt\nA  docs/evidence/round-avatar/ui-sdk/dependencies.json\nA  docs/evidence/round-avatar/ui-sdk/inputs.json\nA  docs/evidence/round-avatar/ui-sdk/result.json\nA  docs/evidence/round-avatar/ui-verification-final.json\nA  docs/evidence/round-avatar/ui-verification-integration.json\nA  docs/evidence/round-avatar/ui-verification.json\nA  docs/evidence/round-avatar/verify_delivery.py\nM  runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java\nM  runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java\nA  runtime/src/main/java/com/nice/mm/runtime/SharedAvatarTargets.java\nM  runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java\nA  runtime/src/main/java/com/nice/mm/runtime/features/roundavatar/RoundAvatarFeature.kt\nM  runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarImageOwner.kt\nA  runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarShapeState.kt\nA  runtime/src/main/java/com/nice/mm/runtime/host/roundavatar/RoundAvatarBitmaps.kt\nA  runtime/src/main/java/com/nice/mm/runtime/host/roundavatar/RoundAvatarRuntime.kt\nM  scripts/check_game_emoji.py\nM  scripts/check_project.py\nA  scripts/check_round_avatar.py\nM  scripts/check_settings_rows.py\nA  scripts/fixtures/round-avatar/RoundAvatarChecks.java\nM  scripts/fixtures/sns/install_fixtures.py\n",
+  "scope": "source/local integration audited; staging/commit/push checked separately; Android/R8, ART, real pixels/notifications and long-term performance pending"
+}

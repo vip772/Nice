@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_game_emoji.py"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 131.709,
+  "logSha256": "3ba89e799ad82528e2857656c761b9098bc67d4f4c5339699f569dcab7ae168a"
+}

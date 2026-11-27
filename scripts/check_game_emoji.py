@@ -66,6 +66,9 @@ def run(work):
     paths.extend((root / 'scripts/fixtures/balance').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
+    # SnsFakeSharedChecks now lives in this suite directory and references the
+    # retained exact-signature native getter fixture; top-level glob omits it.
+    paths.append(root / 'scripts/fixtures/forward/im/t6.java')
     paths.extend((root / 'scripts/fixtures/gameemoji').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
@@ -73,7 +76,7 @@ def run(work):
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
     for suite in ('GameEmojiChecks', 'GameEmojiSharingChecks', 'GameEmojiCombinationChecks',
-                  'ModificationBudgetChecks', 'ChatBindingChecks', 'ForwardSharedChecks'):
+                  'ModificationBudgetChecks', 'ChatBindingChecks', 'ForwardSharedChecks', 'SnsFakeSharedChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
                         '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)

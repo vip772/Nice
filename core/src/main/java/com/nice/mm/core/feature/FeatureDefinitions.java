@@ -11,6 +11,12 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            RoundAvatarSettings.ID, RoundAvatarSettings.TITLE,
+            "美化功能 头像扩展 圆形头像 圆角头像 全局头像 头像弧度 通知头像",
+            RoundAvatarSettings.ROUTE, RoundAvatarSettings.ENABLED, RoundAvatarSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 12,
+            // Seven callbacks; one bitmap owner, one shape lease, one cache reservation, optional DEX lease.
+            new FeatureBudget(7, 11, 3, 0, 0, 1, RoundAvatarSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(
             CustomFriendAvatarSettings.ID, CustomFriendAvatarSettings.TITLE,
             "美化功能 头像扩展 自定义头像 好友 群聊 图片 会话 通讯录 资料页 朋友圈 通知 桌面快捷方式",
             CustomFriendAvatarSettings.ROUTE, CustomFriendAvatarSettings.ENABLED, CustomFriendAvatarSettings.ALL_SETTINGS,

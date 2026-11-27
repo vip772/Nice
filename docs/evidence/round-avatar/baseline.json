@@ -1,0 +1,12 @@
+{
+  "nice_head": "9430470f9de4a3c8a4ae6a79c9ad7ff95263e08d",
+  "source_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_hashes": {
+    "RoundAvatarFeature.kt": "c3f5963c1e9f5ff640946ff34aa2e28ae0e748434e3ca2610970bc9233ff5a82",
+    "RoundAvatarSettings.kt": "ea80d32ca63cceeac722dadc88e541390d53be2acaf647e15925f047e4bdbbd8",
+    "RoundAvatarSettingsProvider.kt": "a3838f45135fdf77af1c4d405e175faf0d698a94c95fc3be9cccc48ae37f2161"
+  },
+  "initial_worktree": "clean; fast-forward synced origin/dev",
+  "backup": "/storage/emulated/0/1-Nice\u5907\u4efd/round-avatar-20261127",
+  "authorization": "no staging, commit or push"
+}

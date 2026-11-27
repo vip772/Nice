@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_pinned_groups.py"
+  ],
+  "returnCode": 0,
+  "elapsedSeconds": 125.206,
+  "logSha256": "6f53f09923ed9cb4c7a1117ec064f69903e7729bc8d71aa911e50de3a9ee56a4"
+}

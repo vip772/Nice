@@ -124,6 +124,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedPaymentMessages paymentMessages;
     private final SharedChatBindings chatBindings;
     private final SharedChatBindings forwardTargets;
+    private final SharedAvatarTargets avatarTargets;
     private final SharedChatBindings gameEmojiTargets;
     private final SharedChatBindings homeSurfaceTargets;
     private final SharedChatBindings viewGroupTouchTargets;
@@ -162,6 +163,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         forwardTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "forward_menu_sharing", callback),
                 handles, errors, SharedForwardTargets::accepts, 8);
+        avatarTargets = new SharedAvatarTargets(
+                (method, callback) -> modifyExclusive(method, "avatar_shape_sharing", callback), handles, errors);
         gameEmojiTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "game_emoji_send_sharing", callback),
                 handles, errors, SharedGameEmojiTargets::accepts, 1);
@@ -262,6 +265,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
+        if (SharedAvatarTargets.accepts(method, feature)) return avatarTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
@@ -278,6 +282,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
+        if (SharedAvatarTargets.accepts(method, feature)) return avatarTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
