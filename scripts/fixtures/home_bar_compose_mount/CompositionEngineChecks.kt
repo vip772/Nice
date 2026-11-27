@@ -4,6 +4,7 @@ import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.MotionDurationScale
+import com.nice.mm.host.homebar.animation.DampedDragAnimation
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -106,6 +107,8 @@ fun main() {
     }
     println("PASS 20 real two-session engine generations: independent close, lifecycle changes, no pending frame callbacks or reported failures")
 
+    checkIndicatorMotion(main, hostFrames, uiContext, errors)
+
     var rendererDone = 0
     val rendererEngine = HomeBarCompositionEngine(uiContext, errors::add) { rendererDone++ }
     rendererEngine.start()
@@ -127,4 +130,67 @@ fun main() {
     renderer.complete()
     check(errors.isEmpty())
     println("PASS freshly compiled production ComposeHomeBar.close disposes the real Composition once, destroys Lifecycle, clears ViewModelStore, retries parent removal, retains RenderResources while engine is pending, and releases after actual effect termination")
+}
+
+private fun checkIndicatorMotion(
+    main: MainQueue,
+    hostFrames: BroadcastFrameClock,
+    uiContext: CoroutineContext,
+    errors: MutableList<Throwable>,
+) {
+    var done = 0
+    val engine = HomeBarCompositionEngine(uiContext, errors::add) { done++ }
+    engine.start()
+    engine.started(true)
+    val animation = DampedDragAnimation(
+        animationScope = CoroutineScope(engine.recomposer.effectCoroutineContext),
+        initialValue = 0f,
+        valueRange = 0f..3f,
+        visibilityThreshold = 0.001f,
+        initialScale = 1f,
+        pressedScale = 1.39f,
+        onDragStarted = {}, onDragStopped = {}, onDrag = { _, _ -> },
+    )
+    var frameTime = 10_000_000_000L
+    fun frame() {
+        main.drain()
+        hostFrames.sendFrame(frameTime)
+        frameTime += 16_666_667L
+        main.drain()
+    }
+    val tabWidth = 285.5f // Verify pixel snapping for a non-integral tab width.
+    fun offset(ltr: Boolean) = homeBarIndicatorOffset(animation.value, tabWidth, ltr)
+    check(offset(true) == 0)
+    animation.animateToValue(3f)
+    repeat(4) { frame() }
+    check(offset(true) in 1..856) { "A tap must move the pill before its final frame" }
+    repeat(80) { frame() }
+    check(animation.value == 3f && offset(true) == 857 && offset(false) == -857)
+    animation.animateToValue(1f)
+    repeat(80) { frame() }
+    check(animation.value == 1f && offset(true) == 286 && offset(false) == -286)
+
+    // Start the real animation's gesture path without faking Android pointer dispatch.
+    val beginDrag = DampedDragAnimation::class.java.getDeclaredMethod("beginDrag").apply { isAccessible = true }
+    beginDrag.invoke(animation)
+    animation.press()
+    repeat(500) { animation.updateValue(it / 200f) }
+    check(animation.value == 1f) { "Pointer events must not move the layer outside a frame" }
+    repeat(2) { frame() }
+    check(animation.value == 499 / 200f && offset(true) == 712 && animation.pressProgress > 0f)
+    animation.updateValue(0.75f)
+    engine.started(false)
+    repeat(3) { frame() }
+    check(animation.value == 499 / 200f) { "Drag should not publish frames to a stopped window" }
+    engine.started(true)
+    repeat(2) { frame() }
+    check(animation.value == 0.75f && offset(true) == 214 && offset(false) == -214)
+    animation.finishDrag(1f) // Cancellation restores the committed index.
+    repeat(80) { frame() }
+    check(animation.value == 1f && animation.pressProgress == 0f)
+    animation.close()
+    engine.close()
+    main.drain()
+    check(done == 1 && !hostFrames.hasAwaiters && errors.isEmpty()) { "Motion failure or retained frame: $errors" }
+    println("PASS production pill motion on real Recomposer: tap animation, LTR/RTL, conflated drag/reverse, STOP/START, cancel-to-selected, close")
 }

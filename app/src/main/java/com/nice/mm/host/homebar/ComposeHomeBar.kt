@@ -385,7 +385,7 @@ class ComposeHomeBar private constructor(
             CompositionLocalProvider(LocalDensity provides scaledDensity) {
                 FloatingBottomBar(
                     items = tabs,
-                    selectedIndex = { snapshot.targetIndex() },
+                    selectedIndex = { state.targetIndex() },
                     onSelected = { select(it) },
                     backdrop = rememberViewBackdrop(pager, this@ComposeHomeBar, resources, enabled = configuration.backdrop()),
                     modifier = Modifier.align(Alignment.BottomCenter)

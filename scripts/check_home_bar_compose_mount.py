@@ -30,7 +30,11 @@ inputs = [Path(__file__), *FIXTURES.glob('*.py'), *FIXTURES.glob('*.java'), *FIX
           ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarHostView.kt',
-          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt']
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/FloatingBottomBar.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/animation/DampedDragAnimation.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/animation/DragTargetUpdates.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/animation/InteractiveHighlight.kt']
 production_inputs = json.loads(args.production_inputs.read_text())
 for source in inputs:
     if source.is_relative_to(ROOT / 'app/src') or source.is_relative_to(ROOT / 'runtime/src'):

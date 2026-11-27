@@ -1,4 +1,5 @@
 # 首页悬浮底栏
+> 实机已确认 1.0.131（140）重启微信直进首页可立即看到底栏、四页可点。液态玻璃跟随修正保留版本号及冷启动路径；位置与按压统一使用同一动画，点击／按住拖动的实际画面待新提交复测。见[跟随审查](evidence/floating-extension/homebar-glass-follow/REVIEW.md)。
 
 > 1.0.131：图形预约在首次挂载时使用当前 Activity 窗口边界，避免首次全屏布局被误判超出预约。未改菜单、授权、Hook、预算上限或原生导航回退顺序。见[旧失败对照、实机证据边界和复测步骤](evidence/floating-extension/homebar-window-admission-131/REVIEW.md)。
 

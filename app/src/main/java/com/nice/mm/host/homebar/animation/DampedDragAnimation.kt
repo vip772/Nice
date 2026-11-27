@@ -14,6 +14,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -22,7 +23,6 @@ import androidx.compose.ui.unit.IntSize
 import com.nice.mm.host.homebar.inspectDragGestures
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -75,7 +75,7 @@ class DampedDragAnimation(
     private var closed = false
     private val dragUpdates = DragTargetUpdates(
         animationScope,
-        nextFrame = { awaitFrame() },
+        nextFrame = { withFrameNanos {} },
         apply = { target ->
             valueAnimation.snapTo(target)
             updateVelocity()
@@ -200,7 +200,7 @@ class DampedDragAnimation(
         if (closed) return
         releaseJob?.cancel()
         releaseJob = animationScope.launch {
-            awaitFrame()
+            withFrameNanos {}
             if (value != targetValue) {
                 val threshold = maxOf(visibilityThreshold, (valueRange.endInclusive - valueRange.start) * 0.025f)
                 snapshotFlow { valueAnimation.value }

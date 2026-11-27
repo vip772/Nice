@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -64,6 +65,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
@@ -178,6 +180,7 @@ fun <T> FloatingBottomBar(
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val horizontalPaddingPx = with(density) { 4.dp.roundToPx() }
     val animationScope = rememberCoroutineScope()
     val tabsCount = items.size
 
@@ -208,7 +211,6 @@ fun <T> FloatingBottomBar(
 
     fun indexAt(positionX: Float): Int {
         if (tabWidthPx == 0f) return currentIndex
-        val horizontalPaddingPx = with(density) { 4.dp.toPx() }
         val logicalX = if (isLtr) positionX else totalWidthPx - positionX
         return ((logicalX - horizontalPaddingPx) / tabWidthPx)
             .toInt()
@@ -362,28 +364,22 @@ fun <T> FloatingBottomBar(
         }
     }
 
-    // The factory preserves the API boundary; the common path only sees safe modifiers/cleanup.
+    // Keep glass placement, sampling coordinates and the press light on the same motion state.
+    // The light is already inside a row translated by panelOffset; don't apply it again there.
+    fun indicatorOffset() = homeBarIndicatorOffset(dampedDragAnimation.value, tabWidthPx, isLtr)
     val interactiveHighlight =
         if (isLiquidGlassMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            remember(animationScope, tabWidthPx, dampedDragAnimation, isLtr) {
+            remember(dampedDragAnimation, horizontalPaddingPx) {
                 InteractiveHighlightApi33.create(
-                    animationScope = animationScope,
-                    position = { size, _ ->
-                        Offset(
-                            if (isLtr) (dampedDragAnimation.value + 0.5f) * tabWidthPx + panelOffset
-                            else size.width - (dampedDragAnimation.value + 0.5f) * tabWidthPx + panelOffset,
-                            size.height / 2f
-                        )
-                    }
-                )
+                    pressProgress = { dampedDragAnimation.pressProgress },
+                    position = { size ->
+                        val centerFromStart = horizontalPaddingPx + tabWidthPx / 2f
+                        val center = if (isLtr) centerFromStart else size.width - centerFromStart
+                        Offset(center + indicatorOffset(), size.height / 2f)
+                    },
+                ).modifier
             }
-        } else {
-            null
-        }
-
-    DisposableEffect(interactiveHighlight) {
-        onDispose { interactiveHighlight?.close() }
-    }
+        } else Modifier
 
     val baseHighlight = staticHighlight
     val pillHighlight = staticHighlight
@@ -401,7 +397,7 @@ fun <T> FloatingBottomBar(
                 Modifier
                     .onGloballyPositioned { coords ->
                         totalWidthPx = coords.size.width.toFloat()
-                        val contentWidthPx = totalWidthPx - with(density) { 8.dp.toPx() }
+                        val contentWidthPx = totalWidthPx - 2 * horizontalPaddingPx
                         tabWidthPx = (contentWidthPx / tabsCount).coerceAtLeast(0f)
                     }
                     .graphicsLayer { translationX = panelOffset }
@@ -452,13 +448,7 @@ fun <T> FloatingBottomBar(
                             Modifier.background(containerColor, pillShape)
                         }
                     )
-                    .then(
-                        if (isLiquidGlassMode && interactiveHighlight != null) {
-                            interactiveHighlight.modifier.then(interactiveHighlight.gestureModifier)
-                        } else {
-                            Modifier
-                        }
-                    )
+                    .then(interactiveHighlight)
                     .then(dampedDragAnimation.modifier)
                     .height(64.dp)
                     .padding(4.dp),
@@ -495,7 +485,7 @@ fun <T> FloatingBottomBar(
                             },
                             onDrawSurface = { drawRect(containerColor) },
                         )
-                        .then(interactiveHighlight?.modifier ?: Modifier)
+                        .then(interactiveHighlight)
                         .height(56.dp)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -511,10 +501,9 @@ fun <T> FloatingBottomBar(
                 Box(
                     Modifier
                         .padding(horizontal = 4.dp)
-                        .graphicsLayer {
-                            val progressOffset = dampedDragAnimation.value * tabWidthPx
-                            translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
-                        }
+                        // miuix samples by LayoutCoordinates. Move the consumer itself in
+                        // placement (not just its outer RenderNode) without remeasuring the row.
+                        .absoluteOffset { IntOffset(indicatorOffset() + panelOffset.fastRoundToInt(), 0) }
                         .drawHomeBarBackdrop(
                             backdrop = combinedBackdrop,
                             shape = { pillShape },
@@ -593,4 +582,10 @@ fun <T> FloatingBottomBar(
             }
         }
     }
+}
+
+/** Direction is applied once; absoluteOffset must not mirror it again in RTL. */
+internal fun homeBarIndicatorOffset(position: Float, tabWidthPx: Float, isLtr: Boolean): Int {
+    val offset = (position * tabWidthPx).fastRoundToInt()
+    return if (isLtr) offset else -offset
 }
