@@ -1,0 +1,16 @@
+{
+  "step": "sdk",
+  "command": [
+    "python3",
+    "scripts/check_home_bar_ui.py",
+    "--report-dir",
+    "/tmp/nice-homebar-cold-20261127/final/compile",
+    "--classes-dir",
+    "/tmp/nice-homebar-cold-20261127/final/sdk"
+  ],
+  "returncode": 0,
+  "seconds": 141.12,
+  "reused_completed_sdk": true,
+  "verified_unchanged_production_inputs": 790,
+  "reason": "Only Android parent-resolver fixture initialization changed after successful production compilation; all 790 production inputs rechecked exactly."
+}

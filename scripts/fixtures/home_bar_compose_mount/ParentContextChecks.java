@@ -39,6 +39,8 @@ public final class ParentContextChecks {
         // Android UI drawing and default detach-strategy installation are outside this check.
         var view=(ComposeView)((Unsafe)field.get(null)).allocateInstance(ComposeView.class);
         view.parent(parent);
+        // Unsafe bypasses field initialization; set the initial attached case explicitly.
+        view.fixtureAttached = true;
         ViewTreeLifecycleOwner.set(view,new LifecycleOwner() {
             final Lifecycle lifecycle=new Lifecycle() {
                 public void addObserver(LifecycleObserver observer){}
@@ -69,7 +71,11 @@ public final class ParentContextChecks {
                 if(!expected.getMessage().contains("ViewTreeLifecycleOwner"))throw expected;
             }
             if(windowFactoryCalls[0]!=1)throw new AssertionError("Old path did not use window factory");
+            view.fixtureAttached = false;
             view.setParentCompositionContext(parentContext);
+            if (resolve(view) != parentContext || view.isAttachedToWindow())
+                throw new AssertionError("Explicit parent did not resolve before window attachment");
+            view.fixtureAttached = true;
             if(resolve(view)!=parentContext)throw new AssertionError("Explicit parentContext unused");
             for(int i=0;i<20;i++) {
                 view.parent(null);view.parent(normal);

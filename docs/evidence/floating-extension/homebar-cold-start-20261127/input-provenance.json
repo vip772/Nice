@@ -1,0 +1,14 @@
+{
+  "version": "1.0.126 (135)",
+  "mapping_id": "149efe2588d1d64671295f4732611b4c7272c4ef7ab4dbc025318e5f0f2e5bea",
+  "apk_contains_same_mapping_id": true,
+  "dex_entries": [
+    "classes.dex"
+  ],
+  "files": {
+    "installed-1.0.126-135.apk": "ab4b44038c8ee0d1436bf7d72c360a065c603449cd1f006056ea52859fe739c0",
+    "mapping.txt": "f2388c25c6c747dfd034dbd59fa9d1d3313784b6c607d4f4b82a6206e1b7d5d4"
+  },
+  "historical_log_attachment": "not available for reread; earlier conversation evidence only",
+  "scope": "APK/mapping identity only, not exception root cause or new-device verification"
+}

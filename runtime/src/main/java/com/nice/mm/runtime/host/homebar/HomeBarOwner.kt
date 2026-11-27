@@ -184,8 +184,10 @@ class HomeBarOwner private constructor(
         val mainTab = targets.mainTab(activity) ?: return
         val existing = windows[mainTab]
         if (existing != null) { attachWindow(mainTab); return }
-        val pager = targets.pager(mainTab) ?: return
-        if (!pager.isAttachedToWindow) return
+        // The hierarchy may be created before its first window attachment. The renderer has
+        // an explicit session parent Recomposer and supports mounting at this point; waiting
+        // for a later resume needlessly leaves native navigation on the initial frame.
+        targets.pager(mainTab) ?: return
         attachWindow(mainTab)
     }
     private fun attachWindow(mainTab: Any) {
@@ -591,7 +593,10 @@ class HomeBarOwner private constructor(
     override fun onActivityStarted(activity: Activity) {
         if (!active()) return
         retryRetiredWindows()
-        safely { windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.STARTED) } }
+        safely {
+            recover(activity)
+            windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.STARTED) }
+        }
     }
     override fun onActivityResumed(activity: Activity) {
         if (!active()) return

@@ -1,0 +1,62 @@
+{
+  "all_expected_failures": true,
+  "cases": [
+    {
+      "case": "original-order",
+      "source": "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+      "reference": "c759ae33403e591e7eeed9a3e6f8f922a58fb3a0",
+      "compile_returncode": 0,
+      "test_returncode": 1,
+      "command": [
+        "java",
+        "-ea",
+        "-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-homebar-cold-20261127/verified/runtime/files",
+        "-cp",
+        "/tmp/nice-homebar-cold-20261127/verified/runtime/platform:/tmp/nice-homebar-cold-20261127/verified/runtime/tests:/tmp/nice-homebar-cold-20261127/verified/baseline/original-order/classes:/tmp/nice-homebar-cold-20261127/verified/runtime/current:/tmp/nice-homebar-cold-20261127/final/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.HomeBarRuntimeChecks",
+        "cold-order"
+      ],
+      "failure_excerpt": "Exception in thread \"main\" java.lang.AssertionError: Real runtime registers first-visible navigation first, preserving every other relative order\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.check(HomeBarRuntimeChecks.java:51)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.coldRegistrationOrder(HomeBarRuntimeChecks.java:1153)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.main(HomeBarRuntimeChecks.java:1223)\n",
+      "boundary": "Production owner/bindings with explicit JVM Android/renderer bodies, not device latency or ART"
+    },
+    {
+      "case": "original-started",
+      "source": "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt",
+      "reference": "c759ae33403e591e7eeed9a3e6f8f922a58fb3a0",
+      "compile_returncode": 0,
+      "test_returncode": 1,
+      "command": [
+        "java",
+        "-ea",
+        "-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-homebar-cold-20261127/verified/runtime/files",
+        "-cp",
+        "/tmp/nice-homebar-cold-20261127/verified/runtime/platform:/tmp/nice-homebar-cold-20261127/verified/runtime/tests:/tmp/nice-homebar-cold-20261127/verified/baseline/original-started/classes:/tmp/nice-homebar-cold-20261127/verified/runtime/current:/tmp/nice-homebar-cold-20261127/final/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.HomeBarRuntimeChecks",
+        "cold-started"
+      ],
+      "failure_excerpt": "Exception in thread \"main\" java.lang.IndexOutOfBoundsException: Index -1 out of bounds for length 0\n\tat java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)\n\tat java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)\n\tat java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)\n\tat java.base/java.util.Objects.checkIndex(Objects.java:385)\n\tat java.base/java.util.ArrayList.get(ArrayList.java:427)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.renderer(HomeBarRuntimeChecks.java:283)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.coldStartedRecovery(HomeBarRuntimeChecks.java:1196)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.main(HomeBarRuntimeChecks.java:1224)\n",
+      "boundary": "Production owner/bindings with explicit JVM Android/renderer bodies, not device latency or ART"
+    },
+    {
+      "case": "attachment-gate",
+      "source": "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt",
+      "reference": "current source with attachment gate reintroduced only",
+      "compile_returncode": 0,
+      "test_returncode": 1,
+      "command": [
+        "java",
+        "-ea",
+        "-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py",
+        "-Dnice.install.files=/tmp/nice-homebar-cold-20261127/verified/runtime/files",
+        "-cp",
+        "/tmp/nice-homebar-cold-20261127/verified/runtime/platform:/tmp/nice-homebar-cold-20261127/verified/runtime/tests:/tmp/nice-homebar-cold-20261127/verified/baseline/attachment-gate/classes:/tmp/nice-homebar-cold-20261127/verified/runtime/current:/tmp/nice-homebar-cold-20261127/final/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.HomeBarRuntimeChecks",
+        "cold-started"
+      ],
+      "failure_excerpt": "Exception in thread \"main\" java.lang.IndexOutOfBoundsException: Index -1 out of bounds for length 0\n\tat java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)\n\tat java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)\n\tat java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)\n\tat java.base/java.util.Objects.checkIndex(Objects.java:385)\n\tat java.base/java.util.ArrayList.get(ArrayList.java:427)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.renderer(HomeBarRuntimeChecks.java:283)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.coldStartedRecovery(HomeBarRuntimeChecks.java:1196)\n\tat com.nice.mm.runtime.HomeBarRuntimeChecks.main(HomeBarRuntimeChecks.java:1224)\n",
+      "boundary": "Production owner/bindings with explicit JVM Android/renderer bodies, not device latency or ART"
+    }
+  ]
+}

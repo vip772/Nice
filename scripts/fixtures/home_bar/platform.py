@@ -14,6 +14,7 @@ def extend(fixtures):
         at = source.rfind("}")
         result[name] = source[:at] + members + source[at:]
 
+    add("android/app/Application.java", "public void start(Activity activity){for(var callback:lifecycleSnapshot())callback.onActivityStarted(activity);}")
     add("android/graphics/Bitmap.java", """
  public enum Config {ARGB_8888}
  public static Bitmap createBitmap(int width,int height,Config config){return new Bitmap(width,height,0);}

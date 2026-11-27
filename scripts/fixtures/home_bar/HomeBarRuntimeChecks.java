@@ -1138,7 +1138,96 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS production owner draw-failure retirement: 20 two-window cycles, deferred native restoration, preserved cause, no reinstall loop, late callbacks and peer isolation");
     }
 
+    @SuppressWarnings("unchecked")
+    private static void coldRegistrationOrder() throws Throwable {
+        // Real binding/registry ordering; installer bodies are explicit event-trace doubles.
+        // Actual owner install/cleanup/host execution remains covered by the suites below.
+        for (int round = 0; round < 20; round++) {
+            try (Fixture fixture = new Fixture(); FeatureRegistry registry = new FeatureRegistry(
+                    fixture.schema, fixture.services, "com.tencent.mm", fixture.errors::add)) {
+                RuntimeFeatures.register(registry, fixture.application);
+                List<String> catalog = FeatureDefinitions.all().stream().map(item -> item.id()).toList();
+                List<String> expected = new ArrayList<>(catalog);
+                expected.remove(OWNER); expected.add(0, OWNER);
+                Map<String, ?> definitions = (Map<String, ?>) field(registry, "definitions");
+                check(new ArrayList<>(definitions.keySet()).equals(expected),
+                        "Real runtime registers first-visible navigation first, preserving every other relative order");
+                check(FeatureDefinitions.all().stream().map(item -> item.id()).toList().equals(catalog),
+                        "Runtime priority never reorders the settings catalog");
+                List<String> selected = List.of(OWNER, "message_bubble", "home_text_color", "message_text_color");
+                Map<String, FeatureRegistry.Installer> installers =
+                        (Map<String, FeatureRegistry.Installer>) field(registry, "installers");
+                List<String> events = new ArrayList<>();
+                Map<String, Object> config = new HashMap<>(fixture.schema.defaults());
+                for (var definition : FeatureDefinitions.all()) if (selected.contains(definition.id())) {
+                    definition.activationSwitches().forEach(key -> config.put(key.id(), true));
+                    installers.put(definition.id(), context -> events.add(definition.id()));
+                }
+                List<String> enabled = expected.stream().filter(selected::contains).toList();
+                check(enabled.size() == 4, "All three existing preceding features are included");
+                registry.apply(config, 3180L);
+                check(events.equals(enabled), "Real registry apply honors first-visible installation order");
+                registry.apply(config, 3180L);
+                check(events.equals(enabled), "Unchanged settings never reinstall the prioritized feature");
+                config.put(FloatingHomeBarSettings.ENABLED.id(), false);
+                registry.apply(config, 3180L);
+                check(events.equals(enabled), "Turning the bar off does not reinstall another feature");
+                check(fixture.errors.isEmpty(), "Priority introduces no registration or capacity failure");
+            }
+        }
+        System.out.println("PASS actual RuntimeFeatures/FeatureRegistry priority: 20 cycles, catalog and other relative order preserved, off/unchanged independent; installer bodies are trace doubles");
+    }
+    private static void coldStartedRecovery() throws Throwable {
+        for (boolean attached : List.of(false, true)) for (int round = 0; round < 20; round++) {
+            HOOKS.clear(); installDispatcher();
+            try (Fixture fixture = new Fixture()) {
+                LauncherUI activity = new LauncherUI();
+                MainTabUI mainTab = activity.getHomeUI().getMainTabUI();
+                // Native hierarchy already created before the module's install callback.
+                // Deliberately bypass the not-yet-installed native-create interception.
+                onMain(() -> mainTab.d());
+                pager(mainTab).attached = attached;
+                check(pager(mainTab).isAttachedToWindow() == attached, "Explicit platform attachment flag matches scenario");
+                fixture.enableOnWorker();
+                Handler.drain();
+                check(com.nice.mm.host.homebar.ComposeHomeBar.created.isEmpty(),
+                        "No resumed Activity is invented by bootstrap");
+                onMain(() -> fixture.application.start(activity));
+                var bar = renderer();
+                check(bar.compositionReady && bar.mountedCalls == 1 && bar.view().getParent() != null
+                                && bottom(mainTab).getVisibility() == android.view.View.GONE
+                                && bottom(mainTab).getChildCount() == 0,
+                        "STARTED recovers existing native hierarchy before RESUMED or attachment");
+                int hooks = HOOKS.size();
+                onMain(() -> {fixture.application.start(activity);fixture.application.resume(activity);});
+                Handler.drain();
+                check(renderer() == bar && bar.mountedCalls == 1 && HOOKS.size() == hooks
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == 1,
+                        "Repeated STARTED/RESUMED does not create, mount, or hook twice");
+                fixture.disableOnMain();
+                check(bottom(mainTab).getChildCount() == 4
+                                && bottom(mainTab).getVisibility() == android.view.View.VISIBLE,
+                        "Closing a pre-attachment session restores all native navigation");
+                assertZero(fixture);
+                onMain(() -> {fixture.application.start(activity);fixture.application.resume(activity);});
+                check(com.nice.mm.host.homebar.ComposeHomeBar.created.size() == 1
+                                && fixture.errors.isEmpty(), "Closed lifecycle callbacks cannot remount");
+                com.nice.mm.host.homebar.ComposeHomeBar.reset();
+            }
+        }
+        System.out.println("PASS production STARTED recovery: 40 attached/unattached cycles, pre-RESUMED mount, repeated callbacks, native restoration, no resources or late remount; renderer is explicit double");
+    }
     public static void main(String[] args) throws Throwable {
+        if (args.length == 1) {
+            switch (args[0]) {
+                case "cold-order" -> coldRegistrationOrder();
+                case "cold-started" -> coldStartedRecovery();
+                default -> throw new IllegalArgumentException("Unknown suite: " + args[0]);
+            }
+            return;
+        }
+        coldRegistrationOrder();
+        coldStartedRecovery();
         renderingFailureRetiresOnlyItsWindow();
         recoveryAndMountFailures();
         deferredCleanupSignal();

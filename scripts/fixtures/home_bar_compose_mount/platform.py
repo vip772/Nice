@@ -16,7 +16,8 @@ SOURCES = {
         public void parent(ViewParent value) { parent=value; }
         public int getId() { return id; }
         public void setId(int value) { id=value; }
-        public boolean isAttachedToWindow() { return true; }
+        public boolean fixtureAttached = true;
+        public boolean isAttachedToWindow() { return fixtureAttached; }
         public android.content.Context getContext() { return new android.content.Context(); }
         public void requestLayout() { }
         public void draw(android.graphics.Canvas canvas) { }

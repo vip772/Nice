@@ -82,7 +82,7 @@ def run(work):
     else:
         fixtures, libs, deps = fixture_inputs()
         java = core + [RUNTIME / name for name in (
-            "RuntimeServices.java", "SharedChatBindings.java", "SharedHomeBarTargets.java",
+            "RuntimeServices.java", "RuntimeFeatures.java", "SharedChatBindings.java", "SharedHomeBarTargets.java",
             "features/floating/FloatingHomeBarFeature.java",
             "host/HostDomains.java", "host/homebar/HomeBarUi.java", "host/homebar/HomeBarRenderResources.java",
             "platform/HostRecoverySignals.java")]

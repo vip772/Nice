@@ -1,0 +1,127 @@
+{
+  "running": null,
+  "completed": [
+    {
+      "step": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--report-dir",
+        "/tmp/nice-homebar-cold-20261127/final/compile",
+        "--classes-dir",
+        "/tmp/nice-homebar-cold-20261127/final/sdk"
+      ],
+      "returncode": 0,
+      "seconds": 141.12,
+      "reused_completed_sdk": true,
+      "verified_unchanged_production_inputs": 790,
+      "reason": "Only Android parent-resolver fixture initialization changed after successful production compilation; all 790 production inputs rechecked exactly."
+    },
+    {
+      "step": "mount",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_compose_mount.py",
+        "--sdk",
+        "/tmp/nice-homebar-cold-20261127/final/sdk",
+        "--production-inputs",
+        "/tmp/nice-homebar-cold-20261127/final/compile/inputs.json",
+        "--deps-lock",
+        "/tmp/nice-homebar-cold-20261127/final/compile/dependencies.json",
+        "--work",
+        "/tmp/nice-homebar-cold-20261127/verified/mount"
+      ],
+      "returncode": 0,
+      "seconds": 36.74
+    },
+    {
+      "step": "draw",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_draw.py"
+      ],
+      "returncode": 0,
+      "seconds": 8.18
+    },
+    {
+      "step": "runtime",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_runtime.py",
+        "--suite",
+        "all",
+        "--sdk",
+        "/tmp/nice-homebar-cold-20261127/final/sdk",
+        "--work",
+        "/tmp/nice-homebar-cold-20261127/verified/runtime"
+      ],
+      "returncode": 0,
+      "seconds": 49.81
+    },
+    {
+      "step": "api",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_api_compat.py",
+        "--sdk",
+        "/tmp/nice-homebar-cold-20261127/final/sdk",
+        "--jre",
+        "/usr/bin/java",
+        "--deps-lock",
+        "/tmp/nice-homebar-cold-20261127/final/compile/dependencies.json",
+        "--work",
+        "/tmp/nice-homebar-cold-20261127/verified/api"
+      ],
+      "returncode": 0,
+      "seconds": 4.22
+    },
+    {
+      "step": "drag",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_drag.py"
+      ],
+      "returncode": 0,
+      "seconds": 8.26
+    },
+    {
+      "step": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 109.22
+    },
+    {
+      "step": "diff",
+      "command": [
+        "git",
+        "--no-pager",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "seconds": 1.9
+    }
+  ],
+  "input_count": 1366,
+  "changed_inputs": [],
+  "all_passed": true,
+  "gradle": false,
+  "apk": false,
+  "art": false,
+  "pixels": false,
+  "retained_failures": [
+    {
+      "step": "first-runtime",
+      "returncode": 1,
+      "reason": "Wrong platform fixture Window.detachDecor method; corrected to existing attached flag."
+    },
+    {
+      "step": "first-mount",
+      "returncode": 1,
+      "reason": "Unsafe allocation bypassed new fixture field initialization; explicit original attached state restored before testing detached branch."
+    }
+  ]
+}

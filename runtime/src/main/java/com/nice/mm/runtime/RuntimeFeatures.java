@@ -86,7 +86,15 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.media.AutoViewOriginalFeature.install(context, application)));
         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
-        for (FeatureDefinition definition : FeatureDefinitions.all())
-            registry.register(definition, installers.get(definition.id()));
+        // First-visible navigation must not queue behind chat binding/resource discovery.
+        // Change installation order only: metadata/catalog order and all other relative order stay intact.
+        var definitions = FeatureDefinitions.all();
+        var homeBar = definitions.stream()
+                .filter(definition -> definition.id().equals(com.nice.mm.core.feature.FloatingHomeBarSettings.ID))
+                .findFirst().orElseThrow();
+        registry.register(homeBar, installers.get(homeBar.id()));
+        for (FeatureDefinition definition : definitions)
+            if (!definition.id().equals(homeBar.id()))
+                registry.register(definition, installers.get(definition.id()));
     }
 }
