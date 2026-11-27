@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_home_bar_draw.py", line 19, in <module>
+    assert 'recordSource(' not in draw and 'view.draw(' not in draw, 'Native View.draw still runs inside Compose draw'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Native View.draw still runs inside Compose draw

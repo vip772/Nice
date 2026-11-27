@@ -401,7 +401,14 @@ class HomeBarOwner private constructor(
         }
         override fun reserve(bytes: Long): AutoCloseable = renderResources.reserve(bytes)
         override fun failure(failure: Throwable) {
-            if (active()) failed(failure)
+            if (!active()) return
+            if (failure is HomeBarUi.RenderingFailure) {
+                // Unwind the failing traversal before disposal/removal. Reuse the owned cleanup
+                // slot and native restoration ledger, never reinstall the same failure per frame.
+                retiring = true
+                retirementPending = true
+                try { context.report(failure) } finally { queueCleanup() }
+            } else failed(failure)
         }
         fun scrollState(state: Int) {
             scrollingManually = state == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL

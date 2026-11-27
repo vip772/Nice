@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_draw.py",
+    "--source-only",
+    "--root",
+    "/tmp/nice-startup-crash-20261127/verified-outer-host/baseline-source"
+  ],
+  "returncode": 1,
+  "expected_rejection": true,
+  "commit": "5f11293b3b803fa1cd29ebff3367baa988cc4832",
+  "source": "app/src/main/java/com/nice/mm/host/homebar/ViewBackdrop.kt",
+  "sha256": "638aecca7b3c6ca93102e8d37e4751e519bf354e631dc4a2b722d9ae48c1948e",
+  "scope": "Source integration rejection only; not device-crash reproduction"
+}

@@ -19,6 +19,7 @@ SOURCES = {
         public boolean isAttachedToWindow() { return true; }
         public android.content.Context getContext() { return new android.content.Context(); }
         public void requestLayout() { }
+        public void draw(android.graphics.Canvas canvas) { }
         public void addOnAttachStateChangeListener(OnAttachStateChangeListener listener) { }
         public void removeOnAttachStateChangeListener(OnAttachStateChangeListener listener) { }
         public interface OnAttachStateChangeListener {
@@ -29,11 +30,29 @@ SOURCES = {
     'android/view/ViewGroup.java': '''package android.view; public class ViewGroup extends View implements ViewParent {
         private final java.util.ArrayList<View> children=new java.util.ArrayList<>();
         public boolean failRemoveOnce;
+        @Override public void draw(android.graphics.Canvas canvas){dispatchDraw(canvas);}
+        protected void dispatchDraw(android.graphics.Canvas canvas){for(View child:children)child.draw(canvas);}
         public void attachView(View child){children.add(child);child.parent(this);}
         public int getChildCount(){return children.size();}
         public View getChildAt(int index){return index<0||index>=children.size()?null:children.get(index);}
         public void removeView(View child){if(failRemoveOnce){failRemoveOnce=false;throw new IllegalStateException("parent removal fixture");}children.remove(child);if(child.getParent()==this)child.parent(null);}
         public static class LayoutParams { public int width,height; public LayoutParams(int w,int h){width=w;height=h;} }
+    }''',
+    'android/widget/FrameLayout.java': '''package android.widget;
+    public class FrameLayout extends android.view.ViewGroup {
+        public FrameLayout(android.content.Context context) { }
+    }''',
+    'android/graphics/Canvas.java': '''package android.graphics;
+    /** Save-stack body only; no native recording, pixels or Compose node simulation. */
+    public class Canvas {
+        private int saves=1;
+        public int restoreCalls;
+        public int getSaveCount(){return saves;}
+        public int save(){return saves++;}
+        public void restoreToCount(int count){
+            if(count<1||count>saves)throw new IllegalArgumentException("bad fixture save count");
+            saves=count;restoreCalls++;
+        }
     }''',
     'android/graphics/Bitmap.java': '''package android.graphics; public final class Bitmap {
         public enum Config { ARGB_8888 }

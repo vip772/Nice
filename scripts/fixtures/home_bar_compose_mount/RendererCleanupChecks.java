@@ -39,6 +39,7 @@ public final class RendererCleanupChecks {
         public final ComposeHomeBar renderer;
         public final ComposeView composeView;
         public final ViewGroup parent;
+        public final HomeBarHostView hostView;
         public final TrackedViewModel viewModel;
         private final ViewModelStore viewModelStore;
         private int outstanding;
@@ -58,7 +59,10 @@ public final class RendererCleanupChecks {
             if (composeView.getChildCount() != 0 || composeView.getChildAt(0) != null)
                 throw new AssertionError("Unconstructed ComposeView platform child lookup does not match Android");
             parent = new ViewGroup();
-            parent.attachView(composeView);
+            hostView = new HomeBarHostView(new android.content.Context(),
+                    new HomeBarDrawGuard(() -> true, failure -> kotlin.Unit.INSTANCE));
+            hostView.attachView(composeView);
+            parent.attachView(hostView);
             var disposed = new boolean[1];
             var composition = (Composition) Proxy.newProxyInstance(
                     Composition.class.getClassLoader(), new Class<?>[] {Composition.class},
@@ -97,6 +101,8 @@ public final class RendererCleanupChecks {
             viewModelStore.put("home-bar", viewModel);
             set(renderer, "viewModelStore", viewModelStore);
             set(renderer, "composeView", composeView);
+            set(renderer, "hostView", hostView);
+            if (renderer.view() != hostView) throw new AssertionError("Runtime mount is not the guarded outer host");
             set(renderer, "resources", resources);
             set(renderer, "compositionEngine", engine);
         }
@@ -109,8 +115,9 @@ public final class RendererCleanupChecks {
             if (compositionDisposals != 1 || composeView.getHasComposition())
                 throw new AssertionError(phase + ": disposeComposition count=" + compositionDisposals
                         + ", hasComposition=" + composeView.getHasComposition());
-            if (parent.getChildCount() != expectedChildren || composeView.getParent() != (expectedChildren == 0 ? null : parent))
-                throw new AssertionError(phase + ": parent removal state is incorrect");
+            if (parent.getChildCount() != expectedChildren || hostView.getParent() != (expectedChildren == 0 ? null : parent)
+                    || renderer.view() != hostView || composeView.getParent() != hostView || hostView.getChildCount() != 1)
+                throw new AssertionError(phase + ": guarded outer host removal/identity state is incorrect");
         }
 
         public void closeWithParentFailure() {

@@ -1,0 +1,52 @@
+{
+  "commands": [
+    [
+      "javac",
+      "--release",
+      "17",
+      "-cp",
+      "/tmp/nice-startup-crash-20261127/verified-outer-host/sdk",
+      "-d",
+      "/tmp/nice-startup-crash-20261127/verified-outer-host/budget",
+      "/tmp/nice-startup-crash-20261127/verified-outer-host/budget/BudgetReceipt.java"
+    ],
+    [
+      "java",
+      "-cp",
+      "/tmp/nice-startup-crash-20261127/verified-outer-host/budget:/tmp/nice-startup-crash-20261127/verified-outer-host/sdk",
+      "BudgetReceipt"
+    ]
+  ],
+  "returncode": 0,
+  "unchanged_budget_definitions": [
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java"
+  ],
+  "values": {
+    "featureId": "floating_home_bar",
+    "featureCount": 36,
+    "cacheBytesLimit": 383778816,
+    "home.modifyingTargets": 18,
+    "total.modifyingTargets": 419,
+    "home.handles": 23,
+    "total.handles": 1051,
+    "home.ownedHandles": 3,
+    "total.ownedHandles": 422,
+    "home.observations": 0,
+    "total.observations": 32,
+    "home.taskSlots": 0,
+    "total.taskSlots": 58,
+    "home.cacheEntries": 34,
+    "total.cacheEntries": 21793,
+    "home.cacheBytes": 142606336,
+    "total.cacheBytes": 383352832,
+    "home.capabilityLeases": 2,
+    "total.capabilityLeases": 45,
+    "home.afterTargets": 0,
+    "total.afterTargets": 207,
+    "home.scopedTargets": 0,
+    "total.scopedTargets": 4
+  },
+  "scope": "Current SDK-compiled production definitions; administrative limits, not device RAM"
+}

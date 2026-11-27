@@ -59,16 +59,9 @@ fun rememberViewBackdrop(
     val backdrop = remember(graphicsLayer) { ViewBackdrop(graphicsLayer, resources) }
     backdrop.updateEnvironment(sourceView, density, layoutDirection)
 
-    // Ask the glass to re-capture whenever WeChat's own content is about to redraw — a scroll, a
-    // tab switch (setCurrentItem scrolls the pager), an incoming message, etc. `bumpGeneration` writes
-    // a snapshot state that `drawBackdrop` reads, which is what actually forces the backdrop draw node
-    // to re-run its layer recording; a plain View.invalidate() only recomposites the cached render
-    // nodes and would NOT re-run the capture, so a settled static tab froze on its last frame.
-    //
-    // The `isDirty` gate is what keeps this from looping at 60fps: our own re-capture dirties the
-    // overlay ComposeView, not `sourceView`, so `sourceView.isDirty` is true only when WeChat's
-    // content genuinely needs to redraw. When WeChat is idle nothing dirties the source, we skip the
-    // bump, and the glass costs nothing.
+    // Capture in the existing native pre-draw observer, after layout but before Compose drawing.
+    // Calling View.draw() from DrawBackdropNode's draw pass reenters the host view hierarchy
+    // while Compose is traversing live modifier nodes. The draw pass now only consumes a layer.
     DisposableEffect(sourceView, lifecycleOwner) {
         val observation = ViewBackdropObservation(sourceView, lifecycleOwner, backdrop, resources)
         resources.observe(observation)
@@ -98,8 +91,15 @@ private class ViewBackdropObservation(
     private var attachRegistered = false
     private var lifecycleRegistered = false
     private fun active() = !disposed && resources.active()
+    private val captureGuard = HomeBarDrawGuard(::active) { failure ->
+        backdrop.invalidateSource()
+        resources.report(com.nice.mm.runtime.host.homebar.HomeBarUi.RenderingFailure(failure))
+    }
     private val preDraw = ViewTreeObserver.OnPreDrawListener {
-        if (active() && source.isDirty) backdrop.bumpGeneration()
+        captureGuard.draw {
+            if (source.isDirty) backdrop.bumpGeneration()
+            backdrop.captureBeforeDraw()
+        }
         true
     }
     private val layout = View.OnLayoutChangeListener { _, left, top, right, bottom,
@@ -264,14 +264,24 @@ class ViewBackdrop(
      * Records the current pixels of [sourceView] into the backing layer. Returns true if a capture
      * was performed (so the caller can repaint), false if the view isn't ready yet.
      */
-    fun recordSource(): Boolean {
+    private fun recordSource(key: ViewBackdropCaptureKey): Boolean {
         val view = sourceView ?: return false
         val width = view.width
         val height = view.height
         if (width <= 0 || height <= 0) return false
 
         if (!resources.checkSource(width, height)) return false
+        var recorded = false
         graphicsLayer.record(density, layoutDirection, IntSize(width, height)) {
+            // Layers retain recording callbacks. A late replay cannot sample a retired source,
+            // a different window, or a view whose owner has already been released.
+            if (!captureInProgress || !resources.active() || !lifecycleStarted || sourceView !== view ||
+                !view.isAttachedToWindow || view.windowToken !== key.window.value) {
+                // A dropped/replayed display list is no longer a valid snapshot. Recapture only
+                // at the next native pre-draw; never invoke the native source from this replay.
+                captureState.invalidate()
+                return@record
+            }
             drawIntoCanvas { canvas ->
                 val nativeCanvas = canvas.nativeCanvas
                 // Replicate the scroll translation the parent normally applies when it draws this
@@ -285,8 +295,23 @@ class ViewBackdrop(
                     view.draw(nativeCanvas)
                 }
             }
+            recorded = true
         }
-        return true
+        return recorded
+    }
+
+    /** At most one native capture per key, and never from a Compose drawing callback. */
+    fun captureBeforeDraw() {
+        val view = sourceView ?: return
+        val key = currentCaptureKey(view) ?: return
+        if (captureInProgress) return
+        if (captureState.decide(key) != ViewBackdropCaptureDecision.CAPTURE) return
+        captureInProgress = true
+        try {
+            if (recordSource(key)) captureState.captureSucceeded(key)
+        } finally {
+            captureInProgress = false
+        }
     }
 
     override fun DrawScope.drawBackdrop(
@@ -305,23 +330,8 @@ class ViewBackdrop(
         val key = currentCaptureKey(view) ?: return noCapture()
         val barCoordinates = coordinates?.takeIf { it.isAttached } ?: return noCapture()
 
-        // Capture the source here, during the overlay's own draw. viewParent draws the source
-        // (mViewPager) before this ComposeView, so its display list is already the current frame —
-        // unlike an OnPreDrawListener, which would capture the previous frame and freeze the glass
-        // on a settled static tab. If the source isn't ready yet, keep whatever was last recorded.
-        if (captureInProgress) return noCapture()
-        when (captureState.decide(key)) {
-            ViewBackdropCaptureDecision.CAPTURE -> {
-                captureInProgress = true
-                try {
-                    if (recordSource()) captureState.captureSucceeded(key)
-                } finally {
-                    captureInProgress = false
-                }
-            }
-            ViewBackdropCaptureDecision.REUSE,
-            ViewBackdropCaptureDecision.SKIP -> Unit
-        }
+        // The pre-draw observer owns recording. Never recurse into View.draw() here, even
+        // when a source became dirty after pre-draw; the next host frame will capture it.
         if (!captureState.canDrawFor(key)) return noCapture()
 
         // Position of the bar (this consumer) relative to the captured source view, i.e. how far

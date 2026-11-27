@@ -63,3 +63,4 @@ subprocess.run(["python3", str(root / "scripts/check_android_dependency_metadata
 subprocess.run(["python3", str(root / "scripts/check_home_bar_resolver.py")], check=True)
 subprocess.run(["python3", str(root / "scripts/check_settings_rows.py")], check=True)
 subprocess.run(["python3", str(root / "scripts/check_home_bar_content.py"), "--source-only"], check=True)
+subprocess.run(["python3", str(root / "scripts/check_home_bar_draw.py"), "--source-only"], check=True)

@@ -28,7 +28,9 @@ inputs = [Path(__file__), *FIXTURES.glob('*.py'), *FIXTURES.glob('*.java'), *FIX
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarCompositionEngine.kt',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt',
           ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java',
-          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt']
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarHostView.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt']
 production_inputs = json.loads(args.production_inputs.read_text())
 for source in inputs:
     if source.is_relative_to(ROOT / 'app/src') or source.is_relative_to(ROOT / 'runtime/src'):
@@ -92,8 +94,13 @@ with (args.work / 'verification.log').open('w') as log:
          str(ROOT / 'app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt'),
          str(ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarCompositionEngine.kt'),
          str(FIXTURES / 'CompositionEngineChecks.kt'), str(FIXTURES / 'RendererCleanupChecks.java')])
+    # Production compilation above uses real SDK; only test code targets platform doubles.
+    run(['java', '-Xmx512m', '-cp', ':'.join(map(str, compiler)), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
+         '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-Xfriend-paths=' + str(args.sdk),
+         '-classpath', classpath, '-d', str(tests), str(FIXTURES / 'NativeHostDrawChecks.kt')])
     run(['javac', '--release', '17', '-cp', classpath, '-d', str(tests), str(FIXTURES / 'RendererCleanupChecks.java')])
     run(['java', '-ea', '-cp', classpath, 'com.nice.mm.host.homebar.CompositionEngineChecksKt'])
+    run(['java', '-ea', '-cp', classpath, 'com.nice.mm.host.homebar.NativeHostDrawChecksKt'])
 after = fingerprint()
 (args.work / 'inputs-after.json').write_text(json.dumps(after, indent=2) + '\n')
 assert before == after, 'Affected sources changed during check'

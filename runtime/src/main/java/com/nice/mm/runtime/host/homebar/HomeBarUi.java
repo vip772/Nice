@@ -34,6 +34,14 @@ public interface HomeBarUi extends DeferredCleanup {
         default void cleanupReady() { }
     }
 
+    /** Retire this window after its current draw, without an automatic reinstall loop. */
+    final class RenderingFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        public RenderingFailure(RuntimeException cause) {
+            super("Home bar rendering failed", cause);
+        }
+    }
+
     /** A partially created renderer remains reachable until its actual disposal succeeds. */
     final class CreationFailure extends Exception {
         private static final long serialVersionUID = 1L;

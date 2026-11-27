@@ -1090,7 +1090,56 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS production two-window retirement: 20 strongly retained old native trees, restored per-window mutations, inactive late failures, signalled cleanup and uninterrupted peer navigation/accounting");
     }
 
+    private static void renderingFailureRetiresOnlyItsWindow() throws Throwable {
+        for (int cycle = 0; cycle < 20; cycle++) {
+            HOOKS.clear();
+            installDispatcher();
+            try (Fixture fixture = new Fixture()) {
+                fixture.enableOnWorker();
+                MainTabUI survivorTab = createHome(fixture);
+                var survivor = renderer();
+                LauncherUI activity = new LauncherUI();
+                MainTabUI failingTab = activity.getHomeUI().getMainTabUI();
+                onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), failingTab, new Object[0]));
+                Handler.drain();
+                var failing = renderer();
+                int hooks = HOOKS.size();
+                int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
+                int errors = fixture.errors.size();
+                var cause = new IllegalStateException("LayoutNode should be attached to an owner");
+                var failure = new com.nice.mm.runtime.host.homebar.HomeBarUi.RenderingFailure(cause);
+                onMain(() -> failing.callbacks.failure(failure));
+                check(!failing.callbacks.active() && failing.closeCalls == 0 && Handler.pending() == 1,
+                        "Draw failure invalidates immediately but never disposes inside the draw callback");
+                check(fixture.errors.size() == errors + 1 && fixture.errors.get(errors) == failure
+                                && failure.getCause() == cause,
+                        "One original cause is preserved for the failed window");
+                onMain(() -> failing.callbacks.failure(failure));
+                check(fixture.errors.size() == errors + 1 && Handler.pending() == 1,
+                        "Late callbacks cannot report or schedule the same failed renderer again");
+                Handler.drain();
+                check(failing.cleanupComplete() && failing.view().getParent() == null
+                                && bottom(failingTab).getChildCount() == 4
+                                && bottom(failingTab).getVisibility() == android.view.View.VISIBLE,
+                        "Deferred cleanup restores the failed window's complete native bottom bar");
+                check(survivor.callbacks.active() && HOOKS.size() == hooks
+                                && used(fixture.services, "cacheBytes", OWNER) == 256L
+                                && "ENABLED".equals(fixture.registry.states().get(OWNER))
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created,
+                        "No automatic reinstall loop, peer teardown, hook loss or false resource release");
+                onMain(() -> survivor.callbacks.select(3));
+                check(pager(survivorTab).getCurrentItem() == 3,
+                        "Unaffected window remains navigable after its peer's drawing failure");
+                fixture.disableOnMain();
+                assertZero(fixture);
+            }
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS production owner draw-failure retirement: 20 two-window cycles, deferred native restoration, preserved cause, no reinstall loop, late callbacks and peer isolation");
+    }
+
     public static void main(String[] args) throws Throwable {
+        renderingFailureRetiresOnlyItsWindow();
         recoveryAndMountFailures();
         deferredCleanupSignal();
         windowScopedAuxiliaryEvents();

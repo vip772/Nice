@@ -1,0 +1,112 @@
+{
+  "running": null,
+  "completed": [
+    {
+      "step": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--report-dir",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/compile",
+        "--classes-dir",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/sdk"
+      ],
+      "returncode": 0,
+      "seconds": 129.92
+    },
+    {
+      "step": "mount",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_compose_mount.py",
+        "--sdk",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/sdk",
+        "--production-inputs",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/compile/inputs.json",
+        "--deps-lock",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/compile/dependencies.json",
+        "--work",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/mount"
+      ],
+      "returncode": 0,
+      "seconds": 41.5
+    },
+    {
+      "step": "draw",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_draw.py"
+      ],
+      "returncode": 0,
+      "seconds": 9.75
+    },
+    {
+      "step": "runtime",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_runtime.py",
+        "--suite",
+        "all",
+        "--sdk",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/sdk",
+        "--work",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/runtime"
+      ],
+      "returncode": 0,
+      "seconds": 52.68
+    },
+    {
+      "step": "api",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_api_compat.py",
+        "--sdk",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/sdk",
+        "--jre",
+        "/usr/bin/java",
+        "--deps-lock",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/compile/dependencies.json",
+        "--work",
+        "/tmp/nice-startup-crash-20261127/verified-outer-host/api"
+      ],
+      "returncode": 0,
+      "seconds": 7.13
+    },
+    {
+      "step": "drag",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_drag.py"
+      ],
+      "returncode": 0,
+      "seconds": 9.33
+    },
+    {
+      "step": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 118.02
+    },
+    {
+      "step": "diff",
+      "command": [
+        "git",
+        "--no-pager",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "seconds": 2.44
+    }
+  ],
+  "input_count": 1366,
+  "changed_inputs": [],
+  "all_passed": true,
+  "gradle": false,
+  "apk": false,
+  "art": false,
+  "pixels": false
+}

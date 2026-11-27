@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.CubicBezierEasing
@@ -107,10 +108,15 @@ class ComposeHomeBar private constructor(
     private var theme by mutableStateOf(MonetUiTheme.snapshot())
     private var state by mutableStateOf(initialState)
     private val resources = RenderResources(callbacks)
+    private var hostView: HomeBarHostView? = null
     private var composeView: ComposeView? = null
     private var compositionEngine: HomeBarCompositionEngine? = null
     private var closing = false
     private var complete = false
+    private val drawGuard = HomeBarDrawGuard(
+        { !closing && resources.active() && callbacks.active() },
+        { callbacks.failure(HomeBarUi.RenderingFailure(it)) },
+    )
     private var compositionDisposed = false
     private var lifecycleDestroyed = false
     private var storesCleared = false
@@ -122,6 +128,10 @@ class ComposeHomeBar private constructor(
         savedState.performRestore(null)
         registry.currentState = Lifecycle.State.CREATED
         try {
+            val host = HomeBarHostView(activity, drawGuard)
+            hostView = host
+            host.clipChildren = false
+            host.clipToPadding = false
             val view = ComposeView(activity)
             // Retain the view before allocating or installing content so partial setup is retryable.
             composeView = view
@@ -157,6 +167,7 @@ class ComposeHomeBar private constructor(
                     }
                 }
             }
+            host.addView(view, FrameLayout.LayoutParams(-1, -2))
             engine.start()
         } catch (failure: Throwable) {
             // Reservations remain attached to this renderer until every actual cleanup succeeds.
@@ -168,13 +179,13 @@ class ComposeHomeBar private constructor(
         }
     }
 
-    override fun view(): View = requireNotNull(composeView)
+    override fun view(): View = requireNotNull(hostView ?: composeView)
 
     override fun mounted() {
         requireMainThread()
         check(!closing && callbacks.active())
         val view = requireNotNull(composeView)
-        check(view.parent != null)
+        check(this.view().parent != null)
         // Explicit parentContext permits this before a native window has dispatched attachment.
         // If an earlier creation failed, createComposition retries rather than trusting the parent.
         view.createComposition()
@@ -211,6 +222,7 @@ class ComposeHomeBar private constructor(
         closing = true
         resources.beginClose()
         val view = composeView
+        val mount = hostView ?: view
         var failure: Throwable? = null
         fun attempt(action: () -> Unit) {
             try { action() } catch (problem: Throwable) {
@@ -233,15 +245,15 @@ class ComposeHomeBar private constructor(
             viewModelStore.clear()
             storesCleared = true
         }
-        attempt { (view?.parent as? ViewGroup)?.removeView(view) }
+        attempt { (mount?.parent as? ViewGroup)?.removeView(mount) }
         // Failed disposal or still-running coroutine children can retain graphics; keep permits.
         val engineTerminated = compositionEngine?.cleanupComplete() != false
-        if (compositionDisposed && view?.parent == null && engineTerminated) attempt { resources.close() }
+        if (compositionDisposed && mount?.parent == null && engineTerminated) attempt { resources.close() }
         failure?.let { throw it }
         // Normal coroutine cancellation may finish asynchronously. The completion signal retries
         // this same renderer; it must not fail/reinstall another live window in the meantime.
         if (!engineTerminated) return
-        check(compositionDisposed && lifecycleDestroyed && storesCleared && view?.parent == null) {
+        check(compositionDisposed && lifecycleDestroyed && storesCleared && mount?.parent == null) {
             "Home bar renderer cleanup incomplete"
         }
         // view() remains usable for the runtime's final parent/identity check after close().
