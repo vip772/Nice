@@ -92,7 +92,7 @@ import java.lang.reflect.Method
 
 /** A session-owned renderer. Runtime owns host navigation and forwards the real lifecycle. */
 class ComposeHomeBar private constructor(
-    activity: Activity,
+    private val activity: Activity,
     private val pager: View,
     private val tabs: List<HomeBarUi.Tab>,
     configuration: HomeBarUi.Configuration,
@@ -135,7 +135,7 @@ class ComposeHomeBar private constructor(
             val view = ComposeView(activity)
             // Retain the view before allocating or installing content so partial setup is retryable.
             composeView = view
-            resources.ensureGraphics(pager, configuration, tabs.size)
+            resources.ensureGraphics(pager, activity, tabs.size)
             val moduleResources = activity.createPackageContext("com.nice.mm", 0).resources
             val engine = HomeBarCompositionEngine(
                 AndroidUiDispatcher.CurrentThread,
@@ -200,7 +200,7 @@ class ComposeHomeBar private constructor(
     override fun configure(configuration: HomeBarUi.Configuration) {
         requireMainThread()
         if (closing || !callbacks.active()) return
-        resources.ensureGraphics(pager, configuration, tabs.size)
+        resources.ensureGraphics(pager, activity, tabs.size)
         theme = MonetUiTheme.snapshot()
         this.configuration = configuration
     }

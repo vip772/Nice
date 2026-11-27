@@ -1225,6 +1225,9 @@ public final class HomeBarRuntimeChecks {
                 // Native hierarchy already created before the module's install callback.
                 // Deliberately bypass the not-yet-installed native-create interception.
                 onMain(() -> mainTab.d());
+                activity.metrics.bounds = new android.graphics.Rect(0, 0, 1440, 3120);
+                pager(mainTab).layout(0, 0, 0, 0);
+                com.nice.mm.host.homebar.ComposeHomeBar.useAppGraphics = true;
                 pager(mainTab).attached = attached;
                 check(pager(mainTab).isAttachedToWindow() == attached, "Explicit platform attachment flag matches scenario");
                 fixture.enableOnWorker();
@@ -1237,6 +1240,16 @@ public final class HomeBarRuntimeChecks {
                                 && bottom(mainTab).getVisibility() == android.view.View.GONE
                                 && bottom(mainTab).getChildCount() == 0,
                         "STARTED recovers existing native hierarchy before RESUMED or attachment");
+                onMain(() -> {
+                    var source = pager(mainTab);
+                    source.layout(0, 0, 1440, 3120);
+                    check(bar.graphics.checkSource(source.getWidth(), source.getHeight()),
+                            "First full pager frame must not retire the installed window");
+                });
+                Handler.drain();
+                check(bar.callbacks.active() && fixture.errors.isEmpty() && bar.closeCalls == 0
+                                && bottom(mainTab).getVisibility() == android.view.View.GONE,
+                        "First layout keeps floating navigation without menu, config refresh or resume");
                 int hooks = HOOKS.size();
                 onMain(() -> {fixture.application.start(activity);fixture.application.resume(activity);});
                 Handler.drain();

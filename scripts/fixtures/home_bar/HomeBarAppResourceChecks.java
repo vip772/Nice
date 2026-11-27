@@ -1,6 +1,9 @@
 package com.nice.mm.runtime;
 
+import android.app.Activity;
 import android.app.Application;
+import android.graphics.Rect;
+import android.os.Build;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.util.DisplayMetrics;
@@ -34,6 +37,8 @@ public final class HomeBarAppResourceChecks {
         byteRefusalReturnsEntry();
         partialIconFailureReleasesEarlierBitmaps();
         largeViewportRefusesBeforeAllocation();
+        coldWindowAdmission();
+        legacyAndMultiWindowAdmission();
         configureDoesNotChargeAgain();
         System.out.println("PASS actual app RenderResources + HomeBarRenderResources/ResourceBudget: "
                 + "two graphics plus both windows' old/new icon groups peak at 34 entries, "
@@ -46,8 +51,8 @@ public final class HomeBarAppResourceChecks {
         RenderResources first = harness.renderer(), second = harness.renderer();
         try {
             View source = viewport(1080, 2400, 3f);
-            first.ensureGraphics(source, configuration(true, true, true, 8, 100), 4);
-            second.ensureGraphics(source, configuration(true, true, true, 8, 100), 4);
+            first.ensureGraphics(source, harness.activity, 4);
+            second.ensureGraphics(source, harness.activity, 4);
             check(harness.entries.used() == 2, "both real app graphics estimates reserve one entry each");
             long graphicsBytes = harness.bytes.used();
             List<Bitmap> firstOld = nativeIconGroup(first, harness);
@@ -164,9 +169,9 @@ public final class HomeBarAppResourceChecks {
         try {
             // The source plane alone exceeds 136 MiB; ensureGraphics reserves before creating any layer.
             rejected(() -> renderer.ensureGraphics(viewport(8192, 8192, 3f),
-                    configuration(true, true, true, 40, 150), 4));
+                    harness.activity, 4));
             harness.empty("oversized source rejection rolls back the temporary entry");
-            renderer.ensureGraphics(viewport(1080, 2400, 3f), configuration(true, true, true, 8, 100), 4);
+            renderer.ensureGraphics(viewport(1080, 2400, 3f), harness.activity, 4);
             check(harness.entries.used() == 1 && harness.bytes.used() > 0,
                     "a refused graphics estimate leaves the same real renderer able to admit a valid viewport");
         } finally {
@@ -175,24 +180,42 @@ public final class HomeBarAppResourceChecks {
         harness.empty("large viewport rejection");
     }
 
+    /** Same Activity allocation must survive its first edge-to-edge layout, without a resume/reinstall. */
+    private static void coldWindowAdmission() throws Exception {
+        long settledCharge = 0;
+        for (int initialHeight : new int[] {3120, 0, 2872}) {
+            Harness harness = new Harness(BUDGET.cacheBytes(), BUDGET.cacheEntries());
+            harness.activity.metrics.bounds = new Rect(0, 0, 1440, 3120);
+            RenderResources cold = harness.renderer();
+            View source = viewport(1440, 2992, 3.75f);
+            source.layout(0, 0, initialHeight == 0 ? 0 : 1440, initialHeight);
+            try {
+                cold.ensureGraphics(source, harness.activity, 4);
+                long admitted = harness.bytes.used();
+                source.layout(0, 0, 1440, 3120);
+                check(cold.checkSource(source.getWidth(), source.getHeight()) && harness.failures.isEmpty(),
+                        "First full-window layout rejected after early app-bounds admission; no menu/resume");
+                if (initialHeight == 3120) settledCharge = admitted;
+                check(admitted == settledCharge && harness.entries.used() == 1 && harness.bytes.used() == admitted,
+                        "First frame uses the original charged graphics reservation");
+            } finally { cold.close(); harness.close(); }
+            harness.empty("cold full-window close");
+        }
+    }
+
     private static void configureDoesNotChargeAgain() throws Exception {
         Harness harness = new Harness(BUDGET.cacheBytes(), BUDGET.cacheEntries());
         RenderResources renderer = harness.renderer();
         try {
             View source = viewport(1080, 2400, 3f);
-            renderer.ensureGraphics(source, configuration(true, true, false, 8, 100), 4);
+            renderer.ensureGraphics(source, harness.activity, 4);
             long bytes = harness.bytes.used();
-            for (int scale = 50; scale <= 150; scale += 5) {
-                for (int radius = 0; radius <= 40; radius++) {
-                    renderer.ensureGraphics(source, configuration(scale % 10 == 0,
-                            radius % 2 == 0, radius % 3 == 0, radius, scale), 4);
-                }
-            }
+            for (int update = 0; update < 20; update++) renderer.ensureGraphics(source, harness.activity, 4);
             source.layout(0, 0, 2400, 1080);
-            renderer.ensureGraphics(source, configuration(true, true, true, 40, 150), 4);
+            renderer.ensureGraphics(source, harness.activity, 4);
             check(harness.entries.used() == 1 && harness.bytes.used() == bytes
-                            && harness.central.outstanding() == 1,
-                    "all supported appearance values and rotation reuse the admitted app estimate");
+                            && harness.central.outstanding() == 1 && harness.activity.windowReads == 1,
+                    "configuration updates and rotation reuse the window estimate without querying bounds again");
             check(!renderer.checkSource(8192, 8192) && !renderer.checkSource(8192, 8192)
                             && harness.failures.size() == 1
                             && harness.failures.get(0) instanceof RejectedExecutionException,
@@ -206,10 +229,31 @@ public final class HomeBarAppResourceChecks {
         harness.empty("configuration reuse and late-source refusal");
     }
 
-    private static HomeBarUi.Configuration configuration(boolean floating, boolean backdrop, boolean nativeIcons,
-                                                          int radius, int scale) {
-        return new HomeBarUi.Configuration(floating, true, backdrop, true, false, nativeIcons,
-                radius, scale);
+    private static void legacyAndMultiWindowAdmission() throws Exception {
+        int sdk = Build.VERSION.SDK_INT;
+        try {
+            for (int api : new int[] {29, 36}) for (boolean multi : new boolean[] {false, true})
+                for (boolean measured : new boolean[] {false, true}) {
+                Build.VERSION.SDK_INT = api;
+                Harness harness = new Harness(BUDGET.cacheBytes(), BUDGET.cacheEntries());
+                Activity host = harness.activity;
+                host.multiWindow = multi;
+                host.metrics.bounds = multi ? new Rect(100, 200, 820, 1760) : new Rect(0, 0, 1440, 3120);
+                int w = multi ? 720 : 1440, h = multi ? 1560 : 3120;
+                host.getWindow().getDecorView().layout(0, 0, measured ? w : 0, measured ? h : 0);
+                View source = viewport(multi ? 720 : 1440, multi ? 1560 : 2992, 3.75f);
+                source.layout(0, 0, 0, 0);
+                try (RenderResources renderer = harness.renderer()) {
+                    renderer.ensureGraphics(source, host, 4);
+                    check(renderer.checkSource(multi ? 720 : 1440, multi ? 1560 : 3120), "first window frame");
+                    if (multi) check(!renderer.checkSource(1440, 3120), "split window must not reserve a physical display");
+                    check(host.windowReads == (api >= 30 ? 1 : 0) && host.display.reads == (api < 30 && !multi && !measured ? 1 : 0),
+                            "window API floor and pre-R split-window isolation");
+                } finally { harness.close(); }
+                harness.empty("window bounds release");
+            }
+        } finally { Build.VERSION.SDK_INT = sdk; }
+        System.out.println("PASS cold and settled pager admission, exact window charge, legacy and split-window bounds");
     }
 
     /** Only platform metrics and dimensions are faked; the production allocator computes every byte. */
@@ -234,6 +278,7 @@ public final class HomeBarAppResourceChecks {
     }
 
     private static final class Harness implements HomeBarUi.Callbacks, AutoCloseable {
+        final Activity activity = new Activity();
         final ResourceBudget bytes, entries;
         final HomeBarRenderResources central;
         final List<Throwable> failures = new ArrayList<>();

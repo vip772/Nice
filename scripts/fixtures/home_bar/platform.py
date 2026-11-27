@@ -23,6 +23,24 @@ def extend(fixtures):
     result["android/util/DisplayMetrics.java"] = """package android.util;
 public class DisplayMetrics {public float density=1,scaledDensity=1;public int widthPixels=1080,heightPixels=2400;}"""
 
+    result["android/view/WindowMetrics.java"] = """package android.view;
+public class WindowMetrics { public android.graphics.Rect bounds=new android.graphics.Rect(0,0,1080,2400);
+ public android.graphics.Rect getBounds(){return bounds;} }"""
+    result["android/view/Display.java"] = """package android.view;
+public class Display { public int width=1440,height=3120,reads;
+ public void getRealMetrics(android.util.DisplayMetrics out){reads++;out.widthPixels=width;out.heightPixels=height;} }"""
+    result["android/view/WindowManager.java"] = """package android.view;
+public interface WindowManager { WindowMetrics getCurrentWindowMetrics(); Display getDefaultDisplay(); }"""
+    add("android/app/Activity.java", """
+ public final android.view.WindowMetrics metrics=new android.view.WindowMetrics();
+ public final android.view.Display display=new android.view.Display();
+ public boolean multiWindow; public int windowReads;
+ public boolean isInMultiWindowMode(){return multiWindow;}
+ public android.view.WindowManager getWindowManager(){return new android.view.WindowManager(){
+  public android.view.WindowMetrics getCurrentWindowMetrics(){windowReads++;return metrics;}
+  public android.view.Display getDefaultDisplay(){return display;}
+ };}
+""")
     activity = result["android/app/Activity.java"]
     at = activity.rfind("}")
     result["android/app/Activity.java"] = activity[:at] + "public boolean windowFocus=true;public boolean hasWindowFocus(){return windowFocus;}" + activity[at:]
@@ -212,11 +230,13 @@ public class MainTabUI$TabsAdapter extends androidx.fragment.app.e2 {
 import android.app.Activity;import android.view.View;import android.widget.FrameLayout;import com.nice.mm.runtime.host.homebar.HomeBarUi;import java.util.List;
 public final class ComposeHomeBar {
  public static final java.util.List<Renderer> created=new java.util.ArrayList<>();
- public static boolean failMountOnce,failAttachAfterWriteOnce,failReserveOnce;public static Runnable reenterPositionOnce;
- public static Renderer create(Activity activity,View pager,List<HomeBarUi.Tab> tabs,HomeBarUi.Configuration config,HomeBarUi.State state,HomeBarUi.Callbacks callbacks)throws Exception{if(failReserveOnce){failReserveOnce=false;callbacks.reserve(136L*1024*1024);throw new AssertionError("Expected home-bar graphics reservation refusal");}Renderer renderer=new Renderer(activity,tabs,config,state,callbacks);renderer.charge=callbacks.reserve(256);created.add(renderer);return renderer;}
- public static void reset(){created.clear();failMountOnce=false;failAttachAfterWriteOnce=false;reenterPositionOnce=null;}
+ public static boolean useAppGraphics,failMountOnce,failAttachAfterWriteOnce,failReserveOnce;public static Runnable reenterPositionOnce;
+ public static Renderer create(Activity activity,View pager,List<HomeBarUi.Tab> tabs,HomeBarUi.Configuration config,HomeBarUi.State state,HomeBarUi.Callbacks callbacks)throws Exception{if(failReserveOnce){failReserveOnce=false;callbacks.reserve(136L*1024*1024);throw new AssertionError("Expected home-bar graphics reservation refusal");}Renderer renderer=new Renderer(activity,tabs,config,state,callbacks);if (useAppGraphics) {
+   renderer.graphics=new RenderResources(callbacks);renderer.graphics.ensureGraphics(pager,activity,tabs.size());renderer.charge=renderer.graphics;
+  } else renderer.charge=callbacks.reserve(256);created.add(renderer);return renderer;}
+ public static void reset(){created.clear();useAppGraphics=false;failMountOnce=false;failAttachAfterWriteOnce=false;reenterPositionOnce=null;}
  public static final class Renderer implements HomeBarUi {
-  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,closeCalls,mountedCalls,nativeChildrenAtFailedMount=-1,nativeVisibilityAtFailedMount=-1;public boolean closed,failCloseOnce,throwCloseOnce,compositionReady,deferCloseUntilSignal;public AutoCloseable charge;
+  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,closeCalls,mountedCalls,nativeChildrenAtFailedMount=-1,nativeVisibilityAtFailedMount=-1;public boolean closed,failCloseOnce,throwCloseOnce,compositionReady,deferCloseUntilSignal;public AutoCloseable charge;public RenderResources graphics;
   Renderer(Activity a,List<Tab> t,Configuration c,State s,Callbacks cb){activity=a;tabs=List.copyOf(t);configuration=c;state=s;callbacks=cb;view=new FrameLayout(a){
    @Override public void parent(android.view.ViewParent value){super.parent(value);if(value!=null&&failAttachAfterWriteOnce){failAttachAfterWriteOnce=false;throw new IllegalStateException("Compose attach after parent write fixture");}}
   };}

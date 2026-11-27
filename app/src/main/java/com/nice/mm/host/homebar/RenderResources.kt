@@ -1,6 +1,10 @@
 package com.nice.mm.host.homebar
 
+import android.app.Activity
 import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.Build
+import android.util.DisplayMetrics
 import android.view.View
 import com.nice.mm.runtime.host.homebar.HomeBarUi
 import kotlin.math.ceil
@@ -44,7 +48,20 @@ class RenderResources(private val callbacks: HomeBarUi.Callbacks) : AutoCloseabl
         failure?.let { throw it }
     }
 
-    fun ensureGraphics(source: View, configuration: HomeBarUi.Configuration, count: Int) {
+    /** Pre-R has no WindowMetrics. Prefer a measured decor; never charge the whole display
+     * to an unmeasured multi-window Activity. */
+    @Suppress("DEPRECATION")
+    private fun windowBounds(activity: Activity, metrics: DisplayMetrics): Rect {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return activity.windowManager.currentWindowMetrics.bounds
+        val decor = activity.window.decorView
+        if (decor.width > 0 && decor.height > 0) return Rect(0, 0, decor.width, decor.height)
+        val legacy = if (activity.isInMultiWindowMode) metrics else DisplayMetrics().also {
+            activity.windowManager.defaultDisplay.getRealMetrics(it)
+        }
+        return Rect(0, 0, legacy.widthPixels, legacy.heightPixels)
+    }
+
+    fun ensureGraphics(source: View, activity: Activity, count: Int) {
         check(active()) { "Home bar renderer is no longer active" }
         if (graphicsBytes != 0L) {
             checkSource(source.width, source.height)
@@ -52,8 +69,10 @@ class RenderResources(private val callbacks: HomeBarUi.Callbacks) : AutoCloseabl
         }
         val metrics = source.resources.displayMetrics
         val density = metrics.density * 1.5f // The source's full supported scale range, once/session.
-        sourcePixels = maxOf(source.width.toLong() * source.height,
-            metrics.widthPixels.toLong() * metrics.heightPixels)
+        // App display metrics may exclude system bars. Hiding native tabs requests a new
+        // layout; the first edge-to-edge pager can fill the window even if it is still 0x0 now.
+        val window = windowBounds(activity, metrics)
+        val sourceCapacity = maxOf(source.width.toLong() * source.height, window.width().toLong() * window.height())
         val width = ceil((count * 76f + 8f) * density).toLong()
         val height = ceil(64f * density).toLong()
         val blurNode = blurNodeBytes(width, height, density)
@@ -73,11 +92,12 @@ class RenderResources(private val callbacks: HomeBarUi.Callbacks) : AutoCloseabl
         val overlayHeight = height + ceil(12f * metrics.density).toLong() +
             maxOf(source.rootWindowInsets?.systemWindowInsetBottom ?: 0, ceil(48f * metrics.density).toInt())
         // A surviving Activity may rotate; reserve the overlay's wider orientation too.
-        val viewportEdge = maxOf(source.width, source.height, metrics.widthPixels, metrics.heightPixels).toLong()
+        val viewportEdge = maxOf(source.width, source.height, window.width(), window.height()).toLong()
         val overlay = plane(maxOf(width, viewportEdge), overlayHeight)
-        val bytes = sourcePixels * 4L + 2 * blurNode + pill + tabs + shadow + tintedAlpha + layouts + transforms + overlay
+        val bytes = sourceCapacity * 4L + 2 * blurNode + pill + tabs + shadow + tintedAlpha + layouts + transforms + overlay
         val lease = callbacks.reserve(bytes)
         allocations += Allocation(lease)
+        sourcePixels = sourceCapacity
         graphicsBytes = bytes
     }
 
