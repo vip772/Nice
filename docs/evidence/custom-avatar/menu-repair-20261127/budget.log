@@ -1,0 +1,13 @@
+features=37
+modifyingTargets=430
+handles=1075
+ownedHandles=430
+observations=32
+taskSlots=60
+cacheEntries=21795
+cacheBytes=437878784
+capabilityLeases=47
+afterTargets=208
+scopedTargets=4
+avatar=FeatureBudget[modifyingTargets=11, handles=24, ownedHandles=8, observations=0, taskSlots=2, cacheEntries=2, cacheBytes=54525952, capabilityLeases=2, afterTargets=1, scopedTargets=0]
+cacheLimit=438304768

@@ -24,7 +24,8 @@ internal class AvatarMenu(
     private val resources: AvatarResources
 ) : AutoCloseable {
     @Volatile private var closed = false
-    @Volatile private var eligible: Set<String> = emptySet()
+    private data class Snapshot(val ids: Set<String>, val complete: Boolean, val checkedTarget: String? = null)
+    @Volatile private var snapshot = Snapshot(emptySet(), false)
     private val refreshing = AtomicBoolean()
     private data class Binding(val id: String, val activity: WeakReference<Activity>)
     private val byItem = AvatarWeakMap<MenuItem, Binding>(4)
@@ -40,7 +41,8 @@ internal class AvatarMenu(
         val db = requireNotNull(directory).databaseIdentity()
         account = WeakReference(db)
         query = HostReflection.findMethod(db.javaClass, "B", String::class.java, Array<String>::class.java)
-        reload()
+        // Contact availability is a menu concern, not a prerequisite for avatar rendering.
+        reloadSafely(null)
         val owner = Class.forName("com.tencent.mm.ui.conversation.s3", false, application.classLoader)
         val idField = owner.getDeclaredField("g").apply { check(type == String::class.java); isAccessible = true }
         val activityField = owner.getDeclaredField("f").apply { check(type == Activity::class.java); isAccessible = true }
@@ -94,7 +96,7 @@ internal class AvatarMenu(
         currentMenu = WeakReference(menu)
         currentTarget = Binding(id, WeakReference(activity))
         menu.removeItem(ITEM_ID)
-        if (id !in eligible) return
+        if (id !in snapshot.ids) return
         val group = if (menu.size() == 0) 0 else menu.getItem(0).groupId
         val item = menu.add(group, ITEM_ID, 0, "设置自定义头像")
         moveToFront(menu, item)
@@ -102,50 +104,89 @@ internal class AvatarMenu(
     }
     private fun refresh() {
         if (!active() || !refreshing.compareAndSet(false, true)) return
+        val target = currentTarget?.id // Copy only the identity into the worker, never host UI objects.
         try {
             feature.submit {
-                try { if (active()) reload() }
-                catch (error: Exception) { publish(emptySet()); feature.report(error) }
-                finally { refreshing.set(false) }
+                try { if (active()) reloadSafely(target) }
+                finally {
+                    refreshing.set(false)
+                    updateMenu() // A menu opened during this query may need its own bounded lookup.
+                }
             }
         } catch (error: Exception) { refreshing.set(false); feature.report(error) }
     }
-    private fun reload() {
+    private fun reloadSafely(target: String?) {
+        try { reload(target) }
+        catch (error: Exception) {
+            publish(Snapshot(emptySet(), false, target))
+            feature.report(error)
+        }
+    }
+    private fun reload(target: String?) {
         HostEnvironment.requireWorker()
         val current = requireNotNull(directory).databaseIdentity()
-        if (current !== account?.get()) { eligible = emptySet(); feature.requestReinstallation(); return }
-        // Same WeChatContactApi.isFriend query; groups require getContact existence and suffix only.
-        val sql = "SELECT substr(r.username,1,513) FROM rcontact r WHERE " +
-            "(r.verifyFlag=0 AND (r.type & 1)!=0 AND (r.type & 8)=0 AND (r.type & 32)=0 " +
-            "AND r.username NOT LIKE '%chatroom' AND (r.encryptUsername!='' OR r.username=(SELECT value FROM userinfo WHERE id=2))) " +
-            "OR r.username LIKE '%@chatroom' OR r.username LIKE '%@im.chatroom' ORDER BY r.username LIMIT 4097"
+        if (current !== account?.get()) {
+            publish(Snapshot(emptySet(), true))
+            feature.requestReinstallation()
+            return
+        }
         val next = LinkedHashSet<String>()
         var chars = 0
-        (HostReflection.invoke(requireNotNull(query), current, sql, emptyArray<String>()) as? Cursor)?.use { cursor ->
+        var scanned = 0
+        var complete = true
+        (HostReflection.invoke(requireNotNull(query), current, SNAPSHOT_SQL, emptyArray<String>()) as? Cursor)?.use { cursor ->
             while (cursor.moveToNext()) {
-                check(active()) { "Avatar menu generation closed" }
+                if (!active()) return
+                if (++scanned > MAX_IDS) { complete = false; break }
                 val id = cursor.getString(0)
-                check(S.validId(id) && next.size < 4096 && chars + id.length <= 512 * 1024) {
-                    "Avatar menu identity capacity"
-                }
+                if (!S.validId(id) || id in next) continue
+                if (chars + id.length > MAX_CHARS) { complete = false; break }
                 chars += id.length
                 next.add(id)
             }
-        } ?: error("Avatar menu contacts unavailable")
-        publish(next)
+        } ?: throw MenuContactsUnavailable()
+        // A bounded snapshot is an optimization, never an account-size eligibility limit.
+        if (!complete && target != null && target !in next) {
+            val found = (HostReflection.invoke(requireNotNull(query), current, TARGET_SQL, arrayOf(target)) as? Cursor)?.use {
+                it.moveToFirst() && it.getString(0) == target
+            } ?: throw MenuContactsUnavailable()
+            if (found) {
+                val iterator = next.iterator()
+                while (next.size >= MAX_IDS || chars + target.length > MAX_CHARS) {
+                    chars -= iterator.next().length
+                    iterator.remove()
+                }
+                next.add(target)
+            }
+        }
+        if (!active()) return
+        if (requireNotNull(directory).databaseIdentity() !== current) {
+            publish(Snapshot(emptySet(), true))
+            feature.requestReinstallation()
+            return
+        }
+        publish(Snapshot(next, complete, target))
     }
-    private fun publish(next: Set<String>) {
-        if (active() && eligible != next) {
-            eligible = next.toSet()
-            // A newly added/deleted contact must update the menu already on screen, not
-            // require a second long press. The queued action retains no host UI objects.
-            resources.update("menu") {
-                if (active()) {
-                    val menu = currentMenu.get()
-                    val target = currentTarget
-                    val activity = target?.activity?.get()
-                    if (menu != null && target != null && activity != null &&
-                        !activity.isFinishing && !activity.isDestroyed) add(menu, activity, target.id)
+    private fun publish(next: Snapshot) {
+        if (active() && snapshot != next) {
+            snapshot = next
+            updateMenu()
+        }
+    }
+    private fun updateMenu() {
+        // Reuse one coalesced main-thread slot; a changed target is queried at most once per refresh.
+        resources.update("menu") {
+            if (active()) {
+                val menu = currentMenu.get()
+                val target = currentTarget
+                val activity = target?.activity?.get()
+                if (menu != null && target != null && activity != null &&
+                    !activity.isFinishing && !activity.isDestroyed) {
+                    val current = snapshot
+                    val hasOwnedItem = synchronized(byItem) { byItem.isNotEmpty() }
+                    // Native selection may retain the actual MenuItem across a refresh/dismissal.
+                    if ((target.id in current.ids) != hasOwnedItem) add(menu, activity, target.id)
+                    if (!current.complete && target.id !in current.ids && current.checkedTarget != target.id) refresh()
                 }
             }
         }
@@ -176,7 +217,20 @@ internal class AvatarMenu(
         currentMenu.clear()
         currentTarget = null
         synchronized(byItem) { byItem.clear() }
-        eligible = emptySet(); directory = null; account?.clear(); query = null
+        snapshot = Snapshot(emptySet(), false); directory = null; account?.clear(); query = null
     }
-    companion object { private const val ITEM_ID = 0x7A1001 }
+    private class MenuContactsUnavailable : IllegalStateException()
+    companion object {
+        private const val ITEM_ID = 0x7A1001
+        private const val MAX_IDS = 4096
+        private const val MAX_CHARS = 512 * 1024
+        // Same source isFriend predicate; group eligibility requires an existing rcontact row.
+        private const val ELIGIBILITY_SQL = "(r.verifyFlag=0 AND (r.type & 1)!=0 AND (r.type & 8)=0 AND (r.type & 32)=0 " +
+            "AND r.username NOT LIKE '%chatroom' AND (r.encryptUsername!='' OR r.username=(SELECT value FROM userinfo WHERE id=2))) " +
+            "OR r.username LIKE '%@chatroom' OR r.username LIKE '%@im.chatroom'"
+        private const val SNAPSHOT_SQL = "SELECT substr(r.username,1,513) FROM rcontact r WHERE (" +
+            ELIGIBILITY_SQL + ") ORDER BY r.username LIMIT 4097"
+        private const val TARGET_SQL = "SELECT substr(r.username,1,513) FROM rcontact r WHERE r.username=? AND (" +
+            ELIGIBILITY_SQL + ") LIMIT 1"
+    }
 }

@@ -59,7 +59,8 @@ internal fun CustomAvatarPage(model: SettingsModel, route: String, navigate: (St
     if (route == S.GROUP_ROUTE) {
         Text(CustomAvatarNavigation.GROUP_TITLE, style = MaterialTheme.typography.headlineSmall)
         OutlinedCard(onClick = { navigate(S.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
                 Text(S.TITLE, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.titleMedium)
                 Switch(checked = model.value(S.ENABLED), enabled = !model.busy,
                     onCheckedChange = { model.update(S.ENABLED, it) })

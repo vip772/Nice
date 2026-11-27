@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: menu cursor unavailable must not roll back avatar feature
+	at com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)
+	at com.nice.mm.runtime.AvatarMenuChecks.startupFailure(AvatarMenuChecks.java:71)
+	at com.nice.mm.runtime.AvatarMenuChecks.main(AvatarMenuChecks.java:124)

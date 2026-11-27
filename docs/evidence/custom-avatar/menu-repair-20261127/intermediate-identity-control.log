@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: unchanged first refresh preserves the exact native MenuItem identity
+	at com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)
+	at com.nice.mm.runtime.AvatarMenuChecks.stableMenuIdentity(AvatarMenuChecks.java:183)
+	at com.nice.mm.runtime.AvatarMenuChecks.main(AvatarMenuChecks.java:199)

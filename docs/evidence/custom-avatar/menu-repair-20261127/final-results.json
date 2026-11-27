@@ -1,0 +1,161 @@
+{
+  "baseline": "9430470f9de4a3c8a4ae6a79c9ad7ff95263e08d",
+  "results": [
+    {
+      "name": "project",
+      "argv": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "restore",
+      "argv": [
+        "python3",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "sdk",
+      "entrypoint": "scripts/check_home_bar_ui.py",
+      "exitCode": 0,
+      "resolver": "unchanged dependency declarations and SHA256-verified offline dependency lock"
+    },
+    {
+      "name": "avatar",
+      "argv": [
+        "python3",
+        "scripts/check_custom_avatar.py",
+        "--reuse-sdk",
+        "/tmp/nice-avatar-menu-final-20261127"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "budget-compile",
+      "argv": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-avatar-menu-final-20261127/sdk",
+        "-d",
+        "/tmp/nice-avatar-menu-final-20261127",
+        "/tmp/nice-avatar-menu-final-20261127/BudgetReport.java"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "budget",
+      "argv": [
+        "java",
+        "-cp",
+        "/tmp/nice-avatar-menu-final-20261127:/tmp/nice-avatar-menu-final-20261127/sdk",
+        "BudgetReport"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "inputCount": 1388,
+  "changedInputs": [],
+  "dependencies": {
+    "/tmp/nice-homebar-sdk-deps/androidx/activity/activity/1.10.1/activity-1.10.1.aar": "b62b528c917de9be497eb6f88830197c20e9d21267c3916c613492e5ee837d4d",
+    "/tmp/nice-homebar-sdk-deps/androidx/activity/activity-compose/1.10.1/activity-compose-1.10.1.aar": "f89af1b26ccc834634387c857c2dd4f4654d37650890039c527c2fed07db6a61",
+    "/tmp/nice-homebar-sdk-deps/androidx/activity/activity-ktx/1.10.1/activity-ktx-1.10.1.aar": "f396f58dbd772c065b873696b74a3d4d087554b3766280e63b49b25dbb53ab16",
+    "/tmp/nice-homebar-sdk-deps/androidx/annotation/annotation-experimental/1.4.1/annotation-experimental-1.4.1.aar": "6bd4c7c7476f8260cd3bdbb81183583e93fc9f790c27dea7dc314181cbf87aa0",
+    "/tmp/nice-homebar-sdk-deps/androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.jar": "1e343917ebf27ba96fe4dc52b1cad7fd32b738fbc6355bb6cd5b3b305d7212d0",
+    "/tmp/nice-homebar-sdk-deps/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.jar": "65308a06b1c00ee186cb9e19321383f043b993813f1522c47f4a3e3303bdba41",
+    "/tmp/nice-homebar-sdk-deps/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.aar": "a1be5e0caa2b07623862af6ae21b3ab0718123245184d0e30dea81b53f990a47",
+    "/tmp/nice-homebar-sdk-deps/androidx/autofill/autofill/1.0.0/autofill-1.0.0.aar": "c9468f56e05006ea151a426c54957cd0799b8b83a579d2846dd22061f33e5ecd",
+    "/tmp/nice-homebar-sdk-deps/androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.jar": "70b35924e4babcdffa37d0e575ee039c56a2d97123342624c48b603233704341",
+    "/tmp/nice-homebar-sdk-deps/androidx/collection/collection-ktx/1.5.0/collection-ktx-1.5.0.jar": "939b4a8697640e77d83e4e8b4c4a9d18f8130198c5961194af8dd9db9dc7c353",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/animation/animation-android/1.12.1/animation-android-1.12.1.aar": "4a619ca869b9724e9cf6127ead53d8fb7dd8601a931c4006b15caf5bb3bf19f8",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/animation/animation-core-android/1.12.1/animation-core-android-1.12.1.aar": "29e26959b2c5645c53a42aa8302570bf8cc3644755d6ca97bf1028d08a665b97",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/foundation/foundation-android/1.12.1/foundation-android-1.12.1.aar": "444749ea7b5a563e530504b9035c87e47ed0fb62b9f7ba00e90af8aa81e6bfb8",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/foundation/foundation-layout-android/1.12.1/foundation-layout-android-1.12.1.aar": "274370a88621e001417e76c2d862ffad61ebc8ca2d9f151c7b60dd02d65ebe51",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/material/material-icons-core-android/1.7.8/material-icons-core-android-1.7.8.aar": "332c06b25e662cc417fb087e76b8faa5cb249f4992ffa3360084a3d4ab882284",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/material/material-icons-extended-android/1.7.8/material-icons-extended-android-1.7.8.aar": "64e86269f1106848981dd76f0046f81b46f3bd92efb22645de8fd044c0402b61",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/material/material-ripple-android/1.12.1/material-ripple-android-1.12.1.aar": "795d8742165875ee96383ca64ff4cd8bc12b83efb0918f68472e7c2f9d5826df",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/material3/material3-android/1.4.0/material3-android-1.4.0.aar": "3a37e8b36df3822fe1e6059f0f9fafda8800388860477624ac1b9422c418a36e",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/runtime/runtime-android/1.12.1/runtime-android-1.12.1.aar": "1701a61d06d2f6144f2cd8b015abbc5ad6952eacb70c24c208cdfd2bb188dde7",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/runtime/runtime-annotation-android/1.12.1/runtime-annotation-android-1.12.1.aar": "071d6200f5f34ffb5ce69cc19ee8db577c188832bb472779213d4633eca26565",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/runtime/runtime-retain-android/1.12.1/runtime-retain-android-1.12.1.aar": "6e32111eed0f67ef2ae70c2d9c83cb6bfb54095fe2fb2fdc800febd14d0d7a61",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/runtime/runtime-saveable-android/1.12.1/runtime-saveable-android-1.12.1.aar": "0c83d47820fbc8ffb6e3e49311ccd4755676d6f94bb8c6d8564ab4c799df8779",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/ui/ui-android/1.12.1/ui-android-1.12.1.aar": "3f1ae17e237d9dc0a2a0f42cb04b85b8de6e12f67adc5f5c12173fe31e501cb2",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/ui/ui-geometry-android/1.12.1/ui-geometry-android-1.12.1.aar": "09a23c76f5d52ea5ec61d4a78d4876940f0f033c975e5c604246f89a63532754",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/ui/ui-graphics-android/1.12.1/ui-graphics-android-1.12.1.aar": "1e6451f05ad569e306e7022b3c41d16aa75080bb2c99b59c4d67e7dbf6f428e7",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/ui/ui-text-android/1.12.1/ui-text-android-1.12.1.aar": "e710a5776966537df09a2e5c4ca1dacc14ca11d7b20a6af16c0e992ddd3aecd3",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/ui/ui-unit-android/1.12.1/ui-unit-android-1.12.1.aar": "97d2bf062395d981435bc8d571b1d5d75587a7f26f3444671b2287f233e18ae7",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/ui/ui-util-android/1.12.1/ui-util-android-1.12.1.aar": "cd47f06626c19a06086e16823a32e49e0a0c7d903451668da2f777d063507aa5",
+    "/tmp/nice-homebar-sdk-deps/androidx/concurrent/concurrent-futures/1.1.0/concurrent-futures-1.1.0.jar": "0ce067c514a0d1049d1bebdf709e344ed3266fe9744275682937cdcb13334e9e",
+    "/tmp/nice-homebar-sdk-deps/androidx/core/core/1.16.0/core-1.16.0.aar": "6bf03d39dbe3744acce227d3b697374c3625aae1025fbec8ad9fd7bd58bce431",
+    "/tmp/nice-homebar-sdk-deps/androidx/core/core-ktx/1.16.0/core-ktx-1.16.0.aar": "1766dbd82f64a12dcd359ecb6f15f3cf35db4d66d22961a7c51b2ffc6468314c",
+    "/tmp/nice-homebar-sdk-deps/androidx/core/core-viewtree/1.0.0/core-viewtree-1.0.0.aar": "dc1b678d58ebcf2bfa1587be68ff826694ce3d221251b9ef30d4d4b36297e6de",
+    "/tmp/nice-homebar-sdk-deps/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0.aar": "3584102fc49bf399c56e3b7be4bfe12000c46112320cd8cf85cc0a8f93f3e752",
+    "/tmp/nice-homebar-sdk-deps/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0.aar": "433febd3434a45667176c76a64f3f205ca6335a6b544c5b5d57f25a38a375242",
+    "/tmp/nice-homebar-sdk-deps/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1.aar": "8ca4032b6d79b351f0b59ad4b580eddbb9423e1652f7c958830687f1eee2ec03",
+    "/tmp/nice-homebar-sdk-deps/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.aar": "33193135a64fe21fa2c35eec6688f1a76e512606c0fc83dc1b689e37add7732a",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-common-java8/2.9.4/lifecycle-common-java8-2.9.4.jar": "497dd84de9f2fd46324f25f9a3af032d3a23d087e87af515c4b19435f6d6a651",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-common-jvm/2.9.4/lifecycle-common-jvm-2.9.4.jar": "37d89b2101f074ac6c260917dabb185607645ee200aa3018c7c5bde70edcf184",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-livedata-core/2.9.4/lifecycle-livedata-core-2.9.4.aar": "ea866f0c379d1f92837994010ab5ac0a5d5499dbab521efc71b3bc2b497d6ba4",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-process/2.9.4/lifecycle-process-2.9.4.aar": "4784b8d083c211e076d9115bfa1737f7e0f62b553e801cf50caa4400e34a95d6",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-runtime-android/2.9.4/lifecycle-runtime-android-2.9.4.aar": "86f16a1330eb23600ba90d0334b3e1db38d3a30c8b1efcd92ca21aa85afa8173",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-runtime-compose-android/2.9.4/lifecycle-runtime-compose-android-2.9.4.aar": "b6803f906a89fd85c77df343dd4aeeb349125ca79e12d55d68d4cf42f42231f6",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-runtime-ktx-android/2.9.4/lifecycle-runtime-ktx-android-2.9.4.aar": "970199c9ed1ac13d620aa8de7f8abbc28ce80653c3ce328d0ac2f15272b56e1b",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-viewmodel-android/2.9.4/lifecycle-viewmodel-android-2.9.4.aar": "4b236b2e504db5ca5d09334fef05aa8cdc31ee35a433c3aa4d0420efa9613332",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-viewmodel-ktx/2.9.4/lifecycle-viewmodel-ktx-2.9.4.aar": "b7d58bb86bb8e2ccc607d1f8570e714810f7cfb3feba37d375ff1646383435a1",
+    "/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-viewmodel-savedstate-android/2.9.4/lifecycle-viewmodel-savedstate-android-2.9.4.aar": "079441c43fa3ff8ea7a02df3b12eec483c3e57583f832cfaff663750527c1421",
+    "/tmp/nice-homebar-sdk-deps/androidx/profileinstaller/profileinstaller/1.4.0/profileinstaller-1.4.0.aar": "d502141fcce902430f62b674c32aecd0f75262e7ee2cd15c74adb617cd13130a",
+    "/tmp/nice-homebar-sdk-deps/androidx/savedstate/savedstate-android/1.3.2/savedstate-android-1.3.2.aar": "1e26f137705596d09d3f4f52559a29026d9a1a6688be7f1a948316a4f1e39b20",
+    "/tmp/nice-homebar-sdk-deps/androidx/savedstate/savedstate-compose-android/1.3.2/savedstate-compose-android-1.3.2.aar": "93426691f25441cc3179494b25f401a8a468aabbee4c40b90c0327413fd65523",
+    "/tmp/nice-homebar-sdk-deps/androidx/savedstate/savedstate-ktx/1.3.2/savedstate-ktx-1.3.2.aar": "1c300732ece8e9d0001fb19cc693b0f77f19e77cdf90ca5c4cd56d5e6951d02b",
+    "/tmp/nice-homebar-sdk-deps/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.aar": "e0a6329a371262fe4c450372b70fdaf33b769ef6917094723787cfce896b1dd3",
+    "/tmp/nice-homebar-sdk-deps/androidx/tracing/tracing/1.2.0/tracing-1.2.0.aar": "6faa90390d1fdbf0adb9a99bf99de67b94c6c6f35aea9510593a9d17973736a2",
+    "/tmp/nice-homebar-sdk-deps/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.aar": "57e8d93260d18d5b9007c9eed3c64ad159de90c8609ebfc74a347cbd514535a4",
+    "/tmp/nice-homebar-sdk-deps/androidx/window/window/1.5.0/window-1.5.0.aar": "5de2d48aa578402f46deb5294a955cee62f0c7d8c1840ef626fc7afb8abe22f9",
+    "/tmp/nice-homebar-sdk-deps/androidx/window/window-core-android/1.5.0/window-core-android-1.5.0.aar": "d0d50db0756194a6d49a66ad8dafd17b24b4c5fbd8379375056e2eb9bdfeaf22",
+    "/tmp/nice-homebar-sdk-deps/com/composables/icons-material-symbols-cmp-android/2.2.1/icons-material-symbols-cmp-android-2.2.1.aar": "a5c341f43de47db87501ce5a7fa3f774d1b982984f08c9e1dd4260da89a6d176",
+    "/tmp/nice-homebar-sdk-deps/com/composables/icons-material-symbols-outlined-cmp-android/2.2.1/icons-material-symbols-outlined-cmp-android-2.2.1.aar": "f4e6c42a5cbc44c88a323c5e894cb162f157def10a48859d4a1fe25c42e9b4df",
+    "/tmp/nice-homebar-sdk-deps/com/composables/icons-material-symbols-outlined-filled-cmp-android/2.2.1/icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar": "eda420a8000f8951dc0af19da60d19c1a53cc16d698a2383751be5afe8d4662e",
+    "/tmp/nice-homebar-sdk-deps/com/google/flatbuffers/flatbuffers-java/23.5.26/flatbuffers-java-23.5.26.jar": "8d10cac2ea9878896077ba437d76fdb1b9a07f55a863c560bb8a024b04103f8b",
+    "/tmp/nice-homebar-sdk-deps/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar": "e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069",
+    "/tmp/nice-homebar-sdk-deps/com/jakewharton/android/repackaged/dalvik-dx/9.0.0_r3/dalvik-dx-9.0.0_r3.jar": "b29c1c21e52ed6238cd3fed39d880a17ecf2360118604548cea8821be6801e1c",
+    "/tmp/nice-homebar-sdk-deps/com/linkedin/dexmaker/dexmaker/2.28.3/dexmaker-2.28.3.jar": "7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d",
+    "/tmp/nice-homebar-sdk-deps/dev/rikka/ndk/thirdparty/cxx/1.2.0/cxx-1.2.0.aar": "e5e4fdab7530f1ae5601c1458265e525f05bd43f885b691ee200d800fdd731f6",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.20/kotlin-build-tools-api-2.4.20.jar": "47a622dce7231b1916334b69a00bc1094adf6577e6492f9f06b3d9c2450fe459",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.20/kotlin-compiler-embeddable-2.4.20.jar": "cf97161430683fb9af96dc6a7017ffae1fe8737b80d12eee11f2fe3e76f8ded8",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.20/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar": "e6fc101fd0b8592911de57f96a75b09e0b6158eaccbc71ddd6ca82e05e0386a2",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.4.20/kotlin-daemon-embeddable-2.4.20.jar": "eef72cf8f17e6d98d33e5b7c7e1cab31a1cf5fc34084dd5e563e7b1f3ef53435",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-script-runtime/2.4.20/kotlin-script-runtime-2.4.20.jar": "fc5a19df78be445d84e8352e0d01098a6a8181324aa50c6f7bf850338e81e1b4",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.8.20/kotlin-stdlib-jdk7-1.8.20.jar": "af1ec40c3b951afdcc0c2a0173c7b81763c5281c2d5bafbf0a8544a24c5dcc0c",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.20/kotlin-stdlib-jdk8-1.8.20.jar": "e398b67977622718bf18ff99b739c7d9da060f33fb458a2e25203221c16af010",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.9.0/kotlinx-coroutines-android-1.9.0.jar": "bd783acd2f9738845d58380f46f45b5cde95d0cb03027d56725338b26bfc4d72",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar": "ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a",
+    "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.jar": "f0adde45864144475385cf4aa7e0b7feb27f61fcf9472665ed98cc971b06b1eb",
+    "/tmp/nice-homebar-sdk-deps/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+    "/tmp/nice-homebar-sdk-deps/org/luckypray/dexkit/2.0.1/dexkit-2.0.1.aar": "c893dfb39b3a3ed37fe02cc42af097cf90f2f117ccf970a8633c060e0fa03053",
+    "/tmp/nice-homebar-sdk-deps/top/yukonga/miuix/kmp/miuix-blur-android/0.9.4-rc01/miuix-blur-android-0.9.4-rc01.aar": "3b7dc0b530b575d3cf36a229cdeba65e8a7b1ee89b93cae250b328946fcb812a",
+    "/tmp/nice-homebar-sdk-deps/top/yukonga/miuix/kmp/miuix-shader-android/0.9.4-rc01/miuix-shader-android-0.9.4-rc01.aar": "a2febd9b7246db07b93cabc82afc26d1b5c1350e90e613fa9560cbff808cf787",
+    "/tmp/nice-homebar-sdk-deps/androidx/compose/compose-bom/2026.09.00/compose-bom-2026.09.00.pom": "74791c31313009659bd0bf09008bd514a163aa04452dd4cb82df2fb971c757c3",
+    "/tmp/nice-android37-sdk/android.jar": "bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177",
+    "/tmp/nice-stage2/api102.jar": "a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985"
+  },
+  "dependenciesUnchanged": true,
+  "finishedAt": "2026-11-27T13:19:42.446000+08:00",
+  "exitCode": 0,
+  "boundary": "Actual production code and real SDK/API102/Compose compilation; runtime Android/contact/native Hook transports are explicit JVM doubles; no AGP/R8, ART, pixels, notification delivery or device performance acceptance"
+}

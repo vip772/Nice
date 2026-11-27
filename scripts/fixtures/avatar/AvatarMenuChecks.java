@@ -22,9 +22,9 @@ public final class AvatarMenuChecks {
     private static final Method DISMISS;
     static {
         try {
-            CREATE = com.tencent.mm.ui.conversation.s3.class.getMethod("onCreateContextMenu", ContextMenu.class, View.class, ContextMenu.ContextMenuInfo.class);
-            CLICK = com.tencent.mm.ui.conversation.q3.class.getMethod("onMMMenuItemSelected", MenuItem.class, int.class);
-            DISMISS = com.tencent.mm.ui.conversation.s3.class.getMethod("onDismiss");
+            CREATE = com.tencent.mm.ui.conversation.s3.class.getDeclaredMethod("onCreateContextMenu", ContextMenu.class, View.class, ContextMenu.ContextMenuInfo.class);
+            CLICK = com.tencent.mm.ui.conversation.q3.class.getDeclaredMethod("onMMMenuItemSelected", MenuItem.class, int.class);
+            DISMISS = com.tencent.mm.ui.conversation.s3.class.getDeclaredMethod("onDismiss");
         } catch (Exception error) { throw new ExceptionInInitializerError(error); }
     }
     private static MenuItem item(int id, int group) {
@@ -38,6 +38,7 @@ public final class AvatarMenuChecks {
         });
     }
     private static final class Menu {
+        Activity activity; // Real ContextMenu/context retains its live Activity; not a production strong reference.
         final List<MenuItem> rows = new ArrayList<>();
         final MenuItem nativeRow = item(17, 3);
         final ContextMenu value = (ContextMenu) Proxy.newProxyInstance(AvatarMenuChecks.class.getClassLoader(), new Class<?>[]{ContextMenu.class}, (proxy, method, args) -> switch (method.getName()) {
@@ -57,10 +58,152 @@ public final class AvatarMenuChecks {
         var owner = new com.tencent.mm.ui.conversation.s3(); owner.g = id; owner.f = new Activity(); return owner;
     }
     private static void open(Run run, com.tencent.mm.ui.conversation.s3 owner, Menu menu) throws Throwable {
+        menu.activity = owner.f;
         invoke(CREATE, owner, new Object[]{menu.value, new View(APP), null}, true, 1, args -> null);
         run.settle();
     }
+    private static void resetDirectory() {
+        HostDirectory.rows = List.of("friend", "room@chatroom");
+        HostDirectory.nullCursor = false;
+        if (HostDirectory.queryRelease != null) HostDirectory.queryRelease.countDown();
+        HostDirectory.queryEntered = null; HostDirectory.queryRelease = null;
+        HostDirectory.fullQueries = 0; HostDirectory.targetQueries = 0; HostDirectory.closedCursors = 0;
+    }
+    private static void startupFailure() throws Throwable {
+        HostDirectory.nullCursor = true;
+        try (Run run = new Run()) {
+            run.enable(true);
+            check("ENABLED".equals(run.registry.states().get(ID)), "menu cursor unavailable must not roll back avatar feature");
+            check(!run.errors.isEmpty(), "initial menu query failure remains reported");
+            var view = image(); bind(run, view, "friend", .1f, args -> null);
+            check(view.getDrawable() != view.nativeImage, "legacy avatar remains effective during menu query failure");
+            var modern = worker(run, "friend", .1f, 0, new CustomAvatarChecks.ChattingScope());
+            var canvas = new android.graphics.Canvas();
+            invoke(draw(), modern, new Object[]{canvas}, true, 0, args -> null);
+            check(canvas.bitmapDraws == 1, "modern avatar remains effective during menu query failure");
+            Menu menu = new Menu(); var friend = owner("friend"); open(run, friend, menu);
+            check(menu.avatar() == null && menu.rows.contains(menu.nativeRow), "unavailable menu remains native-only");
+            resetDirectory(); run.errors.clear();
+            for (var callback : List.copyOf(APP.lifecycles)) callback.onActivityResumed(friend.f);
+            run.settle();
+            check(menu.avatar() != null, "initial query failure recovers current menu without reinstalling avatar feature");
+            java.lang.ref.Reference.reachabilityFence(friend); // Android retains a live Activity; this transport double must too.
+            run.healthy();
+        } finally { resetDirectory(); }
+    }
+    private static void snapshotBounds(Run run) throws Exception {
+        Object runtime = owned(run.feature, Class.forName("com.nice.mm.runtime.host.avatar.CustomAvatarRuntime"));
+        Object menu = field(runtime, "menu");
+        var ids = (java.util.Set<?>) field(field(menu, "snapshot"), "ids");
+        check(ids.size() <= 4096 && ids.stream().mapToInt(id -> ((String) id).length()).sum() <= 512 * 1024,
+            "fallback keeps the original snapshot count/text budget");
+    }
+    private static void boundedDirectory() throws Throwable {
+        var rows = new ArrayList<String>();
+        for (int index = 0; index < 4095; index++) rows.add(String.format("contact-%04d", index));
+        rows.add("friend"); HostDirectory.rows = rows;
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu menu = new Menu(); open(run, owner("friend"), menu);
+            check(menu.avatar() != null && HostDirectory.targetQueries == 0, "exactly 4096 contacts retain synchronous snapshot eligibility");
+        } finally { resetDirectory(); }
+        rows.add(0, "contact-extra-0"); rows.add(0, "contact-extra-1"); HostDirectory.rows = rows;
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu menu = new Menu(); open(run, owner("friend"), menu);
+            check(menu.avatar() != null, "friend beyond snapshot count limit retains menu eligibility");
+            snapshotBounds(run);
+            check(HostDirectory.targetQueries > 0, "overflow target uses bounded worker lookup");
+            HostDirectory.rows = List.of();
+            for (var callback : List.copyOf(APP.lifecycles)) callback.onActivityResumed(new Activity());
+            run.settle(); check(menu.avatar() == null, "overflow result removed after contact deletion");
+            run.healthy();
+        } finally { resetDirectory(); }
+        rows.clear();
+        for (int index = 0; index < 1024; index++) rows.add(String.format("long-%04d-", index) + "x".repeat(502));
+        HostDirectory.rows = rows;
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu menu = new Menu(); open(run, owner(rows.get(1023)), menu);
+            check(menu.avatar() != null && HostDirectory.targetQueries == 0, "exactly 512Ki UTF-16 units fit the snapshot");
+        } finally { resetDirectory(); }
+        rows.add("long-overflow-" + "x".repeat(498));
+        String last = rows.get(rows.size() - 1); HostDirectory.rows = rows;
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu menu = new Menu(); open(run, owner(last), menu);
+            check(menu.avatar() != null, "target beyond snapshot character limit retains menu eligibility");
+            snapshotBounds(run);
+            run.healthy();
+        } finally { resetDirectory(); }
+    }
+    private static void malformedDirectory() throws Throwable {
+        HostDirectory.rows = java.util.Arrays.asList(null, "", " bad ", "bad\nidentity", "x".repeat(513), "friend", "room@chatroom");
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu menu = new Menu(); open(run, owner("friend"), menu);
+            check(menu.avatar() != null, "malformed unrelated contact does not disable valid friend or avatar feature");
+            check(HostDirectory.closedCursors > 0, "menu cursors closed on every read");
+            run.healthy();
+        } finally { resetDirectory(); }
+    }
+    private static void changedTargetDuringQuery() throws Throwable {
+        var rows = new ArrayList<String>();
+        for (int index = 0; index < 4097; index++) rows.add(String.format("contact-%04d", index));
+        rows.add("late-a"); rows.add("late-b"); HostDirectory.rows = rows;
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu first = new Menu(); Menu second = new Menu();
+            var entered = new java.util.concurrent.CountDownLatch(1);
+            var release = new java.util.concurrent.CountDownLatch(1);
+            HostDirectory.queryEntered = entered; HostDirectory.queryRelease = release;
+            var firstOwner = owner("late-a"); first.activity = firstOwner.f;
+            var secondOwner = owner("late-b"); second.activity = secondOwner.f;
+            invoke(CREATE, firstOwner, new Object[]{first.value, new View(APP), null}, true, 1, args -> null);
+            try {
+                check(entered.await(10, java.util.concurrent.TimeUnit.SECONDS), "worker menu query entered");
+                invoke(CREATE, secondOwner, new Object[]{second.value, new View(APP), null}, true, 1, args -> null);
+            } finally { release.countDown(); }
+            run.settle();
+            check(first.avatar() == null && second.avatar() != null, "coalesced in-flight menu target change validates the current target without second long press");
+            run.healthy();
+            run.enable(false);
+            check(second.avatar() == null && Handler.pending() == 0, "changed-target menu and queued updates released on close");
+        } finally { resetDirectory(); }
+    }
+    private static void stableMenuIdentity() throws Throwable {
+        resetDirectory();
+        try (Run run = new Run()) {
+            run.enable(true); run.healthy();
+            Menu menu = new Menu(); var friend = owner("friend"); menu.activity = friend.f;
+            invoke(CREATE, friend, new Object[]{menu.value, new View(APP), null}, true, 1, args -> null);
+            MenuItem selected = menu.avatar();
+            check(selected != null, "preloaded friend has an immediate menu item");
+            run.settle();
+            check(menu.avatar() == selected, "unchanged first refresh preserves the exact native MenuItem identity");
+            for (int cycle = 0; cycle < 20; cycle++) {
+                for (var callback : List.copyOf(APP.lifecycles)) callback.onActivityResumed(friend.f);
+                run.settle();
+                check(menu.avatar() == selected, "unchanged resumed refresh preserves the selected menu item");
+            }
+            invoke(DISMISS, friend, new Object[]{}, true, 1, args -> null);
+            invoke(CLICK, new com.tencent.mm.ui.conversation.q3(), new Object[]{selected, 0}, true, 0, args -> null);
+            run.healthy();
+        } finally { resetDirectory(); }
+    }
+    public static void main(String[] args) throws Throwable {
+        switch (args[0]) {
+            case "startup" -> startupFailure();
+            case "capacity" -> boundedDirectory();
+            case "malformed" -> malformedDirectory();
+            case "identity" -> stableMenuIdentity();
+            default -> throw new AssertionError("unknown menu regression");
+        }
+        System.out.println("PASS menu regression " + args[0]);
+    }
     public static void run() throws Throwable {
+        startupFailure(); boundedDirectory(); malformedDirectory(); changedTargetDuringQuery(); stableMenuIdentity();
+        System.out.println("PASS menu startup null-cursor isolation/core-avatar continuity/recovery, count and text bounds with exact-target fallback, malformed rows and in-flight current-target replacement; transport/scheduling are JVM doubles");
         HostDirectory.rows = List.of("friend", "room@chatroom");
         try (Run run = new Run()) {
             run.enable(true);

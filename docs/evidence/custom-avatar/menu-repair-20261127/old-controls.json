@@ -1,0 +1,63 @@
+{
+  "baseline": "9430470f9de4a3c8a4ae6a79c9ad7ff95263e08d",
+  "sameSourceSdk": true,
+  "scope": "Current new regression tests against exact baseline production SDK classes; Android/contact transport explicit doubles",
+  "results": {
+    "startup": {
+      "exitCode": 1,
+      "argv": [
+        "java",
+        "-ea",
+        "-Dnice.install.files=/tmp/nice-avatar-menu-old-controls-20261127/files",
+        "-cp",
+        "/tmp/nice-avatar-menu-old-controls-20261127:/tmp/join-json-20240303.jar:/tmp/nice-avatar-integrated-20261127/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.AvatarMenuChecks",
+        "startup"
+      ],
+      "lastLines": [
+        "Exception in thread \"main\" java.lang.AssertionError: menu cursor unavailable must not roll back avatar feature",
+        "\tat com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)",
+        "\tat com.nice.mm.runtime.AvatarMenuChecks.startupFailure(AvatarMenuChecks.java:71)",
+        "\tat com.nice.mm.runtime.AvatarMenuChecks.main(AvatarMenuChecks.java:124)"
+      ]
+    },
+    "capacity": {
+      "exitCode": 1,
+      "argv": [
+        "java",
+        "-ea",
+        "-Dnice.install.files=/tmp/nice-avatar-menu-old-controls-20261127/files",
+        "-cp",
+        "/tmp/nice-avatar-menu-old-controls-20261127:/tmp/join-json-20240303.jar:/tmp/nice-avatar-integrated-20261127/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.AvatarMenuChecks",
+        "capacity"
+      ],
+      "lastLines": [
+        "Exception in thread \"main\" java.lang.AssertionError: no unexpected production error",
+        "\tat com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)",
+        "\tat com.nice.mm.runtime.CustomAvatarChecks$Run.healthy(CustomAvatarChecks.java:151)",
+        "\tat com.nice.mm.runtime.AvatarMenuChecks.boundedDirectory(AvatarMenuChecks.java:93)",
+        "\tat com.nice.mm.runtime.AvatarMenuChecks.main(AvatarMenuChecks.java:125)"
+      ]
+    },
+    "malformed": {
+      "exitCode": 1,
+      "argv": [
+        "java",
+        "-ea",
+        "-Dnice.install.files=/tmp/nice-avatar-menu-old-controls-20261127/files",
+        "-cp",
+        "/tmp/nice-avatar-menu-old-controls-20261127:/tmp/join-json-20240303.jar:/tmp/nice-avatar-integrated-20261127/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+        "com.nice.mm.runtime.AvatarMenuChecks",
+        "malformed"
+      ],
+      "lastLines": [
+        "Exception in thread \"main\" java.lang.AssertionError: no unexpected production error",
+        "\tat com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)",
+        "\tat com.nice.mm.runtime.CustomAvatarChecks$Run.healthy(CustomAvatarChecks.java:151)",
+        "\tat com.nice.mm.runtime.AvatarMenuChecks.malformedDirectory(AvatarMenuChecks.java:115)",
+        "\tat com.nice.mm.runtime.AvatarMenuChecks.main(AvatarMenuChecks.java:126)"
+      ]
+    }
+  }
+}

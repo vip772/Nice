@@ -30,6 +30,18 @@ def check_floating_rows():
     print('PASS all three compact floating rows retain independent switches and settings navigation')
 
 
+def check_avatar_row():
+    page = (ROOT / 'app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt').read_text()
+    group = page.split('if (route == S.GROUP_ROUTE) {', 1)[1].split('return', 1)[0]
+    assert 'heightIn(min = 52.dp)' in group, 'Avatar entry must match the compact sibling feature rows'
+    assert '.padding(horizontal = 16.dp)' in group and 'Modifier.padding(16.dp)' not in group
+    assert 'OutlinedCard(onClick = { navigate(S.ROUTE) }' in group
+    assert 'checked = model.value(S.ENABLED)' in group
+    assert 'onCheckedChange = { model.update(S.ENABLED, it) }' in group
+    print('PASS compact 52dp avatar entry retains independent switch and settings navigation')
+
+
 if __name__ == '__main__':
     check_text_group()
     check_floating_rows()
+    check_avatar_row()
