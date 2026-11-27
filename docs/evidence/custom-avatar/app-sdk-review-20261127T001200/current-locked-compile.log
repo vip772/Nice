@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/root/workspace/Nice/docs/evidence/custom-avatar/app-sdk-review-20261127T001200/compile_current_locked.py", line 111, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/workspace/Nice/docs/evidence/custom-avatar/app-sdk-review-20261127T001200/compile_current_locked.py", line 61, in main
+    assert real_sdk.is_file() and api.is_file()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

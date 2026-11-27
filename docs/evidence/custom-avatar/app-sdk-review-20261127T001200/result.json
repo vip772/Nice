@@ -1,0 +1,32 @@
+{
+  "command": [
+    "/usr/local/bin/python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "start": "2026-11-27T00:15:17.142231+08:00",
+  "end": "2026-11-27T00:16:45.760851+08:00",
+  "compilerExitCode": 1,
+  "diffCheckExitCode": 0,
+  "allInputsUnchanged": false,
+  "changedInputs": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarMenu.kt": {
+      "before": "903d399e9e3e3c5bcb714320a8445282d8020f0aeaefedb3f5c6e3420694b087",
+      "after": "b4427ea2a73b273837db1758cb3851aaf7ef39697cf9182968279add5fe21d13"
+    }
+  },
+  "orderedDiscoveryDrift": [],
+  "headBefore": "c373e2265fa01b87c26b9d8a24ed7d4e22e6a910",
+  "headAfter": "c373e2265fa01b87c26b9d8a24ed7d4e22e6a910",
+  "inputCount": 1018,
+  "sourceCounts": {
+    "javaSymbols": 437,
+    "runtimeKotlin": 273,
+    "appKotlin": 87,
+    "productionTotal": 797
+  },
+  "inputsBeforeSha256": "b62150ccf185ca7eccc148111267587dd198e8b13f3d9fc5293ae24d7df3aa64",
+  "inputsAfterSha256": "f0a03134547bc2a8c696a7d67fae36e093560c03e65ab9f0036954ed4323f972",
+  "scope": "whole real app Kotlin/SettingsModel plus runtime Kotlin compiled jointly with Compose plugin and SDK/API102; production Java supplied as type-resolution sources, NOT javac compilation; not Gradle/APK/Android/R8/ART/pixels/device notifications/performance",
+  "sourceGuardScope": "static source assertion only, not execution of Compose or account-switch rendering",
+  "validForCurrentWorkingTree": false
+}

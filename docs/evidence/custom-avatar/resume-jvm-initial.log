@@ -1,0 +1,15 @@
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Exception in thread "main" java.lang.AssertionError: no handle reservation residue
+	at com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)
+	at com.nice.mm.runtime.CustomAvatarChecks$Run.close(CustomAvatarChecks.java:159)
+	at com.nice.mm.runtime.CustomAvatarChecks.basics(CustomAvatarChecks.java:180)
+	at com.nice.mm.runtime.CustomAvatarChecks.main(CustomAvatarChecks.java:324)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_custom_avatar.py", line 84, in <module>
+    run(args.reuse_sdk, True, args.compile_only)
+  File "/root/workspace/Nice/scripts/check_custom_avatar.py", line 67, in run
+    subprocess.run(['java', '-ea', '-Dnice.install.files=' + str(output / 'files'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Dnice.install.files=/tmp/nice-custom-avatar-jvm/avatar/files', '-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_avatar.py', '-cp', '/tmp/nice-custom-avatar-jvm/avatar:/tmp/join-json-20240303.jar:/tmp/nice-custom-avatar-jvm/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.CustomAvatarChecks']' returned non-zero exit status 1.

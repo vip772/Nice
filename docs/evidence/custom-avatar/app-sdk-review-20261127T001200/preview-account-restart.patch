@@ -1,0 +1,12 @@
+--- CustomAvatarPage.kt before this delegated audit
++++ CustomAvatarPage.kt after this delegated audit
+@@ -151,7 +151,8 @@
+ @Composable
+ private fun CustomAvatarPreview(model: SettingsModel, reference: String) {
+     var image by remember(reference) { mutableStateOf<Bitmap?>(null) }
+-    DisposableEffect(model, reference) {
++    // Contact-account changes invalidate the shared avatar queue/generation; restart cancelled previews.
++    DisposableEffect(model, model.paymentContactsAccount, reference) {
+         val cancel = model.loadCustomAvatar(reference) { image = it }
+         onDispose { cancel() }
+     }

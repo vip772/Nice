@@ -1,0 +1,17 @@
+{
+  "end": "2026-11-27T12:10:32.254501+08:00",
+  "compileExitCode": 0,
+  "composeMountExitCode": 0,
+  "allInputCount": 1368,
+  "productionCount": 801,
+  "scriptFixtureCount": 472,
+  "changedInputs": [],
+  "productionSetChanges": [],
+  "scriptSetChanges": [],
+  "validForCurrentWorkingTree": true,
+  "classCount": 2138,
+  "beforeSha256": "0be18ff59970088596cbf8de30f3047b9558d0b792718310bdde1bcccbf415b6",
+  "afterSha256": "0be18ff59970088596cbf8de30f3047b9558d0b792718310bdde1bcccbf415b6",
+  "exitCode": 0,
+  "boundary": "Source type/bytecode and real Compose/coroutines JVM checks with Android platform doubles; not AGP/Lint/R8, ART, actual pixels/touch/notifications or device performance."
+}

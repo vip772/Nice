@@ -1,0 +1,35 @@
+{
+  "verifiedAt": "2026-11-27T12:12:23.990844+08:00",
+  "head": "2e3eff4469fbd6c7e9573d01468fdccf720db823",
+  "checks": {
+    "wrapper": 0,
+    "k2Compose": 0,
+    "javac": 0,
+    "composeMount": 0,
+    "contentBytecodeTarget": true,
+    "aarCount": 55,
+    "duplicateClasses": 0,
+    "mountCommands": 7
+  },
+  "sourceCount": 801,
+  "sourceCountsByModule": {
+    "core": 99,
+    "runtime": 463,
+    "script-engine": 147,
+    "app": 92
+  },
+  "allInputs": 1368,
+  "drift": [],
+  "productionSetChanges": [],
+  "sdkClassCount": 2138,
+  "sdk": "/tmp/nice-avatar-integrated-20261127/sdk",
+  "reuseManifest": "/tmp/nice-avatar-integrated-20261127/sdk-inputs.json",
+  "reuseInputCount": 709,
+  "reuseManifestSha256": "dc486aae4344da7965eaae434584220bea0be8b2f46aba786ec3e97c99b1ce3b",
+  "allInputsBeforeSha256": "0be18ff59970088596cbf8de30f3047b9558d0b792718310bdde1bcccbf415b6",
+  "allInputsAfterSha256": "0be18ff59970088596cbf8de30f3047b9558d0b792718310bdde1bcccbf415b6",
+  "fullLogSha256": "829583449000fd78dbb4fe601772227f56667515664efcbda113ec2042f2ad87",
+  "mountLogSha256": "5d6b653ae2081aca00f76aec87b9227f03355f4b5184cfd93411b6c62780a754",
+  "diffCheckExitCode": 0,
+  "scope": "Only independent new SDK runner/evidence written; no production/other checkers modified; no stage/commit/push/Gradle/APK/device/CI; original platform bodies substituted only in mount JVM checks."
+}

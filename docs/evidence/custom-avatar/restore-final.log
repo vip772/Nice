@@ -1,0 +1,8 @@
+NOTE: historical literal 78/79 and 8x100MiB rejected quotas cannot describe authorized additive 206/1344MiB. Bubble suite capacity-only assertions now use public constants, preserving at-limit acceptance and +1 refusal. Exact total-byte preflight uses declared File metadata, not a 1344MiB allocation.
+PASS actual ConfigStore raw/ZIP rejects unknown, wrong-policy and trailing presence before writes; non-default config/media preserved; explicit-empty and retired-wish migration retained
+PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution
+PASS actual ConfigStore bubble restore: all 14 slots + existing home/side/immersive/payment consumers, image/digest/missing rejection before publish, AtomicFile failure rollback, raw legacy preservation, public MAX_ATTACHMENTS/+1 and exact total/+1 byte preflight; BitmapFactory/SQLite/AtomicFile doubles, not Android acceptance
+PASS avatar production restore/import: 12 fields+PNG archive clean install, strict reference set/digest, malformed/unknown/oversized/non-square/non-PNG rejection preserves original, raw validation, latest mapping merge, 128/129, publication-full replacement retains old, normalize/cancel/compression/raw-limit scratch cleanup, rollback
+BOUNDARY explicit synthetic PNG decoder/Bitmap/SQLite/AtomicFile/content-resolver doubles; not real PNG decoder, Android/ART, UI, notifications or long-term performance acceptance
+INPUTS 129 changed []
+RESTORE_FINAL_EXIT 0

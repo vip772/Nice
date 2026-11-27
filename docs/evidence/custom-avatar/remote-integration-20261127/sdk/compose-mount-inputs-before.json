@@ -1,0 +1,14 @@
+{
+  "app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt": "5429b67e04832a942bb32eb63b6c5da4d925a8cacadff7cf5403830830d5f3a6",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarCompositionEngine.kt": "1f80ab5e9adf641b32bc9106c84eee6858aef16cfcefdc1aff8d891b46ede27b",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt": "5333ef05fd778ba5f1bad7dbd35bdbfdbb3374ef61a23d7934ace6cdc872b11f",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarHostView.kt": "862d8988641fedeb5f771f6b3ccde15218b62f07ec31b2b71300f2162fe2fdd8",
+  "app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt": "5dac20ee2a8aec5df22934b9cc438742bf57bad8747f6812f2caabea013aa100",
+  "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java": "046aaa422082743aa30b70f23c0151e48903d9e2269d5092f3830bb7e734a22b",
+  "scripts/check_home_bar_compose_mount.py": "610cfc0cff817901adda6e3cab496dcd1cefcbbd5e55c9790122410cbf172e4f",
+  "scripts/fixtures/home_bar_compose_mount/CompositionEngineChecks.kt": "ce7c407280f784e9b332709cf28755af21f9a533807ec798e23b4afa39d48982",
+  "scripts/fixtures/home_bar_compose_mount/NativeHostDrawChecks.kt": "173699315c4b2a227813c7c7fcff3d87c99d6cc0378f261320315e5aacae6940",
+  "scripts/fixtures/home_bar_compose_mount/ParentContextChecks.java": "d5eee514876257b607a5108fba82d200bdb1ee8f5c215da3187c013f95a1f353",
+  "scripts/fixtures/home_bar_compose_mount/RendererCleanupChecks.java": "ca588dc1d24554733c91cc6267fa73c68f947d658e710d0fe678c1c26d0bcd96",
+  "scripts/fixtures/home_bar_compose_mount/platform.py": "f79d6359ec8480e0503417dc009ee76a8f607e2be5a02e20db2382b307213b90"
+}

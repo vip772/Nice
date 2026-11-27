@@ -47,16 +47,32 @@ public final class BubbleRestoreChecks {
             var old=new TreeMap<String,Object>(ConfigStore.SCHEMA.defaults());old.put(HomeExtensionSettings.HOME_EXTENSION_PHOTO.id(),"nice-media:"+"b".repeat(64)+".image");
             store.restore(new ByteArrayInputStream(ConfigCodec.encode(ConfigStore.SCHEMA,old,true)));check(store.read().equals(old),"legacy non-bubble raw reference restore semantics unchanged");
             try(var cache=Files.list(root.resolve("cache"))){check(cache.count()==0,"no restore staging residue");}
-            // Entry bounds use real files/zip; byte preflight uses sparse File lengths, not 704MiB allocation.
-            var files=new TreeMap<String,File>();for(int i=0;i<78;i++)files.put(String.format("%064x.image",i),source);
-            archive(ConfigStore.SCHEMA.defaults(),files);files.put(String.format("%064x.image",78),source);
-            try{archive(ConfigStore.SCHEMA.defaults(),files);throw new AssertionError("79 entries accepted");}catch(IOException expected){}
+            // Public envelope changed additively: 78/704MiB legacy ->206/1344MiB with avatars.
+            // Preserve the original at-limit accept / +1 reject assertions, not their historical literals.
+            var files=new TreeMap<String,File>();for(int i=0;i<PaymentBackupArchive.MAX_ATTACHMENTS;i++)files.put(String.format("%064x.image",i),source);
+            archive(ConfigStore.SCHEMA.defaults(),files);files.put(String.format("%064x.image",PaymentBackupArchive.MAX_ATTACHMENTS),source);
+            try{archive(ConfigStore.SCHEMA.defaults(),files);throw new AssertionError("attachment count overflow accepted");}catch(IOException expected){}
             File sparse=root.resolve("sparse.image").toFile();try(var out=new RandomAccessFile(sparse,"rw")){out.setLength(PaymentBackupArchive.MAX_ATTACHMENT_BYTES+1);}
             try{archive(ConfigStore.SCHEMA.defaults(),Map.of(id,sparse));throw new AssertionError("single byte overflow accepted");}catch(IOException expected){}
             try(var out=new RandomAccessFile(sparse,"rw")){out.setLength(PaymentBackupArchive.MAX_ATTACHMENT_BYTES);}
-            files.clear();for(int i=0;i<8;i++)files.put(String.format("%064x.image",i),sparse);
+            files.clear();int totalOverflow=(int)(PaymentBackupArchive.MAX_TOTAL_BYTES/PaymentBackupArchive.MAX_ATTACHMENT_BYTES)+1;
+            for(int i=0;i<totalOverflow;i++)files.put(String.format("%064x.image",i),sparse);
             try{archive(ConfigStore.SCHEMA.defaults(),files);throw new AssertionError("total overflow accepted");}catch(IOException expected){}
-            System.out.println("PASS actual ConfigStore bubble restore: all 14 slots + existing home/side/immersive/payment consumers, image/digest/missing rejection before publish, AtomicFile failure rollback, raw legacy preservation, 78/79 entries and single/total byte preflight; BitmapFactory/SQLite/AtomicFile doubles, not Android acceptance");
+            // Exact total-byte admission uses File metadata doubles; no 1344MiB allocation or ZIP copy.
+            // All files are individually <=100MiB. Reaching FileInputStream proves preflight accepted.
+            class DeclaredFile extends File {
+                final long bytes;DeclaredFile(long bytes){super(root.resolve("absent-capacity-probe").toString());this.bytes=bytes;}
+                @Override public boolean isFile(){return true;}@Override public boolean canRead(){return true;}
+                @Override public long length(){return bytes;}
+            }
+            files.clear();long remaining=PaymentBackupArchive.MAX_TOTAL_BYTES;int count=0;
+            while(remaining>0){long bytes=Math.min(remaining,PaymentBackupArchive.MAX_ATTACHMENT_BYTES);files.put(String.format("%064x.image",count++),new DeclaredFile(bytes));remaining-=bytes;}
+            try{archive(ConfigStore.SCHEMA.defaults(),files);throw new AssertionError("missing probe file opened");}catch(FileNotFoundException admitted){}
+            files.put(String.format("%064x.image",count),new DeclaredFile(1));
+            try{archive(ConfigStore.SCHEMA.defaults(),files);throw new AssertionError("total +1 byte accepted");}
+            catch(FileNotFoundException wrong){throw new AssertionError("total +1 reached I/O instead of rejection",wrong);}
+            catch(IOException rejected){check("Archive capacity".equals(rejected.getMessage()),"total+1 rejected at exact preflight");}
+            System.out.println("PASS actual ConfigStore bubble restore: all 14 slots + existing home/side/immersive/payment consumers, image/digest/missing rejection before publish, AtomicFile failure rollback, raw legacy preservation, public MAX_ATTACHMENTS/+1 and exact total/+1 byte preflight; BitmapFactory/SQLite/AtomicFile doubles, not Android acceptance");
         }finally{try(var walk=Files.walk(root)){for(Path p:walk.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}}
     }
 }

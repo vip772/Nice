@@ -30,7 +30,10 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
         showLogs = false
         val mediaParent = MediaFeatureNavigation.parent(featureRoute)
         val pinnedParent = PinnedGroupNavigation.parent(featureRoute)
+        val avatarParent = CustomAvatarNavigation.parent(featureRoute)
         featureRoute = when {
+            avatarParent != null -> avatarParent
+            featureRoute == com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE -> Categories.APPEARANCE.route
             pinnedParent != null -> pinnedParent
             mediaParent != null -> mediaParent
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')

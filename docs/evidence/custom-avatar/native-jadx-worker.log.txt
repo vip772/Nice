@@ -1,0 +1,5 @@
+INFO  - loading ...
+INFO  - Saving class 'ds1.e' to file '/root/workspace/Nice/docs/evidence/custom-avatar/native-worker.java'
+INFO  - done
+
+JADX_EXIT_CODE=0

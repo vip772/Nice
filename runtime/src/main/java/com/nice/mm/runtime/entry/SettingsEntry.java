@@ -175,7 +175,7 @@ public final class SettingsEntry implements AutoCloseable {
     }
     public static boolean openRoute(String route) {
         SettingsEntry owner = active;
-        if (owner == null || owner.closed || owner.settingsTransport == null || route == null || !route.equals("conversation-analysis/ai")) return false;
+        if (owner == null || owner.closed || owner.settingsTransport == null || !allowedRoute(route)) return false;
         try {
             android.os.Bundle session = new android.os.Bundle();
             session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
@@ -185,6 +185,15 @@ public final class SettingsEntry implements AutoCloseable {
                     .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
             return true;
         } catch (RuntimeException failure) { return false; }
+    }
+    private static boolean allowedRoute(String route) {
+        if ("conversation-analysis/ai".equals(route)) return true;
+        String prefix = com.nice.mm.core.feature.CustomFriendAvatarSettings.ROUTE + "/edit/";
+        if (route == null || !route.startsWith(prefix) || route.length() > prefix.length() + 6144) return false;
+        String suffix = route.substring(prefix.length());
+        String id = android.net.Uri.decode(suffix);
+        return com.nice.mm.core.feature.CustomFriendAvatarSettings.validId(id)
+                && android.net.Uri.encode(id).equals(suffix);
     }
     private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
         if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");

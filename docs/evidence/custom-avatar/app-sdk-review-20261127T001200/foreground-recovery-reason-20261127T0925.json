@@ -1,0 +1,15 @@
+{
+  "time": "2026-11-27T09:25:04.089914+08:00",
+  "priorJobs": [
+    "bash-ef168b05fe484bcd",
+    "bash-4b83583a1d154691"
+  ],
+  "status": "Both job ids unknown after continuation; neither process nor return code/result nor production class output remains",
+  "observedExitCodes": [
+    null,
+    null
+  ],
+  "cause": "Not established; kernel/cgroup diagnostics unavailable; do not claim OOM",
+  "recovery": "Run complete original checker in foreground once; no active compiler or reusable output was found",
+  "work": "/tmp/nice-avatar-app-sdk-20261127T0925"
+}

@@ -1,0 +1,90 @@
+自定义头像：来源外围与微信 3180 原生静态核查
+
+范围：只读 pl/Nice 生产源码；仅新增本目录 native-* 证据；未联网、未操作手机、未运行 Gradle/APK、未暂存/提交/推送。
+来源：pl dev@678d1bf887926c077eceacdd17f0989f3bd402dc，核查时工作区干净。
+宿主：com.tencent.mm 8.0.78 / 3180；decoded AndroidManifest.xml:2。
+APK SHA256：41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba。
+classes11/12/6 的保留 DEX 已逐字节与 APK 内成员核对一致，见 native-input-verification.json。
+
+一、真实声明与语义
+
+1. 旧版头像入口（public static）：
+Lcom/tencent/mm/pluginsdk/ui/u;->b(Landroid/widget/ImageView;Ljava/lang/String;FZ)V
+classes6.dex；来源在成功后按原 wxid/表面开关替换 ImageView.Bitmap。
+
+2. 现代头像 Drawable 构造（public constructor）：
+Lds1/e;-><init>(Lcom/tencent/mm/sdk/coroutines/LifecycleScope;Ljava/lang/String;FZLjava/lang/String;ILkotlin/jvm/internal/i;)V
+classes12.dex；参数0=LifecycleScope，参数1=username，参数2=radius，参数5=default mask。
+mask & 4 非零时 radius=0.1；真实字段 e:String=username、f:float=radius。
+构造成功后登记 Drawable 身份；不需要另一个 sender 参数或额外 caller Hook。
+来源表面分类仅来自 forObject(scope) 的类名/最多三层字段类型和字段值类名，而不是 ThreadLocal sender。
+
+3. 现代头像重绑（public static）：
+Lds1/e;->c(Lds1/e;Lcom/tencent/mm/sdk/coroutines/LifecycleScope;Ljava/lang/String;FZLjava/lang/String;ILjava/lang/Object;)V
+参数0=目标Drawable，参数1=scope，参数2=username，参数3=radius，参数6=default mask。
+方法按构造器同样的 mask 语义更新 d/e/f/g/h；来源在 before 登记相关映射。
+真实直接调用者：Lcs1/s;->dj(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;F)V 和 ->ej(Landroid/widget/ImageView;Ljava/lang/String;)V。
+
+4. 绘制（public instance）：
+Lds1/e;->draw(Landroid/graphics/Canvas;)V
+来源 before 在自定义图存在且表面范围允许时 drawBitmap(source,null,drawable.bounds,paint) 并短路；否则保留完整宿主绘制。
+原生方法会取缓存、异步请求头像并绘制，不能把原生 draw 无条件吞掉。
+native-worker.java.txt 为真实 JADX 输出，draw 部分有 JADX 警告；关键构造/重绑字段与 mask、draw 边界用 native-avatar-notification.smali.txt 复核，不把有警告的高阶代码当唯一依据。
+
+5. 桌面快捷方式（public static）：
+Lsu1/c;->f(Landroid/content/Context;Ljava/lang/String;ZLjava/lang/String;)Landroid/content/Intent;
+classes11.dex；三锚点同命中。来源仅参数2=true、返回Intent且存在 EXTRA_SHORTCUT_ICON(Bitmap) 时替换图标；按原图尺寸缩放。
+原生把 android.intent.extra.shortcut.ICON 放入 Intent；直接调用者 su1/c.c(Context,String,boolean):boolean 与 su1/c.j(Context,String):boolean。
+
+6. 首页会话菜单（public instance）：
+Lcom/tencent/mm/ui/conversation/s3;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V
+s3 字段 f:Activity，g:String=talker，h:com.tencent.mm.storage.k4，n:kj5.v4。
+s3.<init>(jo5.l0,conversation.u5,Activity,int[]) 真实 new q3(this)，写入 n。
+点击回调必须为：
+Lcom/tencent/mm/ui/conversation/q3;->onMMMenuItemSelected(Landroid/view/MenuItem;I)V
+q3.d:Lcom/tencent/mm/ui/conversation/s3;；方法体第22行取该字段。r3 只是 q3 的某原生菜单分支创建的 Runnable，不是点击回调声明类。
+原来源 menu ID=0x7A1001，标题=设置自定义头像；创建后保留 menu 首项groupId、置前；仅绑定本功能创建的 MenuItem 身份，点击短路仅限该身份。
+
+二、通知 identity 必须适配，不可因 Nice 没有来源通知功能而删除
+
+来源 CustomNotificationRuntime.notificationTalker(Notification):String 只读 extras["hchat_custom_notification_talker"]，该键不是 Android 原生字段。
+来源独立通知 runtime 的 payload/marker 负责预填；仅照搬读取器会让 Nice 原生通知头像失效。
+
+真实 builder（public instance）：
+Lcom/tencent/mm/booter/notification/e0;->b(Ltm/a;)Landroid/app/Notification;
+输入 tm/a.o:String 是 talker；native-notification-chain.smali.txt:1367 写 v7 到 o，同 v7 在1374送入 NotificationItem(int,String,Notification)，1383送 e0.a。
+可在 builder 成功返回后以 args[0].o 给返回 Notification 标记精确身份；不需要移植通知规则、响铃、免打扰、合并或主动发通知。
+
+真实发布前入口（public final instance）：
+Lcom/tencent/mm/booter/notification/NotificationItem;->a(Landroid/content/Context;)V
+h:String=talker，f:Notification。构造器已赋值；该方法在发布前没有覆写 h/f，最终调用 z2/n1.c(int,this.f)。
+e0.a(NotificationItem,vm.z):int -> super notification/a.a(NotificationItem,vm.z):int -> NotificationItem.a(Context):void。
+因此 a(Context) 的 before 可读已初始化 h/f 并标记，覆盖保留/反序列化的 NotificationItem；无需为了拿 identity 再 Hook 每个构造器。
+
+来源头像通知最终修改点：NotificationManager 声明的名为 notify 且末参为 Notification 的方法。
+Android 标准 public notify(int,Notification):void / notify(String,int,Notification):void 应按受管理修改接口接入；当前未在设备 ART 枚举厂商实现，实际 overload 数与预算仍需运行时严格校验。
+来源替换 largeIcon、mLargeIcon(Icon) 和 Notification.EXTRA_LARGE_ICON；不改通知标题、正文、响铃、ID或送达时序。
+
+建议完整最小基线：4个头像目标 + 1个桌面目标 + 2个菜单目标 + 2个identity目标 + 标准2个NotificationManager notify = 11个目标。
+这是正常3180/标准Android路径推导，不能冒认为当前设备实测安装计数；无需额外全局Canvas Hook或sender Hook。失败回滚、共享冲突、ART构造Hook行为由实施与回归另验。
+
+三、来源独立功能协作边界
+
+MiuixSettingsPagePart10.kt:1412-1595：主开关、好友/群单选、设置/更换/恢复、9范围和会话长按菜单；主开关默认关闭、各范围默认开启。已配置列表与当前联系人集合取交集。
+KeywordNotificationRuntime.kt:426-488/536-549：关键词通知发送器优先读头像，是独立消费者。
+MomentsPostNotificationFeature.kt:202-240/272-276：朋友圈发布通知发送器优先读头像；并非自定义头像主动创建朋友圈通知。
+CustomNotificationRuntime.kt:1685-1703：自定义消息通知优先读头像；同为独立消费者。
+Nice 现有 FeatureDefinitions 和运行时无上述三个独立通知功能。保留头像对应设置/接口与当前无生产者边界；不新增来源整个通知业务，更不能删除原生通知头像。
+
+ConversationGroupRuntime.kt:91/399-412、1702-1765：虚拟talker前缀 wxid_hchat_group_；automaticAvatarSource 只在previewLatestMessage时选最新真实会话username；配置自定义avatarPath优先。ConversationGroupMenu.kt:1043-1086 用 launchGroup、保存/清空avatarPath。
+Nice 当前置顶分组是横栏，不是该虚拟原生会话分组；groupbar过滤器反而排除这些来源虚拟ID。不可伪造对应运行时、也不应因该独立功能缺席改变好友/微信群头像能力。
+RoundAvatarSettings.kt:13-29：另一个独立圆角功能，因子0.1..0.5、步进0.01。其关闭时自定义头像仍取native正radius且≤0.5，否则0.1。Nice当前无该独立功能，保留native分支，勿擅自新增或固定成圆形。
+
+四、工具与验证范围
+
+DexSQL --help/query --help/tables/decode --help 已读；按字符串锚点 -> 声明/字段/调用者 -> JADX类 -> 精确smali方法体核查。
+PATH无jadx，现有 .apk-tools/jadx-1.5.6-o61rrh02/bin/jadx 直接执行曾返回126(permission denied)；未改权限，读脚本后用 sh 调用成功。
+JADX定向 worker 退出0，日志见 native-jadx-worker.log.txt；未联网安装工具。
+中间多命令后台批次丢失job句柄，不能作为成功证据；发现shortcut/menu/builder文件为空后已重读并重跑该有界提取批次，退出0并核读填充后内容。
+DEX逐字节核对脚本退出0，native-input-verification.json result=PASS。
+以上均为源码/静态原生证据；没有Android构建、R8、设备ART Hook、真实显示/通知/桌面图标发布、长期性能或帧耗时结果，不宣称已通过实机验收。

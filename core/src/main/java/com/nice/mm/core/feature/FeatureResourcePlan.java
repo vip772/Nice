@@ -8,8 +8,9 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Preserve 98 MiB baseline, home text 4 MiB, bubbles 128 MiB and home bar 136 MiB.
-    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L) * 1024 * 1024;
+    // Preserve existing envelopes. Avatar adds 32 MiB reachable bitmap debt, 12 MiB scratch,
+    // and 8 MiB bounded weak restoration/classifier/menu identity metadata; not process RAM.
+    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L) * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)

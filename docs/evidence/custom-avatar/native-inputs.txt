@@ -1,0 +1,9 @@
+APK及留存DEX SHA256:
+41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba  /sdcard/Download/微信8078.apk
+25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8  /tmp/wechat8078_dex/classes11.dex
+718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb  /tmp/wechat8078_dex/classes12.dex
+e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf  /tmp/wechat8078_dex/classes6.dex
+
+来源Git:
+678d1bf887926c077eceacdd17f0989f3bd402dc
+## dev...origin/dev

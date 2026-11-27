@@ -1,0 +1,10 @@
+{
+  "head": "c373e2265fa01b87c26b9d8a24ed7d4e22e6a910",
+  "time": "2026-11-27T09:25:04.898047+08:00",
+  "sourceCount": 797,
+  "dependencyCount": 80,
+  "sdk": "/tmp/nice-android37-sdk/android.jar",
+  "api102": "/tmp/nice-stage2/api102.jar",
+  "classes": "/tmp/nice-avatar-app-sdk-20261127T0925/sdk",
+  "scope": "Original check_home_bar_ui.main with verified offline resolver; complete K2/Compose and all production javac; original Android metadata, duplicate-class and actual compiled renderer guards retained; no Gradle/APK/device"
+}

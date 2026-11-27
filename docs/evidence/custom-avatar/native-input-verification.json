@@ -1,0 +1,32 @@
+{
+  "apk": "/sdcard/Download/微信8078.apk",
+  "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "host_version": "8.0.78",
+  "host_version_code": 3180,
+  "manifest_evidence": "/sdcard/Download/wechat8078_decoded/AndroidManifest.xml:2",
+  "entries": [
+    {
+      "name": "classes11.dex",
+      "apk_member_sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "retained_sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "byte_length": 11863292,
+      "equal": true
+    },
+    {
+      "name": "classes12.dex",
+      "apk_member_sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "retained_sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "byte_length": 12657288,
+      "equal": true
+    },
+    {
+      "name": "classes6.dex",
+      "apk_member_sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "retained_sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "byte_length": 13786416,
+      "equal": true
+    }
+  ],
+  "result": "PASS",
+  "runtime_boundary": "DEX/JADX/Smali static evidence only; Android ART/display/notification delivery not exercised."
+}

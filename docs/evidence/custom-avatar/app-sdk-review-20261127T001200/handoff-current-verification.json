@@ -1,0 +1,14 @@
+{
+  "time": "2026-11-27T09:32:43.538535+08:00",
+  "head": "c373e2265fa01b87c26b9d8a24ed7d4e22e6a910",
+  "inputCount": 894,
+  "changedInputsSinceSuccessfulCompile": [],
+  "auditLocalLinkCount": 33,
+  "brokenAuditLinks": [],
+  "pageSha256": "e6c9027b655c557807c07048a2b59a64705c93f0803524097d4711b0dbc25341",
+  "diffCheckExitCode": 0,
+  "diffCheckOutput": "",
+  "fullLogSha256": "8828930ec9e1f65b111afa868cf48e9575ab19e90e6aa5af9b434a71c424fd8f",
+  "sdkManifestSha256": "1d5a6102c8de1abeedfc22a7d59132f2e3a77a97d7856653c8c49ff771a2d9d1",
+  "sdkClassCount": 2135
+}

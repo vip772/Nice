@@ -1,0 +1,10 @@
+{
+  "work": "/tmp/nice-avatar-integrated-20261127",
+  "sdk": "/tmp/nice-avatar-integrated-20261127/sdk",
+  "manifest": "/tmp/nice-avatar-integrated-20261127/sdk-inputs.json",
+  "manifestSha256": "dc486aae4344da7965eaae434584220bea0be8b2f46aba786ec3e97c99b1ce3b",
+  "productionInputCount": 709,
+  "compileInputs": "/root/workspace/Nice/docs/evidence/custom-avatar/remote-integration-20261127/sdk/compile/inputs.json",
+  "depsLock": "/root/workspace/Nice/docs/evidence/custom-avatar/remote-integration-20261127/sdk/compile/dependencies.json",
+  "note": "Manifest generated only from this successful, unchanged current production compile; no historical SDK manifest used."
+}

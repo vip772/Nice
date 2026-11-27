@@ -32,6 +32,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    if (CustomAvatarNavigation.isContactPicker(route)) {
+        CustomAvatarContactPicker(model, requireNotNull(route), navigate, modifier)
+        return
+    }
     if (route == SnsFakeNavigation.EXCLUDED) {
         SnsExcludedContacts(model, navigate, modifier)
         return

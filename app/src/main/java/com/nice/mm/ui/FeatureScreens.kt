@@ -21,6 +21,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (CustomAvatarNavigation.owns(route)) {
+            CustomAvatarPage(model, route, navigate)
+            return
+        }
         if (route == com.nice.mm.core.feature.MessageBubbleSettings.ROUTE || route.startsWith(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE + "/")) {
             MessageBubblePage(model, route, navigate)
             return
@@ -168,6 +172,9 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.APPEARANCE) {
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(CustomAvatarNavigation.GROUP_TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+                }
                 listOf(MonetSettings.ROUTE to MonetSettings.TITLE,
                     "home-side-panel" to "首页侧屏", "four-page-immersive" to "四页沉浸").forEach { (route,title) ->
                     OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {

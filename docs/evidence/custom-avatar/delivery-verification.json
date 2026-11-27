@@ -1,0 +1,71 @@
+{
+  "time": "2026-11-27T09:40:48.541382+08:00",
+  "head": "c373e2265fa01b87c26b9d8a24ed7d4e22e6a910",
+  "branch": "dev",
+  "recordedOrigin": "c373e2265fa01b87c26b9d8a24ed7d4e22e6a910",
+  "staged": "",
+  "status": [
+    " M AGENTS.md",
+    " M README.md",
+    " M app/src/main/java/com/nice/mm/SettingsModel.kt",
+    " M app/src/main/java/com/nice/mm/ui/FeatureScreens.kt",
+    " M app/src/main/java/com/nice/mm/ui/FeaturesPage.kt",
+    " M app/src/main/java/com/nice/mm/ui/NiceApp.kt",
+    " M core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    " M core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java",
+    " M core/src/test/java/com/nice/mm/core/UiFoundationChecks.java",
+    " M runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+    " M runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java",
+    " M runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java",
+    " M runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java",
+    " M runtime/src/main/java/com/nice/mm/runtime/entry/SettingsEntry.java",
+    " M scripts/check_payment_restore_runtime.py",
+    " M scripts/check_project.py",
+    " M scripts/fixtures/bubble/restore/BubbleRestoreChecks.java",
+    "?? app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt",
+    "?? core/src/main/java/com/nice/mm/core/feature/CustomFriendAvatarSettings.java",
+    "?? core/src/test/java/com/nice/mm/core/CustomFriendAvatarSettingChecks.java",
+    "?? docs/CUSTOM_AVATAR.md",
+    "?? docs/evidence/custom-avatar/",
+    "?? runtime/src/main/java/com/nice/mm/runtime/config/CustomAvatarMedia.java",
+    "?? runtime/src/main/java/com/nice/mm/runtime/features/avatar/",
+    "?? runtime/src/main/java/com/nice/mm/runtime/host/avatar/",
+    "?? scripts/avatar_runtime_fixtures.py",
+    "?? scripts/check_custom_avatar.py",
+    "?? scripts/fixtures/avatar/",
+    "?? scripts/fixtures/avatar_restore/"
+  ],
+  "inputChecks": [
+    {
+      "name": "project/restore inputs",
+      "count": 1374,
+      "drift": []
+    },
+    {
+      "name": "avatar productionInputs",
+      "count": 709,
+      "drift": []
+    },
+    {
+      "name": "avatar checkInputs",
+      "count": 465,
+      "drift": []
+    },
+    {
+      "name": "avatar dependencies",
+      "count": 44,
+      "drift": []
+    },
+    {
+      "name": "full SDK inputs",
+      "count": 894,
+      "drift": []
+    }
+  ],
+  "mainDocumentLinks": 24,
+  "brokenLinks": [],
+  "diffCheckExitCode": 0,
+  "untrackedTextWhitespaceErrors": [],
+  "sourceRepoStatus": "",
+  "scope": "local source delivery only; no Gradle/APK/ART/device/performance acceptance"
+}

@@ -11,6 +11,12 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            CustomFriendAvatarSettings.ID, CustomFriendAvatarSettings.TITLE,
+            "美化功能 头像扩展 自定义头像 好友 群聊 图片 会话 通讯录 资料页 朋友圈 通知 桌面快捷方式",
+            CustomFriendAvatarSettings.ROUTE, CustomFriendAvatarSettings.ENABLED, CustomFriendAvatarSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 26,
+            // 11 exact modifications + dismiss observer, owned lifecycle/leases and two deferred ledgers.
+            new FeatureBudget(11, 24, 8, 0, 2, 2, 52L * 1024 * 1024, 2, 1, 0)), new FeatureDefinition(
             MessageBubbleSettings.ID, MessageBubbleSettings.TITLE,
             "聊天功能 文本颜色与气泡 消息气泡 普通 红包 转账 系统 九宫格 深色 浅色 图片",
             MessageBubbleSettings.ROUTE, MessageBubbleSettings.ENABLED, MessageBubbleSettings.ALL_SETTINGS,

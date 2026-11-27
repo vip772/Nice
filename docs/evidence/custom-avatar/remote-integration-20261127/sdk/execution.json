@@ -1,0 +1,26 @@
+{
+  "start": "2026-11-27T12:07:55.579912+08:00",
+  "head": "2e3eff4469fbd6c7e9573d01468fdccf720db823",
+  "branch": "dev",
+  "productionCount": 801,
+  "scriptFixtureCount": 472,
+  "dependencyArtifactCount": 80,
+  "dependencyLockRowCount": 81,
+  "versionName": "1.0.128",
+  "versionCode": 137,
+  "classes": "/tmp/nice-avatar-integrated-20261127/sdk",
+  "androidJar": "/tmp/nice-android37-sdk/android.jar",
+  "api102": "/tmp/nice-stage2/api102.jar",
+  "offlineDependencyLock": "/root/workspace/Nice/docs/evidence/floating-extension/homebar-stack-settings-20261126/compile-dependencies.json",
+  "metadataBaseline": "e4a3504b7043e61e09866227302656d56c9cab72",
+  "metadataEqualExceptAppVersion": {
+    "build.gradle.kts": true,
+    "settings.gradle.kts": true,
+    "app/build.gradle.kts": true,
+    "core/build.gradle.kts": true,
+    "runtime/build.gradle.kts": true,
+    "script-engine/build.gradle.kts": true,
+    "gradle.properties": true
+  },
+  "scope": "Current full K2/Compose + javac + all original guards, then real Compose JVM mount; no Gradle/APK/device/CI"
+}

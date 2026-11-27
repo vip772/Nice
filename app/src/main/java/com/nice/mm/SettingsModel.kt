@@ -16,6 +16,7 @@ import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.core.config.ConfigSchema
 import com.nice.mm.core.feature.ScriptPluginSettings
+import com.nice.mm.core.feature.CustomFriendAvatarSettings as CustomAvatarSettings
 import com.nice.mm.runtime.plugin.PluginProtocol
 import com.nice.mm.core.feature.FeatureCatalog
 import com.nice.mm.contacts.ContactDirectory
@@ -531,6 +532,26 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             }
         } } catch (_: RejectedExecutionException) { homeCitiesLoading = false; message = "查询繁忙，请稍后重试。" }
     }
+    fun importCustomAvatar(id: String, uri: Uri) {
+        if (!CustomAvatarSettings.validId(id)) { message = "联系人标识无效，未更改头像。"; return }
+        val entries = CustomAvatarSettings.entries(value(CustomAvatarSettings.ENTRIES))
+        if (id !in entries && entries.size >= CustomAvatarSettings.MAX_AVATARS) {
+            message = "最多设置 ${CustomAvatarSettings.MAX_AVATARS} 个自定义头像，请先恢复不再使用的头像。"
+            return
+        }
+        operate("自定义头像已保存", status = false) {
+            val reference = com.nice.mm.runtime.config.CustomAvatarMedia.importDocument(getApplication(), uri)
+            store.updateCustomAvatar(id, reference)
+            try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+        }
+    }
+    fun restoreCustomAvatar(id: String) {
+        if (!CustomAvatarSettings.validId(id) || cleared || busy) return
+        operate("已恢复微信头像", status = false) {
+            store.updateCustomAvatar(id, "")
+            try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+        }
+    }
     fun importBubbleImage(slot: com.nice.mm.core.feature.MessageBubbleSettings.Slot, uri: Uri) {
         var reference = ""
         operate("气泡图片已选择", status = false, completed = { update(slot.setting(), reference) }) {
@@ -642,6 +663,37 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         else if (contact.avatar.isNotEmpty()) try {
             avatarWorker.execute {
                 val image = runCatching { ContactAvatarDecoder.load(contact.avatar) { active.get() && !cleared } }.getOrNull()
+                main.post {
+                    if (!cleared && generation == avatarGeneration && active.get()) {
+                        if (image != null) avatarCache.put(key, image)
+                        callback(image)
+                    }
+                }
+            }
+        } catch (_: RejectedExecutionException) { /* Visible row keeps its placeholder under load. */ }
+        return { active.set(false) }
+    }
+    /** Shares the bounded settings-avatar worker/cache; no document I/O or decode on Compose's thread. */
+    fun loadCustomAvatar(reference: String, callback: (android.graphics.Bitmap?) -> Unit): () -> Unit {
+        val active = java.util.concurrent.atomic.AtomicBoolean(true)
+        val generation = avatarGeneration
+        val key = "custom-avatar:$reference"
+        val cached = avatarCache.get(key)
+        if (cached != null) callback(cached)
+        else if (reference.matches(Regex("nice-media:[a-f0-9]{64}\\.png"))) try {
+            avatarWorker.execute {
+                val image = runCatching {
+                    if (!active.get() || cleared) return@runCatching null
+                    val file = com.nice.mm.runtime.config.PaymentMediaStore(getApplication())
+                        .resolve(reference.removePrefix(com.nice.mm.runtime.config.PaymentMediaStore.PREFIX))
+                    val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    android.graphics.BitmapFactory.decodeFile(file.absolutePath, options)
+                    require(options.outWidth in 1..CustomAvatarSettings.MAX_DIMENSION && options.outWidth == options.outHeight)
+                    options.inSampleSize = 1
+                    while (options.outWidth / options.inSampleSize > 128) options.inSampleSize *= 2
+                    options.inJustDecodeBounds = false
+                    if (active.get() && !cleared) android.graphics.BitmapFactory.decodeFile(file.absolutePath, options) else null
+                }.getOrNull()
                 main.post {
                     if (!cleared && generation == avatarGeneration && active.get()) {
                         if (image != null) avatarCache.put(key, image)

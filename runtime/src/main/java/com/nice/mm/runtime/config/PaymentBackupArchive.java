@@ -8,10 +8,13 @@ import java.util.zip.*;
 
 /** Bounded archive transport. Validation finishes before callers publish restored configuration. */
 public final class PaymentBackupArchive {
-    public static final int MAX_ATTACHMENTS = 64 + 14;
+    public static final int MAX_ATTACHMENTS = 64 + 14 + com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_AVATARS;
     public static final long MAX_ATTACHMENT_BYTES = 100L * 1024 * 1024;
-    // Original 64/256MiB plus all 14 independent 32MiB bubble attachments; streamed, not a heap allocation.
-    public static final long MAX_TOTAL_BYTES = (256L + 14L * 32) * 1024 * 1024;
+    // Preserve original 64/256MiB and 14*32MiB bubbles; add 128*5MiB avatar PNGs.
+    // These are streamed disk/archive limits, not runtime heap reservations.
+    public static final long MAX_TOTAL_BYTES = (256L + 14L * 32) * 1024 * 1024
+            + com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_AVATARS
+                    * com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_FILE_BYTES;
     private PaymentBackupArchive() { }
     public record Restored(Map<String,Object> configuration, Map<String,File> attachments) { }
     public static void write(ConfigSchema schema, Map<String,?> configuration,

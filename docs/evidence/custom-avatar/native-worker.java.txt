@@ -1,0 +1,234 @@
+package ds1;
+
+/* JADX INFO: loaded from: /tmp/wechat8078_dex/classes12.dex */
+public final class e extends android.graphics.drawable.BitmapDrawable implements com.tencent.mm.pluginsdk.ui.a0, cs1.z {
+    public com.tencent.mm.sdk.coroutines.LifecycleScope d;
+    public java.lang.String e;
+    public float f;
+    public boolean g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public java.lang.String f769h;
+    public final android.graphics.Paint i;
+    public final zv.b0 m;
+    public final android.graphics.Bitmap n;
+    public android.graphics.Bitmap o;
+    public final c96.g p;
+    public final java.lang.Runnable q;
+
+    public e(com.tencent.mm.sdk.coroutines.LifecycleScope lifecycleScope, java.lang.String str, float f, boolean z, java.lang.String str2, int i, kotlin.jvm.internal.i iVar) {
+        f = (i & 4) != 0 ? 0.1f : f;
+        z = (i & 8) != 0 ? false : z;
+        str2 = (i & 16) != 0 ? null : str2;
+        kotlin.jvm.internal.o.h(lifecycleScope, "workerScope");
+        kotlin.jvm.internal.o.h(str, "username");
+        this.d = lifecycleScope;
+        this.e = str;
+        this.f = f;
+        this.g = z;
+        this.f769h = str2;
+        android.graphics.Paint paint = new android.graphics.Paint();
+        this.i = paint;
+        zv.b0 b0VarC = ph5.n0.c(zv.b0.class);
+        kotlin.jvm.internal.o.e(b0VarC);
+        zv.b0 b0Var = b0VarC;
+        this.m = b0Var;
+        this.n = ((cs1.s) b0Var).gj(this.f);
+        this.p = c96.h.b(ds1.c.d);
+        this.q = new ds1.d(this);
+        paint.setAntiAlias(true);
+        paint.setFilterBitmap(true);
+    }
+
+    public static void c(ds1.e eVar, com.tencent.mm.sdk.coroutines.LifecycleScope lifecycleScope, java.lang.String str, float f, boolean z, java.lang.String str2, int i, java.lang.Object obj) {
+        if ((i & 4) != 0) {
+            f = 0.1f;
+        }
+        if ((i & 8) != 0) {
+            z = false;
+        }
+        if ((i & 16) != 0) {
+            str2 = null;
+        }
+        eVar.getClass();
+        kotlin.jvm.internal.o.h(lifecycleScope, "workerScope");
+        kotlin.jvm.internal.o.h(str, "username");
+        eVar.d = lifecycleScope;
+        eVar.e = str;
+        eVar.f = f;
+        eVar.g = z;
+        eVar.f769h = str2;
+    }
+
+    @Override // cs1.z
+    public void a(java.lang.String str, android.graphics.Bitmap bitmap, java.lang.String str2) {
+        kotlin.jvm.internal.o.h(str, "imageKey");
+        kotlin.jvm.internal.o.h(str2, "username");
+        java.lang.String strJj = ((cs1.s) this.m).jj(this.e, this.f);
+        if (kotlin.jvm.internal.o.c(this.o, bitmap) || !kotlin.jvm.internal.o.c(strJj, str)) {
+            return;
+        }
+        c96.n nVar = this.p;
+        com.tencent.mm.sdk.platformtools.r3 r3Var = (com.tencent.mm.sdk.platformtools.r3) nVar.getValue();
+        java.lang.Runnable runnable = this.q;
+        r3Var.removeCallbacks(runnable);
+        ((com.tencent.mm.sdk.platformtools.r3) nVar.getValue()).e(runnable, 0L);
+    }
+
+    /* JADX WARN: Code duplicated, block: B:14:0x004f A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:16:0x005f A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:18:0x0068 A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:20:0x007c A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:22:0x0082 A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:25:0x008b A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:27:0x0095 A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:29:0x009f  */
+    /* JADX WARN: Code duplicated, block: B:30:0x00a0 A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:33:0x00b6  */
+    /* JADX WARN: Code duplicated, block: B:37:0x00e6 A[Catch: Exception -> 0x00fa, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:39:0x00ec  */
+    /* JADX WARN: Code duplicated, block: B:41:0x00ef A[Catch: Exception -> 0x00fa, TRY_LEAVE, TryCatch #0 {Exception -> 0x00fa, blocks: (B:12:0x004a, B:14:0x004f, B:16:0x005f, B:18:0x0068, B:20:0x007c, B:21:0x007f, B:23:0x0084, B:25:0x008b, B:27:0x0095, B:36:0x00be, B:41:0x00ef, B:30:0x00a0, B:31:0x00a7, B:34:0x00b8, B:37:0x00e6, B:38:0x00eb, B:22:0x0082), top: B:55:0x004a }] */
+    /* JADX WARN: Code duplicated, block: B:55:0x004a A[EXC_TOP_SPLITTER, SYNTHETIC] */
+    /* JADX WARN: Code duplicated, block: B:58:0x007f A[SYNTHETIC] */
+    /* JADX WARN: Instruction removed from duplicated block: B:16:0x005f, please report this as an issue */
+    @Override // android.graphics.drawable.BitmapDrawable, android.graphics.drawable.Drawable
+    public void draw(android.graphics.Canvas canvas) {
+        com.tencent.mm.vfs.u6[] u6VarArrI;
+        java.util.ArrayList arrayList;
+        java.util.Iterator it;
+        java.lang.Object next;
+        long jD;
+        java.lang.Object next2;
+        long jD2;
+        int i;
+        java.lang.String name;
+        kotlin.jvm.internal.o.h(canvas, "canvas");
+        java.lang.String strJj = ((cs1.s) this.m).jj(this.e, this.f);
+        android.graphics.Bitmap bitmapHj = ((cs1.s) this.m).hj(strJj);
+        if (bitmapHj == null) {
+            java.lang.Integer num = (java.lang.Integer) ((java.util.concurrent.ConcurrentHashMap) com.tencent.mm.modelavatar.y.c).get(this.e);
+            if (num != null) {
+                bitmapHj = hp.b.decodeResource(com.tencent.mm.sdk.platformtools.a3.e, num.intValue(), (android.graphics.BitmapFactory.Options) null);
+                if (bitmapHj != null) {
+                    float f = this.f;
+                    if (f > 0.0f) {
+                        bitmapHj = com.tencent.mm.sdk.platformtools.x.r0(bitmapHj, false, f * bitmapHj.getWidth());
+                    }
+                }
+                if (bitmapHj == null) {
+                    try {
+                        if (this.g) {
+                            u6VarArrI = ((cs1.s) this.m).kj(this.e).I();
+                            if (u6VarArrI != null) {
+                                arrayList = new java.util.ArrayList();
+                                for (com.tencent.mm.vfs.u6 u6Var : u6VarArrI) {
+                                    name = u6Var.getName();
+                                    kotlin.jvm.internal.o.g(name, "getName(...)");
+                                    if (kc6.j0.z(name, "small_", false)) {
+                                        arrayList.add(u6Var);
+                                    }
+                                }
+                            } else {
+                                arrayList = d96.p0.d;
+                            }
+                            if (!arrayList.isEmpty()) {
+                                it = arrayList.iterator();
+                                if (it.hasNext()) {
+                                    throw new java.util.NoSuchElementException();
+                                }
+                                next = it.next();
+                                if (!it.hasNext()) {
+                                    jD = ((com.tencent.mm.vfs.u6) next).D();
+                                    do {
+                                        next2 = it.next();
+                                        jD2 = ((com.tencent.mm.vfs.u6) next2).D();
+                                        if (jD < jD2) {
+                                            next = next2;
+                                            jD = jD2;
+                                        }
+                                    } while (it.hasNext());
+                                }
+                                java.lang.String strP = ((com.tencent.mm.vfs.u6) next).p();
+                                kotlin.jvm.internal.o.g(strP, "getAbsolutePath(...)");
+                                android.graphics.Bitmap bitmapK = com.tencent.mm.sdk.platformtools.x.K(strP, 156, 156);
+                                bitmapHj = com.tencent.mm.sdk.platformtools.x.r0(bitmapK, true, this.f * bitmapK.getWidth());
+                                xe5.i.c(this.d, (kotlinx.coroutines.a1) null, new ds1.b(this, null), 1, (java.lang.Object) null);
+                            } else {
+                                bitmapHj = null;
+                            }
+                        } else {
+                            bitmapHj = null;
+                        }
+                        if (bitmapHj == null) {
+                            xe5.i.c(this.d, (kotlinx.coroutines.a1) null, new ds1.a(this, null), 1, (java.lang.Object) null);
+                        }
+                    } catch (java.lang.Exception unused) {
+                        bitmapHj = null;
+                    }
+                }
+            } else {
+                if (this.g) {
+                    u6VarArrI = ((cs1.s) this.m).kj(this.e).I();
+                    if (u6VarArrI != null) {
+                        arrayList = new java.util.ArrayList();
+                        while (i < r6) {
+                            name = u6Var.getName();
+                            kotlin.jvm.internal.o.g(name, "getName(...)");
+                            if (kc6.j0.z(name, "small_", false)) {
+                                arrayList.add(u6Var);
+                            }
+                        }
+                    } else {
+                        arrayList = d96.p0.d;
+                    }
+                    if (!arrayList.isEmpty()) {
+                        it = arrayList.iterator();
+                        if (it.hasNext()) {
+                            throw new java.util.NoSuchElementException();
+                        }
+                        next = it.next();
+                        if (!it.hasNext()) {
+                            jD = ((com.tencent.mm.vfs.u6) next).D();
+                            do {
+                                next2 = it.next();
+                                jD2 = ((com.tencent.mm.vfs.u6) next2).D();
+                                if (jD < jD2) {
+                                    next = next2;
+                                    jD = jD2;
+                                }
+                            } while (it.hasNext());
+                        }
+                        java.lang.String strP2 = ((com.tencent.mm.vfs.u6) next).p();
+                        kotlin.jvm.internal.o.g(strP2, "getAbsolutePath(...)");
+                        android.graphics.Bitmap bitmapK2 = com.tencent.mm.sdk.platformtools.x.K(strP2, 156, 156);
+                        bitmapHj = com.tencent.mm.sdk.platformtools.x.r0(bitmapK2, true, this.f * bitmapK2.getWidth());
+                        xe5.i.c(this.d, (kotlinx.coroutines.a1) null, new ds1.b(this, null), 1, (java.lang.Object) null);
+                    } else {
+                        bitmapHj = null;
+                    }
+                } else {
+                    bitmapHj = null;
+                }
+                if (bitmapHj == null) {
+                    xe5.i.c(this.d, (kotlinx.coroutines.a1) null, new ds1.a(this, null), 1, (java.lang.Object) null);
+                }
+            }
+            if (bitmapHj != null) {
+                ((cs1.s) this.m).wj(strJj, bitmapHj);
+            }
+        }
+        if (bitmapHj == null) {
+            bitmapHj = this.n;
+        }
+        if (!kotlin.jvm.internal.o.c(this.o, bitmapHj)) {
+            this.o = bitmapHj;
+        }
+        android.graphics.Bitmap bitmap = this.o;
+        if (bitmap != null) {
+            canvas.drawBitmap(bitmap, (android.graphics.Rect) null, getBounds(), this.i);
+        }
+    }
+
+    public void onScrollStateChanged(boolean z) {
+    }
+}

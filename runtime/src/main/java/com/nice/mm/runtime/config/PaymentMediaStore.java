@@ -92,6 +92,17 @@ public final class PaymentMediaStore {
                 if (result.size() > PaymentBackupArchive.MAX_ATTACHMENTS) throw new IOException("Media reference capacity");
             }
         }
+        Object avatars = configuration.get(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id());
+        if (avatars != null) {
+            if (!(avatars instanceof String encoded)) throw new IOException("Invalid avatar mapping type");
+            try {
+                // Parse values, not the opaque identity column, which must never introduce attachments.
+                for (String reference : com.nice.mm.core.feature.CustomFriendAvatarSettings.entries(encoded).values()) {
+                    result.add(reference.substring(PREFIX.length()));
+                    if (result.size() > PaymentBackupArchive.MAX_ATTACHMENTS) throw new IOException("Media reference capacity");
+                }
+            } catch (IllegalArgumentException invalid) { throw new IOException("Invalid avatar mapping", invalid); }
+        }
         return result;
     }
     public void verify(String id, File file) throws IOException {

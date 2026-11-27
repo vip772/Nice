@@ -176,6 +176,8 @@ public final class ConfigStore {
     /** One atomic commit and one notification for coalesced setting changes. */
     public void updateAll(Map<String, ?> updates) throws IOException {
         requireWorker();
+        if (updates.containsKey(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id()))
+            validateAvatarConfiguration(updates);
         synchronized (LOCK) {
             Map<String,Object> values = new TreeMap<>(readLocked());
             Map<String,Object> payment = new LinkedHashMap<>();
@@ -260,6 +262,7 @@ public final class ConfigStore {
         for (var key : SCHEMA.keys()) if (key.backupPolicy() == BackupPolicy.INCLUDE) backup.put(key.id(), values.get(key.id()));
         var attachments = media.referenced(backup);
         for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        CustomAvatarMedia.validateReferences(values, attachments);
         PaymentBackupArchive.write(SCHEMA, values, attachments, output);
     }
     android.os.ParcelFileDescriptor openPaymentMedia(String id) throws IOException {
@@ -499,11 +502,14 @@ public final class ConfigStore {
             PaymentMediaStore media = new PaymentMediaStore(context);
             var bubbleConfiguration = new HashMap<String, Object>();
             restored.forEach((key, value) -> {
-                if (key.startsWith("message_bubble.")) bubbleConfiguration.put(key, value);
+                if (key.startsWith("message_bubble.")
+                        || key.equals(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id()))
+                    bubbleConfiguration.put(key, value);
             });
             var bubbleAttachments = media.referenced(bubbleConfiguration);
             for (var attachment : bubbleAttachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
             BubbleMediaValidation.validateReferences(restored, bubbleAttachments);
+            CustomAvatarMedia.validateReferences(restored, bubbleAttachments);
             replaceConfiguration(restored);
             return;
         }
@@ -519,6 +525,7 @@ public final class ConfigStore {
             // Stage validation runs before publication and outside the shared media lock.
             for (var attachment : restored.attachments().entrySet()) media.verify(attachment.getKey(), attachment.getValue());
             BubbleMediaValidation.validateReferences(restored.configuration(), restored.attachments());
+            CustomAvatarMedia.validateReferences(restored.configuration(), restored.attachments());
             synchronized (PaymentMediaStore.LOCK) {
                 List<String> published = new ArrayList<>();
                 try {
@@ -543,6 +550,38 @@ public final class ConfigStore {
             if (files != null) for (File child : files) if (!child.delete()) child.deleteOnExit();
             if (!staging.delete()) staging.deleteOnExit();
         }
+    }
+    /** Merge one avatar change against current storage, not an out-of-date settings-page snapshot. */
+    public void updateCustomAvatar(String id, String reference) throws IOException {
+        requireWorker();
+        if (!com.nice.mm.core.feature.CustomFriendAvatarSettings.validId(id) || reference == null)
+            throw new IOException("Invalid avatar identity");
+        if (!reference.isEmpty()) {
+            String single;
+            try { single = com.nice.mm.core.feature.CustomFriendAvatarSettings.encode(Map.of(id, reference)); }
+            catch (IllegalArgumentException invalid) { throw new IOException("Invalid avatar reference", invalid); }
+            validateAvatarConfiguration(Map.of(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id(), single));
+        }
+        synchronized (LOCK) {
+            Map<String, Object> values = new TreeMap<>(readLocked());
+            String key = com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id();
+            String current = (String) values.getOrDefault(key, "");
+            values.put(key, com.nice.mm.core.feature.CustomFriendAvatarSettings.withAvatar(current, id, reference));
+            writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+        }
+        notifyCommitted();
+    }
+    private void validateAvatarConfiguration(Map<String, ?> configuration) throws IOException {
+        String key = com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id();
+        Object value = configuration.get(key);
+        if (!(value instanceof String encoded)
+                || !com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.accepts(encoded))
+            throw new IOException("Invalid avatar mapping");
+        Map<String, Object> selected = Map.of(key, encoded);
+        PaymentMediaStore media = new PaymentMediaStore(context);
+        Map<String, File> attachments = media.referenced(selected);
+        for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        CustomAvatarMedia.validateReferences(selected, attachments);
     }
     public void reset() throws IOException {
         replaceConfiguration(SCHEMA.defaults());

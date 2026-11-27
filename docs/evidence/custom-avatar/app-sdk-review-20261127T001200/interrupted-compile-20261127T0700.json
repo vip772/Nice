@@ -1,0 +1,14 @@
+{
+  "time": "2026-11-27T06:58:58.696160+08:00",
+  "previousJobId": "bash-ef168b05fe484bcd",
+  "previousJobLookup": "unknown job on continuation",
+  "compilerProcessesObserved": 0,
+  "previousLogBytes": 0,
+  "previousReturnCode": null,
+  "previousResultExists": false,
+  "previousProductionClassCount": 0,
+  "status": "interrupted; no success or failure exit code can be inferred",
+  "recoveryReason": "No complete compiler output exists for permitted avatar-only incremental compilation",
+  "newWork": "/tmp/nice-avatar-app-sdk-20261127T0700",
+  "newReport": "/root/workspace/Nice/docs/evidence/custom-avatar/app-sdk-review-20261127T001200/recovery-20261127T0700"
+}

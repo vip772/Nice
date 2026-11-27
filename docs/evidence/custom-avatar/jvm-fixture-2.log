@@ -1,0 +1,8 @@
+/tmp/nice-custom-avatar-jvm/avatar/src/android/view/View.java:3: error: View is not abstract and does not override abstract method startActionModeForChild(View,Callback,int) in ViewParent
+public class View implements ViewParent {
+       ^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+1 error
+
+EXIT_CODE=1

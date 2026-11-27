@@ -1,0 +1,29 @@
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarMenu.kt:140:44: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                if (!java.util.List::class.java.isAssignableFrom(field.type)) continue
+                                           ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarSurface.kt:25:50: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'ViewParent'.
+            if (parent != null) { names += parent!!.javaClass.name; parent = parent!!.parent }
+                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarSurface.kt:25:84: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'ViewParent'.
+            if (parent != null) { names += parent!!.javaClass.name; parent = parent!!.parent }
+                                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/CustomAvatarRuntime.kt:115:48: warning: 'static field EXTRA_SHORTCUT_ICON: String' is deprecated. Deprecated in Java.
+                        result.putExtra(Intent.EXTRA_SHORTCUT_ICON, it)
+                                               ^^^^^^^^^^^^^^^^^^^
+PASS recompiled current avatar sources; every other production SDK input hash unchanged
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS actual legacy installation/default-off/surface-off/unmatched/native-once/exception/rebind/comparison-close and no UI attachment I/O
+PASS actual worker constructor/default mask/static rebind/draw-only substitution/source radius and scoped draw-error fallback
+Exception in thread "main" java.lang.AssertionError: every partial install position rolls back 1
+	at com.nice.mm.runtime.CustomAvatarChecks.check(CustomAvatarChecks.java:46)
+	at com.nice.mm.runtime.CustomAvatarChecks.failures(CustomAvatarChecks.java:202)
+	at com.nice.mm.runtime.CustomAvatarChecks.main(CustomAvatarChecks.java:324)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_custom_avatar.py", line 84, in <module>
+    run(args.reuse_sdk, True, args.compile_only)
+  File "/root/workspace/Nice/scripts/check_custom_avatar.py", line 67, in run
+    subprocess.run(['java', '-ea', '-Dnice.install.files=' + str(output / 'files'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Dnice.install.files=/tmp/nice-custom-avatar-jvm/avatar/files', '-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_avatar.py', '-cp', '/tmp/nice-custom-avatar-jvm/avatar:/tmp/join-json-20240303.jar:/tmp/nice-custom-avatar-jvm/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.CustomAvatarChecks']' returned non-zero exit status 1.
