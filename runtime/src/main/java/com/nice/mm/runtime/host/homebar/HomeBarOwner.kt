@@ -24,7 +24,7 @@ import com.nice.mm.runtime.host.floating.FloatingMutationLedger
 import com.nice.mm.runtime.platform.HostRecoverySignals
 import java.lang.reflect.Method
 import java.util.IdentityHashMap
-import kotlin.math.abs
+import java.lang.ref.WeakReference
 
 /** One generation owns hooks, native children, renderer, graphics permits and main-thread cleanup. */
 class HomeBarOwner private constructor(
@@ -87,8 +87,7 @@ class HomeBarOwner private constructor(
                 session.offset = call.argument(1) as Float
                 if (session.selected != 0) {
                     session.recentHidden = false
-                    session.scrollHidden = false
-                    session.scrollUpdated = false
+                    session.resetScroll()
                 }
                 session.publish()
             }
@@ -140,24 +139,27 @@ class HomeBarOwner private constructor(
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.receiver() as? AbsListView
                 val first = list?.getChildAt(0)
-                if (first != null) homeSession(list)?.scroll(call.argument(1) as Int, first.top)
+                if (first != null) homeSession(list)?.listScrolled(list, call.argument(1) as Int, first.top)
             }
         }
         after(targets.listState) { call ->
-            homeSession(call.receiver() as? View)?.scrollState(call.argument(1) as Int)
+            if (appearance.floating() && appearance.autoHide()) {
+                val list = call.receiver() as? AbsListView
+                if (list != null) homeSession(list)?.scrollState(list, call.argument(1) as Int)
+            }
         }
         after(targets.recyclerScroll) { call ->
             if (appearance.floating() && appearance.autoHide()) {
-                val list = call.argument(0) as? ViewGroup
-                if (list != null) {
-                    val index = targets.recyclerFirst.invoke(list) as Int
-                    val first = list.getChildAt(0)
-                    if (index >= 0 && first != null) homeSession(list)?.scroll(index, first.top)
-                }
+                val list = call.argument(0) as? View
+                val dy = call.argument(2) as Int
+                if (list != null && dy != 0) homeSession(list)?.recyclerScrolled(list, dy)
             }
         }
         after(targets.recyclerState) { call ->
-            homeSession(call.argument(0) as? View)?.scrollState(call.argument(1) as Int)
+            if (appearance.floating() && appearance.autoHide()) {
+                val list = call.argument(0) as? View
+                if (list != null) homeSession(list)?.scrollState(list, call.argument(1) as Int)
+            }
         }
         NativeFrostHandoff.install(context, targets.frostEnabledGetter, targets.frostEnabledSetter)
         context.modify(targets.frost) { call ->
@@ -213,7 +215,16 @@ class HomeBarOwner private constructor(
         return WindowSession(mainTab).also { windows[mainTab] = it }
     }
     private fun homeSession(view: View?): WindowSession? {
-        val activity = view?.let(::activityOf) ?: return null
+        if (view == null) return null
+        // Hierarchy identity is authoritative: a native inflater need not expose an Activity context.
+        var ancestor = view.parent as? View
+        var depth = 0
+        while (ancestor != null && depth++ < 48) {
+            val session = windows.values.firstOrNull { it.pager === ancestor }
+            if (session != null) return session.takeIf { it.active() && it.selected == it.pages.indexOf(0) }
+            ancestor = ancestor.parent as? View
+        }
+        val activity = activityOf(view) ?: return null
         return windows.values.firstOrNull {
             it.active() && it.activity === activity && it.selected == it.pages.indexOf(0)
         }
@@ -254,11 +265,9 @@ class HomeBarOwner private constructor(
         var finderDot = false
         var recentHidden = false
         var scrollHidden = false
-        var scrollUpdated = false
         private var scrollPosition = -1
         private var scrollTop = 0
-        private var scrollingManually = false
-        private var dragSawDownward = false
+        private var draggingList: WeakReference<View>? = null
         override fun active() = this@HomeBarOwner.active() && !retiring
         fun needsCleanup() = retiring
         override fun cleanupReady() {
@@ -374,7 +383,7 @@ class HomeBarOwner private constructor(
         fun applyConfiguration() {
             if (!active()) return
             if (appearance.floating() != lastAppearance.floating() || appearance.autoHide() != lastAppearance.autoHide()) {
-                scrollHidden = false; scrollUpdated = false; scrollingManually = false; dragSawDownward = false
+                resetScroll()
             }
             lastAppearance = appearance
             ui?.configure(appearance)
@@ -414,20 +423,37 @@ class HomeBarOwner private constructor(
             retirementPending = true
             try { context.report(failure) } finally { queueCleanup() }
         }
-        fun scrollState(state: Int) {
-            scrollingManually = state == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL
-            if (scrollingManually) dragSawDownward = false
-        }
-        fun scroll(position: Int, top: Int) {
-            val down = if (scrollPosition == position) top < scrollTop else position > scrollPosition
-            val changed = if (scrollPosition == position) abs(scrollTop - top) > 1 else true
-            if (scrollingManually && down) dragSawDownward = true
-            val bounce = down && !scrollingManually && !dragSawDownward && position == scrollPosition
-            if (changed && scrollUpdated && (down || scrollingManually) && !bounce) {
-                scrollHidden = down
-                publish()
+        /** Only consumed motion from the current touch drag changes the bar, not layout replay/bounce. */
+        fun scrollState(list: View, state: Int) {
+            if (state != 1) {
+                if (draggingList?.get() === list) draggingList = null
+                return
             }
-            scrollPosition = position; scrollTop = top; scrollUpdated = true
+            if (draggingList?.get() === list) return
+            draggingList = WeakReference(list)
+            if (list is AbsListView) {
+                val first = list.getChildAt(0)
+                scrollPosition = if (first == null) -1 else list.firstVisiblePosition
+                scrollTop = first?.top ?: 0
+            }
+        }
+        fun listScrolled(list: AbsListView, position: Int, top: Int) {
+            if (draggingList?.get() !== list) return
+            if (scrollPosition >= 0 && (position != scrollPosition || top != scrollTop)) {
+                publishScrollVisibility(if (position == scrollPosition) top < scrollTop else position > scrollPosition)
+            }
+            scrollPosition = position; scrollTop = top
+        }
+        fun recyclerScrolled(list: View, dy: Int) {
+            if (draggingList?.get() === list) publishScrollVisibility(dy > 0)
+        }
+        fun resetScroll() {
+            scrollHidden = false; draggingList = null; scrollPosition = -1
+        }
+        private fun publishScrollVisibility(hidden: Boolean) {
+            if (scrollHidden == hidden) return
+            scrollHidden = hidden
+            publish()
         }
         fun claimFrost(view: View) {
             if (frost.none { it === view }) {

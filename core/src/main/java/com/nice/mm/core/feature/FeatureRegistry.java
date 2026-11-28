@@ -116,6 +116,10 @@ public final class FeatureRegistry implements AutoCloseable {
             }
             return true;
         }
+        if (InputHintSettings.ID.equals(definition.id()))
+            // Presentation updates are applied by InputHintRuntime.configure; statistics owns installation.
+            return Objects.equals(next.get(InputHintSettings.ENABLED.id()), previous.get(InputHintSettings.ENABLED.id()))
+                    && Objects.equals(next.get(InputHintSettings.STATISTICS.id()), previous.get(InputHintSettings.STATISTICS.id()));
         if (FloatingHomeBarSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(FloatingHomeBarSettings.ENABLED.id()), previous.get(FloatingHomeBarSettings.ENABLED.id()));
         if (ChatTimeStyleSettings.ID.equals(definition.id()))

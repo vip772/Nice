@@ -62,6 +62,7 @@ internal fun GradientEditor(
     var stops by remember(value, defaultValue) { mutableStateOf(normalized(value)) }
     var selected by remember { mutableIntStateOf(0) }
     var hex by remember(selected, stops) { mutableStateOf(stops[selected]) }
+    val validHex = hex.matches(Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"))
     val parsed = runCatching { android.graphics.Color.parseColor(stops[selected]) }.getOrDefault(0xFFFF0000.toInt())
     val hsv = remember(parsed) { FloatArray(3).also { android.graphics.Color.colorToHSV(parsed, it) } }
     val currentStops by rememberUpdatedState(stops)
@@ -86,9 +87,8 @@ internal fun GradientEditor(
                 Text("不透明度")
                 Slider(value = android.graphics.Color.alpha(parsed) / 255f,
                     onValueChange = { update(hsv[0], hsv[1], hsv[2], (it * 255).toInt()) })
-                val valid = hex.matches(Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"))
-                OutlinedTextField(value = hex, onValueChange = { hex = it.take(9) }, label = { Text("#RRGGBB / #AARRGGBB") }, singleLine = true, isError = !valid)
-                TextButton(onClick = { stops = stops.toMutableList().also { it[selected] = hex } }, enabled = valid) { Text("应用颜色值") }
+                OutlinedTextField(value = hex, onValueChange = { hex = it.take(9) }, label = { Text("#RRGGBB / #AARRGGBB") }, singleLine = true, isError = !validHex)
+                TextButton(onClick = { stops = stops.toMutableList().also { it[selected] = hex } }, enabled = validHex) { Text("应用颜色值") }
                 TextButton(onClick = {
                     val restore = onRestoreDefault
                     if (restore == null) {
@@ -102,10 +102,11 @@ internal fun GradientEditor(
             }
         }, confirmButton = {
             TextButton(onClick = {
-                val encoded = stops.joinToString(",")
-                onSave(if (collapseDuplicate && stops.distinct().size == 1) stops.first() else encoded)
+                val saved = stops.toMutableList().also { it[selected] = hex }
+                val encoded = saved.joinToString(",")
+                onSave(if (collapseDuplicate && saved.distinct().size == 1) saved.first() else encoded)
                 open = false
-            }, enabled = enabled) { Text("保存") }
+            }, enabled = enabled && validHex) { Text("保存") }
         }, dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } })
 }
 

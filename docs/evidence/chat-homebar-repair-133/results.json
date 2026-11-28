@@ -1,0 +1,52 @@
+{
+  "project": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-project-r2",
+    "log": "logs/project.log"
+  },
+  "sdk": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-sdk-final",
+    "log": "logs/sdk.log"
+  },
+  "chat": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-chat-v4",
+    "log": "logs/chat.log"
+  },
+  "ui": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-ui-r3",
+    "log": "logs/ui.log"
+  },
+  "home": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-home-r2",
+    "log": "logs/home.log"
+  },
+  "floating": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-floating",
+    "log": "logs/floating.log"
+  },
+  "status": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-status-r2",
+    "log": "logs/status.log"
+  },
+  "member-page": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-member-page-r5",
+    "log": "logs/member-page.log"
+  },
+  "member-source": {
+    "returncode": 0,
+    "source": "/tmp/nice-repair-member-source",
+    "log": "logs/member-source.log"
+  },
+  "production_input_check": {
+    "sdk_inputs": 822,
+    "home_inputs": 127,
+    "changed": []
+  }
+}

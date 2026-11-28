@@ -38,11 +38,18 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
     private var expires = Long.MAX_VALUE
     private var snapshotDay = ""
     private var snapshot = InputHintStats()
-    private val template = feature.setting(S.TEMPLATE)
+    private data class Appearance(val template: String, val colors: Map<String, Pair<String, String>>)
+    @Volatile private var appearance = appearance { feature.setting(it) }
+    @Volatile private var requestedAppearance = appearance
     private val statsEnabled = feature.setting(S.STATISTICS)
-    private val colors = S.VARIABLES.mapIndexed { i, name ->
-        ("\${" + name + "}") to (feature.setting(S.COLORS[i*2]) to feature.setting(S.COLORS[i*2+1]))
-    }.toMap()
+    private fun configure(next: Appearance) {
+        if (!active() || next == requestedAppearance) return
+        requestedAppearance = next
+        if (!main.post("appearance") {
+            val latest = requestedAppearance
+            if (latest != appearance) { appearance = latest; invalidate() }
+        }) requestedAppearance = appearance // A refused update remains retryable by the next config event.
+    }
     private fun active() = !closed && feature.isActive
     private fun start(application: Application) {
         feature.cache<String, Any>(this).put("state", this, S.STATE_BYTES)
@@ -164,7 +171,7 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
                 add(java.util.Calendar.DAY_OF_MONTH, 1); set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
                 set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
             }.timeInMillis else Long.MAX_VALUE
-            InputHintModel.renderTemplateSpanned(template, stats, colors).also { rendered = it }
+            InputHintModel.renderTemplateSpanned(appearance.template, stats, appearance.colors).also { rendered = it }
         }
         val current = read(input)
         if (binding.applied == null || !sameStyled(current, binding.applied)) binding.original = current
@@ -181,7 +188,9 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
         } finally { writing = false }
     }
     override fun close() {
-        closed = true; main.stop(); statistics?.close()
+        closed = true
+        if (current.get() === this) current.clear()
+        main.stop(); statistics?.close()
         if (!cleaned) main.cleanup {
             var failure: Throwable? = null
             footers.toList().forEach { (view, listener) ->
@@ -208,7 +217,17 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
             val runtime = InputHintRuntime(feature)
             feature.own(runtime)
             runtime.start(application)
+            current = WeakReference(runtime)
         }
+        @Volatile private var current = WeakReference<InputHintRuntime>(null)
+        @JvmStatic fun configure(values: Map<String, Any>) {
+            current.get()?.takeIf { it.active() }?.configure(appearance { key -> values[key.id()] ?: key.defaultValue() })
+        }
+        private fun appearance(value: (com.nice.mm.core.config.SettingKey<*>) -> Any): Appearance = Appearance(
+            value(S.TEMPLATE) as String,
+            S.VARIABLES.mapIndexed { i, name ->
+                ("\${" + name + "}") to (value(S.COLORS[i * 2]) as String to value(S.COLORS[i * 2 + 1]) as String)
+            }.toMap())
         internal fun sameStyled(a: CharSequence?, b: CharSequence?): Boolean {
             if (a === b) return true
             if (!TextUtils.equals(a, b)) return false

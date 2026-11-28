@@ -1,0 +1,6 @@
+Production sources: working tree
+PASS category route uses one real Foundation scroll with a reachable long-page tail
+PASS search route uses one real Foundation scroll with a reachable long-page tail
+PASS enabled route uses one real Foundation scroll with a reachable long-page tail
+PASS direct route uses one real Foundation scroll with a reachable long-page tail
+PASS separate color-dialog viewport and production save/cancel/re-entry/toggle callbacks

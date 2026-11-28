@@ -155,6 +155,56 @@ public final class ChatRecordChecks {
         }
         System.out.println("PASS real input installer/template/statistics/bulk/native-write protection");
     }
+    static void colorOnlyReload() throws Exception {
+        reset();
+        try (Session s = new Session()) {
+            s.values.put(InputHintSettings.STATISTICS.id(), false);
+            s.values.put(InputHintSettings.TEMPLATE.id(), InputHintSettings.VARIABLES.stream()
+                    .map(v -> "${" + v + "}").collect(java.util.stream.Collectors.joining("/")));
+            s.set(HINT, true);
+            var activity = new android.app.Activity();
+            var footer = new ChatFooter(activity, null);
+            footer.input = new TextView(activity); footer.input.setHint("native colors");
+            ((android.view.ViewGroup)activity.getWindow().getDecorView()).addView(footer);
+            Object installed = s.owner(HINT);
+            for (int round = 0; round < 20; round++) {
+                for (int i = 0; i < InputHintSettings.COLORS.size(); i++)
+                    s.values.put(InputHintSettings.COLORS.get(i).id(), String.format(java.util.Locale.ROOT, "#FF%06X", round * 256 + i / 2 + 1));
+                s.registry.apply(s.values, 3180);
+                InputHintRuntime.configure(s.values); s.settle();
+                check(installed == s.owner(HINT), "Presentation changes retain the installed statistics/hook owner");
+                onMain(() -> s.app.resume(activity)); s.settle(); s.healthy(HINT);
+                var hint = (android.text.Spanned)footer.input.getHint();
+                var spans = hint.getSpans(0, hint.length(), android.text.style.ForegroundColorSpan.class);
+                check(hint.toString().equals("0/0/0/0/0/0/0") && spans.length == 7, "All seven variables retain styled ranges after color-only reload");
+                for (int i = 0; i < spans.length; i++) {
+                    int start = hint.getSpanStart(spans[i]);
+                    check(spans[i].getForegroundColor() == (0xFF000000 | (round * 256 + start / 2 + 1)),
+                            "Each color config reaches the matching variable, including same-text updates");
+                }
+            }
+            String originalTemplate = (String)s.values.get(InputHintSettings.TEMPLATE.id());
+            s.values.put(InputHintSettings.TEMPLATE.id(), "changed ${totalMsg}");
+            InputHintRuntime.configure(s.values);
+            s.values.put(InputHintSettings.TEMPLATE.id(), originalTemplate);
+            InputHintRuntime.configure(s.values); s.settle();
+            check(footer.input.getHint().toString().equals("0/0/0/0/0/0/0"), "A-B-A config burst publishes only the latest template");
+            s.values.put(InputHintSettings.TEMPLATE.id(), "new ${totalMsg}");
+            Handler.rejecting = true;
+            try { InputHintRuntime.configure(s.values); } finally { Handler.rejecting = false; }
+            check(!s.errors.isEmpty() && s.errors.stream().allMatch(t -> t instanceof java.util.concurrent.RejectedExecutionException),
+                    "Queue refusal is explicitly reported, not a silent success");
+            s.errors.clear();
+            InputHintRuntime.configure(s.values); s.settle();
+            check(footer.input.getHint().toString().equals("new 0") && installed == s.owner(HINT),
+                    "Identical config retries after queue refusal and updates an existing input without reattach");
+            s.set(HINT, false);
+            int pending = Handler.pending(); InputHintRuntime.configure(s.values);
+            check(Handler.pending() == pending, "Late config cannot enqueue into the closed generation");
+            check(footer.input.getHint().toString().equals("native colors"), "Color reload preserves original hint through cleanup");
+        }
+        System.out.println("PASS seven variable colors, 20 color-only reloads, resume recovery and original-hint cleanup; JVM spans, not native pixels");
+    }
     static void edits() throws Exception {
         reset(); e9 text = row(91, 1, "sender:\nold"); text.field_isSend = 0;
         try (Session s = new Session()) {
@@ -204,9 +254,10 @@ public final class ChatRecordChecks {
             s.set(EDIT, true); s.healthy(EDIT);
             Method create = com.tencent.mm.ui.chatting.viewitems.o0.class.getDeclaredMethod("a", kj5.i4.class, View.class, android.view.ContextMenu.ContextMenuInfo.class);
             Method select = com.tencent.mm.ui.chatting.viewitems.r0.class.getDeclaredMethod("onMMMenuItemSelected", android.view.MenuItem.class, int.class);
+            for (Object tag : new Object[]{message, new com.tencent.mm.ui.chatting.viewitems.ps(message)})
             for (int anchor : new int[]{0, 0x48435250, 0x48434657}) {
                 kj5.i4 menu = new kj5.i4(s.app); if (anchor != 0) menu.add(0, anchor, 0, "anchor");
-                android.app.Activity activity = new android.app.Activity(); View view = new View(activity); view.setTag(message);
+                android.app.Activity activity = new android.app.Activity(); View view = new View(activity); view.setTag(tag);
                 view.getResources().shareIcon=54321;
                 Throwable[] failure = {null}; onMain(() -> { try { nativeCall(create, new com.tencent.mm.ui.chatting.viewitems.o0(), new Object[]{menu, view, null}, () -> null); } catch (Throwable t) { failure[0] = t; } });
                 if (failure[0] != null) throw failure[0];
@@ -357,10 +408,9 @@ public final class ChatRecordChecks {
             s.registry.apply(s.values, 3180); s.settle();
             check(s.owner(HINT) == first, "Unchanged config preserves production installation");
             s.values.put(InputHintSettings.TEMPLATE.id(), "count=${totalMsg}");
-            s.registry.apply(s.values, 3180); s.settle();
-            // HostRuntime reapplies once deferred main-thread cleanup has finished.
-            s.registry.apply(s.values, 3180); s.settle(); s.healthy(HINT); s.healthy(EDIT);
-            check(s.owner(HINT) != first, "Template change reinstalls through actual binding");
+            s.registry.apply(s.values, 3180); InputHintRuntime.configure(s.values); s.settle();
+            s.healthy(HINT); s.healthy(EDIT);
+            check(s.owner(HINT) == first, "Template presentation change retains the actual installed statistics owner");
             HostDirectory.currentAccount = "second-account";
             Object stale = s.owner(HINT), statistics = field(stale, "statistics");
             call(statistics, "request", 0L); s.settle();
@@ -436,7 +486,7 @@ public final class ChatRecordChecks {
         System.out.println("PASS editor save/restore -> shared WCDB -> input statistics; native write/SQL bodies are explicit doubles");
     }
     public static void main(String[] args) throws Throwable {
-        hintAndStatistics(); edits(); menus(); lifecycles(); rollbackAndLimits(); sharedConsumers(); configurationAndGeneration(); statisticsCapacity(); editStatisticsNotifications();
+        hintAndStatistics(); colorOnlyReload(); edits(); menus(); lifecycles(); rollbackAndLimits(); sharedConsumers(); configurationAndGeneration(); statisticsCapacity(); editStatisticsNotifications();
         System.out.println("PASS chat record production checks: " + assertions + " assertions; platform/host/SQL are doubles");
     }
 }

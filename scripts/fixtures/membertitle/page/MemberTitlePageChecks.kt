@@ -131,6 +131,8 @@ private fun enterPage(model: SettingsModel): DraftPage {
         toggle = { /* SOURCE_ENABLED */ },
         showMember = { /* SOURCE_SHOW_MEMBER */ },
         confirmColor = { stops ->
+            val selected = 0
+            val hex = stops[selected]
             open = true
             /* SOURCE_DIALOG_CONFIRM */
             check(!open)

@@ -124,14 +124,14 @@ def callbacks(sources):
     result["SAVE"], result["DIRTY"] = save.groups()
     require(result["SAVE"].count(" to MemberTitleModel.clean") == 11, "save carries all three titles and eight color drafts")
     result["DIRTY_FUNCTION"] = witness(page, r"(private fun titleDraftChanged\(.*?\): Boolean = [^\n]+)", "title draft comparison").group(1)
-    result["DIALOG_CONFIRM"] = witness(dialog, r"\}, confirmButton = \{\s*TextButton\(onClick = \{\s*(.*?)\s*\}, enabled = enabled\) \{ Text\(\"保存\"\) \}",
+    result["DIALOG_CONFIRM"] = witness(dialog, r"\}, confirmButton = \{\s*TextButton\(onClick = \{\s*(.*?)\s*\}, enabled = enabled(?: && validHex)?\) \{ Text\(\"保存\"\) \}",
                                       "confirm invokes the actual color callback and closes").group(1)
     result["DIALOG_CANCEL"] = witness(dialog, r'\}, dismissButton = \{ TextButton\(onClick = \{ (open = false) \}\) \{ Text\("取消"\) \} \}',
                                      "cancel closes without calling onSave").group(1)
     return result
 
 
-def jvm_check(revision, inner, fragments):
+def jvm_check(revision, inner, fragments, sdk=None):
     with tempfile.TemporaryDirectory(prefix="nice-member-title-page-") as directory:
         work = Path(directory)
         core_classes = work / "classes"
@@ -146,26 +146,31 @@ def jvm_check(revision, inner, fragments):
         javac = work / "javac.args"
         javac.write_text("\n".join(f'"{path}"' for path in sorted(core.rglob("*.java"))), encoding="utf-8")
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(core_classes), "@" + str(javac)], check=True)
-        jars = []
-        for group, name in (("foundation", "foundation"), ("ui", "ui"), ("ui", "ui-unit"), ("ui", "ui-geometry"),
-                            ("ui", "ui-graphics"), ("ui", "ui-util"), ("runtime", "runtime"), ("runtime", "runtime-saveable")):
-            archive = AARS / f"androidx.compose.{group}-{name}-android-1.8.0.aar"
-            jar = work / f"{name}.jar"
-            with ZipFile(archive) as aar:
-                jar.write_bytes(aar.read("classes.jar"))
-            jars.append(jar)
-        collection, = Path("/root/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm").glob("1.5.0/*/collection-jvm-1.5.0.jar")
-        classpath = ":".join(map(str, [core_classes, *jars, collection, KOTLIN / "kotlin-stdlib-2.4.0.jar",
-                                       KOTLIN / "kotlinx-coroutines-core-jvm-1.8.0.jar",
-                                       Path("/usr/lib/android-sdk/platforms/android-36/android.jar")]))
+        if sdk is not None:
+            from check_home_bar_ui import resolve
+            dependencies, _ = resolve()
+            classpath = ":".join(map(str, [core_classes, *sdk.glob("*.jar"),
+                                           *(path for path in dependencies if path.suffix == ".jar"),
+                                           Path("/usr/lib/android-sdk/platforms/android-36/android.jar")]))
+        else:
+            jars = []
+            for group, name in (("foundation", "foundation"), ("ui", "ui"), ("ui", "ui-unit"), ("ui", "ui-geometry"),
+                                ("ui", "ui-graphics"), ("ui", "ui-util"), ("runtime", "runtime"), ("runtime", "runtime-saveable")):
+                archive = AARS / f"androidx.compose.{group}-{name}-android-1.8.0.aar"
+                jar = work / f"{name}.jar"
+                with ZipFile(archive) as aar:
+                    jar.write_bytes(aar.read("classes.jar"))
+                jars.append(jar)
+            collection, = Path("/root/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm").glob("1.5.0/*/collection-jvm-1.5.0.jar")
+            classpath = ":".join(map(str, [core_classes, *jars, collection, KOTLIN / "kotlin-stdlib-2.4.0.jar",
+                                           KOTLIN / "kotlinx-coroutines-core-jvm-1.8.0.jar",
+                                           Path("/usr/lib/android-sdk/platforms/android-36/android.jar")]))
         template = (FIXTURE / "MemberTitlePageChecks.kt").read_text(encoding="utf-8")
         prefix = "SOURCE_"
         code = re.sub(r"/\* " + prefix + r"(\w+) \*/", lambda match: fragments[match.group(1)], template)
         fixture = work / "MemberTitlePageChecks.kt"
         fixture.write_text(code, encoding="utf-8")
-        compiler = ":".join(str(KOTLIN / name) for name in (
-            "kotlin-compiler-embeddable-2.4.0.jar", "kotlin-stdlib-2.4.0.jar", "kotlin-reflect-1.6.10.jar",
-            "kotlin-script-runtime-2.4.0.jar", "kotlinx-coroutines-core-jvm-1.8.0.jar", "annotations-23.0.0.jar"))
+        compiler = ":".join(map(str, KOTLIN.glob("*.jar")))
         subprocess.run(["java", "-Xmx384m", "-cp", compiler, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
                         "-no-stdlib", "-no-reflect", "-jvm-target", "17", "-classpath", classpath,
                         "-d", str(core_classes), str(fixture)], check=True)
@@ -176,6 +181,7 @@ def jvm_check(revision, inner, fragments):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--production-revision", help="read production sources from this Git commit")
+    parser.add_argument("--sdk", type=Path, help="Use jars from a completed current production SDK check")
     parser.add_argument("--source-only", action="store_true", help="check source without JVM or AndroidX dependencies")
     arguments = parser.parse_args()
     revision = arguments.production_revision
@@ -191,7 +197,7 @@ def main():
         require(not inner, "member-title route adds an unbounded vertical scroll inside the already scrolling Page")
         print("PASS category/search/enabled/direct route, single page scroll, independent dialog and draft/switch source contracts")
         return 0
-    return jvm_check(revision, inner, fragments)
+    return jvm_check(revision, inner, fragments, arguments.sdk)
 
 
 if __name__ == "__main__":

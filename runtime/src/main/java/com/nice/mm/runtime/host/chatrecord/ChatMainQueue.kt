@@ -13,7 +13,7 @@ internal class ChatMainQueue(private val feature: FeatureContext, private val ac
         override fun enqueue(callback: Runnable, delayMillis: Long) = handler.postDelayed(callback, delayMillis)
         override fun remove(callback: Runnable) = handler.removeCallbacks(callback)
     }
-    private val updates = KeyedCallbacks(dispatcher, BUDGET, feature.id(), 18, active, feature::report)
+    private val updates = KeyedCallbacks(dispatcher, BUDGET, feature.id(), 19, active, feature::report)
     private val cleanup = KeyedCallbacks(dispatcher, BUDGET, feature.id(), 1, { true }, feature::report)
     fun post(key: String, block: () -> Unit) = updates.post(key, 0, block)
     fun cancel(key: String) = updates.cancel(key)

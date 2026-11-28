@@ -1,0 +1,1 @@
+PASS current variable insertion/save callback bodies: seven tokens, cursor/reversed selection, exact/over limit, direct hex save, other stop and duplicate preservation; not rendered UI

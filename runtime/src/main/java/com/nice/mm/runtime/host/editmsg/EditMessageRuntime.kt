@@ -32,6 +32,12 @@ class EditMessageRuntime private constructor(
     private val store = ChatRecordStore(feature, loader)
     private val repository = EditMessageRepository(store, MessageOriginals(application, store))
     private val nativeType = Class.forName("com.tencent.mm.storage.e9", false, loader)
+    // 3180 o0.a reads ps.c(), not a direct e9 field on the row tag.
+    private val tagType = Class.forName("com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
+    private val tagMessage = tagType.getDeclaredMethod("c").apply {
+        check(returnType == nativeType && !Modifier.isStatic(modifiers))
+        isAccessible = true
+    }
     private val idField = HostReflection.findField(nativeType, "field_msgId")
     private val talkerField = HostReflection.findField(nativeType, "field_talker")
     private val contentField = HostReflection.findField(nativeType, "field_content")
@@ -78,7 +84,9 @@ class EditMessageRuntime private constructor(
         binding = null; item.clear()
         if (menu == null || row == null || menu.size() > 64) return
         val tag = row.tag ?: return
-        val native = if (nativeType.isInstance(tag)) tag else {
+        val native = if (nativeType.isInstance(tag)) tag else if (tagType.isInstance(tag)) {
+            HostReflection.invoke(tagMessage, tag)
+        } else {
             if (!tagFields.containsKey(tag.javaClass)) {
                 if (tagFields.size >= 16) return
                 var type: Class<*>? = tag.javaClass

@@ -845,7 +845,9 @@ public final class HomeBarRuntimeChecks {
             scrollNativePage(tabA, 0);
             scrollNativePage(tabB, 0);
 
-            var list = new com.tencent.mm.ui.conversation.ConversationListView(activityA);
+            // Actual pager ancestry must win even when the inflater exposes an application context.
+            var list = new com.tencent.mm.ui.conversation.ConversationListView(fixture.application);
+            ((android.view.ViewGroup)field(tabA, "mViewPager")).addView(list);
             list.addView(new android.view.View(activityA));
             Method listState = com.tencent.mm.ui.conversation.ConversationListView.class.getDeclaredMethod(
                     "onScrollStateChanged", android.widget.AbsListView.class, int.class);
@@ -861,7 +863,8 @@ public final class HomeBarRuntimeChecks {
 
             scrollNativePage(tabA, 1);
             scrollNativePage(tabA, 0);
-            var recycler = new com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView(activityA);
+            var recycler = new com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView(fixture.application);
+            ((android.view.ViewGroup)field(tabA, "mViewPager")).addView(recycler);
             recycler.addView(new android.view.View(activityA));
             var recyclerOwner = new po5.y();
             Method recyclerScroll = po5.y.class.getDeclaredMethod("onScrolled",
@@ -871,11 +874,18 @@ public final class HomeBarRuntimeChecks {
             onMain(() -> {
                 invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 1});
                 invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
-                recycler.first(1);
-                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
+                // A real consumed dy can occur before child layout/top/index changes are observable.
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1});
             });
             check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
                     "Recycler callbacks are attributed to their view Activity, not current window focus");
+            onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, -1}));
+            check(!rendererA.state.scrollHidden(), "Consumed upward drag restores the same window's bar");
+            onMain(() -> {
+                invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 0});
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1});
+            });
+            check(!rendererA.state.scrollHidden(), "Idle layout replay cannot hide the bar");
             // These production hooks observe conversation lists only, never contacts/discover.
             // Visibility callbacks from inactive conversation pages must not hide those tabs.
             for (int page : new int[] {1, 2}) {
