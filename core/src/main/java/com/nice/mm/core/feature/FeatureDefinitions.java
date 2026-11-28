@@ -183,7 +183,11 @@ public final class FeatureDefinitions {
             AutoViewOriginalSettings.ID, "自动查看原图", "聊天功能 自动类扩展 查看 原图 图片 视频 下载 高清",
             AutoViewOriginalSettings.ROUTE, AutoViewOriginalSettings.ENABLED, AutoViewOriginalSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 8,
-            new FeatureBudget(2, 8, 2, 0, 0, 1, 64 * 1024, 0, 0, 0)));
+            new FeatureBudget(2, 8, 2, 0, 0, 1, 64 * 1024, 0, 0, 0)), new FeatureDefinition(
+            MemberStatisticsSettings.ID, "群员性别好友统计", "群聊功能 群员性别好友统计 统计 性别 人数 好友 统计群员",
+            MemberStatisticsSettings.ROUTE, MemberStatisticsSettings.ENABLED, MemberStatisticsSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 16,
+            new FeatureBudget(0, 4, 3, 0, 6, 10, 512 * 1024, 1, 0, 0)));
     private FeatureDefinitions() { }
     static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }
