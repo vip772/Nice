@@ -30,6 +30,7 @@ inputs = [Path(__file__), *FIXTURES.glob('*.py'), *FIXTURES.glob('*.java'), *FIX
           ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarHostView.kt',
+          ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarVisibility.kt',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/FloatingBottomBar.kt',
           ROOT / 'app/src/main/java/com/nice/mm/host/homebar/animation/DampedDragAnimation.kt',
@@ -102,7 +103,9 @@ with (args.work / 'verification.log').open('w') as log:
     run(['java', '-Xmx512m', '-cp', ':'.join(map(str, compiler)), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
          '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-Xfriend-paths=' + str(args.sdk),
          '-classpath', classpath, '-d', str(tests), str(FIXTURES / 'NativeHostDrawChecks.kt')])
-    run(['javac', '--release', '17', '-cp', classpath, '-d', str(tests), str(FIXTURES / 'RendererCleanupChecks.java')])
+    run(['javac', '--release', '17', '-cp', classpath, '-d', str(tests),
+         str(FIXTURES / 'RendererCleanupChecks.java'), str(FIXTURES / 'HomeBarVisibilityChecks.java')])
+    run(['java', '-ea', '-cp', classpath, 'com.nice.mm.host.homebar.HomeBarVisibilityChecks'])
     run(['java', '-ea', '-cp', classpath, 'com.nice.mm.host.homebar.CompositionEngineChecksKt'])
     run(['java', '-ea', '-cp', classpath, 'com.nice.mm.host.homebar.NativeHostDrawChecksKt'])
 after = fingerprint()

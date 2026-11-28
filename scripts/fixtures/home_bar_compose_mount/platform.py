@@ -16,8 +16,24 @@ SOURCES = {
         public void parent(ViewParent value) { parent=value; }
         public int getId() { return id; }
         public void setId(int value) { id=value; }
-        public boolean fixtureAttached = true;
+        public boolean fixtureAttached = true, fixtureLaidOut = true;
+        public int fixtureHeight = 80;
+        public static final int VISIBLE = 0, INVISIBLE = 4;
+        private int visibility = VISIBLE;
+        private float alpha = 1f, translationY, scaleX = 1f, scaleY = 1f;
         public boolean isAttachedToWindow() { return fixtureAttached; }
+        public boolean isLaidOut() { return fixtureLaidOut; }
+        public int getHeight() { return fixtureHeight; }
+        public void setVisibility(int value) { visibility = value; }
+        public int getVisibility() { return visibility; }
+        public void setAlpha(float value) { alpha = value; }
+        public float getAlpha() { return alpha; }
+        public void setTranslationY(float value) { translationY = value; }
+        public float getTranslationY() { return translationY; }
+        public void setScaleX(float value) { scaleX = value; }
+        public float getScaleX() { return scaleX; }
+        public void setScaleY(float value) { scaleY = value; }
+        public float getScaleY() { return scaleY; }
         public android.content.Context getContext() { return new android.content.Context(); }
         public void requestLayout() { }
         public void draw(android.graphics.Canvas canvas) { }
@@ -60,6 +76,40 @@ SOURCES = {
         private boolean recycled;
         public static Bitmap createBitmap(int width,int height,Config config){return new Bitmap();}
         public void recycle(){recycled=true;} public boolean isRecycled(){return recycled;}
+    }''',
+    'android/animation/ValueAnimator.java': '''package android.animation;
+    public class ValueAnimator extends Animator {
+        public interface AnimatorUpdateListener { void onAnimationUpdate(ValueAnimator animation); }
+        public static ValueAnimator latest;
+        public int starts;
+        public boolean running;
+        public int listeners() { return listener == null ? 0 : 1; }
+        private float[] values;
+        private float value;
+        private AnimatorUpdateListener listener;
+        public static ValueAnimator ofFloat(float... values) { latest = new ValueAnimator(); latest.setFloatValues(values); return latest; }
+        public void setFloatValues(float... next) { values = next; }
+        public ValueAnimator setDuration(long duration) { return this; }
+        public long getDuration() { return 300L; }
+        public void setInterpolator(TimeInterpolator interpolator) { }
+        public TimeInterpolator getInterpolator() { return null; }
+        public void addUpdateListener(AnimatorUpdateListener value) { listener = value; }
+        public void removeAllUpdateListeners() { listener = null; }
+        public Object getAnimatedValue() { return value; }
+        public void start() { running = true; starts++; frame(0f); }
+        public void cancel() { running = false; }
+        public void frame(float fraction) {
+            if (!running) return;
+            value = values[0] + (values[1] - values[0]) * fraction;
+            if (listener != null) listener.onAnimationUpdate(this);
+            if (fraction == 1f) running = false;
+        }
+    }''',
+    'android/animation/Animator.java': 'package android.animation; public class Animator { }',
+    'android/view/animation/PathInterpolator.java': '''package android.view.animation;
+    public class PathInterpolator implements android.animation.TimeInterpolator {
+        public PathInterpolator(float x1,float y1,float x2,float y2) { }
+        public float getInterpolation(float value) { return value; }
     }''',
     'android/os/Build.java': 'package android.os; public final class Build { public static final class VERSION { public static int SDK_INT=35; } }',
     'android/os/Looper.java': '''package android.os; public final class Looper {

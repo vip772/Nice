@@ -25,8 +25,7 @@ INPUTS = {
     "view_pager": "smali_classes14/com/tencent/mm/ui/mogic/WxViewPager.smali",
     "custom_view_pager": "smali_classes8/com/tencent/mm/ui/base/CustomViewPager.smali",
     "frosted_content": "smali_classes14/com/tencent/mm/ui/FrostedContentView.smali",
-    "recent_hide_listener": "smali_classes4/com/tencent/mm/plugin/taskbar/ui/l0.smali",
-    "recent_close_controller": "smali_classes16/com/tencent/mm/plugin/taskbar/ui/b0.smali",
+    "recent_controller": "smali_classes16/com/tencent/mm/plugin/taskbar/ui/b0.smali",
     "conversation_list": "smali_classes16/com/tencent/mm/ui/conversation/ConversationListView.smali",
     "conversation_recycler": "smali_classes16/com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.smali",
     "recycler_scroll_listener": "smali_classes16/po5/y.smali",
@@ -163,8 +162,17 @@ def check_member_contracts(decoded: Path, sources: dict[str, str]) -> list[dict[
     ):
         method("frosted_content", name, descriptor)
 
-    method("recent_hide_listener", "onAnimationStart", "(Landroid/animation/Animator;)V")
-    method("recent_close_controller", "n", "(Z)V")
+    field("recent_controller", "d", "Landroid/content/Context;")
+    field("recent_controller", "P", "Z")
+    panel_change = method("recent_controller", "m", "(ZZII)V")
+    panel_close = method("recent_controller", "n", "(Z)V")
+    flag = r"iput-boolean ([vp]\d+), [vp]\d+, Lcom/tencent/mm/plugin/taskbar/ui/b0;->P:Z"
+    for body, value in ((panel_change, 1), (panel_close, 0)):
+        write = re.search(flag, body)
+        require(write is not None and re.search(rf"const/4 {write[1]}, 0x{value}\b", body[:write.start()]),
+                f"Native panel must write its open flag to {value}")
+    require(panel_change.index("->P:Z") < panel_change.index("Lcom/tencent/mm/plugin/taskbar/ui/l0;") and
+            "->n(Z)V" in panel_change, "Native panel state must not depend on its optional header animation")
     for name, descriptor in (("onScroll", "(Landroid/widget/AbsListView;III)V"),
                              ("onScrollStateChanged", "(Landroid/widget/AbsListView;I)V")):
         method("conversation_list", name, descriptor)

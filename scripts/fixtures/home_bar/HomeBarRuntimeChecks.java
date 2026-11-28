@@ -816,11 +816,15 @@ public final class HomeBarRuntimeChecks {
             var rendererA = renderer();
             LauncherUI activityA = (LauncherUI) tabA.a;
             var taskbarA = new com.tencent.mm.plugin.taskbar.ui.b0(activityA);
-            var hideA = new com.tencent.mm.plugin.taskbar.ui.l0(taskbarA);
-            Method hide = com.tencent.mm.plugin.taskbar.ui.l0.class.getDeclaredMethod("onAnimationStart",
-                    android.animation.Animator.class);
-            onMain(() -> invokeNative(hide, hideA, new Object[] {null}));
-            check(rendererA.state.recentHidden(), "Recent-use hide is scoped to the controller's Activity");
+            Method panel = com.tencent.mm.plugin.taskbar.ui.b0.class.getDeclaredMethod("m",
+                    boolean.class, boolean.class, int.class, int.class);
+            onMain(() -> invokeNative(panel, taskbarA, new Object[] {true, true, 0, 0}));
+            check(taskbarA.opens == 1 && rendererA.state.recentHidden(),
+                    "Opening recent apps without any header animation hides the owning bar");
+            int openingUpdates = rendererA.updateCalls;
+            onMain(() -> invokeNative(panel, taskbarA, new Object[] {true, false, 0, 0}));
+            check(taskbarA.opens == 2 && rendererA.updateCalls == openingUpdates,
+                    "Duplicate panel state does not republish");
 
             MainTabUI tabB = createHome(fixture);
             var rendererB = renderer();
@@ -829,15 +833,20 @@ public final class HomeBarRuntimeChecks {
             activityA.windowFocus = false;
             activityB.windowFocus = true;
             var taskbarB = new com.tencent.mm.plugin.taskbar.ui.b0(activityB);
-            var hideB = new com.tencent.mm.plugin.taskbar.ui.l0(taskbarB);
-            onMain(() -> invokeNative(hide, hideB, new Object[] {null}));
+            onMain(() -> invokeNative(panel, taskbarB, new Object[] {true, false, 0, 0}));
             check(rendererA.state.recentHidden() && rendererB.state.recentHidden(),
                     "Independent recent-use hide events update both owners only after their own event");
 
             Method closeRecent = com.tencent.mm.plugin.taskbar.ui.b0.class.getDeclaredMethod("n", boolean.class);
             onMain(() -> invokeNative(closeRecent, taskbarA, new Object[] {true}));
-            check(!rendererA.state.recentHidden() && rendererB.state.recentHidden(),
+            check(taskbarA.closes == 1 && !rendererA.state.recentHidden() && rendererB.state.recentHidden(),
                     "Closing Activity A's recent-use panel does not reveal Activity B's bar");
+            onMain(() -> invokeNative(panel, taskbarA, new Object[] {true, false, 0, 0}));
+            int updatesBeforeClose = rendererA.updateCalls;
+            onMain(() -> invokeNative(panel, taskbarA, new Object[] {false, false, 0, 0}));
+            check(taskbarA.closes == 2 && rendererA.updateCalls == updatesBeforeClose + 1
+                            && !rendererA.state.recentHidden() && rendererB.state.recentHidden(),
+                    "Closing through the native dispatcher publishes the closed panel once");
 
             scrollNativePage(tabA, 1);
             check(!rendererA.state.recentHidden() && rendererB.state.recentHidden(),

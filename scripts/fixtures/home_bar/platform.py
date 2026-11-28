@@ -186,7 +186,10 @@ public class FrostedContentView extends android.view.View {
     result["com/tencent/mm/plugin/taskbar/ui/l0.java"] = r'''package com.tencent.mm.plugin.taskbar.ui;
 public class l0 {public final b0 d;public int starts,ends;public l0(b0 value){d=value;}public void onAnimationStart(android.animation.Animator value){starts++;}public void onAnimationEnd(android.animation.Animator value){ends++;}}'''
     result["com/tencent/mm/plugin/taskbar/ui/b0.java"] = r'''package com.tencent.mm.plugin.taskbar.ui;
-public class b0 {public final android.content.Context d;public int closes;public b0(android.content.Context value){d=value;}public void n(boolean value){closes++;}}'''
+ public class b0 {public final android.content.Context d;public boolean P;public int closes,opens;public b0(android.content.Context value){d=value;}
+  public void m(boolean open,boolean drag,int reason,int source){if(!open){n(drag);return;}P=true;opens++;}
+  public void n(boolean value){P=false;closes++;}
+ }'''
     add("android/widget/AbsListView.java", "public int getFirstVisiblePosition(){return 0;}")
     result["com/tencent/mm/ui/conversation/ConversationListView.java"] = r'''package com.tencent.mm.ui.conversation;
 public class ConversationListView extends android.widget.AbsListView {public int scrolls,states;public ConversationListView(android.content.Context c){super(c);}public void onScroll(android.widget.AbsListView view,int first,int visible,int total){scrolls++;}public void onScroll(android.view.View view,int first,int visible,int total){}public void onScrollStateChanged(android.widget.AbsListView view,int state){states++;}}'''

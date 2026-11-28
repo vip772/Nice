@@ -2,7 +2,6 @@ package com.nice.mm.runtime.host.homebar
 
 import android.content.Context
 import android.app.Activity
-import android.animation.Animator
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
@@ -142,11 +141,11 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
     val initialFinderUnread = method(bottomType, "getFriendTabUnread", Integer.TYPE)
     val initialFinderDot = method(bottomType, "getShowFriendPoint", java.lang.Boolean.TYPE)
 
-    private val taskBarHideListener = type("com.tencent.mm.plugin.taskbar.ui.l0")
     private val taskBarCloseController = type("com.tencent.mm.plugin.taskbar.ui.b0")
-    val recentHideController = field(taskBarHideListener, "d", taskBarCloseController)
     val recentControllerContext = field(taskBarCloseController, "d", Context::class.java)
-    val recentHide = method(taskBarHideListener, "onAnimationStart", Void.TYPE, Animator::class.java)
+    val recentOpenState = field(taskBarCloseController, "P", java.lang.Boolean.TYPE)
+    val recentChanged = method(taskBarCloseController, "m", Void.TYPE, java.lang.Boolean.TYPE,
+        java.lang.Boolean.TYPE, Integer.TYPE, Integer.TYPE)
     val recentClose = method(taskBarCloseController, "n", Void.TYPE, java.lang.Boolean.TYPE)
 
     private val frostType = type("com.tencent.mm.ui.FrostedContentView")

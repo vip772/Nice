@@ -123,18 +123,10 @@ class HomeBarOwner private constructor(
                 null
             }
         }
-        after(targets.recentHide) { call ->
-            recentSession(targets.recentHideController.get(call.receiver()))?.let { session ->
-                session.recentHidden = true
-                session.publish()
-            }
-        }
-        after(targets.recentClose) { call ->
-            recentSession(call.receiver())?.let { session ->
-                session.recentHidden = false
-                session.publish()
-            }
-        }
+        // The native header animation is optional even when the panel opens. Read the actual
+        // open flag instead. n() also has direct callers outside m(), so keep both subscriptions.
+        after(targets.recentChanged) { call -> publishRecent(call.receiver()) }
+        after(targets.recentClose) { call -> publishRecent(call.receiver()) }
         after(targets.listScroll) { call ->
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.receiver() as? AbsListView
@@ -232,11 +224,15 @@ class HomeBarOwner private constructor(
             it.active() && it.activity === activity && it.selected == it.pages.indexOf(0)
         }
     }
-    private fun recentSession(controller: Any?): WindowSession? {
-        if (controller == null) return null
-        val context = targets.recentControllerContext.get(controller) as? android.content.Context ?: return null
-        val activity = activityOf(context) ?: return null
-        return windows.values.firstOrNull { it.active() && it.activity === activity }
+    private fun publishRecent(controller: Any?) {
+        if (controller == null) return
+        val context = targets.recentControllerContext.get(controller) as? Context ?: return
+        val activity = activityOf(context) ?: return
+        val session = windows.values.firstOrNull { it.active() && it.activity === activity } ?: return
+        val open = targets.recentOpenState.getBoolean(controller)
+        if (session.recentHidden == open) return
+        session.recentHidden = open
+        session.publish()
     }
 
     private inner class WindowSession(val mainTab: Any) : HomeBarUi.Callbacks {

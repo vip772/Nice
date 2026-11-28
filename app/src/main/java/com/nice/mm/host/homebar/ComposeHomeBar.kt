@@ -11,8 +11,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -38,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,10 +47,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
@@ -109,6 +104,7 @@ class ComposeHomeBar private constructor(
     private var state by mutableStateOf(initialState)
     private val resources = RenderResources(callbacks)
     private var hostView: HomeBarHostView? = null
+    private var barVisibility: HomeBarVisibility? = null
     private var composeView: ComposeView? = null
     private var compositionEngine: HomeBarCompositionEngine? = null
     private var closing = false
@@ -130,6 +126,8 @@ class ComposeHomeBar private constructor(
         try {
             val host = HomeBarHostView(activity, drawGuard)
             hostView = host
+            barVisibility = HomeBarVisibility(host)
+            applyVisibility(initialState, configuration, animate = false)
             host.clipChildren = false
             host.clipToPadding = false
             val view = ComposeView(activity)
@@ -194,7 +192,9 @@ class ComposeHomeBar private constructor(
 
     override fun update(state: HomeBarUi.State) {
         requireMainThread()
-        if (!closing && callbacks.active() && this.state != state) this.state = state
+        if (closing || !callbacks.active() || this.state == state) return
+        this.state = state
+        applyVisibility(state, configuration)
     }
 
     override fun configure(configuration: HomeBarUi.Configuration) {
@@ -202,13 +202,21 @@ class ComposeHomeBar private constructor(
         if (closing || !callbacks.active()) return
         resources.ensureGraphics(pager, activity, tabs.size)
         theme = MonetUiTheme.snapshot()
+        val sameMode = this.configuration.floating() == configuration.floating()
         this.configuration = configuration
+        applyVisibility(state, configuration, animate = sameMode)
+    }
+
+    private fun applyVisibility(state: HomeBarUi.State, config: HomeBarUi.Configuration, animate: Boolean = true) {
+        barVisibility?.update(config, state, animate && registry.currentState.isAtLeast(Lifecycle.State.STARTED))
     }
 
     override fun lifecycle(state: Int) {
         requireMainThread()
         if (closing || !callbacks.active()) return
-        compositionEngine?.started(state >= HomeBarUi.STARTED)
+        val started = state >= HomeBarUi.STARTED
+        if (!started) barVisibility?.settle()
+        compositionEngine?.started(started)
         registry.currentState = when (state) {
             HomeBarUi.RESUMED -> Lifecycle.State.RESUMED
             HomeBarUi.STARTED -> Lifecycle.State.STARTED
@@ -230,6 +238,7 @@ class ComposeHomeBar private constructor(
             }
         }
         // Stop the session engine, not the host window's engine. Cancellation alone is not release.
+        attempt { barVisibility?.close(); barVisibility = null }
         attempt { compositionEngine?.close() }
         // Each platform observer has its own retryable handle, independent of Compose disposal.
         attempt { resources.closeObservers() }
@@ -374,13 +383,6 @@ class ComposeHomeBar private constructor(
         }
 
         Box(Modifier.fillMaxWidth()) {
-            val hide by animateFloatAsState(
-                targetValue = if (snapshot.recentHidden() ||
-                    (configuration.autoHide() && snapshot.scrollHidden())) 1f else 0f,
-                animationSpec = tween(300, easing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)),
-                label = "homeBarHide",
-            )
-            var height by remember { mutableIntStateOf(0) }
             val bottomPadding = 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             CompositionLocalProvider(LocalDensity provides scaledDensity) {
                 FloatingBottomBar(
@@ -389,14 +391,7 @@ class ComposeHomeBar private constructor(
                     onSelected = { select(it) },
                     backdrop = rememberViewBackdrop(pager, this@ComposeHomeBar, resources, enabled = configuration.backdrop()),
                     modifier = Modifier.align(Alignment.BottomCenter)
-                        .onSizeChanged { height = it.height }
-                        .padding(bottom = bottomPadding)
-                        .graphicsLayer {
-                            translationY = hide * height
-                            alpha = 1f - hide
-                            scaleX = 1f - 0.15f * hide
-                            scaleY = scaleX
-                        },
+                        .padding(bottom = bottomPadding),
                     mode = if (configuration.backdrop()) FloatingBottomBarMode.LiquidGlass else FloatingBottomBarMode.None,
                     colors = FloatingBottomBarDefaults.colors(container, active, inactive, active),
                     onSelectedTabTap = { index -> if (tabs[index].logicalIndex() == 0) select(index, selected = true) },
