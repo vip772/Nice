@@ -3,6 +3,8 @@ package com.nice.mm.core;
 import com.nice.mm.core.config.*;
 import com.nice.mm.core.feature.FeatureCatalog;
 import com.nice.mm.core.feature.FeatureDefinitions;
+import com.nice.mm.core.feature.InputHintSettings;
+import com.nice.mm.core.feature.EditMessageSettings;
 import com.nice.mm.core.feature.SnsAntiRecallSettings;
 import java.io.IOException;
 import java.util.Map;
@@ -21,7 +23,7 @@ public final class UiFoundationChecks {
             byte[] previous = ConfigCodec.encode(new ConfigSchema(java.util.List.of()), Map.of(), backup);
             check(Boolean.FALSE.equals(ConfigCodec.decodeCurrentOrLegacy(previous, backup).get(logging.id())));
         }
-        check(FeatureCatalog.all().size() == 38 && FeatureCatalog.search("头像扩展").size() == 2 && FeatureCatalog.search("圆形头像").size() == 1 && FeatureCatalog.search("圆角头像").size() == 1 && FeatureCatalog.search("自定义头像").size() == 1 && FeatureCatalog.search("首页悬浮底栏").size() == 1 && FeatureCatalog.search("消息气泡").size() == 1 && FeatureCatalog.search("首页文字颜色").size() == 1 && FeatureCatalog.search("消息文本颜色").size() == 1 && FeatureCatalog.search("系统时间样式").size() == 1 && FeatureCatalog.search("悬浮扩展").size() == 3 && FeatureCatalog.search("悬浮标题栏").size() == 1 && FeatureCatalog.search("悬浮输入框").size() == 1 && FeatureCatalog.search("群员头衔").size() == 1 && FeatureCatalog.search("群成员头衔").size() == 1 && FeatureCatalog.search("莫奈取色").size() == 1 && FeatureCatalog.search("快捷已读").size() == 1 && FeatureCatalog.search("移除转发限制").size() == 1 && FeatureCatalog.search("群聊分析").size() == 1 && FeatureCatalog.search("AI总结").size() == 1 && FeatureCatalog.search("朋友圈防撤回").size() == 1 && FeatureCatalog.search("朋友圈伪集赞").size() == 1 && FeatureCatalog.search("朋友圈伪评论").size() == 1 && FeatureCatalog.search("朋友圈伪转发").size() == 1 && FeatureCatalog.search("旧版个人主页").size() == 1 && FeatureCatalog.search("置顶分组").size() == 1 && FeatureCatalog.search("分组横栏").size() == 1 && FeatureCatalog.search("首页扩展").size() == 1 && FeatureCatalog.search("一键强停").size() == 1 && FeatureCatalog.search("快捷终止").size() == 1 && FeatureCatalog.search("筛子猜拳").size() == 1 && FeatureCatalog.search("N转发").size() == 1 && FeatureCatalog.search("快捷引用复读").size() == 1 && FeatureCatalog.search("消息详情").size() == 1 && FeatureCatalog.search("消息显示时间").size() == 1 && FeatureCatalog.search("资料页扩展").size() == 1 && FeatureCatalog.search("脚本插件").size() == 1 && FeatureCatalog.search("自定义余额").size() == 1 && FeatureCatalog.search("自动收款").size() == 1 && FeatureCatalog.search("自动抢红包").size() == 1 && FeatureCatalog.search("亮屏").isEmpty() && FeatureCatalog.search("艾特").size() == 1);
+        check(FeatureCatalog.all().size() == 40 && FeatureCatalog.search("聊天功能").size() >= 2 && FeatureCatalog.search("输入框提示").size() == 1 && FeatureCatalog.search("修改聊天记录").size() == 1 && FeatureCatalog.search("头像扩展").size() == 2 && FeatureCatalog.search("圆形头像").size() == 1 && FeatureCatalog.search("圆角头像").size() == 1 && FeatureCatalog.search("自定义头像").size() == 1 && FeatureCatalog.search("首页悬浮底栏").size() == 1 && FeatureCatalog.search("消息气泡").size() == 1 && FeatureCatalog.search("首页文字颜色").size() == 1 && FeatureCatalog.search("消息文本颜色").size() == 1 && FeatureCatalog.search("系统时间样式").size() == 1 && FeatureCatalog.search("悬浮扩展").size() == 3 && FeatureCatalog.search("悬浮标题栏").size() == 1 && FeatureCatalog.search("悬浮输入框").size() == 1 && FeatureCatalog.search("群员头衔").size() == 1 && FeatureCatalog.search("群成员头衔").size() == 1 && FeatureCatalog.search("莫奈取色").size() == 1 && FeatureCatalog.search("快捷已读").size() == 1 && FeatureCatalog.search("移除转发限制").size() == 1 && FeatureCatalog.search("群聊分析").size() == 1 && FeatureCatalog.search("AI总结").size() == 1 && FeatureCatalog.search("朋友圈防撤回").size() == 1 && FeatureCatalog.search("朋友圈伪集赞").size() == 1 && FeatureCatalog.search("朋友圈伪评论").size() == 1 && FeatureCatalog.search("朋友圈伪转发").size() == 1 && FeatureCatalog.search("旧版个人主页").size() == 1 && FeatureCatalog.search("置顶分组").size() == 1 && FeatureCatalog.search("分组横栏").size() == 1 && FeatureCatalog.search("首页扩展").size() == 1 && FeatureCatalog.search("一键强停").size() == 1 && FeatureCatalog.search("快捷终止").size() == 1 && FeatureCatalog.search("筛子猜拳").size() == 1 && FeatureCatalog.search("N转发").size() == 1 && FeatureCatalog.search("快捷引用复读").size() == 1 && FeatureCatalog.search("消息详情").size() == 1 && FeatureCatalog.search("消息显示时间").size() == 1 && FeatureCatalog.search("资料页扩展").size() == 1 && FeatureCatalog.search("脚本插件").size() == 1 && FeatureCatalog.search("自定义余额").size() == 1 && FeatureCatalog.search("自动收款").size() == 1 && FeatureCatalog.search("自动抢红包").size() == 1 && FeatureCatalog.search("亮屏").isEmpty() && FeatureCatalog.search("艾特").size() == 1);
         for (boolean backup : new boolean[] {true, false}) {
             byte[] old = ConfigCodec.encode(ConfigSchema.legacy(), Map.of("keep_screen_on.enabled", true), backup);
             check(ConfigCodec.decodeCurrentOrLegacy(old, backup).equals(ConfigSchema.standard().defaults()));
@@ -38,10 +40,46 @@ public final class UiFoundationChecks {
         try { ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(unknown, Map.of(), true), true); }
         catch (IOException expected) { rejected = true; }
         check(rejected);
+        chatRecordFeatureConfiguration();
         snsAntiRecallConfiguration();
         System.out.println("PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, search catalog, logging and SNS defaults/persistence/backup/migration");
     }
 
+    private static void chatRecordFeatureConfiguration() throws Exception {
+        ConfigSchema schema = ConfigSchema.standard();
+        var input = FeatureDefinitions.all().stream().filter(item -> item.id().equals(InputHintSettings.ID)).findFirst().orElseThrow();
+        var edit = FeatureDefinitions.all().stream().filter(item -> item.id().equals(EditMessageSettings.ID)).findFirst().orElseThrow();
+        check(input.title().equals("输入框提示") && input.route().equals("input-hint"));
+        check(edit.title().equals("修改聊天记录") && edit.route().equals("edit-message"));
+        check(input.settings().equals(InputHintSettings.ALL_SETTINGS) && InputHintSettings.ALL_SETTINGS.size() == 17);
+        check(edit.settings().equals(EditMessageSettings.ALL_SETTINGS) && EditMessageSettings.ALL_SETTINGS.size() == 1);
+        check(InputHintSettings.ENABLED.defaultValue().equals(false));
+        check(InputHintSettings.STATISTICS.defaultValue().equals(true));
+        check(InputHintSettings.TEMPLATE.defaultValue().equals(InputHintSettings.DEFAULT_TEMPLATE));
+        check(InputHintSettings.VARIABLES.size() == 7 && InputHintSettings.COLORS.size() == 14);
+        check(EditMessageSettings.ENABLED.defaultValue().equals(false));
+        for (SettingKey<?> key : java.util.stream.Stream.concat(InputHintSettings.ALL_SETTINGS.stream(), EditMessageSettings.ALL_SETTINGS.stream()).toList()) {
+            check(schema.keys().contains(key) && key.backupPolicy() == BackupPolicy.INCLUDE);
+        }
+        for (SettingKey<String> color : InputHintSettings.COLORS)
+            check(color.defaultValue().equals(InputHintSettings.DEFAULT_COLOR) && color.accepts("#FF112233") && !color.accepts("#112233"));
+        var oldKeys = new java.util.ArrayList<>(schema.keys());
+        oldKeys.removeAll(InputHintSettings.ALL_SETTINGS);
+        oldKeys.removeAll(EditMessageSettings.ALL_SETTINGS);
+        ConfigSchema previous = new ConfigSchema(oldKeys);
+        for (boolean backup : new boolean[] {false, true}) {
+            check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(previous, Map.of(), backup), backup).equals(schema.defaults()));
+            var configured = new java.util.HashMap<>(schema.defaults());
+            configured.put(InputHintSettings.ENABLED.id(), true);
+            configured.put(InputHintSettings.STATISTICS.id(), false);
+            configured.put(InputHintSettings.TEMPLATE.id(), "${totalMsg}:${textWord}");
+            configured.put(InputHintSettings.COLORS.get(0).id(), "#FF123456");
+            configured.put(EditMessageSettings.ENABLED.id(), true);
+            check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, configured, backup), backup).equals(configured));
+        }
+        check(input.budget().cacheBytes() == InputHintSettings.STATE_BYTES);
+        check(edit.budget().cacheBytes() == EditMessageSettings.STATE_BYTES);
+    }
     private static void snsAntiRecallConfiguration() throws Exception {
         ConfigSchema schema = ConfigSchema.standard();
         var definition = FeatureDefinitions.all().stream()

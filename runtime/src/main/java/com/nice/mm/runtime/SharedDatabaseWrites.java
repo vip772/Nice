@@ -71,7 +71,7 @@ final class SharedDatabaseWrites {
     }
 
     static boolean acceptsAfter(Executable method, String feature) {
-        return ("pinned_groups".equals(feature) || "member_title".equals(feature)) && operation(method) != 0;
+        return ("pinned_groups".equals(feature) || "member_title".equals(feature) || "input_hint".equals(feature)) && operation(method) != 0;
     }
 
     private static int operation(Executable executable) {
@@ -126,6 +126,8 @@ final class SharedDatabaseWrites {
             // After observers unwind in reverse order, so pinned groups observe the result first.
             case "member_title" -> 3;
             case "pinned_groups" -> 4;
+            // Observers unwind in reverse order; existing observers retain their relative order.
+            case "input_hint" -> 5;
             default -> throw new IllegalArgumentException("Unsupported database owner");
         };
     }

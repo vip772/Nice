@@ -1,0 +1,3 @@
+SDK inputs: 822; unchanged from successful compilation.
+Combined SDK/chat regression inputs: 841; frozen after successful checks.
+No Gradle/APK/ART/UI/performance acceptance.

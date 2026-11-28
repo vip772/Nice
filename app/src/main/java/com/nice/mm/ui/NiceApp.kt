@@ -37,6 +37,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute == com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE -> Categories.APPEARANCE.route
             pinnedParent != null -> pinnedParent
             mediaParent != null -> mediaParent
+            featureRoute?.startsWith(com.nice.mm.core.feature.InputHintSettings.ROUTE + "/") == true -> com.nice.mm.core.feature.InputHintSettings.ROUTE
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             SnsFakeNavigation.owns(featureRoute) -> Categories.MOMENTS.route
             featureRoute == com.nice.mm.core.feature.SnsAntiRecallSettings.ROUTE -> Categories.MOMENTS.route
@@ -45,7 +46,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == com.nice.mm.core.feature.MessageTextColorSettings.GROUP_ROUTE -> Categories.CHAT.route
-            featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
+            featureRoute == com.nice.mm.core.feature.InputHintSettings.ROUTE || featureRoute == com.nice.mm.core.feature.EditMessageSettings.ROUTE || featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
             featureRoute == MemberTitleSettings.ROUTE ||
                 featureRoute == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE ||

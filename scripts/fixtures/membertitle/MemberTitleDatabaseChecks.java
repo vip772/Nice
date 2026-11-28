@@ -21,6 +21,7 @@ public final class MemberTitleDatabaseChecks {
     private static final String PAYMENT = "auto_redpacket";
     private static final String RECALL = "anti_recall";
     private static final String SNS = "sns_anti_recall";
+    private static final String INPUT_HINT = "input_hint";
     private static final List<String> BACKENDS = List.of("android.database.sqlite.SQLiteDatabase",
             "com.tencent.wcdb.database.SQLiteDatabase", "com.tencent.wcdb.compat.SQLiteDatabase");
 
@@ -56,6 +57,7 @@ public final class MemberTitleDatabaseChecks {
         boolean isUpdate = method.getName().equals("updateWithOnConflict");
         require(SharedDatabaseWrites.acceptsAfter(method, TITLES), "reviewed signature admitted");
         require(SharedDatabaseWrites.acceptsAfter(method, PINNED), "pinned after retained");
+        require(SharedDatabaseWrites.acceptsAfter(method, INPUT_HINT), "input hint after observer admitted");
         require(!SharedDatabaseWrites.accepts(method, TITLES) && !SharedDatabaseWrites.accepts(method, PINNED),
                 "read-only owners excluded from modifier path");
         require(SharedDatabaseWrites.accepts(method, PAYMENT)
@@ -82,6 +84,7 @@ public final class MemberTitleDatabaseChecks {
         Consumer<FeatureInvocation> titles = observing("titles", trace, nativeResult);
         AutoCloseable titleHandle = newFirst ? fixture.adapter.after(method, TITLES, titles) : null;
         established.add(fixture.adapter.after(method, PINNED, observing("pinned", trace, nativeResult)));
+        established.add(fixture.adapter.after(method, INPUT_HINT, observing("input_hint", trace, nativeResult)));
         established.add(fixture.adapter.subscribe(method, PAYMENT, call -> {
             trace.add("payment-before");
             Object result = call.proceed();
@@ -114,7 +117,7 @@ public final class MemberTitleDatabaseChecks {
         require(fixture.call(method, nativeWrite).equals(nativeResult), "normal result identity");
         List<String> expected = new ArrayList<>();
         if (isUpdate) expected.addAll(List.of("recall", "sns-before"));
-        expected.addAll(List.of("payment-before", "host", "pinned", "titles", "payment-after"));
+        expected.addAll(List.of("payment-before", "host", "input_hint", "pinned", "titles", "payment-after"));
         if (isUpdate) expected.add("sns-after");
         require(nativeCalls[0] == 1 && trace.equals(expected), "ordered observers and modifiers " + trace);
         if (isUpdate) {
@@ -228,10 +231,11 @@ public final class MemberTitleDatabaseChecks {
         for (Method method : targets) {
             handles.add(fixture.adapter.after(method, TITLES, call -> { }));
             handles.add(fixture.adapter.after(method, PINNED, call -> { }));
+            handles.add(fixture.adapter.after(method, INPUT_HINT, call -> { }));
             handles.add(fixture.adapter.subscribe(method, PAYMENT, FeatureInvocation::proceed));
         }
         require(fixture.installed.size() == 9 && fixture.installs == 9, "existing physical target ceiling unchanged");
-        require(fixture.handles.used(TITLES) == 9 && fixture.paymentTargets.used() == 9,
+        require(fixture.handles.used(TITLES) == 9 && fixture.handles.used(INPUT_HINT) == 9 && fixture.paymentTargets.used() == 9,
                 "only payment subscriptions charge payment target partition");
         closeReverse(handles);
         fixture.requireReleased();
@@ -239,7 +243,7 @@ public final class MemberTitleDatabaseChecks {
 
     private static final class Fixture {
         final Map<Executable, FeatureInterceptor> installed = new HashMap<>();
-        final ResourceBudget handles = new ResourceBudget(Map.of(TITLES, 9L, PINNED, 9L, PAYMENT, 9L, RECALL, 3L, SNS, 3L));
+        final ResourceBudget handles = new ResourceBudget(Map.of(TITLES, 9L, PINNED, 9L, INPUT_HINT, 9L, PAYMENT, 9L, RECALL, 3L, SNS, 3L));
         final ResourceBudget paymentTargets = new ResourceBudget(Map.of(PAYMENT, 9L));
         final List<Throwable> errors = new ArrayList<>();
         final SharedDatabaseWrites adapter = new SharedDatabaseWrites(this::install, handles, paymentTargets, errors::add);

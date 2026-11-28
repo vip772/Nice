@@ -1,3 +1,5 @@
+> **1.0.132（141）**：新增独立默认关闭的「聊天功能 → 输入框提示／修改聊天记录」，保留pl/dev来源业务并接入Nice主题、统一配置备份、API102共享Hook和受管理生命周期；缓存声明451→479 MiB，非RAM实测。九组本地检查及822项SDK输入核对通过，编辑统计联动／容量回滚边界已覆盖。见[功能说明](docs/CHAT_RECORDS.md)、[审查](docs/evidence/chat-record-port/REVIEW.md)及[交付](docs/evidence/chat-record-port/DELIVERY.md)。按用户授权统一中文提交推送，实际Git结果另核；Android/R8、ART、真实UI／数据库及长期性能待验收，不Gradle／APK、不操作微信、不跟踪CI。下文为历史快照。
+
 > **1.0.131（140）**：修正首页悬浮底栏在首次布局时按较小应用区域预约、铺满窗口后被误拒绝的问题。旧代码失败对照与当前冷启动回归见[窗口尺寸审查](docs/evidence/floating-extension/homebar-window-admission-131/REVIEW.md)。新版微信实机首显待验收。
 
 > 当前圆形头像整合（1.0.130／139）：用户最新授权检查远端、拉取适配后全部提交推送，覆盖下方仅本地保留限制。已备份原工作区并安全快进至7b1a9a5，保留远端自定义头像菜单容错／大账号精确查询／MenuItem身份及52dp入口修复，圆形头像同级条目一并对齐；原来源算法、配置和451MiB缓存准入上限保持。整合后10组本地检查全部退出0、1387项输入无漂移；按最新授权统一提交推送，Git闭环以实际提交/远端同SHA/干净工作区核验，结果以[整合交付](docs/evidence/round-avatar/remote-integration-20261127/DELIVERY.md)为准。未Gradle／APK、不操作微信、不追踪CI；ART/R8／真实头像通知及长期性能仍待实机。下文为历史快照。

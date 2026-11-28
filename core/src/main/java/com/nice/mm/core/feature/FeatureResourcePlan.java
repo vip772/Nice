@@ -8,9 +8,9 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Preserve all previous envelopes (418 MiB). Round avatar adds 32 MiB live/scratch
-    // outputs and 1 MiB bounded weak metadata. This is an admission ceiling, not RAM.
-    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L) * 1024 * 1024;
+    // Existing 451 MiB + 20 MiB input-hint contributions/scratch + 8 MiB local editor/scratch.
+    // Audited admission ceilings, not measured process RAM.
+    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L) * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)

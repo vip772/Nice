@@ -1,0 +1,12 @@
+resource,before,after,delta
+features,38,40,2
+modifyingTargets,437,439,2
+handles,1086,1104,18
+ownedHandles,433,438,5
+observations,32,32,0
+taskSlots,60,64,4
+cacheEntries,21796,21798,2
+cacheBytes,472481792,501841920,29360128
+capabilityLeases,48,50,2
+afterTargets,208,219,11
+scopedTargets,4,4,0

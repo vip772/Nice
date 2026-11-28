@@ -11,6 +11,14 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            InputHintSettings.ID, InputHintSettings.TITLE, "聊天功能 输入框提示 今日发送统计 模板 变量 渐变",
+            InputHintSettings.ROUTE, InputHintSettings.ENABLED, InputHintSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 18,
+            new FeatureBudget(0, 14, 3, 0, 2, 1, InputHintSettings.STATE_BYTES, 1, 11, 0)), new FeatureDefinition(
+            EditMessageSettings.ID, EditMessageSettings.TITLE, "聊天功能 修改聊天记录 文本 引用 转账 本地 恢复原文",
+            EditMessageSettings.ROUTE, EditMessageSettings.ENABLED, EditMessageSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 12,
+            new FeatureBudget(2, 4, 2, 0, 2, 1, EditMessageSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(
             RoundAvatarSettings.ID, RoundAvatarSettings.TITLE,
             "美化功能 头像扩展 圆形头像 圆角头像 全局头像 头像弧度 通知头像",
             RoundAvatarSettings.ROUTE, RoundAvatarSettings.ENABLED, RoundAvatarSettings.ALL_SETTINGS,

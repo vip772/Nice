@@ -96,5 +96,33 @@ public final class ForwardSharedChecks {
         }
         System.out.println("PASS actual PluginMenus plus forward installers, real PluginOwner/BeanShell callbacks, both enable/close orders, native menu/click once and surviving feature behavior");
     }
-    public static void main(String[] args)throws Throwable{semantics();menuConsumers();}
+    static void editMessageCompatibility() throws Throwable {
+        for (Method target : List.of(create(), click())) {
+            for (boolean editFirst : new boolean[] {false, true}) {
+                for (boolean editClosesFirst : new boolean[] {false, true}) {
+                    var errors = new ArrayList<Throwable>();
+                    try (var services = new RuntimeServices(api(), errors::add)) {
+                        var events = new ArrayList<String>();
+                        FeatureInterceptor edit = call -> { events.add("edit-before"); Object result = call.proceed(); events.add("edit-after"); return result; };
+                        FeatureInterceptor forward = call -> { events.add("forward-before"); Object result = call.proceed(); events.add("forward-after"); return result; };
+                        AutoCloseable editHandle, forwardHandle;
+                        if (editFirst) { editHandle = services.modify(target, "edit_message", edit); forwardHandle = services.modify(target, "message_forward", forward); }
+                        else { forwardHandle = services.modify(target, "message_forward", forward); editHandle = services.modify(target, "edit_message", edit); }
+                        check(nativeHooks.size() == 1, "edit and forwarding share the single native menu target");
+                        dispatch(target, new Object(), new Object[]{new Object(), new Object(), new Object()}, args -> { events.add("host"); return null; });
+                        check(events.equals(List.of("forward-before", "edit-before", "host", "edit-after", "forward-after")), "fixed forwarding/edit chain and native once: " + events);
+                        (editClosesFirst ? editHandle : forwardHandle).close();
+                        events.clear();
+                        dispatch(target, new Object(), new Object[]{new Object(), new Object(), new Object()}, args -> { events.add("host"); return null; });
+                        check(events.size() == 3 && events.contains("host"), "surviving owner remains operational");
+                        (editClosesFirst ? forwardHandle : editHandle).close();
+                        released(services);
+                        check(errors.isEmpty(), "no shared edit/forward errors");
+                    }
+                }
+            }
+        }
+        System.out.println("PASS edit-message/forward shared context-menu targets, both registration and close orders, one native call and survivor behavior");
+    }
+    public static void main(String[] args)throws Throwable{semantics();menuConsumers();editMessageCompatibility();}
 }
