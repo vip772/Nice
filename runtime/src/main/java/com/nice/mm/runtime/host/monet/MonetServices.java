@@ -348,7 +348,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final Field footerPanelA, footerPanelB, footerPanelD, footerPanelE, footerPanelF, footerPanelO, footerPanelP, footerPanelQ, footerPanelPaint, footerInputPaint;
     private final Method switchOffSetter, iconColorSetter, iconColorGetter, neatColorSetter, tabIconInit, neatRefresh, neatWrapped;
     private final Field ninePatch;
-    private record Templates(Map<Object, Role> backgrounds, Map<Object, Integer> stories, MonetChatSkins skins) { }
+    private record Templates(Map<Object, Role> backgrounds, Map<Object, Integer> stories, MenuPatch menu,
+                             MonetChatSkins skins) { }
+    private record MenuPatch(Drawable.ConstantState state, Object key, int fill) {
+        boolean matches(Drawable.ConstantState candidate, Object patch) {
+            return state == candidate || key != null && key == patch;
+        }
+    }
     private record TemplateSource(Resources resources, Resources.Theme theme) {
         // Theme.equals/hashCode follow its mutable style key on Android. A resource snapshot
         // belongs to these exact source objects; native applyStyle must not move a map key.
@@ -868,6 +874,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
     private Templates loadTemplates(TemplateSource source) {
         return new Templates(loadTrustedBackgrounds(source), surfaces && text ? loadStoryPatches(source) : Map.of(),
+                surfaces && text ? loadMenuPatch(source) : null,
                 bubbles && text ? new MonetChatSkins(source.resources(), source.theme(), this::patchKey, backgroundColors::nativeColors) : null);
     }
     private static TemplateSource windowSource(Activity activity, View decor, TemplateSource app) {
@@ -3369,6 +3376,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (original == null) return surfaces && isMeListHost(view);
         if (backgroundColors.filter(original) != null || original.getConstantState() == null) return false;
         Templates templates = templates(view);
+        if (surfaces && menuPatch(view, original, templates) != null) return true;
+        if (mallHeaderRole(view, original, palette) != null) return true;
         Role role = trustedBackgroundRole(view, original, templates);
         if (role == null) role = roundedTextBubbleRole(view, original);
         if (role == Role.BUBBLE_INCOMING || role == Role.BUBBLE_OUTGOING) return bubbles && inChat(view);
@@ -3891,7 +3900,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             colors = backgroundColors.capture(copy);
             if (colors == null) return;
         } else {
-            role = trustedBackgroundRole(view, original, templates);
+            role = mallHeaderRole(view, original, palette);
+            if (role == null) role = trustedBackgroundRole(view, original, templates);
             Integer storyTop = original.getClass() == NinePatchDrawable.class && isStoryList(view)
                     ? storyTop(constant, templates) : null;
             if (storyTop != null && !surfaces) return;
@@ -3899,8 +3909,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if ((role == Role.BUBBLE_INCOMING || role == Role.BUBBLE_OUTGOING) && (!bubbles || !inChat(view))) return;
             if (role == Role.BACKGROUND && (!surfaces || !isStoryList(view))) return;
             if (role == Role.SURFACE && !surfaces) return;
-            MonetChatSkins.Skin skin = role == null && storyTop == null ? chatSkin(view, original, templates) : null;
-            if (role == null && storyTop == null && skin == null) {
+            MenuPatch menu = surfaces && role == null && storyTop == null ? menuPatch(view, original, templates) : null;
+            MonetChatSkins.Skin skin = role == null && storyTop == null && menu == null
+                    ? chatSkin(view, original, templates) : null;
+            if (role == null && storyTop == null && menu == null && skin == null) {
                 applyShape(view, state, false, palette);
                 return;
             }
@@ -3912,6 +3924,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 copy.setColorFilter(storyFilter(storyTop, palette));
                 // These exact two-band patches are opaque. Both band endpoints use the
                 // palette's paired on-surface colors; transparent story patches stay unknown.
+                role = Role.SURFACE;
+            } else if (menu != null) {
+                copy.setColorFilter(menuFilter(menu.fill(), palette.color(Role.SURFACE)));
                 role = Role.SURFACE;
             } else if (skin != null) {
                 MonetChatSkins.recolor(copy, skin, palette);
@@ -3941,6 +3956,23 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             copy.setState(view.getDrawableState());
             if (view.getBackground() != copy) state.background = null;
         } finally { writing--; }
+    }
+
+    private Role mallHeaderRole(View view, Drawable drawable, MonetPalette palette) {
+        // 3180 bw5/gyc: anm and the accessibility variant ann share this opaque brand fill.
+        if (!surfaces || !accents || view.getId() != 0x7f0a37a8
+                || drawable.getClass() != GradientDrawable.class) return null;
+        GradientDrawable shape = (GradientDrawable) drawable;
+        ColorStateList fill = shape.getColor();
+        if (shape.getAlpha() != 255 || shape.getColors() != null || fill == null || fill.isStateful()
+                || fill.getDefaultColor() != 0xff2aae67) return null;
+        Bars owner = batchWindow != null ? batchWindow : windowFor(view);
+        Activity activity = owner == null ? null : owner.activity.get();
+        if (activity == null || !activity.getClass().getName().equals("com.tencent.mm.plugin.mall.ui.MallIndexUIv2"))
+            return null;
+        // In dark mode PRIMARY is light; keep contrast with the native white labels and icons.
+        Role role = palette.isDark() ? Role.PRIMARY_CONTAINER : Role.PRIMARY;
+        return MonetPalette.contrast(0xffffffff, palette.color(role)) >= 4.5 ? role : null;
     }
 
     private Role trustedBackgroundRole(View view, Drawable drawable, Templates templates) {
@@ -4007,6 +4039,42 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static boolean packetLayer(View view) {
         return view instanceof ImageView && view.getParent() instanceof View parent
                 && parent.getId() == MonetChatSkins.PACKET;
+    }
+
+    private MenuPatch loadMenuPatch(TemplateSource source) {
+        // eu5.s0.p uses getDrawable(int) for cfs in its regular PopupWindow branch.
+        Drawable drawable;
+        try { drawable = source.resources().getDrawable(0x7f0816c5, null); }
+        catch (Resources.NotFoundException missing) { return null; }
+        if (drawable.getClass() != NinePatchDrawable.class) return null;
+        Drawable.ConstantState state = drawable.getConstantState();
+        if (state == null) return null;
+        boolean night = (source.resources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        return new MenuPatch(state, patchKey(state), night ? 44 : 255);
+    }
+
+    private MenuPatch menuPatch(View view, Drawable drawable, Templates templates) {
+        if (drawable.getClass() != NinePatchDrawable.class
+                || !view.getClass().getName().equals("android.widget.PopupWindow$PopupBackgroundView")) return null;
+        Drawable.ConstantState state = drawable.getConstantState();
+        if (state == null) return null;
+        Object key = patchKey(state);
+        MenuPatch menu = templates == null ? null : templates.menu();
+        if (menu != null && menu.matches(state, key)) return menu;
+        Templates app = applicationTemplates;
+        menu = app == null || app == templates ? null : app.menu();
+        return menu != null && menu.matches(state, key) ? menu : null;
+    }
+
+    private static ColorFilter menuFilter(int fill, int surface) {
+        // Preserve black and alpha in the patch's shadow while mapping the neutral fill.
+        float[] matrix = new float[20];
+        matrix[0] = (surface >>> 16 & 255) / (float) fill;
+        matrix[6] = (surface >>> 8 & 255) / (float) fill;
+        matrix[12] = (surface & 255) / (float) fill;
+        matrix[18] = 1;
+        return new ColorMatrixColorFilter(matrix);
     }
 
     private Map<Object, Integer> loadStoryPatches(TemplateSource source) {
@@ -4858,8 +4926,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         Boolean cached = foreignTypes.get(type);
         if (cached != null) return cached;
         String name = type.getName();
+        // The keyboard layout is native chrome; the XWeb renderer inside is still a boundary.
+        boolean webContent = name.contains("WebView")
+                && !name.equals("com.tencent.mm.plugin.webview.ui.tools.WebViewKeyboardLinearLayout");
         boolean excluded = name.startsWith("com.nice.") || name.startsWith("android.webkit.") || name.contains("ComposeView")
-                || name.contains("AppBrand") || name.contains("WebView") || view instanceof android.view.SurfaceView
+                || name.contains("AppBrand") || webContent || view instanceof android.view.SurfaceView
                 || view instanceof android.view.TextureView
                 || view instanceof com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root
                 || view instanceof com.nice.mm.runtime.host.home.HomeExtensionSurface.Root
@@ -4873,7 +4944,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         // Activity names describe the host, not the safety of every chrome descendant.
         // Actual media/Web/Appbrand/Surface leaves remain boundaries in foreignNode.
         String name = activity.getClass().getName();
-        return name.startsWith("com.tencent.mm.") && !MonetColorPolicy.startupPage(name);
+        return (name.startsWith("com.tencent.mm.") && !MonetColorPolicy.startupPage(name))
+                || name.equals("com.tencent.kinda.framework.crossprocess.KindaUseCaseHostActivity")
+                || name.equals("com.tencent.kinda.framework.widget.base.KindaWrapBankEditActivity")
+                || name.equals("com.tencent.kinda.framework.widget.base.KindaWrapProfessionActivity");
     }
 
     private boolean chargeEntry(State state) {

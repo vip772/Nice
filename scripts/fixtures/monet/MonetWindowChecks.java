@@ -1,5 +1,7 @@
 package com.nice.mm.runtime.host.monet;
 
+import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.drawable.ColorDrawable;
@@ -8,7 +10,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.widget.TextView;
+import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetSettings;
+import com.tencent.kinda.framework.crossprocess.KindaUseCaseHostActivity;
+import com.tencent.kinda.framework.widget.base.KindaWrapBankEditActivity;
+import com.tencent.kinda.framework.widget.base.KindaWrapProfessionActivity;
 import com.tencent.mm.plugin.wallet.WalletPanel;
 import com.tencent.mm.plugin.wallet.WalletUI;
 import com.tencent.mm.ui.LauncherUI;
@@ -16,6 +22,7 @@ import fixture.Hooks;
 import fixture.NiceRoots;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check;
 import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.color;
@@ -34,8 +41,17 @@ final class MonetWindowChecks {
     static void run() throws Throwable {
         var scenarios = List.of(
                 new Scenario("startup window retains native colors", MonetWindowChecks::startupWindow),
+                new Scenario("Kinda native host and protected web content", () -> kindaWindow(KindaUseCaseHostActivity::new)),
+                new Scenario("Kinda native bank selection", () -> kindaWindow(KindaWrapBankEditActivity::new)),
+                new Scenario("Kinda native profession selection", () -> kindaWindow(KindaWrapProfessionActivity::new)),
+                new Scenario("menu patch light native resources", () -> popupMenu(false)),
+                new Scenario("menu patch dark native resources", () -> popupMenu(true)),
+                new Scenario("menu repeated enable, dismiss, close and native replacement", MonetWindowChecks::menuLifecycle),
+                new Scenario("MallIndexUIv2 header follows light palette", () -> mallHeader(false)),
+                new Scenario("MallIndexUIv2 header follows dark palette", () -> mallHeader(true)),
                 new Scenario("application decor after Activity resume", () -> decor(false)),
                 new Scenario("wrapped application decor at Launcher bootstrap", () -> decor(true)),
+                new Scenario("native WebView chrome with protected XWeb content", MonetWindowChecks::webChrome),
                 new Scenario("mixed context descendants and foreign boundaries", MonetWindowChecks::mixedTree),
                 new Scenario("four same-Activity fragment attachments", MonetWindowChecks::fragmentAttachments),
                 new Scenario("cached tabs use the successful selection signal", MonetWindowChecks::cachedTabSelection),
@@ -68,6 +84,153 @@ final class MonetWindowChecks {
             check(splash.getWindow().getStatusBarColor() == status, "startup status bar must remain native");
         }
     }
+    private static void kindaWindow(Function<Application, Activity> create) {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c); c.enable();
+            var activity = create.apply(c.app);
+            var root = (ViewGroup) activity.getWindow().getDecorView();
+            var nativeLabel = label(activity); root.addView(nativeLabel);
+            var web = new WebView(activity); root.addView(web);
+            var webLabel = label(activity); web.addView(webLabel);
+            c.app.resume(activity); c.pump();
+            assertThemed(nativeLabel, "the exact native Kinda host uses the registered palette");
+            assertNative(webLabel, "the WebView subtree remains outside Monet ownership");
+            c.disable();
+            assertNative(nativeLabel, "closing Monet restores the Kinda native child");
+        }
+    }
+    private static void mallHeader(boolean dark) {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            c.configuration.put(MonetSettings.MODE.id(), dark ? MonetSettings.DARK : MonetSettings.LIGHT);
+            int nativeFill = 0xff2aae67;
+            int headerId = 0x7f0a37a8;
+            var lookalike = new View(c.activity);
+            lookalike.setId(headerId);
+            lookalike.setBackground(mallFill(nativeFill));
+            c.root.addView(lookalike);
+            c.enable();
+            var activity = new com.tencent.mm.plugin.mall.ui.MallIndexUIv2(c.app);
+            var root = (ViewGroup) activity.getWindow().getDecorView();
+            var header = new ViewGroup(activity);
+            header.setId(headerId);
+            var nativeShape = mallFill(nativeFill);
+            header.setBackground(nativeShape);
+            header.setPadding(1, 2, 3, 4);
+            var whiteLabel = new TextView(activity);
+            whiteLabel.setTextColor(0xffffffff);
+            header.addView(whiteLabel);
+            root.addView(header);
+            c.app.resume(activity); c.pump();
+            var applied = (android.graphics.drawable.GradientDrawable) header.getBackground();
+            var palette = MonetPalette.custom(MonetPalette.parseSeed(MonetSettings.DEFAULT_SEED), dark);
+            var role = dark ? MonetPalette.Role.PRIMARY_CONTAINER : MonetPalette.Role.PRIMARY;
+            int fill = applied.getColor().getDefaultColor();
+            check(applied != nativeShape && fill == palette.color(role),
+                    "mall header takes the palette role without mutating the native drawable");
+            check(MonetPalette.contrast(0xffffffff, fill) >= 4.5
+                            && MonetPalette.contrast(text(whiteLabel), fill) >= 4.5,
+                    "native white artwork and mapped labels remain readable");
+            check(applied.getCornerRadius() == 8f && header.getPaddingBottom() == 4,
+                    "wallet round corners and padding are preserved");
+            check(lookalike.getBackground() instanceof android.graphics.drawable.GradientDrawable other
+                            && other.getColor().getDefaultColor() == nativeFill,
+                    "matching view id and fill on another activity are not claimed");
+            c.disable();
+            check(header.getBackground() instanceof android.graphics.drawable.GradientDrawable restored
+                            && restored.getColor().getDefaultColor() == nativeFill
+                            && nativeShape.getColor().getDefaultColor() == nativeFill && header.tags() == 0,
+                    "disable restores the wallet fill and removes ownership");
+        }
+    }
+
+    private static android.graphics.drawable.GradientDrawable mallFill(int color) {
+        var shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(8f);
+        return shape;
+    }
+
+    private static void popupMenu(boolean night) {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            c.configuration.put(MonetSettings.SEED.id(), "#6750A4");
+            c.app.getResources().getConfiguration().uiMode = night ? 32 : 16;
+            int resource = 0x7f0816c5;
+            c.app.getResources().drawable(resource, new android.graphics.drawable.NinePatchDrawable("native-menu-cfs"));
+            c.enable();
+            var manager = new android.view.WindowManagerImpl(null);
+            var params = new android.view.WindowManager.LayoutParams();
+            params.token = c.root.getWindowToken();
+            var popup = new ViewGroup(c.app);
+            var shell = new android.widget.PopupWindow.PopupBackgroundView(c.app);
+            shell.setBackgroundResource(resource); shell.setPadding(1, 2, 3, 4);
+            var unknown = new android.widget.PopupWindow.PopupBackgroundView(c.app);
+            unknown.setBackground(new android.graphics.drawable.NinePatchDrawable("unverified-menu"));
+            popup.addView(shell); popup.addView(unknown);
+            manager.addView(popup, params); c.pump();
+            var filter = MonetRuntimeChecks.filter(shell.getBackground());
+            check(filter instanceof android.graphics.ColorMatrixColorFilter,
+                    "the verified menu patch in its native wrapper acquires a fill filter");
+            float[] matrix = ((android.graphics.ColorMatrixColorFilter) filter).matrix;
+            var palette = com.nice.mm.core.feature.MonetPalette.custom(0xff6750a4, false);
+            int target = palette.color(com.nice.mm.core.feature.MonetPalette.Role.SURFACE);
+            int fill = night ? 44 : 255;
+            check(Math.round(fill * matrix[0]) == (target >>> 16 & 255)
+                    && Math.round(fill * matrix[6]) == (target >>> 8 & 255)
+                    && Math.round(fill * matrix[12]) == (target & 255)
+                    && matrix[4] == 0 && matrix[9] == 0 && matrix[14] == 0 && matrix[18] == 1,
+                    "fill follows palette; black shadow and alpha remain unchanged");
+            check(shell.getPaddingBottom() == 4 && MonetRuntimeChecks.filter(unknown.getBackground()) == null,
+                    "padding and unrelated patches remain native");
+            manager.removeView(popup); Handler.drain();
+            check(MonetRuntimeChecks.filter(shell.getBackground()) == null, "dismiss restores the menu background");
+        }
+    }
+    private static void menuLifecycle() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            int resource = 0x7f0816c5;
+            c.app.getResources().drawable(resource, new android.graphics.drawable.NinePatchDrawable("native-menu-cfs"));
+            var manager = new android.view.WindowManagerImpl(null);
+            var params = new android.view.WindowManager.LayoutParams();
+            params.token = c.root.getWindowToken();
+            for (int round = 0; round < 20; round++) {
+                c.enable();
+                var popup = new ViewGroup(c.app);
+                var shell = new android.widget.PopupWindow.PopupBackgroundView(c.app);
+                shell.setBackgroundResource(resource);
+                var original = shell.getBackground();
+                popup.addView(shell);
+                manager.addView(popup, params); c.pump();
+                var applied = (android.graphics.drawable.NinePatchDrawable) shell.getBackground();
+                check(applied != original && MonetRuntimeChecks.filter(applied) != null, "menu styles on each opening");
+                boolean nativeReplacement = round % 3 == 1;
+                if (round % 3 == 0) {
+                    manager.removeView(popup); Handler.drain();
+                    check(MonetRuntimeChecks.filter(applied) == null, "dismiss removes the filter from the detached drawable");
+                    c.disable();
+                } else {
+                    if (nativeReplacement) {
+                        original = new android.graphics.drawable.NinePatchDrawable("native-replacement");
+                        shell.setBackground(original); c.pump();
+                    }
+                    c.disable();
+                    manager.removeView(popup);
+                }
+                check(nativeReplacement ? shell.getBackground() == original
+                                : shell.getBackground() instanceof android.graphics.drawable.NinePatchDrawable restored
+                                && restored.fixturePatch() == applied.fixturePatch(),
+                        "cleanup preserves the native patch or the exact host replacement");
+                check(MonetRuntimeChecks.filter(applied) == null && MonetRuntimeChecks.filter(shell.getBackground()) == null
+                                && shell.tags() == 0,
+                        "close leaves no menu filter on live or retired drawables and no view ownership tag");
+                check(c.resources.cacheBytes.used() == 0 && c.resources.cacheEntries.used() == 0,
+                        "close returns all journal reservations before reopening");
+            }
+        }
+    }
+
     private static void custom(MonetRuntimeChecks.Case c) {
         c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
         c.configuration.put(MonetSettings.MODE.id(), MonetSettings.LIGHT);
@@ -141,6 +304,34 @@ final class MonetWindowChecks {
             assertNative(fromActivity, "disable restores Activity descriptor");
             assertNative(fromWrapper, "disable restores wrapped Activity descriptor");
             assertNative(fromApplication, "disable restores application-context descriptor");
+        }
+    }
+
+    private static void webChrome() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            custom(c);
+            c.enable();
+            var activity = new com.tencent.mm.plugin.webview.ui.tools.MMWebViewUI(c.app);
+            var root = (ViewGroup) activity.getWindow().getDecorView();
+            var chrome = new com.tencent.mm.plugin.webview.ui.tools.WebViewKeyboardLinearLayout(activity);
+            chrome.setBackground(new ColorDrawable(SURFACE));
+            var nativeLabel = label(activity);
+            chrome.addView(nativeLabel);
+            var web = new com.tencent.mm.ui.widget.MMWebView(activity);
+            web.setBackground(new ColorDrawable(SURFACE));
+            var webChild = label(activity);
+            web.addView(webChild);
+            chrome.addView(web);
+            root.addView(chrome);
+            c.app.resume(activity);
+            c.pump();
+            check(color(chrome) != SURFACE, "verified keyboard layout must not prune native WebView chrome");
+            assertThemed(nativeLabel, "native sibling of the renderer participates in the normal palette");
+            check(color(web) == SURFACE && web.tags() == 0, "XWeb renderer itself must remain untouched");
+            assertNative(webChild, "XWeb renderer descendants must remain untouched");
+            c.disable();
+            check(color(chrome) == SURFACE && chrome.tags() == 0, "close restores the native wrapper");
+            assertNative(nativeLabel, "close restores the native chrome sibling");
         }
     }
 

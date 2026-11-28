@@ -224,6 +224,30 @@ public class NeatTextView extends View {
  public WalletUI(android.app.Application a){super(a);}public WalletUI(android.app.Application a,android.content.Context decorContext){super(a,decorContext);}
 }''',
 "com/tencent/mm/plugin/wallet/WalletPanel.java":"package com.tencent.mm.plugin.wallet;public class WalletPanel extends android.view.ViewGroup {public WalletPanel(android.content.Context c){super(c);}}",
+"com/tencent/mm/plugin/mall/ui/MallIndexUIv2.java":'''package com.tencent.mm.plugin.mall.ui;
+ public final class MallIndexUIv2 extends android.app.Activity {
+  public MallIndexUIv2(android.app.Application a){super(a);} }''',
+"com/tencent/kinda/framework/crossprocess/KindaUseCaseHostActivity.java":'''package com.tencent.kinda.framework.crossprocess;
+ public final class KindaUseCaseHostActivity extends android.app.Activity {
+  public KindaUseCaseHostActivity(android.app.Application a){super(a);} }''',
+"com/tencent/kinda/framework/widget/base/KindaWrapBankEditActivity.java":'''package com.tencent.kinda.framework.widget.base;
+ public final class KindaWrapBankEditActivity extends android.app.Activity {
+  public KindaWrapBankEditActivity(android.app.Application a){super(a);} }''',
+"com/tencent/kinda/framework/widget/base/KindaWrapProfessionActivity.java":'''package com.tencent.kinda.framework.widget.base;
+ public final class KindaWrapProfessionActivity extends android.app.Activity {
+  public KindaWrapProfessionActivity(android.app.Application a){super(a);} }''',
+"android/widget/PopupWindow.java":'''package android.widget; public class PopupWindow {
+ public static final class PopupBackgroundView extends android.view.ViewGroup {
+  public PopupBackgroundView(android.content.Context c){super(c);} } }''',
+"com/tencent/mm/plugin/webview/ui/tools/WebViewKeyboardLinearLayout.java":'''package com.tencent.mm.plugin.webview.ui.tools;
+ public final class WebViewKeyboardLinearLayout extends android.widget.LinearLayout {
+  public WebViewKeyboardLinearLayout(android.content.Context c){super(c);} }''',
+"com/tencent/mm/plugin/webview/ui/tools/MMWebViewUI.java":'''package com.tencent.mm.plugin.webview.ui.tools;
+ public final class MMWebViewUI extends android.app.Activity {
+  public MMWebViewUI(android.app.Application a){super(a);} }''',
+"com/tencent/mm/ui/widget/MMWebView.java":'''package com.tencent.mm.ui.widget;
+ public final class MMWebView extends android.view.ViewGroup {
+  public MMWebView(android.content.Context c){super(c);} }''',
 "android/webkit/WebView.java":"package android.webkit;public class WebView extends android.view.ViewGroup {public WebView(android.content.Context c){super(c);}}",
 "fixture/NiceRoots.java":'''package fixture;import android.content.Context;import android.view.ViewGroup;public final class NiceRoots {
  public static final class GroupBar extends ViewGroup implements com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root {public GroupBar(Context c){super(c);}}
