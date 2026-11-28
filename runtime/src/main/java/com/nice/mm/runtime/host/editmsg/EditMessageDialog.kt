@@ -78,14 +78,15 @@ internal class EditMessageDialog(
             }
             saving = true; reply.isEnabled = false; quoted?.isEnabled = false; buttons.forEach { it.isEnabled = false }
             save(reply.text.toString(), quoted?.text?.toString().orEmpty(), restore) { result ->
-                if (!closed && active()) {
+                if (!closed && active() && !activity.isDestroyed && !activity.isFinishing) {
                     if (result?.success == true) {
                         android.widget.Toast.makeText(activity, if (result.requiresReload)
-                            (if (restore) "已恢复，退出重进聊天后生效" else "已修改，退出重进聊天后生效")
+                            (if (restore) "已恢复，但即时刷新通知失败" else "已保存，但即时刷新通知失败")
                             else if (restore) "已恢复" else "已修改", android.widget.Toast.LENGTH_SHORT).show()
                         close()
                     } else {
-                        status.text = if (restore) "恢复失败，原文备份仍保留" else "修改失败，请检查输入或存储状态"
+                        status.text = if (result?.conflict == true) "消息已变化，请关闭后重新打开修改"
+                            else if (restore) "恢复失败，原文备份仍保留" else "修改失败，请检查输入或存储状态"
                         saving = false; reply.isEnabled = true; quoted?.isEnabled = true; buttons.forEach { it.isEnabled = true }
                     }
                 }

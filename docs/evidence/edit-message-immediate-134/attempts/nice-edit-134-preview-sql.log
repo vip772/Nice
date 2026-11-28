@@ -1,0 +1,51 @@
+{
+  "source": "runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRepository.kt",
+  "sha256": "d692000814b5e6061717eb5d886c9fb7091c6169dfa6846b6d4c8615f1232d9e",
+  "extracted_where": "username=? AND ?=(SELECT msgId FROM \"message_current\" WHERE talker=? ORDER BY createTime DESC,msgId DESC LIMIT 1) AND (content=? OR content=?)",
+  "production_bindings": [
+    "message.talker",
+    "message.msgId.toString()",
+    "message.talker",
+    "message.content",
+    "content"
+  ],
+  "cases": [
+    {
+      "case": "latest-old-preview",
+      "affected": 1,
+      "passed": true
+    },
+    {
+      "case": "already-native-updated-preview",
+      "affected": 1,
+      "passed": true
+    },
+    {
+      "case": "foreign-preview-content",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "newer-distinct-message",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "same-content-same-time-newer-id",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "larger-time-smaller-id",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "older-time-larger-id",
+      "affected": 1,
+      "passed": true
+    }
+  ],
+  "boundary": "Python in-memory SQLite only; not WCDB, Android transaction, ART, UI or performance acceptance"
+}
+PASS extracted production preview SQL: 7 SQLite cases; not WCDB/ART

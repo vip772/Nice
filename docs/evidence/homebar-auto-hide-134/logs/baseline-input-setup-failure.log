@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/tmp/nice-homebar-auto-hide-134-baseline-old/scripts/check_home_bar_runtime.py", line 134, in <module>
+    run(args.work)
+  File "/tmp/nice-homebar-auto-hide-134-baseline-old/scripts/check_home_bar_runtime.py", line 83, in run
+    fixtures, libs, deps = fixture_inputs()
+                           ^^^^^^^^^^^^^^^^
+  File "/tmp/nice-homebar-auto-hide-134-baseline-old/scripts/check_home_bar_runtime.py", line 50, in fixture_inputs
+    exec(compile(ast.Module(nodes, type_ignores=[]), str(source), "exec"), namespace)
+  File "/tmp/nice-homebar-auto-hide-134-baseline-old/scripts/check_immersive_first_chat.py", line 32, in <module>
+    exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), namespace)
+  File "/tmp/nice-homebar-auto-hide-134-baseline-old/scripts/check_payment_installation_budget.py", line 91, in <module>
+    inventory = json.loads((root/'docs/evidence/auto-redpacket/step03-hook-inventory-3180.json').read_text())
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/nice-homebar-auto-hide-134-baseline-old/docs/evidence/auto-redpacket/step03-hook-inventory-3180.json'

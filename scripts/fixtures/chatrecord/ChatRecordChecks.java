@@ -56,6 +56,7 @@ public final class ChatRecordChecks {
         final FeatureRegistry registry;
         final Map<String, Object> values = new HashMap<>(ConfigSchema.standard().defaults());
         final Map<String, FeatureContext> contexts = new HashMap<>();
+        final int[] recoveryRequests = {0};
         Session() throws Exception { this(false); }
         Session(boolean bindings) throws Exception {
             ChatRecordWrites.invocation = (method, receiver, args, body) ->
@@ -63,6 +64,8 @@ public final class ChatRecordChecks {
             Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
             Method api = FloatingInstallerChecks.class.getDeclaredMethod("api"); api.setAccessible(true);
             services = new RuntimeServices((XposedInterface) api.invoke(null), errors::add);
+            // The control-worker scheduler is a boundary double; tests explicitly reapply the registry.
+            services.setRecovery(() -> recoveryRequests[0]++);
             ((HostCapabilities) field(services, "capabilities")).register(HostDomains.DIRECTORY, HostDirectory::new);
             registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
             if (bindings) {
@@ -113,16 +116,13 @@ public final class ChatRecordChecks {
         }
     }
     static void reset() {
-        ChatRecordDb.rows.clear(); ChatRecordDb.tables.clear(); ChatRecordDb.tables.add("message");
-        ChatRecordDb.nativeFails = ChatRecordDb.failQuery = ChatRecordDb.failPreview = ChatRecordDb.concurrentWrite = false;
-        HostDirectory.currentAccount = "fixture-account";
-        android.database.sqlite.SQLiteDatabase.originals.clear();
-        android.database.sqlite.SQLiteDatabase.extraCount = android.database.sqlite.SQLiteDatabase.extraBytes = 0;
+        ChatRecordDb.reset(); ChatRecordWrites.reset(); HostDirectory.reset();
+        android.database.sqlite.SQLiteDatabase.reset();
     }
     static e9 row(long id, int type, String content) {
         e9 r = new e9(); r.field_msgId = id; r.field_msgSvrId = id + 1000; r.field_talker = "room@chatroom";
         r.field_type = type; r.field_content = content; r.field_isSend = 1; r.field_createTime = System.currentTimeMillis();
-        ChatRecordDb.rows.put(id, r); return r;
+        HostDirectory.db.seed("message", r, true); return r;
     }
     static Object nativeCall(Method method, Object receiver, Object[] args, Callable<Object> body) throws Throwable {
         return FloatingInstallerChecks.invoke(method, receiver, args, body);
@@ -130,7 +130,8 @@ public final class ChatRecordChecks {
     static void hintAndStatistics() throws Throwable {
         reset(); row(1, 1, "A😀"); row(2, 47, "emoji"); row(3, 1, "seconds").field_createTime /= 1000;
         row(4, 1, "incoming").field_isSend = 0;
-        ChatRecordDb.tables.add("message_shard"); // Duplicate IDs across compatible tables count once.
+        for (e9 message : new ArrayList<>(ChatRecordDb.rows.values()))
+            HostDirectory.db.seed("message_shard", ChatRecordDb.copy(message), false); // Independent duplicate rows count once.
         try (Session s = new Session()) {
             s.set(HINT, true); s.healthy(HINT);
             Object runtime = s.owner(HINT), snapshot = field(runtime, "snapshot");
@@ -144,7 +145,10 @@ public final class ChatRecordChecks {
             s.settle(); check(footer.input.getHint().toString().equals("今日已发3条"), "Actual footer callback applies template");
             var database = new com.tencent.wcdb.database.SQLiteDatabase();
             Method update = database.getClass().getDeclaredMethod("updateWithOnConflict", String.class, ContentValues.class, String.class, String[].class, int.class);
-            ChatRecordDb.rows.get(1L).field_isSend = 0; ChatRecordDb.rows.get(3L).field_isSend = 0;
+            for (String table : List.of("message", "message_shard")) {
+                HostDirectory.db.table(table).get(1L).field_isSend = 0;
+                HostDirectory.db.table(table).get(3L).field_isSend = 0;
+            } // The bulk host-change fixture explicitly updates both independent table copies.
             ContentValues v = new ContentValues(); v.put("msgId", 1L);
             nativeCall(update, database, new Object[]{"message", v, "talker=?", new String[]{"room@chatroom"}, 0}, () -> 2);
             s.settle(); check((Long) call(field(runtime, "snapshot"), "getTotalMessages") == 1, "Multi-row update reloads, not one ID");
@@ -209,12 +213,12 @@ public final class ChatRecordChecks {
         reset(); e9 text = row(91, 1, "sender:\nold"); text.field_isSend = 0;
         try (Session s = new Session()) {
             s.set(EDIT, true); s.healthy(EDIT); Object repository = field(s.owner(EDIT), "repository");
-            Object result = call(repository, "saveWithResult", 91L, "new😀", "", text);
+            Object result = call(repository, "saveWithResult", 91L, "new😀", "", null);
             check((Boolean) call(result, "getSuccess") && !((Boolean) call(result, "getRequiresReload")), "Native message save and notification");
             check(text.field_content.equals("sender:\nnew😀"), "Incoming group prefix retained");
-            call(repository, "saveWithResult", 91L, "again", "", text);
+            call(repository, "saveWithResult", 91L, "again", "", null);
             check(android.database.sqlite.SQLiteDatabase.originals.values().contains("sender:\nold"), "First original never overwritten");
-            result = call(repository, "restoreWithResult", 91L, text);
+            result = call(repository, "restoreWithResult", 91L, null);
             check((Boolean) call(result, "getSuccess") && text.field_content.equals("sender:\nold"), "Restore uses first original");
             check(android.database.sqlite.SQLiteDatabase.originals.isEmpty(), "Successful restore removes journal entry");
             e9 empty = row(90,1,"");
@@ -226,9 +230,9 @@ public final class ChatRecordChecks {
             try {call(repository,"saveWithResult",89L,"never","",null);throw new AssertionError("Failed journal accepted write");}
             catch(IllegalStateException expected){check(failed.field_content.equals("journal-first"),"Journal failure prevents host write");}
             finally{android.database.sqlite.SQLiteDatabase.failInsert=false;}
-            ChatRecordDb.nativeFails = true;
+            ChatRecordWrites.notifyFails = true;
             result = call(repository, "saveWithResult", 91L, "fallback", "", null);
-            check((Boolean) call(result, "getSuccess") && (Boolean) call(result, "getRequiresReload"), "WCDB fallback explains reload");
+            check((Boolean) call(result, "getSuccess") && (Boolean) call(result, "getRequiresReload"), "Committed content with failed native notification explains reload");
             ChatRecordDb.concurrentWrite = true;
                         result = call(repository, "saveWithResult", 91L, "do not overwrite", "", null);
             check(!((Boolean) call(result, "getSuccess")) && text.field_content.equals("native concurrent change"), "Fallback compare-and-write protects concurrent host content");
@@ -254,7 +258,9 @@ public final class ChatRecordChecks {
             s.set(EDIT, true); s.healthy(EDIT);
             Method create = com.tencent.mm.ui.chatting.viewitems.o0.class.getDeclaredMethod("a", kj5.i4.class, View.class, android.view.ContextMenu.ContextMenuInfo.class);
             Method select = com.tencent.mm.ui.chatting.viewitems.r0.class.getDeclaredMethod("onMMMenuItemSelected", android.view.MenuItem.class, int.class);
-            for (Object tag : new Object[]{message, new com.tencent.mm.ui.chatting.viewitems.ps(message)})
+            e9 visible = ChatRecordDb.copy(message);
+            check(visible != message, "Menu message is detached from persisted SQL row");
+            for (Object tag : new Object[]{visible, new com.tencent.mm.ui.chatting.viewitems.ps(visible)})
             for (int anchor : new int[]{0, 0x48435250, 0x48434657}) {
                 kj5.i4 menu = new kj5.i4(s.app); if (anchor != 0) menu.add(0, anchor, 0, "anchor");
                 android.app.Activity activity = new android.app.Activity(); View view = new View(activity); view.setTag(tag);
@@ -411,7 +417,7 @@ public final class ChatRecordChecks {
             s.registry.apply(s.values, 3180); InputHintRuntime.configure(s.values); s.settle();
             s.healthy(HINT); s.healthy(EDIT);
             check(s.owner(HINT) == first, "Template presentation change retains the actual installed statistics owner");
-            HostDirectory.currentAccount = "second-account";
+            HostDirectory.switchAccount("second-account");
             Object stale = s.owner(HINT), statistics = field(stale, "statistics");
             call(statistics, "request", 0L); s.settle();
             check(s.registry.needsRecovery(), "Account generation invalidates context");
@@ -463,23 +469,28 @@ public final class ChatRecordChecks {
         for (boolean fallback : new boolean[]{false, true}) {
             reset();
             e9 message = row(71, 1, "old");
-            ChatRecordDb.nativeFails = fallback;
+            ChatRecordWrites.notifyFails = fallback;
             try (Session s = new Session(true)) {
                 s.set(HINT, true); s.set(EDIT, true);
                 s.healthy(HINT); s.healthy(EDIT);
                 Object repository = field(s.owner(EDIT), "repository");
-                Object result = call(repository, "saveWithResult", 71L, "new😀text", "", message);
+                Object result = call(repository, "saveWithResult", 71L, "new😀text", "", null);
                 s.settle();
                 Object snapshot = field(s.owner(HINT), "snapshot");
                 check((Boolean) call(result, "getSuccess"), "Co-enabled editor save succeeds");
                 check((Long) call(snapshot, "getTotalMessages") == 1L &&
                         (Long) call(snapshot, "getTextCharacters") == 8L,
                         "Editor write -> shared WCDB observer -> exact updated statistics, not another sent message");
-                result = call(repository, "restoreWithResult", 71L, message);
+                result = call(repository, "restoreWithResult", 71L, null);
                 s.settle(); snapshot = field(s.owner(HINT), "snapshot");
                 check((Boolean) call(result, "getSuccess") &&
                         (Long) call(snapshot, "getTextCharacters") == 3L,
                         "Restore propagates through shared observer with both native and fallback write doubles");
+                if (fallback) {
+                    check(s.errors.size() == 2 && s.errors.stream().allMatch(t -> t instanceof IllegalStateException),
+                            "Both committed writes report their injected native-notification failures");
+                    s.errors.clear();
+                }
                 s.set(EDIT, false); s.healthy(HINT);
             }
         }

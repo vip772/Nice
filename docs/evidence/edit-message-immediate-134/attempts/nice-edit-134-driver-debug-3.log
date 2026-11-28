@@ -1,0 +1,22 @@
+Note: scripts/fixtures/chatrecord/ChatRecordChecks.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS edit boundary: snapshot
+PASS edit boundary: cas-race
+PASS edit boundary: partition
+Exception in thread "main" java.lang.IllegalStateException: Feature recovery unavailable
+	at com.nice.mm.runtime.RuntimeServices.requestReinstallation(RuntimeServices.java:59)
+	at com.nice.mm.core.feature.FeatureContext.requestReinstallation(FeatureContext.java:122)
+	at com.nice.mm.runtime.host.chatrecord.ChatRecordStore.requireCurrent(ChatRecordStore.kt:29)
+	at com.nice.mm.runtime.host.chatrecord.ChatRecordStore.messageTableForTalker(ChatRecordStore.kt:102)
+	at com.nice.mm.runtime.host.editmsg.EditMessageWriter.write(EditMessageWriter.kt:35)
+	at com.nice.mm.runtime.host.editmsg.EditMessageRepository.updateMessageContent(EditMessageRepository.kt:162)
+	at com.nice.mm.runtime.host.editmsg.EditMessageRepository.saveWithResult(EditMessageRepository.kt:90)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at com.nice.mm.runtime.ChatRecordChecks.call(ChatRecordChecks.java:39)
+	at com.nice.mm.runtime.EditMessageRepairChecks.invoke(EditMessageRepairChecks.java:18)
+	at com.nice.mm.runtime.EditMessageRepairChecks$Editing.save(EditMessageRepairChecks.java:30)
+	at com.nice.mm.runtime.EditMessageRepairChecks.acquisitionAccountSwitch(EditMessageRepairChecks.java:207)
+	at com.nice.mm.runtime.EditMessageRepairChecks.main(EditMessageRepairChecks.java:366)

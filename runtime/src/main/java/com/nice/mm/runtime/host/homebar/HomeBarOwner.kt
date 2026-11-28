@@ -152,7 +152,10 @@ class HomeBarOwner private constructor(
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.argument(0) as? View
                 val dy = call.argument(2) as Int
-                if (list != null && dy != 0) homeSession(list)?.recyclerScrolled(list, dy)
+                if (list != null && dy != 0) {
+                    val state = targets.recyclerCurrentState.invoke(list) as Int
+                    homeSession(list)?.recyclerScrolled(list, dy, state)
+                }
             }
         }
         after(targets.recyclerState) { call ->
@@ -444,8 +447,15 @@ class HomeBarOwner private constructor(
             }
             scrollPosition = position; scrollTop = top
         }
-        fun recyclerScrolled(list: View, dy: Int) {
-            if (draggingList?.get() === list) publishScrollVisibility(dy > 0)
+        fun recyclerScrolled(list: View, dy: Int, state: Int) {
+            if (state != RECYCLER_DRAGGING) {
+                if (draggingList?.get() === list) draggingList = null
+                return
+            }
+            // Native scroll state is authoritative in the consumed-dy callback. Keep the weak
+            // identity only for bounded gesture cleanup; never require its separate callback first.
+            if (draggingList?.get() !== list) draggingList = WeakReference(list)
+            publishScrollVisibility(dy > 0)
         }
         fun resetScroll() {
             scrollHidden = false; draggingList = null; scrollPosition = -1
@@ -665,6 +675,7 @@ class HomeBarOwner private constructor(
     companion object {
         private const val MAX_WINDOWS = 2
         private const val MAX_NATIVE_CHILDREN = 16
+        private const val RECYCLER_DRAGGING = 1
         private val NATIVE_PAGES = listOf(0, 1, 2, 3)
         @Volatile private var activeOwner: HomeBarOwner? = null
         @JvmStatic fun install(context: FeatureContext, application: Application) {

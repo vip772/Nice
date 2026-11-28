@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: Save/restore must serialize the complete journal-CAS-cleanup operation, not only editor reads
+	at com.nice.mm.runtime.ChatRecordChecks.check(ChatRecordChecks.java:30)
+	at com.nice.mm.runtime.EditMessageRepairChecks.check(EditMessageRepairChecks.java:17)
+	at com.nice.mm.runtime.EditMessageRepairChecks.concurrentJournalOwnership(EditMessageRepairChecks.java:451)
+	at com.nice.mm.runtime.EditMessageRepairChecks.main(EditMessageRepairChecks.java:519)

@@ -1,0 +1,58 @@
+{
+  "scope": "Read-only focused production review; text checks support but do not replace manual reasoning, JVM/SDK tests or ART/device verification.",
+  "head_when_reviewed": "a5311371d6d89f0fc508ecdc90711c2f7827adf2",
+  "files": [
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageWriter.kt",
+      "sha256": "8ffcbbfcf695b9b9a905fd2ede725237c09bf12e5d6069280f70b24f105c9dc1",
+      "lines": 71
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRepository.kt",
+      "sha256": "d692000814b5e6061717eb5d886c9fb7091c6169dfa6846b6d4c8615f1232d9e",
+      "lines": 446
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt",
+      "sha256": "8737090dfbb448be985e9fbab641e01e3e7f73e70fa21fddc4021b05cfb79ffd",
+      "lines": 244
+    },
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt",
+      "sha256": "e8c9131daf80a965b7c2afaa7a697bfa58fb2b4c67907555cec7aecdcaa19484",
+      "lines": 135
+    }
+  ],
+  "focused_text_checks": {
+    "writer_one_content_update_call": true,
+    "writer_identity_and_old_content_cas": true,
+    "writer_content_values_only": true,
+    "writer_no_Ic_call": true,
+    "writer_fresh_convertFrom": true,
+    "writer_b1_doNotify_Z0": true,
+    "writer_notification_failure_not_write_retry": true,
+    "repository_snapshot_compare": true,
+    "runtime_snapshot_to_save_restore": true,
+    "runtime_no_visible_native_binding": true,
+    "store_parameterized_talker_lookup": true,
+    "store_account_database_generation_check": true,
+    "dialog_success_dismisses_for_native_focus_restore": true
+  },
+  "exit_code": 0,
+  "supporting_files": [
+    {
+      "path": "runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt",
+      "sha256": "e0d8300710c277972f000eca72b6438277dafd6340e7a0544b77dbb5bf3ca446",
+      "reviewed_line_ranges": [
+        [
+          80,
+          90
+        ],
+        [
+          118,
+          120
+        ]
+      ]
+    }
+  ]
+}

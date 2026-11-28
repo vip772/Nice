@@ -1,0 +1,11 @@
+{
+  "scope": "Two existing lock wrappers removed ONLY in temporary source; all other current production logic and the same final journal-concurrency regression retained",
+  "compilerExit": 0,
+  "regressionExit": 1,
+  "expectedFailure": "Save/restore must serialize the complete journal-CAS-cleanup operation, not only editor reads",
+  "productionUnchanged": true,
+  "productionSha256": "59b328f6a7d9090530744750e2fae49ca54851eb1d03b14f9afbcd45c16698f7",
+  "negativeSha256": "ac881197bb71e0dea620439a6eeee2616aaec072ac0158b10bcf090b0dfec7b0",
+  "logSha256": "f4dff7394532eae4dbf13be92a8d490410be8c47018d1e41fe4bbe985bbd6282",
+  "status": "expected assertion reproduced; not ART/SQLite durability"
+}

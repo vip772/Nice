@@ -1,0 +1,14 @@
+{
+  "mavenAndBomEntries": 81,
+  "changedEntries": [],
+  "platforms": [
+    {
+      "path": "/tmp/nice-android37-sdk/android.jar",
+      "sha256": "bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177"
+    },
+    {
+      "path": "/tmp/nice-stage2/api102.jar",
+      "sha256": "a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985"
+    }
+  ]
+}

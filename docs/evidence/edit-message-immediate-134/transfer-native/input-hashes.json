@@ -1,0 +1,117 @@
+{
+  "scope": "static APK/DEX only; no device execution or user database",
+  "apk": {
+    "basename": "微信8078.apk",
+    "bytes": 280614450,
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba"
+  },
+  "dex": [
+    {
+      "entry": "classes.dex",
+      "bytes": 8908972,
+      "sha256": "f7794d11eddc225135544e0963e0ae385ba52d8e0e77bd9851ea9b142d50a269",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes2.dex",
+      "bytes": 13123724,
+      "sha256": "947089d2cf70ffabe9f94bab1c29dfe3806303c4ce867c96f745f81f879ed357",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes3.dex",
+      "bytes": 11059772,
+      "sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes4.dex",
+      "bytes": 11879928,
+      "sha256": "7f35fd044aacab6eddb7cab2a0fd04a98c8af4907ec827b324ca149a139ff70d",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes5.dex",
+      "bytes": 5879264,
+      "sha256": "6395a6719da10ed8145ce330a3cdd66b4842e9b3e15233cbe47d6f551e60cdb3",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes6.dex",
+      "bytes": 13786416,
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes7.dex",
+      "bytes": 10798024,
+      "sha256": "760ccf4e551627250b048a87fb808f1be0c1af4dda92c2180177a08bf5802879",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes8.dex",
+      "bytes": 11449548,
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes9.dex",
+      "bytes": 11762936,
+      "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes10.dex",
+      "bytes": 10685420,
+      "sha256": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes11.dex",
+      "bytes": 11863292,
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes12.dex",
+      "bytes": 12657288,
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes13.dex",
+      "bytes": 10910320,
+      "sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes14.dex",
+      "bytes": 14338836,
+      "sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes15.dex",
+      "bytes": 8892244,
+      "sha256": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes16.dex",
+      "bytes": 10784612,
+      "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+      "matches_original_apk_entry": true
+    },
+    {
+      "entry": "classes17.dex",
+      "bytes": 8050352,
+      "sha256": "7f2767e8b7b50eff1af7cff9a2d06f77be5f88b0f253e8d4a0f9351d64f839c3",
+      "matches_original_apk_entry": true
+    }
+  ],
+  "tools": {
+    "jadx_all_jar_sha256": "fe3e12c45acf75f92369685fd02d1d7a7323385dc725680a9b98a0dac0ea554b",
+    "final_DexScan_java_sha256": "1cae067d2a35b71bac5070ffb5e8264b5b403616bf9090c341ae673e0e9f2fdb"
+  },
+  "exit_code": 0
+}

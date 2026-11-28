@@ -1,0 +1,4 @@
+PASS edit boundary: transfer-markup-capacity
+PASS edit boundary: cascade-conflict
+PASS edit boundary: in-flight-close
+PASS edit repair checks; native/SQL/observer bodies are doubles, XML uses independent parser; assertions=248

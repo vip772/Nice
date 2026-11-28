@@ -1,0 +1,196 @@
+{
+  "status": "passed",
+  "scope": "3180 native DEX static contracts, not ART or device UI",
+  "apk": {
+    "name": "微信8078.apk",
+    "bytes": 280614450,
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba"
+  },
+  "tool": {
+    "jar": "jadx-1.5.6-all.jar",
+    "sha256": "fe3e12c45acf75f92369685fd02d1d7a7323385dc725680a9b98a0dac0ea554b",
+    "api": "com.android.tools.smali.dexlib2.DexFileFactory.loadDexFile",
+    "javaSourceSha256": "447f161c30fc6f0e60189c7280a66bb388e9b1b3d8a6366e629eec5753d85497"
+  },
+  "checkerSha256": "8c78105686178774f4a7946af1f0610bc9606870e98cfc99804ccf2bd7814c7c",
+  "dex": [
+    {
+      "entry": "classes.dex",
+      "bytes": 8908972,
+      "sha256": "f7794d11eddc225135544e0963e0ae385ba52d8e0e77bd9851ea9b142d50a269"
+    },
+    {
+      "entry": "classes2.dex",
+      "bytes": 13123724,
+      "sha256": "947089d2cf70ffabe9f94bab1c29dfe3806303c4ce867c96f745f81f879ed357"
+    },
+    {
+      "entry": "classes3.dex",
+      "bytes": 11059772,
+      "sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea"
+    },
+    {
+      "entry": "classes4.dex",
+      "bytes": 11879928,
+      "sha256": "7f35fd044aacab6eddb7cab2a0fd04a98c8af4907ec827b324ca149a139ff70d"
+    },
+    {
+      "entry": "classes5.dex",
+      "bytes": 5879264,
+      "sha256": "6395a6719da10ed8145ce330a3cdd66b4842e9b3e15233cbe47d6f551e60cdb3"
+    },
+    {
+      "entry": "classes6.dex",
+      "bytes": 13786416,
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf"
+    },
+    {
+      "entry": "classes7.dex",
+      "bytes": 10798024,
+      "sha256": "760ccf4e551627250b048a87fb808f1be0c1af4dda92c2180177a08bf5802879"
+    },
+    {
+      "entry": "classes8.dex",
+      "bytes": 11449548,
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+    },
+    {
+      "entry": "classes9.dex",
+      "bytes": 11762936,
+      "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb"
+    },
+    {
+      "entry": "classes10.dex",
+      "bytes": 10685420,
+      "sha256": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5"
+    },
+    {
+      "entry": "classes11.dex",
+      "bytes": 11863292,
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8"
+    },
+    {
+      "entry": "classes12.dex",
+      "bytes": 12657288,
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+    },
+    {
+      "entry": "classes13.dex",
+      "bytes": 10910320,
+      "sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963"
+    },
+    {
+      "entry": "classes14.dex",
+      "bytes": 14338836,
+      "sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225"
+    },
+    {
+      "entry": "classes15.dex",
+      "bytes": 8892244,
+      "sha256": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5"
+    },
+    {
+      "entry": "classes16.dex",
+      "bytes": 10784612,
+      "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3"
+    },
+    {
+      "entry": "classes17.dex",
+      "bytes": 8050352,
+      "sha256": "7f2767e8b7b50eff1af7cff9a2d06f77be5f88b0f253e8d4a0f9351d64f839c3"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "ancestry",
+      "evidence": "e9 -> dx0.p3 -> im.c8 -> qf5.f0; f9 -> qf5.s0"
+    },
+    {
+      "id": "content-setter-dirty",
+      "evidence": "im.c8.b1 writes field_content then o=true; e9.b1 ends in invoke-super"
+    },
+    {
+      "id": "fresh-constructor",
+      "evidence": "new e9 calls parent constructors; im.c8 content dirty starts false, not a reused UI message"
+    },
+    {
+      "id": "convertTo-dirty-condition",
+      "evidence": "o==false branches beyond ContentValues.put(content); direct field assignment alone is not persisted"
+    },
+    {
+      "id": "fresh-full-cursor-decoder",
+      "evidence": "e9.convertFrom(Cursor) delegates to full column decoder and parseBuff; >2Mi char native repair branch exists, so reject content before calling"
+    },
+    {
+      "id": "Ic-delegation",
+      "evidence": "Ic(long,e9) invokes Qc(long,e9,true) and returns result"
+    },
+    {
+      "id": "Qc-notification-guards",
+      "evidence": "both DB backends serialize convertTo; result != 0 AND notify precede doNotify then update event then Z0"
+    },
+    {
+      "id": "notify-publication",
+      "evidence": "doNotify emits wildcard default notification; Z0 enqueues vn3.l0 and flushes only on new event"
+    },
+    {
+      "id": "update-event-payload",
+      "evidence": "vn3.l0(talker,action,e9,int) carries the full message in c:ArrayList and its sequence"
+    },
+    {
+      "id": "native-lock-gate",
+      "evidence": "v0.c preserves native notification lock; do not force unlock or promise synchronous pixel delivery"
+    }
+  ],
+  "boundaries": [
+    "No Android/ART, live application, real chat database, network, Gradle or APK build.",
+    "Fresh decoding requires a new e9 and the complete row; check content capacity before convertFrom.",
+    "The native >2Mi-character repair branch is not executed; callers must enforce the smaller 512Ki limit before decoding.",
+    "Notify publication may be deferred by native locks and listener Loopers; pixels remain device acceptance.",
+    "Keep content CAS; native Ic is a second non-CAS write and must not be replayed after CAS."
+  ],
+  "classes": [
+    {
+      "type": "Lqf5/f0;",
+      "dex": "classes6.dex",
+      "superclass": "Ljava/lang/Object;"
+    },
+    {
+      "type": "Lim/c8;",
+      "dex": "classes11.dex",
+      "superclass": "Lqf5/f0;"
+    },
+    {
+      "type": "Lqf5/s0;",
+      "dex": "classes11.dex",
+      "superclass": "Ljava/lang/Object;"
+    },
+    {
+      "type": "Lvn3/l0;",
+      "dex": "classes11.dex",
+      "superclass": "Ljava/lang/Object;"
+    },
+    {
+      "type": "Lcom/tencent/mm/storage/f9;",
+      "dex": "classes11.dex",
+      "superclass": "Lqf5/s0;"
+    },
+    {
+      "type": "Ldx0/p3;",
+      "dex": "classes11.dex",
+      "superclass": "Lim/c8;"
+    },
+    {
+      "type": "Lcom/tencent/mm/storage/e9;",
+      "dex": "classes11.dex",
+      "superclass": "Ldx0/p3;"
+    },
+    {
+      "type": "Lqf5/v0;",
+      "dex": "classes12.dex",
+      "superclass": "Ljava/lang/Object;"
+    }
+  ],
+  "apkUnchanged": true,
+  "checkCount": 10
+}

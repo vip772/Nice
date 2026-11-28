@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_chat_records.py",
+    "--sdk",
+    "/tmp/nice-targeted-134-acceptance-sdk",
+    "--work",
+    "/tmp/nice-edit-134-continuation-final-20261128-2040"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 95.6353530883789,
+  "log": "/tmp/nice-edit-134-continuation-final-20261128-2040/verification.log"
+}

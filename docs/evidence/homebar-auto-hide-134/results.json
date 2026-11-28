@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "revision": "a5311371d6d89f0fc508ecdc90711c2f7827adf2",
+    "method": "git archive of core/runtime/app/scripts plus docs into isolated /tmp copy; only the updated dedicated regression driver and AndroidX RecyclerView platform stub were synchronized",
+    "command": "python3 /tmp/nice-homebar-auto-hide-134-baseline-old/scripts/check_home_bar_runtime.py --sdk /tmp/nice-targeted-134-baseline-sdk --suite owner --work /tmp/nice-homebar-auto-hide-134-baseline-run2",
+    "test_exit_code": 1,
+    "expected": "Yes; failed at the new assertion: A live RecyclerView drag hides the owning home bar without a prior state callback",
+    "log": "logs/old-path-regression.log",
+    "source_hashes": "old-path-inputs.sha256"
+  },
+  "baseline_setup_attempt": {
+    "test_result": false,
+    "reason": "The first temporary archive omitted docs/evidence/auto-redpacket/step03-hook-inventory-3180.json, which the test helper imports before running suites. The docs tree was added and the baseline test was rerun.",
+    "log": "logs/baseline-input-setup-failure.log"
+  },
+  "focused_owner_suite": {
+    "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-targeted-134-baseline-sdk --suite owner --work /tmp/nice-homebar-auto-hide-134",
+    "exit_code": 0,
+    "scope": "Recompiled affected HomeBar production Kotlin/Java sources; production ResourceBudget, HomeBar owner, two-window routing, scroll and lifecycle JVM regressions",
+    "log": "logs/new-path-owner.log"
+  },
+  "all_home_bar_suites": {
+    "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-targeted-134-baseline-sdk --suite all --work /tmp/nice-homebar-auto-hide-134-all",
+    "exit_code": 0,
+    "scope": "Owner plus central resource and SharedHomeBarTargets/RuntimeServices exact owner coexistence, conflicts, failed-unhook accounting, and lifecycle suites",
+    "log": "logs/new-path-all.log",
+    "input_hashes": "validated-inputs.json"
+  },
+  "native_3180_contract": {
+    "command": "python3 scripts/check_home_bar_native.py --decoded /sdcard/Download/wechat8078_decoded --dex-dir /tmp/wechat8078_dex --apk /sdcard/Download/微信8078.apk --output /tmp/nice-homebar-auto-hide-134-native.json",
+    "exit_code": 0,
+    "member_contracts": 54,
+    "retained_contract_dex_files_matching_apk": 7,
+    "apk_root_dex_entries": 17,
+    "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+    "report": "native-contracts-3180.json",
+    "scroll_excerpt": "native-scroll-contract.md"
+  },
+  "diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0
+  },
+  "device_and_build_boundary": {
+    "android_r8_art_device_rendering": "Not run",
+    "gradle_or_apk_build": "Not run",
+    "phone_or_wechat_interaction": "Not performed",
+    "ci_polling": "Not performed",
+    "commit_or_push": "Not performed"
+  }
+}

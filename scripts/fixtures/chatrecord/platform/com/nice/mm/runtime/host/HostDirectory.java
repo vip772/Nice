@@ -1,12 +1,31 @@
 package com.nice.mm.runtime.host;
+
+/** Account/writer identity boundary with deterministic acquisition-time switch injection. */
 public final class HostDirectory implements AutoCloseable {
- public static String currentAccount="fixture-account";
- public static com.nice.mm.runtime.ChatRecordDb db=new com.nice.mm.runtime.ChatRecordDb();
- public String account(){return currentAccount;}public Object databaseIdentity(){return db;}
- public static final com.tencent.wcdb.database.SQLiteDatabase writer=new com.tencent.wcdb.database.SQLiteDatabase();
- public Object writeDatabaseIdentity(){return writer;}
- public java.util.List<String> groups(){return java.util.List.of();}public String groupForRow(String s){return "room@chatroom";}
- public String displayName(String s){return s;}public String avatarUrl(String s){return "";}
- public String memberDisplayName(String a,String b){return b;}public java.util.List<String> members(String s){return java.util.List.of();}
- public void close(){}
+    public static String currentAccount = "fixture-account";
+    public static com.nice.mm.runtime.ChatRecordDb db = com.nice.mm.runtime.ChatRecordDb.forAccount(currentAccount);
+    public static com.tencent.wcdb.database.SQLiteDatabase writer = writer(currentAccount);
+    public static Runnable writerLookup;
+    private static com.tencent.wcdb.database.SQLiteDatabase writer(String account) {
+        var result = new com.tencent.wcdb.database.SQLiteDatabase(); result.fixtureAccount = account; return result;
+    }
+    public static void switchAccount(String account) {
+        currentAccount = account; db = com.nice.mm.runtime.ChatRecordDb.forAccount(account); writer = writer(account);
+    }
+    public static void reset() { writerLookup = null; switchAccount("fixture-account"); }
+    public String account() { return currentAccount; }
+    public Object databaseIdentity() { return db; }
+    public Object writeDatabaseIdentity() {
+        var captured = writer;
+        Runnable action = writerLookup; writerLookup = null;
+        if (action != null) action.run();
+        return captured;
+    }
+    public java.util.List<String> groups() { return java.util.List.of(); }
+    public String groupForRow(String value) { return "room@chatroom"; }
+    public String displayName(String value) { return value; }
+    public String avatarUrl(String value) { return ""; }
+    public String memberDisplayName(String group, String member) { return member; }
+    public java.util.List<String> members(String value) { return java.util.List.of(); }
+    public void close() { }
 }

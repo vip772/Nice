@@ -1,0 +1,14 @@
+javac: exit=0
+
+java: exit=0
+PASS	ancestry	e9 -> dx0.p3 -> im.c8 -> qf5.f0; f9 -> qf5.s0
+PASS	content-setter-dirty	im.c8.b1 writes field_content then o=true; e9.b1 ends in invoke-super
+PASS	fresh-constructor	new e9 calls parent constructors; im.c8 content dirty starts false, not a reused UI message
+PASS	convertTo-dirty-condition	o==false branches beyond ContentValues.put(content); direct field assignment alone is not persisted
+PASS	fresh-full-cursor-decoder	e9.convertFrom(Cursor) delegates to full column decoder and parseBuff; >2Mi char native repair branch exists, so reject content before calling
+PASS	Ic-delegation	Ic(long,e9) invokes Qc(long,e9,true) and returns result
+PASS	Qc-notification-guards	both DB backends serialize convertTo; result != 0 AND notify precede doNotify then update event then Z0
+PASS	notify-publication	doNotify emits wildcard default notification; Z0 enqueues vn3.l0 and flushes only on new event
+PASS	update-event-payload	vn3.l0(talker,action,e9,int) carries the full message in c:ArrayList and its sequence
+PASS	native-lock-gate	v0.c preserves native notification lock; do not force unlock or promise synchronous pixel delivery
+PASS static contracts only; no ART, pixels, message content, or real database was executed

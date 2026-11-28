@@ -1,0 +1,51 @@
+{
+  "scope": "Static reverse-engineering archive and focused read-only source review only; not ART/device or build verification.",
+  "verified_dex": 17,
+  "excerpt_blocks": 22,
+  "archived_command_records": 13,
+  "reviewed_primary_files": 4,
+  "reviewed_supporting_files": 1,
+  "primary_production_hashes_unchanged_during_review": true,
+  "json_and_markdown_links_valid": true,
+  "single_final_newline_and_no_trailing_whitespace": true,
+  "no_complete_host_class_apk_dex_or_chat_data_exported": true,
+  "files_excluding_this_report": [
+    {
+      "path": "FINDINGS.md",
+      "bytes": 6373,
+      "sha256": "afd18f3eb8838324acf69a0a20a2e563047633e6549b13c3d9b8e2e1294fefb8"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 6818,
+      "sha256": "bb8cd86ad8927e23795bf94fdac2a629076b628aec6ea0dbe816e832f8a5b99a"
+    },
+    {
+      "path": "excerpt-index.json",
+      "bytes": 6055,
+      "sha256": "b10b444d056c768170a1f49772af5ec5d980a63df35fa46896bdb4867076baf6"
+    },
+    {
+      "path": "input-hashes.json",
+      "bytes": 3777,
+      "sha256": "46cafdd05bb5b3a9584f08e50d0079ad711e8e7992087585036c9680da3f29ae"
+    },
+    {
+      "path": "method-fragments.txt",
+      "bytes": 25751,
+      "sha256": "520f1665f00458e5d0044550e179467446226285b2881c76f84c196974d80897"
+    },
+    {
+      "path": "production-inputs.json",
+      "bytes": 2074,
+      "sha256": "616cef38786becb86f2f0f876453a2031104da5c6489ade2338e6d971619d4ec"
+    },
+    {
+      "path": "production-readonly-review.md",
+      "bytes": 4670,
+      "sha256": "d41781ce598014bee8d7947a247e1f81855b7b16adeb8f383920704f204a5783"
+    }
+  ],
+  "total_bytes_excluding_this_report": 55518,
+  "exit_code": 0
+}

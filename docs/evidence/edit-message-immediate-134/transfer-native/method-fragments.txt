@@ -1,0 +1,515 @@
+# Narrow 3180 native excerpts; not complete classes or executable host code.
+# Hex offsets/reg operands are direct DexScan output; Java blocks are JADX context.
+# const-string operands are JSON-quoted to preserve trailing spaces and escape characters.
+# Source gaps are explicit; no actual chat content or database rows are included.
+
+## P1 parser capacity
+# source: dx0-r-bytecode.txt; source_sha256=37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d
+# source lines 194-199 (other portions omitted)
+METHOD Ldx0/r;-><clinit>()V flags=65545 registers=2 dex=/tmp/wechat8078_dex/classes12.dex
+  0 new-instance v0 Lyw0/j;
+  2 const/16 v1 #100
+  4 invoke-direct regs=2:0,1,0,0,0 Lyw0/j;-><init>(I)V
+  7 sput-object v0 Ldx0/r;->K2:Lpk/j;
+  9 return-void
+
+## P2 XML key and full equality
+# source: dx0-r-bytecode.txt; source_sha256=37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d
+# source lines 350-386 (other portions omitted)
+METHOD Ldx0/r;->v(Ljava/lang/String;)Ldx0/r; flags=25 registers=11 dex=/tmp/wechat8078_dex/classes12.dex
+  0 invoke-static regs=1:10,0,0,0,0 Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+  3 move-result v0
+  4 const/4 v1 #0
+  5 if-eqz v0 off=3
+  7 return-object v1
+  8 const/16 v0 #60
+  a invoke-virtual regs=2:10,0,0,0,0 Ljava/lang/String;->indexOf(I)I
+  d move-result v0
+  e if-lez v0 off=7
+  10 invoke-virtual regs=2:10,0,0,0,0 Ljava/lang/String;->substring(I)Ljava/lang/String;
+  13 move-result-object v0
+  14 goto off=2
+  15 move-object v0,v10
+  16 invoke-virtual regs=1:0,0,0,0,0 Ljava/lang/String;->hashCode()I
+  19 move-result v2
+  1a sget-object v3 Ldx0/r;->K2:Lpk/j;
+  1c invoke-static regs=1:2,0,0,0,0 Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  1f move-result-object v4
+  20 move-object v5,v3
+  21 check-cast v5 Lax0/f;
+  23 invoke-virtual regs=2:5,4,0,0,0 Lax0/f;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  26 move-result-object v4
+  27 check-cast v4 Ldx0/r;
+  29 if-eqz v4 off=25
+  2b iget-object v5,v4 Ldx0/r;->J2:Ljava/lang/String;
+  2d if-eqz v5 off=21
+  2f invoke-virtual regs=1:5,0,0,0,0 Ljava/lang/String;->length()I
+  32 move-result v5
+  33 invoke-virtual regs=1:0,0,0,0,0 Ljava/lang/String;->length()I
+  36 move-result v6
+  37 if-ne v5,v6 off=11
+  39 iget-object v5,v4 Ldx0/r;->J2:Ljava/lang/String;
+  3b invoke-virtual regs=2:5,0,0,0,0 Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+  3e move-result v5
+  3f if-eqz v5 off=3
+  41 return-object v4
+
+## P3 rebuild and cache fresh parse
+# source: dx0-r-bytecode.txt; source_sha256=37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d
+# source lines 400-407 (other portions omitted)
+  5e new-instance v6 Ldx0/r;
+  60 invoke-direct regs=1:6,0,0,0,0 Ldx0/r;-><init>()V
+  63 iput-object v4,v6 Ldx0/r;->H2:Ljava/util/Map;
+  65 iput-object v10,v6 Ldx0/r;->I2:Ljava/lang/String;
+  67 iput-object v0,v6 Ldx0/r;->J2:Ljava/lang/String;
+  69 const-string v0 "originXml"
+  6b invoke-interface regs=3:4,0,10,0,0 Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  6e invoke-virtual regs=3:6,4,6,0,0 Ldx0/r;->d(Ljava/util/Map;Ldx0/r;)V
+# source lines 457-462 (other portions omitted)
+  d5 invoke-static regs=1:2,0,0,0,0 Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  d8 move-result-object v10
+  d9 check-cast v3 Lax0/f;
+  db invoke-virtual regs=3:3,10,6,0,0 Lax0/f;->k(Ljava/lang/Object;Ljava/lang/Object;)V
+  de invoke-static regs=0:0,0,0,0,0 Ljava/lang/System;->currentTimeMillis()J
+  e1 return-object v6
+
+## P4 feedesc to K0
+# source: dx0-r-bytecode.txt; source_sha256=37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d
+# source lines 3297-3311 (other portions omitted)
+  843 const-string v4 ".msg.appmsg.wcpayinfo.paysubtype"
+  845 invoke-interface regs=2:2,4,0,0,0 Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  848 move-result-object v4
+  849 check-cast v4 Ljava/lang/String;
+  84b const/4 v5 #0
+  84c invoke-static regs=2:4,5,0,0,0 Lcom/tencent/mm/sdk/platformtools/y8;->O(Ljava/lang/String;I)I
+  84f move-result v4
+  850 iput v4,v1 Ldx0/r;->J0:I
+  852 const-string v4 ".msg.appmsg.wcpayinfo.feedesc"
+  854 invoke-interface regs=2:2,4,0,0,0 Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  857 move-result-object v4
+  858 check-cast v4 Ljava/lang/String;
+  85a invoke-static regs=1:4,0,0,0,0 Lcom/tencent/mm/sdk/platformtools/y8;->s1(Ljava/lang/String;)Ljava/lang/String;
+  85d move-result-object v4
+  85e iput-object v4,v1 Ldx0/r;->K0:Ljava/lang/String;
+
+## B1 incoming transfer binder
+# source: jadx-jd/sources/com/tencent/mm/ui/chatting/viewitems/jd.java; source_sha256=57aa415e7284adb5335428bd6c235c58229e7be0f65de0d7eb6ebc5ab03a5fc7
+# source lines 280-290 (other portions omitted)
+    public void n(h0 h0Var, d dVar, am5.d dVar2, String str) {
+        boolean z;
+        String strX;
+        String strT;
+        String strX2;
+        ?? r13;
+        e9 e9Var = dVar2.d.b;
+        this.s = dVar;
+        id idVar = (id) h0Var;
+        r rVarV = r.v(e9Var.N1());
+        if (rVarV != null) {
+
+## B2 outgoing transfer binder
+# source: ld-bytecode.txt; source_sha256=f75452af9afbc14f2954c449c99587a93d3da7ec0993a7106b260bf51b9ba8fd
+# source lines 495-507 (other portions omitted)
+METHOD Lcom/tencent/mm/ui/chatting/viewitems/ld;->n(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lgk5/d;Lam5/d;Ljava/lang/String;)V flags=1 registers=29 dex=/tmp/wechat8078_dex/classes12.dex
+  0 move-object/from16 v0,v24
+  2 move-object/from16 v1,v26
+  4 move-object/from16 v2,v27
+  6 iget-object v3,v2 Lam5/d;->d:Lhn5/a;
+  8 iget-object v3,v3 Lhn5/a;->b:Lcom/tencent/mm/storage/e9;
+  a iput-object v1,v0 Lcom/tencent/mm/ui/chatting/viewitems/ld;->s:Lgk5/d;
+  c move-object/from16 v4,v25
+  e check-cast v4 Lcom/tencent/mm/ui/chatting/viewitems/id;
+  10 invoke-virtual regs=1:3,0,0,0,0 Lcom/tencent/mm/storage/e9;->N1()Ljava/lang/String;
+  13 move-result-object v3
+  14 invoke-static regs=1:3,0,0,0,0 Ldx0/r;->v(Ljava/lang/String;)Ldx0/r;
+  17 move-result-object v3
+
+## N1 notify and register
+# source: f9-notify-methods.txt; source_sha256=0d25d7e8942faee7904942588c274422c8c965ac0a30748202afe1193bac4ef5
+# source lines 1-11 (other portions omitted)
+METHOD Lcom/tencent/mm/storage/f9;->Z0(Lvn3/l0;)V flags=1 registers=3 dex=/tmp/wechat8078_dex/classes11.dex
+  0 iget-object v0,v1 Lcom/tencent/mm/storage/f9;->u:Lqf5/v0;
+  2 invoke-virtual regs=2:0,2,0,0,0 Lqf5/v0;->d(Ljava/lang/Object;)Z
+  5 move-result v2
+  6 if-eqz v2 off=5
+  8 invoke-virtual regs=1:0,0,0,0,0 Lqf5/v0;->c()V
+  b return-void
+METHOD Lcom/tencent/mm/storage/f9;->b1(Lvn3/h0;Landroid/os/Looper;)V flags=1 registers=4 dex=/tmp/wechat8078_dex/classes11.dex
+  0 iget-object v0,v1 Lcom/tencent/mm/storage/f9;->u:Lqf5/v0;
+  2 invoke-virtual regs=3:0,2,3,0,0 Lqf5/v0;->a(Ljava/lang/Object;Landroid/os/Looper;)V
+  5 return-void
+
+## N2 dispatch interface
+# source: loader-notify-crossrefs.txt; source_sha256=0a29edc559ce2bce6f7d5443a344dd42223289c953272ab2d2c74dffed5acb43
+# source lines 1-6 (other portions omitted)
+METHOD Lcom/tencent/mm/storage/g9;->h(Ljava/lang/Object;Ljava/lang/Object;)V flags=1 registers=4 dex=/tmp/wechat8078_dex/classes11.dex
+  0 check-cast v2 Lvn3/h0;
+  2 check-cast v3 Lvn3/l0;
+  4 iget-object v0,v1 Lcom/tencent/mm/storage/g9;->e:Lcom/tencent/mm/storage/f9;
+  6 invoke-interface regs=3:2,0,3,0,0 Lvn3/h0;->C(Lvn3/m0;Lvn3/l0;)V
+  9 return-void
+
+## N3 resume main-looper listener
+# source: native-notify-crossrefs.txt; source_sha256=995ba8ede7f72beef7d5d15422ce7111cb415400c239c8650e76eace85af78e2
+# source lines 2298-2312 (other portions omitted)
+  a0 iget-object v5,v1 Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->s:Lak5/z;
+  a2 check-cast v5 Lcom/tencent/mm/ui/chatting/adapter/k;
+  a4 iput-boolean v7,v5 Lcom/tencent/mm/ui/chatting/adapter/k;->x1:Z
+  a6 const-string v6 "MicroMsg.ChattingDataAdapterV3"
+  a8 const-string v7 "adapter resume"
+  aa invoke-static regs=2:6,7,0,0,0 Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+  ad invoke-static regs=0:0,0,0,0,0 Lb41/h9;->b()Lb41/e;
+  b0 move-result-object v6
+  b1 invoke-virtual regs=1:6,0,0,0,0 Lb41/e;->v()Lvn3/m0;
+  b4 move-result-object v6
+  b5 iget-object v7,v5 Lcom/tencent/mm/ui/chatting/adapter/k;->Z1:Lvn3/h0;
+  b7 invoke-static regs=0:0,0,0,0,0 Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+  ba move-result-object v9
+  bb check-cast v6 Lcom/tencent/mm/storage/f9;
+  bd invoke-virtual regs=3:6,7,9,0,0 Lcom/tencent/mm/storage/f9;->b1(Lvn3/h0;Landroid/os/Looper;)V
+
+## N4 talker filter
+# source: adapter-i-bytecode.txt; source_sha256=97e9651743edab3f10fe77d4bf31acb0bc1eb1c3923c0b8a120059528d3d44f0
+# source lines 7-23 (other portions omitted)
+METHOD Lcom/tencent/mm/ui/chatting/adapter/i;->C(Lvn3/m0;Lvn3/l0;)V flags=17 registers=4 dex=/tmp/wechat8078_dex/classes8.dex
+  0 if-eqz v2 off=31
+  2 if-nez v3 off=3
+  4 goto off=27
+  5 iget-object v2,v3 Lvn3/l0;->a:Ljava/lang/String;
+  7 if-eqz v2 off=24
+  9 iget-object v3,v1 Lcom/tencent/mm/ui/chatting/adapter/i;->d:Lcom/tencent/mm/ui/chatting/adapter/k;
+  b iget-object v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->K:Lgk5/d;
+  d invoke-virtual regs=1:0,0,0,0,0 Lgk5/d;->x()Ljava/lang/String;
+  10 iget-object v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->K:Lgk5/d;
+  12 invoke-virtual regs=1:0,0,0,0,0 Lgk5/d;->x()Ljava/lang/String;
+  15 move-result-object v0
+  16 invoke-static regs=2:2,0,0,0,0 Lkotlin/jvm/internal/o;->c(Ljava/lang/Object;Ljava/lang/Object;)Z
+  19 move-result v2
+  1a if-eqz v2 off=5
+  1c invoke-virtual regs=1:3,0,0,0,0 Lcom/tencent/mm/ui/chatting/adapter/k;->e1()V
+  1f return-void
+
+## N5 ACTION_UPDATE route and lock
+# source: loader-notify-crossrefs.txt; source_sha256=0a29edc559ce2bce6f7d5443a344dd42223289c953272ab2d2c74dffed5acb43
+# source lines 7-33 (other portions omitted)
+METHOD Lcom/tencent/mm/ui/chatting/adapter/k;->e1()V flags=1 registers=4 dex=/tmp/wechat8078_dex/classes11.dex
+  0 iget-boolean v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->l1:Z
+  2 const-string v1 "MicroMsg.ChattingDataAdapterV3"
+  4 if-eqz v0 off=28
+  6 iget v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->p1:I
+  8 add-int/lit8 v0,v0 #1
+  a iput v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->p1:I
+  c new-instance v0 Ljava/lang/StringBuilder;
+  e const-string v2 "[handleMsgChange] isLockNotify:"
+  10 invoke-direct regs=2:0,2,0,0,0 Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  13 iget v2,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->p1:I
+  15 invoke-virtual regs=2:0,2,0,0,0 Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  18 invoke-virtual regs=1:0,0,0,0,0 Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  1b move-result-object v0
+  1c invoke-static regs=2:1,0,0,0,0 Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+  1f return-void
+  20 iget-boolean v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->x1:Z
+  22 if-nez v0 off=8
+  24 const-string v0 "[handleMsgChange] is not resumeState "
+  26 invoke-static regs=2:1,0,0,0,0 Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+  29 return-void
+  2a iget-object v0,v3 Lcom/tencent/mm/ui/chatting/adapter/k;->Z:Ltm5/f0;
+  2c if-eqz v0 off=8
+  2e sget-object v1 Lql5/n;->f:Lql5/n;
+  30 const/4 v2 #0
+  31 invoke-interface regs=3:0,1,2,0,0 Ltm5/f0;->d(Lql5/n;Z)V
+  34 return-void
+
+## R1 native background loader
+# source: jadx-tm5-a/sources/tm5/a.java; source_sha256=30780cc9664e1ba7d8b0a11a495edaa8a5e37e66316bb7d142620fdf47ee0dd0
+# source lines 62-79 (other portions omitted)
+            b bVar = new b(this, bundle, nVar);
+            ql5.v vVar = (ql5.v) this.a;
+            vVar.getClass();
+            Log.i("MicroMsg.ChattingLoader.ListDataLoader", "[load] mode:%s isBlock:%s thread:%s optBlock:%s", nVar, Boolean.valueOf(z), Long.valueOf(Thread.currentThread().getId()), Boolean.valueOf(z3));
+            if (nVar == nVar2 && z && z3) {
+                ql5.j jVar = (ql5.j) vVar.e;
+                jVar.a();
+                gk5.d dVar2 = jVar.f6245c;
+                dVar2.q().postDelayed(jVar.g, 1000L);
+                dVar2.p().c().setVisibility(8);
+                z = false;
+            }
+            ql5.t tVar = new ql5.t(vVar, nVar, z, bVar, vVar.b);
+            if (z) {
+                tVar.run();
+            } else {
+                vVar.a.post(tVar);
+            }
+# source lines 96-104 (other portions omitted)
+        com.tencent.mm.ui.chatting.adapter.k kVar = (com.tencent.mm.ui.chatting.adapter.k) dVar.f4219c.a(ak5.z.class);
+        Log.i("MicroMsg.ChattingDataAdapterV3", "[unLockNotify] isLockNotify:%s notifyCountWhileLock:%s", Boolean.valueOf(kVar.l1), Integer.valueOf(kVar.p1));
+        if (kVar.l1) {
+            kVar.l1 = false;
+            if (kVar.p1 > 0 && (f0Var = kVar.Z) != null) {
+                f0Var.d(ql5.n.ACTION_UPDATE, false);
+            }
+            kVar.p1 = 0;
+        }
+
+## R2 ACTION_UPDATE reload selection
+# source: jadx-bm5-a/sources/bm5/a.java; source_sha256=d5e7162ee0c229bde489a82cee9f1326dbea0fdf6546eadc0cf10f18cc5c310c
+# source lines 31-47 (other portions omitted)
+        b bVar = this.f375d;
+        int iOrdinal = bVar.b.ordinal();
+        zl5.d dVar = zl5.d.a;
+        o oVar = bVar.a;
+        List list = this.e;
+        if (iOrdinal != 0) {
+            if (iOrdinal != 1) {
+                String str = bVar.e;
+                if (iOrdinal == 2) {
+                    int iMax = Math.max(0, ((c4) j1.v(c4.class)).lj().e4(bVar.e, oVar.e(), ((c4) j1.v(c4.class)).lj().E7(str)) - 1);
+                    z = iMax <= 48;
+                    Log.i("MicroMsg.ChattingNormalDataPresenterV2", "ACTION_UPDATE bottomIncCount:%d, shouldLoadBottom:%b", Integer.valueOf(iMax), Boolean.valueOf(z));
+                    if (z) {
+                        list.addAll(oVar.l());
+                    } else {
+                        list.addAll(oVar.m());
+                    }
+
+## R3 reload replaces source list
+# source: jadx-bm5-o/sources/bm5/o.java; source_sha256=29861ac752b44732fdf61639feec6a8c9c1cf6cda9a530eda6c9e0f76732109f
+# source lines 226-251 (other portions omitted)
+    public final List l() {
+        List listD = i.a.d(this.a, c(), d(), ((c4) j1.v(c4.class)).lj().E7(this.a));
+        List list = this.f384d;
+        ((ArrayList) list).clear();
+        ((ArrayList) list).addAll(listD);
+        ArrayList arrayList = (ArrayList) list;
+        if (arrayList.size() > 1) {
+            g0.s(arrayList, new m());
+        }
+        ArrayList arrayList2 = (ArrayList) list;
+        arrayList2.size();
+        return arrayList2;
+    }
+
+    public final List m() {
+        List listD = i.a.d(this.a, c(), d(), e());
+        List list = this.f384d;
+        ((ArrayList) list).clear();
+        ((ArrayList) list).addAll(listD);
+        ArrayList arrayList = (ArrayList) list;
+        if (arrayList.size() > 1) {
+            g0.s(arrayList, new n());
+        }
+        ArrayList arrayList2 = (ArrayList) list;
+        arrayList2.size();
+        return arrayList2;
+
+## R4 fresh messages from database cursor
+# source: jadx-bm5-i/sources/bm5/i.java; source_sha256=efc34694a05976922319a20b01c7b7f12743d8fecebffe46b35c9973f43fc060
+# source lines 83-104 (other portions omitted)
+    public final List d(String str, long j, long j2, long j3) {
+        kotlin.jvm.internal.o.h(str, "talker");
+        long jCurrentTimeMillis = System.currentTimeMillis();
+        long j5 = j + 1;
+        Cursor cursorS4 = ((c4) j1.v(c4.class)).lj().s4(str, Math.max(j5, j2), Math.max(j5, j3));
+        ArrayList arrayList = new ArrayList();
+        try {
+            cursorS4.moveToFirst();
+            while (!cursorS4.isAfterLast()) {
+                e9 e9Var = new e9();
+                e9Var.convertFrom(cursorS4);
+                arrayList.add(e9Var);
+                cursorS4.moveToNext();
+            }
+        } catch (Exception e) {
+            Log.printErrStackTrace("MicroMsg.MvvmMsgDataRepo", e, "", new Object[0]);
+        }
+        if (Log.isDebug()) {
+            Log.i("MicroMsg.MvvmMsgDataRepo", "getMsgListCreateRange[%s] after fillItem:%s, cost:%s, deleteCreateTime:%s, topCreateTime:%s, bottomCreateTime:%s", str, Integer.valueOf(arrayList.size()), Long.valueOf(System.currentTimeMillis() - jCurrentTimeMillis), Long.valueOf(j), Long.valueOf(j2), Long.valueOf(j3));
+        }
+        cursorS4.close();
+        return arrayList;
+
+## R5 actual range SQL fallback
+# source: f9-s4-bytecode.txt; source_sha256=cee41ba356b58e57e831ffc54603654874736ea863562a1732fdee11c170b621
+# source lines 67-90 (other portions omitted)
+  84 new-instance v0 Ljava/lang/StringBuilder;
+  86 const-string v3 "SELECT * FROM "
+  88 invoke-direct regs=2:0,3,0,0,0 Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+  8b invoke-virtual regs=2:7,8,0,0,0 Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;
+  8e move-result-object v3
+  8f invoke-virtual regs=2:0,3,0,0,0 Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  92 const-string v3 " WHERE"
+  94 invoke-virtual regs=2:0,3,0,0,0 Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  97 invoke-virtual regs=2:7,8,0,0,0 Lcom/tencent/mm/storage/f9;->db(Ljava/lang/String;)Ljava/lang/String;
+  9a move-result-object v8
+  9b invoke-virtual regs=2:0,8,0,0,0 Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  9e const-string v8 "AND createTime >= "
+  a0 invoke-virtual regs=2:0,8,0,0,0 Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  a3 invoke-virtual regs=3:0,9,10,0,0 Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  a6 const-string v8 " AND createTime <= "
+  a8 invoke-virtual regs=2:0,8,0,0,0 Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  ab invoke-virtual regs=3:0,11,12,0,0 Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  ae const-string v8 " ORDER BY createTime ASC "
+  b0 invoke-virtual regs=2:0,8,0,0,0 Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  b3 invoke-virtual regs=1:0,0,0,0,0 Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  b6 move-result-object v8
+  b7 invoke-interface regs=3:2,8,1,0,0 Lqf5/k0;->B(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;
+  ba move-result-object v8
+  bb return-object v8
+
+## U1 fresh result replaces adapter data
+# source: ql5-final-delivery-bytecode.txt; source_sha256=120082ed706534368a79914c8d6e5ebe2cbd8257a388f2cd61cffd1c4e6929f9
+# source lines 138-158 (other portions omitted)
+  114 invoke-interface regs=1:12,0,0,0,0 Ljava/util/List;->clear()V
+  117 iget-object v0,v4 Lql5/q;->k:Ljava/util/List;
+  119 if-nez v0 off=7
+  11b new-instance v0 Len5/s1;
+  11d invoke-direct regs=1:0,0,0,0,0 Len5/s1;-><init>()V
+  120 invoke-interface regs=1:0,0,0,0,0 Ljava/util/List;->size()I
+  123 move-result v5
+  124 move v7,v8
+  125 if-ge v7,v5 off=17
+  127 invoke-interface regs=2:0,7,0,0,0 Ljava/util/List;->get(I)Ljava/lang/Object;
+  12a move-result-object v11
+  12b const-string v13 "get(...)"
+  12d invoke-static regs=2:11,13,0,0,0 Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+  130 invoke-interface regs=2:12,11,0,0,0 Ljava/util/List;->add(Ljava/lang/Object;)Z
+  133 add-int/lit8 v7,v7 #1
+  135 goto off=-16
+  136 iget-object v5,v10 Lgk5/d;->u:Lgk5/l;
+  138 invoke-virtual regs=1:5,0,0,0,0 Ljava/lang/Object;->getClass()Ljava/lang/Class;
+  13b iput-object v0,v5 Lgk5/l;->b:Ljava/util/List;
+  13d iput-object v12,v4 Lql5/q;->e:Ljava/util/List;
+  13f iget-object v0,v1 Lql5/s;->a:Lql5/v;
+# source lines 235-238 (other portions omitted)
+  1d5 iget-object v7,v0 Lql5/l;->c:Lql5/k;
+  1d7 if-eqz v7 off=7
+  1d9 iget-object v10,v0 Lql5/l;->a:Lcom/tencent/mm/ui/chatting/view/MMChattingListView;
+  1db invoke-interface regs=3:7,10,4,0,0 Lql5/k;->c(Lcom/tencent/mm/ui/chatting/view/MMChattingListView;Lql5/q;)V
+# source lines 402-412 (other portions omitted)
+METHOD Lql5/v;-><init>(Lql5/w;Lql5/m;Lgk5/d;)V flags=65537 registers=6 dex=/tmp/wechat8078_dex/classes11.dex
+  0 invoke-direct regs=1:2,0,0,0,0 Ljava/lang/Object;-><init>()V
+  3 new-instance v0 Ljava/util/concurrent/atomic/AtomicBoolean;
+  5 const/4 v1 #0
+  6 invoke-direct regs=2:0,1,0,0,0 Ljava/util/concurrent/atomic/AtomicBoolean;-><init>(Z)V
+  9 iput-object v0,v2 Lql5/v;->b:Ljava/util/concurrent/atomic/AtomicBoolean;
+  b new-instance v0 Lql5/s;
+  d invoke-static regs=0:0,0,0,0,0 Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+  10 move-result-object v1
+  11 invoke-direct regs=3:0,2,1,0,0 Lql5/s;-><init>(Lql5/v;Landroid/os/Looper;)V
+  14 iput-object v0,v2 Lql5/v;->c:Landroid/os/Handler;
+
+## U2 adapter native conversion and MVVM apply
+# source: jadx-adapter-k/sources/com/tencent/mm/ui/chatting/adapter/k.java; source_sha256=8fcc20a1c9600875c6a49f5042b9bc904f65eb142408e147e83512e37fb3b338
+# source lines 593-610 (other portions omitted)
+    public void i(Object obj) {
+        getCount();
+        Runnable runnable = this.J1;
+        if (runnable != null) {
+            runnable.run();
+        }
+        ((HashSet) this.K1).clear();
+        if (obj == null) {
+            notifyDataSetChanged();
+            return;
+        }
+        boolean z = obj instanceof am5.d;
+        MvvmList mvvmList = ((z1) this).I;
+        if (z) {
+            MvvmList.G(mvvmList, (zs3.f0) obj, false, 2, (Object) null);
+            return;
+        }
+        mvvmList.A(am5.b.a.a(this.K, this.M), true);
+
+## D1 native message content comparator
+# source: am5-e-bytecode.txt; source_sha256=ff2b9f37d900c7597d9ef5202de8cfd8df3af2f8491b5da1589f425341fcb654
+# source lines 23-25 (other portions omitted)
+  2a invoke-virtual regs=2:2,3,0,0,0 Lim/c8;->compareContent(Lqf5/f0;)Z
+  2d move-result v0
+  2e if-eqz v0 off=26
+
+## D2 field_content inequality returns false
+# source: im-c8-compareContent.txt; source_sha256=0426d6a43b00ab9e3f854f49e588c5cd2a3442bbb96424c150330878764e9e31
+# source lines 1-2 (other portions omitted)
+METHOD Lim/c8;->compareContent(Lqf5/f0;)Z flags=1 registers=6 dex=/tmp/wechat8078_dex/classes11.dex
+  0 const/4 v0 #0
+# source lines 84-89 (other portions omitted)
+  9b iget-object v1,v4 Lim/c8;->field_content:Ljava/lang/String;
+  9d iget-object v2,v5 Lim/c8;->field_content:Ljava/lang/String;
+  9f invoke-static regs=2:1,2,0,0,0 Ln91/f;->a(Ljava/lang/Object;Ljava/lang/Object;)Z
+  a2 move-result v1
+  a3 if-nez v1 off=3
+  a5 return v0
+
+## F1 focus-gated UI delivery
+# source: ql5-final-delivery-bytecode.txt; source_sha256=120082ed706534368a79914c8d6e5ebe2cbd8257a388f2cd61cffd1c4e6929f9
+# source lines 24-53 (other portions omitted)
+  2d iget-object v0,v1 Lql5/s;->a:Lql5/v;
+  2f iget-object v0,v0 Lql5/v;->d:Lql5/w;
+  31 iget-object v5,v4 Lql5/q;->b:Lql5/n;
+  33 check-cast v0 Lql5/l;
+  35 iget-object v0,v0 Lql5/l;->b:Lgk5/d;
+  37 iget-boolean v7,v0 Lgk5/d;->i:Z
+  39 const/4 v8 #0
+  3a const-string v9 "MicroMsg.ChattingLoader.ChattingViewCallback"
+  3c if-nez v7 off=8
+  3e const-string v0 "[onViewUpdate] this ChattingUI has been in background!"
+  40 invoke-static regs=2:9,0,0,0,0 Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+  43 goto off=33
+  44 iget-boolean v7,v0 Lgk5/d;->v:Z
+  46 if-nez v7 off=32
+  48 const-string v7 "current ChattingUI lose focus! action=%s"
+  4a filled-new-array regs=1:5,0,0,0,0 [Ljava/lang/Object;
+  4d move-result-object v10
+  4e invoke-static regs=3:9,7,10,0,0 Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+  51 filled-new-array regs=1:3,0,0,0,0 [Ljava/lang/Object;
+  54 move-result-object v3
+  55 const-string v7 "MicroMsg.ChattingContext"
+  57 const-string/jumbo v10 "trace setNeedUpdateUI, needUpdateUI %s,"
+  5a invoke-static regs=3:7,10,3,0,0 Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+  5d iput-boolean v2,v0 Lgk5/d;->w:Z
+  5f iget-object v0,v0 Lgk5/d;->z:Ljava/util/concurrent/ConcurrentLinkedQueue;
+  61 invoke-virtual regs=2:0,5,0,0,0 Ljava/util/concurrent/ConcurrentLinkedQueue;->add(Ljava/lang/Object;)Z
+  64 move v3,v8
+  65 goto off=2
+  66 move v3,v2
+  67 if-eqz v3 off=672
+
+## F2 focus restoration replays pending actions
+# source: loader-notify-crossrefs.txt; source_sha256=0a29edc559ce2bce6f7d5443a344dd42223289c953272ab2d2c74dffed5acb43
+# source lines 152-161 (other portions omitted)
+  1c iget-boolean v0,v7 Lgk5/d;->x:Z
+  1e if-eqz v0 off=3
+  20 return-void
+  21 iput-boolean v8,v7 Lgk5/d;->v:Z
+  23 if-eqz v8 off=90
+  25 iget-boolean v8,v7 Lgk5/d;->w:Z
+  27 if-eqz v8 off=86
+  29 const/4 v8 #0
+  2a iput-boolean v8,v7 Lgk5/d;->w:Z
+  2c iget-object v0,v7 Lgk5/d;->z:Ljava/util/concurrent/ConcurrentLinkedQueue;
+# source lines 179-202 (other portions omitted)
+  4f invoke-interface regs=1:3,0,0,0,0 Ljava/util/List;->iterator()Ljava/util/Iterator;
+  52 move-result-object v3
+  53 invoke-interface regs=1:3,0,0,0,0 Ljava/util/Iterator;->hasNext()Z
+  56 move-result v4
+  57 if-eqz v4 off=35
+  59 invoke-interface regs=1:3,0,0,0,0 Ljava/util/Iterator;->next()Ljava/lang/Object;
+  5c move-result-object v4
+  5d check-cast v4 Lql5/n;
+  5f const-string v5 "[setFocused] replay action=%s"
+  61 filled-new-array regs=1:4,0,0,0,0 [Ljava/lang/Object;
+  64 move-result-object v6
+  65 invoke-static regs=3:1,5,6,0,0 Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+  68 move-object v5,v2
+  69 check-cast v5 Lcom/tencent/mm/ui/chatting/ChattingUIFragment;
+  6b iget-object v5,v5 Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->s:Lak5/z;
+  6d if-nez v5 off=3
+  6f goto off=-28
+  70 check-cast v5 Lcom/tencent/mm/ui/chatting/adapter/k;
+  72 iget-object v5,v5 Lcom/tencent/mm/ui/chatting/adapter/k;->Z:Ltm5/f0;
+  74 if-eqz v5 off=-33
+  76 invoke-interface regs=3:5,4,8,0,0 Ltm5/f0;->d(Lql5/n;Z)V
+  79 goto off=-38
+  7a invoke-virtual regs=1:0,0,0,0,0 Ljava/util/concurrent/ConcurrentLinkedQueue;->clear()V
+  7d return-void

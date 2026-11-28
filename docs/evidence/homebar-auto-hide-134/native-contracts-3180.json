@@ -1,0 +1,436 @@
+{
+  "scope": "WeChat 8.0.78/3180 HomeBar native declarations and source operation contracts",
+  "host_version": "8.0.78",
+  "host_build": 3180,
+  "apk": {
+    "path": "/sdcard/Download/\u5fae\u4fe18078.apk",
+    "sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+    "bytes": 280614450
+  },
+  "complete_dex_inputs": [
+    {
+      "name": "classes.dex",
+      "sha256": "f7794d11eddc225135544e0963e0ae385ba52d8e0e77bd9851ea9b142d50a269",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes10.dex",
+      "sha256": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes11.dex",
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes12.dex",
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes13.dex",
+      "sha256": "7089c29233ade33ec65b82e3d9384ad2cb66920f30b497937896ad7c4296a963",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes14.dex",
+      "sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+      "retained_copy_verified": true
+    },
+    {
+      "name": "classes15.dex",
+      "sha256": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes16.dex",
+      "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3",
+      "retained_copy_verified": true
+    },
+    {
+      "name": "classes17.dex",
+      "sha256": "7f2767e8b7b50eff1af7cff9a2d06f77be5f88b0f253e8d4a0f9351d64f839c3",
+      "retained_copy_verified": true
+    },
+    {
+      "name": "classes2.dex",
+      "sha256": "947089d2cf70ffabe9f94bab1c29dfe3806303c4ce867c96f745f81f879ed357",
+      "retained_copy_verified": true
+    },
+    {
+      "name": "classes3.dex",
+      "sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes4.dex",
+      "sha256": "7f35fd044aacab6eddb7cab2a0fd04a98c8af4907ec827b324ca149a139ff70d",
+      "retained_copy_verified": true
+    },
+    {
+      "name": "classes5.dex",
+      "sha256": "6395a6719da10ed8145ce330a3cdd66b4842e9b3e15233cbe47d6f551e60cdb3",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes6.dex",
+      "sha256": "e9a547606fdc471cb73dc2e33697e6be20488a677af99e8a3dfe7a3f1bb988bf",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes7.dex",
+      "sha256": "760ccf4e551627250b048a87fb808f1be0c1af4dda92c2180177a08bf5802879",
+      "retained_copy_verified": false
+    },
+    {
+      "name": "classes8.dex",
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "retained_copy_verified": true
+    },
+    {
+      "name": "classes9.dex",
+      "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb",
+      "retained_copy_verified": true
+    }
+  ],
+  "smali_inputs": [
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes9/com/tencent/mm/ui/MainTabUI.smali",
+      "sha256": "f595b3da6749e8c20b5b1d862a776999a2c10498a574df831fcfbe3d586fe875"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes9/com/tencent/mm/ui/MainTabUI$TabsAdapter.smali",
+      "sha256": "5a747be972f859c3e5df4fa1047e972e6a6c1a23d37826ec58cf7665ff2bae1c"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes9/com/tencent/mm/ui/LauncherUIBottomTabView.smali",
+      "sha256": "d735347fccab350021e4bbba16a09980553080e0fffda58da8124c2cf6b2d54e"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes2/androidx/fragment/app/e2.smali",
+      "sha256": "80a092091a5dd28934a5def4a14ea97d55f2a22237118628d4c51451734094b3"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes14/com/tencent/mm/ui/mogic/WxViewPager.smali",
+      "sha256": "63f467ab6f685cac6028e7410d38424a53294e93586508397c949693ab222aab"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes8/com/tencent/mm/ui/base/CustomViewPager.smali",
+      "sha256": "139cb8b5c91e85348451901ce14d367de26de68673333f42cc30319ca8bd6327"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes14/com/tencent/mm/ui/FrostedContentView.smali",
+      "sha256": "96f2d5631e9f6733e2cb95f280a7468ec81dd77a3496aa1627ffaf66578f7c56"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes4/com/tencent/mm/plugin/taskbar/ui/l0.smali",
+      "sha256": "84e889ce7babd41b4825942d1d42ad3fea143dbb44bbd4370b822651a4bd2049"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes16/com/tencent/mm/plugin/taskbar/ui/b0.smali",
+      "sha256": "89a499843be0fe70a0070fed6dce781e105e94a84108c5460fe45b14bb69c625"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes16/com/tencent/mm/ui/conversation/ConversationListView.smali",
+      "sha256": "aa9886018e467134ea53cb6788267736e7df9046eba53b6edbe8bbe611c82c90"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes16/com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.smali",
+      "sha256": "1d46795ee513db236759679589ad05c81efadeb403f2825bb4688bafb713f7c4"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes16/po5/y.smali",
+      "sha256": "945d241ec287c216ae08b335346fb4b7bd9f780d3243cf881c0fba8d9bb5ea22"
+    },
+    {
+      "path": "/sdcard/Download/wechat8078_decoded/smali_classes17/androidx/recyclerview/widget/RecyclerView.smali",
+      "sha256": "d5f521aab83029c8c9b2a762a85eb0510e77451dc675b420816f9673025821fa"
+    }
+  ],
+  "contracts_checked": 54,
+  "contracts": [
+    {
+      "kind": "field",
+      "owner": "main_tab",
+      "member": "mViewPager:Lcom/tencent/mm/ui/base/CustomViewPager;"
+    },
+    {
+      "kind": "field",
+      "owner": "main_tab",
+      "member": "mTabsAdapter:Lcom/tencent/mm/ui/MainTabUI$TabsAdapter;"
+    },
+    {
+      "kind": "field",
+      "owner": "main_tab",
+      "member": "o:Ljava/util/HashMap;"
+    },
+    {
+      "kind": "field",
+      "owner": "main_tab",
+      "member": "a:Lcom/tencent/mm/ui/MMFragmentActivity;"
+    },
+    {
+      "kind": "method",
+      "owner": "main_tab",
+      "member": "d()V"
+    },
+    {
+      "kind": "method",
+      "owner": "main_tab",
+      "member": "a(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "main_tab",
+      "member": "h(I)Lcom/tencent/mm/ui/MMFragment;"
+    },
+    {
+      "kind": "field",
+      "owner": "tabs_adapter",
+      "member": "this$0:Lcom/tencent/mm/ui/MainTabUI;"
+    },
+    {
+      "kind": "field",
+      "owner": "tabs_adapter",
+      "member": "mViewPager:Lcom/tencent/mm/ui/mogic/WxViewPager;"
+    },
+    {
+      "kind": "method",
+      "owner": "tabs_adapter",
+      "member": "getCount()I"
+    },
+    {
+      "kind": "method",
+      "owner": "tabs_adapter",
+      "member": "getItem(I)Landroidx/fragment/app/Fragment;"
+    },
+    {
+      "kind": "method",
+      "owner": "tabs_adapter",
+      "member": "onPageScrolled(IFI)V"
+    },
+    {
+      "kind": "method",
+      "owner": "tabs_adapter",
+      "member": "onPageSelected(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "tabs_adapter",
+      "member": "onTabClick(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "view_pager",
+      "member": "getAdapter()Landroidx/viewpager/widget/a;"
+    },
+    {
+      "kind": "method",
+      "owner": "view_pager",
+      "member": "getCurrentItem()I"
+    },
+    {
+      "kind": "method",
+      "owner": "view_pager",
+      "member": "setAdapter(Landroidx/viewpager/widget/a;)V"
+    },
+    {
+      "kind": "method",
+      "owner": "view_pager",
+      "member": "setCurrentItem(IZ)V"
+    },
+    {
+      "kind": "method",
+      "owner": "view_pager",
+      "member": "setCurrentItemNotify(IZ)V"
+    },
+    {
+      "kind": "field",
+      "owner": "fragment_state_pager_adapter",
+      "member": "mCurrentPrimaryItem:Landroidx/fragment/app/Fragment;"
+    },
+    {
+      "kind": "field",
+      "owner": "fragment_state_pager_adapter",
+      "member": "mFragments:Ljava/util/ArrayList;"
+    },
+    {
+      "kind": "field",
+      "owner": "fragment_state_pager_adapter",
+      "member": "mSavedState:Ljava/util/ArrayList;"
+    },
+    {
+      "kind": "method",
+      "owner": "fragment_state_pager_adapter",
+      "member": "instantiateItem(Landroid/view/ViewGroup;I)Ljava/lang/Object;"
+    },
+    {
+      "kind": "method",
+      "owner": "view_pager",
+      "member": "setAdapter(Landroidx/viewpager/widget/a;)V"
+    },
+    {
+      "kind": "method",
+      "owner": "bottom_tab",
+      "member": "k(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "bottom_tab",
+      "member": "j(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "bottom_tab",
+      "member": "f(Z)V"
+    },
+    {
+      "kind": "method",
+      "owner": "bottom_tab",
+      "member": "i(I)V"
+    },
+    {
+      "kind": "field",
+      "owner": "bottom_tab",
+      "member": "B:Landroid/view/View$OnClickListener;"
+    },
+    {
+      "kind": "field",
+      "owner": "frosted_content",
+      "member": "f:Z"
+    },
+    {
+      "kind": "field",
+      "owner": "frosted_content",
+      "member": "g:I"
+    },
+    {
+      "kind": "field",
+      "owner": "frosted_content",
+      "member": "h:I"
+    },
+    {
+      "kind": "field",
+      "owner": "frosted_content",
+      "member": "i:I"
+    },
+    {
+      "kind": "field",
+      "owner": "frosted_content",
+      "member": "m:I"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "a(ZIF)V"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "getFrostedEnabled()Z"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "setFrostedEnabled(Z)V"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "getBlurRadius()I"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "setBlurRadius(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "getFrostedColor()I"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "setFrostedColor(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "getTopBlurAreaHeight()I"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "setTopBlurAreaHeight(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "getBottomBlurAreaHeight()I"
+    },
+    {
+      "kind": "method",
+      "owner": "frosted_content",
+      "member": "setBottomBlurAreaHeight(I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "recent_hide_listener",
+      "member": "onAnimationStart(Landroid/animation/Animator;)V"
+    },
+    {
+      "kind": "method",
+      "owner": "recent_close_controller",
+      "member": "n(Z)V"
+    },
+    {
+      "kind": "method",
+      "owner": "conversation_list",
+      "member": "onScroll(Landroid/widget/AbsListView;III)V"
+    },
+    {
+      "kind": "method",
+      "owner": "conversation_list",
+      "member": "onScrollStateChanged(Landroid/widget/AbsListView;I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "recycler_scroll_listener",
+      "member": "onScrolled(Landroidx/recyclerview/widget/RecyclerView;II)V"
+    },
+    {
+      "kind": "method",
+      "owner": "recycler_scroll_listener",
+      "member": "onScrollStateChanged(Landroidx/recyclerview/widget/RecyclerView;I)V"
+    },
+    {
+      "kind": "method",
+      "owner": "conversation_recycler",
+      "member": "getFirstVisiblePosition()I"
+    },
+    {
+      "kind": "method",
+      "owner": "recycler_base",
+      "member": "getScrollState()I"
+    },
+    {
+      "kind": "method",
+      "owner": "recycler_base",
+      "member": "setScrollState(I)V"
+    }
+  ],
+  "behavior_evidence": [
+    "MainTabUI.d()V constructs and installs TabsAdapter on its CustomViewPager.",
+    "MainTabUI.a(I)V validates logical indices via adapter getCount before pager selection.",
+    "MainTabUI.h(I) consults its logical Fragment HashMap; this map is not cleared by pager reset.",
+    "FragmentStatePagerAdapter.instantiateItem returns mFragments[position] before getItem(position).",
+    "WxViewPager.setAdapter detaches the previous adapter, destroys mItems, finishes update, clears mItems, and records the replacement adapter.",
+    "FrostedContentView.a(ZIF)V writes enabled plus blur/color/area state; only its first Boolean is the suppression input."
+  ],
+  "boundaries": [
+    "Read-only DEX/smali contract validation; no WeChat process or phone interaction.",
+    "Does not establish ART Hook dispatch, successful UI rendering, touch behavior, or performance."
+  ]
+}

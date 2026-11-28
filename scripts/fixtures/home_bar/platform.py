@@ -191,7 +191,7 @@ public class b0 {public final android.content.Context d;public int closes;public
     result["com/tencent/mm/ui/conversation/ConversationListView.java"] = r'''package com.tencent.mm.ui.conversation;
 public class ConversationListView extends android.widget.AbsListView {public int scrolls,states;public ConversationListView(android.content.Context c){super(c);}public void onScroll(android.widget.AbsListView view,int first,int visible,int total){scrolls++;}public void onScroll(android.view.View view,int first,int visible,int total){}public void onScrollStateChanged(android.widget.AbsListView view,int state){states++;}}'''
     result["androidx/recyclerview/widget/RecyclerView.java"] = r'''package androidx.recyclerview.widget;
-public class RecyclerView extends android.view.ViewGroup {public RecyclerView(android.content.Context c){super(c);}}'''
+public class RecyclerView extends android.view.ViewGroup {public int scrollState;public int getScrollState(){return scrollState;}public RecyclerView(android.content.Context c){super(c);}}'''
     result["po5/y.java"] = r'''package po5;
 public class y {public int scrolls,states;public void onScrolled(androidx.recyclerview.widget.RecyclerView view,int dx,int dy){scrolls++;}public void onScrollStateChanged(androidx.recyclerview.widget.RecyclerView view,int state){states++;}}'''
     result["com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java"] = r'''package com.tencent.mm.ui.conversation.recycler;

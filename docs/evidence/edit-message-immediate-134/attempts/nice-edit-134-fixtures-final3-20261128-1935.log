@@ -1,0 +1,57 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:108:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt:209:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:921:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:523:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:526:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: /root/workspace/Nice/scripts/fixtures/chatrecord/ChatRecordChecks.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS real input installer/template/statistics/bulk/native-write protection
+PASS seven variable colors, 20 color-only reloads, resume recovery and original-hint cleanup; JVM spans, not native pixels
+PASS native/fallback edit, prefix, first-original restore, quote/transfer and capacity refusal
+PASS actual edit menu ordering, item identity and native cleanup
+PASS 80 paired cycles, both enable/disable orders and managed resource release
+PASS 13 physical install failure points, exact handles/journal bounds, failed-unhook accounting and retry
+PASS all four direct Footer and three direct menu peer adapter contracts, both orders; peer business bodies are doubles
+PASS actual RuntimeFeatures/config bindings, account refresh, 20 statistics-on cycles, in-flight close/accounting/late isolation
+PASS 65536 exact contributions, overflow no partial publish and retry recovery
+PASS editor save/restore -> shared WCDB -> input statistics; native write/SQL bodies are explicit doubles
+PASS chat record production checks: 24342 assertions; platform/host/SQL are doubles
+PASS edit boundary: prefix
+PASS edit boundary: transfer-quote
+PASS edit boundary: cross-chat
+PASS edit boundary: typed-text
+PASS edit boundary: validation
+PASS edit boundary: nested-xml
+PASS edit boundary: quote-chain
+PASS edit boundary: snapshot
+PASS edit boundary: cas-race
+PASS edit boundary: partition
+Exception in thread "main" java.lang.AssertionError: Definite pre-CAS account refusal leaves no false restore point
+	at com.nice.mm.runtime.ChatRecordChecks.check(ChatRecordChecks.java:30)
+	at com.nice.mm.runtime.EditMessageRepairChecks.check(EditMessageRepairChecks.java:17)
+	at com.nice.mm.runtime.EditMessageRepairChecks.acquisitionAccountSwitch(EditMessageRepairChecks.java:223)
+	at com.nice.mm.runtime.EditMessageRepairChecks.main(EditMessageRepairChecks.java:437)
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_chat_records.py", line 94, in <module>
+    run(args.sdk, args.work, args.repair_case)
+  File "/root/workspace/Nice/scripts/check_chat_records.py", line 74, in run
+    subprocess.run(['java', '-ea', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-edit-134-fixtures-final3-20261128-1935/files', '-cp', '/tmp/nice-edit-134-fixtures-final3-20261128-1935/platform:/tmp/nice-edit-134-fixtures-final3-20261128-1935/tests:/tmp/nice-edit-134-fixtures-final3-20261128-1935/current:/tmp/nice-targeted-134-baseline-sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.EditMessageRepairChecks']' returned non-zero exit status 1.

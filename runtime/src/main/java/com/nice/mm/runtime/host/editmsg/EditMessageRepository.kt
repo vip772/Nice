@@ -1,9 +1,11 @@
 package com.nice.mm.runtime.host.editmsg
+
 import android.content.ContentValues
 import com.nice.mm.runtime.host.chatrecord.ChatRecordStore
 import com.nice.mm.runtime.host.forward.WeChatMessage
 import java.math.BigDecimal
 import java.math.RoundingMode
+
 data class EditableChatMessage(
     val msgId: Long,
     val talker: String,
@@ -12,7 +14,8 @@ data class EditableChatMessage(
     val displayText: String,
     val replyText: String,
     val quotedText: String,
-    val hasBackup: Boolean
+    val hasBackup: Boolean,
+    val snapshot: WeChatMessage
 )
 
 data class EditMessageUpdate(
@@ -23,16 +26,25 @@ data class EditMessageUpdate(
     val oldContent: String = "",
     val newContent: String = "",
     val oldDisplayText: String = "",
-    val newDisplayText: String = ""
+    val newDisplayText: String = "",
+    val conflict: Boolean = false
 )
 
-internal class EditMessageRepository(private val store: ChatRecordStore, private val backups: MessageOriginals) {
-    fun editableMessage(msgId: Long): EditableChatMessage? {
-        val message = store.message(msgId) ?: return null
+internal class EditMessageRepository(
+    private val store: ChatRecordStore,
+    private val backups: MessageOriginals,
+    private val writer: EditMessageWriter
+) {
+    @JvmOverloads
+    fun editableMessage(msgId: Long, talker: String? = null): EditableChatMessage? =
+        backups.withEditLock { editableMessageLocked(msgId, talker) }
+
+    private fun editableMessageLocked(msgId: Long, talker: String?): EditableChatMessage? {
+        val message = (if (talker == null) store.message(msgId) else store.message(msgId, talker)) ?: return null
         if (!isEditableMessage(message)) return null
-        val body = message.bodyContent()
-        val quote = message.isQuote()
-        val transfer = message.isTransfer()
+        val body = bodyContentFor(message, message.content)
+        val quote = isQuote(message)
+        val transfer = isTransfer(message)
         return EditableChatMessage(
             msgId = message.msgId,
             talker = message.talker,
@@ -49,7 +61,8 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
                 else -> body
             },
             quotedText = if (quote) quoteReferText(body) else "",
-            hasBackup = backups.contains(message.msgId)
+            hasBackup = backups.contains(message.msgId),
+            snapshot = message
         )
     }
 
@@ -57,25 +70,36 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
         return saveWithResult(msgId, newReplyText, newQuotedText).success
     }
 
+    @JvmOverloads
     fun saveWithResult(
         msgId: Long,
         newReplyText: String,
         newQuotedText: String,
-        nativeMessage: Any? = null
+        expected: WeChatMessage? = null
+    ): EditMessageUpdate = backups.withEditLock {
+        saveWithResultLocked(msgId, newReplyText, newQuotedText, expected)
+    }
+
+    private fun saveWithResultLocked(
+        msgId: Long,
+        newReplyText: String,
+        newQuotedText: String,
+        expected: WeChatMessage?
     ): EditMessageUpdate {
-        val message = store.message(msgId) ?: return EditMessageUpdate(false)
+        val message = (if (expected == null) store.message(msgId) else store.message(msgId, expected.talker))
+            ?: return EditMessageUpdate(false)
+        if (expected != null && !sameMessage(message, expected)) return EditMessageUpdate(false, conflict = true)
         if (!isEditableMessage(message)) return EditMessageUpdate(false)
         val oldContent = message.content
-        backupOriginal(message)
         val newBody = when {
-            message.isTransfer() -> updateTransferBody(message.bodyContent(), newReplyText) ?: return EditMessageUpdate(false)
-            message.isQuote() -> updateQuoteBody(message.bodyContent(), newReplyText, newQuotedText)
+            isTransfer(message) -> updateTransferBody(bodyContentFor(message, message.content), newReplyText) ?: return EditMessageUpdate(false)
+            isQuote(message) -> updateQuoteBody(bodyContentFor(message, message.content), newReplyText, newQuotedText)
             else -> newReplyText
         }
         val newContent = withOriginalPrefix(message, newBody)
         require(newContent.length <= ChatRecordStore.MAX_CONTENT)
-        val write = updateMessageContent(message, newContent, nativeMessage)
-        if (write.success && message.isQuote() && newQuotedText.isNotBlank()) {
+        val write = writeWithBackup(message, newContent)
+        if (write.success && isQuote(message) && newQuotedText.isNotBlank()) {
             bestEffort { cascadeUpdateOriginalQuote(message, newQuotedText) }
         }
         if (write.success) {
@@ -85,7 +109,7 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
             success = write.success,
             requiresReload = write.success && !write.notified,
             msgId = message.msgId,
-            isTransfer = message.isTransfer(),
+            isTransfer = isTransfer(message),
             oldContent = oldContent,
             newContent = newContent,
             oldDisplayText = displayTextForContent(message, oldContent),
@@ -97,11 +121,20 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
         return restoreWithResult(msgId).success
     }
 
-    fun restoreWithResult(msgId: Long, nativeMessage: Any? = null): EditMessageUpdate {
+    @JvmOverloads
+    fun restoreWithResult(
+        msgId: Long,
+        expected: WeChatMessage? = null
+    ): EditMessageUpdate = backups.withEditLock { restoreWithResultLocked(msgId, expected) }
+
+    private fun restoreWithResultLocked(msgId: Long, expected: WeChatMessage?): EditMessageUpdate {
         val original = backups.read(msgId) ?: return EditMessageUpdate(false)
-        val message = store.message(msgId) ?: return EditMessageUpdate(false)
+        val message = (if (expected == null) store.message(msgId) else store.message(msgId, expected.talker))
+            ?: return EditMessageUpdate(false)
+        if (expected != null && !sameMessage(message, expected)) return EditMessageUpdate(false, conflict = true)
+        if (!isEditableMessage(message)) return EditMessageUpdate(false)
         val oldContent = message.content
-        val write = updateMessageContent(message, original, nativeMessage)
+        val write = updateMessageContent(message, original)
         if (write.success) {
             bestEffort { syncConversationPreview(message, original) }
             bestEffort { backups.remove(msgId) }
@@ -110,7 +143,7 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
             success = write.success,
             requiresReload = write.success && !write.notified,
             msgId = message.msgId,
-            isTransfer = message.isTransfer(),
+            isTransfer = isTransfer(message),
             oldContent = oldContent,
             newContent = original,
             oldDisplayText = displayTextForContent(message, oldContent),
@@ -122,35 +155,30 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
     private inline fun bestEffort(action: () -> Unit) {
         try { action() } catch (failure: Exception) { store.report(failure) }
     }
+    private fun sameMessage(current: WeChatMessage, expected: WeChatMessage): Boolean =
+        current.msgId == expected.msgId && current.msgSvrId == expected.msgSvrId &&
+            current.talker == expected.talker && current.type == expected.type &&
+            current.isSend == expected.isSend && current.createTime == expected.createTime &&
+            current.content == expected.content
+
+    private fun isQuote(message: WeChatMessage) = message.isApp() && message.isQuote()
+
+    private fun isTransfer(message: WeChatMessage) = message.isApp() && message.isTransfer()
+
     private fun isEditableMessage(message: WeChatMessage): Boolean {
-        return message.isText() || message.isQuote() || message.isTransfer()
+        return message.isText() || isQuote(message) || isTransfer(message)
     }
 
-    private fun backupOriginal(message: WeChatMessage) { backups.saveOriginal(message.msgId, message.content) }
-
-    private data class MessageWriteResult(val success: Boolean, val notified: Boolean)
-
-    private fun updateMessageContent(
-        message: WeChatMessage,
-        content: String,
-        nativeMessage: Any? = null
-    ): MessageWriteResult {
-        val database = store
-        if (database.updateNativeMessageContent(message, content, nativeMessage)) {
-            return MessageWriteResult(success = true, notified = true)
-        }
-        val values = ContentValues().apply {
-            put("content", content)
-        }
-        val tables = linkedSetOf<String>()
-        database.messageTableForTalker(message.talker).takeIf { it.isNotBlank() }?.let { tables += it }
-        tables += "message"
-        for (table in tables) {
-            val rows = database.update(table, values, "msgId=? AND content=?", arrayOf(message.msgId.toString(), message.content))
-            if (rows > 0) return MessageWriteResult(success = true, notified = false)
-        }
-        return MessageWriteResult(success = false, notified = false)
+    private fun writeWithBackup(message: WeChatMessage, content: String): EditMessageWriter.Result {
+        val created = backups.saveOriginal(message.msgId, message.content)
+        val result = writer.write(message, content)
+        if (!result.success && result.safeToRemoveBackup && created)
+            bestEffort { backups.removeIfMatches(message.msgId, message.content) }
+        return result
     }
+
+    private fun updateMessageContent(message: WeChatMessage, content: String): EditMessageWriter.Result =
+        writer.write(message, content)
 
     private fun syncConversationPreview(message: WeChatMessage, content: String) {
         val database = store
@@ -162,23 +190,24 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
             put("isSend", message.isSend)
             put("digest", displayTextForContent(message, content))
         }
-        database.update("rconversation", values, "username=?", arrayOf(message.talker))
+        val table = store.messageTableForTalker(message.talker)
+        database.update("rconversation", values,
+            "username=? AND ?=(SELECT msgId FROM \"$table\" WHERE talker=? ORDER BY createTime DESC,msgId DESC LIMIT 1) " +
+                "AND (content=? OR content=?)",
+            arrayOf(message.talker, message.msgId.toString(), message.talker, message.content, content))
     }
 
     private fun cascadeUpdateOriginalQuote(quoteMessage: WeChatMessage, newQuotedText: String) {
-        val svrid = getQuoteSvrId(quoteMessage.bodyContent())
-        if (svrid <= 0L) return
-        val original = store.byServerId(quoteMessage.talker, svrid)
-            ?: store.byServerId(svrid)
-            ?: return
-        if (!isEditableMessage(original)) return
-        backupOriginal(original)
-        val newBody = if (original.isQuote()) {
-            updateQuoteBody(original.bodyContent(), xmlTag(original.bodyContent(), "title"), newQuotedText)
-        } else {
-            newQuotedText
-        }
-        updateMessageContent(original, withOriginalPrefix(original, newBody))
+        val svrid = getQuoteSvrId(bodyContentFor(quoteMessage, quoteMessage.content))
+        if (svrid <= 0L || svrid == quoteMessage.msgSvrId) return
+        val original = store.byServerId(quoteMessage.talker, svrid) ?: return
+        // A quote is display text, not a replacement XML payload for a transfer card.
+        if (original.talker != quoteMessage.talker || (!original.isText() && !isQuote(original))) return
+        val originalBody = bodyContentFor(original, original.content)
+        val newBody = if (isQuote(original)) replaceFirstTag(originalBody, "title", newQuotedText) else newQuotedText
+        val newContent = withOriginalPrefix(original, newBody)
+        require(newContent.length <= ChatRecordStore.MAX_CONTENT)
+        if (writeWithBackup(original, newContent).success) syncConversationPreview(original, newContent)
     }
 
     private fun withOriginalPrefix(message: WeChatMessage, body: String): String {
@@ -193,15 +222,15 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
     private fun displayTextForContent(message: WeChatMessage, content: String): String {
         val body = bodyContentFor(message, content)
         return when {
-            message.isTransfer() -> transferDisplayText(body)
-            message.isQuote() -> quoteDisplayText(body)
+            isTransfer(message) -> transferDisplayText(body)
+            isQuote(message) -> quoteDisplayText(body)
             else -> body
         }
     }
 
     private fun bodyContentFor(message: WeChatMessage, content: String): String {
         val prefixEnd = content.indexOf(":\n")
-        return if (message.isGroupChat() && prefixEnd > 0) {
+        return if (message.isGroupChat() && message.isIncoming() && prefixEnd > 0) {
             content.substring(prefixEnd + 2)
         } else {
             content
@@ -215,7 +244,8 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
             var referUpdated = updateReferContent(refer, quotedText)
             referUpdated = replaceFirstTag(referUpdated, "title", quotedText)
             if (referUpdated != refer) {
-                updated = updated.replace(refer, referUpdated)
+                require(updated.length - refer.length + referUpdated.length <= ChatRecordStore.MAX_CONTENT)
+                updated = updated.replaceFirst(refer, referUpdated)
             }
         }
         return updated
@@ -229,15 +259,14 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
 
     private fun quoteReferText(body: String): String {
         val refer = xmlSection(body, "refermsg")
-        val refContent = xmlRawTag(refer, "content")
+        val refContent = xmlTag(refer, "content")
         val refType = xmlTag(refer, "type")
         if (refType == "49" || refType == "57") {
-            val nested = unescapeXml(refContent)
-            val nestedTitle = xmlTag(nested, "title")
+            val nestedTitle = xmlTag(refContent, "title")
             if (nestedTitle.isNotBlank()) return nestedTitle
         }
         return firstNotBlank(
-            unescapeXml(refContent),
+            refContent,
             xmlTag(refer, "title"),
             xmlTag(body, "refermsg")
         )
@@ -269,6 +298,9 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
         val yuan = amountInputToDisplayYuan(amountText) ?: return null
         val fen = amountInputToFen(yuan) ?: return null
         val amountDisplay = "￥$yuan"
+        val hasAmountField = listOf("total_fee", "feederval", "fee", "feedesc").any { xmlSection(body, it).isNotBlank() } ||
+            listOf("title", "desc", "payerdes", "receiverdes").any { looksLikeAmountText(xmlTag(body, it)) }
+        if (!hasAmountField) return null
         var updated = body
         var changed = false
         for (tag in listOf("total_fee", "feederval", "fee")) {
@@ -302,35 +334,17 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
         return null
     }
 
-    private fun replaceTagIfPresent(source: String, tag: String, value: String): String {
-        if (source.isBlank()) return source
-        val regex = Regex("<$tag(?:\\s[^>]*)?>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return regex.replace(source) { match ->
-            val full = match.value
-            val prefixEnd = full.indexOf('>')
-            val prefix = full.substring(0, prefixEnd + 1)
-            prefix + escapeXml(value) + "</$tag>"
-        }
-    }
+    private fun replaceTagIfPresent(source: String, tag: String, value: String): String =
+        replaceFirstTag(source, tag, value)
 
     private fun updateReferContent(refer: String, newText: String): String {
-        val rawContent = xmlRawTag(refer, "content")
-        if (rawContent.isBlank()) return refer
-        val escapedText = escapeXml(newText)
-        val newContent = when {
-            rawContent.contains("&lt;title&gt;", ignoreCase = true) &&
-                rawContent.contains("&lt;/title&gt;", ignoreCase = true) -> {
-                Regex("&lt;title&gt;.*?&lt;/title&gt;", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-                    .replace(rawContent) { "&lt;title&gt;$escapedText&lt;/title&gt;" }
-            }
-            rawContent.contains("<title>", ignoreCase = true) &&
-                rawContent.contains("</title>", ignoreCase = true) -> {
-                Regex("<title>.*?</title>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-                    .replace(rawContent) { "<title>$escapedText</title>" }
-            }
-            else -> escapedText
-        }
-        return replaceFirstTagRaw(refer, "content", newContent)
+        val payload = xmlTag(refer, "content")
+        if (payload.isBlank()) return refer
+        val nested = xmlSection(payload, "title").isNotBlank() &&
+            xmlTag(refer, "type") in listOf("49", "57")
+        val nextPayload = if (nested) replaceFirstTag(payload, "title", newText) else newText
+        // Normalize the outer payload to escaped text; do not turn CDATA text into child elements.
+        return replaceFirstTag(refer, "content", nextPayload)
     }
 
     private fun amountInputToFen(value: String): Long? {
@@ -361,11 +375,7 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
         }.getOrNull()
     }
 
-    private fun amountTextToDisplayYuan(value: String): String? {
-        val normalized = value.replace(",", "")
-        val numeric = Regex("[0-9]+(?:\\.[0-9]{1,2})?").find(normalized)?.value ?: return null
-        return amountInputToDisplayYuan(numeric)
-    }
+    private fun amountTextToDisplayYuan(value: String): String? = amountInputToDisplayYuan(value)
 
     private fun normalizedAmountInput(value: String): String? {
         val normalized = value.trim()
@@ -386,49 +396,24 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
             .toPlainString()
     }
 
-    private fun looksLikeAmountText(value: String): Boolean {
-        val normalized = value.trim().replace(",", "")
-        return value.contains("￥") ||
-            value.contains("¥") ||
-            value.contains("元") ||
-            normalized.matches(Regex("[0-9]+(?:\\.[0-9]{1,2})?"))
-    }
+    private fun looksLikeAmountText(value: String): Boolean = normalizedAmountInput(value) != null
 
     private fun replaceFirstTag(source: String, tag: String, value: String): String {
         return replaceFirstTagRaw(source, tag, escapeXml(value))
     }
 
-    private fun replaceFirstTagRaw(source: String, tag: String, value: String): String {
-        if (source.isBlank()) return source
-        val regex = Regex("<$tag(?:\\s[^>]*)?>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        val match = regex.find(source) ?: return source
-        val full = match.value
-        val prefixEnd = full.indexOf('>')
-        val prefix = full.substring(0, prefixEnd + 1)
-        val suffix = "</$tag>"
-        return source.replaceRange(match.range, prefix + value + suffix)
-    }
+    private fun replaceFirstTagRaw(source: String, tag: String, value: String): String =
+        EditMessageXml.replace(source, tag, value, ChatRecordStore.MAX_CONTENT)
 
     private fun xmlSection(source: String, tag: String): String {
-        if (source.isBlank()) return ""
-        val regex = Regex("<$tag(?:\\s[^>]*)?>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return regex.find(source)?.value.orEmpty()
+        val element = EditMessageXml.element(source, tag) ?: return ""
+        return source.substring(element.start, element.end)
     }
 
     private fun xmlTag(source: String, tag: String): String {
-        if (source.isBlank()) return ""
-        val regex = Regex("<$tag(?:\\s[^>]*)?>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        val value = regex.find(source)?.groupValues?.getOrNull(1).orEmpty()
-        return unescapeXml(value.removePrefix("<![CDATA[").removeSuffix("]]>"))
-    }
-
-    private fun xmlRawTag(source: String, tag: String): String {
-        if (source.isBlank()) return ""
-        val regex = Regex("<$tag(?:\\s[^>]*)?>(.*?)</$tag>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return regex.find(source)?.groupValues?.getOrNull(1)
-            ?.removePrefix("<![CDATA[")
-            ?.removeSuffix("]]>")
-            .orEmpty()
+        val element = EditMessageXml.element(source, tag) ?: return ""
+        if (element.empty) return ""
+        return EditMessageXml.text(source.substring(element.innerStart, element.innerEnd), ::unescapeXml)
     }
 
     private fun firstNotBlank(vararg values: String): String {
@@ -436,6 +421,11 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
     }
 
     private fun escapeXml(value: String): String {
+        var encodedLength = 0L
+        for (character in value) {
+            encodedLength += when (character) { '&' -> 5; '<', '>' -> 4; else -> 1 }
+            require(encodedLength <= ChatRecordStore.MAX_CONTENT)
+        }
         return value
             .replace("&", "&amp;")
             .replace("<", "&lt;")
@@ -446,9 +436,9 @@ internal class EditMessageRepository(private val store: ChatRecordStore, private
         return value
             .replace("&lt;", "<")
             .replace("&gt;", ">")
-            .replace("&amp;", "&")
             .replace("&quot;", "\"")
             .replace("&apos;", "'")
+            .replace("&amp;", "&")
     }
 
 }

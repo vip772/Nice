@@ -1,0 +1,280 @@
+Real DEX instructions via com.android.tools.smali.dexlib2; offsets are code units, v registers are absolute. Only labeled sections are abbreviated; not host execution.
+
+METHOD Lim/c8;->b1(Ljava/lang/String;)V flags=1 registers=2 totalInstructions=4
+0000  iput-object v1,v0 Lim/c8;->field_content:Ljava/lang/String;
+0002  const/4 v1 #1
+0003  iput-boolean v1,v0 Lim/c8;->o:Z
+0005  return-void
+
+METHOD Lcom/tencent/mm/storage/e9;->b1(Ljava/lang/String;)V flags=1 registers=12 totalInstructions=278
+... preceding instructions omitted ...
+0214  move-result-object v11
+0215  invoke-super {v10,v11} Lim/c8;->b1(Ljava/lang/String;)V
+0218  return-void
+
+METHOD Lcom/tencent/mm/storage/e9;-><init>()V flags=65537 registers=4 totalInstructions=13
+0000  invoke-direct {v3} Ldx0/p3;-><init>()V
+0003  const/4 v0 #0
+0004  iput-object v0,v3 Lcom/tencent/mm/storage/e9;->q2:Lcom/tencent/mm/storage/z8;
+0006  iput-object v0,v3 Lcom/tencent/mm/storage/e9;->t2:Lpc5/me;
+0008  const/4 v0 #0
+0009  iput-boolean v0,v3 Lcom/tencent/mm/storage/e9;->u2:Z
+000b  const-wide/16 v1 #-1
+000d  iput-wide v1,v3 Lcom/tencent/mm/storage/e9;->v2:J
+000f  const-string v1 ""
+0011  iput-object v1,v3 Lcom/tencent/mm/storage/e9;->x2:Ljava/lang/String;
+0013  iput-object v1,v3 Lcom/tencent/mm/storage/e9;->z2:Ljava/lang/String;
+0015  iput v0,v3 Lcom/tencent/mm/storage/e9;->A2:I
+0017  return-void
+
+METHOD Ldx0/p3;-><init>()V flags=65537 registers=1 totalInstructions=2
+0000  invoke-direct {v0} Lim/c8;-><init>()V
+0003  return-void
+
+METHOD Lim/c8;-><init>()V flags=65537 registers=2 totalInstructions=27
+0000  invoke-direct {v1} Lqf5/f0;-><init>()V
+0003  const/4 v0 #0
+0004  iput-boolean v0,v1 Lim/c8;->d:Z
+0006  iput-boolean v0,v1 Lim/c8;->e:Z
+0008  iput-boolean v0,v1 Lim/c8;->f:Z
+000a  iput-boolean v0,v1 Lim/c8;->g:Z
+000c  iput-boolean v0,v1 Lim/c8;->h:Z
+000e  iput-boolean v0,v1 Lim/c8;->i:Z
+0010  iput-boolean v0,v1 Lim/c8;->m:Z
+0012  iput-boolean v0,v1 Lim/c8;->n:Z
+0014  iput-boolean v0,v1 Lim/c8;->o:Z
+0016  iput-boolean v0,v1 Lim/c8;->p:Z
+0018  iput-boolean v0,v1 Lim/c8;->q:Z
+001a  iput-boolean v0,v1 Lim/c8;->r:Z
+001c  iput-boolean v0,v1 Lim/c8;->s:Z
+001e  iput-boolean v0,v1 Lim/c8;->t:Z
+0020  iput-boolean v0,v1 Lim/c8;->u:Z
+0022  iput-boolean v0,v1 Lim/c8;->v:Z
+0024  iput-boolean v0,v1 Lim/c8;->w:Z
+0026  iput-boolean v0,v1 Lim/c8;->x:Z
+0028  iput-boolean v0,v1 Lim/c8;->y:Z
+002a  iput-boolean v0,v1 Lim/c8;->z:Z
+002c  iput-boolean v0,v1 Lim/c8;->A:Z
+002e  iput-boolean v0,v1 Lim/c8;->B:Z
+0030  iput-boolean v0,v1 Lim/c8;->C:Z
+0032  iput-boolean v0,v1 Lim/c8;->D:Z
+... following instructions omitted ...
+
+METHOD Lim/c8;->convertTo()Landroid/content/ContentValues; flags=1 registers=7 totalInstructions=243
+... preceding instructions omitted ...
+0116  const-string v3 ""
+0118  if-nez v2 -> 011c
+011a  iput-object v3,v6 Lim/c8;->field_content:Ljava/lang/String;
+011c  iget-boolean v2,v6 Lim/c8;->o:Z
+011e  if-eqz v2 -> 0127
+0120  const-string v2 "content"
+0122  iget-object v4,v6 Lim/c8;->field_content:Ljava/lang/String;
+0124  invoke-virtual {v1,v2,v4} Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
+0127  iget-boolean v2,v6 Lim/c8;->p:Z
+0129  if-eqz v2 -> 0132
+... following instructions omitted ...
+
+METHOD Lcom/tencent/mm/storage/e9;->convertTo()Landroid/content/ContentValues; flags=1 registers=3 totalInstructions=6
+0000  invoke-virtual {v2} Lim/c8;->getMsgId()J
+0003  move-result-wide v0
+0004  invoke-static {v0,v1} Lcom/tencent/mm/storage/e9;->D1(J)V
+0007  invoke-super {v2} Lim/c8;->convertTo()Landroid/content/ContentValues;
+000a  move-result-object v0
+000b  return-object v0
+
+METHOD Lcom/tencent/mm/storage/e9;->convertFrom(Landroid/database/Cursor;)V flags=1 registers=7 totalInstructions=85
+0000  invoke-super {v5,v6} Lim/c8;->convertFrom(Landroid/database/Cursor;)V
+0003  sget-object v6 Lex0/k0;->F0:Lex0/j0;
+0005  invoke-virtual {v6} Ljava/lang/Object;->getClass()Ljava/lang/Class;
+0008  sget-object v6 Lex0/j0;->o:Lc96/g;
+000a  check-cast v6 Lc96/n;
+000c  invoke-virtual {v6} Lc96/n;->getValue()Ljava/lang/Object;
+000f  move-result-object v6
+0010  check-cast v6 Ljava/lang/Boolean;
+0012  invoke-virtual {v6} Ljava/lang/Boolean;->booleanValue()Z
+0015  move-result v6
+0016  if-eqz v6 -> 001e
+0018  invoke-virtual {v5} Lim/c8;->getMsgId()J
+... following instructions omitted ...
+
+METHOD Lim/c8;->convertFrom(Landroid/database/Cursor;)V flags=1 registers=9 totalInstructions=343
+... preceding instructions omitted ...
+00e8  sget v4 Lim/c8;->W1:I
+00ea  if-ne v4,v3 -> 0102
+00ec  invoke-interface {v8,v2} Landroid/database/Cursor;->getString(I)Ljava/lang/String;
+00ef  move-result-object v3
+00f0  iput-object v3,v7 Lim/c8;->field_content:Ljava/lang/String;
+00f2  goto/16 -> 029a
+00f4  move-exception v3
+... following instructions omitted ...
+
+METHOD Lim/c8;->convertFrom(Landroid/database/Cursor;)V flags=1 registers=9 totalInstructions=343
+... preceding instructions omitted ...
+0292  if-ne v4,v3 -> 029a
+0294  invoke-interface {v8,v2} Landroid/database/Cursor;->getLong(I)J
+0297  move-result-wide v3
+0298  iput-wide v3,v7 Lqf5/f0;->systemRowid:J
+029a  add-int/lit8 v2,v2 #1
+029c  goto/16 -> 0009
+029e  invoke-virtual {v7} Lim/c8;->parseBuff()V
+02a1  return-void
+
+METHOD Lcom/tencent/mm/storage/e9;->convertFrom(Landroid/database/Cursor;)V flags=1 registers=7 totalInstructions=85
+... preceding instructions omitted ...
+001e  invoke-virtual {v5} Lcom/tencent/mm/storage/e9;->j()Ljava/lang/String;
+0021  move-result-object v6
+0022  if-eqz v6 -> 00b8
+0024  invoke-virtual {v6} Ljava/lang/String;->length()I
+0027  move-result v0
+0028  const/high16 v1 #2097152
+002a  if-le v0,v1 -> 00b8
+002c  invoke-virtual {v5} Lim/c8;->getMsgId()J
+002f  move-result-wide v0
+0030  new-instance v2 Ljava/lang/StringBuilder;
+0032  const/16 v3 #1024
+... following instructions omitted ...
+
+METHOD Lcom/tencent/mm/storage/f9;->Ic(JLcom/tencent/mm/storage/e9;)I flags=1 registers=5 totalInstructions=4
+0000  const/4 v0 #1
+0001  invoke-virtual {v1,v2,v3,v4,v0} Lcom/tencent/mm/storage/f9;->Qc(JLcom/tencent/mm/storage/e9;Z)I
+0004  move-result v2
+0005  return v2
+
+METHOD Lcom/tencent/mm/storage/f9;->Qc(JLcom/tencent/mm/storage/e9;Z)I flags=1 registers=15 totalInstructions=85
+0000  invoke-virtual {v13} Lcom/tencent/mm/storage/e9;->Y2()Z
+0003  move-result v0
+0004  const-string/jumbo v1 "notifymessage"
+0007  if-eqz v0 -> 0025
+0009  iget-object v0,v13 Lim/c8;->G:Ljava/lang/String;
+000b  invoke-virtual {v10,v0} Lcom/tencent/mm/storage/f9;->na(Ljava/lang/String;)Ljava/lang/String;
+000e  move-result-object v0
+000f  invoke-static {v0} Lcom/tencent/mm/storage/y3;->h4(Ljava/lang/String;)Z
+0012  move-result v2
+0013  if-eqz v2 -> 0019
+0015  invoke-virtual {v13,v1} Lim/c8;->u1(Ljava/lang/String;)V
+0018  goto -> 0025
+0019  invoke-static {v0} Lcom/tencent/mm/storage/y3;->i4(Ljava/lang/String;)Z
+001c  move-result v0
+001d  if-eqz v0 -> 0025
+001f  const-string/jumbo v0 "schedule_message"
+0022  invoke-virtual {v13,v0} Lim/c8;->u1(Ljava/lang/String;)V
+0025  invoke-virtual {v13} Lcom/tencent/mm/storage/e9;->getType()I
+0028  move-result v0
+0029  const v2 #1075839025
+002c  if-eq v0,v2 -> 0037
+002e  invoke-virtual {v13} Lcom/tencent/mm/storage/e9;->getType()I
+0031  move-result v0
+0032  const v2 #1081081905
+0035  if-ne v0,v2 -> 003a
+0037  invoke-virtual {v13,v1} Lim/c8;->u1(Ljava/lang/String;)V
+003a  invoke-virtual {v13} Lim/c8;->N0()Ljava/lang/String;
+003d  move-result-object v0
+003e  invoke-virtual {v10,v11,v12,v0} Lcom/tencent/mm/storage/f9;->Ya(JLjava/lang/String;)Ljava/lang/String;
+0041  move-result-object v0
+0042  invoke-virtual {v10,v0} Lcom/tencent/mm/storage/f9;->Ud(Ljava/lang/String;)Z
+0045  move-result v0
+0046  if-eqz v0 -> 0067
+0048  new-instance v4 Loy5/w;
+004a  invoke-direct {v4} Loy5/w;-><init>()V
+004d  invoke-virtual {v13} Lcom/tencent/mm/storage/e9;->convertTo()Landroid/content/ContentValues;
+0050  move-result-object v0
+0051  invoke-static {v4,v0} Lnh5/f0;->l(Loy5/w;Landroid/content/ContentValues;)[Lcom/tencent/wcdb/orm/Field;
+0054  move-result-object v5
+0055  sget-object v1 Ldx0/b3;->a:Ldx0/b3;
+0057  iget-object v2,v10 Lcom/tencent/mm/storage/f9;->r:Lqf5/k0;
+0059  invoke-virtual {v13} Lim/c8;->N0()Ljava/lang/String;
+005c  move-result-object v0
+005d  invoke-virtual {v10,v11,v12,v0} Lcom/tencent/mm/storage/f9;->Ya(JLjava/lang/String;)Ljava/lang/String;
+0060  move-result-object v3
+0061  move-wide v6,v11
+0062  invoke-virtual/range {v1 .. v7} Ldx0/b3;->u1(Lqf5/k0;Ljava/lang/String;Loy5/w;[Lcom/tencent/wcdb/orm/Field;J)Z
+0065  move-result v11
+0066  goto -> 008e
+0067  invoke-virtual {v13} Lim/c8;->N0()Ljava/lang/String;
+006a  move-result-object v0
+006b  invoke-virtual {v10,v11,v12,v0} Lcom/tencent/mm/storage/f9;->Ya(JLjava/lang/String;)Ljava/lang/String;
+006e  move-result-object v0
+006f  invoke-virtual {v13} Lcom/tencent/mm/storage/e9;->convertTo()Landroid/content/ContentValues;
+0072  move-result-object v1
+0073  new-instance v2 Ljava/lang/StringBuilder;
+0075  const-string v3 ""
+0077  invoke-direct {v2,v3} Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+007a  invoke-virtual {v2,v11,v12} Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+007d  invoke-virtual {v2} Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+0080  move-result-object v11
+0081  filled-new-array {v11} [Ljava/lang/String;
+0084  move-result-object v11
+0085  iget-object v12,v10 Lcom/tencent/mm/storage/f9;->r:Lqf5/k0;
+0087  const-string/jumbo v2 "msgId=?"
+008a  invoke-interface {v12,v0,v1,v2,v11} Lqf5/k0;->q(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+008d  move-result v11
+008e  if-eqz v11 -> 00a6
+0090  if-eqz v14 -> 00a6
+0092  invoke-virtual {v10} Lqf5/s0;->doNotify()V
+0095  new-instance v12 Lvn3/l0;
+0097  invoke-virtual {v13} Lim/c8;->N0()Ljava/lang/String;
+009a  move-result-object v14
+009b  const/4 v0 #0
+009c  const-string/jumbo v1 "update"
+009f  invoke-direct {v12,v14,v1,v13,v0} Lvn3/l0;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/storage/e9;I)V
+00a2  invoke-virtual {v10,v12} Lcom/tencent/mm/storage/f9;->Z0(Lvn3/l0;)V
+00a5  goto -> 00b2
+00a6  sget-object v2 Lu44/f;->e:Lu44/f;
+00a8  const-wide/16 v3 #111
+00aa  const-wide/16 v5 #244
+00ac  const-wide/16 v7 #1
+00ae  const/4 v9 #0
+00af  invoke-virtual/range {v2 .. v9} Lu44/f;->idkeyStat(JJJZ)V
+00b2  return v11
+
+METHOD Lqf5/s0;->doNotify()V flags=1 registers=3 totalInstructions=9
+0000  new-instance v0 Lqf5/w0;
+0002  const-string v1 "*"
+0004  invoke-direct {v0,v1} Lqf5/w0;-><init>(Ljava/lang/String;)V
+0007  iget-object v1,v2 Lqf5/s0;->defaults:Lqf5/v0;
+0009  invoke-virtual {v1,v0} Lqf5/v0;->d(Ljava/lang/Object;)Z
+000c  iget-object v1,v2 Lqf5/s0;->defaults:Lqf5/v0;
+000e  invoke-virtual {v1} Lqf5/v0;->c()V
+0011  invoke-virtual {v2,v0} Lqf5/s0;->extraStepsAfterNotifying(Lqf5/w0;)V
+0014  return-void
+
+METHOD Lcom/tencent/mm/storage/f9;->Z0(Lvn3/l0;)V flags=1 registers=3 totalInstructions=6
+0000  iget-object v0,v1 Lcom/tencent/mm/storage/f9;->u:Lqf5/v0;
+0002  invoke-virtual {v0,v2} Lqf5/v0;->d(Ljava/lang/Object;)Z
+0005  move-result v2
+0006  if-eqz v2 -> 000b
+0008  invoke-virtual {v0} Lqf5/v0;->c()V
+000b  return-void
+
+METHOD Lvn3/l0;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/tencent/mm/storage/e9;I)V flags=65537 registers=8 totalInstructions=21
+0000  invoke-direct {v3} Ljava/lang/Object;-><init>()V
+0003  new-instance v0 Ljava/util/ArrayList;
+0005  invoke-direct {v0} Ljava/util/ArrayList;-><init>()V
+0008  iput-object v0,v3 Lvn3/l0;->c:Ljava/util/ArrayList;
+000a  const/4 v1 #0
+000b  iput v1,v3 Lvn3/l0;->e:I
+000d  iput v1,v3 Lvn3/l0;->f:I
+000f  const-wide/16 v1 #0
+0011  iput-wide v1,v3 Lvn3/l0;->g:J
+0013  const-wide/16 v1 #-1
+0015  iput-wide v1,v3 Lvn3/l0;->h:J
+0017  iput-object v4,v3 Lvn3/l0;->a:Ljava/lang/String;
+0019  iput-object v5,v3 Lvn3/l0;->b:Ljava/lang/String;
+001b  iput v7,v3 Lvn3/l0;->d:I
+001d  if-eqz v6 -> 0023
+001f  invoke-virtual {v6} Lcom/tencent/mm/storage/e9;->l0()J
+0022  move-result-wide v1
+0023  iput-wide v1,v3 Lvn3/l0;->h:J
+0025  if-eqz v6 -> 002a
+0027  invoke-virtual {v0,v6} Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+002a  return-void
+
+METHOD Lqf5/v0;->c()V flags=1 registers=2 totalInstructions=8
+0000  iget v0,v1 Lqf5/v0;->a:I
+0002  if-lez v0 -> 0006
+0004  const/4 v0 #1
+0005  goto -> 0007
+0006  const/4 v0 #0
+0007  if-nez v0 -> 000c
+0009  invoke-virtual {v1} Lqf5/v0;->e()V
+000c  return-void

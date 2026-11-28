@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.editmsg
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.chatrecord.ChatRecordStore
 
 /** Durable originals, never overwritten or evicted; unavailable/full storage rejects the edit.
@@ -26,7 +27,7 @@ internal class MessageOriginals(context: Context, private val store: ChatRecordS
             if (it.moveToFirst()) it.getString(0).also { value -> check(value.length <= ChatRecordStore.MAX_CONTENT) } else null
         }
     }
-    fun saveOriginal(id: Long, content: String) = access { db ->
+    fun saveOriginal(id: Long, content: String): Boolean = access { db ->
         require(id > 0 && content.length <= ChatRecordStore.MAX_CONTENT)
         db.beginTransaction()
         try {
@@ -41,7 +42,29 @@ internal class MessageOriginals(context: Context, private val store: ChatRecordS
                 })
             }
             db.setTransactionSuccessful()
+            !present
         } finally { db.endTransaction() }
     }
+    fun <T> withEditLock(action: () -> T): T = synchronized(EDIT_LOCK) { action() }
+
+    private fun <T> cleanupAccess(action: (SQLiteDatabase) -> T): T {
+        HostEnvironment.requireWorker()
+        check(!Thread.currentThread().isInterrupted)
+        check(file.parentFile?.let { it.isDirectory || it.mkdirs() } == true)
+        return SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.setMaximumSize(68L * 1024 * 1024)
+            db.execSQL("CREATE TABLE IF NOT EXISTS originals(account TEXT NOT NULL,msgId INTEGER NOT NULL,content TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(account,msgId))")
+            check(!Thread.currentThread().isInterrupted)
+            action(db)
+        }
+    }
+    fun removeIfMatches(id: Long, content: String) = cleanupAccess {
+        it.delete("originals", "account=? AND msgId=? AND content=?", arrayOf(store.account, id.toString(), content))
+    }
     fun remove(id: Long) = access { it.delete("originals", "account=? AND msgId=?", arrayOf(store.account, id.toString())) }
+
+    companion object {
+        // Edits are user-initiated and disk-backed; serialize only this feature's small write/restore path.
+        private val EDIT_LOCK = Any()
+    }
 }

@@ -1,0 +1,33 @@
+import com.nice.mm.core.feature.*;
+import java.util.*;
+import java.util.function.ToLongFunction;
+public final class Budget134 {
+  private static final Map<String,ToLongFunction<FeatureBudget>> FIELDS = new LinkedHashMap<>();
+  static {
+    FIELDS.put("modifyingTargets",FeatureBudget::modifyingTargets);
+    FIELDS.put("handles",FeatureBudget::handles);
+    FIELDS.put("ownedHandles",FeatureBudget::ownedHandles);
+    FIELDS.put("observations",FeatureBudget::observations);
+    FIELDS.put("afterTargets",FeatureBudget::afterTargets);
+    FIELDS.put("scopedTargets",FeatureBudget::scopedTargets);
+    FIELDS.put("taskSlots",FeatureBudget::taskSlots);
+    FIELDS.put("capabilityLeases",FeatureBudget::capabilityLeases);
+    FIELDS.put("cacheEntries",FeatureBudget::cacheEntries);
+    FIELDS.put("cacheBytes",FeatureBudget::cacheBytes);
+  }
+  private static String object(java.util.function.Function<ToLongFunction<FeatureBudget>,Long> value) {
+    var rows=new ArrayList<String>();
+    FIELDS.forEach((name,field)->rows.add("\""+name+"\":"+value.apply(field)));
+    return "{"+String.join(",",rows)+"}";
+  }
+  public static void main(String[] args) {
+    var plan=new FeatureResourcePlan(FeatureDefinitions.all());
+    var rows=new ArrayList<String>();
+    for(String id:List.of("edit_message","input_hint","floating_home_bar")) {
+      var budget=plan.budget(id);
+      rows.add("\""+id+"\":"+object(field->field.applyAsLong(budget)));
+    }
+    System.out.println("{\"features\":"+plan.features()+",\"total\":"+object(plan::total)
+      +",\"maximumCacheBytes\":"+FeatureResourcePlan.MAX_CACHE_BYTES+",\"selected\":{"+String.join(",",rows)+"}}");
+  }
+}

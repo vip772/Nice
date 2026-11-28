@@ -1,0 +1,72 @@
+{
+  "command": [
+    "java",
+    "-Xmx64m",
+    "--class-path",
+    "/tmp/nice-134-final-20261128-2046/sdk",
+    "/tmp/Budget134.java"
+  ],
+  "exitCode": 0,
+  "measuredRam": false,
+  "baselineDefinitionsUnchanged": true,
+  "sourceSha256": {
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java": "c2f8b397e4f47387052df9bcd950bcd8fadff4266d719362b01df2132dabe1b2",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java": "70ef835588c2e124774bcc6d181c3b4a50837dbb56579707ab60044f1d88d1c7",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java": "c5e232166ddf083df70782a8008d3b15f084f496bf621810598e2d0dee8a897d"
+  },
+  "reporterSha256": "2bca4fd39c481b663b798a6cf0fc5b05b1f0e3e1fb53bddca5d72b0b0c7f599d",
+  "budget": {
+    "features": 40,
+    "total": {
+      "modifyingTargets": 439,
+      "handles": 1104,
+      "ownedHandles": 438,
+      "observations": 32,
+      "afterTargets": 219,
+      "scopedTargets": 4,
+      "taskSlots": 64,
+      "capabilityLeases": 50,
+      "cacheEntries": 21798,
+      "cacheBytes": 501841920
+    },
+    "maximumCacheBytes": 502267904,
+    "selected": {
+      "edit_message": {
+        "modifyingTargets": 2,
+        "handles": 4,
+        "ownedHandles": 2,
+        "observations": 0,
+        "afterTargets": 0,
+        "scopedTargets": 0,
+        "taskSlots": 2,
+        "capabilityLeases": 1,
+        "cacheEntries": 1,
+        "cacheBytes": 8388608
+      },
+      "input_hint": {
+        "modifyingTargets": 0,
+        "handles": 14,
+        "ownedHandles": 3,
+        "observations": 0,
+        "afterTargets": 11,
+        "scopedTargets": 0,
+        "taskSlots": 2,
+        "capabilityLeases": 1,
+        "cacheEntries": 1,
+        "cacheBytes": 20971520
+      },
+      "floating_home_bar": {
+        "modifyingTargets": 18,
+        "handles": 23,
+        "ownedHandles": 3,
+        "observations": 0,
+        "afterTargets": 0,
+        "scopedTargets": 0,
+        "taskSlots": 0,
+        "capabilityLeases": 2,
+        "cacheEntries": 34,
+        "cacheBytes": 142606336
+      }
+    }
+  }
+}

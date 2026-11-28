@@ -1,0 +1,151 @@
+{
+  "status": "passed",
+  "version": "1.0.134",
+  "versionCode": 143,
+  "baselineHead": "a5311371d6d89f0fc508ecdc90711c2f7827adf2",
+  "checks": [
+    {
+      "check": "chat",
+      "command": [
+        "python3",
+        "scripts/check_chat_records.py",
+        "--sdk",
+        "/tmp/nice-134-continuation-verification-20261128-2050/sdk",
+        "--work",
+        "/tmp/nice-134-final-20261128-2046/chat"
+      ],
+      "exitCode": 0,
+      "startedAtEpoch": 1795869940.259722,
+      "durationSeconds": 103.56153702735901,
+      "log": "final/logs/chat.log",
+      "logSha256": "3a76e22ec3ce86c11335bb8c489781b6d498eef8ce5d9b36bc9d787c288eec5e"
+    },
+    {
+      "check": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--report-dir",
+        "/tmp/nice-134-final-20261128-2046/sdk-report",
+        "--classes-dir",
+        "/tmp/nice-134-final-20261128-2046/sdk"
+      ],
+      "exitCode": 0,
+      "startedAtEpoch": 1795870043.8370938,
+      "durationSeconds": 155.38985347747803,
+      "log": "final/logs/sdk.log",
+      "logSha256": "f86173f74873ef07f7da067876369a6e3586be8cf1d675f4cff80dd58858a06a"
+    },
+    {
+      "check": "homebar",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_runtime.py",
+        "--sdk",
+        "/tmp/nice-134-final-20261128-2046/sdk",
+        "--suite",
+        "all",
+        "--work",
+        "/tmp/nice-134-final-20261128-2046/homebar"
+      ],
+      "exitCode": 0,
+      "startedAtEpoch": 1795870199.2288811,
+      "durationSeconds": 50.929877281188965,
+      "log": "final/logs/homebar.log",
+      "logSha256": "2e866ffb49328fb818031a28821f410a71af5fec4230ba85ac10062389b25d6a"
+    },
+    {
+      "check": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "startedAtEpoch": 1795870250.159585,
+      "durationSeconds": 77.75245428085327,
+      "log": "final/logs/project.log",
+      "logSha256": "d485a439b392ddbdee592a3af1dbd717287529d9391fd0338597de0c1fd7ff75"
+    },
+    {
+      "check": "status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py",
+        "--json-jar",
+        "/tmp/join-json-20240303.jar"
+      ],
+      "exitCode": 0,
+      "startedAtEpoch": 1795870327.9215183,
+      "durationSeconds": 5.405715465545654,
+      "log": "final/logs/status.log",
+      "logSha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17"
+    },
+    {
+      "check": "floating",
+      "command": [
+        "python3",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-134-final-20261128-2046/sdk",
+        "--suite",
+        "all",
+        "--work",
+        "/tmp/nice-134-final-20261128-2046/floating"
+      ],
+      "exitCode": 0,
+      "startedAtEpoch": 1795870333.3285527,
+      "durationSeconds": 41.1308479309082,
+      "log": "final/logs/floating.log",
+      "logSha256": "c63b9dc0640c22ff32877f1e831e6cf3c23aa968b47f5cf83c18a8a94684abd6"
+    }
+  ],
+  "inputStability": {
+    "count": 1442,
+    "changedInputs": [],
+    "before": "final/inputs-before.json",
+    "after": "final/inputs-after.json"
+  },
+  "fullSdk": {
+    "returncode": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0,
+    "content_target_verified": true,
+    "input_count": 824,
+    "changed_inputs": [],
+    "dependency_count": 80,
+    "duplicate_classes": 0,
+    "gradle": false,
+    "apk": false,
+    "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+  },
+  "suiteInputCounts": {
+    "chat": 160,
+    "homebar": 127,
+    "floating": 136
+  },
+  "sqlitePreviewCases": 7,
+  "resourceBudget": "final/budget.json",
+  "nativeStaticEvidence": {
+    "method": "Reused retained successful static checks; checker/APK/archive hashes revalidated, not rerun or ART execution",
+    "messageContracts": 10,
+    "transferArchiveFilesVerified": 7,
+    "receipt": "native/result.json"
+  },
+  "journalNegativeControl": "journal-negative-control/result.json",
+  "continuationReview": "CONTINUATION_REVIEW.md",
+  "historicalFailures": "attempts/index.json",
+  "boundaries": {
+    "gradleOrApkBuild": false,
+    "phoneOrWeChatOperation": false,
+    "ciPolling": false,
+    "androidR8ArtRealDisplayRealDatabaseLongTermPerformance": "pending device acceptance"
+  },
+  "git": {
+    "staged": false,
+    "committed": false,
+    "pushed": false,
+    "worktreeClean": false,
+    "reason": "Historical pre-authorization snapshot: changes preserved and unstaged when checks completed; user subsequently explicitly selected Chinese commit and push dev in this session, actual Git closure recorded separately.",
+    "authorizedNextAction": "Chinese commit then ordinary push to dev; verify remote same SHA and clean worktree"
+  }
+}

@@ -27,10 +27,10 @@ class EditMessageRuntime private constructor(
     private val feature: FeatureContext,
     application: Application,
 ) : DeferredCleanup {
-    private data class Binding(val id: Long, val talker: String, val native: WeakReference<Any>, val activity: WeakReference<Activity>)
+    private data class Binding(val id: Long, val talker: String, val activity: WeakReference<Activity>)
     private val loader = application.classLoader
     private val store = ChatRecordStore(feature, loader)
-    private val repository = EditMessageRepository(store, MessageOriginals(application, store))
+    private val repository = EditMessageRepository(store, MessageOriginals(application, store), EditMessageWriter(store, loader))
     private val nativeType = Class.forName("com.tencent.mm.storage.e9", false, loader)
     // 3180 o0.a reads ps.c(), not a direct e9 field on the row tag.
     private val tagType = Class.forName("com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
@@ -108,12 +108,12 @@ class EditMessageRuntime private constructor(
         if (body.length > ChatRecordStore.MAX_CONTENT) return
         val message = com.nice.mm.runtime.host.forward.WeChatMessage(id, 0, type, 0, 0, 0,
             talker, body, "", "", "", 0)
-        if (!message.isText() && !message.isQuote() && !message.isTransfer()) return
+        if (!message.isText() && (!message.isApp() || (!message.isQuote() && !message.isTransfer()))) return
         val activity = activity(row.context) ?: return
         val group = if (menu.size() > 0) menu.getItem(0).groupId else 0
         if (menu.findItem(MENU_ID) != null) return // never claim another owner's same numeric ID
         val next = addMenuItem(menu, row, group)
-        binding = Binding(id, talker, WeakReference(native), WeakReference(activity))
+        binding = Binding(id, talker, WeakReference(activity))
         item = WeakReference(next)
         moveAfterForward(menu, next)
     }
@@ -145,7 +145,7 @@ class EditMessageRuntime private constructor(
             feature.submit {
                 executing = true
                 try {
-                    val message = repository.editableMessage(target.id)?.takeIf { it.talker == target.talker }
+                    val message = repository.editableMessage(target.id, target.talker)
                     main.post("open") {
                         val activity = target.activity.get()?.takeUnless { it.isDestroyed || it.isFinishing } ?: return@post
                         if (message == null) {
@@ -153,7 +153,7 @@ class EditMessageRuntime private constructor(
                         } else {
                             dialog?.close()
                             val next = EditMessageDialog(activity, message, ::active,
-                                { reply, quoted, restore, done -> save(target, reply, quoted, restore, done) },
+                                { reply, quoted, restore, done -> save(target, message, reply, quoted, restore, done) },
                                 { dialog = null })
                             dialog = next
                             next.show()
@@ -166,7 +166,14 @@ class EditMessageRuntime private constructor(
         } catch (failure: RuntimeException) { busy.set(false); feature.report(failure) }
     }
 
-    private fun save(target: Binding, reply: String, quoted: String, restore: Boolean, done: (EditMessageUpdate?) -> Unit) {
+    private fun save(
+        target: Binding,
+        message: EditableChatMessage,
+        reply: String,
+        quoted: String,
+        restore: Boolean,
+        done: (EditMessageUpdate?) -> Unit
+    ) {
         if (!active() || !busy.compareAndSet(false, true)) { done(null); return }
         try {
             feature.submit {
@@ -174,9 +181,9 @@ class EditMessageRuntime private constructor(
                 var result: EditMessageUpdate? = null
                 try {
                     store.requireCurrent()
-                    if (store.message(target.id)?.talker == target.talker) result = if (restore)
-                        repository.restoreWithResult(target.id, target.native.get())
-                    else repository.saveWithResult(target.id, reply, quoted, target.native.get())
+                    result = if (restore)
+                        repository.restoreWithResult(target.id, message.snapshot)
+                    else repository.saveWithResult(target.id, reply, quoted, message.snapshot)
                 } catch (failure: Exception) { feature.report(failure) }
                 finally { executing = false; busy.set(false) }
                 val update = result

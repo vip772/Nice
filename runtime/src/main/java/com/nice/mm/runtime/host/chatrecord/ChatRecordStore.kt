@@ -19,11 +19,7 @@ internal class ChatRecordStore(private val feature: FeatureContext, loader: Clas
     private val query = HostReflection.findMethod(database.javaClass, "B", String::class.java, Array<String>::class.java)
     private val messages = MessageStorage(loader)
     private val partition = MethodDescriptor.resolve("Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;", loader)
-    private val lookup = MethodDescriptor.resolve("Lcom/tencent/mm/storage/f9;->O3(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;", loader)
-    private val save = MethodDescriptor.resolve("Lcom/tencent/mm/storage/f9;->Ic(JLcom/tencent/mm/storage/e9;)I", loader)
-    private val contentField = HostReflection.findField(lookup.returnType, "field_content")
-    private val idField = HostReflection.findField(lookup.returnType, "field_msgId")
-    private val talkerField = HostReflection.findField(lookup.returnType, "field_talker")
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
     private var tableSnapshot: List<String>? = null
 
     fun requireCurrent() {
@@ -76,6 +72,13 @@ internal class ChatRecordStore(private val feature: FeatureContext, loader: Clas
         // Native may create a new conversation partition after installation.
         return find("msgId=?", arrayOf(id.toString()), true)
     }
+    fun message(id: Long, talker: String): WeChatMessage? {
+        if (id <= 0L || talker.isBlank() || talker.length > 512) return null
+        val table = messageTableForTalker(talker)
+        return read("SELECT $COLUMNS FROM \"$table\" WHERE msgId=? AND talker=? LIMIT 1", arrayOf(id.toString(), talker)) {
+            if (it.moveToFirst()) decode(it) else null
+        }
+    }
     fun byServerId(talker: String, id: Long): WeChatMessage? = find("msgSvrId=? AND talker=?", arrayOf(id.toString(), talker))
     fun byServerId(id: Long): WeChatMessage? = find("msgSvrId=?", arrayOf(id.toString()))
     private fun find(where: String, args: Array<String>, refresh: Boolean = false): WeChatMessage? {
@@ -95,7 +98,10 @@ internal class ChatRecordStore(private val feature: FeatureContext, loader: Clas
     }
     fun messageTableForTalker(talker: String): String {
         requireCurrent()
-        val table = HostReflection.invoke(partition, messages.get(), talker) as? String ?: throw HostNotReadyException()
+        val storage = messages.get()
+        requireCurrent()
+        val table = HostReflection.invoke(partition, storage, talker) as? String ?: throw HostNotReadyException()
+        requireCurrent()
         require(TABLE.matches(table))
         return table
     }
@@ -104,36 +110,21 @@ internal class ChatRecordStore(private val feature: FeatureContext, loader: Clas
             while (cursor.moveToNext()) { requireCurrent(); consume(decode(cursor)) }
         }
     }
-    fun update(table: String, values: ContentValues, where: String, args: Array<String>): Int {
-        requireCurrent(); require(TABLE.matches(table))
-        val writer = directory.writeDatabaseIdentity()
-        val update = HostReflection.findMethod(writer.javaClass, "updateWithOnConflict", String::class.java,
+    fun update(table: String, values: ContentValues, where: String, args: Array<String>, beforeExecution: () -> Unit = {}): Int {
+        requireCurrent()
+        require(TABLE.matches(table))
+        val target = writer
+        val update = HostReflection.findMethod(target.javaClass, "updateWithOnConflict", String::class.java,
             ContentValues::class.java, String::class.java, Array<String>::class.java, Int::class.javaPrimitiveType!!)
-        return (HostReflection.invoke(update, writer, table, values, where, args, 0) as Number).toInt()
+        requireCurrent()
+        beforeExecution()
+        return (HostReflection.invoke(update, target, table, values, where, args, 0) as Number).toInt()
+    }
+    fun requireOwnerActive() {
+        HostEnvironment.requireWorker()
+        check(feature.isActive && !Thread.currentThread().isInterrupted)
     }
     fun report(failure: Throwable) = feature.report(failure)
-    fun updateNativeMessageContent(expected: WeChatMessage, content: String, source: Any?): Boolean {
-        requireCurrent()
-        val id = expected.msgId
-        val row = message(id) ?: return false
-        if (row.talker != expected.talker || row.type != expected.type || row.content != expected.content) return false
-        val native = source?.takeIf { lookup.returnType.isInstance(it) &&
-            (idField.get(it) as? Number)?.toLong() == id && talkerField.get(it) == row.talker && contentField.get(it) == row.content }
-            ?: row.msgSvrId.takeIf { it > 0 }?.let { HostReflection.invoke(lookup, messages.get(), row.talker, it) }
-            ?: return false
-        if ((idField.get(native) as? Number)?.toLong() != id || talkerField.get(native) != row.talker ||
-            contentField.get(native) != row.content) return false
-        val previous = contentField.get(native)
-        contentField.set(native, content)
-        try {
-            requireCurrent()
-            if ((HostReflection.invoke(save, messages.get(), id, native) as? Number)?.toInt()?.let { it > 0 } == true) return true
-        } catch (failure: Exception) {
-            feature.report(failure)
-        }
-        contentField.set(native, previous)
-        return false
-    }
     private fun decode(cursor: Cursor): WeChatMessage {
         val content = cursor.getString(6).orEmpty()
         val talker = cursor.getString(5).orEmpty()

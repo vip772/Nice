@@ -1,0 +1,268 @@
+[
+  {
+    "label": "P1 parser capacity",
+    "source": "dx0-r-bytecode.txt",
+    "source_sha256": "37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d",
+    "source_line_ranges": [
+      [
+        194,
+        199
+      ]
+    ]
+  },
+  {
+    "label": "P2 XML key and full equality",
+    "source": "dx0-r-bytecode.txt",
+    "source_sha256": "37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d",
+    "source_line_ranges": [
+      [
+        350,
+        386
+      ]
+    ]
+  },
+  {
+    "label": "P3 rebuild and cache fresh parse",
+    "source": "dx0-r-bytecode.txt",
+    "source_sha256": "37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d",
+    "source_line_ranges": [
+      [
+        400,
+        407
+      ],
+      [
+        457,
+        462
+      ]
+    ]
+  },
+  {
+    "label": "P4 feedesc to K0",
+    "source": "dx0-r-bytecode.txt",
+    "source_sha256": "37665b91ceace325ae671fa5065af16fae189f09fd02c906641f430168d83f5d",
+    "source_line_ranges": [
+      [
+        3297,
+        3311
+      ]
+    ]
+  },
+  {
+    "label": "B1 incoming transfer binder",
+    "source": "jadx-jd/sources/com/tencent/mm/ui/chatting/viewitems/jd.java",
+    "source_sha256": "57aa415e7284adb5335428bd6c235c58229e7be0f65de0d7eb6ebc5ab03a5fc7",
+    "source_line_ranges": [
+      [
+        280,
+        290
+      ]
+    ]
+  },
+  {
+    "label": "B2 outgoing transfer binder",
+    "source": "ld-bytecode.txt",
+    "source_sha256": "f75452af9afbc14f2954c449c99587a93d3da7ec0993a7106b260bf51b9ba8fd",
+    "source_line_ranges": [
+      [
+        495,
+        507
+      ]
+    ]
+  },
+  {
+    "label": "N1 notify and register",
+    "source": "f9-notify-methods.txt",
+    "source_sha256": "0d25d7e8942faee7904942588c274422c8c965ac0a30748202afe1193bac4ef5",
+    "source_line_ranges": [
+      [
+        1,
+        11
+      ]
+    ]
+  },
+  {
+    "label": "N2 dispatch interface",
+    "source": "loader-notify-crossrefs.txt",
+    "source_sha256": "0a29edc559ce2bce6f7d5443a344dd42223289c953272ab2d2c74dffed5acb43",
+    "source_line_ranges": [
+      [
+        1,
+        6
+      ]
+    ]
+  },
+  {
+    "label": "N3 resume main-looper listener",
+    "source": "native-notify-crossrefs.txt",
+    "source_sha256": "995ba8ede7f72beef7d5d15422ce7111cb415400c239c8650e76eace85af78e2",
+    "source_line_ranges": [
+      [
+        2298,
+        2312
+      ]
+    ]
+  },
+  {
+    "label": "N4 talker filter",
+    "source": "adapter-i-bytecode.txt",
+    "source_sha256": "97e9651743edab3f10fe77d4bf31acb0bc1eb1c3923c0b8a120059528d3d44f0",
+    "source_line_ranges": [
+      [
+        7,
+        23
+      ]
+    ]
+  },
+  {
+    "label": "N5 ACTION_UPDATE route and lock",
+    "source": "loader-notify-crossrefs.txt",
+    "source_sha256": "0a29edc559ce2bce6f7d5443a344dd42223289c953272ab2d2c74dffed5acb43",
+    "source_line_ranges": [
+      [
+        7,
+        33
+      ]
+    ]
+  },
+  {
+    "label": "R1 native background loader",
+    "source": "jadx-tm5-a/sources/tm5/a.java",
+    "source_sha256": "30780cc9664e1ba7d8b0a11a495edaa8a5e37e66316bb7d142620fdf47ee0dd0",
+    "source_line_ranges": [
+      [
+        62,
+        79
+      ],
+      [
+        96,
+        104
+      ]
+    ]
+  },
+  {
+    "label": "R2 ACTION_UPDATE reload selection",
+    "source": "jadx-bm5-a/sources/bm5/a.java",
+    "source_sha256": "d5e7162ee0c229bde489a82cee9f1326dbea0fdf6546eadc0cf10f18cc5c310c",
+    "source_line_ranges": [
+      [
+        31,
+        47
+      ]
+    ]
+  },
+  {
+    "label": "R3 reload replaces source list",
+    "source": "jadx-bm5-o/sources/bm5/o.java",
+    "source_sha256": "29861ac752b44732fdf61639feec6a8c9c1cf6cda9a530eda6c9e0f76732109f",
+    "source_line_ranges": [
+      [
+        226,
+        251
+      ]
+    ]
+  },
+  {
+    "label": "R4 fresh messages from database cursor",
+    "source": "jadx-bm5-i/sources/bm5/i.java",
+    "source_sha256": "efc34694a05976922319a20b01c7b7f12743d8fecebffe46b35c9973f43fc060",
+    "source_line_ranges": [
+      [
+        83,
+        104
+      ]
+    ]
+  },
+  {
+    "label": "R5 actual range SQL fallback",
+    "source": "f9-s4-bytecode.txt",
+    "source_sha256": "cee41ba356b58e57e831ffc54603654874736ea863562a1732fdee11c170b621",
+    "source_line_ranges": [
+      [
+        67,
+        90
+      ]
+    ]
+  },
+  {
+    "label": "U1 fresh result replaces adapter data",
+    "source": "ql5-final-delivery-bytecode.txt",
+    "source_sha256": "120082ed706534368a79914c8d6e5ebe2cbd8257a388f2cd61cffd1c4e6929f9",
+    "source_line_ranges": [
+      [
+        138,
+        158
+      ],
+      [
+        235,
+        238
+      ],
+      [
+        402,
+        412
+      ]
+    ]
+  },
+  {
+    "label": "U2 adapter native conversion and MVVM apply",
+    "source": "jadx-adapter-k/sources/com/tencent/mm/ui/chatting/adapter/k.java",
+    "source_sha256": "8fcc20a1c9600875c6a49f5042b9bc904f65eb142408e147e83512e37fb3b338",
+    "source_line_ranges": [
+      [
+        593,
+        610
+      ]
+    ]
+  },
+  {
+    "label": "D1 native message content comparator",
+    "source": "am5-e-bytecode.txt",
+    "source_sha256": "ff2b9f37d900c7597d9ef5202de8cfd8df3af2f8491b5da1589f425341fcb654",
+    "source_line_ranges": [
+      [
+        23,
+        25
+      ]
+    ]
+  },
+  {
+    "label": "D2 field_content inequality returns false",
+    "source": "im-c8-compareContent.txt",
+    "source_sha256": "0426d6a43b00ab9e3f854f49e588c5cd2a3442bbb96424c150330878764e9e31",
+    "source_line_ranges": [
+      [
+        1,
+        2
+      ],
+      [
+        84,
+        89
+      ]
+    ]
+  },
+  {
+    "label": "F1 focus-gated UI delivery",
+    "source": "ql5-final-delivery-bytecode.txt",
+    "source_sha256": "120082ed706534368a79914c8d6e5ebe2cbd8257a388f2cd61cffd1c4e6929f9",
+    "source_line_ranges": [
+      [
+        24,
+        53
+      ]
+    ]
+  },
+  {
+    "label": "F2 focus restoration replays pending actions",
+    "source": "loader-notify-crossrefs.txt",
+    "source_sha256": "0a29edc559ce2bce6f7d5443a344dd42223289c953272ab2d2c74dffed5acb43",
+    "source_line_ranges": [
+      [
+        152,
+        161
+      ],
+      [
+        179,
+        202
+      ]
+    ]
+  }
+]

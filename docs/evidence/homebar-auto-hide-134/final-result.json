@@ -1,0 +1,25 @@
+{
+  "check": {
+    "check": "homebar",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_runtime.py",
+      "--sdk",
+      "/tmp/nice-134-final-20261128-2046/sdk",
+      "--suite",
+      "all",
+      "--work",
+      "/tmp/nice-134-final-20261128-2046/homebar"
+    ],
+    "exitCode": 0,
+    "startedAtEpoch": 1795870199.2288811,
+    "durationSeconds": 50.929877281188965,
+    "log": "final/logs/homebar.log",
+    "logSha256": "2e866ffb49328fb818031a28821f410a71af5fec4230ba85ac10062389b25d6a"
+  },
+  "log": "logs/final-expanded-all.log",
+  "inputHashes": "validated-inputs-final.json",
+  "budget": "budget-final.json",
+  "boundary": "Expanded JVM fixtures and current production recompilation; not ART/pixels/performance",
+  "historicalReceipt": "results.json"
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "Current evidence files, excluding this index; earlier snapshot indices remain historical",
+  "sha256": {
+    "REVIEW.md": "408df5fb2d704f203fca4136d691e33fc1174fd569a5341932b434f5de4bff6d",
+    "budget-final.json": "fd571446cea030f4f93fb4b711418612a289ed692f281364975fb65668daeb18",
+    "evidence-sha256.txt": "084c8e3d5216f05128d687cc0516736eee7696328b5f0fe0000be7c85b9bb7d2",
+    "final-result.json": "6cb587371a0abb8113ac1f041b333fb2dd0a669fe660de492663bfc6f9011917",
+    "logs/baseline-input-setup-failure.log": "33a1fd286f61eec5832f95b43f0486f6e5915e60480c9b95aacf4e7ef637a935",
+    "logs/final-expanded-all.log": "2e866ffb49328fb818031a28821f410a71af5fec4230ba85ac10062389b25d6a",
+    "logs/new-path-all.log": "7ebd56096cabcd9b3c6573c7c17eddd8366d52629a85d20f507b1e255dc9d025",
+    "logs/new-path-owner.log": "0c58e78f86cf71e890b6052aff319e4ef09a33fbce4e2ef78c82868c741d302f",
+    "logs/old-path-regression.log": "60798cd79df158b2ad8b0922df1ca849079a1d8e7aadf9ece819869cc30edd58",
+    "native-contracts-3180.json": "654229a592e2d5f75e231f96eeac3075f69446194648d88efdc3e066b4bc0b43",
+    "native-scroll-contract.md": "2c28d26484a08097274df3345717d999115bcb3d5de08867842e1045873ef3b3",
+    "old-path-inputs.sha256": "624309dc45374724be23bf71630de3f4b7bf3fbfd580a534453151e64629ee91",
+    "results.json": "791d65ae4f4913f0e1ed3dd4e386ea3d6faa6b28b4a3361b74804b15d7c01edb",
+    "validated-inputs-final.json": "7d31071f7f65db4e1b120409ff23566ec289ec0aeb1ddb7b0d70554b9746cf0c",
+    "validated-inputs.json": "b1081f1394f53ee0be3b617601ea13f0e3214068a400e6580acbc45a657ad55d"
+  }
+}

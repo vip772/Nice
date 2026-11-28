@@ -1,0 +1,83 @@
+{
+  "boundary": "Preserve all known failed and intermediate logs; no historical PASS substitutes final frozen input checks",
+  "historicalLogs": [
+    {
+      "source": "/tmp/nice-edit-134-fixtures-first-20261128.log",
+      "copy": "nice-edit-134-fixtures-first-20261128.log",
+      "sha256": "8fb365112926f0534ad18a35036ae66f6c86eb12eff712703d00d2d8f79505eb",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-driver-debug-1.log",
+      "copy": "nice-edit-134-driver-debug-1.log",
+      "sha256": "bc6edb677ff5cf33ac694ceaf63382175442230918acde7f69988ff7f4030b48",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-preview-sql.log",
+      "copy": "nice-edit-134-preview-sql.log",
+      "sha256": "0e46cc009fc230922944ce090773e6058b31beffe427be8856b9c8e9b9957e00",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-driver-debug-2.log",
+      "copy": "nice-edit-134-driver-debug-2.log",
+      "sha256": "c6a7af167f1f8fb28a24164f3233ea1c0e8b8410e5b6da179ed74e9657f9bd8a",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-driver-debug-3.log",
+      "copy": "nice-edit-134-driver-debug-3.log",
+      "sha256": "b1b96b1ff832884373e42239ffc17fc2e5bc51b696ec453923a96b372ae6fae6",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-fixtures-final1-20261128.log",
+      "copy": "nice-edit-134-fixtures-final1-20261128.log",
+      "sha256": "b3a0c5a5e11f9b06693fa5d29ff26a31da9c0e19bbe86fa2343208d061dd8cd2",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-fixtures-final2-20261128-1921.log",
+      "copy": "nice-edit-134-fixtures-final2-20261128-1921.log",
+      "sha256": "8f99f18e834ef169d549e4c6863c98ca61b3a188f8facf897daf3e116825d002",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-fixtures-final3-20261128-1935.log",
+      "copy": "nice-edit-134-fixtures-final3-20261128-1935.log",
+      "sha256": "faf0a0b8f15881c701696b51808e125eba4e645de55b598a37baa1bca5c6b140",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-driver-remaining-final3.log",
+      "copy": "nice-edit-134-driver-remaining-final3.log",
+      "sha256": "d17a9c16f5d94b1521c30781378a0d40ab0d0575365c3682bcfc53b0dae6d1ca",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-capacity-diagnostic-1942.log",
+      "copy": "nice-edit-134-capacity-diagnostic-1942.log",
+      "sha256": "779a435822920ee3b09c915d68d2699300ce5bfd24fd41eb00f643ed7709faa0",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    },
+    {
+      "source": "/tmp/nice-edit-134-remaining-driver-finalcheck-1945.log",
+      "copy": "nice-edit-134-remaining-driver-finalcheck-1945.log",
+      "sha256": "6f618e72c04d46f9552ae0caafd2382f3ba3f72d3d44edabeaea7e52e51cc962",
+      "outerExitCode": null,
+      "scope": "Historical development/diagnostic log; original outer receipt unavailable; not final acceptance"
+    }
+  ],
+  "intermediateContinuation": "continuation-before-final-hardening/compile-project-status-results.json"
+}

@@ -1,0 +1,93 @@
+{
+  "scope": "Commands actually executed during this read-only 3180 analysis; exit codes are collected shell results, not ART or device results.",
+  "temporary_source_root": "/tmp/nice-edit134-transfer-native",
+  "commands": [
+    {
+      "purpose": "Compile the standalone static DEX reader",
+      "command": "javac -cp /root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar /tmp/nice-edit134-transfer-native/DexScan.java",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Read the actual appmsg parser declarations and instructions",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan class 'dx0' 'Ldx0/r;' /tmp/wechat8078_dex/*.dex > /tmp/nice-edit134-transfer-native/dx0-r-bytecode.txt",
+      "exit_code": 0,
+      "archived_output": "Only P1-P4 narrow excerpts, not the complete class"
+    },
+    {
+      "purpose": "Read receiving transfer binder context",
+      "command": "java -Xmx550m -cp '/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' jadx.cli.JadxCLI --no-res --single-class com.tencent.mm.ui.chatting.viewitems.jd -d /tmp/nice-edit134-transfer-native/jadx-jd /tmp/wechat8078_dex/classes12.dex > /tmp/nice-edit134-transfer-native/jadx-jd.log 2>&1",
+      "exit_code": 0,
+      "archived_output": "Only B1 narrow context"
+    },
+    {
+      "purpose": "Read native parser context and cache key validation",
+      "command": "java -Xmx550m -cp '/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' jadx.cli.JadxCLI --no-res --single-class dx0.r -d /tmp/nice-edit134-transfer-native/jadx-dx0-r /tmp/wechat8078_dex/classes12.dex > /tmp/nice-edit134-transfer-native/jadx-dx0-r.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Trace native storage notification and registration",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan method 'com/tencent/mm/storage/f9' '->Z0(|->b1(' /tmp/wechat8078_dex/classes11.dex > /tmp/nice-edit134-transfer-native/f9-notify-methods.txt",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Trace listener lifecycle and notify cross-references",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan dump '' 'Lcom/tencent/mm/ui/chatting/adapter/k;->Z1|->Z0(Lvn3/l0;)' /tmp/wechat8078_dex/*.dex /tmp/nice-edit134-transfer-native/classes5.dex /tmp/nice-edit134-transfer-native/classes7.dex > /tmp/nice-edit134-transfer-native/native-notify-crossrefs.txt",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Trace loader assignment, focus queue replay and listener interface dispatch",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan dump '' 'Lcom/tencent/mm/ui/chatting/adapter/k;->Z:Ltm5/f0;|Lvn3/h0;->C' /tmp/wechat8078_dex/*.dex /tmp/nice-edit134-transfer-native/classes5.dex /tmp/nice-edit134-transfer-native/classes7.dex > /tmp/nice-edit134-transfer-native/loader-notify-crossrefs.txt",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Read actual normal/search ACTION_UPDATE data sources",
+      "command": "for c in bm5.d bm5.f bm5.b bm5.h bm5.o ql5.g; do key=${c//./-}; java -Xmx550m -cp '/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' jadx.cli.JadxCLI --no-res --single-class \"$c\" -d \"/tmp/nice-edit134-transfer-native/jadx-$key\" /tmp/wechat8078_dex/classes11.dex > \"/tmp/nice-edit134-transfer-native/jadx-$key.log\" 2>&1; done",
+      "exit_code": 0,
+      "archived_output": "Only the used reload data-source excerpts"
+    },
+    {
+      "purpose": "Read exact content reload and callback context",
+      "command": "for c in bm5.a bm5.g bm5.i ql5.f; do key=${c//./-}; java -Xmx550m -cp '/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' jadx.cli.JadxCLI --no-res --single-class \"$c\" -d \"/tmp/nice-edit134-transfer-native/jadx-$key\" /tmp/wechat8078_dex/classes11.dex > \"/tmp/nice-edit134-transfer-native/jadx-$key.log\" 2>&1; done",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Verify the actual time-window query instructions",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan method 'com/tencent/mm/storage/f9' '->s4(' /tmp/wechat8078_dex/classes11.dex > /tmp/nice-edit134-transfer-native/f9-s4-bytecode.txt",
+      "exit_code": 0,
+      "archived_output": "R5 exact fallback SQL-building instructions; no query was executed"
+    },
+    {
+      "purpose": "Verify field_content participates in native content diff",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan method 'im/c8' '->compareContent(' /tmp/wechat8078_dex/*.dex /tmp/nice-edit134-transfer-native/classes5.dex /tmp/nice-edit134-transfer-native/classes7.dex > /tmp/nice-edit134-transfer-native/im-c8-compareContent.txt",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Verify final UI delivery, data replacement and main-looper construction",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan method 'ql5/' 'Lql5/s;->handleMessage|Lql5/v;-><init>' /tmp/wechat8078_dex/classes11.dex > /tmp/nice-edit134-transfer-native/ql5-final-delivery-bytecode.txt",
+      "exit_code": 0
+    },
+    {
+      "purpose": "Verify ACTION_UPDATE and fresh cursor decoding in exact DEX instructions",
+      "command": "java -Xmx450m -cp '/tmp/nice-edit134-transfer-native:/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/*' DexScan method 'bm5/' 'Lbm5/a;->invoke|Lbm5/g;->invoke|Lbm5/o;->l(|Lbm5/o;->m(|Lbm5/i;->d(' /tmp/wechat8078_dex/classes11.dex > /tmp/nice-edit134-transfer-native/bm5-update-reload-bytecode.txt",
+      "exit_code": 0
+    }
+  ],
+  "archive_verification": {
+    "interpreter": "python3 - <<'PY'",
+    "operations": [
+      "hashlib.file_digest(file, 'sha256') over the original APK",
+      "Compare each of 17 retained/extracted DEX file hashes against its original APK ZipFile.open entry",
+      "Export only the 22 explicit line-range blocks in excerpt-index.json",
+      "Normalize text to one final LF and no trailing whitespace"
+    ],
+    "verified_dex_count": 17,
+    "fragment_blocks": 22,
+    "exit_code": 0
+  },
+  "notes": [
+    "Historical native scans are recorded, not replayed solely to duplicate known results.",
+    "The excerpt index pins each temporary source text by SHA256 and original line range.",
+    "Temporary full-class output remains outside the repository; this archive contains only necessary fragments.",
+    "No actual chat database, message contents, contacts, credentials or device screenshots were read."
+  ]
+}

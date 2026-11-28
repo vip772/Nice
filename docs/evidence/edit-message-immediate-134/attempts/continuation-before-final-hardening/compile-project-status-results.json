@@ -1,0 +1,44 @@
+[
+  {
+    "check": "sdk",
+    "command": [
+      "python3",
+      "scripts/check_home_bar_ui.py",
+      "--report-dir",
+      "/tmp/nice-134-continuation-verification-20261128-2050/sdk-report",
+      "--classes-dir",
+      "/tmp/nice-134-continuation-verification-20261128-2050/sdk"
+    ],
+    "exitCode": 0,
+    "startedAtEpoch": 1795869570.3707044,
+    "durationSeconds": 138.89447689056396,
+    "log": "/tmp/nice-134-continuation-verification-20261128-2050/sdk.log",
+    "logSha256": "9a21c5f889e5312f95c3b4112f88b205f89f99f357bc788670df612e2d9a9019"
+  },
+  {
+    "check": "project",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "exitCode": 0,
+    "startedAtEpoch": 1795869709.266974,
+    "durationSeconds": 78.21633076667786,
+    "log": "/tmp/nice-134-continuation-verification-20261128-2050/project.log",
+    "logSha256": "210da6027ce9fea32246fe84c61a316a25a74cb42cdd7167f55e57641e3558a1"
+  },
+  {
+    "check": "status",
+    "command": [
+      "python3",
+      "scripts/check_host_runtime_status.py",
+      "--json-jar",
+      "/tmp/join-json-20240303.jar"
+    ],
+    "exitCode": 0,
+    "startedAtEpoch": 1795869787.4895687,
+    "durationSeconds": 9.005651473999023,
+    "log": "/tmp/nice-134-continuation-verification-20261128-2050/status.log",
+    "logSha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17"
+  }
+]

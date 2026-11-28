@@ -872,36 +872,101 @@ public final class HomeBarRuntimeChecks {
             Method recyclerState = po5.y.class.getDeclaredMethod("onScrollStateChanged",
                     androidx.recyclerview.widget.RecyclerView.class, int.class);
             onMain(() -> {
-                invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 1});
+                // AndroidX writes the live state before dispatching listener callbacks. Exercise
+                // the consumed-dy observer without first delivering the separate state callback.
+                recycler.scrollState = 1;
                 invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
-                // A real consumed dy can occur before child layout/top/index changes are observable.
-                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1});
             });
+            check(!rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                    "A dragging callback with zero consumed dy changes neither window");
+            onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1}));
             check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
-                    "Recycler callbacks are attributed to their view Activity, not current window focus");
+                    "A live RecyclerView drag hides the owning home bar without a prior state callback");
             onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, -1}));
-            check(!rendererA.state.scrollHidden(), "Consumed upward drag restores the same window's bar");
+            check(!rendererA.state.scrollHidden(), "Negative consumed dy restores the same window's bar");
+            for (boolean hidden : new boolean[] {false, true}) {
+                onMain(() -> {
+                    recycler.scrollState = 1;
+                    invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, hidden ? 1 : -1});
+                });
+                for (int state : new int[] {2, 0}) {
+                    for (int dy : new int[] {1, -1}) {
+                        onMain(() -> {
+                            // Do not deliver a separate stop callback: the live state must override
+                            // any previously retained dragging identity in either direction.
+                            recycler.scrollState = state;
+                            invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, dy});
+                        });
+                        check(rendererA.state.scrollHidden() == hidden && !rendererB.state.scrollHidden(),
+                                "Settling/idle consumed dy preserves visible and hidden states without a state callback: "
+                                        + state + "/" + dy + "/" + hidden);
+                    }
+                }
+            }
             onMain(() -> {
+                recycler.scrollState = 1;
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, -1});
+                recycler.scrollState = 0;
                 invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 0});
                 invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1});
             });
             check(!rendererA.state.scrollHidden(), "Idle layout replay cannot hide the bar");
-            // These production hooks observe conversation lists only, never contacts/discover.
-            // Visibility callbacks from inactive conversation pages must not hide those tabs.
-            for (int page : new int[] {1, 2}) {
+
+            // Deliberately conflicting Activity context: the actual B pager ancestry must win.
+            var recyclerB = new com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView(activityA);
+            ((android.view.ViewGroup)field(tabB, "mViewPager")).addView(recyclerB);
+            var recyclerOwnerB = new po5.y();
+            onMain(() -> {
+                recyclerB.scrollState = 1;
+                invokeNative(recyclerScroll, recyclerOwnerB, new Object[] {recyclerB, 0, 1});
+            });
+            check(!rendererA.state.scrollHidden() && rendererB.state.scrollHidden(),
+                    "B pager ancestry wins over A context and hides only B");
+            onMain(() -> {
+                recycler.scrollState = 1;
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1});
+                invokeNative(recyclerScroll, recyclerOwnerB, new Object[] {recyclerB, 0, -1});
+            });
+            check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                    "B negative consumed dy restores only B while A remains hidden");
+
+            var orphanRecycler = new com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView(fixture.application);
+            var foreignRecycler = new com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView(new LauncherUI());
+            for (var unowned : List.of(orphanRecycler, foreignRecycler)) {
+                for (int dy : new int[] {1, -1}) {
+                    onMain(() -> {
+                        unowned.scrollState = 1;
+                        invokeNative(recyclerScroll, recyclerOwner, new Object[] {unowned, 0, dy});
+                    });
+                    check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                            "A live drag without pager or registered Activity ownership changes neither window");
+                }
+            }
+            onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, -1}));
+            check(!rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                    "A negative consumed dy restores only A after unrelated list callbacks");
+            // These production hooks observe conversation lists only, never contacts/discover/me.
+            // Keep live DRAGGING here so the page guard, not the idle-state guard, is tested.
+            for (int page : new int[] {1, 2, 3}) {
                 scrollNativePage(tabA, page);
                 onMain(() -> {
                     invokeNative(listState, list, new Object[] {list, 1});
                     invokeNative(listScroll, list, new Object[] {list, 3, 1, 10});
+                    recycler.scrollState = 1;
                     invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 30});
                 });
-                check(!rendererA.state.scrollHidden(), "inactive conversation callbacks cannot hide contacts/discover");
+                check(!rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                        "Inactive conversation live-drag callbacks cannot hide contacts/discover/me or the peer window");
             }
+            scrollNativePage(tabA, 0);
+            onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 1}));
+            check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
+                    "Returning home accepts live consumed dy without a new state callback");
             fixture.disableOnMain();
             assertZero(fixture);
             com.nice.mm.host.homebar.ComposeHomeBar.reset();
         }
-        System.out.println("PASS two-window recent-use/list/recycler callbacks: activity-scoped state, background source routing, active session guard and independent close");
+        System.out.println("PASS two-window recent-use/list/recycler callbacks: live dragging without state callback, zero dy, settling/idle preservation, pager-over-context identity, unowned rejection, inactive-page guard and independent close");
     }
 
     private static void twoWindowMountFailureIsolation() throws Throwable {

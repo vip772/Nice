@@ -1,0 +1,6 @@
+PASS edit boundary: quote-chain
+Exception in thread "main" java.lang.AssertionError: Open snapshot detects later talker change
+	at com.nice.mm.runtime.ChatRecordChecks.check(ChatRecordChecks.java:30)
+	at com.nice.mm.runtime.EditMessageRepairChecks.check(EditMessageRepairChecks.java:17)
+	at com.nice.mm.runtime.EditMessageRepairChecks.openedSnapshot(EditMessageRepairChecks.java:158)
+	at com.nice.mm.runtime.EditMessageRepairChecks.main(EditMessageRepairChecks.java:320)

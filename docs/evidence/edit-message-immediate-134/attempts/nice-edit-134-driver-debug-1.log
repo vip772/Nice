@@ -1,0 +1,25 @@
+Note: scripts/fixtures/chatrecord/ChatRecordChecks.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS real input installer/template/statistics/bulk/native-write protection
+PASS seven variable colors, 20 color-only reloads, resume recovery and original-hint cleanup; JVM spans, not native pixels
+PASS native/fallback edit, prefix, first-original restore, quote/transfer and capacity refusal
+PASS actual edit menu ordering, item identity and native cleanup
+PASS 80 paired cycles, both enable/disable orders and managed resource release
+PASS 13 physical install failure points, exact handles/journal bounds, failed-unhook accounting and retry
+PASS all four direct Footer and three direct menu peer adapter contracts, both orders; peer business bodies are doubles
+PASS actual RuntimeFeatures/config bindings, account refresh, 20 statistics-on cycles, in-flight close/accounting/late isolation
+PASS 65536 exact contributions, overflow no partial publish and retry recovery
+PASS editor save/restore -> shared WCDB -> input statistics; native write/SQL bodies are explicit doubles
+PASS chat record production checks: 23125 assertions; platform/host/SQL are doubles
+PASS edit boundary: prefix
+PASS edit boundary: transfer-quote
+PASS edit boundary: cross-chat
+PASS edit boundary: typed-text
+PASS edit boundary: validation
+[Fatal Error] :1:389: Content is not allowed in trailing section.
+Exception in thread "main" org.xml.sax.SAXParseException; lineNumber: 1; columnNumber: 389; Content is not allowed in trailing section.
+	at java.xml/com.sun.org.apache.xerces.internal.parsers.DOMParser.parse(DOMParser.java:262)
+	at java.xml/com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderImpl.parse(DocumentBuilderImpl.java:342)
+	at com.nice.mm.runtime.EditMessageRepairChecks.xml(EditMessageRepairChecks.java:41)
+	at com.nice.mm.runtime.EditMessageRepairChecks.nestedXml(EditMessageRepairChecks.java:122)
+	at com.nice.mm.runtime.EditMessageRepairChecks.main(EditMessageRepairChecks.java:319)

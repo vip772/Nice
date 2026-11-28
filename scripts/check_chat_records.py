@@ -6,6 +6,7 @@ Android/WeChat/SQLite bodies are JVM doubles: not ART/UI/SQLite or performance a
 from pathlib import Path
 import argparse
 import ast
+import hashlib
 import json
 import os
 import subprocess
@@ -26,7 +27,7 @@ def prefix(path, stop):
     exec(compile(ast.Module(nodes, type_ignores=[]), str(path), 'exec'), ns)
     return ns
 
-def run(sdk, work):
+def run(sdk, work, repair_case=None):
     assert (sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file()
     forward = prefix(ROOT / 'scripts/check_forward.py', lambda n: isinstance(n, ast.FunctionDef) and n.name == 'run')
     floating = prefix(ROOT / 'scripts/check_immersive_first_chat.py', lambda n: isinstance(n, ast.FunctionDef) and n.name == 'sdk_inputs')
@@ -46,9 +47,11 @@ def run(sdk, work):
     drivers = [ROOT / 'scripts/fixtures/floating/FloatingInstallerChecks.java',
                ROOT / 'scripts/fixtures/floating/FloatingNavigationOwner.java',
                ROOT / 'scripts/fixtures/chatrecord/ChatRecordChecks.java',
+               ROOT / 'scripts/fixtures/chatrecord/EditMessageRepairChecks.java',
                ROOT / 'runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java',
                ROOT / 'runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java']
-    inputs = java + kotlin + drivers + [Path(__file__), ROOT / 'scripts/chat_record_fixtures.py']
+    sql_check = ROOT / 'scripts/check_edit_message_sql.py'
+    inputs = java + kotlin + drivers + [Path(__file__), ROOT / 'scripts/chat_record_fixtures.py', sql_check]
     inputs += list((ROOT / 'scripts/fixtures/chatrecord/platform').rglob('*.java'))
     before = {str(p.relative_to(ROOT)): p.read_bytes() for p in inputs}
     cp = ':'.join(map(str, [current, sdk, *deps]))
@@ -65,20 +68,30 @@ def run(sdk, work):
     cp = ':'.join(map(str, [platform, tests, current, sdk, Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *deps]))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(platform), *map(str, paths)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(tests), *map(str, drivers)], check=True)
-    subprocess.run(['java', '-ea', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
-                    '-Dnice.install.files=' + str(work / 'files'), '-cp', cp,
-                    'com.nice.mm.runtime.ChatRecordChecks'], check=True, timeout=150)
-    assert before == {str(p.relative_to(ROOT)): p.read_bytes() for p in inputs}, 'Inputs changed during regression'
+    suites = [('com.nice.mm.runtime.EditMessageRepairChecks', [repair_case])] if repair_case else [
+        ('com.nice.mm.runtime.ChatRecordChecks', []), ('com.nice.mm.runtime.EditMessageRepairChecks', [])]
+    for suite, arguments in suites:
+        subprocess.run(['java', '-ea', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+                        '-Dnice.install.files=' + str(work / 'files'), '-cp', cp,
+                        suite, *arguments], check=True, timeout=150)
+    subprocess.run(['python3', str(sql_check), '--output', str(work / 'preview-sql.json')], check=True)
+    after = {str(p.relative_to(ROOT)): p.read_bytes() for p in inputs}
+    changed = [name for name in before if before[name] != after[name]]
+    assert not changed, 'Inputs changed during regression: ' + ', '.join(changed)
     (work / 'inputs.json').write_text(json.dumps(list(before), indent=2) + '\n')
+    hashes = {name: hashlib.sha256(content).hexdigest() for name, content in before.items()}
+    (work / 'input-sha256.json').write_text(json.dumps(hashes, indent=2) + '\n')
+    print('PASS unchanged worktree inputs:', len(before), '; SHA256 manifest:', work / 'input-sha256.json', flush=True)
     print('PASS current input/edit installers and explicit host/platform doubles; not ART/UI/SQLite/performance', flush=True)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--work', type=Path)
+    parser.add_argument('--repair-case', help='Run one named local-edit repair regression only')
     args = parser.parse_args()
     if args.work:
-        run(args.sdk, args.work)
+        run(args.sdk, args.work, args.repair_case)
     else:
         with tempfile.TemporaryDirectory(prefix='nice-chat-record-') as temp:
-            run(args.sdk, Path(temp))
+            run(args.sdk, Path(temp), args.repair_case)
