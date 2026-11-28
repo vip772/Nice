@@ -1,0 +1,84 @@
+Excerpt only: scripts/check_payment_page_sdk.py exited 1.
+This older check also has unrelated stale local dependency errors; use check_home_bar_ui.py for final compilation.
+
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:3:37: error: unresolved reference 'BaseFeature'.
+import com.nice.mm.runtime.features.BaseFeature
+                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:4:28: error: unresolved reference 'core'.
+import com.nice.mm.runtime.core.FeatureContext
+                           ^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:5:28: error: unresolved reference 'ui'.
+import com.nice.mm.runtime.ui.FeatureSettingsProvider
+                           ^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:6:28: error: unresolved reference 'ui'.
+import com.nice.mm.runtime.ui.SimpleFeatureSettingsProvider
+                           ^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:8:33: error: unresolved reference 'BaseFeature'.
+class MemberStatisticsFeature : BaseFeature() {
+                                ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:11:37: error: unresolved reference 'FeatureContext'.
+    override fun isEnabled(context: FeatureContext) = true
+                                    ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:13:41: error: unresolved reference 'FeatureContext'.
+    override fun onFeatureInit(context: FeatureContext) {
+                                        ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:14:9: error: unresolved reference 'registerSettingsProvider'.
+        registerSettingsProvider(MemberStatisticsSettingsProvider())
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:17:44: error: unresolved reference 'FeatureContext'.
+    override fun onFeatureInstall(context: FeatureContext) {
+                                           ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:22:17: error: unresolved reference 'trackResource'.
+        context.trackResource(runtime)
+                ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:30:42: error: unresolved reference 'SimpleFeatureSettingsProvider'.
+class MemberStatisticsSettingsProvider : SimpleFeatureSettingsProvider(
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt:34:5: error: unresolved reference 'FeatureSettingsProvider'.
+    FeatureSettingsProvider.CATEGORY_PRACTICAL,
+    ^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:7:28: error: unresolved reference 'core'.
+import com.nice.mm.runtime.core.FeatureContext
+                           ^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:8:33: error: unresolved reference 'WeChatApis'.
+import com.nice.mm.runtime.host.WeChatApis
+                                ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:16:26: error: unresolved reference 'FeatureContext'.
+    private val context: FeatureContext,
+                         ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:34:23: error: unresolved reference 'WeChatApis'.
+        val current = WeChatApis.chatPage()?.currentTalker().orEmpty()
+                      ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:49:17: error: unresolved reference 'runAsyncTask'.
+        context.runAsyncTask {
+                ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:50:32: error: unresolved reference 'WeChatApis'.
+            val result = try { WeChatApis.contacts()?.getGroupMemberStatistics(current) }
+                               ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:55:50: error: unresolved reference 'male'.
+                    text = result?.let { "男 ${it.male} · 女 ${it.female} · 未知 ${it.unknown} · 好友 ${it.friends}" }
+                                                 ^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:55:65: error: unresolved reference 'female'.
+                    text = result?.let { "男 ${it.male} · 女 ${it.female} · 未知 ${it.unknown} · 好友 ${it.friends}" }
+                                                                ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:55:83: error: unresolved reference 'unknown'.
+                    text = result?.let { "男 ${it.male} · 女 ${it.female} · 未知 ${it.unknown} · 好友 ${it.friends}" }
+                                                                                  ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt:55:102: error: unresolved reference 'friends'.
+                    text = result?.let { "男 ${it.male} · 女 ${it.female} · 未知 ${it.unknown} · 好友 ${it.friends}" }
+                                                                                                     ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsSurface.kt:9:28: error: unresolved reference 'ui'.
+import com.nice.mm.runtime.ui.components.NiceTheme
+                           ^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsSurface.kt:13:5: error: unresolved reference 'NiceTheme'.
+    NiceTheme {
+    ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsSurface.kt:14:9: error: @Composable invocations can only happen from the context of a @Composable function
+        Surface(
+        ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsSurface.kt:15:35: error: @Composable invocations can only happen from the context of a @Composable function
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
+                                  ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsSurface.kt:16:35: error: @Composable invocations can only happen from the context of a @Composable function
+            shape = MaterialTheme.shapes.small,
+                                  ^^^^^^

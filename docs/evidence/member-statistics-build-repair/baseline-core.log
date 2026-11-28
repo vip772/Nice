@@ -1,0 +1,8 @@
+Exception in thread "main" java.lang.ExceptionInInitializerError
+	at com.nice.mm.core.config.ConfigSchema.standard(ConfigSchema.java:23)
+	at com.nice.mm.core.UiFoundationChecks.main(UiFoundationChecks.java:15)
+Caused by: java.lang.IllegalArgumentException: Declared runtime envelope exceeded
+	at com.nice.mm.core.feature.FeatureResourcePlan.requireTotal(FeatureResourcePlan.java:38)
+	at com.nice.mm.core.feature.FeatureResourcePlan.<init>(FeatureResourcePlan.java:31)
+	at com.nice.mm.core.feature.FeatureDefinitions.<clinit>(FeatureDefinitions.java:192)
+	... 2 more

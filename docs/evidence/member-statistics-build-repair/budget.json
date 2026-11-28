@@ -1,0 +1,45 @@
+{
+  "units": "bytes for cacheBytes/maxCacheBytes; counts otherwise; declarations not measured RAM",
+  "beforeUnboundDraft": {
+    "features": 41,
+    "modifyingTargets": 439,
+    "handles": 1108,
+    "ownedHandles": 441,
+    "observations": 32,
+    "taskSlots": 70,
+    "cacheEntries": 21808,
+    "cacheBytes": 502366208,
+    "capabilityLeases": 51,
+    "afterTargets": 219,
+    "scopedTargets": 4,
+    "maxCacheBytes": 502267904
+  },
+  "afterRestored": {
+    "features": 40,
+    "modifyingTargets": 439,
+    "handles": 1104,
+    "ownedHandles": 438,
+    "observations": 32,
+    "taskSlots": 64,
+    "cacheEntries": 21798,
+    "cacheBytes": 501841920,
+    "capabilityLeases": 50,
+    "afterTargets": 219,
+    "scopedTargets": 4,
+    "maxCacheBytes": 502267904
+  },
+  "removedDraftDeclaration": {
+    "features": 1,
+    "modifyingTargets": 0,
+    "handles": 4,
+    "ownedHandles": 3,
+    "observations": 0,
+    "taskSlots": 6,
+    "cacheEntries": 10,
+    "cacheBytes": 524288,
+    "capabilityLeases": 1,
+    "afterTargets": 0,
+    "scopedTargets": 0,
+    "maxCacheBytes": 0
+  }
+}

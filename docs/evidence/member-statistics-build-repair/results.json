@@ -1,0 +1,112 @@
+{
+  "status": "local-validation-passed",
+  "baselineHead": "b2dd4f0905fc5658753281eed096c714906faddf",
+  "branch": "dev",
+  "fix": "Restore existing production feature set; preserve unfinished member-statistics sources as a draft, not an implemented feature.",
+  "checks": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "log": "project.log",
+      "logSha256": "cebb03bedd3246e7cae2e46c45fdd7ab93e4f029f25ad0197f89021ff25fd80c"
+    },
+    {
+      "name": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--report-dir",
+        "/root/workspace/nice-build-repair-124897493908/sdk-report",
+        "--classes-dir",
+        "/root/workspace/nice-build-repair-124897493908/sdk"
+      ],
+      "exitCode": 0,
+      "log": "sdk.log",
+      "logSha256": "b7cca49adc4bc52e921c633fde3ac3d6353e1cf840aaa9efce9d38e9e80c9050"
+    },
+    {
+      "name": "status",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py",
+        "--json-jar",
+        "/tmp/join-json-20240303.jar"
+      ],
+      "exitCode": 0,
+      "log": "status.log",
+      "logSha256": "da8d73cf15a305dda777d77b3d86761c19a3970f6cd03f51fe5ce636b470bb17"
+    },
+    {
+      "name": "resources",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_runtime.py",
+        "--suite",
+        "resources",
+        "--work",
+        "/root/workspace/nice-build-repair-124897493908/resources"
+      ],
+      "exitCode": 0,
+      "log": "resources.log",
+      "logSha256": "d677e2da9a58f809f5615bed704b7581e3de9e6bd6ee3e37bdcf045be25084a7"
+    }
+  ],
+  "bindingRegression": {
+    "includedIn": "project",
+    "realRuntimeFeatures": true,
+    "defaultOffAndHomeBarOrder": "passed",
+    "missingAndExtraBindings": "rejected"
+  },
+  "fullSdk": {
+    "returncode": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0,
+    "content_target_verified": true,
+    "input_count": 825,
+    "changed_inputs": [],
+    "dependency_count": 80,
+    "duplicate_classes": 0,
+    "gradle": false,
+    "apk": false,
+    "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+  },
+  "inputStability": {
+    "count": 827,
+    "changedInputs": [],
+    "snapshot": "final-inputs.json"
+  },
+  "productionRestoration": {
+    "referenceCommit": "93e96aa7464f034494cda2deddb290b7e81287cd",
+    "trackedProductionFiles": 855,
+    "missing": [],
+    "extra": [],
+    "changed": [],
+    "draftsPreserved": 4
+  },
+  "resourceBudget": "budget.json",
+  "historicalFailures": {
+    "projectExitCode": 1,
+    "coreCompileExitCode": 0,
+    "coreInitializationExitCode": 1,
+    "legacyPageSdkExitCode": 1,
+    "legacyPageSdkNote": "Outdated dependency classpath has additional errors; retained statistics excerpt only; final compiler uses current dependency resolver."
+  },
+  "git": {
+    "snapshot": "before authorized commit and push",
+    "commitAndPushAuthorized": true,
+    "intendedBranch": "dev",
+    "stagedAtValidation": false,
+    "commitAndRemoteVerification": "reported after actual Git execution in the conversation"
+  },
+  "boundaries": {
+    "gradleOrApkBuild": false,
+    "ciPolling": false,
+    "phoneOperation": false,
+    "statisticsFeature": "unfinished draft; unavailable",
+    "androidLintR8ArtRealDisplayLongTermPerformance": "pending"
+  }
+}

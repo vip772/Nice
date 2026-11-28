@@ -1,0 +1,2 @@
+PASS real HomeBarRenderResources/ResourceBudget: exact byte/entry limits, byte-refusal entry rollback, other-owner isolation, zero/negative/overflow refusal, pending disposal keeps all charge, retry/closed admission, idempotent release and 20 zero-residue generations
+PASS home-bar production budget/owner regressions; source hashes retained; explicit JVM host/platform boundaries

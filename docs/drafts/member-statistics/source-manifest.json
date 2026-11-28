@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "b2dd4f0905fc5658753281eed096c714906faddf",
+  "files": [
+    {
+      "originalPath": "core/src/main/java/com/nice/mm/core/feature/MemberStatisticsSettings.java",
+      "draftPath": "docs/drafts/member-statistics/MemberStatisticsSettings.java.txt",
+      "sha256": "3adb0e6061f85f6b8d61e69ca3a19e7d172d3f4307cb227d981aeeed2f6b8249",
+      "reviewSha256": "fa296b43b0433790e5ba365ff0a68cad7fdd04a5f3e200559a3499b8ef204b2f"
+    },
+    {
+      "originalPath": "runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsFeature.kt",
+      "draftPath": "docs/drafts/member-statistics/MemberStatisticsFeature.kt.txt",
+      "sha256": "bd0e8cab30a6017467e5232e4bea426fd5b85f146163f10d5d52daeb706323e9",
+      "reviewSha256": "467530d3a00ec0bd4cc59a0c8be6cbacf0794b8e734f4b258380c03339187d6d"
+    },
+    {
+      "originalPath": "runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsRuntime.kt",
+      "draftPath": "docs/drafts/member-statistics/MemberStatisticsRuntime.kt.txt",
+      "sha256": "e48e010e7dd65f99aa11cc7a2e4b3538583fbf174531ec9cfac7fff0466286e2",
+      "reviewSha256": "73830c02be8190744c70ef48e269f746ed72733c59bab100d7bde0a043b4835a"
+    },
+    {
+      "originalPath": "runtime/src/main/java/com/nice/mm/runtime/features/floating/memberstatistics/MemberStatisticsSurface.kt",
+      "draftPath": "docs/drafts/member-statistics/MemberStatisticsSurface.kt.txt",
+      "sha256": "7e1709a9cbac038d458833d5d70adac5d35138259947d142a4725cb3aa971a67",
+      "reviewSha256": "7e1709a9cbac038d458833d5d70adac5d35138259947d142a4725cb3aa971a67"
+    }
+  ],
+  "sourceArchive": "source-originals.zip",
+  "reviewCopyNormalization": "Review text strips trailing whitespace only; exact original bytes remain in sourceArchive under originalPath.",
+  "archiveSha256": "fcc7700f0f5914ad87c6562d433582e900158f3736ce5d1a570048ca253e06c9"
+}

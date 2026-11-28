@@ -22,7 +22,7 @@ internal class MemberStatisticsRuntime(
     private var room = ""
     private var closed = false
     private var text: String? = null
-    
+
     private val detach = object : View.OnAttachStateChangeListener {
         override fun onViewAttachedToWindow(view: View) = Unit
         override fun onViewDetachedFromWindow(view: View) { if (header.get() === view) reset() }
@@ -30,7 +30,7 @@ internal class MemberStatisticsRuntime(
 
     fun bind(view: ViewGroup, enabled: Boolean): String? {
         if (closed || !enabled) return null
-        
+
         val current = WeChatApis.chatPage()?.currentTalker().orEmpty()
         if (!current.endsWith("@chatroom") && !current.endsWith("@im.chatroom")) {
             reset()
@@ -38,18 +38,18 @@ internal class MemberStatisticsRuntime(
         }
 
         if (room == current && header.get() === view) return text
-        
+
         reset()
         room = current
         header = WeakReference(view)
         view.addOnAttachStateChangeListener(detach)
         text = "统计中..."
-        
+
         // Use FeatureContext to manage the task, replacing raw ThreadPoolExecutor
         context.runAsyncTask {
             val result = try { WeChatApis.contacts()?.getGroupMemberStatistics(current) }
             catch (e: Throwable) { null }
-            
+
             main.post {
                 if (!closed && room == current) {
                     text = result?.let { "男 ${it.male} · 女 ${it.female} · 未知 ${it.unknown} · 好友 ${it.friends}" }

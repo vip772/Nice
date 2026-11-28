@@ -15,7 +15,7 @@ class MemberStatisticsFeature : BaseFeature() {
     }
 
     override fun onFeatureInstall(context: FeatureContext) {
-        val runtime = MemberStatisticsRuntime(context) { 
+        val runtime = MemberStatisticsRuntime(context) {
             // In a real implementation, we would bridge this to the header decoration logic
             // For now, we register the runtime in the feature context for the UI layer to access
         }
