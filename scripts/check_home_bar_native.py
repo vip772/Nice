@@ -30,6 +30,7 @@ INPUTS = {
     "conversation_list": "smali_classes16/com/tencent/mm/ui/conversation/ConversationListView.smali",
     "conversation_recycler": "smali_classes16/com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.smali",
     "recycler_scroll_listener": "smali_classes16/po5/y.smali",
+    "recycler_base": "smali_classes17/androidx/recyclerview/widget/RecyclerView.smali",
 }
 
 
@@ -171,6 +172,14 @@ def check_member_contracts(decoded: Path, sources: dict[str, str]) -> list[dict[
                              ("onScrollStateChanged", "(Landroidx/recyclerview/widget/RecyclerView;I)V")):
         method("recycler_scroll_listener", name, descriptor)
     method("conversation_recycler", "getFirstVisiblePosition", "()I")
+    getter = method("recycler_base", "getScrollState", "()I")
+    setter = method("recycler_base", "setScrollState", "(I)V")
+    state_field = "Landroidx/recyclerview/widget/RecyclerView;->T:I"
+    listener = "->onScrollStateChanged(Landroidx/recyclerview/widget/RecyclerView;I)V"
+    state_write = setter.find("iput p1, p0, " + state_field)
+    require("iget v0, p0, " + state_field in getter and "return v0" in getter and
+            0 <= state_write < setter.find(listener),
+            "RecyclerView must write the live scroll state before dispatching listeners")
     return contracts
 
 

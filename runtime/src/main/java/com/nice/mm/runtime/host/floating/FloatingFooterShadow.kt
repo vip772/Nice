@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
@@ -35,8 +36,8 @@ import kotlin.math.roundToInt
  *
  * visibleHeightPx is the actual TOP-ANCHORED outline height in card-local pixels. The
  * below-panel owner must pass its clipped input-row height, not the full Footer height.
- * Eight cached soft-edge layers exclude the ENTIRE card rectangle, including transparent
- * rounded corners. Neither native layout/background/alpha/touch nor elevation is changed.
+ * Eight cached soft-edge layers exclude the actual rounded card fill. Neither native
+ * layout/background/alpha/touch nor elevation is changed.
  */
 internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
     private var host = WeakReference<ViewGroup>(null)
@@ -45,6 +46,7 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
     private var closed = false
     private var renderVisible = false
     private val cardRect = RectF()
+    private val cardShape = Path()
     private val clipRect = RectF()
     private val clipScratch = Rect()
     private val layers = Array(LAYERS) { RectF() }
@@ -114,6 +116,8 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
             // Invalidate the old bounds as well as the new; overlays forward damage to host.
             if (installed) invalidateSelf()
             cardRect.set(left, top, right, bottom)
+            cardShape.rewind()
+            cardShape.addRoundRect(cardRect, radius, radius, Path.Direction.CW)
             corner = radius
             elevation = elevationPx
             for (index in 0 until LAYERS) {
@@ -230,7 +234,7 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
         val saved = canvas.save()
         try {
             if (!canvas.clipRect(clipRect.left, clipRect.top, clipRect.right, clipRect.bottom)) return
-            if (!canvas.clipOutRect(cardRect.left, cardRect.top, cardRect.right, cardRect.bottom)) return
+            if (!canvas.clipOutPath(cardShape)) return
             for (index in 0 until LAYERS) canvas.drawRoundRect(layers[index], radii[index], radii[index], paints[index])
         } finally {
             canvas.restoreToCount(saved)

@@ -22,6 +22,32 @@ internal fun floatingChromeColor(original: Int, colors: MonetUiTheme.Colors?): I
     return colors?.color(Role.SURFACE, fallback) ?: fallback
 }
 
+/** One published fill per live chat layout. The footer has no dependency on header activation. */
+internal object FloatingChromeFill {
+    private data class Fill(val owner: Any, val color: Int)
+    private val fills = FloatingHeaderWeakState<View, Fill>(limit = 32)
+
+    fun publish(owner: Any, layout: View, color: Int?) {
+        if (color == null || (color ushr 24) == 0) {
+            remove(owner, layout)
+            return
+        }
+        val current = fills[layout]
+        if (current?.owner === owner && current.color == color) return
+        fills[layout] = Fill(owner, color)
+    }
+
+    fun color(layout: View?): Int? = layout?.let { fills[it]?.color }
+
+    fun remove(owner: Any, layout: View) {
+        if (fills[layout]?.owner === owner) fills.remove(layout)
+    }
+
+    fun remove(owner: Any) {
+        for (layout in fills.keys.toList()) remove(owner, layout)
+    }
+}
+
 /** The mutation ledger owns restoration and Monet handoff; this is only a style cache. */
 internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLedger) {
     private val applied = FloatingHeaderWeakState<View, GradientDrawable>(weakValues = true)
@@ -41,6 +67,14 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
             }
         }
         applySurface(view, cornerRadiusDp, floatingChromeColor(base, MonetUiTheme.current(view.context)), dark)
+    }
+
+    fun displayedFill(view: View): Int? {
+        if (view.backgroundTintList != null) return null
+        val background = view.background ?: return null
+        if (background.colorFilter != null) return null
+        if (background === applied[view]) return styles[view]?.color
+        return if (background.javaClass == ColorDrawable::class.java) (background as ColorDrawable).color else null
     }
 
     fun applyDarkSurface(view: View, cornerRadiusDp: Int) {

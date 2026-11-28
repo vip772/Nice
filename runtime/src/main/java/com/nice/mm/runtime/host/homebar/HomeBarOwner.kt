@@ -152,13 +152,9 @@ class HomeBarOwner private constructor(
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.argument(0) as? View
                 val dy = call.argument(2) as Int
-                if (list != null && dy != 0) homeSession(list)?.recyclerScrolled(list, dy)
-            }
-        }
-        after(targets.recyclerState) { call ->
-            if (appearance.floating() && appearance.autoHide()) {
-                val list = call.argument(0) as? View
-                if (list != null) homeSession(list)?.scrollState(list, call.argument(1) as Int == 1)
+                if (list != null && dy != 0) homeSession(list)?.let { session ->
+                    if (targets.recyclerCurrentState.invoke(list) == RECYCLER_DRAGGING) session.recyclerScrolled(dy)
+                }
             }
         }
         NativeFrostHandoff.install(context, targets.frostEnabledGetter, targets.frostEnabledSetter)
@@ -215,7 +211,18 @@ class HomeBarOwner private constructor(
         return WindowSession(mainTab).also { windows[mainTab] = it }
     }
     private fun homeSession(view: View?): WindowSession? {
-        val activity = view?.let(::activityOf) ?: return null
+        if (view == null) return null
+        // Pager ancestry is authoritative when the native inflater uses a wrapped context.
+        for (session in windows.values) {
+            val pager = session.pager ?: continue
+            var node = view.parent as? View
+            var depth = 0
+            while (node != null && depth++ < 48) {
+                if (node === pager) return session.takeIf { it.active() && it.selected == 0 }
+                node = node.parent as? View
+            }
+        }
+        val activity = activityOf(view) ?: return null
         return windows.values.firstOrNull {
             it.active() && it.activity === activity && it.selected == it.pages.indexOf(0)
         }
@@ -432,9 +439,7 @@ class HomeBarOwner private constructor(
             scrollPosition = if (first == null) -1 else list.firstVisiblePosition
             scrollTop = first?.top ?: 0
         }
-        fun recyclerScrolled(list: View, dy: Int) {
-            if (draggingList?.get() === list) publishScrollVisibility(dy > 0)
-        }
+        fun recyclerScrolled(dy: Int) = publishScrollVisibility(dy > 0)
         fun resetScroll() {
             scrollHidden = false
             draggingList = null

@@ -54,6 +54,7 @@ internal class FloatingChatHeader(
 ) : DeferredCleanup {
     private val mutations = FloatingMutationLedger(context, 512)
     private val visuals = FloatingChatCardVisuals(mutations)
+    private val fillOwner = Any()
     private val main = Handler(Looper.getMainLooper())
     private var cleanupQueued = false
     private var reported = false
@@ -978,6 +979,7 @@ internal class FloatingChatHeader(
         if (headerLayoutStyle == HeaderLayoutStyle.INTEGRATED) {
             removeSeparatedHeader(layout)
             applyCardStyle(header)
+            FloatingChromeFill.publish(fillOwner, layout, visuals.displayedFill(header))
         } else {
             applySeparatedHeaderStyle(layout, header)
         }
@@ -1011,6 +1013,7 @@ internal class FloatingChatHeader(
             if (separatedHeaderWarned.put(layout, true) == null) {
             }
             applyCardStyle(header)
+            FloatingChromeFill.publish(fillOwner, layout, visuals.displayedFill(header))
             return
         }
         neutralizeSeparatedHeader(state)
@@ -1331,6 +1334,7 @@ internal class FloatingChatHeader(
         )
         if (titleCard.right <= titleCard.left) titleCard.setEmpty()
 
+        val surface = separatedSurfaceColor(state)
         state.decoration.update(
             left = leftCard,
             title = titleCard,
@@ -1338,10 +1342,11 @@ internal class FloatingChatHeader(
             offset = shadowPadding.toFloat(),
             titleRadius = cornerRadiusDp * density,
             elevationPx = elevationPx,
-            surfaceColor = separatedSurfaceColor(state),
+            surfaceColor = surface,
             darkMode = state.root.context.isDarkMode,
             density = density,
         )
+        FloatingChromeFill.publish(fillOwner, state.layout, surface)
     }
 
     private fun separatedSurfaceColor(state: SeparatedHeaderState): Int =
@@ -1435,6 +1440,7 @@ internal class FloatingChatHeader(
     }
 
     private fun disposeSeparatedHeader(state: SeparatedHeaderState, restoreVisuals: Boolean) {
+        FloatingChromeFill.remove(fillOwner, state.layout)
         state.layoutListeners.forEach { (view, listener) ->
             view.removeOnLayoutChangeListener(listener)
         }
@@ -2603,6 +2609,7 @@ internal class FloatingChatHeader(
     }
 
     private fun disposeTracker(layout: View) {
+        FloatingChromeFill.remove(fillOwner, layout)
         removeSeparatedHeader(layout)
         statusBarPreDraws[layout]?.let { listener ->
             val observer = statusBarObservers[layout]?.get()
@@ -2720,6 +2727,7 @@ internal class FloatingChatHeader(
 
     /** Failure in one release never discards other records or marks cleanup complete. */
     private fun cleanup() {
+        FloatingChromeFill.remove(fillOwner)
         var failed = false
         fun release(action: () -> Unit) { try { action() } catch (_: Throwable) { failed = true } }
         if (!cleanupFinished) {

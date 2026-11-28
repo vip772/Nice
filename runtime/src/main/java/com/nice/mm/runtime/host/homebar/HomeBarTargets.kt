@@ -172,6 +172,7 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
     val listState = method(listType, "onScrollStateChanged", Void.TYPE, AbsListView::class.java, Integer.TYPE)
 
     private val recyclerType = type("androidx.recyclerview.widget.RecyclerView")
+    val recyclerCurrentState = method(recyclerType, "getScrollState", Integer.TYPE)
     private val recyclerScrollListener = type("po5.y")
     val recyclerScroll = method(
         recyclerScrollListener,
@@ -181,7 +182,6 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
         Integer.TYPE,
         Integer.TYPE,
     )
-    val recyclerState = method(recyclerScrollListener, "onScrollStateChanged", Void.TYPE, recyclerType, Integer.TYPE)
 
     fun mainTab(activity: Activity): Any? = if (launcherType.isInstance(activity))
         launcherHome.invoke(activity)?.let { homeMainTab.invoke(it) } else null

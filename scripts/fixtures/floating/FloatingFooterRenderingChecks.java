@@ -414,7 +414,32 @@ public final class FloatingFooterRenderingChecks {
         System.out.println("PASS above-panel geometry after a native layout-parameter replacement without another layout");
     }
 
+    private static void followPublishedHeader() throws Exception {
+        var fills = com.nice.mm.runtime.host.floating.FloatingChromeFill.INSTANCE;
+        for (boolean above : new boolean[]{false, true}) try (Session session = new Session(above)) {
+            Tree tree = new Tree(false); tree.above = above; tree.attach();
+            Tree peer = new Tree(false); peer.above = above; peer.attach();
+            Object owner = new Object(), peerOwner = new Object();
+            main(() -> {
+                fills.publish(owner, tree.layout, 0xffeedacd);
+                fills.publish(peerOwner, peer.layout, 0xffd0e0f0);
+            });
+            try {
+                tree.frame(); peer.frame();
+                check(((ColorDrawable) tree.input.getBackground()).getColor() == 0xffeedacd &&
+                    ((ColorDrawable) peer.input.getBackground()).getColor() == 0xffd0e0f0,
+                    "Each composer draws the exact actual title RGB from its own chat layout");
+                main(() -> fills.remove(owner));
+                tree.frame(); peer.frame();
+                check(tree.input.getBackground() == tree.inputNative &&
+                    ((ColorDrawable) peer.input.getBackground()).getColor() == 0xffd0e0f0,
+                    "Header close returns the original fill without affecting a peer layout");
+            } finally { main(() -> { fills.remove(owner); fills.remove(peerOwner); }); }
+        }
+        System.out.println("PASS composer exact title fill, both panel modes and isolation across live chat layouts");
+    }
+
     public static void main(String[] args) throws Exception {
-        inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

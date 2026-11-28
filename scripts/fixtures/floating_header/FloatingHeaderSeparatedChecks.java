@@ -312,6 +312,8 @@ public final class FloatingHeaderSeparatedChecks {
                     check((Integer) field(state, "surfaceColor") == nativeColor, "Every entry saves native baseline after handoff, even first themed entry");
                     Object decoration = field(state, "decoration");
                     check((Integer) field(decoration, "surfaceColor") == themed, "Every split entry renders current Monet color independently of restored native pixels");
+                    var fills = com.nice.mm.runtime.host.floating.FloatingChromeFill.INSTANCE;
+                    check(Objects.equals(fills.color(tree.layout), themed), "The consumer receives the actual rendered title fill, including non-default sampled colors");
                     Canvas canvas = new Canvas(); main(() -> call(decoration, "onDraw", canvas));
                     check(Collections.frequency(canvas.fills, themed) == 6, "Production onDraw submits three shadow fills and three card fills in current palette");
                     // Native detach/re-entry follows registered listeners; no private refresh call.

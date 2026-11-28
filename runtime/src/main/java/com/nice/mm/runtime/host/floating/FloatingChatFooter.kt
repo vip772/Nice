@@ -436,8 +436,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             ensureCard(state, CARD_EMOJI, emoji)
         }
         val colors = MonetUiTheme.current(footer.context)
+        val headerFill = FloatingChromeFill.color(state.layout.get())
         for (card in state.cards) {
-            if (panelAbove || card.kind != CARD_INPUT || input == null) refreshCardColor(card, colors)
+            if (panelAbove || card.kind != CARD_INPUT || input == null) refreshCardColor(card, colors, headerFill)
             if (card.kind != CARD_FILL) refreshCardShadow(state, card)
         }
     }
@@ -524,7 +525,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         }
     }
 
-    private fun refreshCardColor(card: FooterCard, colors: MonetUiTheme.Colors?) {
+    private fun refreshCardColor(card: FooterCard, colors: MonetUiTheme.Colors?, headerFill: Int?) {
         val view = card.view.get() ?: return
         preserveNativeCardWrite(card)
         var current = MonetSurfaceHandoff.logicalBackground(view)
@@ -544,9 +545,11 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             card.appliedAlpha = current?.alpha ?: 255
             card.captured = true
         }
-        val mapped = if (card.kind == CARD_INPUT || card.kind == CARD_FILL)
-            floatingChromeColor(card.nativeColor, colors)
-        else colors?.nativeBackgroundColor(card.nativeColor) ?: card.nativeColor
+        val mapped = if (card.kind == CARD_INPUT || card.kind == CARD_FILL) {
+            if (headerFill != null && card.nativeColor ushr 24 != 0)
+                (card.nativeColor and 0xff000000.toInt()) or (headerFill and 0x00ffffff)
+            else floatingChromeColor(card.nativeColor, colors)
+        } else colors?.nativeBackgroundColor(card.nativeColor) ?: card.nativeColor
         if (mapped == card.appliedColor && current === card.applied.get()) return
         val original = card.native.get() ?: return
         val next = if (mapped == card.nativeColor) original else {

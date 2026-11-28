@@ -3,6 +3,7 @@ package com.nice.mm.runtime;
 import android.app.Activity;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
@@ -66,23 +67,26 @@ public final class FloatingFooterShadowChecks {
     private static final class Commands extends Canvas {
         int saves, restores, clips, rectClips, throwAt = -1;
         float left, top, right, bottom, outerLeft, outerTop, outerRight, outerBottom;
+        Ring fill;
         final List<Ring> rings = new ArrayList<>();
         @Override public int save() { saves++; return saves; }
         @Override public boolean clipRect(float l, float t, float r, float b) {
             rectClips++; outerLeft=l; outerTop=t; outerRight=r; outerBottom=b; return l<r && t<b;
         }
-        @Override public boolean clipOutRect(float l, float t, float r, float b) {
-            clips++; left = l; top = t; right = r; bottom = b; return true;
+        @Override public boolean clipOutPath(Path path) {
+            clips++; left = path.rect.left; top = path.rect.top; right = path.rect.right; bottom = path.rect.bottom;
+            fill = new Ring(left, top, right, bottom, path.radius, path.radius, 255);
+            return true;
         }
         @Override public void drawRoundRect(RectF rect, float rx, float ry, Paint paint) {
-            check(clips == 1, "Entire card rectangle is excluded before every layer");
+            check(clips == 1, "The rounded card fill is excluded before every layer");
             if (rings.size() == throwAt) throw new IllegalStateException("Explicit drawing failure fixture");
             rings.add(new Ring(rect.left, rect.top, rect.right, rect.bottom, rx, ry, paint.getAlpha()));
         }
         @Override public void restoreToCount(int count) { restores++; check(count == saves, "Restore exact Canvas save boundary"); }
         int coverage(float x, float y) {
             if (rectClips > 0 && (x < outerLeft || x >= outerRight || y < outerTop || y >= outerBottom)) return 0;
-            if (clips > 0 && x >= left && x < right && y >= top && y < bottom) return 0;
+            if (fill != null && fill.contains(x, y)) return 0;
             int value = 0;
             for (Ring ring : rings) if (ring.contains(x, y)) value += ring.alpha;
             return value;
@@ -122,8 +126,11 @@ public final class FloatingFooterShadowChecks {
                 "Fixed eight primitive layers are available on every supported API");
             near(small.left, 20f, "Card clip left"); near(small.top, 40f, "Card clip top");
             near(small.right, 220f, "Card clip right"); near(small.bottom, 140f, "Card clip bottom");
-            for (float[] point : new float[][]{{20.01f,40.01f},{219.99f,40.01f},{20.01f,139.99f},{219.99f,139.99f},{120f,90f}})
-                check(small.coverage(point[0], point[1]) == 0, "Transparent rounded corner and whole interior receive no shadow");
+            check(small.coverage(120f, 90f) == 0, "Rounded fill receives no shadow");
+            check(small.fill.rx == 24f, "The shadow exclusion uses the actual corner radius");
+            for (float[] point : new float[][]{{25f,48f},{214f,48f},{25f,132f},{214f,132f}})
+                check(!small.fill.contains(point[0], point[1]), "The exclusion does not cut a rectangular corner");
+            check(small.coverage(25f, 48f) > 0 || small.coverage(25f, 132f) > 0, "Shadow can reach the transparent region along a curved edge");
             check(small.coverage(120f, 141f) > 0, "Nonzero slider preserves an actual exterior shadow band");
             float smallLeft = small.rings.get(0).left();
             shadow.update(tree.card, tree.host, 24f, 16f); Commands large = draw(shadow);
@@ -133,7 +140,7 @@ public final class FloatingFooterShadowChecks {
             check(draw(shadow).rings.isEmpty(), "Zero slider produces no shadow commands");
             shadow.close(); check(shadow.cleanupComplete() && contents(tree.host).isEmpty(), "Final close releases the sole overlay");
         }
-        System.out.println("PASS footer shadow: API26/36 eight cached layers, all four rectangle corners excluded, exterior gradient and live slider expansion/zero");
+        System.out.println("PASS footer shadow: API26/36 eight cached layers, rounded inner edge, exterior gradient and live slider expansion/zero");
     }
     private static void alphaVisibilityAndGeometry() throws Exception {
         Tree tree = new Tree(); FloatingFooterShadow shadow = new FloatingFooterShadow();
@@ -241,7 +248,9 @@ public final class FloatingFooterShadowChecks {
         cropped.update(below.card,below.host,24f,8f,36);Commands row=draw(cropped);
         near(row.bottom,76f,"Below mode uses actual clipped top-anchored card height");
         near(row.rings.get(0).bottom(),86.8f,"Below shadow follows cropped outline, not full Footer bottom");
-        check(row.coverage(20.01f,75.99f)==0 && row.coverage(219.99f,75.99f)==0,"Both cropped bottom transparent corners stay excluded");
+        near(row.fill.rx, 18f, "Cropped outline clamps the corner radius to half the visible height");
+        check(row.coverage(120f,75.99f)==0 && !row.fill.contains(20.01f,75.99f) && !row.fill.contains(219.99f,75.99f),
+            "Clipped row excludes its actual fill, not the transparent corner area");
         check(row.coverage(120f,77f)>0,"Below cropped row retains a real external shadow");
         cropped.update(below.card,below.host,24f,8f,0);check(draw(cropped).rings.isEmpty(),"Zero visible outline height produces no shadow");
         cropped.update(below.card,below.host,24f,8f,1000);near(draw(cropped).bottom,140f,"Oversized explicit height clamps to physical View");
@@ -319,7 +328,7 @@ public final class FloatingFooterShadowChecks {
         Commands small = draw(shadow);
         check(small.coverage(18f, 90f) > 0 && small.coverage(120f, 145f) > 0,
             "External input shadow reaches outside native wrapper clipChildren bounds");
-        check(small.coverage(20.1f, 40.1f) == 0, "Native wrapper bypass never paints over a rounded corner");
+        check(small.coverage(120f, 42f) == 0, "Native wrapper bypass never paints over the rounded fill");
         shadow.close();
         check(contents(tree.host).isEmpty(), "Above-card shadow closes to zero overlays");
     }
