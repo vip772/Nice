@@ -853,7 +853,6 @@ public final class HomeBarRuntimeChecks {
                     "onScroll", android.widget.AbsListView.class, int.class, int.class, int.class);
             onMain(() -> {
                 invokeNative(listState, list, new Object[] {list, 1});
-                invokeNative(listScroll, list, new Object[] {list, 0, 1, 10});
                 invokeNative(listScroll, list, new Object[] {list, 1, 1, 10});
             });
             check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
@@ -869,14 +868,24 @@ public final class HomeBarRuntimeChecks {
             Method recyclerState = po5.y.class.getDeclaredMethod("onScrollStateChanged",
                     androidx.recyclerview.widget.RecyclerView.class, int.class);
             onMain(() -> {
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 30, 0});
+                check(!rendererA.state.scrollHidden(), "Zero vertical motion does not hide the bar");
                 invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 1});
-                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
-                recycler.first(1);
-                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 0});
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 30});
             });
             check(rendererA.state.scrollHidden() && !rendererB.state.scrollHidden(),
                     "Recycler callbacks are attributed to their view Activity, not current window focus");
             // These production hooks observe conversation lists only, never contacts/discover.
+            onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, -30}));
+            check(!rendererA.state.scrollHidden(), "Reverse drag restores the bar without an item-position change");
+            onMain(() -> {
+                invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 2});
+                invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 30});
+            });
+            check(!rendererA.state.scrollHidden(), "Settling cannot undo the last touch direction");
+            onMain(() -> invokeNative(recyclerState, recyclerOwner, new Object[] {recycler, 0}));
+            onMain(() -> invokeNative(recyclerScroll, recyclerOwner, new Object[] {recycler, 0, 30}));
+            check(!rendererA.state.scrollHidden(), "Programmatic movement while idle does not hide the bar");
             // Visibility callbacks from inactive conversation pages must not hide those tabs.
             for (int page : new int[] {1, 2}) {
                 scrollNativePage(tabA, page);

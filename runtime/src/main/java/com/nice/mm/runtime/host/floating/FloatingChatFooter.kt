@@ -317,17 +317,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var bubbleApplied = Int.MIN_VALUE
         var lastIme = Int.MIN_VALUE
         var lastNav = Int.MIN_VALUE
-        var lastTranslation = Float.NaN
+        var lastVisibleHeight = -1
         var lastContentBottom = Float.NaN
         var lastCardTop = Float.NaN
         var input = WeakReference<View>(null)
         var emoji = WeakReference<View>(null)
-        // Above: input/app/emoji cards. Below retains the existing clipped Footer card.
+        // Above: input/app/emoji. Below: Footer outline and the actual bl8 fill.
         val cards = ArrayList<FooterCard>(3)
         val outline = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                val offscreen = if (panelAbove) 0 else ((panel.get()?.height ?: 0) + view.translationY).toInt().coerceAtLeast(0)
-                outline.setRoundRect(0, 0, view.width, (view.height - offscreen).coerceAtLeast(1), corner * view.resources.displayMetrics.density)
+                outline.setRoundRect(0, 0, view.width, visibleCardHeight(this@FooterState, view), corner * view.resources.displayMetrics.density)
                 // Keep native clipping/Z, but never project a platform shadow into the
                 // transparent rounded corners. The owned overlay draws only outside bounds.
                 outline.alpha = 0f
@@ -363,11 +362,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         unobserve(state)
         state.scroll = WeakReference(footer.parent as? View)
         state.panel = WeakReference(unique(footer) { targets.panel.isInstance(it) })
-        // Above mode leaves only input chrome in bl8 after Bottom moves out. Below
-        // mode retains the original Footer outline; ssr has no native background.
-        state.input = WeakReference(if (panelAbove) unique(footer) {
+        // The fill belongs to bl8 in both modes; the below-panel outline still belongs to Footer.
+        state.input = WeakReference(unique(footer) {
             it.id == INPUT_CONTAINER_ID && it is LinearLayout
-        } else footer)
+        })
         discoverLazyApp(state)
         state.layout = WeakReference(ancestor(footer) { targets.chatLayout.isInstance(it) })
         if (!state.watching) {
@@ -421,7 +419,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     /** Two pre-resolved native field reads also discover panels created by a fade end action. */
     private fun refreshCards(state: FooterState) {
         val footer = state.footer.get() ?: return
-        ensureCard(state, CARD_INPUT, state.input.get())
+        val input = state.input.get()
+        ensureCard(state, CARD_INPUT, if (panelAbove) input else footer)
+        if (!panelAbove) ensureCard(state, CARD_FILL, input)
         val app = targets.footerApp.get(footer) as? View
         if (app !== state.app.get()) {
             state.app = WeakReference(app)
@@ -437,9 +437,19 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         }
         val colors = MonetUiTheme.current(footer.context)
         for (card in state.cards) {
-            refreshCardColor(card, colors)
-            refreshCardShadow(state, card)
+            if (panelAbove || card.kind != CARD_INPUT || input == null) refreshCardColor(card, colors)
+            if (card.kind != CARD_FILL) refreshCardShadow(state, card)
         }
+    }
+
+    private fun visibleCardHeight(state: FooterState, view: View): Int {
+        if (panelAbove) return view.height.coerceAtLeast(1)
+        // Android can retain the previous bounds of a GONE panel. It no longer
+        // contributes to the parent's measured size, so do not subtract it again.
+        val panel = state.panel.get()
+        val offscreen = if (panel != null && panel.visibility != View.GONE)
+            (panel.height + view.translationY).toInt().coerceAtLeast(0) else 0
+        return (view.height - offscreen).coerceAtLeast(1)
     }
 
     /** Existing layout/pre-draw events update only the three known native card chains. */
@@ -451,11 +461,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             return
         }
         val shadow = card.shadow ?: FloatingFooterShadow().also { card.shadow = it }
-        val offscreen = if (panelAbove) 0 else
-            ((state.panel.get()?.height ?: 0) + view.translationY).toInt().coerceAtLeast(0)
-        val visibleHeight = (view.height - offscreen).coerceAtLeast(1)
         val density = view.resources.displayMetrics.density
-        shadow.update(view, host, corner * density, elevation * density, visibleHeight)
+        shadow.update(view, host, corner * density, elevation * density, visibleCardHeight(state, view),
+            if (panelAbove) state.footer.get() else null)
     }
 
     private fun ensureCard(state: FooterState, kind: Int, view: View?) {
@@ -479,6 +487,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             check(state.cards.size < 3) { "Floating footer card budget exceeded" }
             state.cards.add(FooterCard(kind, view))
         }
+        if (kind == CARD_FILL) return
         val shadow = elevation * view.resources.displayMetrics.density
         if (view.outlineProvider !== state.outline || !view.clipToOutline || view.elevation != shadow) {
             mutations.mutate(view) {
@@ -535,7 +544,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             card.appliedAlpha = current?.alpha ?: 255
             card.captured = true
         }
-        val mapped = colors?.nativeBackgroundColor(card.nativeColor) ?: card.nativeColor
+        val mapped = if (card.kind == CARD_INPUT || card.kind == CARD_FILL)
+            floatingChromeColor(card.nativeColor, colors)
+        else colors?.nativeBackgroundColor(card.nativeColor) ?: card.nativeColor
         if (mapped == card.appliedColor && current === card.applied.get()) return
         val original = card.native.get() ?: return
         val next = if (mapped == card.nativeColor) original else {
@@ -576,9 +587,17 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             margins(state)
             if (panelAbove) panelHeight(state)
         }
-        if (!panelAbove && state.lastTranslation != footer.translationY) {
-            state.lastTranslation = footer.translationY
+        val visibleHeight = if (!panelAbove) visibleCardHeight(state, footer) else -1
+        if (state.lastVisibleHeight != visibleHeight) {
+            state.lastVisibleHeight = visibleHeight
             footer.invalidateOutline()
+        }
+        if (panelAbove) {
+            // Native sizing may rewrite a margin without changing the current bounds.
+            val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams
+            val density = footer.resources.displayMetrics.density
+            val bottom = (gap * density).toInt() + nav
+            applyAboveMargins(footer, lp, (side * density).toInt(), bottom, state.inputHeight)
         }
         if (panelAbove) liftBubble(state)
     }
@@ -606,10 +625,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
         val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + navigationInset(footer)
         if (panelAbove) {
-            val top = -(state.inputHeight + bottomGap)
-            if (lp.bottomMargin != bottomGap || lp.topMargin != top) mutations.mutate(footer) {
-                lp.bottomMargin = bottomGap; lp.topMargin = top; footer.requestLayout()
-            }
+            applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(), bottomGap, state.inputHeight)
             val recycler = state.recycler.get() ?: return
             if (!recycler.isAttachedToWindow) return
             val previous = recycler.paddingBottom
@@ -623,6 +639,17 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             if (lp.topMargin != 0 || lp.bottomMargin != target) mutations.mutate(footer) {
                 lp.topMargin = 0; lp.bottomMargin = target; footer.requestLayout()
             }
+        }
+    }
+
+    private fun applyAboveMargins(footer: View, lp: ViewGroup.MarginLayoutParams?, sidePx: Int, bottom: Int, inputHeight: Int) {
+        if (lp == null) return
+        val top = -(inputHeight + bottom)
+        if (lp.leftMargin == sidePx && lp.rightMargin == sidePx && lp.bottomMargin == bottom && lp.topMargin == top) return
+        mutations.mutate(footer) {
+            lp.leftMargin = sidePx; lp.rightMargin = sidePx
+            lp.topMargin = top; lp.bottomMargin = bottom
+            footer.requestLayout()
         }
     }
 
@@ -1007,6 +1034,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         const val CARD_INPUT = 0
         const val CARD_APP = 1
         const val CARD_EMOJI = 2
+        const val CARD_FILL = 3
         const val NO_FILL = Long.MIN_VALUE
         const val MAX_FOOTERS = 32
         const val MAX_MUTATED_VIEWS = 512

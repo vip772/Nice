@@ -67,7 +67,10 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
     private var nextClipBottom = Float.POSITIVE_INFINITY
 
     @JvmOverloads
-    fun update(view: View, overlayHost: ViewGroup, cornerPx: Float, elevationPx: Float, visibleHeightPx: Int = view.height) {
+    fun update(
+        view: View, overlayHost: ViewGroup, cornerPx: Float, elevationPx: Float,
+        visibleHeightPx: Int = view.height, outerCard: View? = null,
+    ) {
         requireMain()
         check(!closed) { "Floating footer shadow closed" }
         require(cornerPx.isFinite() && cornerPx >= 0f && elevationPx.isFinite() && elevationPx >= 0f && visibleHeightPx >= 0) {
@@ -75,7 +78,7 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
         }
         val height = min(visibleHeightPx, view.height).coerceAtLeast(0)
         val valid = try {
-            locate(view, overlayHost, height)
+            locate(view, overlayHost, height, outerCard)
         } catch (failure: Throwable) {
             hide()
             throw failure
@@ -155,7 +158,10 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
     }
 
     /** All positions are host CONTENT coordinates, as is the overlay's Canvas. */
-    private fun locate(view: View, overlayHost: ViewGroup, height: Int): Boolean {
+    private fun locate(view: View, overlayHost: ViewGroup, height: Int, outerCard: View?): Boolean {
+        // Internal linear/relative wrappers clip their native children, not the separately
+        // owned outer shadow. Explicit clips and the ChattingScrollLayout still apply.
+        val external = outerCard?.parent === overlayHost
         nextAlpha = 0
         nextClipLeft = Float.NEGATIVE_INFINITY
         nextClipTop = Float.NEGATIVE_INFINITY
@@ -183,7 +189,7 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
                 if (current.clipToOutline) return false
                 if (current.getClipBounds(clipScratch)) intersectClip(clipScratch.left.toFloat(), clipScratch.top.toFloat(),
                     clipScratch.right.toFloat(), clipScratch.bottom.toFloat())
-                if (current is ViewGroup) clipChildren(current, 0f, 0f)
+                if (!external && current is ViewGroup) clipChildren(current, 0f, 0f)
             }
             val x = current.left + current.translationX
             val y = current.top + current.translationY
@@ -193,6 +199,7 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
             if (!left.isFinite() || !top.isFinite()) return false
             val parent = current.parent
             if (parent === overlayHost) {
+                if (external && current !== outerCard) return false
                 // Host scroll is already applied to the overlay canvas. Its dispatchDraw
                 // clips do not wrap the overlay, so reproduce only those rectangular clips.
                 clipChildren(overlayHost, overlayHost.scrollX.toFloat(), overlayHost.scrollY.toFloat())

@@ -152,7 +152,7 @@ public final class FloatingFooterRenderingChecks {
                 tree.shells();
                 check(inputCard.getElevation() == 4f && inputCard.getClipToOutline(), "Only the input-only native subtree owns the composer card");
                 Outline outline = new Outline(); inputCard.getOutlineProvider().getOutline(inputCard, outline); Rect rect = new Rect();
-                check(outline.getRect(rect) && rect.bottom == (above ? inputCard.getHeight() : 1), "Input outline never includes hidden panel geometry");
+                check(outline.getRect(rect) && rect.bottom == inputCard.getHeight(), "GONE panel's retained bounds do not shorten the input outline");
                 check(outline.getAlpha() == 0f, "Native clipping retains its rounded outline with zero platform shadow opacity");
                 check(tree.scroll.getOverlay().drawables.size() == 1, "Shown input owns one external-only shadow");
                 Method switcher = ChatFooter.class.getDeclaredMethod("s2", int.class, boolean.class, int.class);
@@ -188,14 +188,17 @@ public final class FloatingFooterRenderingChecks {
         System.out.println("PASS40 above/below native fade stage cycles: shell gap, lazy content, original alpha/visibility, host-once and independent close; RenderNode bodies are doubles");
     }
     private static void firstCardColor() throws Exception {
-        for (boolean dark : new boolean[]{false, true}) for (int cycle = 0; cycle < 20; cycle++) {
-            try (Session session = new Session(true)) {
-                session.palette(true, true); Tree tree = new Tree(dark); tree.above = true; tree.attach();
-                int expected = MonetUiTheme.current(tree.activity).nativeBackgroundColor(tree.inputNative.getColor());
+        for (boolean above : new boolean[]{true, false}) for (boolean dark : new boolean[]{false, true}) for (int cycle = 0; cycle < 20; cycle++) {
+            try (Session session = new Session(above)) {
+                session.palette(true, true); Tree tree = new Tree(dark); tree.above = above; tree.attach();
+                var palette = MonetUiTheme.current(tree.activity);
+                int expected = palette.color(MonetPalette.Role.SURFACE, tree.inputNative.getColor());
                 check(((ColorDrawable) tree.input.getBackground()).getColor() == expected,
-                    "Composer native scalar fill is themed before first draw rather than on a later Monet traversal");
+                    "Actual bl8 fill in either mode uses the floating chrome surface before first draw");
                 ChatFooterPanel[] emoji = {null}; main(() -> emoji[0] = tree.lazyEmoji()); tree.frame();
-                check(((ColorDrawable) emoji[0].getBackground()).getColor() == expected, "Lazy content receives published palette on its first recording");
+                int expectedPanel = above ? palette.nativeBackgroundColor(tree.inputNative.getColor()) : tree.inputNative.getColor();
+                check(((ColorDrawable) emoji[0].getBackground()).getColor() == expectedPanel,
+                    "Lazy panel preserves its independent role or remains native in below mode");
                 session.palette(true, false); tree.frame();
                 check(tree.input.getBackground() == tree.inputNative, "Surface switch returns original native card background identity");
                 session.palette(true, true); tree.frame();
@@ -207,7 +210,7 @@ public final class FloatingFooterRenderingChecks {
                     "Close preserves a newer native artwork write and restores untouched original fills");
             }
         }
-        System.out.println("PASS40 light/dark composer first-card palette, lazy content, live surface gate and native/unknown restore; no ART or pixel claim");
+        System.out.println("PASS80 above/below light/dark composer surface, lazy content, live surface gate and native/unknown restore; no ART or pixel claim");
     }
     private static void nativeInPlace() throws Exception {
         for (boolean frame : new boolean[]{false, true}) try (Session session = new Session(true)) {
@@ -389,7 +392,29 @@ public final class FloatingFooterRenderingChecks {
                 }
         System.out.println("PASS4 actual Footer registry shadow cleanup failures: before/after removal, retained generation/budget and explicit zero-residue retry");
     }
+    private static void aboveMarginNativeRewrite() throws Exception {
+        try (Session session = new Session(true)) {
+            Tree tree = new Tree(false); tree.attach(); tree.frame();
+            var original = (ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams();
+            check(original.leftMargin == 12 && original.rightMargin == 12 && original.topMargin == -108 && original.bottomMargin == 8,
+                "Measured input row and configured side/gap establish the above-panel geometry");
+            var nativeReplacement = new ViewGroup.MarginLayoutParams(300, 100);
+            nativeReplacement.leftMargin = 1; nativeReplacement.rightMargin = 2;
+            nativeReplacement.topMargin = 3; nativeReplacement.bottomMargin = -320;
+            tree.footer.setLayoutParams(nativeReplacement);
+            tree.frame();
+            check(nativeReplacement.leftMargin == 12 && nativeReplacement.rightMargin == 12 &&
+                    nativeReplacement.topMargin == -108 && nativeReplacement.bottomMargin == 8,
+                "Native late margins cannot bypass the active geometry when bounds and insets are unchanged");
+            call(session.delegate, "disableAll");
+            var restored = (ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams();
+            check(restored.leftMargin == 1 && restored.rightMargin == 2 && restored.topMargin == 3 && restored.bottomMargin == -320,
+                "Closing releases all four margins to the latest native values");
+        }
+        System.out.println("PASS above-panel geometry after a native layout-parameter replacement without another layout");
+    }
+
     public static void main(String[] args) throws Exception {
-        inputAndFade(); firstCardColor(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

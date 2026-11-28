@@ -87,10 +87,12 @@ public final class FloatingHeaderSeparatedChecks {
         final Toolbar toolbar = new Toolbar(activity);
         final RelativeLayout root = new RelativeLayout(activity);
         View left, title, right;
-        final ColorDrawable headerBackground = new ColorDrawable(0xffeeeeee);
+        final ColorDrawable headerBackground;
         final ColorDrawable toolbarBackground = new ColorDrawable(0xffededed);
         final ColorDrawable rootBackground = new ColorDrawable(0xffececec);
-        Tree() {
+        Tree() { this(0xffeeeeee); }
+        Tree(int nativeFill) {
+            headerBackground = new ColorDrawable(nativeFill);
             container.addView(layout, new RelativeLayout.LayoutParams(400, 800));
             container.addView(header, new RelativeLayout.LayoutParams(400, 48));
             header.addView(toolbar, new FrameLayout.LayoutParams(400, 48));
@@ -333,10 +335,34 @@ public final class FloatingHeaderSeparatedChecks {
         }
         System.out.println("PASS40 first-themed/native-restored split re-entries in light/dark, production draw inputs, surface gate, independent disabled fallback and native restore; no device pixel claim");
     }
+    private static void defaultChromeSurface() throws Exception {
+        for (boolean dark : new boolean[]{false, true}) {
+            Tree tree = new Tree(dark ? 0xff242424 : 0xffffffff);
+            tree.activity.getResources().getConfiguration().uiMode = dark ? Configuration.UI_MODE_NIGHT_YES : 0;
+            int composer = dark ? 0xff1e1e1e : 0xfff7f7f7;
+            Map<String, Object> config = new HashMap<>();
+            for (var key : MonetSettings.ALL_SETTINGS) config.put(key.id(), key.defaultValue());
+            config.put(MonetSettings.ENABLED.id(), true); config.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+            config.put(MonetSettings.SEED.id(), "#007F6E");
+            try (Session session = new Session("SEPARATED")) {
+                for (boolean surfaces : new boolean[]{true, false}) {
+                    config.put(MonetSettings.SURFACES.id(), surfaces);
+                    MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), config);
+                    session.apply(tree);
+                    int expected = MonetUiTheme.current(tree.activity).color(MonetPalette.Role.SURFACE, composer);
+                    check((Integer) field(field(session.state(tree), "decoration"), "surfaceColor") == expected,
+                        "Default split title and native composer use the same surface in light and dark");
+                }
+            } finally { MonetUiTheme.clear(); }
+            tree.restore();
+        }
+        System.out.println("PASS default light/dark split-header surface matches composer with surfaces on/off and restores native background");
+    }
+
     public static void main(String[] args) throws Exception {
-        if (args.length != 0 && args[0].equals("theme")) { themedReentry(); return; }
+        if (args.length != 0 && args[0].equals("theme")) { themedReentry(); defaultChromeSurface(); return; }
         if (args.length != 0 && args[0].equals("unread")) { unreadCountPresentation(); return; }
         defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose();
-        themedReentry(); unreadCountPresentation(); Handler.drain();
+        themedReentry(); defaultChromeSurface(); unreadCountPresentation(); Handler.drain();
     }
 }

@@ -1,25 +1,62 @@
 package com.nice.mm.runtime.host.floating
 
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import kotlin.math.roundToInt
+
+internal const val FLOATING_CHROME_LIGHT = 0xfff7f7f7.toInt()
+internal const val FLOATING_CHROME_DARK = 0xff1e1e1e.toInt()
+private const val LEGACY_HEADER_DARK = 0xff242424.toInt()
+
+/** Default chat chrome has one surface role, independent of which native layer provided it. */
+internal fun floatingChromeColor(original: Int, colors: MonetUiTheme.Colors?): Int {
+    val neutral = when (original or 0xff000000.toInt()) {
+        FLOATING_CHROME_LIGHT, -1 -> FLOATING_CHROME_LIGHT
+        FLOATING_CHROME_DARK, LEGACY_HEADER_DARK -> FLOATING_CHROME_DARK
+        else -> return colors?.nativeBackgroundColor(original) ?: original
+    }
+    val fallback = (original and 0xff000000.toInt()) or (neutral and 0x00ffffff)
+    return colors?.color(Role.SURFACE, fallback) ?: fallback
+}
 
 /** The mutation ledger owns restoration and Monet handoff; this is only a style cache. */
 internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLedger) {
     private val applied = FloatingHeaderWeakState<View, GradientDrawable>(weakValues = true)
-    private val styles = FloatingHeaderWeakState<View, Pair<Int, Int>>()
+    private data class Style(val radius: Int, val stroke: Int, val color: Int)
+    private val styles = FloatingHeaderWeakState<View, Style>()
+
+    fun applyIntegratedSurface(view: View, cornerRadiusDp: Int) {
+        val dark = view.context.isDarkMode
+        val base = if (dark) FLOATING_CHROME_DARK else FLOATING_CHROME_LIGHT
+        if (!dark) {
+            val background = view.background
+            if (background == null || background !== applied[view]) {
+                if (background?.javaClass != ColorDrawable::class.java || background.colorFilter != null ||
+                    view.backgroundTintList != null) return
+                val native = (background as ColorDrawable).color
+                if (native != FLOATING_CHROME_LIGHT && native != -1) return
+            }
+        }
+        applySurface(view, cornerRadiusDp, floatingChromeColor(base, MonetUiTheme.current(view.context)), dark)
+    }
 
     fun applyDarkSurface(view: View, cornerRadiusDp: Int) {
-        if (!view.context.isDarkMode) return
-        val width = view.resources.displayMetrics.density.roundToInt().coerceAtLeast(1)
-        val style = cornerRadiusDp to width
+        if (view.context.isDarkMode) applySurface(view, cornerRadiusDp, LEGACY_HEADER_DARK, true)
+    }
+
+    private fun applySurface(view: View, cornerRadiusDp: Int, color: Int, stroke: Boolean) {
+        val width = if (stroke) view.resources.displayMetrics.density.roundToInt().coerceAtLeast(1) else 0
+        val style = Style(cornerRadiusDp, width, color)
         var background = applied[view]
         if (styles[view] != style || background == null) {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = cornerRadiusDp * view.resources.displayMetrics.density
-                setColor(0xFF242424.toInt())
-                setStroke(width, 0x24FFFFFF)
+                setColor(color)
+                if (width > 0) setStroke(width, 0x24FFFFFF)
             }
             applied[view] = background
             styles[view] = style

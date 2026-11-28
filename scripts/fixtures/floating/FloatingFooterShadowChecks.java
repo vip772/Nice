@@ -307,10 +307,27 @@ public final class FloatingFooterShadowChecks {
         invalid.close(); rejected(() -> invalid.update(tree.card, tree.host, 4f, 4f), IllegalStateException.class, "Retired owner cannot resurrect");
         System.out.println("PASS footer shadow 96-owner envelope, zero residue, invalid input rejection and retired-generation guard");
     }
+    private static void externalAboveCard() throws Exception {
+        Tree tree = new Tree(); tree.host.removeView(tree.card);
+        FrameLayout footer = new FrameLayout(tree.activity);
+        tree.host.addView(footer, new FrameLayout.LayoutParams(200, 100));
+        footer.layout(20, 40, 220, 140);
+        footer.addView(tree.card, new FrameLayout.LayoutParams(200, 100));
+        tree.card.layout(0, 0, 200, 100);
+        var shadow = new FloatingFooterShadow();
+        shadow.update(tree.card, tree.host, 24f, 4f, 100, footer);
+        Commands small = draw(shadow);
+        check(small.coverage(18f, 90f) > 0 && small.coverage(120f, 145f) > 0,
+            "External input shadow reaches outside native wrapper clipChildren bounds");
+        check(small.coverage(20.1f, 40.1f) == 0, "Native wrapper bypass never paints over a rounded corner");
+        shadow.close();
+        check(contents(tree.host).isEmpty(), "Above-card shadow closes to zero overlays");
+    }
+
     public static void main(String[] args) throws Exception {
         check(Looper.myLooper() == null, "Driver starts off main");
         rejected(() -> new FloatingFooterShadow().update(new Tree().card, new Tree().host, 24f, 8f), IllegalStateException.class, "Main-thread-only update");
-        main(() -> { drawingAndSlider(); alphaVisibilityAndGeometry(); nestedBoundaries(); scrollClipsTransformsAndHeight(); overlayFailures(); capacityAndMisuse(); });
+        main(() -> { drawingAndSlider(); alphaVisibilityAndGeometry(); nestedBoundaries(); externalAboveCard(); scrollClipsTransformsAndHeight(); overlayFailures(); capacityAndMisuse(); });
         System.out.println("PASS actual FloatingFooterShadow ownership/drawing-command regressions; explicit JVM Canvas/View/overlay bodies, not Android rasterization/ART/performance acceptance");
     }
 }

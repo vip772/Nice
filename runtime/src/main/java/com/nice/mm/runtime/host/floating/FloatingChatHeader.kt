@@ -952,7 +952,7 @@ internal class FloatingChatHeader(
     private fun applyCardStyle(view: View) {
         val style = HeaderStyle(cornerRadiusDp, elevationDp)
         val expectedElevation = elevationDp * view.resources.displayMetrics.density
-        visuals.applyDarkSurface(view, cornerRadiusDp)
+        visuals.applyIntegratedSurface(view, cornerRadiusDp)
         var provider = cardOutlines[view]
         if (provider == null || headerStyles[view] != style) {
             val radius = cornerRadiusDp
@@ -1345,7 +1345,7 @@ internal class FloatingChatHeader(
     }
 
     private fun separatedSurfaceColor(state: SeparatedHeaderState): Int =
-        MonetUiTheme.current(state.header.context)?.nativeBackgroundColor(state.surfaceColor) ?: state.surfaceColor
+        floatingChromeColor(state.surfaceColor, MonetUiTheme.current(state.header.context))
 
     private fun syncSeparatedHeaderObservers(state: SeparatedHeaderState) {
         val observed = LinkedHashSet<View>()
@@ -1419,7 +1419,7 @@ internal class FloatingChatHeader(
     }
 
     private fun sampleHeaderSurfaceColor(header: View): Int {
-        val fallback = if (header.context.isDarkMode) 0xFF242424.toInt() else 0xFFF7F7F7.toInt()
+        val fallback = if (header.context.isDarkMode) FLOATING_CHROME_DARK else FLOATING_CHROME_LIGHT
         if (header.width <= 0 || header.height <= 0) return fallback
         val bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
