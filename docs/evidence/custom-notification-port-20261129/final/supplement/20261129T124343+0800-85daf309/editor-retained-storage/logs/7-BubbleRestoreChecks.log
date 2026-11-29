@@ -1,0 +1,1 @@
+PASS actual ConfigStore bubble restore: all 14 slots + existing home/side/immersive/payment consumers, image/digest/missing rejection before publish, AtomicFile failure rollback, raw legacy preservation, public MAX_ATTACHMENTS/+1 and exact total/+1 byte preflight; BitmapFactory/SQLite/AtomicFile doubles, not Android acceptance

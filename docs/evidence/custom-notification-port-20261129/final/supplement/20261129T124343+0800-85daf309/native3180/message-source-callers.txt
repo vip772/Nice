@@ -1,0 +1,8 @@
++-------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------+
+| method                                                                                                                                                      | field                         |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------+
+| Lcom/tencent/mm/booter/notification/m0;->a(Lcom/tencent/mm/storage/e9;JZZLjava/lang/String;ILjava/lang/String;Ljava/lang/String;Landroid/content/Intent;Z)V | Lim/c8;->G:Ljava/lang/String; |
+| Lcom/tencent/mm/booter/notification/x;->a(Lcom/tencent/mm/storage/e9;)V                                                                                     | Lim/c8;->G:Ljava/lang/String; |
+| Lcom/tencent/mm/booter/notification/x;->o(Lcom/tencent/mm/storage/e9;)I                                                                                     | Lim/c8;->G:Ljava/lang/String; |
+| Lcom/tencent/mm/plugin/messenger/foundation/a2;->b(Lcom/tencent/mm/modelbase/p0;Lpc5/p35;Ltn3/e5;)Lcom/tencent/mm/modelbase/q0;                             | Lim/c8;->G:Ljava/lang/String; |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------+

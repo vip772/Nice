@@ -20,10 +20,14 @@ import com.nice.mm.contacts.PaymentContact
 
 /** Only composed rows request images; leaving a row detaches its callback. */
 @Composable
-internal fun PaymentContactAvatar(model: SettingsModel, contact: PaymentContact) {
-    var image by remember(model.paymentContactsAccount, contact.id, contact.avatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
-    DisposableEffect(model, model.paymentContactsAccount, contact.id, contact.avatar) {
-        val cancel = model.loadContactAvatar(contact) { image = it }
+internal fun PaymentContactAvatar(
+    model: SettingsModel,
+    contact: PaymentContact,
+    account: String = model.paymentContactsAccount,
+) {
+    var image by remember(model, account, contact.id, contact.avatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    DisposableEffect(model, account, contact.id, contact.avatar) {
+        val cancel = model.loadContactAvatar(contact, account) { image = it }
         onDispose { cancel() }
     }
     Box(Modifier.padding(end = 12.dp).size(40.dp).clip(CircleShape)

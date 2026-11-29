@@ -29,11 +29,15 @@ public final class PaymentNetwork {
         send.setAccessible(true);
     }
     public boolean send(Object request) throws Exception {
+        return send(request, () -> true);
+    }
+    /** Recheck operation ownership after queue resolution, immediately before native dispatch. */
+    public boolean send(Object request, java.util.function.BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
-        if (!context.isActive()) return false;
+        if (!context.isActive() || !currentOperation.getAsBoolean()) return false;
         if (!requestType.isInstance(request)) throw new IllegalArgumentException("Foreign payment request");
         Object current = HostReflection.invoke(queue, null);
-        if (current == null || !context.isActive()) return false;
+        if (current == null || !context.isActive() || !currentOperation.getAsBoolean()) return false;
         return Boolean.TRUE.equals(HostReflection.invoke(send, current, request, 0));
     }
 }

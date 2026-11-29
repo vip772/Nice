@@ -1,0 +1,3 @@
+/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/NotificationSaveChecks.kt:174:73: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+                            .call(ConfigStore.URI, "status", null, null)?.takeIf { it.getBoolean("ok") }
+                                                                        ^^

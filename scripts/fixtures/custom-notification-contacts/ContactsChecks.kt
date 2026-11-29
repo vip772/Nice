@@ -1,0 +1,230 @@
+package com.nice.mm.contacts
+
+import android.os.Bundle
+import android.os.ResultReceiver
+import com.nice.mm.runtime.config.ContactDirectoryProtocol as P
+import com.nice.mm.runtime.host.HostContactPage
+import java.io.DataOutputStream
+import java.io.File
+import java.security.DigestOutputStream
+import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+
+private var assertions = 0
+private fun expect(value: Boolean, message: String) { check(value) { message }; assertions++ }
+
+private class Dispatch : ContactDirectoryDispatch {
+    val actions = LinkedBlockingQueue<() -> Unit>()
+    var timeout: (() -> Unit)? = null
+    override fun post(action: () -> Unit) { actions.add(action) }
+    override fun armTimeout(action: () -> Unit) { timeout = action }
+    override fun cancelTimeout() { timeout = null }
+    fun until(message: String, condition: () -> Boolean) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
+        while (!condition()) {
+            check(System.nanoTime() < deadline) { "Timed out: $message" }
+            actions.poll(50, TimeUnit.MILLISECONDS)?.invoke()
+        }
+    }
+    fun drain() { while (true) (actions.poll() ?: return).invoke() }
+}
+
+private fun transport(host: HostContactPage, mutate: ((Bundle) -> Unit)? = null): ReceiverContactDirectoryTransport {
+    val bridge = object : ResultReceiver(null) {
+        override fun onReceiveResult(code: Int, data: Bundle?) {
+            expect(code == P.REQUEST && data != null, "notification request route")
+            val request = requireNotNull(data)
+            expect(request.getString("scope") == P.NOTIFICATION_SCOPE && request.getInt("version") == P.NOTIFICATION_VERSION, "notification scope / protocol version")
+            if (mutate != null && !request.getBoolean("identityOnly")) {
+                val original = request.getParcelable<ResultReceiver>("reply")
+                request.putParcelable("reply", object : ResultReceiver(null) {
+                    override fun onReceiveResult(replyCode: Int, response: Bundle?) {
+                        if (response != null) mutate(response)
+                        original.send(replyCode, response)
+                    }
+                })
+            }
+            host.request(request)
+        }
+    }
+    return ReceiverContactDirectoryTransport(bridge, P.NOTIFICATION_SCOPE)
+}
+
+private fun page(transport: ContactDirectoryTransport, account: String = "alice", after: String = ""): DirectoryPage {
+    val ready = CountDownLatch(1)
+    var page: DirectoryPage? = null
+    transport.page(account, after) { page = it; ready.countDown() }
+    check(ready.await(10, TimeUnit.SECONDS)) { "Page reply timed out" }
+    return requireNotNull(page)
+}
+
+private fun legacySnapshot(directory: File) {
+    val hash = MessageDigest.getInstance("SHA-256").digest("legacy".toByteArray()).joinToString("") { "%02x".format(it.toInt() and 255) }
+    val digest = MessageDigest.getInstance("SHA-256")
+    DigestOutputStream(File(directory, "$hash.bin").outputStream(), digest).use { stream ->
+        val output = DataOutputStream(stream)
+        output.writeInt(0x4E434431); output.writeInt(P.LEGACY_NOTIFICATION_VERSION)
+        output.writeUTF("legacy"); output.writeLong(1000); output.writeInt(1)
+        output.writeUTF("legacy-friend"); output.writeUTF("旧备注"); output.writeUTF("")
+        output.writeBoolean(false); output.writeInt(1); output.writeUTF("LegacyAlias"); output.flush()
+        val checksum = digest.digest(); stream.on(false); output.write(checksum)
+    }
+}
+
+private fun cacheChecks(directory: File, contacts: List<PaymentContact>) {
+    val notification = ContactSnapshotStore(notification = true) { File(directory, "notification") }
+    val payment = ContactSnapshotStore(File(directory, "payment"))
+    val sample = contacts.filter { it.id in setOf("friend", "gh_public", "no_chatroom_row@chatroom") }
+    val snapshot = ContactSnapshot("alice", 1000, sample)
+    expect(notification.write(snapshot) { true }, "notification complete snapshot persisted")
+    expect(notification.read("alice") == snapshot, "aliases, labels, official marker survive disk restart")
+    expect(notification.read("bob") == null, "disk account isolation")
+    expect(!payment.write(snapshot) { true }, "payment v1 refuses notification metadata rather than losing it")
+    expect(payment.write(ContactSnapshot("alice", 1000, listOf(PaymentContact("friend", "old payment")))) { true }, "payment v1 cache unchanged")
+    expect(payment.read("alice")?.contacts?.single()?.labels?.isEmpty() == true, "payment v1 default metadata remains empty")
+    expect(!notification.write(snapshot.copy(contacts = sample + sample.first())) { true }, "duplicate snapshot rejected")
+    expect(!notification.write(snapshot.copy(contacts = listOf(PaymentContact("bad", "bad", labels = listOf("same", "same"))))) { true }, "duplicate labels rejected")
+    expect(!notification.write(snapshot.copy(contacts = listOf(PaymentContact("bad", "bad", searchAliases = listOf("\uD800"))))) { true }, "broken Unicode alias rejected")
+    expect(!notification.write(snapshot.copy(contacts = listOf(PaymentContact("bad", "bad", labels = List(P.MAX_LABELS + 1) { "label$it" })))) { true }, "over-capacity labels rejected")
+    expect(!notification.write(snapshot.copy(savedAtMillis = 2000)) { false }, "cancelled write rejected")
+    expect(notification.read("alice") == snapshot, "invalid / cancelled write preserves previous complete snapshot")
+    legacySnapshot(File(directory, "notification"))
+    val legacy = notification.read("legacy")
+    expect(legacy?.contacts?.single()?.let { it.labels.isEmpty() && it.matchesSearch("legacyalias") && it.name == "旧备注" } == true, "v2 notification cache read without labels, aliases preserved")
+    expect(legacy != null && notification.write(legacy) { true } && notification.read("legacy") == legacy, "legacy cache upgrades atomically to current version")
+    val current = File(directory, "notification").listFiles()!!.first { it.length() > 0 && it.name.endsWith(".bin") }
+    val bytes = current.readBytes(); bytes[bytes.lastIndex] = (bytes.last().toInt() xor 1).toByte(); current.writeBytes(bytes)
+    val cacheMiss = notification.read("alice") == null || notification.read("legacy") == null
+    expect(cacheMiss, "corrupt digest rejected")
+}
+
+private fun codecChecks(host: HostContactPage) {
+    val mutations = listOf<(Bundle) -> Unit>(
+        { it.putInt("version", P.VERSION) },
+        { it.putStringArrayList(P.SEARCH_ALIASES, arrayListOf("missing padded slots")) },
+        { it.putStringArrayList(P.OFFICIALS, arrayListOf("invalid")) },
+        { it.putStringArrayList(P.LABEL_COUNTS, arrayListOf("999999")) },
+        { it.putStringArrayList(P.LABELS, arrayListOf("\uD800")) },
+        { response -> response.putStringArrayList(P.LABEL_COUNTS, ArrayList(response.getStringArrayList("ids")!!.map { "01" })) },
+        { response -> response.putStringArrayList(P.LABELS, ArrayList(response.getStringArrayList(P.LABELS)!! + "unclaimed")) },
+    )
+    for ((index, mutation) in mutations.withIndex()) expect(page(transport(host, mutation)).code == P.FAILED, "malformed notification metadata $index rejected")
+    val db = gp0.j1.storage.f
+    db.accountOverride = "bob"
+    expect(page(transport(host)).code == P.ACCOUNT_CHANGED, "host rejects stale expected account")
+    db.accountOverride = null
+    db.switchDuringPage = true
+    expect(page(transport(host)).code == P.ACCOUNT_CHANGED, "account switching during host query rejects whole reply")
+    db.switchDuringPage = false; db.accountOverride = null
+    db.switchDatabaseDuringPage = true
+    expect(page(transport(host)).code == P.ACCOUNT_CHANGED, "database switching during query rejects whole reply")
+    gp0.j1.storage.f = db; db.switchDatabaseDuringPage = false
+    db.missingLabels = true
+    expect(page(transport(host)).let { it.code == P.OK && it.contacts.all { row -> row.labels.isEmpty() } },
+        "missing optional source label table preserves ordinary contacts")
+    db.missingLabels = false
+    val unicodeName = "a".repeat(255) + "😀"
+    gp0.j1.DB.execute("INSERT INTO rcontact VALUES(?,?,?,?,?,?,?,?)", "unicode-contact", "", unicodeName, "", "0", "1", "enc", "")
+    try {
+        val unicode = page(transport(host), after = "unicode").contacts.single { it.id == "unicode-contact" }
+        expect(unicode.name == "a".repeat(255), "actual host visible name never splits an emoji at its UTF16 boundary")
+        expect(com.nice.mm.core.feature.CustomNotificationSettings.newRule(unicode.id, unicode.name, false, false).label() == unicode.name,
+            "bounded visible host name remains a valid notification Rule label")
+        expect(unicode.searchAliases.all { P.validSearchAlias(it) }, "alias and display truncation both keep valid Unicode")
+    } finally { gp0.j1.DB.execute("DELETE FROM rcontact WHERE username=?", "unicode-contact") }
+}
+
+private fun controllerChecks(host: HostContactPage, cacheRoot: File): List<PaymentContact> {
+    val db = gp0.j1.storage.f
+    val worker = Executors.newSingleThreadExecutor()
+    val dispatch = Dispatch()
+    val store = ContactSnapshotStore(notification = true) { cacheRoot }
+    val directory = ContactDirectory(store, worker, dispatch, {})
+    directory.attach(transport(host)); directory.load()
+    dispatch.until("complete initial directory") { directory.state.verified && !directory.state.loading && directory.state.contacts.isNotEmpty() }
+    val complete = directory.state.contacts
+    expect(complete.size == 309, "production host -> protocol -> controller loads complete source contact set")
+    expect(db.pageCursors.size >= 3 && db.pageCursors.first().isEmpty() && db.pageCursors.distinct().size >= 3, "real host keyset pages")
+    val friend = complete.single { it.id == "friend" }
+    expect(friend.name == "已备注" && friend.searchAliases == listOf("已备注", "原昵称", "CustomWxId"), "visible name and all three source search aliases remain distinct")
+    expect(friend.labels == listOf("工作标签", "Family", "3"), "source label IDs resolve, deduplicate and blank name falls back to ID")
+    expect(friend.matchesSearch("customwxid") && friend.matchesSearch("原昵称") && friend.matchesSearch("工作标签"), "search aliases and labels survive full query chain")
+    expect(notificationContactRows(complete, 4, "", "工作标签").all { "工作标签" in it.labels && !it.group && !it.official }, "UI production label filter")
+    expect(notificationContactRows(complete, 4, "customwxid", "工作标签").map { it.id } == listOf("friend"), "UI combined label / alias filter")
+    expect(notificationContactRows(complete, 2, "", "").map { it.id }.toSet() == setOf("enterprise@im.chatroom", "no_chatroom_row@chatroom"), "UI group classification preserved")
+    expect(notificationContactRows(complete, 3, "", "").map { it.id }.toSet() == setOf("gh_public", "verified"), "official marker reaches UI classification")
+
+    db.failPage = true; directory.load(true)
+    dispatch.until("failed refresh") { !directory.state.loading && directory.state.error.isNotEmpty() }
+    expect(directory.state.contacts === complete && directory.state.verified, "same-account refresh failure retains complete visible rows")
+    expect(store.read("alice")?.contacts == complete, "refresh failure preserves complete disk snapshot")
+    db.failPage = false
+
+    db.entered = CountDownLatch(1); db.release = CountDownLatch(1)
+    directory.load(true)
+    dispatch.until("start cancellable page") { db.entered!!.count == 0L }
+    directory.cancel()
+    expect(directory.state.contacts === complete && !directory.state.loading, "picker cancel preserves previous complete rows")
+    db.release!!.countDown()
+    worker.submit {}.get(10, TimeUnit.SECONDS)
+    val pending = CountDownLatch(1)
+    // The host task may still be returning; a separate identity acts as an ordered queue barrier.
+    transport(host).identity { pending.countDown() }; check(pending.await(10, TimeUnit.SECONDS))
+    dispatch.drain()
+    expect(directory.state.contacts === complete && !directory.state.loading, "cancelled late host reply cannot replace current snapshot")
+    db.entered = null; db.release = null
+
+    directory.load(true)
+    dispatch.until("refreshed after cancellation") { !directory.state.loading && directory.state.error.isEmpty() }
+    expect(directory.state.contacts.size == 309, "cancel -> reopen recovers")
+    db.accountOverride = "bob"; directory.load(true)
+    dispatch.until("new-account directory") { directory.state.account == "bob" && !directory.state.loading }
+    expect(directory.state.account == "bob" && directory.state.verified, "new account verified separately")
+    // Metadata is synthetic-identical for both accounts; the history transition still clears old rows before repopulating.
+    directory.detach()
+    expect(directory.state.contacts.isEmpty() && directory.state.account.isEmpty(), "disconnect clears old visible identity and rows")
+    db.accountOverride = null
+    directory.close()
+    expect(worker.awaitTermination(10, TimeUnit.SECONDS), "controller worker shuts down")
+    return complete
+}
+
+private fun timeoutAndLateIdentity(cacheRoot: File) {
+    val dispatch = Dispatch()
+    val worker = Executors.newSingleThreadExecutor()
+    val callbacks = mutableListOf<(DirectoryIdentity) -> Unit>()
+    val fake = object : ContactDirectoryTransport {
+        override fun identity(callback: (DirectoryIdentity) -> Unit) { callbacks += callback }
+        override fun page(account: String, after: String, callback: (DirectoryPage) -> Unit) { error("not reached") }
+    }
+    val controller = ContactDirectory(ContactSnapshotStore(cacheRoot), worker, dispatch, {})
+    controller.attach(fake); controller.load()
+    val stale = callbacks.single()
+    dispatch.timeout!!.invoke()
+    expect(!controller.state.verified && controller.state.error.isNotEmpty(), "identity timeout blocks saves")
+    controller.detach(); controller.attach(fake)
+    stale(DirectoryIdentity(P.OK, "alice")); dispatch.drain()
+    expect(controller.state.account.isEmpty() && !controller.state.verified, "late identity from detached host rejected")
+    controller.close(); expect(worker.awaitTermination(10, TimeUnit.SECONDS), "timeout controller cleanup")
+}
+
+fun main() {
+    val host = HostContactPage(PaymentContact::class.java.classLoader)
+    val root = kotlin.io.path.createTempDirectory("nice-notification-contacts-cache-").toFile()
+    try {
+        val contacts = controllerChecks(host, File(root, "controller"))
+        cacheChecks(root, contacts)
+        codecChecks(host)
+        timeoutAndLateIdentity(File(root, "timeout"))
+        expect(gp0.j1.storage.f.opened.get() == gp0.j1.storage.f.closed.get(), "all real host SQL cursors closed")
+        com.nice.mm.ui.runNotificationRuleChecks()
+        com.nice.mm.ui.runMemberChecks()
+        println("contacts: $assertions assertions; actual SQLite host -> codec -> controller -> cache -> UI filter, corruption, failure retention and account / cancellation isolation passed")
+    } finally {
+        host.close()
+        root.deleteRecursively()
+    }
+}

@@ -1,0 +1,72 @@
+Notification verification evidence: /tmp/nice-cn-delivery-20261129/accepted-03/notification/run-fc2804479f
+PASS real installer/default-off, required native/shared targets and both sound candidates, 899/900ms native-priority fallback, copied result/dedup and native failure isolation
+PASS native priority, no-id ownership, DND three-state native/fallback behavior, borrowed metadata and keyword notification exemptions
+FAIL filters-sound
+java.lang.AssertionError: resumed non-chat activity never revives a paused direct ChattingUI talker
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.sourceFiltersAndSound(CustomNotificationChecks.java:238)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL three-installer-coexistence
+java.lang.AssertionError: custom notification receives final custom/round avatar aliases
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.coexist(CustomNotificationChecks.java:252)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+PASS actual SharedPaymentMessages with all four direct consumer IDs, both enable/close orders and80 real notification enable/disable cycles; native once and independent close
+PASS 12 actual physical-install failure positions/rollback/retry, declared weighted capacity refusal, failed-unhook charge/retry and 64/65-notice non-eviction/native fallback
+PASS real account identity invalidation/reinstall, old fallback and retired native Hook callback isolation
+FAIL delivery-merge
+java.lang.AssertionError: content PendingIntent immutable
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.deliveryMerge(CustomNotificationActionChecks.java:67)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL action-security
+java.lang.AssertionError: real notification receiver registered exactly once
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.receiver(CustomNotificationActionChecks.java:35)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.receive(CustomNotificationActionChecks.java:48)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.actionSecurity(CustomNotificationActionChecks.java:133)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+java.lang.IllegalStateException: Notification action expired
+	at com.nice.mm.runtime.host.quickread.QuickReadOperation$Batch.requireCurrent(QuickReadOperation.kt:160)
+	at com.nice.mm.runtime.host.quickread.QuickReadOperation.markConversationRead(QuickReadOperation.kt:81)
+	at com.nice.mm.runtime.host.quickread.NotificationReadAccess.markRead(NotificationReadAccess.kt:20)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.drainReplies(CustomNotificationRuntime.java:486)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.lambda$enqueueReply$18(CustomNotificationRuntime.java:463)
+	at com.nice.mm.core.feature.FeatureContext.lambda$guard$0(FeatureContext.java:50)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at com.nice.mm.core.lifecycle.TaskOwner$OwnedTask.run(TaskOwner.java:50)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+FAIL reply-failure-late
+java.lang.AssertionError: no unexpected production errors
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks$Run.healthy(CustomNotificationChecks.java:92)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.staleDuringRead(CustomNotificationActionChecks.java:262)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.replyFailureAndLate(CustomNotificationActionChecks.java:166)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+PASS source boundaries: member filters affect fallback only, @all/@me affect both prepared paths, announcement remains distinct and missing decision preserves native
+PASS notify Binder gate: exposed replacement revokes old read/reply tokens before native send/read and preserves new output
+FAIL preparation-lifecycle
+java.lang.AssertionError: native action gate never reached: lookup
+	at com.nice.mm.runtime.NotificationActionFixture.awaitEntered(NotificationActionFixture.java:36)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.preparationLifecycle(CustomNotificationActionChecks.java:326)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+PASS successful-send acknowledgement failure/timer refusal: no duplicate sends, current-only cancellation, debt release and fresh-token recovery
+PASS cold native readiness: off-main private/group DND truth table, main-thread no-I/O native ownership, queued/in-flight preparation sharing, source mention/member boundary and both native/fallback dedup orders
+PASS actual installer rejects a shape-compatible renamed DEX builder outside e0.b and rolls back without budget expansion
+PASS native payload selection: lazy source precedence, later toString zero, selected 32769 refusal before copying and last nonempty line semantics
+Exception in thread "main" java.lang.AssertionError: Notification verification failures retained: [filters-sound: java.lang.AssertionError: resumed non-chat activity never revives a paused direct ChattingUI talker, three-installer-coexistence: java.lang.AssertionError: custom notification receives final custom/round avatar aliases, delivery-merge: java.lang.AssertionError: content PendingIntent immutable, action-security: java.lang.AssertionError: real notification receiver registered exactly once, reply-failure-late: java.lang.AssertionError: no unexpected production errors, preparation-lifecycle: java.lang.AssertionError: native action gate never reached: lookup]
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:337)
+
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_custom_notification.py", line 174, in <module>
+    main()
+  File "/root/Nice/scripts/check_custom_notification.py", line 167, in main
+    raise failure
+  File "/root/Nice/scripts/check_custom_notification.py", line 128, in main
+    execute(['java', '-ea', '-Dnice.install.files=' + str(run / 'files'),
+  File "/root/Nice/scripts/check_custom_notification.py", line 124, in execute
+    raise RuntimeError(f'{label} exit {result.returncode}; retained {log_path}')
+RuntimeError: behavior exit 1; retained /tmp/nice-cn-delivery-20261129/accepted-03/notification/run-fc2804479f/behavior.log

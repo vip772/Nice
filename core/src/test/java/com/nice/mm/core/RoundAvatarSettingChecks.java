@@ -32,7 +32,7 @@ public final class RoundAvatarSettingChecks {
         check(imported.get(RoundAvatarSettings.RADIUS_PERCENT.id()).equals(50));
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         check(plan.budget(RoundAvatarSettings.ID).cacheBytes() == RoundAvatarSettings.STATE_BYTES);
-        check(plan.modifyingPartitions().get("avatar_shape_sharing") == 5);
+        check(plan.modifyingPartitions().get("avatar_shape_sharing") == 7);
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES);
         System.out.println("PASS round avatar: 41 values/config+backup, old config defaults, invalid type/range, exact shared partition and resource totals");
     }

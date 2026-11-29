@@ -28,11 +28,13 @@ public final class SettingsEntry implements AutoCloseable {
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
+    private final com.nice.mm.runtime.host.HostGroupMembersPage customNotificationMembers;
     private final com.nice.mm.runtime.plugin.PluginManagement plugins;
     private SettingsEntry(Application application, ClassLoader loader, Consumer<Throwable> errors) {
         this.application = application;
         plugins = new com.nice.mm.runtime.plugin.PluginManagement(application, errors);
         transferAccounts = new com.nice.mm.runtime.host.HostTransferAccounts(application, loader);
+        customNotificationMembers = new com.nice.mm.runtime.host.HostGroupMembersPage(loader);
     }
 
     public static void install(Application application, XposedInterface api, ClassLoader loader,
@@ -49,6 +51,7 @@ public final class SettingsEntry implements AutoCloseable {
                 if (owner.closed) return;
                 if (code == 20) { contacts.request(data); return; }
                 if (code == 23 && data != null) { pinnedGroups.request(data); return; }
+                if (code == 24 && data != null) { owner.customNotificationMembers.request(data); return; }
                 if (code == 21) { owner.transferAccounts.request(data); return; }
                 if (code == 22) {
                     if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
@@ -198,5 +201,14 @@ public final class SettingsEntry implements AutoCloseable {
     private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
         if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");
     }
-    @Override public void close() { closed = true; settingsTransport = null; if (active == this) active = null; plugins.close(); transferAccounts.close(); }
+    @Override public void close() {
+        closed = true;
+        settingsTransport = null;
+        if (active == this) active = null;
+        try { plugins.close(); }
+        finally {
+            try { transferAccounts.close(); }
+            finally { customNotificationMembers.close(); }
+        }
+    }
 }

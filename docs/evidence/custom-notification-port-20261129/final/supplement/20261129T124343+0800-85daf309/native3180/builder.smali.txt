@@ -1,0 +1,294 @@
+# file_id=0 method_idx=9942 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lcom/tencent/mm/booter/notification/e0;->b(Ltm/a;)Landroid/app/Notification;"
+.method public b(Ltm/a;)Landroid/app/Notification;
+    .registers 18
+
+    move-object/from16 v1, v16
+    move-object/from16 v2, v17
+    iget-boolean v0, v2, Ltm/a;->p:Z
+    invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v0
+    iget-boolean v3, v2, Ltm/a;->q:Z
+    invoke-static {v3}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v3
+    filled-new-array {v0, v3}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v3, "createMMNotification: needSound=%B, forceSilent=%B"
+    const-string v4, "MicroMsg.Notification.AppMsg.Handle"
+    invoke-static {v4, v3, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-boolean v0, v2, Ltm/a;->q:Z
+    const/4 v3, 0x0
+    const v5, -0xff0100
+    const/4 v6, 0x0
+    const/4 v7, 0x1
+    if-eqz v0, :label_00b2
+    const-string/jumbo v0, "string"
+    sget v8, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v9, 0x1a
+    const-string/jumbo v10, "message_dnd_mode_channel_id"
+    if-lt v8, v9, :label_00a4
+    :label_0031
+    iget-object v8, v1, Lcom/tencent/mm/booter/notification/e0;->b:Landroid/content/Context;
+    if-nez v8, :label_0037
+    sget-object v8, Lcom/tencent/mm/sdk/platformtools/a3;->a:Landroid/content/Context;
+    :label_0037
+    if-nez v8, :label_003f
+    const-string v0, "ensureSilentChannelExists: context is null"
+    invoke-static {v4, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_00a2
+    :label_003f
+    const-class v9, Landroid/app/NotificationManager;
+    invoke-virtual {v8, v9}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
+    move-result-object v9
+    check-cast v9, Landroid/app/NotificationManager;
+    invoke-virtual {v9, v10}, Landroid/app/NotificationManager;->getNotificationChannel(Ljava/lang/String;)Landroid/app/NotificationChannel;
+    move-result-object v11
+    if-eqz v11, :label_004e
+    goto :label_00a4
+    :label_004e
+    invoke-virtual {v8}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v11
+    const-string/jumbo v12, "notification_message_dnd_mode_channel_name"
+    invoke-virtual {v8}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    move-result-object v13
+    invoke-virtual {v11, v12, v0, v13}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+    move-result v11
+    invoke-virtual {v8, v11}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object v11
+    invoke-virtual {v8}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v12
+    const-string/jumbo v13, "notification_message_dnd_mode_channel_desc"
+    invoke-virtual {v8}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    move-result-object v14
+    invoke-virtual {v12, v13, v0, v14}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+    move-result v0
+    invoke-virtual {v8, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object v0
+    new-instance v8, Landroid/app/NotificationChannel;
+    const/4 v12, 0x4
+    invoke-direct {v8, v10, v11, v12}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/CharSequence;I)V
+    invoke-virtual {v8, v0}, Landroid/app/NotificationChannel;->setDescription(Ljava/lang/String;)V
+    invoke-virtual {v8, v7}, Landroid/app/NotificationChannel;->enableLights(Z)V
+    invoke-virtual {v8, v5}, Landroid/app/NotificationChannel;->setLightColor(I)V
+    invoke-virtual {v8, v6}, Landroid/app/NotificationChannel;->enableVibration(Z)V
+    sget-object v0, Landroid/app/Notification;->AUDIO_ATTRIBUTES_DEFAULT:Landroid/media/AudioAttributes;
+    invoke-virtual {v8, v3, v0}, Landroid/app/NotificationChannel;->setSound(Landroid/net/Uri;Landroid/media/AudioAttributes;)V
+    invoke-virtual {v9, v8}, Landroid/app/NotificationManager;->createNotificationChannel(Landroid/app/NotificationChannel;)V
+    const-string v0, "Created silent notification channel for payment speech"
+    invoke-static {v4, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    :label_0093
+    goto :label_00a4
+    :label_0094
+    move-exception v0
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v0
+    filled-new-array {v0}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v8, "Failed to create silent channel: %s"
+    invoke-static {v4, v8, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_00a2
+    move v0, v6
+    goto :label_00a5
+    :label_00a4
+    move v0, v7
+    :label_00a5
+    if-eqz v0, :label_00a8
+    goto :label_00b6
+    :label_00a8
+    const-string v0, "createMMNotification: silent channel unavailable, fallback to default channel"
+    invoke-static {v4, v0}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Lla5/a;->b()Ljava/lang/String;
+    move-result-object v10
+    goto :label_00b6
+    :label_00b2
+    invoke-static {}, Lla5/a;->b()Ljava/lang/String;
+    move-result-object v10
+    :label_00b6
+    const-string v0, "createMMNotification: channelId=%s"
+    filled-new-array {v10}, [Ljava/lang/Object;
+    move-result-object v8
+    invoke-static {v4, v0, v8}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v0, v1, Lcom/tencent/mm/booter/notification/e0;->b:Landroid/content/Context;
+    new-instance v8, Lz2/k0;
+    invoke-direct {v8, v0, v10}, Lz2/k0;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+    iget v0, v2, Ltm/a;->b:I
+    const/4 v9, -0x1
+    if-ne v0, v9, :label_00ce
+    const v0, 0x7f080bc8
+    :label_00ce
+    iget-object v9, v8, Lz2/k0;->D:Landroid/app/Notification;
+    iput v5, v9, Landroid/app/Notification;->ledARGB:I
+    const/16 v5, 0x12c
+    iput v5, v9, Landroid/app/Notification;->ledOnMS:I
+    const/16 v5, 0x3e8
+    iput v5, v9, Landroid/app/Notification;->ledOffMS:I
+    iget v5, v9, Landroid/app/Notification;->flags:I
+    and-int/lit8 v5, v5, -0x2
+    or-int/2addr v5, v7
+    iput v5, v9, Landroid/app/Notification;->flags:I
+    iput v0, v9, Landroid/app/Notification;->icon:I
+    iget-object v0, v2, Ltm/a;->g:Ljava/lang/String;
+    invoke-virtual {v8, v0}, Lz2/k0;->m(Ljava/lang/CharSequence;)Lz2/k0;
+    iget-object v0, v2, Ltm/a;->d:Landroid/app/PendingIntent;
+    iput-object v0, v8, Lz2/k0;->g:Landroid/app/PendingIntent;
+    iget-object v0, v2, Ltm/a;->e:Ljava/lang/String;
+    if-eqz v0, :label_00f3
+    invoke-virtual {v8, v0}, Lz2/k0;->f(Ljava/lang/CharSequence;)Lz2/k0;
+    :label_00f3
+    iget-object v0, v2, Ltm/a;->f:Ljava/lang/String;
+    if-eqz v0, :label_00fa
+    invoke-virtual {v8, v0}, Lz2/k0;->e(Ljava/lang/CharSequence;)Lz2/k0;
+    :label_00fa
+    iget v0, v2, Ltm/a;->c:I
+    invoke-virtual {v8, v0}, Lz2/k0;->g(I)Lz2/k0;
+    iget-object v0, v2, Ltm/a;->h:Landroid/graphics/Bitmap;
+    if-eqz v0, :label_0106
+    invoke-virtual {v8, v0}, Lz2/k0;->j(Landroid/graphics/Bitmap;)Lz2/k0;
+    :label_0106
+    iget-object v0, v2, Ltm/a;->a:Landroid/app/Notification;
+    if-eqz v0, :label_0117
+    iget-object v5, v0, Landroid/app/Notification;->sound:Landroid/net/Uri;
+    if-eqz v5, :label_0111
+    invoke-virtual {v8, v5}, Lz2/k0;->k(Landroid/net/Uri;)Lz2/k0;
+    :label_0111
+    iget-object v0, v0, Landroid/app/Notification;->vibrate:[J
+    if-eqz v0, :label_0117
+    iput-object v0, v9, Landroid/app/Notification;->vibrate:[J
+    :label_0117
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+    iget-object v5, v2, Ltm/a;->j:Ljava/lang/String;
+    const/16 v9, 0x1d
+    if-eqz v5, :label_0133
+    new-instance v10, Lz2/e0;
+    iget v11, v2, Ltm/a;->i:I
+    iget-object v12, v2, Ltm/a;->k:Landroid/app/PendingIntent;
+    invoke-direct {v10, v11, v5, v12}, Lz2/e0;-><init>(ILjava/lang/CharSequence;Landroid/app/PendingIntent;)V
+    if-lt v0, v9, :label_012c
+    iput-boolean v6, v10, Lz2/e0;->d:Z
+    :label_012c
+    invoke-virtual {v10}, Lz2/e0;->a()Lz2/f0;
+    move-result-object v5
+    invoke-virtual {v8, v5}, Lz2/k0;->a(Lz2/f0;)Lz2/k0;
+    :label_0133
+    iget-object v5, v2, Ltm/a;->m:Ljava/lang/String;
+    if-eqz v5, :label_014b
+    new-instance v10, Lz2/e0;
+    iget v11, v2, Ltm/a;->l:I
+    iget-object v12, v2, Ltm/a;->n:Landroid/app/PendingIntent;
+    invoke-direct {v10, v11, v5, v12}, Lz2/e0;-><init>(ILjava/lang/CharSequence;Landroid/app/PendingIntent;)V
+    if-lt v0, v9, :label_0144
+    iput-boolean v6, v10, Lz2/e0;->d:Z
+    :label_0144
+    invoke-virtual {v10}, Lz2/e0;->a()Lz2/f0;
+    move-result-object v0
+    invoke-virtual {v8, v0}, Lz2/k0;->a(Lz2/f0;)Lz2/k0;
+    :label_014b
+    const-string/jumbo v0, "msg"
+    iput-object v0, v8, Lz2/k0;->s:Ljava/lang/String;
+    new-instance v0, Lcom/tencent/mm/autogen/events/AutoNewMessageEvent;
+    invoke-direct {v0}, Lcom/tencent/mm/autogen/events/AutoNewMessageEvent;-><init>()V
+    iget-object v5, v2, Ltm/a;->o:Ljava/lang/String;
+    iget-object v10, v0, Lcom/tencent/mm/autogen/events/AutoNewMessageEvent;->g:Lfm/i0;
+    iput-object v5, v10, Lfm/i0;->a:Ljava/lang/String;
+    iget-object v2, v2, Ltm/a;->e:Ljava/lang/String;
+    iput-object v2, v10, Lfm/i0;->b:Ljava/lang/String;
+    invoke-virtual {v0}, Lcom/tencent/mm/sdk/event/IEvent;->e()Z
+    iget-object v0, v10, Lfm/i0;->c:Lz2/r0;
+    if-eqz v0, :label_01fd
+    check-cast v0, Lz2/n0;
+    new-instance v2, Landroid/os/Bundle;
+    invoke-direct {v2}, Landroid/os/Bundle;-><init>()V
+    iget-object v0, v0, Lz2/n0;->a:Lz2/m0;
+    if-eqz v0, :label_01eb
+    new-instance v5, Landroid/os/Bundle;
+    invoke-direct {v5}, Landroid/os/Bundle;-><init>()V
+    iget-object v10, v0, Lz2/m0;->a:[Ljava/lang/String;
+    array-length v11, v10
+    new-array v12, v11, [Landroid/os/Parcelable;
+    move v13, v6
+    :label_017c
+    if-ge v13, v11, :label_0196
+    new-instance v14, Landroid/os/Bundle;
+    invoke-direct {v14}, Landroid/os/Bundle;-><init>()V
+    aget-object v15, v10, v13
+    const-string/jumbo v6, "text"
+    invoke-virtual {v14, v6, v15}, Landroid/os/BaseBundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v6, "author"
+    invoke-virtual {v14, v6, v3}, Landroid/os/BaseBundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    aput-object v14, v12, v13
+    add-int/lit8 v13, v13, 0x1
+    const/4 v6, 0x0
+    goto :label_017c
+    :label_0196
+    const-string/jumbo v6, "messages"
+    invoke-virtual {v5, v6, v12}, Landroid/os/Bundle;->putParcelableArray(Ljava/lang/String;[Landroid/os/Parcelable;)V
+    iget-object v6, v0, Lz2/m0;->b:Lz2/v1;
+    if-eqz v6, :label_01c6
+    iget-object v10, v6, Lz2/v1;->a:Ljava/lang/String;
+    invoke-static {v10}, Lz2/l0;->d(Ljava/lang/String;)Landroid/app/RemoteInput$Builder;
+    move-result-object v10
+    iget-object v11, v6, Lz2/v1;->b:Ljava/lang/CharSequence;
+    invoke-static {v10, v11}, Lz2/l0;->l(Landroid/app/RemoteInput$Builder;Ljava/lang/CharSequence;)Landroid/app/RemoteInput$Builder;
+    invoke-static {v10, v3}, Lz2/l0;->k(Landroid/app/RemoteInput$Builder;[Ljava/lang/CharSequence;)Landroid/app/RemoteInput$Builder;
+    iget-boolean v3, v6, Lz2/v1;->c:Z
+    invoke-static {v10, v3}, Lz2/l0;->j(Landroid/app/RemoteInput$Builder;Z)Landroid/app/RemoteInput$Builder;
+    iget-object v3, v6, Lz2/v1;->d:Landroid/os/Bundle;
+    invoke-static {v10, v3}, Lz2/l0;->a(Landroid/app/RemoteInput$Builder;Landroid/os/Bundle;)Landroid/app/RemoteInput$Builder;
+    invoke-static {v10}, Lz2/l0;->b(Landroid/app/RemoteInput$Builder;)Landroid/app/RemoteInput;
+    move-result-object v3
+    const-string/jumbo v6, "remote_input"
+    invoke-static {v3}, Lz2/l0;->c(Landroid/app/RemoteInput;)Landroid/os/Parcelable;
+    move-result-object v3
+    invoke-virtual {v5, v6, v3}, Landroid/os/Bundle;->putParcelable(Ljava/lang/String;Landroid/os/Parcelable;)V
+    :label_01c6
+    const-string/jumbo v3, "on_reply"
+    iget-object v6, v0, Lz2/m0;->c:Landroid/app/PendingIntent;
+    invoke-virtual {v5, v3, v6}, Landroid/os/Bundle;->putParcelable(Ljava/lang/String;Landroid/os/Parcelable;)V
+    const-string/jumbo v3, "on_read"
+    iget-object v6, v0, Lz2/m0;->d:Landroid/app/PendingIntent;
+    invoke-virtual {v5, v3, v6}, Landroid/os/Bundle;->putParcelable(Ljava/lang/String;Landroid/os/Parcelable;)V
+    const-string/jumbo v3, "participants"
+    iget-object v6, v0, Lz2/m0;->e:[Ljava/lang/String;
+    invoke-virtual {v5, v3, v6}, Landroid/os/BaseBundle;->putStringArray(Ljava/lang/String;[Ljava/lang/String;)V
+    const-string/jumbo v3, "timestamp"
+    iget-wide v10, v0, Lz2/m0;->f:J
+    invoke-virtual {v5, v3, v10, v11}, Landroid/os/BaseBundle;->putLong(Ljava/lang/String;J)V
+    const-string v0, "car_conversation"
+    invoke-virtual {v2, v0, v5}, Landroid/os/Bundle;->putBundle(Ljava/lang/String;Landroid/os/Bundle;)V
+    :label_01eb
+    iget-object v0, v8, Lz2/k0;->t:Landroid/os/Bundle;
+    if-nez v0, :label_01f6
+    new-instance v0, Landroid/os/Bundle;
+    invoke-direct {v0}, Landroid/os/Bundle;-><init>()V
+    iput-object v0, v8, Lz2/k0;->t:Landroid/os/Bundle;
+    :label_01f6
+    iget-object v0, v8, Lz2/k0;->t:Landroid/os/Bundle;
+    const-string v3, "android.car.EXTENSIONS"
+    invoke-virtual {v0, v3, v2}, Landroid/os/Bundle;->putBundle(Ljava/lang/String;Landroid/os/Bundle;)V
+    :label_01fd
+    invoke-virtual {v8, v7}, Lz2/k0;->d(Z)Lz2/k0;
+    invoke-virtual {v8}, Lz2/k0;->b()Landroid/app/Notification;
+    move-result-object v2
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+    if-lt v0, v9, :label_0223
+    :label_0208
+    const-class v0, Landroid/app/Notification;
+    const-string/jumbo v3, "mAllowSystemGeneratedContextualActions"
+    invoke-static {v0, v3}, Lcom/tencent/mm/booter/notification/e;->b(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+    move-result-object v0
+    invoke-virtual {v0, v7}, Ljava/lang/reflect/AccessibleObject;->setAccessible(Z)V
+    sget-object v3, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+    invoke-virtual {v0, v2, v3}, Ljava/lang/reflect/Field;->set(Ljava/lang/Object;Ljava/lang/Object;)V
+    :label_0219
+    goto :label_0223
+    :label_021a
+    move-exception v0
+    const-string v3, "[-] Failure."
+    const/4 v5, 0x0
+    new-array v5, v5, [Ljava/lang/Object;
+    invoke-static {v4, v0, v3, v5}, Lcom/tencent/mars/xlog/Log;->printErrStackTrace(Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_0223
+    return-object v2
+    .catch Ljava/lang/Exception; {:label_0031 .. :label_0093} :label_0094
+    .catchall {:label_0208 .. :label_0219} :label_021a
+.end method
+

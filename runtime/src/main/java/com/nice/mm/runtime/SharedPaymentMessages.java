@@ -53,9 +53,9 @@ final class SharedPaymentMessages {
     }
 
     static boolean accepts(Executable method, String feature) {
-        if (!(feature.equals("auto_redpacket") || feature.equals("auto_transfer") || feature.equals("script_plugins") || feature.equals("auto_cache")) || !(method instanceof Method target)
+        if (!(feature.equals("auto_redpacket") || feature.equals("auto_transfer") || feature.equals("script_plugins") || feature.equals("auto_cache") || feature.equals("custom_notification")) || !(method instanceof Method target)
                 || !target.getDeclaringClass().getName().equals("com.tencent.mm.plugin.messenger.foundation.a2")) return false;
-        if (feature.equals("auto_cache") && !target.getName().equals("b")) return false;
+        if ((feature.equals("auto_cache") || feature.equals("custom_notification")) && !target.getName().equals("b")) return false;
         String[] parameters = Arrays.stream(target.getParameterTypes()).map(Class::getName).toArray(String[]::new);
         return (target.getName().equals("b") && java.lang.reflect.Modifier.isStatic(target.getModifiers())
                 && target.getReturnType().getName().equals("com.tencent.mm.modelbase.q0")
@@ -211,7 +211,11 @@ final class SharedPaymentMessages {
             }
         }
         Invocation invocation = new Invocation();
-        try { return callback.action.invoke(invocation); }
+        try {
+            Object result = callback.action.invoke(invocation);
+            if (invocation.hostFailure != null) throw invocation.hostFailure;
+            return result;
+        }
         catch (Throwable failure) {
             if (invocation.hostFailure != null) throw invocation.hostFailure;
             try { errors.accept(failure); } catch (Throwable ignored) { /* Isolate reporting. */ }

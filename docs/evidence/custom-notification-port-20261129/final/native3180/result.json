@@ -1,0 +1,351 @@
+{
+  "status": "PASS",
+  "version": {
+    "package": "com.tencent.mm",
+    "name": "8.0.78",
+    "code": 3180
+  },
+  "apk": "/sdcard/Download/\u5fae\u4fe18078.apk",
+  "binaryManifestVerified": true,
+  "dex": {
+    "classes11.dex": {
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "bytes": 11863292
+    },
+    "classes15.dex": {
+      "sha256": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5",
+      "bytes": 8892244
+    },
+    "classes8.dex": {
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "bytes": 11449548
+    }
+  },
+  "contracts": [
+    {
+      "role": "processor",
+      "descriptor": "Lcom/tencent/mm/booter/notification/m0;->a(Lcom/tencent/mm/storage/e9;JZZLjava/lang/String;ILjava/lang/String;Ljava/lang/String;Landroid/content/Intent;Z)V",
+      "accessFlags": 1,
+      "dex": "classes11.dex",
+      "anchor": "in sample Notify: needSound: %B, needShake: %B, msgContent: ==, msgType: %d, talker: %s, customNotify: %s, isRevokeMessage:%b"
+    },
+    {
+      "role": "cleanup",
+      "descriptor": "Lcom/tencent/mm/booter/notification/i0;->b()V",
+      "accessFlags": 1,
+      "dex": "classes11.dex",
+      "anchor": "needRemoveNotificationId:%s"
+    },
+    {
+      "role": "foreground",
+      "descriptor": "Lcom/tencent/mm/booter/notification/x;->d(Lcom/tencent/mm/booter/notification/x;Ljava/lang/String;Ljava/lang/String;IIZ)V",
+      "accessFlags": 9,
+      "dex": "classes11.dex",
+      "anchor": "notification.playSound: is mainUItalker: %s"
+    },
+    {
+      "role": "sound",
+      "descriptor": "Lvm/o;->a(Ljava/lang/String;ZZ)V",
+      "accessFlags": 131073,
+      "dex": "classes15.dex",
+      "anchor": "playSound playHandler == null"
+    },
+    {
+      "role": "sound_alternate",
+      "descriptor": "Lvm/x;->a(Ljava/lang/String;ZZ)V",
+      "accessFlags": 131073,
+      "dex": "classes15.dex",
+      "anchor": "playSound playHandler == null"
+    },
+    {
+      "role": "builder",
+      "descriptor": "Lcom/tencent/mm/booter/notification/e0;->b(Ltm/a;)Landroid/app/Notification;",
+      "accessFlags": 1,
+      "dex": "classes11.dex",
+      "anchor": null
+    },
+    {
+      "role": "item",
+      "descriptor": "Lcom/tencent/mm/booter/notification/NotificationItem;->a(Landroid/content/Context;)V",
+      "accessFlags": 17,
+      "dex": "classes11.dex",
+      "anchor": null
+    },
+    {
+      "role": "private_dnd",
+      "descriptor": "Lb41/d2;->S(Lcom/tencent/mm/storage/y3;)Z",
+      "accessFlags": 9,
+      "dex": "classes8.dex",
+      "anchor": null
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lcom/tencent/mm/booter/notification/m0;->a(Lcom/tencent/mm/storage/e9;JZZLjava/lang/String;ILjava/lang/String;Ljava/lang/String;Landroid/content/Intent;Z)V' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "processor-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "--method",
+        "Lcom/tencent/mm/booter/notification/m0;->a(Lcom/tencent/mm/storage/e9;JZZLjava/lang/String;ILjava/lang/String;Ljava/lang/String;Landroid/content/Intent;Z)V"
+      ],
+      "exitCode": 0,
+      "log": "processor.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lcom/tencent/mm/booter/notification/i0;->b()V' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "cleanup-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "--method",
+        "Lcom/tencent/mm/booter/notification/i0;->b()V"
+      ],
+      "exitCode": 0,
+      "log": "cleanup.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lcom/tencent/mm/booter/notification/x;->d(Lcom/tencent/mm/booter/notification/x;Ljava/lang/String;Ljava/lang/String;IIZ)V' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "foreground-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "--method",
+        "Lcom/tencent/mm/booter/notification/x;->d(Lcom/tencent/mm/booter/notification/x;Ljava/lang/String;Ljava/lang/String;IIZ)V"
+      ],
+      "exitCode": 0,
+      "log": "foreground.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes15.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lvm/o;->a(Ljava/lang/String;ZZ)V' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "sound-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes15.dex",
+        "--method",
+        "Lvm/o;->a(Ljava/lang/String;ZZ)V"
+      ],
+      "exitCode": 0,
+      "log": "sound.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes15.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lvm/x;->a(Ljava/lang/String;ZZ)V' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "sound_alternate-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes15.dex",
+        "--method",
+        "Lvm/x;->a(Ljava/lang/String;ZZ)V"
+      ],
+      "exitCode": 0,
+      "log": "sound_alternate.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lcom/tencent/mm/booter/notification/e0;->b(Ltm/a;)Landroid/app/Notification;' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "builder-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "--method",
+        "Lcom/tencent/mm/booter/notification/e0;->b(Ltm/a;)Landroid/app/Notification;"
+      ],
+      "exitCode": 0,
+      "log": "builder.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lcom/tencent/mm/booter/notification/NotificationItem;->a(Landroid/content/Context;)V' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "item-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "--method",
+        "Lcom/tencent/mm/booter/notification/NotificationItem;->a(Landroid/content/Context;)V"
+      ],
+      "exitCode": 0,
+      "log": "item.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes8.dex",
+        "-s",
+        "SELECT descriptor,access_flags FROM methods WHERE descriptor='Lb41/d2;->S(Lcom/tencent/mm/storage/y3;)Z' AND method_kind IS NOT NULL"
+      ],
+      "exitCode": 0,
+      "log": "private_dnd-signature.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "decode",
+        "-i",
+        "/tmp/wechat8078_dex/classes8.dex",
+        "--method",
+        "Lb41/d2;->S(Lcom/tencent/mm/storage/y3;)Z"
+      ],
+      "exitCode": 0,
+      "log": "private_dnd.smali.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/booter/notification/x;' AND method_name='d' AND callee_class='Lvm/o;' AND callee_name='a'"
+      ],
+      "exitCode": 0,
+      "log": "foreground-sound-callers.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT field_descriptor,access_flags FROM class_fields WHERE (class_descriptor='Lim/c8;' AND field_name='G') OR (class_descriptor='Lcom/tencent/mm/modelbase/q0;' AND field_name='a')"
+      ],
+      "exitCode": 0,
+      "log": "message-scalars.txt"
+    },
+    {
+      "command": [
+        "dexsql",
+        "-t",
+        "2",
+        "query",
+        "-i",
+        "/tmp/wechat8078_dex/classes11.dex",
+        "-s",
+        "SELECT method,field FROM method_field_accesses WHERE field='Lim/c8;->G:Ljava/lang/String;' AND method_class IN ('Lcom/tencent/mm/booter/notification/m0;','Lcom/tencent/mm/booter/notification/x;','Lcom/tencent/mm/plugin/messenger/foundation/a2;')"
+      ],
+      "exitCode": 0,
+      "log": "message-source-callers.txt"
+    }
+  ],
+  "scope": "Read-only supplied 3180 APK/DEX metadata and bytecode. No mapping or acceptance for versionCode 3200; no Gradle/APK build, ART, OS notification, pixels or performance."
+}

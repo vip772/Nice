@@ -1,0 +1,19 @@
+PASS real installer/default-off, required native/shared targets and both sound candidates, 899/900ms native-priority fallback, copied result/dedup and native failure isolation
+PASS native priority, no-id ownership, DND three-state native/fallback behavior, borrowed metadata and keyword notification exemptions
+PASS real source filters, G-backed @all/@me/announcement distinction, members, mute window and both scoped native sound players
+PASS all three real installers and shared notification/shape ownership, two enable/two close orders, 80 full enable/disable cycles with notification/icon behavior
+PASS actual SharedPaymentMessages with all four direct consumer IDs, both enable/close orders and80 real notification enable/disable cycles; native once and independent close
+PASS 12 actual physical-install failure positions/rollback/retry, declared weighted capacity refusal, failed-unhook charge/retry and 64/65-notice non-eviction/native fallback
+PASS real account identity invalidation/reinstall, old fallback and retired native Hook callback isolation
+PASS real delivery: same/different talker IDs, merged/non-merged unread prefix, exact 7-line rolling InboxStyle, OS dismissal reset, superseded PendingIntents and committed-notify failure rollback
+PASS actual receiver: token/talker/id/action/account and per-rule capability gates, invalid RemoteInput, superseded-token refusal, exact native read and talker-only cancellation
+PASS actual plain/quote reply, source identity and XML escaping, false/throw/retry, stale merge/queued token, account switch and retired receiver/in-flight completion boundaries
+PASS source boundaries: member filters affect fallback only, @all/@me affect both prepared paths, announcement remains distinct and missing decision preserves native
+PASS notify Binder gate: exposed replacement revokes old read/reply tokens before native send/read and preserves new output
+PASS sender preparation authority: text request construction, queue resolution, XML parse and XML identity each reject superseded token, changed account and closed generation before native dispatch
+PASS preparation gates: quote lookup, conversation query, lazy write identity, voice lookup/save, sender construction/parse/identity/queue, current reads and account/readiness generation invalidation
+PASS successful-send acknowledgement failure/timer refusal: no duplicate sends, current-only cancellation, debt release and fresh-token recovery
+PASS cold native readiness: off-main private/group DND truth table, main-thread no-I/O native ownership, queued/in-flight preparation sharing, source mention/member boundary and both native/fallback dedup orders
+PASS actual installer rejects a shape-compatible renamed DEX builder outside e0.b and rolls back without budget expansion
+PASS native payload selection: lazy source precedence, later toString zero, selected 32769 refusal before copying and last nonempty line semantics
+PASS real notification behavioral/coexistence suites; assertions=3111; no ART/OS notification/real avatar pixels/ringtone/long-term performance claim

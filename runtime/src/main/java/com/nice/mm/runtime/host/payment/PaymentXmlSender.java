@@ -37,8 +37,12 @@ public final class PaymentXmlSender {
     }
 
     public boolean sendXml(String talker, String content) throws Exception {
+        return sendXml(talker, content, () -> true);
+    }
+
+    public boolean sendXml(String talker, String content, java.util.function.BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
-        if (!context.isActive()) return false;
+        if (!context.isActive() || !currentOperation.getAsBoolean()) return false;
         if (talker == null || talker.isEmpty() || talker.length() > 512
                 || content == null || content.length() > 32768) throw new IllegalArgumentException("Payment XML capacity");
         String xml = content.trim();
@@ -46,7 +50,7 @@ public final class PaymentXmlSender {
         if (lower.startsWith("<appmsg") && lower.contains("</appmsg>")) xml = "<msg>" + xml + "</msg>";
         if (!xml.startsWith("<")) return false;
         Object app = HostReflection.invoke(parse, null, xml);
-        if (app == null || !context.isActive()) return false;
+        if (app == null || !context.isActive() || !currentOperation.getAsBoolean()) return false;
         String msgSource = "";
         var matcher = MSGSOURCE.matcher(xml);
         while (matcher.find()) {
@@ -61,7 +65,7 @@ public final class PaymentXmlSender {
             if (failure.getCause() instanceof Exception exception) throw exception;
             throw new IllegalStateException("Payment XML identity failed", failure.getCause());
         }
-        if (!context.isActive()) return false;
+        if (!context.isActive() || !currentOperation.getAsBoolean()) return false;
         Object result = HostReflection.invoke(send, null, app, match(APPID, xml, 2), match(SOURCE, xml, 1),
                 talker, "", null, "Nice_xml_" + System.nanoTime(), "", "", id, false, "", msgSource);
         if (!(result instanceof Pair<?, ?> pair) || !(pair.first instanceof Number code) || code.intValue() != 0) return false;

@@ -1,0 +1,5 @@
+PASS 64/65 live allocations, non-recycled publications, cache hit reuse, eviction debt, explicit alias exit, close/reopen gating
+PASS weighted rejection, account replacement rollback, oversized decode recycling and ownership rejection before cache registration
+PASS deterministic loading/close/reopen barrier and retired-generation publication isolation
+PASS 20 actual image-owner generations, external-reference holding and explicit modeled alias exit; no close-time pixel copies
+PASS actual CustomNotificationImages/core FeatureContext/FeatureRegistry/FeatureController/ResourceScope/BudgetCache/ResourceBudget; checks=179; Bitmap/account/Android are explicit doubles; weak-alias exits are modeled, not GC/ART/Binder/OS-memory evidence

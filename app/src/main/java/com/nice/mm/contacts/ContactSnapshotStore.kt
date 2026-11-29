@@ -19,9 +19,13 @@ internal interface ContactSnapshotCache {
 }
 
 /** Worker-only cache in noBackupFilesDir. Complete snapshots only, never part of config backup. */
-internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnapshotCache {
-    constructor(directory: File) : this({ directory })
+internal class ContactSnapshotStore(
+    private val notification: Boolean = false,
+    directoryProvider: () -> File,
+) : ContactSnapshotCache {
+    constructor(directory: File) : this(directoryProvider = { directory })
     private val directory by lazy(directoryProvider)
+    private val version get() = if (notification) Limits.NOTIFICATION_VERSION else Limits.VERSION
     override fun read(account: String): ContactSnapshot? {
         if (!Limits.validAccount(account)) return null
         val file = path(account)
@@ -30,7 +34,9 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
             val digest = MessageDigest.getInstance("SHA-256")
             DigestInputStream(BufferedInputStream(file.inputStream()), digest).use { stream ->
                 val input = DataInputStream(stream)
-                require(input.readInt() == MAGIC && input.readInt() == Limits.VERSION)
+                require(input.readInt() == MAGIC)
+                val storedVersion = input.readInt()
+                require(storedVersion == version || notification && storedVersion == Limits.LEGACY_NOTIFICATION_VERSION)
                 require(input.readUTF() == account)
                 val savedAt = input.readLong()
                 require(savedAt > 0)
@@ -41,9 +47,23 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
                 var chars = account.length
                 repeat(count) {
                     if (Thread.currentThread().isInterrupted) throw IOException("Cancelled")
-                    val row = PaymentContact(input.readUTF(), input.readUTF(), input.readUTF())
+                    val id = input.readUTF()
+                    val name = input.readUTF()
+                    val avatar = input.readUTF()
+                    val official = if (notification) input.readUnsignedByte().also { require(it == 0 || it == 1) } == 1 else false
+                    val aliases = if (notification) {
+                        val aliasCount = input.readInt()
+                        require(aliasCount in 0..Limits.MAX_SEARCH_ALIASES)
+                        List(aliasCount) { input.readUTF() }
+                    } else emptyList()
+                    val labels = if (notification && storedVersion == Limits.NOTIFICATION_VERSION) {
+                        val labelCount = input.readInt()
+                        require(labelCount in 0..Limits.MAX_LABELS)
+                        List(labelCount) { input.readUTF() }
+                    } else emptyList()
+                    val row = PaymentContact(id, name, avatar, aliases, official, labels)
                     require(validRow(row) && ids.add(row.id))
-                    chars += row.id.length + row.name.length + row.avatar.length
+                    chars += row.textChars()
                     require(chars <= Limits.MAX_TOTAL_CHARS)
                     rows.add(row)
                 }
@@ -62,7 +82,8 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
     }
 
     override fun write(snapshot: ContactSnapshot, active: () -> Boolean): Boolean {
-        if (!active() || !validSnapshot(snapshot)) return false
+        if (!active() || !validSnapshot(snapshot) ||
+            (!notification && snapshot.contacts.any { it.official || it.searchAliases.isNotEmpty() || it.labels.isNotEmpty() })) return false
         val target = path(snapshot.account)
         val pending = File(directory, target.name + ".pending")
         return try {
@@ -72,7 +93,7 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
             DigestOutputStream(BufferedOutputStream(pending.outputStream()), digest).use { stream ->
                 val output = DataOutputStream(stream)
                 output.writeInt(MAGIC)
-                output.writeInt(Limits.VERSION)
+                output.writeInt(version)
                 output.writeUTF(snapshot.account)
                 output.writeLong(snapshot.savedAtMillis)
                 output.writeInt(snapshot.contacts.size)
@@ -81,6 +102,13 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
                     output.writeUTF(row.id)
                     output.writeUTF(row.name)
                     output.writeUTF(row.avatar)
+                    if (notification) {
+                        output.writeBoolean(row.official)
+                        output.writeInt(row.searchAliases.size)
+                        row.searchAliases.forEach(output::writeUTF)
+                        output.writeInt(row.labels.size)
+                        row.labels.forEach(output::writeUTF)
+                    }
                 }
                 output.flush()
                 val hash = digest.digest()
@@ -118,7 +146,10 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
 
         fun validRow(row: PaymentContact): Boolean = row.id.isNotBlank() &&
             row.id.length <= Limits.MAX_ID_CHARS && row.name.length <= Limits.MAX_NAME_CHARS &&
-            row.avatar.length <= Limits.MAX_AVATAR_CHARS
+            row.avatar.length <= Limits.MAX_AVATAR_CHARS && row.searchAliases.size <= Limits.MAX_SEARCH_ALIASES &&
+            row.searchAliases.all { it.isNotBlank() && Limits.validSearchAlias(it) } &&
+            row.searchAliases.distinct().size == row.searchAliases.size && row.labels.size <= Limits.MAX_LABELS &&
+            row.labels.all(Limits::validLabel) && row.labels.distinct().size == row.labels.size
 
         private fun validSnapshot(snapshot: ContactSnapshot): Boolean {
             if (!Limits.validAccount(snapshot.account) || snapshot.savedAtMillis <= 0 ||
@@ -127,7 +158,7 @@ internal class ContactSnapshotStore(directoryProvider: () -> File) : ContactSnap
             var chars = snapshot.account.length
             for (row in snapshot.contacts) {
                 if (!validRow(row) || !ids.add(row.id)) return false
-                chars += row.id.length + row.name.length + row.avatar.length
+                chars += row.textChars()
                 if (chars > Limits.MAX_TOTAL_CHARS) return false
             }
             return true

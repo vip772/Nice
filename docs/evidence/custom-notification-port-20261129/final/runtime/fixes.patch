@@ -1,0 +1,86 @@
+--- before/runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationRuntime.java
++++ after/runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationRuntime.java
+@@ -58,7 +58,8 @@
+         Future<?> future;
+         boolean started, finished;
+     }
+-    private WeakReference<Activity> resumed = new WeakReference<>(null);
++    private record Foreground(WeakReference<Activity> activity, String directChat) { }
++    private volatile Foreground resumed = new Foreground(new WeakReference<>(null), null);
+     private volatile String chat = "";
+     private volatile boolean chatOpen;
+     private record Key(String talker, long id, boolean local) { }
+@@ -402,15 +403,17 @@
+         Application.ActivityLifecycleCallbacks lifecycle = new Application.ActivityLifecycleCallbacks() {
+             public void onActivityResumed(Activity activity) {
+                 if (!active()) return;
+-                resumed = new WeakReference<>(activity);
++                String directChat = null;
+                 if (activity.getClass().getName().equals("com.tencent.mm.ui.chatting.ChattingUI")) {
+                     String value = activity.getIntent().getStringExtra("Chat_User");
+-                    if (value != null && value.length() <= 512) { chat = value; chatOpen = true; }
++                    directChat = value != null && value.length() <= 512 ? value : "";
+                 }
++                // Direct ChattingUI state belongs only to this resumed activity, not the fragment hooks.
++                resumed = new Foreground(new WeakReference<>(activity), directChat);
+                 verifySoon();
+             }
+-            public void onActivityPaused(Activity activity) { if (resumed.get() == activity) resumed.clear(); }
+-            public void onActivityDestroyed(Activity activity) { if (resumed.get() == activity) resumed.clear(); }
++            public void onActivityPaused(Activity activity) { clearResumed(activity); }
++            public void onActivityDestroyed(Activity activity) { clearResumed(activity); }
+             public void onActivityCreated(Activity activity, Bundle state) { }
+             public void onActivityStarted(Activity activity) { }
+             public void onActivityStopped(Activity activity) { }
+@@ -421,9 +424,15 @@
+             return () -> application.unregisterActivityLifecycleCallbacks(lifecycle);
+         });
+     }
++    private void clearResumed(Activity activity) {
++        WeakReference<Activity> current = resumed.activity();
++        if (current.get() == activity) current.clear();
++    }
+     private boolean visible(String talker) {
+-        Activity activity = resumed.get();
+-        return chatOpen && chat.equals(talker) && activity != null && !activity.isDestroyed() && !activity.isFinishing();
++        Foreground current = resumed;
++        Activity activity = current.activity().get();
++        return activity != null && !activity.isDestroyed() && !activity.isFinishing()
++                && (current.directChat() != null ? talker.equals(current.directChat()) : chatOpen && chat.equals(talker));
+     }
+     private void installReceiver() throws Exception {
+         BroadcastReceiver receiver = new BroadcastReceiver() {
+@@ -517,7 +526,7 @@
+         if (images != null) images.close();
+         if (sounds != null) sounds.close();
+         if (delivery != null) delivery.close();
+-        resumed.clear(); chat = ""; chatOpen = false;
++        resumed.activity().clear(); resumed = new Foreground(new WeakReference<>(null), null); chat = ""; chatOpen = false;
+     }
+     public boolean cleanupComplete() {
+         synchronized (lock) { if (jobsInFlight != 0 || working || replyWorking || !work.isEmpty() || !replyWork.isEmpty()) return false; }
+--- before/runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadOperation.kt
++++ after/runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadOperation.kt
+@@ -78,7 +78,9 @@
+         val voice = target?.voice == null || batch.markVoice(target)
+         batch.requireCurrent()
+         val marked = HostReflection.invoke(markRead, storage, user) == true
+-        batch.requireCurrent()
++        // A native read already in flight may finish after its token is superseded.
++        if (!actionCurrent.asBoolean) return false
++        batch.requireCurrent(checkAction = false)
+         return alerts && voice && marked
+     }
+ 
+@@ -155,9 +157,9 @@
+             )
+         }
+ 
+-        fun requireCurrent() {
++        fun requireCurrent(checkAction: Boolean = true) {
+             check(feature.isActive && !Thread.currentThread().isInterrupted)
+-            check(actionCurrent.asBoolean) { "Notification action expired" }
++            if (checkAction) check(actionCurrent.asBoolean) { "Notification action expired" }
+             check(directory.databaseIdentity() === database) { "Unread account changed" }
+         }
+ 

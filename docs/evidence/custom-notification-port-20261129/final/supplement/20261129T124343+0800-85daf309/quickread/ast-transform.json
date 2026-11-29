@@ -1,0 +1,14 @@
+{
+  "originalScript": "/root/Nice/scripts/check_chat_utilities.py",
+  "removedProductionCompilerLines": [
+    24,
+    27
+  ],
+  "sdkDirectory": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk",
+  "otherNodesUnchanged": true,
+  "suites": [
+    "ChatUtilityRuntimeChecks",
+    "ChatLogRepairChecks"
+  ],
+  "fixtureAbiChanges": []
+}

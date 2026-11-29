@@ -1,0 +1,5 @@
+PASS actual notification main queue 160/161, replace, platform refusal repayment, failed removal and late callbacks
+PASS running callback/close/reopen gate with actual KeyedCallbacks and FeatureController
+PASS sound 4/5 boundary, loading/pending cancellation, failed stop/start/cleanup queue holding and retry, retired load never plays
+PASS 20 actual notification queue/sound owner generations and shared worker cleanup
+PASS actual notification owners/core resource checks=236; explicit dispatcher/ringtone doubles, not Android playback/thread/ART measurements

@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: actual consumer state custom_notification{round_avatar=DISABLED, custom_notification=FAILED, auto_redpacket=DISABLED, script_plugins=DISABLED, custom_friend_avatar=DISABLED, auto_transfer=DISABLED, auto_cache=DISABLED}
+	at com.nice.mm.runtime.NotificationMessageConsumersChecks.require(NotificationMessageConsumersChecks.java:19)
+	at com.nice.mm.runtime.NotificationMessageConsumersChecks.set(NotificationMessageConsumersChecks.java:25)
+	at com.nice.mm.runtime.NotificationMessageConsumersChecks.main(NotificationMessageConsumersChecks.java:73)

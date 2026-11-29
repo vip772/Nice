@@ -1,0 +1,5 @@
+PASS actual notification ConfigStore CAS: concurrent two-instance winner/stale/null/foreign/forged key, missing ringtone and write rollback, unrelated current value preserved
+PASS ordinary notification updates: actual fields/defaults validate missing tones before enable commit; unknown fields refused; clear/default remains valid
+PASS configure+enable -> export -> fresh cleared-data substitute -> restore -> public host snapshot; content SHA-256 dedup/5MiB/5MiB+1/validator/cancel; malformed/unknown/checksum/archive/path/hash refusal, ZIP rollback and pre-feature migration
+PASS actual concurrent restore post-publication rollback versus ordinary save: consistent media->config locking preserves original and no dangling tone
+PASS actual notification ConfigStore restore: missing/hash-invalid attachment rejects atomically, existing non-ZIP/ZIP restores, all disabled/default ringtone branches, literal labels excluded, write failure retains original; assertions=544

@@ -55,7 +55,11 @@ internal class AvatarNotifications(
         for (method in notifyMethods) feature.modify(method) { call ->
             val index = call.argumentCount() - 1
             val original = call.argument(index) as? Notification
-            val id = original?.let { synchronized(lock) { identities[it] } }
+            val id = original?.let {
+                synchronized(lock) { identities[it] }
+                    ?: it.extras?.takeIf { extras -> extras.getBoolean("nice.custom_notification", false) }
+                        ?.getString("nice.custom_notification.talker")
+            }
             val reference = if (active() && id != null) entries[id] else null
             if (original != null && reference != null) {
                 // A miss only coalesces background warming. Never retain/replay native notify:

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_custom_notification_contacts.py",
+    "--output",
+    "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.json"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": 1795923937.4207277,
+  "input_count": 126,
+  "dependency_count": 7
+}

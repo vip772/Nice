@@ -8,9 +8,9 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Existing 451 MiB + 20 MiB input-hint contributions/scratch + 8 MiB local editor/scratch.
-    // Audited admission ceilings, not measured process RAM.
-    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L) * 1024 * 1024;
+    // Existing 479 MiB + notification 16 MiB state/scratch and 16 MiB live bitmap debt.
+    // Audited admission ceilings, not measured process RAM; owner partitions remain independent.
+    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L + 32L) * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
@@ -69,7 +69,8 @@ public final class FeatureResourcePlan {
         addAdapter(result, "event_dispatch_sharing", 1);
         addAdapter(result, "floating_surface_sharing", 3);
         addAdapter(result, "home_bar_sharing", 5);
-        addAdapter(result, "avatar_shape_sharing", 5);
+        // Three avatar binders + two notify overloads + the reviewed item/builder notification pair.
+        addAdapter(result, "avatar_shape_sharing", 7);
         addAdapter(result, "native_system_notice", Math.toIntExact(total(FeatureBudget::scopedTargets)));
         return Map.copyOf(result);
     }

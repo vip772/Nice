@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "javac",
+      "--release",
+      "17",
+      "-d",
+      "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/classes",
+      "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/MimeTypeMap.java"
+    ],
+    "exitCode": 0,
+    "log": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/save-android-double-compile.log"
+  },
+  {
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-cp",
+      "/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-1.6.10.jar:/tmp/pl-kotlin-libs/annotations-23.0.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+      "-no-stdlib",
+      "-no-reflect",
+      "-jvm-target",
+      "17",
+      "-classpath",
+      "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/classes:/tmp/nice-custom-notification-continuation-20261129/review-ui-storage/run-16cbbc8700/classes:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/join-json-20240303.jar",
+      "-d",
+      "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/classes",
+      "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/NotificationSaveChecks.kt"
+    ],
+    "exitCode": 0,
+    "log": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/save-compile.log"
+  },
+  {
+    "command": [
+      "java",
+      "-ea",
+      "-Xmx256m",
+      "-Dnice.save.files=/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/files",
+      "-cp",
+      "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/classes:/tmp/nice-custom-notification-continuation-20261129/review-ui-storage/run-16cbbc8700/classes:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/join-json-20240303.jar",
+      "NotificationSaveChecksKt"
+    ],
+    "exitCode": 0,
+    "log": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/save-paths.log"
+  }
+]

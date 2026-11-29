@@ -1,0 +1,43 @@
+# file_id=0 method_idx=62935 source="/tmp/wechat8078_dex/classes15.dex" entry="classes15.dex" descriptor="Lvm/x;->a(Ljava/lang/String;ZZ)V"
+.method public declared-synchronized a(Ljava/lang/String;ZZ)V
+    .registers 8
+
+    monitor-enter v4
+    :label_0001
+    iget-object v0, v4, Lvm/x;->i:Lcom/tencent/mm/sdk/platformtools/q3;
+    if-nez v0, :label_0025
+    const-string v0, "MicroMsg.Notification.Tool.SoundFixed"
+    const-string/jumbo v1, "playSound playHandler == null"
+    invoke-static {v0, v1}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const-string/jumbo v0, "playSoundThread"
+    sget v1, Lj36/i;->b:I
+    const/4 v1, 0x0
+    invoke-static {v0, v1}, Lj36/f;->a(Ljava/lang/String;I)Landroid/os/HandlerThread;
+    move-result-object v0
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
+    new-instance v1, Lvm/p;
+    invoke-virtual {v0}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
+    move-result-object v0
+    invoke-direct {v1, v4, v0}, Lvm/p;-><init>(Lvm/x;Landroid/os/Looper;)V
+    iput-object v1, v4, Lvm/x;->i:Lcom/tencent/mm/sdk/platformtools/q3;
+    :label_0025
+    iget-object v0, v4, Lvm/x;->i:Lcom/tencent/mm/sdk/platformtools/q3;
+    const v1, 0x12345678
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/sdk/platformtools/q3;->removeMessages(I)V
+    iget-object v0, v4, Lvm/x;->i:Lcom/tencent/mm/sdk/platformtools/q3;
+    const-wide/16 v2, 0x1f40
+    invoke-virtual {v0, v1, v2, v3}, Lcom/tencent/mm/sdk/platformtools/q3;->sendEmptyMessageDelayed(IJ)Z
+    iget-object v0, v4, Lvm/x;->i:Lcom/tencent/mm/sdk/platformtools/q3;
+    new-instance v1, Lvm/q;
+    invoke-direct {v1, v4, v5, v6, v7}, Lvm/q;-><init>(Lvm/x;Ljava/lang/String;ZZ)V
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/sdk/platformtools/q3;->post(Ljava/lang/Runnable;)Z
+    :label_003e
+    monitor-exit v4
+    return-void
+    :label_0040
+    move-exception v5
+    monitor-exit v4
+    throw v5
+    .catchall {:label_0001 .. :label_003e} :label_0040
+.end method
+

@@ -1,0 +1,546 @@
+package com.nice.mm.contacts
+
+import android.os.Bundle
+import android.os.ResultReceiver
+import android.os.SystemClock
+import com.nice.mm.runtime.config.ContactDirectoryProtocol as Limits
+import com.nice.mm.runtime.config.CustomNotificationGroupMembersProtocol as MemberProtocol
+import com.nice.mm.core.feature.CustomNotificationSettings as S
+import com.nice.mm.runtime.config.ReceiverTransport
+import com.nice.mm.runtime.host.HostContactPage
+import com.nice.mm.runtime.host.HostDirectory
+import com.nice.mm.runtime.host.HostGroupMembersPage
+import gp0.j1
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
+import java.io.File
+import java.security.MessageDigest
+import java.util.ArrayDeque
+import java.util.Base64
+import java.util.UUID
+import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlinx.coroutines.*
+
+/** Explicit SettingsModel boundary: routes unchanged request Bundles to a controlled receiver. */
+private class SettingsModel(val send: (Bundle) -> Boolean) {
+    fun requestCustomNotificationGroupMembers(data: Bundle): Boolean = send(data)
+}
+
+// __PRODUCTION_MEMBERS__
+
+private val evidence = File(requireNotNull(System.getProperty("nice.contacts.work")))
+private val databases = ArrayList<j1.DB>()
+private val loader = SettingsModel::class.java.classLoader
+private fun database() = j1.DB().also { j1.storage.f = it; databases.add(it) }
+private fun <T> await(start: ((T) -> Unit) -> Unit): T {
+    val result = CompletableFuture<T>()
+    start { result.complete(it) }
+    return result.get(6, TimeUnit.SECONDS)
+}
+private suspend fun eventually(condition: () -> Boolean) {
+    withTimeout(3000) { while (!condition()) delay(2) }
+}
+private fun client(host: HostContactPage, notification: Boolean = true, inspect: (Bundle) -> Unit = {}) =
+    ReceiverContactDirectoryTransport(object : ResultReceiver(null) {
+        override fun onReceiveResult(code: Int, data: Bundle?) {
+            check(code == Limits.REQUEST)
+            inspect(requireNotNull(data))
+            host.request(data)
+        }
+    }, if (notification) Limits.NOTIFICATION_SCOPE else "")
+private fun response(notification: Boolean = true) = Bundle().apply {
+    putInt("version", if (notification) Limits.NOTIFICATION_VERSION else Limits.VERSION)
+    putString("account", "alice")
+    putStringArrayList("ids", arrayListOf("raw-id"))
+    putStringArrayList("names", arrayListOf("显示昵称"))
+    putStringArrayList("avatars", arrayListOf(""))
+    putString("next", "raw-id")
+    if (notification) {
+        putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("搜索备注", "Nick_Alias", ""))
+        putStringArrayList(Limits.OFFICIALS, arrayListOf("1"))
+        putStringArrayList(Limits.LABELS, arrayListOf())
+        putStringArrayList(Limits.LABEL_COUNTS, arrayListOf("0"))
+    }
+}
+private fun decode(bundle: Bundle?, notification: Boolean = true, code: Int = Limits.OK): DirectoryPage = await { callback ->
+    val transport = ReceiverContactDirectoryTransport(object : ResultReceiver(null) {
+        override fun onReceiveResult(request: Int, data: Bundle?) {
+            data!!.getParcelable<ResultReceiver>("reply").send(code, bundle)
+        }
+    }, if (notification) Limits.NOTIFICATION_SCOPE else "")
+    transport.page("alice", "", callback)
+}
+
+private fun protocolAndDecode() {
+    check(Limits.searchAliases("重复", "重复", " ", null, "Alias") == arrayListOf("重复", "Alias"))
+    check(Limits.searchAliases("a".repeat(255) + "😀").single().length == 255)
+    for (invalid in listOf("a\u0000b", "\uD800", "\uDC00")) {
+        check(!Limits.validSearchAlias(invalid))
+        check(runCatching { Limits.searchAliases(invalid) }.isFailure)
+    }
+    check(runCatching { Limits.searchAliases("a", "b", "c", "d") }.isFailure)
+    val valid = decode(response())
+    check(valid.code == 0 && valid.contacts.single().official)
+    val contact = valid.contacts.single()
+    check(contact.id == "raw-id" && contact.name == "显示昵称" && contact.searchAliases == listOf("搜索备注", "Nick_Alias"))
+    check(listOf("raw", "显示", "搜索备注", "nICK_aLIAS", "").all(contact::matchesSearch))
+    check(!contact.matchesSearch("不匹配") && !PaymentContact("plain", "ordinary").matchesSearch("搜索备注"))
+    val malformed: List<Pair<String, Bundle.() -> Unit>> = listOf(
+        "v1_on_v2" to { putInt("version", 1) },
+        "missing_aliases" to { remove(Limits.SEARCH_ALIASES) },
+        "missing_officials" to { remove(Limits.OFFICIALS) },
+        "short_alias_slots" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("a", "b")) },
+        "long_alias_slots" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("a", "b", "c", "")) },
+        "interior_padding" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("a", "", "b")) },
+        "leading_padding" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("", "b", "")) },
+        "duplicate_alias" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("same", "same", "")) },
+        "whitespace_alias" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf(" ", "", "")) },
+        "alias_nul" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("a\u0000", "", "")) },
+        "alias_surrogate" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("\uD800", "", "")) },
+        "alias_overlong" to { putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("a".repeat(257), "", "")) },
+        "official_value" to { putStringArrayList(Limits.OFFICIALS, arrayListOf("true")) },
+        "official_count" to { putStringArrayList(Limits.OFFICIALS, arrayListOf()) },
+        "id_overlong" to { putStringArrayList("ids", arrayListOf("x".repeat(513))) },
+        "unequal_rows" to { putStringArrayList("names", arrayListOf()) },
+        "wrong_field_type" to { putString(Limits.SEARCH_ALIASES, "not an array") },
+    )
+    malformed.forEach { (label, mutate) -> check(decode(response().apply(mutate)).code == Limits.FAILED) { label } }
+    val overflow = response().apply {
+        val ids = (0 until 128).map { "id$it" }
+        putStringArrayList("ids", ArrayList(ids))
+        putStringArrayList("names", ArrayList(ids.map { "n".repeat(256) }))
+        putStringArrayList("avatars", ArrayList(ids.map { "a".repeat(4096) }))
+        putStringArrayList(Limits.SEARCH_ALIASES, ArrayList(ids.flatMap { listOf("a", "b", "c") }))
+        putStringArrayList(Limits.OFFICIALS, ArrayList(ids.map { "0" }))
+    }
+    check(decode(overflow).code == Limits.FAILED && decode(null).code == Limits.FAILED)
+    check(decode(response(false), false).contacts.single().searchAliases.isEmpty())
+    check(decode(response(false).apply {
+        putStringArrayList(Limits.SEARCH_ALIASES, arrayListOf("must-not-leak", "", ""))
+        putStringArrayList(Limits.OFFICIALS, arrayListOf("1"))
+    }, false).contacts.single().let { it.searchAliases.isEmpty() && !it.official })
+    check(decode(response(), false).code == Limits.FAILED)
+    check(decode(null, code = Limits.ACCOUNT_CHANGED).code == Limits.ACCOUNT_CHANGED)
+    println("INPUT decode: 17 malformed-v2 mutations + byte overflow/null/cross-version; official+three-slot padding; raw-ID/label unchanged")
+}
+
+private suspend fun hostContacts() {
+    repeat(20) { round ->
+        val db = database()
+        val host = HostContactPage(loader)
+        try {
+            for (notification in listOf(false, true)) {
+                var requests = 0
+                val transport = client(host, notification) { data ->
+                    check(data.getInt("version") == if (notification) Limits.NOTIFICATION_VERSION else 1)
+                    check(data.getString("scope").orEmpty() == if (notification) "custom_notification" else "")
+                    requests++
+                }
+                check(await<DirectoryIdentity>(transport::identity) == DirectoryIdentity(0, "alice"))
+                val complete = CompletableFuture<List<PaymentContact>>()
+                val rows = ArrayList<PaymentContact>()
+                fun next(after: String) {
+                    transport.page("alice", after) { page ->
+                        try {
+                            check(page.code == 0 && page.account == "alice")
+                            check(page.contacts.size in 1..128 && page.next > after)
+                            check(4096 + page.contacts.sumOf {
+                                if (notification) Limits.notificationRowBytes(it.id,it.name,it.avatar,it.searchAliases)
+                                else Limits.parcelRowBytes(it.id,it.name,it.avatar)
+                            } <= 128 * 1024)
+                            if (notification) check(page.contacts.all { it.searchAliases.size == 3 && it.matchesSearch("ALIAS_") })
+                            else check(page.contacts.all { it.searchAliases.isEmpty() && !it.official })
+                            rows.addAll(page.contacts)
+                            if (page.more) next(page.next) else complete.complete(rows.toList())
+                        } catch (failure: Throwable) { complete.completeExceptionally(failure) }
+                    }
+                }
+                next("")
+                check(complete.get(6, TimeUnit.SECONDS).size == 300 && requests == 4)
+            }
+            if (round == 0) {
+                db.longContact = true
+                val page = await<DirectoryPage> { client(host).page("alice", "", it) }
+                check(page.code == 0 && page.more && page.contacts.size in 1 until 128)
+                check(page.contacts.all { it.name.length == 256 && it.avatar.length == 4096 })
+                db.contactCount = 0
+                check(await<DirectoryPage> { client(host).page("alice", "", it) }.let { it.code == 0 && it.contacts.isEmpty() && !it.more })
+            }
+            check(db.opened.get() == db.closed.get())
+        } finally { host.close(); host.close() }
+    }
+    for (databaseChange in listOf(false, true)) {
+        val db = database()
+        db.switchContactAccount = !databaseChange; db.switchContactDatabase = databaseChange
+        HostContactPage(loader).use { host ->
+            check(await<DirectoryPage> { client(host).page("alice", "", it) }.code == Limits.ACCOUNT_CHANGED)
+        }
+    }
+    val db = database()
+    db.gateKind = "contacts"; db.entered = CountDownLatch(1); db.release = CountDownLatch(1)
+    val host = HostContactPage(loader)
+    val late = CompletableFuture<DirectoryPage>()
+    try {
+        client(host).page("alice", "") { late.complete(it) }
+        check(db.entered.await(3, TimeUnit.SECONDS))
+        host.close(); db.release.countDown()
+        eventually { db.opened.get() == db.closed.get() && db.contactQueries.get() == 1 }
+        delay(25)
+        check(!late.isDone)
+    } finally { db.release.countDown(); host.close() }
+    println("INPUT host contacts: 20 x ordinary+notification 300-row reentrant chains; 128KiB truncation; account/database switch and late-close suppression")
+}
+
+private fun fileFor(directory: File, account: String) = File(directory,
+    MessageDigest.getInstance("SHA-256").digest(account.toByteArray()).joinToString("") { "%02x".format(it.toInt() and 255) } + ".bin")
+private fun writeCachePayload(target: File, version: Int = Limits.NOTIFICATION_VERSION, official: Int = 1, aliases: List<String> = listOf("备注", "Alias"),
+                              aliasCount: Int = aliases.size, duplicateId: Boolean = false) {
+    val buffer = ByteArrayOutputStream()
+    DataOutputStream(buffer).use { out ->
+        out.writeInt(0x4E434431); out.writeInt(version); out.writeUTF("alice"); out.writeLong(12345L)
+        out.writeInt(if (duplicateId) 2 else 1)
+        repeat(if (duplicateId) 2 else 1) {
+            out.writeUTF("id"); out.writeUTF("名称"); out.writeUTF(""); out.writeByte(official)
+            out.writeInt(aliasCount); aliases.forEach(out::writeUTF)
+            if (version == Limits.NOTIFICATION_VERSION) out.writeInt(0)
+        }
+    }
+    val bytes = buffer.toByteArray()
+    target.writeBytes(bytes + MessageDigest.getInstance("SHA-256").digest(bytes))
+}
+private fun snapshots() {
+    val root = File(evidence,"cache").apply { mkdirs() }
+    val store = ContactSnapshotStore(notification = true) { root }
+    val ordinary = ContactSnapshotStore(root)
+    val rows = listOf(PaymentContact("gh_public", "显示名称", "", listOf("备注", "昵称", "Alias"), true))
+    val snapshot = ContactSnapshot("alice",12345L,rows)
+    check(store.write(snapshot) { true } && store.read("alice") == snapshot)
+    check(ordinary.read("alice") == null && !ordinary.write(snapshot) { true })
+    val baseline = ContactSnapshot("alice",12345L,listOf(PaymentContact("ordinary","普通")))
+    check(ordinary.write(baseline) { true } && store.read("alice") == null)
+    check(store.write(snapshot) { true })
+    for (bad in listOf(listOf("dup","dup"), listOf(""), listOf(" "), listOf("a\u0000"), listOf("\uD800"), listOf("a".repeat(257)), listOf("a","b","c","d"))) {
+        check(!store.write(snapshot.copy(contacts=listOf(rows.single().copy(searchAliases=bad)))) { true })
+        check(store.read("alice") == snapshot)
+    }
+    val target = fileFor(root,"alice")
+    val corrupt = listOf<() -> Unit>(
+        { writeCachePayload(target,version=1) }, { writeCachePayload(target,official=2) },
+        { writeCachePayload(target,aliasCount=4) }, { writeCachePayload(target,aliases=listOf("dup","dup")) },
+        { writeCachePayload(target,aliases=listOf("")) }, { writeCachePayload(target,aliases=listOf("a\u0000")) },
+        { writeCachePayload(target,duplicateId=true) }, { writeCachePayload(target,aliases=listOf("\uD800")) },
+        { writeCachePayload(target); target.appendBytes(byteArrayOf(1)) },
+        { target.writeBytes(byteArrayOf(1,2,3)) },
+    )
+    corrupt.forEachIndexed { index, mutation ->
+        check(store.write(snapshot) { true }); mutation()
+        check(store.read("alice") == null) { "checksum-valid malformed cache $index accepted" }
+    }
+    check(store.write(snapshot) { true })
+    var active=0
+    check(!store.write(snapshot.copy(savedAtMillis=99999L)) { ++active < 3 })
+    check(store.read("alice") == snapshot && root.listFiles()!!.none { it.name.endsWith(".pending") })
+    check(store.read("bob") == null)
+    println("INPUT snapshot: v1/v2 isolation, 7 invalid metadata writes retaining old cache, 10 malformed/checksum-valid cache payloads, cancellation/account separation")
+}
+
+private class WorkQueue : AbstractExecutorService() {
+    val queue = ArrayDeque<Runnable>()
+    var stopped = false
+    override fun execute(command: Runnable) { if (stopped) throw RejectedExecutionException(); queue.add(command) }
+    fun drain() { while (queue.isNotEmpty()) queue.remove().run() }
+    override fun shutdown() { stopped=true }
+    override fun shutdownNow(): MutableList<Runnable> { stopped=true; return queue.toMutableList().also { queue.clear() } }
+    override fun isShutdown()=stopped
+    override fun isTerminated()=stopped && queue.isEmpty()
+    override fun awaitTermination(timeout: Long,unit: TimeUnit)=isTerminated
+}
+private class DispatchQueue : ContactDirectoryDispatch {
+    val queue=ArrayDeque<() -> Unit>()
+    var timeout: (() -> Unit)?=null
+    override fun post(action: () -> Unit) { queue.add(action) }
+    override fun armTimeout(action: () -> Unit) { timeout=action }
+    override fun cancelTimeout() { timeout=null }
+    fun drain() { while (queue.isNotEmpty()) queue.remove().invoke() }
+}
+private class DirectoryRig(root: File) {
+    val cache=ContactSnapshotStore(notification=true) { root }
+    val worker=WorkQueue(); val dispatch=DispatchQueue()
+    val identities=ArrayDeque<(DirectoryIdentity)->Unit>()
+    val pages=ArrayDeque<(DirectoryPage)->Unit>()
+    val directory=ContactDirectory(cache,worker,dispatch,{}, { 12345L })
+    val source=object : ContactDirectoryTransport {
+        override fun identity(callback: (DirectoryIdentity)->Unit) { identities.add(callback) }
+        override fun page(account: String,after: String,callback: (DirectoryPage)->Unit) { pages.add(callback) }
+    }
+    fun pump() { repeat(20) { dispatch.drain(); worker.drain(); if (dispatch.queue.isEmpty() && worker.queue.isEmpty()) return }; error("scheduling loop") }
+    fun load(account: String="alice") {
+        directory.load(true); identities.remove()(DirectoryIdentity(0,account)); pump()
+    }
+    init { directory.attach(source); identities.remove()(DirectoryIdentity(0,"alice")); pump() }
+}
+private fun controller() {
+    val old=listOf(PaymentContact("old","旧名称","",listOf("旧备注"),true))
+    val new=listOf(PaymentContact("new","新名称","",listOf("新备注","Alias"),true))
+    repeat(20) { round ->
+        val root=File(evidence,"controller/$round").apply { mkdirs() }
+        val initial=ContactSnapshotStore(notification=true) { root }
+        check(initial.write(ContactSnapshot("alice",12345L,old)) { true })
+        val rig=DirectoryRig(root)
+        check(rig.directory.state.contacts==old)
+        rig.load()
+        rig.pages.remove()(DirectoryPage(0,"alice",new,false,"new")); rig.pump()
+        check(rig.directory.state.contacts==new && rig.cache.read("alice")!!.contacts==new)
+        rig.load()
+        rig.pages.remove()(DirectoryPage(0,"alice",new+new,false,"new")); rig.pump()
+        check(rig.directory.state.contacts==new && rig.directory.state.error.isNotEmpty())
+        rig.load(); val late=rig.pages.remove(); rig.directory.cancel()
+        late(DirectoryPage(0,"alice",old,false,"old")); rig.pump()
+        check(rig.directory.state.contacts==new && rig.cache.read("alice")!!.contacts==new)
+        rig.load(); val timed=rig.pages.remove(); rig.dispatch.timeout!!.invoke()
+        timed(DirectoryPage(0,"alice",old,false,"old")); rig.pump()
+        check(rig.directory.state.contacts==new && !rig.directory.state.loading)
+        rig.load("bob")
+        check(rig.directory.state.contacts.isEmpty())
+        rig.pages.remove()(DirectoryPage(Limits.ACCOUNT_CHANGED)); rig.pump()
+        check(rig.directory.state.account.isEmpty() && !rig.directory.state.verified)
+        rig.directory.close(); rig.directory.close()
+        check(rig.worker.isShutdown && rig.dispatch.timeout==null)
+    }
+    println("INPUT controller: 20 v2 complete-cache/duplicate/reload/cancel/timeout/account-switch/close rounds, retained aliases/official markers")
+}
+
+private fun memberRequest(session: String=UUID.randomUUID().toString(), token: String="", offset: Int=0,
+                          account: String="", group: String="test@chatroom", verify: Boolean=false, close: Boolean=false) = Bundle().apply {
+    putInt("version",MemberProtocol.VERSION); putString("session",session); putString("token",token)
+    putString("group",group); putString("account",account); putInt("offset",offset)
+    putBoolean("verify",verify); putBoolean("close",close)
+}
+private fun memberReply(host: HostGroupMembersPage, request: Bundle): Pair<Int,Bundle?> = await { callback ->
+    request.putParcelable("reply",object:ResultReceiver(null) {
+        override fun onReceiveResult(code: Int,data: Bundle?) { callback(code to data) }
+    }); host.request(request)
+}
+private fun sessionCount(host: HostGroupMembersPage): Int {
+    val field=host.javaClass.getDeclaredField("sessions").apply { isAccessible=true }
+    val sessions=field.get(host) as Map<*,*>
+    return synchronized(sessions) { sessions.size }
+}
+private suspend fun groupPaging() {
+    repeat(20) { round ->
+        val db=database(); db.members=j1.DB.members(1000)+";"; db.longMember=round%2==1
+        HostGroupMembersPage(loader).use { host ->
+            val session=NotificationMemberSession("test@chatroom")
+            val model=SettingsModel { host.request(it); true }
+            val ids=ArrayList<String>(); var pages=0
+            while (ids.size<1000) {
+                val before=session.nextOffset; val aliasesBefore=db.aliasQueries.get()
+                val page=notificationMemberPage(model,session,before,"")
+                check(page.offset==before && page.next>before && page.total==1000)
+                check(page.rows.size in 1..128 && page.next-before==page.rows.size)
+                check(4096+page.rows.sumOf { Limits.notificationRowBytes(it.id,it.name,"",it.searchAliases) } <= 128*1024)
+                check(db.aliasQueries.get()==aliasesBefore+1 && db.maxAliasIds.get()<=128)
+                if (db.longMember) check(page.rows.size<128)
+                check(page.rows.all { matchesContactSearch(it.id,it.name,it.searchAliases,if(db.longMember) "AAA" else "ALIAS_") })
+                ids.addAll(page.rows.map { it.id }); pages++
+            }
+            check(ids.size==1000 && ids.distinct().size==1000 && ids.first()==j1.DB.member(0) && ids.last()==j1.DB.member(999))
+            check(pages==if(db.longMember) 19 else 8) { "Unexpected pages $pages long=${db.longMember}" }
+            check(db.scalarNameQueries.get()==0 && db.aliasQueries.get()==pages)
+            val verified=notificationMemberRequest(model,session,0,true)
+            check(verified.getString("token")==session.token && verified.getString("account")=="alice")
+            closeNotificationMembers(model,session); closeNotificationMembers(model,session)
+            eventually { sessionCount(host)==0 }
+            check(db.opened.get()==db.closed.get())
+        }
+    }
+    println("INPUT members: 20 full 1000-member chains; alternating 128-row/128KiB-truncated pages; <=128-ID one alias batch per page, zero scalar aliases; verify/close")
+}
+
+private suspend fun groupRejections() {
+    suspend fun rejected(members: String) {
+        val db=database(); db.members=members
+        HostGroupMembersPage(loader).use { host -> check(memberReply(host,memberRequest()).first==1 && sessionCount(host)==0) }
+        check(db.opened.get()==db.closed.get())
+    }
+    for (count in listOf(0,1,128,129,1000)) {
+        val db=database(); db.members=j1.DB.members(count)
+        HostGroupMembersPage(loader).use { host ->
+            val reply=memberReply(host,memberRequest()); check(reply.first==0)
+            check(reply.second!!.getInt("total")==count)
+            check(reply.second!!.getInt("next")==minOf(count,128))
+        }
+    }
+    for (members in listOf(j1.DB.members(1001),"same;same","good; bad ","good;bad\u0000", "x".repeat(513), "\uD800", "x".repeat(262145))) rejected(members)
+    for (mutation in listOf<(j1.DB)->Unit>({it.nullAliases=true},{it.failAliases=true},{it.duplicateAlias=true},{it.foreignAlias=true})) {
+        val db=database(); mutation(db)
+        HostGroupMembersPage(loader).use { host -> check(memberReply(host,memberRequest()).first==1) }
+        check(db.opened.get()==db.closed.get())
+    }
+    database()
+    HostGroupMembersPage(loader).use { host ->
+        val bad=listOf<Bundle.()->Unit>(
+            {putInt("version",1)}, {putString("session","")}, {putString("group","@chatroom")},
+            {putString("group","not-group")}, {putInt("offset",-1)}, {putInt("offset",1001)},
+            {putString("token","bad;token")}, {putString("account"," alice ")}, {putInt("offset",1)},
+        )
+        for (mutation in bad) check(memberReply(host,memberRequest().apply(mutation)).first==1)
+        val id=UUID.randomUUID().toString(); val initial=memberReply(host,memberRequest(id)).second!!
+        val token=initial.getString("token")!!; val next=initial.getInt("next")
+        check(memberReply(host,memberRequest(id,token,next-1,"alice")).first==1)
+        check(memberReply(host,memberRequest(id,"wrong",next,"alice")).first==1)
+        check(memberReply(host,memberRequest(id,token,close=true)).first==0)
+        eventually { sessionCount(host)==0 }
+        val sessions=(0..3).map { UUID.randomUUID().toString() }
+        sessions.forEach { check(memberReply(host,memberRequest(it)).first==0) }
+        check(memberReply(host,memberRequest()).first==1 && sessionCount(host)==4)
+        SystemClock.offset+=30001
+        try { check(memberReply(host,memberRequest()).first==0 && sessionCount(host)==1) }
+        finally { SystemClock.offset=0 }
+    }
+    println("INPUT member reject: 0/1/128/129/1000/1001 counts; malformed/duplicate/UTF-16/262145-char membership; bad aliases/request/order/token; four-session limit and TTL")
+}
+
+private suspend fun groupRaces() {
+    repeat(20) {
+        for (mode in listOf("account","database","members","reorder")) {
+            val db=database()
+            HostGroupMembersPage(loader).use { host ->
+                val id=UUID.randomUUID().toString(); val first=memberReply(host,memberRequest(id)).second!!
+                val token=first.getString("token")!!; val offset=first.getInt("next")
+                when(mode) {
+                    "account"->db.account="bob"
+                    "database"->j1.storage.f=j1.DB().also { databases.add(it) }
+                    "members"->db.members=j1.DB.members(299)
+                    "reorder"->db.members=db.members.split(';').reversed().joinToString(";")
+                }
+                check(memberReply(host,memberRequest(id,token,offset,"alice")).first==1)
+                check(memberReply(host,memberRequest(id,token,verify=true,account="alice")).first==1)
+            }
+        }
+    }
+    for (mode in listOf("account","database")) {
+        val db=database(); db.switchAliasAccount=mode=="account"; db.switchAliasDatabase=mode=="database"
+        HostGroupMembersPage(loader).use { host -> check(memberReply(host,memberRequest()).first==1) }
+    }
+    repeat(20) {
+        val db=database(); db.gateKind="aliases"; db.entered=CountDownLatch(1); db.release=CountDownLatch(1)
+        val host=HostGroupMembersPage(loader); val late=CompletableFuture<Int>()
+        try {
+            host.request(memberRequest().apply { putParcelable("reply",object:ResultReceiver(null) {
+                override fun onReceiveResult(code:Int,data:Bundle?) { late.complete(code) }
+            }) })
+            check(db.entered.await(3,TimeUnit.SECONDS)); host.close(); db.release.countDown()
+            eventually { db.opened.get()==db.closed.get() }; delay(5)
+            check(!late.isDone && sessionCount(host)==0)
+        } finally { db.release.countDown(); host.close() }
+    }
+    println("INPUT member races: 20 x account/database/membership/reorder changes and verify rejection; during-query identity switches; 20 uncooperative late-close callbacks suppressed")
+}
+
+private fun fakeMemberResponse(request: Bundle, offset: Int=0, total: Int=1, next: Int=1,
+                               ids: List<String> = listOf("id"), aliases: List<String> = listOf("备注","Alias")) = Bundle().apply {
+    putInt("version",2); putString("session",request.getString("session")); putString("group",request.getString("group"))
+    putString("token","test-token"); putString("account","alice"); putInt("offset",offset); putInt("total",total)
+    putInt("next",next); putBoolean("more",next<total)
+    putParcelableArrayList("rows",ArrayList(ids.map { id -> Bundle().apply {
+        putString("id",id); putString("name","名称"); putStringArrayList(MemberProtocol.SEARCH_ALIASES,ArrayList(aliases))
+    } }))
+}
+private suspend fun uiBoundaries() {
+    val mutations = listOf<Pair<String,Bundle.()->Unit>>(
+        "version" to {putInt("version",1)}, "session" to {putString("session","foreign")},
+        "group" to {putString("group","foreign@chatroom")}, "token" to {putString("token","")},
+        "account" to {putString("account","")}, "offset" to {putInt("offset",1)},
+        "next" to {putInt("next",0)}, "total" to {putInt("total",1001)},
+        "more" to {putBoolean("more",true)}, "missing_rows" to {remove("rows")},
+    )
+    for ((label,mutation) in mutations) {
+        val model=SettingsModel { request ->
+            request.getParcelable<ResultReceiver>("reply").send(0,fakeMemberResponse(request).apply(mutation)); true
+        }
+        check(runCatching { notificationMemberPage(model,NotificationMemberSession("g@chatroom"),0,"") }.isFailure) {label}
+    }
+    for (aliases in listOf(listOf("dup","dup"),listOf(""),listOf("a\u0000"),listOf("\uD800"),listOf("a","b","c","d"))) {
+        val model=SettingsModel { request -> request.getParcelable<ResultReceiver>("reply").send(0,fakeMemberResponse(request,aliases=aliases));true }
+        check(runCatching { notificationMemberPage(model,NotificationMemberSession("g@chatroom"),0,"") }.isFailure)
+    }
+    val duplicates=SettingsModel { request -> request.getParcelable<ResultReceiver>("reply").send(0,
+        fakeMemberResponse(request,total=2,next=2,ids=listOf("same","same")));true }
+    check(runCatching { notificationMemberPage(duplicates,NotificationMemberSession("g@chatroom"),0,"") }.isFailure)
+    val noProgress=SettingsModel { request -> request.getParcelable<ResultReceiver>("reply").send(0,
+        fakeMemberResponse(request,total=1000,next=0,ids=emptyList()));true }
+    check(runCatching { notificationMemberPage(noProgress,NotificationMemberSession("g@chatroom"),0,"absent") }.isFailure)
+    var requested=0
+    val manyPages=SettingsModel { request ->
+        val offset=request.getInt("offset"); requested++
+        val reply=fakeMemberResponse(request,offset,1000,offset+1,listOf("id$offset"),listOf("alias$offset"))
+        request.getParcelable<ResultReceiver>("reply").send(0,reply);true
+    }
+    val page=notificationMemberPage(manyPages,NotificationMemberSession("g@chatroom"),0,"alias999")
+    check(requested==1000 && page.offset==999 && page.rows.single().id=="id999")
+    val db=database(); db.members=j1.DB.members(1000); db.longMember=true
+    HostGroupMembersPage(loader).use { host ->
+        val model=SettingsModel {host.request(it);true}; val session=NotificationMemberSession("g@chatroom")
+        val absent=notificationMemberPage(model,session,0,"not-present")
+        check(absent.rows.isEmpty() && absent.next==1000 && db.aliasQueries.get()==19)
+        closeNotificationMembers(model,session)
+    }
+    repeat(20) {
+        coroutineScope {
+            val requests=ArrayList<Bundle>(); val model=SettingsModel { requests.add(it);true }
+            val session=NotificationMemberSession("g@chatroom")
+            val job=async(start=CoroutineStart.UNDISPATCHED) { notificationMemberPage(model,session,0,"") }
+            val initial=requests.single(); job.cancelAndJoin()
+            initial.getParcelable<ResultReceiver>("reply").send(0,fakeMemberResponse(initial))
+            check(session.token.isEmpty() && session.nextOffset==0)
+            closeNotificationMembers(model,session); closeNotificationMembers(model,session)
+            check(requests.size==2 && requests.last().getBoolean("close") && requests.last().getString("token")=="")
+        }
+    }
+    coroutineScope {
+        val requests=ArrayList<Bundle>(); val session=NotificationMemberSession("g@chatroom")
+        val model=SettingsModel {requests.add(it);true}
+        val job=async(start=CoroutineStart.UNDISPATCHED) {notificationMemberRequest(model,session,0)}
+        val initial=requests.single(); closeNotificationMembers(model,session)
+        initial.getParcelable<ResultReceiver>("reply").send(0,fakeMemberResponse(initial))
+        yield(); check(!job.isCompleted); job.cancelAndJoin()
+    }
+    val unsent=notificationMemberRequest(SettingsModel {false},NotificationMemberSession("g@chatroom"),0)
+    check(unsent.getBoolean("failed"))
+    println("INPUT pure UI suspend: 17 malformed replies, strict no-progress rejection, 1000 one-row search pages, real host byte-truncated search, 20 cancellation+late callbacks, early-close and send=false")
+}
+
+fun main() = runBlocking {
+    val failures=ArrayList<String>()
+    val suites=listOf<Pair<String,suspend ()->Unit>>(
+        "protocol-wire-search" to {protocolAndDecode()}, "real-host-contact-pages" to {hostContacts()},
+        "snapshot-v2-isolation" to {snapshots()}, "real-directory-lifecycle" to {controller()},
+        "real-host-members-pagination" to {groupPaging()}, "member-capacity-and-malformed" to {groupRejections()},
+        "member-identity-late-close" to {groupRaces()}, "extracted-production-suspend-ui" to {uiBoundaries()},
+    )
+    for ((name,test) in suites) {
+        try { withTimeout(45000) {test()}; println("PASS $name") }
+        catch (failure:Throwable) {
+            failures.add(name); System.err.println("FAIL $name: ${failure.javaClass.name}: ${failure.message}")
+            failure.printStackTrace()
+        }
+    }
+    val trace=File(evidence,"database-queries.tsv")
+    val encoder=Base64.getEncoder()
+    trace.bufferedWriter().use { out ->
+        out.appendLine("database\tsql_base64\targuments_base64")
+        databases.forEachIndexed { index,db -> synchronized(db.calls) {db.calls.forEach { call ->
+            out.appendLine("$index\t${encoder.encodeToString(call.sql().toByteArray())}\t"+
+                call.arguments().joinToString(",") {encoder.encodeToString(it.toByteArray())})
+        }} }
+    }
+    println("RESULT suites=${suites.size} failures=${failures.size} queryDatabases=${databases.size}; failures=$failures")
+    println("BOUNDARY real core/protocol/host/contact sources + verbatim suspend UI; Android/database/SettingsModel explicit local doubles; no Binder/ART/real UI/performance assertion")
+    check(failures.isEmpty()) {"Independent contacts regressions failed: $failures; all logs retained under $evidence"}
+}

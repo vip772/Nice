@@ -28,12 +28,21 @@ public final class PaymentTextSender {
     }
 
     public boolean sendText(String talker, String text) throws Exception {
-        return sendTextWithAtList(talker, text, List.of());
+        return sendText(talker, text, () -> true);
+    }
+
+    public boolean sendText(String talker, String text, java.util.function.BooleanSupplier currentOperation) throws Exception {
+        return sendTextWithAtList(talker, text, List.of(), currentOperation);
     }
 
     public boolean sendTextWithAtList(String talker, String text, List<String> members) throws Exception {
+        return sendTextWithAtList(talker, text, members, () -> true);
+    }
+
+    private boolean sendTextWithAtList(String talker, String text, List<String> members,
+                                     java.util.function.BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
-        if (!context.isActive()) return false;
+        if (!context.isActive() || !currentOperation.getAsBoolean()) return false;
         if (talker == null || talker.isEmpty() || talker.length() > 512
                 || text == null || text.isEmpty() || text.length() > 32768
                 || members == null || members.size() > 64) throw new IllegalArgumentException("Payment text capacity");
@@ -53,7 +62,7 @@ public final class PaymentTextSender {
             source.put("atuserlist", "<![CDATA[" + ids + "]]>");
             request = construct(mention, talker, text, 1, 1, source, "");
         }
-        return context.isActive() && network.send(request);
+        return context.isActive() && currentOperation.getAsBoolean() && network.send(request, currentOperation);
     }
 
     private static Object construct(Constructor<?> constructor, Object... arguments) throws Exception {

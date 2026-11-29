@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "phases": [
+    "sdk"
+  ],
+  "commands": [
+    {
+      "label": "sdk",
+      "command": [
+        "/usr/local/bin/python3",
+        "/root/Nice/scripts/check_home_bar_ui.py",
+        "--report-dir",
+        "/tmp/nice-cn-delivery-20261129/accepted-04/sdk-report",
+        "--classes-dir",
+        "/tmp/nice-cn-delivery-20261129/accepted-04/sdk"
+      ],
+      "cwd": "/root/Nice",
+      "log": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk.log",
+      "startedAt": "2026-11-29T12:13:13.628892+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-11-29T12:15:43.931465+08:00"
+    }
+  ],
+  "inputCount": 864,
+  "drift": [],
+  "head": "daac72c08f9fda7763d68054fded3ca9cbebe1ae",
+  "scope": "Current production/test worktree; real SDK/API102/Compose types and explicit JVM platform/host doubles. No Gradle/APK, CI, phone operations, ART/OS delivery, pixels or long-term performance."
+}

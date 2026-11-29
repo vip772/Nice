@@ -156,13 +156,13 @@ internal class ContactDirectory(
                         (!reply.more || reply.contacts.isNotEmpty()) &&
                         reply.next == (reply.contacts.lastOrNull()?.id ?: after) &&
                         reply.contacts.all(ContactSnapshotStore::validRow) &&
-                        reply.contacts.sumOf { Limits.parcelRowBytes(it.id, it.name, it.avatar) } <= Limits.MAX_PAGE_BYTES - 4096
+                        reply.contacts.sumOf(PaymentContact::parcelBytes) <= Limits.MAX_PAGE_BYTES - 4096
                     if (!valid) {
                         dispatch.post { failLoad(load, "好友与群聊更新失败，请重试") }
                         return@execute
                     }
                     for (row in reply.contacts) {
-                        load.chars += row.id.length + row.name.length + row.avatar.length
+                        load.chars += row.textChars()
                         if (!load.ids.add(row.id) || load.rows.size >= Limits.MAX_CONTACTS ||
                             load.chars > Limits.MAX_TOTAL_CHARS) {
                             dispatch.post { failLoad(load, "名单重复或超过容量，未覆盖上次完整名单") }

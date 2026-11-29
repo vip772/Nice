@@ -1,0 +1,3 @@
+PASS all three real installers and shared notification/shape ownership, two enable/two close orders, 80 full enable/disable cycles with notification/icon behavior
+PASS real delivery: same/different talker IDs, merged/non-merged unread prefix, exact 7-line rolling InboxStyle, OS dismissal reset, superseded PendingIntents and committed-notify failure rollback
+PASS real notification behavioral/coexistence suites; assertions=972; no ART/OS notification/real avatar pixels/ringtone/long-term performance claim

@@ -1,0 +1,1 @@
+PASS actual notification attachment contract: exact5MiB/+1/hash-correct-non-audio; all4 disabled rule/template owners; ordinary/CAS/export/ZIP/non-ZIP atomic refusal; staged-before-publish and existing-media preservation; fresh full-byte round trip; extractor failure/cancellation/release and system URI compatibility; explicit audio ABI doubles; assertions=86

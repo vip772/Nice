@@ -1,0 +1,436 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "startedAt": "2026-11-29T12:51:29.025668+08:00",
+  "finishedAt": "2026-11-29T12:51:42.452047+08:00",
+  "head": "daac72c08f9fda7763d68054fded3ca9cbebe1ae",
+  "branch": "dev",
+  "evidenceRecheck": {
+    "command": [
+      "python3",
+      "-B",
+      "/root/Nice/docs/evidence/custom-notification-port-20261129/final/supplement/20261129T124343+0800-85daf309/verify_delivery_audit.py",
+      "--repo",
+      "/root/Nice",
+      "--audit",
+      "/root/Nice/docs/evidence/custom-notification-port-20261129/final/delivery-audit.json"
+    ],
+    "cwd": "/root/Nice",
+    "exitCode": 0,
+    "stdout": "{\n  \"status\": \"PASS_READ_ONLY_RECHECK\",\n  \"indexedEvidence\": 69,\n  \"verbatimSupplementCopies\": 90,\n  \"hashComparisons\": 25499,\n  \"historicalMismatchSets\": 2,\n  \"errors\": [],\n  \"compileOrRegression\": false\n}\n",
+    "stderr": ""
+  },
+  "gitChecks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--quiet"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "--abbrev-ref",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "dev\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "daac72c08f9fda7763d68054fded3ca9cbebe1ae\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/root/pl",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "678d1bf887926c077eceacdd17f0989f3bd402dc\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/root/pl",
+        "status",
+        "--porcelain"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "currentStateEvidencePathsChecked": 24,
+  "documentLinkCount": 62,
+  "documentLinks": [
+    {
+      "document": "docs/CUSTOM_NOTIFICATION.md",
+      "target": "evidence/custom-notification-port-20261129/REVIEW.md",
+      "exists": true
+    },
+    {
+      "document": "docs/CUSTOM_NOTIFICATION.md",
+      "target": "evidence/custom-notification-port-20261129/REVIEW.md",
+      "exists": true
+    },
+    {
+      "document": "docs/CUSTOM_NOTIFICATION.md",
+      "target": "evidence/custom-notification-port-20261129/results.json",
+      "exists": true
+    },
+    {
+      "document": "docs/CUSTOM_NOTIFICATION.md",
+      "target": "evidence/custom-notification-port-20261129/final/delivery-audit.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "results.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/editor/logs/2-save-paths.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "../../../runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationTargets.java",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "../../../runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationMessageObserver.java",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "../../../runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationRuntime.java#L393",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "results.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "CURRENT_VERIFICATION.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/delivery-audit.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "results.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/supplement/20261129T124343+0800-85daf309/",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/supplement/20261129T124343+0800-85daf309/verify_delivery_audit.py",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/handoff-check.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/sdk/verification-sdk.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/sdk/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/sdk/compiler.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/project/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/project/logs/0-project.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/notification/verification-behavior-restore.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/notification/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/notification/logs/1-behavior.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/restoration/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/restoration/logs/3-restore.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/restoration/logs/4-attachment-boundaries.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/restoration/logs/10-restored-installer.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/consumers/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/consumers/logs/1-behavior.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/editor/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/editor/logs/2-save-paths.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/contacts/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/contacts/entry-receipt.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/contacts/contacts.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/resources/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/resource-review.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/images/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/images/logs/1-behavior.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/quickread/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/quickread/delivery.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/quickread/logs/1-ChatUtilityRuntimeChecks.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/quickread/logs/2-ChatLogRepairChecks.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/network-room-names/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/network-room-names/logs/0-network.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/network-room-names/logs/1-room-names.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/native3180/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/host3180-audit.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/resource-input-audit.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/editor/delivery.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/editor/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/restoration/result.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/editor/delivery.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/runtime/source-freeze.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/fixture-diagnosis.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/sdk-interrupted.json",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/pre-boxing-notification.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/pre-lifecycle-notification.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/pre-account-expectation-notification.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/pre-async-account-cleanup-notification.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/consumer-close-failure.log",
+      "exists": true
+    },
+    {
+      "document": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+      "target": "final/history/restore-missing-api-dependency.log",
+      "exists": true
+    }
+  ],
+  "deliveryDocuments": {
+    "docs/CUSTOM_NOTIFICATION.md": "893f35d9ab2dde1a068bc478134b1de787e13493aea5bc64841d894e01888de9",
+    "docs/evidence/custom-notification-port-20261129/REVIEW.md": "27e0c87d0aa6f036e9900f42f69c8c9ae875d8b50ddb148ac0e43336e258acd9",
+    "docs/evidence/custom-notification-port-20261129/CURRENT_VERIFICATION.json": "f46bed630b8d83b9d9453ce0ba60a92178d3ee1f9de29ff0f0969d18b8223d19"
+  },
+  "auditSha256": "d72e43cf7dc67c5695bc08a2493bedd48a89b1e7d9f94f5885bbd97299e562a8",
+  "auditSummary": {
+    "indexedEvidence": 69,
+    "indexedEvidenceMatched": 69,
+    "checkGroups": 12,
+    "recordedCommandsAudited": 58,
+    "allRecordedCommandExitsZero": true,
+    "projectInputs": 1506,
+    "sdkInputs": 843,
+    "sdkArtifacts": 80,
+    "sdkLockEntriesIncludingBom": 81,
+    "supplementCopies": 90,
+    "supplementBytes": 7627708,
+    "hashSetCount": 58,
+    "hashComparisons": 25499,
+    "historicalMismatchSetCount": 2,
+    "currentRecordedInputErrors": 0,
+    "missingPathsOrArchives": 0,
+    "generatedVerifierScripts": 1,
+    "finalGroupRecordedCommands": 49,
+    "supportingOldStorageCommands": 9
+  },
+  "errors": [],
+  "staged": false,
+  "committed": false,
+  "pushed": false,
+  "scope": "Final current-document, retained-evidence and Git identity checks only; no compile/regression rerun, Gradle/APK, phone/WeChat operations or CI tracking. Android/R8, ART, real UI/actions/system delivery and same-condition 60-minute performance remain pending."
+}

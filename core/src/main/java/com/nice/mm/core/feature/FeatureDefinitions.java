@@ -11,6 +11,14 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            CustomNotificationSettings.ID, CustomNotificationSettings.TITLE,
+            "聊天功能 自定义通知 会话规则 默认规则 公众号 铃声 震动 静默 免打扰 已读 快捷回复 群成员过滤",
+            CustomNotificationSettings.ROUTE, CustomNotificationSettings.ENABLED, CustomNotificationSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 24,
+            // Five exclusive + five shared modifications, two after subscriptions, nine owners/leases.
+            // Six current jobs plus two shared-worker exit tails; weak bitmap debt survives eviction/close.
+            new FeatureBudget(5, 21, 9, 0, 8, CustomNotificationSettings.CACHE_ENTRIES,
+                    CustomNotificationSettings.CACHE_BYTES, 2, 2, 0)), new FeatureDefinition(
             InputHintSettings.ID, InputHintSettings.TITLE, "聊天功能 输入框提示 今日发送统计 模板 变量 渐变",
             InputHintSettings.ROUTE, InputHintSettings.ENABLED, InputHintSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 18,

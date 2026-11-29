@@ -1,0 +1,96 @@
+{
+  "status": "PASS_LOCAL_VALIDATION",
+  "deliveryComplete": true,
+  "head": "daac72c08f9fda7763d68054fded3ca9cbebe1ae",
+  "branch": "dev",
+  "versionName": "1.0.135",
+  "versionCode": 144,
+  "authorization": "Keep all worktree changes; no staging, commit, push, Gradle, APK, phone operations or CI tracking.",
+  "workspace": "/root/Nice",
+  "sourceRepository": {
+    "path": "/root/pl",
+    "head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+    "readOnly": true,
+    "worktreeClean": true
+  },
+  "sourceChecklist": {"completed": 4, "total": 4},
+  "continuationChecklist": {"completed": 3, "total": 3},
+  "results": "docs/evidence/custom-notification-port-20261129/results.json",
+  "review": "docs/evidence/custom-notification-port-20261129/REVIEW.md",
+  "completedEvidence": {
+    "sdk": "docs/evidence/custom-notification-port-20261129/final/sdk/result.json",
+    "sdkCommand": "docs/evidence/custom-notification-port-20261129/final/sdk/verification-sdk.json",
+    "project": "docs/evidence/custom-notification-port-20261129/final/project/result.json",
+    "notification": "docs/evidence/custom-notification-port-20261129/final/notification/result.json",
+    "restorationAndRealInstaller": "docs/evidence/custom-notification-port-20261129/final/restoration/result.json",
+    "allFiveMessageConsumers": "docs/evidence/custom-notification-port-20261129/final/consumers/result.json",
+    "editor": "docs/evidence/custom-notification-port-20261129/final/editor/result.json",
+    "contacts": "docs/evidence/custom-notification-port-20261129/final/contacts/result.json",
+    "resources": "docs/evidence/custom-notification-port-20261129/final/resources/result.json",
+    "images": "docs/evidence/custom-notification-port-20261129/final/images/result.json",
+    "quickread": "docs/evidence/custom-notification-port-20261129/final/quickread/result.json",
+    "networkAndRoomNames": "docs/evidence/custom-notification-port-20261129/final/network-room-names/result.json",
+    "native3180StaticOnly": "docs/evidence/custom-notification-port-20261129/final/native3180/result.json"
+  },
+  "deliveryAudit": {
+    "path": "docs/evidence/custom-notification-port-20261129/final/delivery-audit.json",
+    "sha256": "d72e43cf7dc67c5695bc08a2493bedd48a89b1e7d9f94f5885bbd97299e562a8",
+    "status": "PASS_RECORDED_EVIDENCE_WITH_EXPLICIT_LIMITATIONS",
+    "finishedAt": "2026-11-29T12:48:10.494452+08:00",
+    "indexedEvidenceMatched": 69,
+    "checkGroups": 12,
+    "currentProjectInputs": 1506,
+    "currentSdkSourceInputs": 843,
+    "sdkLockEntriesIncludingBom": 81,
+    "supplementCopies": 90,
+    "hashComparisons": 25499,
+    "errors": [],
+    "missing": [],
+    "meaning": "Audit of existing outcomes and current recorded inputs; not a new compile, regression or device test.",
+    "finalHandoffCheck": "docs/evidence/custom-notification-port-20261129/final/handoff-check.json"
+  },
+  "fixesAlreadyWrittenAndCoveredByFinalReceipts": [
+    "Editor save/delete/ringtone callbacks capture and validate one current configuration snapshot.",
+    "Nullable DND conditions use Boolean.FALSE and preserve the three-state truth table.",
+    "Foreground direct-chat state is bound to its resumed Activity; post-native mark-read completion rechecks the current action.",
+    "PendingIntent constants and platform/consumer ABI fixtures match their actual contracts; original behavioral assertions remain covered.",
+    "Account invalidation and asynchronous cleanup assertions verify retired-generation isolation without new receipts."
+  ],
+  "preservedFailures": [
+    "docs/evidence/custom-notification-port-20261129/final/history/sdk-interrupted.json",
+    "docs/evidence/custom-notification-port-20261129/final/history/pre-boxing-notification.log",
+    "docs/evidence/custom-notification-port-20261129/final/history/pre-lifecycle-notification.log",
+    "docs/evidence/custom-notification-port-20261129/final/history/pre-account-expectation-notification.log",
+    "docs/evidence/custom-notification-port-20261129/final/history/pre-async-account-cleanup-notification.log",
+    "docs/evidence/custom-notification-port-20261129/final/history/consumer-close-failure.log",
+    "docs/evidence/custom-notification-port-20261129/final/history/restore-missing-api-dependency.log"
+  ],
+  "continuationChanges": "Feature/review/status documentation and new text evidence only; production/test/script inputs from the completed checks remain unchanged.",
+  "budget": {
+    "addedMiB": 32,
+    "oldCeilingMiB": 479,
+    "newCeilingMiB": 511,
+    "remainingKiB": 416,
+    "meaning": "Resource admission declarations, not measured process RAM."
+  },
+  "pending": [],
+  "evidenceLimitations": [
+    "Two old restore-script hash differences are preserved historical snapshots; current final editor/restoration receipts supersede them.",
+    "Android37/API102 appended SDK inputs and the full SDK/JDK/Maven toolchain lack complete SDK-run historical identity baselines; current hashes are not backdated.",
+    "Supplement archives contain text identity material and logs. Binaries and original generated sources remain at original locations.",
+    "The 3180 evidence covers eight static contracts, not all reflection helpers or native execution."
+  ],
+  "knownBoundaries": [
+    "Unprepared main-thread DND/mention state retains native notification ownership without replay.",
+    "A cold avatar shape lookup may publish the first notification without a custom avatar; warming never mutates or replays it.",
+    "Member lists filter fallback notifications; prepared @all/@me rules also apply to native notifications."
+  ],
+  "platformPending": [
+    "Full Android build/manifest/Lint/R8",
+    "ART native hooks and actual system notification delivery/merge/audio/vibration/permissions",
+    "Real UI/layout, reply/read actions, accounts and Binder/bitmap lifetime",
+    "At least 60-minute same-condition frame/CPU/allocation/GC/memory measurements"
+  ],
+  "git": {"indexEmpty": true, "staged": false, "committed": false, "pushed": false},
+  "platformBoundary": "Local SDK/JVM/SQLite/static contracts only; no Gradle/APK, CI tracking or phone/WeChat operations."
+}

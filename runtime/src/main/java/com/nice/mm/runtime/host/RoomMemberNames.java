@@ -1,8 +1,6 @@
 package com.nice.mm.runtime.host;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.regex.Pattern;
 
 /** Source-compatible roomdata and aligned displayname fallback, without a retained map. */
 public final class RoomMemberNames {
@@ -17,12 +15,12 @@ public final class RoomMemberNames {
                 while (!room.end()) {
                     int tag = room.varint();
                     if (tag == 10) {
-                        Reader entry = new Reader(room.bytes());
+                        Reader entry = room.slice();
                         String id = "", name = "";
                         while (!entry.end()) {
                             int field = entry.varint();
-                            if (field == 10) id = new String(entry.bytes(), StandardCharsets.UTF_8).trim();
-                            else if (field == 18) name = new String(entry.bytes(), StandardCharsets.UTF_8).trim();
+                            if (field == 10) id = entry.text().trim();
+                            else if (field == 18) name = entry.text().trim();
                             else entry.skip(field & 7);
                         }
                         if (member.equals(id)) { found = true; result = member.equals(name) ? "" : name; }
@@ -34,17 +32,34 @@ public final class RoomMemberNames {
         if (members == null || names == null || members.isEmpty() || names.isEmpty()) return "";
         if (members.length() > 262144 || names.length() > 262144)
             throw new IllegalArgumentException("Room text capacity");
-        String[] ids = members.split(";");
-        for (String delimiter : new String[]{"\u0001", "\u0002", "\n", ";"}) {
-            String[] values = names.split(Pattern.quote(delimiter), -1);
-            if (values.length != ids.length) continue;
-            for (int i = 0; i < ids.length; i++) {
-                if (member.equals(ids[i])) {
-                    String value = values[i].trim();
-                    return value.equals(member) ? "" : checked(value);
-                }
+        // Match String.split(";")'s discarded trailing empty IDs without allocating all tokens.
+        int end = members.length();
+        while (end > 0 && members.charAt(end - 1) == ';') end--;
+        if (end == 0) return "";
+        int count = 0, selected = -1;
+        for (int start = 0; start <= end;) {
+            int next = members.indexOf(';', start);
+            if (next < 0 || next > end) next = end;
+            if (selected < 0 && next - start == member.length()
+                    && members.regionMatches(start, member, 0, member.length())) selected = count;
+            count++;
+            if (next == end) break;
+            start = next + 1;
+        }
+        if (selected < 0) return "";
+        for (char delimiter : new char[]{'\u0001', '\u0002', '\n', ';'}) {
+            int values = 0, selectedStart = 0, selectedEnd = 0;
+            for (int start = 0; start <= names.length();) {
+                int next = names.indexOf(delimiter, start);
+                if (next < 0) next = names.length();
+                if (values == selected) { selectedStart = start; selectedEnd = next; }
+                values++;
+                if (next == names.length()) break;
+                start = next + 1;
             }
-            return "";
+            if (values != count) continue;
+            String value = names.substring(selectedStart, selectedEnd).trim();
+            return value.equals(member) ? "" : checked(value);
         }
         return "";
     }
@@ -54,9 +69,13 @@ public final class RoomMemberNames {
     }
     private static final class Reader {
         final byte[] data;
+        final int limit;
         int position;
-        Reader(byte[] data) { this.data = data; }
-        boolean end() { return position == data.length; }
+        Reader(byte[] data) { this(data, 0, data.length); }
+        Reader(byte[] data, int position, int limit) {
+            this.data = data; this.position = position; this.limit = limit;
+        }
+        boolean end() { return position == limit; }
         int varint() {
             long value = 0;
             for (int shift = 0; shift < 64; shift += 7) {
@@ -71,9 +90,14 @@ public final class RoomMemberNames {
             }
             throw new IllegalArgumentException("Invalid varint");
         }
-        byte[] bytes() {
+        Reader slice() {
             int length = varint(); require(length);
-            byte[] result = Arrays.copyOfRange(data, position, position + length);
+            Reader result = new Reader(data, position, position + length);
+            position += length; return result;
+        }
+        String text() {
+            int length = varint(); require(length);
+            String result = new String(data, position, length, StandardCharsets.UTF_8);
             position += length; return result;
         }
         void skip(int wire) {
@@ -90,7 +114,7 @@ public final class RoomMemberNames {
             require(length); position += length;
         }
         void require(int length) {
-            if (length < 0 || length > data.length - position) throw new IllegalArgumentException("Truncated room data");
+            if (length < 0 || length > limit - position) throw new IllegalArgumentException("Truncated room data");
         }
     }
 }

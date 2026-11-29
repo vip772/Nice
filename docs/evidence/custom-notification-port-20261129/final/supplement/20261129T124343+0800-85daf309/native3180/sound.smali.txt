@@ -1,0 +1,37 @@
+# file_id=0 method_idx=62916 source="/tmp/wechat8078_dex/classes15.dex" entry="classes15.dex" descriptor="Lvm/o;->a(Ljava/lang/String;ZZ)V"
+.method public declared-synchronized a(Ljava/lang/String;ZZ)V
+    .registers 6
+
+    monitor-enter v2
+    :label_0001
+    iget-object v0, v2, Lvm/o;->e:Lcom/tencent/mm/sdk/platformtools/q3;
+    if-nez v0, :label_0025
+    const-string v0, "MicroMsg.Notification.Tool.Sound"
+    const-string/jumbo v1, "playSound playHandler == null"
+    invoke-static {v0, v1}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const-string/jumbo v0, "playSoundThread"
+    sget v1, Lj36/i;->b:I
+    const/4 v1, 0x0
+    invoke-static {v0, v1}, Lj36/f;->a(Ljava/lang/String;I)Landroid/os/HandlerThread;
+    move-result-object v0
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
+    new-instance v1, Lcom/tencent/mm/sdk/platformtools/q3;
+    invoke-virtual {v0}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
+    move-result-object v0
+    invoke-direct {v1, v0}, Lcom/tencent/mm/sdk/platformtools/q3;-><init>(Landroid/os/Looper;)V
+    iput-object v1, v2, Lvm/o;->e:Lcom/tencent/mm/sdk/platformtools/q3;
+    :label_0025
+    iget-object v0, v2, Lvm/o;->e:Lcom/tencent/mm/sdk/platformtools/q3;
+    new-instance v1, Lvm/g;
+    invoke-direct {v1, v2, v3, v4, v5}, Lvm/g;-><init>(Lvm/o;Ljava/lang/String;ZZ)V
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/sdk/platformtools/q3;->post(Ljava/lang/Runnable;)Z
+    :label_002f
+    monitor-exit v2
+    return-void
+    :label_0031
+    move-exception v3
+    monitor-exit v2
+    throw v3
+    .catchall {:label_0001 .. :label_002f} :label_0031
+.end method
+

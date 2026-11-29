@@ -1,0 +1,932 @@
+# file_id=0 method_idx=9981 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lcom/tencent/mm/booter/notification/x;->d(Lcom/tencent/mm/booter/notification/x;Ljava/lang/String;Ljava/lang/String;IIZ)V"
+.method public static d(Lcom/tencent/mm/booter/notification/x;Ljava/lang/String;Ljava/lang/String;IIZ)V
+    .registers 28
+
+    move-object/from16 v1, v22
+    move-object/from16 v13, v23
+    move-object/from16 v7, v24
+    move/from16 v8, v25
+    move/from16 v0, v26
+    invoke-virtual/range {v22 .. v22}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-static/range {v25 .. v25}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    invoke-static/range {v26 .. v26}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-static/range {v27 .. v27}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v4
+    invoke-static/range {v24 .. v24}, Lcom/tencent/mm/sdk/platformtools/y8;->G1(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v5
+    filled-new-array {v13, v2, v3, v4, v5}, [Ljava/lang/Object;
+    move-result-object v2
+    const-string v3, "MicroMsg.MMNotification"
+    const-string v4, "jacks dealNotify, talker:%s, msgtype:%d, tipsFlag:%d, isRevokeMesasge:%B content:%s"
+    invoke-static {v3, v4, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const/16 v2, 0x1a
+    invoke-static {v2}, Llp/h;->c(I)Z
+    move-result v4
+    if-eqz v4, :label_0033
+    invoke-static {}, Lop/b;->m()V
+    :label_0033
+    const/4 v4, 0x2
+    const/4 v14, 0x1
+    const/4 v5, 0x0
+    if-eqz v27, :label_0043
+    new-array v0, v4, [Z
+    fill-array-data v0, :payload_0652_0000
+    move-object/from16 v20, v3
+    move v2, v5
+    move v3, v14
+    goto/16 :label_0191
+    :label_0043
+    iget-object v6, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    iget-boolean v9, v1, Lcom/tencent/mm/booter/notification/x;->g:Z
+    iget-wide v10, v1, Lcom/tencent/mm/booter/notification/x;->h:J
+    iget-object v12, v1, Lcom/tencent/mm/booter/notification/x;->k:Lvm/e;
+    invoke-virtual {v12}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    new-array v15, v4, [Z
+    fill-array-data v15, :payload_0658_0000
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-static {v2}, Lvm/e;->i(Ljava/lang/StringBuilder;)Z
+    move-result v17
+    invoke-static {v2}, Lvm/e;->g(Ljava/lang/StringBuilder;)Z
+    move-result v18
+    if-nez v17, :label_0067
+    if-nez v18, :label_0067
+    move/from16 v19, v14
+    goto :label_0069
+    :label_0067
+    move/from16 v19, v5
+    :label_0069
+    aget-boolean v20, v15, v5
+    and-int v17, v17, v20
+    aput-boolean v17, v15, v5
+    aget-boolean v17, v15, v14
+    and-int v17, v17, v18
+    aput-boolean v17, v15, v14
+    const-string v4, "MicroMsg.Notification.Silent.Handle"
+    if-eqz v19, :label_007e
+    move-object/from16 v20, v3
+    move v3, v14
+    goto/16 :label_016d
+    :label_007e
+    sget-object v5, Lvm/e;->c:Landroid/text/format/Time;
+    invoke-virtual {v5}, Landroid/text/format/Time;->setToNow()V
+    iget v14, v5, Landroid/text/format/Time;->hour:I
+    iget v5, v5, Landroid/text/format/Time;->minute:I
+    move-object/from16 v20, v3
+    sget-object v3, Lcom/tencent/mm/sdk/platformtools/a3;->a:Landroid/content/Context;
+    invoke-static {v14, v5, v3}, Lop/b;->n(IILandroid/content/Context;)Z
+    move-result v3
+    if-nez v3, :label_0099
+    const-string/jumbo v3, "no shake & sound notification during background deactive time"
+    invoke-static {v4, v3}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v3, 0x1
+    goto :label_009a
+    :label_0099
+    const/4 v3, 0x0
+    :label_009a
+    const/4 v5, 0x1
+    xor-int/2addr v3, v5
+    invoke-virtual {v12, v15, v3}, Lvm/e;->a([ZZ)Z
+    move-result v3
+    if-eqz v3, :label_00a5
+    move v3, v5
+    goto/16 :label_016d
+    :label_00a5
+    invoke-virtual {v12, v13, v2}, Lvm/e;->h(Ljava/lang/String;Ljava/lang/StringBuilder;)Z
+    move-result v3
+    xor-int/2addr v3, v5
+    invoke-virtual {v12, v15, v3}, Lvm/e;->a([ZZ)Z
+    move-result v3
+    if-eqz v3, :label_00b3
+    :label_00b0
+    const/4 v3, 0x1
+    goto/16 :label_016d
+    :label_00b3
+    invoke-virtual {v12, v0, v2}, Lvm/e;->f(ILjava/lang/StringBuilder;)Z
+    move-result v3
+    invoke-virtual {v12, v0, v2}, Lvm/e;->e(ILjava/lang/StringBuilder;)Z
+    move-result v0
+    if-nez v3, :label_00c1
+    if-nez v0, :label_00c1
+    const/4 v5, 0x1
+    goto :label_00c2
+    :label_00c1
+    const/4 v5, 0x0
+    :label_00c2
+    const/4 v14, 0x0
+    aget-boolean v18, v15, v14
+    and-int v3, v3, v18
+    aput-boolean v3, v15, v14
+    const/4 v3, 0x1
+    aget-boolean v14, v15, v3
+    and-int/2addr v0, v14
+    aput-boolean v0, v15, v3
+    if-eqz v5, :label_00d3
+    goto/16 :label_016d
+    :label_00d3
+    invoke-virtual {v12, v9, v10, v11, v2}, Lvm/e;->l(ZJLjava/lang/StringBuilder;)Z
+    move-result v0
+    xor-int/2addr v0, v3
+    invoke-virtual {v12, v15, v0}, Lvm/e;->a([ZZ)Z
+    move-result v0
+    if-eqz v0, :label_00e0
+    goto/16 :label_016d
+    :label_00e0
+    invoke-virtual {v12, v13, v6, v2}, Lvm/e;->c(Ljava/lang/String;Lcom/tencent/mm/storage/e9;Ljava/lang/StringBuilder;)Z
+    move-result v0
+    xor-int/2addr v0, v3
+    invoke-virtual {v12, v15, v0}, Lvm/e;->a([ZZ)Z
+    move-result v0
+    if-eqz v0, :label_00ec
+    goto :label_00b0
+    :label_00ec
+    const/16 v0, 0x1c
+    invoke-static {v0}, Llp/h;->c(I)Z
+    move-result v0
+    if-eqz v0, :label_0131
+    invoke-static {}, Lzf5/d;->c()Z
+    move-result v0
+    if-nez v0, :label_0131
+    sget-object v0, Lcom/tencent/mm/sdk/platformtools/a3;->a:Landroid/content/Context;
+    const-string/jumbo v3, "notification"
+    invoke-virtual {v0, v3}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/app/NotificationManager;
+    invoke-virtual {v0}, Landroid/app/NotificationManager;->getCurrentInterruptionFilter()I
+    move-result v3
+    const/4 v5, 0x2
+    if-ne v3, v5, :label_0131
+    :label_010c
+    invoke-static {}, Lla5/a;->b()Ljava/lang/String;
+    move-result-object v3
+    invoke-virtual {v0, v3}, Landroid/app/NotificationManager;->getNotificationChannel(Ljava/lang/String;)Landroid/app/NotificationChannel;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/app/NotificationChannel;->canBypassDnd()Z
+    move-result v0
+    :label_0118
+    const/4 v3, 0x1
+    xor-int/2addr v0, v3
+    goto :label_0133
+    :label_011b
+    move-exception v0
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object v3
+    invoke-virtual {v3}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+    move-result-object v3
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v0
+    filled-new-array {v3, v0}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v3, "isSystemDoNotDisturb Exception:%s %s"
+    invoke-static {v4, v3, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_0131
+    const/4 v0, 0x0
+    const/4 v3, 0x1
+    :label_0133
+    xor-int/2addr v0, v3
+    invoke-virtual {v12, v15, v0}, Lvm/e;->a([ZZ)Z
+    move-result v0
+    if-eqz v0, :label_013b
+    goto :label_016d
+    :label_013b
+    const/4 v5, 0x0
+    aget-boolean v0, v15, v5
+    if-eqz v0, :label_0148
+    invoke-virtual {v12, v13, v2}, Lvm/e;->b(Ljava/lang/String;Ljava/lang/StringBuilder;)Z
+    move-result v6
+    xor-int/2addr v6, v3
+    and-int/2addr v0, v6
+    aput-boolean v0, v15, v5
+    :label_0148
+    aget-boolean v0, v15, v5
+    if-eqz v0, :label_0153
+    invoke-virtual {v12, v8, v7, v2}, Lvm/e;->k(ILjava/lang/String;Ljava/lang/StringBuilder;)Z
+    move-result v3
+    and-int/2addr v0, v3
+    aput-boolean v0, v15, v5
+    :label_0153
+    invoke-static {v8, v7}, Lvm/e;->d(ILjava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :label_0164
+    aput-boolean v5, v15, v5
+    const/4 v3, 0x1
+    aput-boolean v5, v15, v3
+    const-string v0, "PaySpeech=true; "
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    goto :label_0165
+    :label_0164
+    const/4 v3, 0x1
+    :label_0165
+    invoke-virtual {v12}, Lvm/e;->j()Z
+    move-result v0
+    xor-int/2addr v0, v3
+    invoke-virtual {v12, v15, v0}, Lvm/e;->a([ZZ)Z
+    :label_016d
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    filled-new-array {v0}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v2, "[isNeedSound_Shake] conditions check detail: %s"
+    invoke-static {v4, v2, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const/4 v2, 0x0
+    aget-boolean v0, v15, v2
+    invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v0
+    aget-boolean v5, v15, v3
+    invoke-static {v5}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v5
+    filled-new-array {v0, v5}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v5, "finally silent, sound: %B, shake: %B"
+    invoke-static {v4, v5, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    move-object v0, v15
+    :label_0191
+    aget-boolean v14, v0, v2
+    aget-boolean v6, v0, v3
+    if-nez v14, :label_019b
+    if-nez v6, :label_019b
+    move v0, v3
+    goto :label_019c
+    :label_019b
+    const/4 v0, 0x0
+    :label_019c
+    iput-boolean v3, v1, Lcom/tencent/mm/booter/notification/x;->g:Z
+    if-nez v0, :label_01a6
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    iput-wide v2, v1, Lcom/tencent/mm/booter/notification/x;->h:J
+    :label_01a6
+    iget-object v0, v1, Lcom/tencent/mm/booter/notification/x;->b:Ljava/lang/String;
+    sget v2, Lop/b;->a:I
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    filled-new-array {v0, v2}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v2, "[notificaion], iscurrent Chatting Talker true, curChattingTalker[%s] isSpecialSceneSwitchEnable:%s"
+    move-object/from16 v3, v20
+    invoke-static {v3, v2, v0}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v0, v1, Lcom/tencent/mm/booter/notification/x;->b:Ljava/lang/String;
+    iget-object v2, v1, Lcom/tencent/mm/booter/notification/x;->j:Lcom/tencent/mm/booter/notification/m0;
+    iget-object v4, v2, Lcom/tencent/mm/booter/notification/m0;->a:Lcom/tencent/mm/booter/notification/i0;
+    iget-object v4, v4, Lcom/tencent/mm/booter/notification/i0;->a:Lcom/tencent/mm/booter/notification/e0;
+    invoke-virtual {v4}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-static/range {v23 .. v23}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v5
+    const-string v9, "MicroMsg.Notification.AppMsg.Handle"
+    if-nez v5, :label_0240
+    invoke-static {v0}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v5
+    if-eqz v5, :label_01d3
+    goto :label_0240
+    :label_01d3
+    invoke-virtual {v13, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v5
+    if-nez v5, :label_01da
+    goto :label_0240
+    :label_01da
+    if-nez v6, :label_01de
+    if-eqz v14, :label_01e4
+    :label_01de
+    invoke-static {}, Lop/b;->p()Z
+    move-result v5
+    if-nez v5, :label_01ea
+    :label_01e4
+    const-string v0, "[NO NOTIFICATION] is current talker chatroom & no shake & no sound"
+    invoke-static {v9, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_023e
+    :label_01ea
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v5
+    filled-new-array {v5}, [Ljava/lang/Object;
+    move-result-object v5
+    const-string/jumbo v10, "notification.shake: curChatting needShake~: %B"
+    invoke-static {v9, v10, v5}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v5, v4, Lcom/tencent/mm/booter/notification/e0;->b:Landroid/content/Context;
+    invoke-static {v5, v6}, Lcom/tencent/mm/sdk/platformtools/y8;->L1(Landroid/content/Context;Z)V
+    if-eqz v14, :label_022d
+    invoke-static {}, Lop/l;->i()Landroid/util/Pair;
+    move-result-object v5
+    iget-object v10, v5, Landroid/util/Pair;->second:Ljava/lang/Object;
+    filled-new-array {v10}, [Ljava/lang/Object;
+    move-result-object v10
+    const-string/jumbo v11, "notification.playSound: curChattingTalker: %s"
+    invoke-static {v9, v11, v10}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v4, v4, Lcom/tencent/mm/booter/notification/e0;->a:Lvm/z;
+    iget-object v10, v5, Landroid/util/Pair;->second:Ljava/lang/Object;
+    check-cast v10, Ljava/lang/String;
+    iget-object v5, v5, Landroid/util/Pair;->first:Ljava/lang/Object;
+    check-cast v5, Ljava/lang/Boolean;
+    invoke-virtual {v5}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result v5
+    invoke-virtual {v4}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    sget-boolean v4, Lvm/n;->c:Z
+    if-eqz v4, :label_0227
+    sget-object v4, Lvm/n;->b:Lvm/o;
+    goto :label_0229
+    :label_0227
+    sget-object v4, Lvm/n;->a:Lvm/o;
+    :label_0229
+    const/4 v11, 0x0
+    invoke-virtual {v4, v10, v11, v5}, Lvm/o;->a(Ljava/lang/String;ZZ)V
+    :label_022d
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v4
+    invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v5
+    filled-new-array {v13, v0, v4, v5}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v4, "[NO NOTIFICATION] is current talker end. talker[%s], current ChattingTalker[%s]. shake %B, sound: %B"
+    invoke-static {v9, v4, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_023e
+    const/4 v0, 0x1
+    goto :label_0241
+    :label_0240
+    const/4 v0, 0x0
+    :label_0241
+    if-eqz v0, :label_025d
+    iget-object v0, v1, Lcom/tencent/mm/booter/notification/x;->b:Ljava/lang/String;
+    invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v1
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v2
+    filled-new-array {v13, v0, v1, v2}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v1, "[no notificaion], iscurrent Chatting Talker true, talker[%s] curChattingTalker[%s] needSound[%B] needShake[%B]"
+    invoke-static {v3, v1, v0}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const-string v0, "currTalker"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto/16 :label_0651
+    :label_025d
+    iget-object v0, v2, Lcom/tencent/mm/booter/notification/m0;->a:Lcom/tencent/mm/booter/notification/i0;
+    iget-object v2, v0, Lcom/tencent/mm/booter/notification/i0;->a:Lcom/tencent/mm/booter/notification/e0;
+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-static {}, Lcom/tencent/mm/app/c;->k()Ljava/lang/ref/WeakReference;
+    move-result-object v4
+    if-eqz v4, :label_0275
+    invoke-static {}, Lcom/tencent/mm/app/c;->k()Ljava/lang/ref/WeakReference;
+    move-result-object v4
+    invoke-virtual {v4}, Ljava/lang/ref/Reference;->get()Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Landroid/app/Activity;
+    goto :label_0276
+    :label_0275
+    const/4 v4, 0x0
+    :label_0276
+    const-string/jumbo v5, "name_biz"
+    const-class v10, Lqw/j;
+    if-nez v4, :label_027e
+    goto :label_02b2
+    :label_027e
+    invoke-virtual {v4}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object v4
+    invoke-virtual {v4}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+    move-result-object v4
+    const-string v11, "BrandServiceTimelineUI"
+    invoke-virtual {v11, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v4
+    if-nez v4, :label_028f
+    goto :label_02b2
+    :label_028f
+    sget-object v4, Le71/n;->a:Le71/n;
+    invoke-virtual {v4, v5}, Le71/n;->a(Ljava/lang/String;)Le71/k;
+    move-result-object v4
+    invoke-static {v10}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v11
+    check-cast v11, Lqw/j;
+    if-eqz v4, :label_02af
+    if-eqz v11, :label_02af
+    check-cast v11, Low/q0;
+    invoke-virtual {v11, v13}, Low/q0;->gj(Ljava/lang/String;)Z
+    move-result v11
+    if-eqz v11, :label_02af
+    check-cast v4, Lg71/m;
+    iget-boolean v4, v4, Lg71/m;->g:Z
+    if-eqz v4, :label_02af
+    const/4 v4, 0x1
+    goto :label_02b0
+    :label_02af
+    const/4 v4, 0x0
+    :label_02b0
+    if-nez v4, :label_02b5
+    :label_02b2
+    const/4 v2, 0x0
+    goto/16 :label_0328
+    :label_02b5
+    if-nez v6, :label_02b9
+    if-eqz v14, :label_02bf
+    :label_02b9
+    invoke-static {}, Lop/b;->p()Z
+    move-result v4
+    if-nez v4, :label_02c5
+    :label_02bf
+    const-string v2, "[NO NOTIFICATION] is BrandServiceTimelineUI & no shake & no sound"
+    invoke-static {v9, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_0327
+    :label_02c5
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v4
+    filled-new-array {v4}, [Ljava/lang/Object;
+    move-result-object v4
+    const-string/jumbo v11, "notification.shake: BrandServiceTimelineUI needShake~: %B"
+    invoke-static {v9, v11, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    if-eqz v6, :label_02e0
+    invoke-static {}, Lop/b;->h()Z
+    move-result v4
+    if-eqz v4, :label_02e0
+    iget-object v4, v2, Lcom/tencent/mm/booter/notification/e0;->b:Landroid/content/Context;
+    invoke-static {v4, v6}, Lcom/tencent/mm/sdk/platformtools/y8;->L1(Landroid/content/Context;Z)V
+    :label_02e0
+    if-eqz v14, :label_0316
+    invoke-static {}, Lop/b;->b()Z
+    move-result v4
+    if-eqz v4, :label_0316
+    invoke-static {}, Lop/l;->i()Landroid/util/Pair;
+    move-result-object v4
+    iget-object v11, v4, Landroid/util/Pair;->second:Ljava/lang/Object;
+    filled-new-array {v11}, [Ljava/lang/Object;
+    move-result-object v11
+    const-string/jumbo v12, "notification.playSound: BrandServiceTimelineUI: %s"
+    invoke-static {v9, v12, v11}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v2, v2, Lcom/tencent/mm/booter/notification/e0;->a:Lvm/z;
+    iget-object v11, v4, Landroid/util/Pair;->second:Ljava/lang/Object;
+    check-cast v11, Ljava/lang/String;
+    iget-object v4, v4, Landroid/util/Pair;->first:Ljava/lang/Object;
+    check-cast v4, Ljava/lang/Boolean;
+    invoke-virtual {v4}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result v4
+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    sget-boolean v2, Lvm/n;->c:Z
+    if-eqz v2, :label_0310
+    sget-object v2, Lvm/n;->b:Lvm/o;
+    goto :label_0312
+    :label_0310
+    sget-object v2, Lvm/n;->a:Lvm/o;
+    :label_0312
+    const/4 v12, 0x0
+    invoke-virtual {v2, v11, v12, v4}, Lvm/o;->a(Ljava/lang/String;ZZ)V
+    :label_0316
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v2
+    invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v4
+    filled-new-array {v13, v2, v4}, [Ljava/lang/Object;
+    move-result-object v2
+    const-string v4, "[NO NOTIFICATION] is BrandServiceTimelineUI end. talker[%s]. shake %B, sound: %B"
+    invoke-static {v9, v4, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_0327
+    const/4 v2, 0x1
+    :label_0328
+    if-eqz v2, :label_0342
+    invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v0
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v1
+    filled-new-array {v13, v0, v1}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v1, "[no notificaion], isBrandServiceTimelineUI true, talker[%s] needSound[%B] needShake[%B]"
+    invoke-static {v3, v1, v0}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const-string v0, "brandServiceTimelineUI"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto/16 :label_0651
+    :label_0342
+    invoke-static {}, Lcom/tencent/mm/ui/gk;->z()Z
+    move-result v2
+    invoke-static {v2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v2
+    iget-boolean v4, v1, Lcom/tencent/mm/booter/notification/x;->f:Z
+    invoke-static {v4}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v4
+    iget-boolean v11, v1, Lcom/tencent/mm/booter/notification/x;->m:Z
+    invoke-static {v11}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v11
+    filled-new-array {v2, v4, v11}, [Ljava/lang/Object;
+    move-result-object v2
+    const-string/jumbo v4, "shouldHideNotification inMagicWindow:%s, shouldHideNotification:%s, chattingUIIsResume:%s"
+    invoke-static {v3, v4, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    invoke-static {}, Lcom/tencent/mm/ui/gk;->z()Z
+    move-result v2
+    if-eqz v2, :label_0373
+    iget-boolean v2, v1, Lcom/tencent/mm/booter/notification/x;->f:Z
+    if-nez v2, :label_0371
+    iget-boolean v2, v1, Lcom/tencent/mm/booter/notification/x;->m:Z
+    if-eqz v2, :label_036f
+    goto :label_0371
+    :label_036f
+    const/4 v2, 0x0
+    goto :label_0375
+    :label_0371
+    const/4 v2, 0x1
+    goto :label_0375
+    :label_0373
+    iget-boolean v2, v1, Lcom/tencent/mm/booter/notification/x;->f:Z
+    :label_0375
+    iget-object v0, v0, Lcom/tencent/mm/booter/notification/i0;->a:Lcom/tencent/mm/booter/notification/e0;
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    if-eqz v2, :label_0408
+    const/16 v2, 0x1a
+    invoke-static {v2}, Llp/h;->c(I)Z
+    move-result v2
+    if-eqz v2, :label_0394
+    invoke-static {}, Lop/b;->p()Z
+    move-result v2
+    if-eqz v2, :label_0392
+    invoke-static {}, Lop/b;->r()Z
+    move-result v2
+    if-eqz v2, :label_0392
+    const/4 v2, 0x1
+    goto :label_0398
+    :label_0392
+    const/4 v2, 0x0
+    goto :label_0398
+    :label_0394
+    invoke-static {}, Lop/b;->p()Z
+    move-result v2
+    :label_0398
+    if-nez v6, :label_039c
+    if-eqz v14, :label_039e
+    :label_039c
+    if-nez v2, :label_03a4
+    :label_039e
+    const-string v0, "[NO NOTIFICATION] is mainUI & no shake & no sound"
+    invoke-static {v9, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_0406
+    :label_03a4
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v2
+    filled-new-array {v2}, [Ljava/lang/Object;
+    move-result-object v2
+    const-string/jumbo v4, "notification.shake: mainUI needShake~: %B"
+    invoke-static {v9, v4, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    if-eqz v6, :label_03bf
+    invoke-static {}, Lop/b;->h()Z
+    move-result v2
+    if-eqz v2, :label_03bf
+    iget-object v2, v0, Lcom/tencent/mm/booter/notification/e0;->b:Landroid/content/Context;
+    invoke-static {v2, v6}, Lcom/tencent/mm/sdk/platformtools/y8;->L1(Landroid/content/Context;Z)V
+    :label_03bf
+    if-eqz v14, :label_03f5
+    invoke-static {}, Lop/b;->b()Z
+    move-result v2
+    if-eqz v2, :label_03f5
+    invoke-static {}, Lop/l;->i()Landroid/util/Pair;
+    move-result-object v2
+    iget-object v4, v2, Landroid/util/Pair;->second:Ljava/lang/Object;
+    filled-new-array {v4}, [Ljava/lang/Object;
+    move-result-object v4
+    const-string/jumbo v11, "notification.playSound: is mainUItalker: %s"
+    invoke-static {v9, v11, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v0, v0, Lcom/tencent/mm/booter/notification/e0;->a:Lvm/z;
+    iget-object v4, v2, Landroid/util/Pair;->second:Ljava/lang/Object;
+    check-cast v4, Ljava/lang/String;
+    iget-object v2, v2, Landroid/util/Pair;->first:Ljava/lang/Object;
+    check-cast v2, Ljava/lang/Boolean;
+    invoke-virtual {v2}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result v2
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    sget-boolean v0, Lvm/n;->c:Z
+    if-eqz v0, :label_03ef
+    sget-object v0, Lvm/n;->b:Lvm/o;
+    goto :label_03f1
+    :label_03ef
+    sget-object v0, Lvm/n;->a:Lvm/o;
+    :label_03f1
+    const/4 v11, 0x0
+    invoke-virtual {v0, v4, v11, v2}, Lvm/o;->a(Ljava/lang/String;ZZ)V
+    :label_03f5
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v0
+    invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v2
+    filled-new-array {v0, v2}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v2, "[NO NOTIFICATION] is mainUI end. shake %B, sound: %B"
+    invoke-static {v9, v2, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_0406
+    const/4 v0, 0x1
+    goto :label_0409
+    :label_0408
+    const/4 v0, 0x0
+    :label_0409
+    if-eqz v0, :label_0424
+    invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v0
+    invoke-static {v6}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v1
+    filled-new-array {v0, v1}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v1, "[no notificaion], isMainUI true, needSound[%B] needShake[%B]"
+    invoke-static {v3, v1, v0}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const-string/jumbo v0, "mainUI"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto/16 :label_0651
+    :label_0424
+    const v0, 0x1a000031
+    if-ne v8, v0, :label_04bf
+    invoke-static/range {v24 .. v24}, Ldx0/r;->v(Ljava/lang/String;)Ldx0/r;
+    move-result-object v0
+    if-eqz v0, :label_0442
+    new-instance v2, Ljava/lang/StringBuilder;
+    const-string v4, "ljd:c2c hongbao message for c2cShowNotification is "
+    invoke-direct {v2, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget v4, v0, Ldx0/r;->z1:I
+    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v3, v2}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :label_0442
+    new-instance v2, Ljava/util/ArrayList;
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    new-instance v4, Lcom/tencent/mars/smc/IDKey;
+    invoke-direct {v4}, Lcom/tencent/mars/smc/IDKey;-><init>()V
+    const/16 v9, 0x139
+    invoke-virtual {v4, v9}, Lcom/tencent/mars/smc/IDKey;->SetID(I)V
+    const/4 v11, 0x0
+    invoke-virtual {v4, v11}, Lcom/tencent/mars/smc/IDKey;->SetKey(I)V
+    const-wide/16 v11, 0x1
+    invoke-virtual {v4, v11, v12}, Lcom/tencent/mars/smc/IDKey;->SetValue(J)V
+    invoke-virtual {v2, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    const-string v4, "1002"
+    if-eqz v0, :label_0494
+    iget-object v15, v0, Ldx0/r;->r1:Ljava/lang/String;
+    invoke-virtual {v4, v15}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v15
+    if-eqz v15, :label_0494
+    iget v15, v0, Ldx0/r;->z1:I
+    const/4 v11, 0x1
+    if-ne v15, v11, :label_0494
+    new-instance v0, Lcom/tencent/mars/smc/IDKey;
+    invoke-direct {v0}, Lcom/tencent/mars/smc/IDKey;-><init>()V
+    invoke-virtual {v0, v9}, Lcom/tencent/mars/smc/IDKey;->SetID(I)V
+    invoke-virtual {v0, v11}, Lcom/tencent/mars/smc/IDKey;->SetKey(I)V
+    const-wide/16 v4, 0x1
+    invoke-virtual {v0, v4, v5}, Lcom/tencent/mars/smc/IDKey;->SetValue(J)V
+    invoke-virtual {v2, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v0, Lcom/tencent/mm/plugin/report/service/g0;->r:Lcom/tencent/mm/plugin/report/service/g0;
+    const/4 v1, 0x0
+    invoke-virtual {v0, v2, v11, v1}, Lcom/tencent/mm/plugin/report/service/g0;->j(Ljava/util/ArrayList;ZZ)V
+    const-string v0, "ljd:c2c hongbao message for notification is hide!"
+    invoke-static {v3, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string/jumbo v0, "luckyMoneyMute"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto/16 :label_0651
+    :label_0494
+    if-eqz v0, :label_04bf
+    iget-object v0, v0, Ldx0/r;->r1:Ljava/lang/String;
+    invoke-virtual {v4, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-eqz v0, :label_04bf
+    new-instance v0, Lcom/tencent/mars/smc/IDKey;
+    invoke-direct {v0}, Lcom/tencent/mars/smc/IDKey;-><init>()V
+    invoke-virtual {v0, v9}, Lcom/tencent/mars/smc/IDKey;->SetID(I)V
+    const/4 v4, 0x2
+    invoke-virtual {v0, v4}, Lcom/tencent/mars/smc/IDKey;->SetKey(I)V
+    const-wide/16 v11, 0x1
+    invoke-virtual {v0, v11, v12}, Lcom/tencent/mars/smc/IDKey;->SetValue(J)V
+    invoke-virtual {v2, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v0, Lcom/tencent/mm/plugin/report/service/g0;->r:Lcom/tencent/mm/plugin/report/service/g0;
+    const/4 v4, 0x0
+    const/4 v9, 0x1
+    invoke-virtual {v0, v2, v9, v4}, Lcom/tencent/mm/plugin/report/service/g0;->j(Ljava/util/ArrayList;ZZ)V
+    const-string v0, "ljd:c2c hongbao message for notification is show!"
+    invoke-static {v3, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_04c0
+    :label_04bf
+    const/4 v4, 0x0
+    :label_04c0
+    const-class v0, Lk73/e;
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    const-string v9, ""
+    const-wide/16 v11, 0x0
+    if-eqz v2, :label_053c
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    check-cast v2, Lk73/e;
+    check-cast v2, Lm73/l0;
+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    const-string/jumbo v15, "username"
+    invoke-static {v13, v15}, Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+    const-string v15, "@wxcontact"
+    invoke-virtual {v13, v15}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v15
+    invoke-virtual {v2, v15}, Lm73/l0;->fj(Ljava/lang/String;)Z
+    move-result v16
+    if-nez v16, :label_051a
+    iget-object v4, v2, Lm73/l0;->e:Lc96/l;
+    iget-object v4, v4, Lc96/l;->e:Ljava/lang/Object;
+    invoke-static {v4, v15}, Lkotlin/jvm/internal/o;->c(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v4
+    if-eqz v4, :label_0518
+    iget-object v4, v2, Lm73/l0;->e:Lc96/l;
+    iget-object v4, v4, Lc96/l;->d:Ljava/lang/Object;
+    check-cast v4, Ljava/lang/Number;
+    invoke-virtual {v4}, Ljava/lang/Number;->longValue()J
+    move-result-wide v15
+    cmp-long v4, v15, v11
+    if-lez v4, :label_0518
+    invoke-static {}, Lb41/md;->c()J
+    move-result-wide v15
+    iget-object v4, v2, Lm73/l0;->e:Lc96/l;
+    iget-object v4, v4, Lc96/l;->d:Ljava/lang/Object;
+    check-cast v4, Ljava/lang/Number;
+    invoke-virtual {v4}, Ljava/lang/Number;->longValue()J
+    move-result-wide v20
+    sub-long v15, v15, v20
+    const-wide/16 v20, 0xbb8
+    cmp-long v4, v15, v20
+    if-gtz v4, :label_0518
+    goto :label_051a
+    :label_0518
+    const/4 v4, 0x0
+    goto :label_051b
+    :label_051a
+    const/4 v4, 0x1
+    :label_051b
+    new-instance v15, Lc96/l;
+    invoke-static {v11, v12}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v7
+    invoke-direct {v15, v7, v9}, Lc96/l;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+    iput-object v15, v2, Lm73/l0;->e:Lc96/l;
+    const/4 v2, 0x1
+    xor-int/2addr v4, v2
+    if-nez v4, :label_053c
+    const-string/jumbo v0, "return by talker=%s"
+    filled-new-array/range {v23 .. v23}, [Ljava/lang/Object;
+    move-result-object v1
+    invoke-static {v3, v0, v1}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const-string/jumbo v0, "talkerMute"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto/16 :label_0651
+    :label_053c
+    iget-object v2, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    if-eqz v2, :label_055c
+    invoke-virtual {v2}, Lcom/tencent/mm/storage/e9;->v2()Z
+    move-result v2
+    if-eqz v2, :label_055c
+    invoke-static {v10}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    if-eqz v2, :label_055c
+    invoke-static {v10}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    check-cast v2, Lqw/j;
+    check-cast v2, Low/q0;
+    invoke-virtual {v2, v13}, Low/q0;->gj(Ljava/lang/String;)Z
+    move-result v2
+    if-eqz v2, :label_055c
+    const/4 v2, 0x1
+    goto :label_055d
+    :label_055c
+    const/4 v2, 0x0
+    :label_055d
+    const v4, 0x13000031
+    if-eq v8, v4, :label_0564
+    if-eqz v2, :label_05e8
+    :label_0564
+    sget-object v2, Le71/n;->a:Le71/n;
+    invoke-virtual {v2, v5}, Le71/n;->a(Ljava/lang/String;)Le71/k;
+    move-result-object v2
+    iget-object v4, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    if-eqz v4, :label_0590
+    if-eqz v2, :label_0590
+    check-cast v2, Lg71/m;
+    iget-boolean v2, v2, Lg71/m;->g:Z
+    if-eqz v2, :label_0590
+    invoke-static {v10}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    if-eqz v2, :label_0590
+    invoke-static {v10}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    check-cast v2, Lqw/j;
+    iget-object v4, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    check-cast v2, Low/q0;
+    invoke-virtual {v2, v4}, Low/q0;->ej(Lcom/tencent/mm/storage/e9;)Lqw/i;
+    move-result-object v2
+    sget-object v4, Lqw/i;->f:Lqw/i;
+    if-ne v2, v4, :label_0590
+    const/4 v5, 0x1
+    goto :label_0591
+    :label_0590
+    const/4 v5, 0x0
+    :label_0591
+    if-nez v5, :label_05b1
+    invoke-static {}, Lb41/h9;->b()Lb41/e;
+    move-result-object v2
+    invoke-virtual {v2}, Lb41/e;->q()Lcom/tencent/mm/storage/q3;
+    move-result-object v2
+    sget-object v4, Lcom/tencent/mm/storage/t3;->I7:Lcom/tencent/mm/storage/t3;
+    const/4 v5, 0x1
+    invoke-virtual {v2, v4, v5}, Lcom/tencent/mm/storage/q3;->p(Lcom/tencent/mm/storage/t3;Z)Z
+    move-result v2
+    if-nez v2, :label_05b1
+    const-string v0, "It is a service notify message and the show tips switch is off. So do not show notification."
+    invoke-static {v3, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const-string/jumbo v0, "serviceMute"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto/16 :label_0651
+    :label_05b1
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v2
+    if-eqz v2, :label_05e8
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v0
+    check-cast v0, Lk73/e;
+    iget-object v2, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v2}, Lcom/tencent/mm/storage/e9;->j()Ljava/lang/String;
+    move-result-object v2
+    check-cast v0, Lm73/l0;
+    invoke-virtual {v0, v2}, Lm73/l0;->lj(Ljava/lang/String;)Ln73/o;
+    move-result-object v0
+    if-eqz v0, :label_05d1
+    iget-object v0, v0, Ln73/c;->d:Ljava/lang/String;
+    if-nez v0, :label_05d0
+    goto :label_05d1
+    :label_05d0
+    move-object v9, v0
+    :label_05d1
+    invoke-static {v9}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :label_05e8
+    const-string/jumbo v0, "return by msgPushId=%s"
+    filled-new-array {v9}, [Ljava/lang/Object;
+    move-result-object v1
+    invoke-static {v3, v0, v1}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const-string/jumbo v0, "pushId"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto :label_0651
+    :label_05e8
+    iget-object v0, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    if-eqz v0, :label_061e
+    const-class v0, Lwu1/l;
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v0
+    check-cast v0, Lwu1/l;
+    iget-object v2, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    invoke-virtual {v2}, Lim/c8;->N0()Ljava/lang/String;
+    move-result-object v2
+    check-cast v0, Lcom/tencent/mm/plugin/biz/a;
+    invoke-virtual {v0, v2}, Lcom/tencent/mm/plugin/biz/a;->dj(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :label_061e
+    invoke-static {}, Lb41/h9;->b()Lb41/e;
+    move-result-object v0
+    invoke-virtual {v0}, Lb41/e;->q()Lcom/tencent/mm/storage/q3;
+    move-result-object v0
+    sget-object v2, Lcom/tencent/mm/storage/t3;->J7:Lcom/tencent/mm/storage/t3;
+    const/4 v4, 0x1
+    invoke-virtual {v0, v2, v4}, Lcom/tencent/mm/storage/q3;->p(Lcom/tencent/mm/storage/t3;Z)Z
+    move-result v0
+    if-nez v0, :label_061e
+    const-string v0, "It is a wxa custom session notify message and the show tips switch is off. So do not show notification."
+    invoke-static {v3, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "appBrandMute"
+    invoke-static {v0}, Lrm/w;->f(Ljava/lang/String;)V
+    goto :label_0651
+    :label_061e
+    iget-object v0, v1, Lcom/tencent/mm/booter/notification/x;->j:Lcom/tencent/mm/booter/notification/m0;
+    iget-object v2, v1, Lcom/tencent/mm/booter/notification/x;->d:Lcom/tencent/mm/storage/e9;
+    if-nez v2, :label_0626
+    move-wide v3, v11
+    goto :label_062a
+    :label_0626
+    invoke-virtual {v2}, Lim/c8;->F0()J
+    move-result-wide v3
+    :label_062a
+    iget-object v10, v1, Lcom/tencent/mm/booter/notification/x;->e:Ljava/lang/String;
+    const/4 v11, 0x0
+    move-object v1, v0
+    move v5, v14
+    move-object/from16 v7, v24
+    move/from16 v8, v25
+    move-object/from16 v9, v23
+    move/from16 v12, v27
+    invoke-virtual/range {v1 .. v12}, Lcom/tencent/mm/booter/notification/m0;->a(Lcom/tencent/mm/storage/e9;JZZLjava/lang/String;ILjava/lang/String;Ljava/lang/String;Landroid/content/Intent;Z)V
+    new-instance v0, Lcom/tencent/mm/autogen/events/NewNotificationEvent;
+    invoke-direct {v0}, Lcom/tencent/mm/autogen/events/NewNotificationEvent;-><init>()V
+    iget-object v1, v0, Lcom/tencent/mm/autogen/events/NewNotificationEvent;->g:Lfm/ml;
+    iput-object v13, v1, Lfm/ml;->a:Ljava/lang/String;
+    const/4 v2, 0x1
+    xor-int/2addr v2, v14
+    iput-boolean v2, v1, Lfm/ml;->c:Z
+    const/4 v2, 0x0
+    invoke-static {v13, v2}, Lb41/g2;->d(Ljava/lang/String;[Ljava/lang/String;)I
+    move-result v2
+    iput v2, v1, Lfm/ml;->b:I
+    invoke-virtual {v0}, Lcom/tencent/mm/sdk/event/IEvent;->e()Z
+    :label_0651
+    return-void
+    :payload_0652_0000
+    .array-data 1
+        0x0t
+        0x0t
+    .end array-data
+    nop
+    :payload_0658_0000
+    .array-data 1
+        0x1t
+        0x1t
+    .end array-data
+    .catch Ljava/lang/Exception; {:label_010c .. :label_0118} :label_011b
+.end method
+

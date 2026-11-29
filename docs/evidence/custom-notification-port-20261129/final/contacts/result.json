@@ -1,0 +1,40 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_custom_notification_contacts.py",
+    "--output",
+    "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.json"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": 1795923937.4207277,
+  "input_count": 126,
+  "dependency_count": 7,
+  "finished_at": 1795924016.9154923,
+  "process_exit_code": 0,
+  "timed_out": false,
+  "status": "passed",
+  "input_drift": [],
+  "dependency_drift": [],
+  "entry_receipt_matches_both_snapshots": true,
+  "entry_receipt_exit_code": 0,
+  "log": "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.log",
+  "entry_receipt": "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.json",
+  "jvm_stdout": [
+    "rule drafts: 41 assertions; source batch defaults, selected-field preservation, group-only flags, raw member IDs, legacy/manual compatibility and capacity passed",
+    "members: 127 assertions; complete paging, alias/name search, cancellation, membership/account/database/expiry isolation and 20 cycles passed",
+    "contacts: 108 assertions; actual SQLite host -> codec -> controller -> cache -> UI filter, corruption, failure retention and account / cancellation isolation passed"
+  ],
+  "existing_payment_directory_stdout": [
+    "PASS cache: restart/account isolation, path hashing, cancelled/invalid write retains complete snapshot, checksum/truncation/trailing data, 3-account eviction, 20000 records",
+    "PASS directory: early disk warmup, immediate old rows, background all-or-nothing refresh, real restart cache, identity failure/switch, stale/timeout callbacks, first-page visibility, duplicate/error rejection, complete empty list",
+    "PASS lifecycle: 20 attach/load/cancel/close cycles, coalesced requests, late isolation, bounded worker rejection, disk false/exception keeps live rows, picker exit during warmup",
+    "JVM production controller/cache checks; Android/Binder/host query boundaries are explicit doubles, no device timing or APK acceptance"
+  ],
+  "boundaries": [
+    "Android Binder/Bundle/ResultReceiver doubles",
+    "3180-shaped reflection host double",
+    "local SQLite synthetic contacts only",
+    "Compose source guards and unchanged extracted pager helpers",
+    "no ART/R8, rendered pixels, real accounts or long-term performance"
+  ]
+}

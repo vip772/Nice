@@ -1,0 +1,30 @@
+before notificationFirst=false
+owner=custom_friend_avatar field=rendered value={Key(reference=nice-media:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png, factor=0.5, width=0, height=0)=com.nice.mm.runtime.host.avatar.AvatarImageOwner$Image@131276c2}
+owner=custom_friend_avatar field=requests value=[]
+owner=custom_friend_avatar field=failed value=[]
+owner=custom_friend_avatar field=outstanding value=[java.lang.ref.WeakReference@4e7dc304, java.lang.ref.WeakReference@64729b1e, java.lang.ref.WeakReference@10bbd20a]
+owner=round_avatar field=cache value={}
+owner=round_avatar field=published value=[]
+after notificationFirst=false large=android.graphics.Bitmap@1cfb7cb5 modern=android.graphics.drawable.Icon@1563da5 alias=android.graphics.Bitmap@1cfb7cb5 errors=[]
+owner=custom_friend_avatar field=rendered value={Key(reference=nice-media:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png, factor=0.5, width=0, height=0)=com.nice.mm.runtime.host.avatar.AvatarImageOwner$Image@131276c2}
+owner=custom_friend_avatar field=requests value=[]
+owner=custom_friend_avatar field=failed value=[]
+owner=custom_friend_avatar field=outstanding value=[java.lang.ref.WeakReference@4e7dc304, java.lang.ref.WeakReference@64729b1e, java.lang.ref.WeakReference@10bbd20a]
+owner=round_avatar field=cache value={android.graphics.Bitmap@792aaa0f=Entry(factor=0.5, bitmap=java.lang.ref.WeakReference@2a742aa2)}
+owner=round_avatar field=published value=[java.lang.ref.WeakReference@3cb1ffe6]
+second notificationFirst=false large=android.graphics.Bitmap@1cfb7cb5 modern=android.graphics.drawable.Icon@307f6b8c alias=android.graphics.Bitmap@1cfb7cb5 errors=[]
+before notificationFirst=true
+owner=custom_friend_avatar field=rendered value={Key(reference=nice-media:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png, factor=0.1, width=0, height=0)=com.nice.mm.runtime.host.avatar.AvatarImageOwner$Image@6b57696f}
+owner=custom_friend_avatar field=requests value=[]
+owner=custom_friend_avatar field=failed value=[]
+owner=custom_friend_avatar field=outstanding value=[java.lang.ref.WeakReference@5bb21b69, java.lang.ref.WeakReference@6b9651f3, java.lang.ref.WeakReference@38bc8ab5]
+owner=round_avatar field=cache value={}
+owner=round_avatar field=published value=[]
+after notificationFirst=true large=null modern=null alias=null errors=[]
+owner=custom_friend_avatar field=rendered value={Key(reference=nice-media:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png, factor=0.1, width=0, height=0)=com.nice.mm.runtime.host.avatar.AvatarImageOwner$Image@6b57696f, Key(reference=nice-media:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png, factor=0.5, width=0, height=0)=com.nice.mm.runtime.host.avatar.AvatarImageOwner$Image@7ce6a65d}
+owner=custom_friend_avatar field=requests value=[]
+owner=custom_friend_avatar field=failed value=[]
+owner=custom_friend_avatar field=outstanding value=[java.lang.ref.WeakReference@5bb21b69, java.lang.ref.WeakReference@6b9651f3, java.lang.ref.WeakReference@38bc8ab5, java.lang.ref.WeakReference@1500955a]
+owner=round_avatar field=cache value={}
+owner=round_avatar field=published value=[]
+second notificationFirst=true large=android.graphics.Bitmap@609beab9 modern=android.graphics.drawable.Icon@60285225 alias=android.graphics.Bitmap@609beab9 errors=[]

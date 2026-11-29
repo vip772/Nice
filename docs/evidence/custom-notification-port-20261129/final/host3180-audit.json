@@ -1,0 +1,149 @@
+{
+  "checkedAtUtc": "2026-11-29T03:39:29.636906+00:00",
+  "status": "PASS",
+  "rawReceipt": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/result.json",
+  "rawReceiptSha256Now": "485edd81368756787ac0a04ee0c46e4a5334493c9534d513d1f2afee79903ffd",
+  "otherReceipt": "/tmp/nice-custom-notification-final-20261129/native3180/result.json",
+  "otherReceiptContractDexVersionEqual": true,
+  "versionNow": {
+    "package": "com.tencent.mm",
+    "name": "8.0.78",
+    "code": 3180
+  },
+  "apk": "/sdcard/Download/\u5fae\u4fe18078.apk",
+  "binaryManifestSha256Now": "0beeb3185b34666dc2094d3f9928333d7f4adb38fe91f263ed854dc7fa5b0667",
+  "retainedDex": {
+    "classes11.dex": {
+      "path": "/tmp/wechat8078_dex/classes11.dex",
+      "expectedSha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "sha256Now": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+      "bytes": 11863292
+    },
+    "classes15.dex": {
+      "path": "/tmp/wechat8078_dex/classes15.dex",
+      "expectedSha256": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5",
+      "sha256Now": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5",
+      "bytes": 8892244
+    },
+    "classes8.dex": {
+      "path": "/tmp/wechat8078_dex/classes8.dex",
+      "expectedSha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "sha256Now": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "bytes": 11449548
+    }
+  },
+  "apkDexSha256Now": {
+    "classes11.dex": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8",
+    "classes15.dex": "bee141e07b9cc3ddd77c081d9ca7425156f7b5d66aa085d0d7f6eddde1ca5bd5",
+    "classes8.dex": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+  },
+  "contractCount": 8,
+  "contractsEqualCurrentConstants": true,
+  "commands": [
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/processor-signature.txt",
+      "logSha256Now": "1b259cb29714cd4a8e97e247c7ba5a6796cb073f7e80d402ce41b4e504bda76b"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/processor.smali.txt",
+      "logSha256Now": "b0ab286dd69f8d223c0c0cd90d69e1a6639ff8a84e5f0489965b6bb19be42ad8"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/cleanup-signature.txt",
+      "logSha256Now": "fa757779ca1bb9fe4d0dad6a17bb3272f6cf50f0d9f1946a54e9ac095e750e3f"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/cleanup.smali.txt",
+      "logSha256Now": "7684292577c892b5f8278fb9381e4ccb41ac7ed6e2ce12d7fd29f258062a29a4"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/foreground-signature.txt",
+      "logSha256Now": "e5ce2e23c28fe568aa75f935b0bad17cd66fe84bcecce131aa6c6550be593653"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/foreground.smali.txt",
+      "logSha256Now": "e44a5a7accad676073d0c2e4d39d1c2dd9eb2cada2a00ee5c5b228084d5c0993"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/sound-signature.txt",
+      "logSha256Now": "6f688d6aaad95cda945927a05854365fcd81c8b1aed46f2690458d24fcd8818f"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/sound.smali.txt",
+      "logSha256Now": "cb961ea8c279d90990284217b2543fd7a4769379ec469553091fbc8c5c2adbed"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/sound_alternate-signature.txt",
+      "logSha256Now": "864398cee62edbed99e2869ad93ada76012373c9a90364348308c155f20bbf70"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/sound_alternate.smali.txt",
+      "logSha256Now": "83bacbbaa2bde6b40c7ba594ae17fd234381082b9aa14ba8bad5f38ede04621f"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/builder-signature.txt",
+      "logSha256Now": "f4cc6d72e01a41455962afbf9489814da584b50a031c81333bc7c2fe83ef70f6"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/builder.smali.txt",
+      "logSha256Now": "a1a1499316871f88f1c55fba6c9ac62d6a6526b3662a5b3168abb2a933ad0f9b"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/item-signature.txt",
+      "logSha256Now": "4911ea685d8d0c3d1b8180022ef5b5d551ac77daf2e97b0d5e4f6f1f655fa017"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/item.smali.txt",
+      "logSha256Now": "c027a20529132b60fd043e84f4b0f39e8118891f87621ccb29e0c953a95d37c4"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/private_dnd-signature.txt",
+      "logSha256Now": "437e914e9ffd738061189a824012f5a56a2bb6b0892790bde37a0d4bce34731a"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/private_dnd.smali.txt",
+      "logSha256Now": "acee98ddd1dac18c5aec5983d5fdda5814ed566d85a07e490a35ea246175817b"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/foreground-sound-callers.txt",
+      "logSha256Now": "d1373d4ee529728f472bc070913ff5a2c6149db516b4dbff1f2843b2cf421885"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/message-scalars.txt",
+      "logSha256Now": "f3d3af2c9c986c270f0739833e22f71898253180e45373067ad36df41db6a9fe"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/message-source-callers.txt",
+      "logSha256Now": "00a56dd5c899aa4d554455ee7caf58ad3889405aee07248fc9f4fc01d4be2ca8"
+    }
+  ],
+  "currentRelatedSourceSha256": {
+    "/root/Nice/scripts/inspect_custom_notification_host.py": "c5509b54f67d3b57547ecad81da70ae3ff96c5cf2c9fb94471bd5927785d2cb2",
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationTargets.java": "20c95db4fb0f667517c08dec397c1a4855c209916ec1d33a88da7cb0b38cba70",
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationNative.java": "f3a18a1c9c407a6591bfebec2848072b2b4b5a26299ac6b7057727be5ab8b6a3",
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationDnd.java": "0da67237ee5ff126a0fb4e74a914c1ad46c7c1d15bb375f437fc3f560b3fd973",
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationMessageObserver.java": "2bd74996f33a70eec1ca0253419f0e7af116f56f9e35af84a366c933e0fb7999"
+  },
+  "errors": [],
+  "sourceCrosscheck": "Current Targets declares processor/cleanup/foreground/sound_o/sound_x/builder/item exact owner/name/parameter/result/static shapes matching eight recorded native contracts (including Dnd d2.S). Native metadata reads NotificationItem h/f/i/m and tm.a o/f/g; these fields are not separately enumerated by this inspect script. Existing method-body/call/field logs are read-only static evidence, not ART or actual notification delivery.",
+  "scope": "Revalidated current supplied APK binary Manifest, same three exact embedded/retained DEX, raw 19 command exit0 metadata/signature/smali/call/scalar logs, and current script constants. No DexSQL rerun, Java compile, Gradle/APK build, device/WeChat operation or claim for version 3200."
+}

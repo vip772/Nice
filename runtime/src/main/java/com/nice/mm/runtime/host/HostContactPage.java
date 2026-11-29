@@ -26,7 +26,10 @@ public final class HostContactPage implements AutoCloseable {
         String after = data.getString("after", "");
         String expected = data.getString("account", "");
         boolean identityOnly = data.getBoolean("identityOnly");
-        if (data.getInt("version") != ContactDirectoryProtocol.VERSION || after == null ||
+        String scope = data.getString("scope", "");
+        boolean notification = ContactDirectoryProtocol.NOTIFICATION_SCOPE.equals(scope);
+        int version = ContactDirectoryProtocol.version(scope);
+        if (scope == null || (!scope.isEmpty() && !notification) || data.getInt("version") != version || after == null ||
                 after.length() > ContactDirectoryProtocol.MAX_ID_CHARS ||
                 (!identityOnly && !ContactDirectoryProtocol.validAccount(expected))) {
             reply.send(ContactDirectoryProtocol.FAILED, null);
@@ -46,19 +49,25 @@ public final class HostContactPage implements AutoCloseable {
                         reply.send(ContactDirectoryProtocol.ACCOUNT_CHANGED, null);
                         return;
                     }
-                    HostDirectory.ContactPage page = identityOnly ? null : directory.contactsAfter(after);
+                    HostDirectory.ContactPage page = identityOnly ? null : directory.contactsAfter(after, notification);
                     if (closed.get()) return;
                     if (!account.equals(directory.account()) || database != directory.databaseIdentity()) {
                         reply.send(ContactDirectoryProtocol.ACCOUNT_CHANGED, null);
                         return;
                     }
                     Bundle result = new Bundle();
-                    result.putInt("version", ContactDirectoryProtocol.VERSION);
+                    result.putInt("version", version);
                     result.putString("account", account);
                     if (page != null) {
                         result.putStringArrayList("ids", page.ids());
                         result.putStringArrayList("names", page.names());
                         result.putStringArrayList("avatars", page.avatars());
+                        if (notification) {
+                            result.putStringArrayList(ContactDirectoryProtocol.SEARCH_ALIASES, page.searchAliases());
+                            result.putStringArrayList(ContactDirectoryProtocol.OFFICIALS, page.officials());
+                            result.putStringArrayList(ContactDirectoryProtocol.LABELS, page.labels());
+                            result.putStringArrayList(ContactDirectoryProtocol.LABEL_COUNTS, page.labelCounts());
+                        }
                         result.putBoolean("more", page.more());
                         result.putString("next", page.next());
                     }

@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE_FROZEN_PENDING_PARENT_SDK_BEHAVIOR",
+  "frozenAt": "2026-11-29T04:12:32.017695+00:00",
+  "inputs": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationRuntime.java": "9da539d36e6d16d6c205aad6dbb7159db5806837ebc94a7cb20adf293aa07d90",
+    "runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadOperation.kt": "5f6d28631a31e54dd2caa6cf64ac81e3825faf0981c01fc30f299f265401e711",
+    "runtime/src/main/java/com/nice/mm/runtime/host/quickread/NotificationReadAccess.kt": "c611396624697de7af7acba174aa2490ca731ac26ac9a63f85a73a641c006b1f"
+  },
+  "changed": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/customnotification/CustomNotificationRuntime.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadOperation.kt"
+  ],
+  "parentBooleanFalseFixesPreserved": true,
+  "pageFrozenHashUnchanged": true,
+  "testChanges": [],
+  "gitDiffCheckExitCode": 0,
+  "failureEvidence": "/tmp/nice-cn-delivery-20261129/accepted-03/notification.log",
+  "boundary": "No full K2, SDK or behavior rerun by this child. Parent will compile unified frozen inputs. Original pre-mutation refusal reporting and native exception propagation retained."
+}

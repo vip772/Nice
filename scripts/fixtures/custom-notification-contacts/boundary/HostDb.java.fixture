@@ -1,0 +1,117 @@
+package gp0;
+
+import android.database.Cursor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/** Explicit local host database double. SQL semantics run separately through SQLite.
+ * Here rows/cursor delays/faults are controlled; production query text and arguments
+ * are captured and checked rather than implementing another SQL predicate. */
+public final class j1 {
+    public static final Storage storage = new Storage();
+    public static Storage x() { return storage; }
+    public static final class Storage { public volatile DB f = new DB(); }
+    public record Call(String sql, List<String> arguments) { }
+    public static final class DB {
+        public volatile String account = "alice";
+        public volatile String members = members(300);
+        public volatile int contactCount = 300;
+        public volatile boolean longContact, longMember, nullAliases, duplicateAlias, foreignAlias, failAliases;
+        public volatile boolean switchContactAccount, switchContactDatabase, switchAliasAccount, switchAliasDatabase;
+        public volatile String gateKind = "";
+        public volatile CountDownLatch entered, release;
+        public final AtomicInteger opened = new AtomicInteger(), closed = new AtomicInteger();
+        public final AtomicInteger aliasQueries = new AtomicInteger(), memberQueries = new AtomicInteger();
+        public final AtomicInteger contactQueries = new AtomicInteger(), scalarNameQueries = new AtomicInteger();
+        public final AtomicInteger displayCalls = new AtomicInteger(), maxAliasIds = new AtomicInteger();
+        public final List<Call> calls = java.util.Collections.synchronizedList(new ArrayList<>());
+        public static String member(int index) { return String.format(Locale.ROOT,"member%04d",index); }
+        public static String members(int count) {
+            ArrayList<String> result = new ArrayList<>();
+            for (int index=0;index<count;index++) result.add(member(index));
+            return String.join(";",result);
+        }
+        public String memberName(String id,String group) {
+            displayCalls.incrementAndGet();
+            return longMember ? "房".repeat(255) + "Z" : "群昵称:" + id;
+        }
+        private void gate(String kind) {
+            if (!kind.equals(gateKind) || entered == null || release == null) return;
+            entered.countDown();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(6);
+            boolean interrupted = false;
+            // Intentionally uncooperative I/O proves close suppresses an actually late result.
+            while (release.getCount()!=0 && System.nanoTime()<deadline) {
+                try { release.await(25,TimeUnit.MILLISECONDS); }
+                catch (InterruptedException ignored) { interrupted = true; }
+            }
+            if (interrupted) Thread.currentThread().interrupt();
+            if (release.getCount()!=0) throw new AssertionError("Fixture gate timed out");
+        }
+        public Cursor B(String sql,String[] args) {
+            calls.add(new Call(sql,List.of(args.clone())));
+            ArrayList<String[]> rows = new ArrayList<>();
+            if (sql.contains("ORDER BY c.username")) {
+                contactQueries.incrementAndGet();
+                gate("contacts");
+                boolean scoped = sql.contains("c.verifyFlag");
+                for (int index=0;index<contactCount;index++) {
+                    String id = String.format(Locale.ROOT,"id%05d",index);
+                    if (id.compareTo(args[0]) <= 0) continue;
+                    String name = longContact ? "名".repeat(257) : "显示:"+id;
+                    String avatar = longContact ? "a".repeat(4096) : "https://example.invalid/"+index;
+                    rows.add(scoped ? new String[]{id,name,avatar,"备注:"+id,"昵称:"+id,"Alias_"+id,index%2==0?"1":"0"}
+                                    : new String[]{id,name,avatar});
+                    if (rows.size()==129) break;
+                }
+                if (switchContactAccount) account="bob";
+                if (switchContactDatabase) storage.f=new DB();
+            } else if (sql.contains("FROM ContactLabel")) {
+                // Optional label directory is a separately controlled empty local table.
+            } else if (sql.contains("FROM rcontact WHERE username IN (")) {
+                aliasQueries.incrementAndGet();
+                maxAliasIds.accumulateAndGet(args.length,Math::max);
+                if (args.length<1 || args.length>128 || sql.chars().filter(ch->ch=='?').count()!=args.length)
+                    throw new AssertionError("Alias query is not one parameterized <=128-ID batch");
+                gate("aliases");
+                if (failAliases) throw new IllegalStateException("fixture alias failure");
+                if (nullAliases) return null;
+                for (String id : args) {
+                    if (sql.contains(id)) throw new AssertionError("Interpolated member identity in SQL");
+                    rows.add(new String[]{id,longMember?"备".repeat(256):"备注:"+id,
+                            longMember?"昵".repeat(256):"昵称:"+id,
+                            longMember?"A".repeat(256):"Alias_"+id});
+                }
+                if (duplicateAlias && !rows.isEmpty()) rows.add(rows.get(0));
+                if (foreignAlias) rows.add(new String[]{"foreign","foreign","",""});
+                if (switchAliasAccount) account="bob";
+                if (switchAliasDatabase) storage.f=new DB();
+            } else if (sql.contains("FROM chatroom WHERE chatroomname=?") && sql.contains("memberlist")) {
+                memberQueries.incrementAndGet();
+                gate("members");
+                if (sql.startsWith("SELECT substr(memberlist")) rows.add(new String[]{members});
+                else rows.add(new String[]{null,members,""});
+            } else if (sql.contains("userinfo")) {
+                rows.add(new String[]{account});
+            } else if (sql.contains("FROM rcontact WHERE username=?")) {
+                scalarNameQueries.incrementAndGet();
+                rows.add(new String[]{"fallback:"+args[0]});
+            } else throw new AssertionError("Unmodeled host query: "+sql);
+            opened.incrementAndGet();
+            return new Cursor() {
+                int index=-1;
+                boolean finished;
+                public boolean moveToFirst() { index=0; return !rows.isEmpty(); }
+                public boolean moveToNext() { return ++index<rows.size(); }
+                public boolean isNull(int col) { return rows.get(index)[col]==null; }
+                public String getString(int col) { return rows.get(index)[col]; }
+                public byte[] getBlob(int col) { return null; }
+                public void close() { if (!finished) { finished=true; closed.incrementAndGet(); } }
+            };
+        }
+    }
+}

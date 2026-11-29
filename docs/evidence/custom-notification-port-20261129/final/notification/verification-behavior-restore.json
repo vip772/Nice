@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "phases": [
+    "behavior",
+    "restore"
+  ],
+  "commands": [
+    {
+      "label": "notification",
+      "command": [
+        "/usr/local/bin/python3",
+        "/root/Nice/scripts/check_custom_notification.py",
+        "--sdk",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/sdk",
+        "--sdk-inputs",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/sdk-report/inputs.json",
+        "--work",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/notification"
+      ],
+      "cwd": "/root/Nice",
+      "log": "/tmp/nice-cn-delivery-20261129/accepted-07/notification.log",
+      "startedAt": "2026-11-29T12:25:24.005239+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-11-29T12:25:42.290926+08:00"
+    },
+    {
+      "label": "restore",
+      "command": [
+        "/usr/local/bin/python3",
+        "/root/Nice/scripts/check_custom_notification_restore.py",
+        "--sdk",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/sdk",
+        "--sdk-inputs",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/sdk-report/inputs.json",
+        "--runtime-classes",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/notification/run-762947dbde/classes",
+        "--work",
+        "/tmp/nice-cn-delivery-20261129/accepted-07/restore"
+      ],
+      "cwd": "/root/Nice",
+      "log": "/tmp/nice-cn-delivery-20261129/accepted-07/restore.log",
+      "startedAt": "2026-11-29T12:25:42.308069+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-11-29T12:26:15.379927+08:00"
+    }
+  ],
+  "inputCount": 1506,
+  "drift": [],
+  "head": "daac72c08f9fda7763d68054fded3ca9cbebe1ae",
+  "scope": "Current production/test worktree; real SDK/API102/Compose types and explicit JVM platform/host doubles. No Gradle/APK, CI, phone operations, ART/OS delivery, pixels or long-term performance."
+}

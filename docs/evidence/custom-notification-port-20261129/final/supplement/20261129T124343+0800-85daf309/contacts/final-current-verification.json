@@ -1,0 +1,15 @@
+{
+  "verified_at": 1795924051.145644,
+  "head": "daac72c08f9fda7763d68054fded3ca9cbebe1ae",
+  "entry_exit_code": 0,
+  "input_count": 126,
+  "dependency_count": 7,
+  "current_input_mismatch": [],
+  "current_dependency_mismatch": [],
+  "entry_receipt_matches_frozen_inputs": true,
+  "ui_freeze_sha": "a163230ae729609f6fda8eb4a47b14fd709eeca3191b3c50a2ffce11bce96e7a",
+  "ui_current_sha": "a163230ae729609f6fda8eb4a47b14fd709eeca3191b3c50a2ffce11bce96e7a",
+  "frozen_ui_matches": true,
+  "prior_attempt": "INTERRUPTED; see ../interruption-audit.json",
+  "status": "passed"
+}

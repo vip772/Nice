@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.CustomNotificationSettings.ID,
+                        context -> com.nice.mm.runtime.features.customnotification.CustomNotificationFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.RoundAvatarSettings.ID,
                         context -> com.nice.mm.runtime.features.roundavatar.RoundAvatarFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.CustomFriendAvatarSettings.ID,

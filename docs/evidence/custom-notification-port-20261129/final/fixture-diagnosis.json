@@ -1,0 +1,37 @@
+{
+  "status": "PASS_FOCUSED_TWO_SUITES",
+  "originalFailureLog": "/tmp/nice-cn-delivery-20261129/accepted-03/notification.log",
+  "scope": "Minimal diagnosis of original three-installer-coexistence alias and delivery-merge immutable failures. Production avatar/notification code was read only. Only the two parent-authorized fixture/test files changed; no helper, action-check, docs, staging, commit or push writes.",
+  "changes": [
+    {
+      "path": "/root/Nice/scripts/fixtures/custom-notification/platform/android/app/PendingIntent.java",
+      "sha256": "df5e336bd7bdd5ad5d5819a9b55619d58b69296e31a55a6ab79e8ff31c1f1b3a",
+      "cause": "The platform ABI fixture used placeholder flags1/2/4; real production SDK compilation inlines Android flag bits. Original unchanged assertion therefore compared actual0x04000000 with fixture2.",
+      "change": "Only UPDATE_CURRENT/IMMUTABLE/MUTABLE constants corrected to0x08000000/0x04000000/0x02000000. No flag assertion removed or weakened.",
+      "sourceEvidence": "/tmp/nice-cn-resume-notify-abi-20261129/platform-constants.log"
+    },
+    {
+      "path": "/root/Nice/scripts/fixtures/custom-notification/CustomNotificationChecks.java",
+      "sha256": "97c116b89333b97904decc64efe21fd21c142e30535f9805b956dad94c8bed72",
+      "cause": "With notification then custom avatar then round avatar, custom avatar prewarmsfactor0.1 before round changes shared factor0.5. The first notification's0.5 lookup is a deliberate cold miss that schedules warming and never replays/mutates an already-published notice. The second actual message has final matching Bitmap/Icon aliases. Reverse enable order prewarms0.5 and the first notification already matches.",
+      "change": "coexist setup explicitly verifies first cold notice has no avatar, warming produces no replay or mutation, then sends one actual warm message and executes the existing strict nonnull Bitmap/Icon same-identity assertion. Reverse order retains first-message alias assertion. All80 cycles, both enable/close orders, generation independence and zero-residue checks preserved.",
+      "productionReferences": [
+        "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarNotifications.kt:63-74",
+        "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarImageOwner.kt:47-78"
+      ],
+      "probeEvidence": "/tmp/nice-cn-resume-notify-abi-20261129/probe.log"
+    }
+  ],
+  "probeCommandsReceipt": "/tmp/nice-cn-resume-notify-abi-20261129/probe-commands.json",
+  "probeExitCodes": [0, 0, 0],
+  "focusedReceipt": "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/result.json",
+  "focusedCommandsReceipt": "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/commands.json",
+  "focusedExitCodes": [0, 0],
+  "focusedAssertions": 972,
+  "focusedCycles": 80,
+  "frozenInputs": 2502,
+  "retainedDrift": [],
+  "sourceOriginDrift": [],
+  "verificationMethod": "Small javac overlay of the two revised files plus a read-only snapshot of action checks (to refresh their inlined ABI constants), against retained accepted03 production SDK/classes. No full K2/Gradle/APK run. Full current-worktree final suite remains the parent agent's responsibility.",
+  "acceptanceBoundary": "First message after changing shared avatar shape may retain its cold fallback avatar state; later actual messages use warmed avatars. Source/local checks do not prove Android ART, OS notification delivery, actual pixels, Binder bitmap lifetime, playback or long-term performance."
+}

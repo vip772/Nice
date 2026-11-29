@@ -1,0 +1,2 @@
+PASS: production roomdata precedence, four delimiters, mismatch, identity, corrupt/truncated tail, capacities
+PASS: 256Ki-char separator-dense room fallback with 12MiB heap; bounded live allocations, not ART/RAM evidence

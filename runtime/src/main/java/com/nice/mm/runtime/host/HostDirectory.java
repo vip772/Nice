@@ -69,9 +69,14 @@ public final class HostDirectory implements AutoCloseable {
     }
     /** Keyset pagination avoids rescanning an increasing OFFSET; one extra row proves more. */
     public record ContactPage(java.util.ArrayList<String> ids, java.util.ArrayList<String> names,
-                              java.util.ArrayList<String> avatars, boolean more, String next) { }
+                              java.util.ArrayList<String> avatars, boolean more, String next,
+                              java.util.ArrayList<String> searchAliases, java.util.ArrayList<String> officials,
+                              java.util.ArrayList<String> labels, java.util.ArrayList<String> labelCounts) { }
 
-    public ContactPage contactsAfter(String after) throws Exception {
+    public ContactPage contactsAfter(String after) throws Exception { return contactsAfter(after, false); }
+
+    /** Notification scope alone includes official accounts and bounded search-only metadata. */
+    public ContactPage contactsAfter(String after, boolean notification) throws Exception {
         HostEnvironment.requireWorker();
         if (after == null || after.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
             throw new IllegalArgumentException("Contact cursor budget");
@@ -81,9 +86,29 @@ public final class HostDirectory implements AutoCloseable {
                 + "FROM rcontact c WHERE c.username>? AND ((c.type & 1)<>0 OR c.username IN (SELECT chatroomname FROM chatroom)) "
                 + "AND substr(c.username,1,3)<>'gh_' AND c.username NOT IN ('filehelper','weixin','newsapp','fmessage','medianote','floatbottle') "
                 + "ORDER BY c.username LIMIT 129";
+        String notificationSql = "SELECT substr(c.username,1,513),substr(CASE WHEN c.conRemark<>'' THEN c.conRemark ELSE c.nickname END,1,257),"
+                + "substr((SELECT CASE WHEN i.reserved1<>'' THEN i.reserved1 ELSE i.reserved2 END FROM img_flag i WHERE i.username=c.username LIMIT 1),1,4096),"
+                + "substr(c.conRemark,1,257),substr(c.nickname,1,257),substr(c.alias,1,257),"
+                + "CASE WHEN substr(c.username,1,3)='gh_' OR COALESCE(c.verifyFlag,0)<>0 THEN '1' ELSE '0' END "
+                + "FROM rcontact c WHERE c.username>? AND ((c.verifyFlag=0 "
+                + "AND c.username NOT LIKE '%@chatroom' AND c.username NOT LIKE '%@im.chatroom' "
+                + "AND c.username NOT LIKE 'gh!_%' ESCAPE '!' "
+                + "AND c.username NOT IN ('filehelper','fmessage','tmessage','qqmail','weixin','floatbottle',"
+                + "'medianote','medianote@chatroom','newsapp','masssend','feedsapp','blogapp') "
+                + "AND (c.encryptUsername<>'' OR c.username=(SELECT value FROM userinfo WHERE id=2)) "
+                + "AND (c.type & 1)<>0 AND (c.type & 8)=0 AND (c.type & 32)=0) "
+                + "OR c.username LIKE '%@openim' OR LOWER(COALESCE(c.username,'')) LIKE '%clawbot%' "
+                + "OR LOWER(COALESCE(c.alias,'')) LIKE '%clawbot%' OR LOWER(COALESCE(c.conRemark,'')) LIKE '%clawbot%' "
+                + "OR LOWER(COALESCE(c.nickname,'')) LIKE '%clawbot%' "
+                + "OR c.username LIKE '%@chatroom' OR c.username LIKE '%@im.chatroom' "
+                + "OR c.username LIKE 'gh!_%' ESCAPE '!' OR COALESCE(c.verifyFlag,0)<>0) "
+                + "ORDER BY c.username LIMIT 129";
+        if (notification) sql = notificationSql;
         var ids = new java.util.ArrayList<String>();
         var names = new java.util.ArrayList<String>();
         var avatars = new java.util.ArrayList<String>();
+        var aliases = new java.util.ArrayList<String>();
+        var officials = new java.util.ArrayList<String>();
         int bytes = 4096;
         boolean more = false;
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{after})) {
@@ -95,10 +120,17 @@ public final class HostDirectory implements AutoCloseable {
                     throw new IllegalStateException("Contact identity budget");
                 String name = cursor.isNull(1) ? id : cursor.getString(1);
                 if (name.isBlank()) name = id;
-                if (name.length() > ContactDirectoryProtocol.MAX_NAME_CHARS)
-                    name = name.substring(0, ContactDirectoryProtocol.MAX_NAME_CHARS);
+                if (name.length() > ContactDirectoryProtocol.MAX_NAME_CHARS) {
+                    int end = ContactDirectoryProtocol.MAX_NAME_CHARS;
+                    if (Character.isHighSurrogate(name.charAt(end - 1))
+                            && Character.isLowSurrogate(name.charAt(end))) end--;
+                    name = name.substring(0, end);
+                }
                 String avatar = cursor.isNull(2) ? "" : cursor.getString(2);
-                int rowBytes = ContactDirectoryProtocol.parcelRowBytes(id, name, avatar);
+                var rowAliases = notification ? ContactDirectoryProtocol.searchAliases(
+                        cursor.getString(3), cursor.getString(4), cursor.getString(5)) : java.util.List.<String>of();
+                int rowBytes = notification ? ContactDirectoryProtocol.notificationRowBytes(id, name, avatar, rowAliases)
+                        : ContactDirectoryProtocol.parcelRowBytes(id, name, avatar);
                 if (ids.size() == ContactDirectoryProtocol.MAX_PAGE_ITEMS ||
                         bytes + rowBytes > ContactDirectoryProtocol.MAX_PAGE_BYTES) {
                     more = true;
@@ -107,10 +139,98 @@ public final class HostDirectory implements AutoCloseable {
                 ids.add(id);
                 names.add(name);
                 avatars.add(avatar);
+                if (notification) {
+                    for (int index = 0; index < ContactDirectoryProtocol.MAX_SEARCH_ALIASES; index++)
+                        aliases.add(index < rowAliases.size() ? rowAliases.get(index) : "");
+                    officials.add(cursor.getString(6));
+                }
                 bytes += rowBytes;
             }
         }
-        return new ContactPage(ids, names, avatars, more, ids.isEmpty() ? after : ids.get(ids.size() - 1));
+        var labels = new java.util.ArrayList<String>();
+        var labelCounts = new java.util.ArrayList<String>();
+        if (notification) {
+            var pageLabels = contactLabels(ids);
+            int packedBytes = 4096;
+            int count = 0;
+            for (; count < ids.size(); count++) {
+                var rowLabels = pageLabels.getOrDefault(ids.get(count), java.util.List.of());
+                var rowAliases = aliases.subList(count * ContactDirectoryProtocol.MAX_SEARCH_ALIASES,
+                        (count + 1) * ContactDirectoryProtocol.MAX_SEARCH_ALIASES);
+                int rowBytes = ContactDirectoryProtocol.notificationRowBytes(ids.get(count), names.get(count),
+                        avatars.get(count), rowAliases, rowLabels);
+                if (packedBytes + rowBytes > ContactDirectoryProtocol.MAX_PAGE_BYTES) break;
+                labels.addAll(rowLabels);
+                labelCounts.add(Integer.toString(rowLabels.size()));
+                packedBytes += rowBytes;
+            }
+            if (count < ids.size()) {
+                if (count == 0) throw new IllegalStateException("Contact label page capacity");
+                more = true;
+                ids.subList(count, ids.size()).clear();
+                names.subList(count, names.size()).clear();
+                avatars.subList(count, avatars.size()).clear();
+                aliases.subList(count * ContactDirectoryProtocol.MAX_SEARCH_ALIASES, aliases.size()).clear();
+                officials.subList(count, officials.size()).clear();
+            }
+        }
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        return new ContactPage(ids, names, avatars, more, ids.isEmpty() ? after : ids.get(ids.size() - 1),
+                aliases, officials, labels, labelCounts);
+    }
+
+    /** Optional label metadata follows the source picker fallback; identity and capacity errors still fail closed. */
+    private java.util.Map<String, List<String>> contactLabels(List<String> ids) throws Exception {
+        if (ids.isEmpty()) return java.util.Map.of();
+        Object db = databaseIdentity();
+        Cursor labelCursor;
+        try {
+            labelCursor = (Cursor) HostReflection.invoke(query, db,
+                    "SELECT labelID,substr(labelName,1,129) FROM ContactLabel LIMIT 513", new String[0]);
+        } catch (Exception unavailable) { return java.util.Map.of(); }
+        if (labelCursor == null) return java.util.Map.of();
+        var directory = new java.util.HashMap<String, String>();
+        try (Cursor cursor = labelCursor) {
+            int count = 0;
+            while (cursor.moveToNext()) {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+                if (++count > ContactDirectoryProtocol.MAX_LABELS) throw new IllegalStateException("Contact label capacity");
+                String id = cursor.getString(0);
+                String name = cursor.getString(1);
+                if (id == null || id.isBlank()) continue;
+                if (id.length() > 32 || directory.containsKey(id)) throw new IllegalStateException("Contact label identity");
+                if (name == null || name.isBlank()) name = id;
+                if (!ContactDirectoryProtocol.validLabel(name)) throw new IllegalStateException("Contact label text capacity");
+                directory.put(id, name);
+            }
+        }
+        if (directory.isEmpty()) return java.util.Map.of();
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        Cursor contactCursor;
+        try {
+            contactCursor = (Cursor) HostReflection.invoke(query, db,
+                    "SELECT username,substr(contactLabelIds,1,4097) FROM rcontact WHERE username IN ("
+                            + placeholders + ") LIMIT 129", ids.toArray(new String[0]));
+        } catch (Exception unavailable) { return java.util.Map.of(); }
+        if (contactCursor == null) return java.util.Map.of();
+        var requested = new java.util.HashSet<>(ids);
+        var result = new java.util.HashMap<String, List<String>>();
+        try (Cursor cursor = contactCursor) {
+            while (cursor.moveToNext()) {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+                String id = cursor.getString(0);
+                String labelIds = cursor.isNull(1) ? "" : cursor.getString(1);
+                if (!requested.contains(id) || result.containsKey(id) || labelIds.length() > ContactDirectoryProtocol.MAX_LABEL_IDS_CHARS)
+                    throw new IllegalStateException("Contact label row capacity");
+                var rowLabels = new java.util.LinkedHashSet<String>();
+                for (String labelId : labelIds.split(",")) {
+                    String name = directory.get(labelId.trim());
+                    if (name != null) rowLabels.add(name);
+                }
+                result.put(id, List.copyOf(rowLabels));
+            }
+        }
+        return result;
     }
     public String groupForRow(String row) throws Exception {
         if (row == null || !row.matches("[0-9]{1,19}")) throw new IllegalArgumentException("Payment group row identity");
@@ -128,6 +248,35 @@ public final class HostDirectory implements AutoCloseable {
     public String displayName(String id) throws Exception {
         String value = scalar("SELECT substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,4097) FROM rcontact WHERE username=? LIMIT 1", id, 4096);
         return value.isBlank() || value.equals("null") ? id : value;
+    }
+    /** Notification picker only: one parameterized read for the current <=128-member page window. */
+    public java.util.Map<String, java.util.ArrayList<String>> contactSearchAliases(List<String> ids) throws Exception {
+        HostEnvironment.requireWorker();
+        if (ids == null || ids.size() > ContactDirectoryProtocol.MAX_PAGE_ITEMS)
+            throw new IllegalArgumentException("Contact alias page budget");
+        var requested = new java.util.HashSet<String>();
+        for (String id : ids) {
+            if (id == null || id.isBlank() || id.length() > ContactDirectoryProtocol.MAX_ID_CHARS || !requested.add(id))
+                throw new IllegalArgumentException("Contact identity budget");
+        }
+        Object db = databaseIdentity();
+        var result = new java.util.HashMap<String, java.util.ArrayList<String>>();
+        if (ids.isEmpty()) return result;
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        String sql = "SELECT substr(username,1,513),substr(conRemark,1,257),substr(nickname,1,257),substr(alias,1,257) "
+                + "FROM rcontact WHERE username IN (" + placeholders + ") LIMIT 129";
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, ids.toArray(new String[0]))) {
+            if (cursor == null) throw new IllegalStateException("Contact aliases unavailable");
+            while (cursor.moveToNext()) {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+                String id = cursor.getString(0);
+                if (!requested.contains(id) || result.containsKey(id))
+                    throw new IllegalStateException("Contact alias identity invalid");
+                result.put(id, ContactDirectoryProtocol.searchAliases(cursor.getString(1), cursor.getString(2), cursor.getString(3)));
+            }
+        }
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        return result;
     }
     /** Same verified host display-name entry used by the source project, member first. */
     public String memberDisplayName(String group, String member) throws Exception {

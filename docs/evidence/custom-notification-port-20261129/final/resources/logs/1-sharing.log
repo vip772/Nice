@@ -1,0 +1,2 @@
+PASS actual SharedAvatarTargets/SharedChatBindings all seven targets and three consumer IDs; SharedPaymentMessages both targets and all five consumer IDs; two enable/two close orders x20, cycles=720, checks=11275
+PASS install rollback, weighted/duplicate refusal, unaccepted permits, short-circuit, original host failure despite consumer catch, module failure isolation, late callbacks, failed-unhook holding and retry; callback/host ABI doubles, not consumer business/ART evidence

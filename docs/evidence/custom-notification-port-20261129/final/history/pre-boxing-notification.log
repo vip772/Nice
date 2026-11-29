@@ -1,0 +1,152 @@
+Notification verification evidence: /tmp/nice-cn-delivery-20261129/sdk-attempt-02/notification/run-bb1a2bade7
+FAIL startup-fallback
+java.lang.AssertionError: 900ms fallback uses successful immutable AddMsg result
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.startupAndFallback(CustomNotificationChecks.java:159)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.nice.mm.runtime.host.customnotification.CustomNotificationDnd.read(String)" is null
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.prepare(CustomNotificationRuntime.java:155)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.lambda$receive$1(CustomNotificationRuntime.java:139)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.drain(CustomNotificationRuntime.java:367)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.lambda$enqueue$9(CustomNotificationRuntime.java:349)
+	at com.nice.mm.core.feature.FeatureContext.lambda$guard$0(FeatureContext.java:50)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at com.nice.mm.core.lifecycle.TaskOwner$OwnedTask.run(TaskOwner.java:50)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+FAIL native-dnd-keyword
+java.lang.AssertionError: no unexpected production errors
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks$Run.healthy(CustomNotificationChecks.java:92)
+	at com.nice.mm.runtime.CustomNotificationChecks.nativePriorityAndDnd(CustomNotificationChecks.java:173)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL filters-sound
+java.lang.AssertionError: announcement@all remains distinct from ordinary @all
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.sourceFiltersAndSound(CustomNotificationChecks.java:212)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL three-installer-coexistence
+java.lang.AssertionError: notification publishes exactly once in every cycle with both avatars
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.coexist(CustomNotificationChecks.java:251)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL message-sharing
+java.lang.AssertionError: notification real observer remains functional with every direct message consumer
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.messageSharing(CustomNotificationChecks.java:272)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL capacity-rollback
+java.lang.AssertionError: exact 64 active notices admitted
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.failuresAndCapacity(CustomNotificationChecks.java:304)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL account-late
+java.lang.AssertionError: new account can publish after real reinstallation
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks.accountAndLate(CustomNotificationChecks.java:315)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL delivery-merge
+java.lang.AssertionError: one active notice for friend
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.current(CustomNotificationActionChecks.java:33)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.deliveryMerge(CustomNotificationActionChecks.java:61)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL action-security
+java.lang.AssertionError: one active notice for friend
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.current(CustomNotificationActionChecks.java:33)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.actionSecurity(CustomNotificationActionChecks.java:118)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL reply-failure-late
+java.lang.AssertionError: one active notice for other
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.current(CustomNotificationActionChecks.java:33)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.plainReply(CustomNotificationActionChecks.java:174)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.replyFailureAndLate(CustomNotificationActionChecks.java:166)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL filter-source-boundaries
+java.lang.AssertionError: preserve source-specific nativeMentionFiltered versus fallbackFiltered behavior: only-members native=true
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.filterSourceBoundaries(CustomNotificationActionChecks.java:410)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL publication-handoff
+java.lang.AssertionError: one active notice for friend
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.current(CustomNotificationActionChecks.java:33)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.publicationHandoff(CustomNotificationActionChecks.java:307)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL preparation-lifecycle
+java.lang.AssertionError: one active notice for friend
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.current(CustomNotificationActionChecks.java:33)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.preparationLifecycle(CustomNotificationActionChecks.java:325)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+FAIL acknowledgement-failures
+java.lang.AssertionError: one active notice for friend
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.current(CustomNotificationActionChecks.java:33)
+	at com.nice.mm.runtime.CustomNotificationActionChecks.acknowledgementFailures(CustomNotificationActionChecks.java:385)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.nice.mm.runtime.host.customnotification.CustomNotificationDnd.read(String)" is null
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.nativeDecision(CustomNotificationRuntime.java:267)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.takeNative(CustomNotificationRuntime.java:229)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationNative.lambda$install$2(CustomNotificationNative.java:62)
+	at com.nice.mm.core.feature.FeatureContext.lambda$modify$3(FeatureContext.java:95)
+	at com.nice.mm.runtime.SharedChatBindings.invoke(SharedChatBindings.java:239)
+	at com.nice.mm.runtime.SharedChatBindings.lambda$subscribe$3(SharedChatBindings.java:135)
+	at com.nice.mm.runtime.RuntimeServices.lambda$modifyExclusive$23(RuntimeServices.java:340)
+	at com.nice.mm.runtime.NotificationJvmBridge.invoke(NotificationJvmBridge.java:60)
+	at com.nice.mm.runtime.NotificationJvmBridge.call(NotificationJvmBridge.java:64)
+	at android.app.NotificationManager.notify(NotificationManager.java:3)
+	at com.nice.mm.runtime.CustomNotificationChecks.lambda$postNative$4(CustomNotificationChecks.java:145)
+	at com.nice.mm.runtime.NotificationJvmBridge.lambda$invoke$3(NotificationJvmBridge.java:56)
+	at jdk.proxy1/jdk.proxy1.$Proxy3.proceed(Unknown Source)
+	at com.nice.mm.runtime.RuntimeServices$1Invocation.proceedWith(RuntimeServices.java:333)
+	at com.nice.mm.runtime.RuntimeServices$1Invocation.proceed(RuntimeServices.java:327)
+	at com.nice.mm.runtime.SharedChatBindings.invoke(SharedChatBindings.java:195)
+	at com.nice.mm.runtime.SharedChatBindings$1Invocation.proceed(SharedChatBindings.java:221)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationNative.lambda$install$0(CustomNotificationNative.java:40)
+	at com.nice.mm.core.feature.FeatureContext.lambda$modify$3(FeatureContext.java:95)
+	at com.nice.mm.runtime.SharedChatBindings.invoke(SharedChatBindings.java:239)
+	at com.nice.mm.runtime.SharedChatBindings.lambda$subscribe$3(SharedChatBindings.java:135)
+	at com.nice.mm.runtime.RuntimeServices.lambda$modifyExclusive$23(RuntimeServices.java:340)
+	at com.nice.mm.runtime.NotificationJvmBridge.invoke(NotificationJvmBridge.java:60)
+	at com.nice.mm.runtime.CustomNotificationChecks.lambda$postNative$5(CustomNotificationChecks.java:145)
+	at com.nice.mm.runtime.CustomNotificationChecks.postNative(CustomNotificationChecks.java:146)
+	at com.nice.mm.runtime.CustomNotificationNativeChecks.coldReadiness(CustomNotificationNativeChecks.java:30)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.nice.mm.runtime.host.customnotification.CustomNotificationDnd.read(String)" is null
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.prepare(CustomNotificationRuntime.java:155)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.lambda$receive$1(CustomNotificationRuntime.java:139)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.drain(CustomNotificationRuntime.java:367)
+	at com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime.lambda$enqueue$9(CustomNotificationRuntime.java:349)
+	at com.nice.mm.core.feature.FeatureContext.lambda$guard$0(FeatureContext.java:50)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at com.nice.mm.core.lifecycle.TaskOwner$OwnedTask.run(TaskOwner.java:50)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+FAIL native-cold-readiness
+java.lang.AssertionError: no unexpected production errors
+	at com.nice.mm.runtime.CustomNotificationChecks.check(CustomNotificationChecks.java:34)
+	at com.nice.mm.runtime.CustomNotificationChecks$Run.healthy(CustomNotificationChecks.java:92)
+	at com.nice.mm.runtime.CustomNotificationNativeChecks.coldReadiness(CustomNotificationNativeChecks.java:36)
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:336)
+PASS actual installer rejects a shape-compatible renamed DEX builder outside e0.b and rolls back without budget expansion
+PASS native payload selection: lazy source precedence, later toString zero, selected 32769 refusal before copying and last nonempty line semantics
+Exception in thread "main" java.lang.AssertionError: Notification verification failures retained: [startup-fallback: java.lang.AssertionError: 900ms fallback uses successful immutable AddMsg result, native-dnd-keyword: java.lang.AssertionError: no unexpected production errors, filters-sound: java.lang.AssertionError: announcement@all remains distinct from ordinary @all, three-installer-coexistence: java.lang.AssertionError: notification publishes exactly once in every cycle with both avatars, message-sharing: java.lang.AssertionError: notification real observer remains functional with every direct message consumer, capacity-rollback: java.lang.AssertionError: exact 64 active notices admitted, account-late: java.lang.AssertionError: new account can publish after real reinstallation, delivery-merge: java.lang.AssertionError: one active notice for friend, action-security: java.lang.AssertionError: one active notice for friend, reply-failure-late: java.lang.AssertionError: one active notice for other, filter-source-boundaries: java.lang.AssertionError: preserve source-specific nativeMentionFiltered versus fallbackFiltered behavior: only-members native=true, publication-handoff: java.lang.AssertionError: one active notice for friend, preparation-lifecycle: java.lang.AssertionError: one active notice for friend, acknowledgement-failures: java.lang.AssertionError: one active notice for friend, native-cold-readiness: java.lang.AssertionError: no unexpected production errors]
+	at com.nice.mm.runtime.CustomNotificationChecks.main(CustomNotificationChecks.java:337)
+
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_custom_notification.py", line 174, in <module>
+    main()
+  File "/root/Nice/scripts/check_custom_notification.py", line 167, in main
+    raise failure
+  File "/root/Nice/scripts/check_custom_notification.py", line 128, in main
+    execute(['java', '-ea', '-Dnice.install.files=' + str(run / 'files'),
+  File "/root/Nice/scripts/check_custom_notification.py", line 124, in execute
+    raise RuntimeError(f'{label} exit {result.returncode}; retained {log_path}')
+RuntimeError: behavior exit 1; retained /tmp/nice-cn-delivery-20261129/sdk-attempt-02/notification/run-bb1a2bade7/behavior.log

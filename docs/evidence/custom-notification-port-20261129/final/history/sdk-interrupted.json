@@ -1,0 +1,20 @@
+{
+  "status": "RUNNING",
+  "commands": [
+    {
+      "label": "sdk",
+      "command": [
+        "/usr/local/bin/python3",
+        "/root/Nice/scripts/check_home_bar_ui.py",
+        "--report-dir",
+        "/tmp/nice-cn-delivery-20261129/sdk-report",
+        "--classes-dir",
+        "/tmp/nice-cn-delivery-20261129/sdk"
+      ],
+      "cwd": "/root/Nice",
+      "log": "/tmp/nice-cn-delivery-20261129/sdk.log",
+      "startedAt": "2026-11-29T11:39:41.121158+08:00",
+      "exitCode": null
+    }
+  ]
+}

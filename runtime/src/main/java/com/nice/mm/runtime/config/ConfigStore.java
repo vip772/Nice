@@ -178,6 +178,22 @@ public final class ConfigStore {
         requireWorker();
         if (updates.containsKey(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id()))
             validateAvatarConfiguration(updates);
+        if (notificationTextUpdated(updates)) {
+            // Restore publishes under this lock before taking LOCK. Keep validation and commit
+            // in that same order so a failing restore cannot roll back a newly referenced tone.
+            synchronized (PaymentMediaStore.LOCK) {
+                validateNotificationConfiguration(updates);
+                updateAllValidated(updates);
+            }
+        } else updateAllValidated(updates);
+        notifyCommitted();
+    }
+    private static boolean notificationTextUpdated(Map<String, ?> updates) {
+        for (var key : com.nice.mm.core.feature.CustomNotificationSettings.ALL_SETTINGS)
+            if (key.type() == String.class && updates.containsKey(key.id())) return true;
+        return false;
+    }
+    private void updateAllValidated(Map<String, ?> updates) throws IOException {
         synchronized (LOCK) {
             Map<String,Object> values = new TreeMap<>(readLocked());
             Map<String,Object> payment = new LinkedHashMap<>();
@@ -196,7 +212,6 @@ public final class ConfigStore {
             validatePaymentCollections(values);
             writeLocked(ConfigCodec.encode(SCHEMA, values, false));
         }
-        notifyCommitted();
     }
     /** Settings worker only. Merge presence under the same lock as host transactions. */
     public void updatePaymentSettings(Map<String, ?> changes) throws IOException {
@@ -262,6 +277,7 @@ public final class ConfigStore {
         for (var key : SCHEMA.keys()) if (key.backupPolicy() == BackupPolicy.INCLUDE) backup.put(key.id(), values.get(key.id()));
         var attachments = media.referenced(backup);
         for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        PaymentMediaStore.validateNotificationReferences(values, attachments);
         CustomAvatarMedia.validateReferences(values, attachments);
         PaymentBackupArchive.write(SCHEMA, values, attachments, output);
     }
@@ -503,14 +519,18 @@ public final class ConfigStore {
             var bubbleConfiguration = new HashMap<String, Object>();
             restored.forEach((key, value) -> {
                 if (key.startsWith("message_bubble.")
+                        || key.startsWith(com.nice.mm.core.feature.CustomNotificationSettings.ID + ".")
                         || key.equals(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id()))
                     bubbleConfiguration.put(key, value);
             });
-            var bubbleAttachments = media.referenced(bubbleConfiguration);
-            for (var attachment : bubbleAttachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
-            BubbleMediaValidation.validateReferences(restored, bubbleAttachments);
-            CustomAvatarMedia.validateReferences(restored, bubbleAttachments);
-            replaceConfiguration(restored);
+            synchronized (PaymentMediaStore.LOCK) {
+                var bubbleAttachments = media.referenced(bubbleConfiguration);
+                for (var attachment : bubbleAttachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+                BubbleMediaValidation.validateReferences(restored, bubbleAttachments);
+                PaymentMediaStore.validateNotificationReferences(restored, bubbleAttachments);
+                CustomAvatarMedia.validateReferences(restored, bubbleAttachments);
+                replaceConfiguration(restored);
+            }
             return;
         }
         File staging = new File(context.getCacheDir(), "payment-restore-" + UUID.randomUUID());
@@ -525,6 +545,7 @@ public final class ConfigStore {
             // Stage validation runs before publication and outside the shared media lock.
             for (var attachment : restored.attachments().entrySet()) media.verify(attachment.getKey(), attachment.getValue());
             BubbleMediaValidation.validateReferences(restored.configuration(), restored.attachments());
+            PaymentMediaStore.validateNotificationReferences(restored.configuration(), restored.attachments());
             CustomAvatarMedia.validateReferences(restored.configuration(), restored.attachments());
             synchronized (PaymentMediaStore.LOCK) {
                 List<String> published = new ArrayList<>();
@@ -550,6 +571,38 @@ public final class ConfigStore {
             if (files != null) for (File child : files) if (!child.delete()) child.deleteOnExit();
             if (!staging.delete()) staging.deleteOnExit();
         }
+    }
+    /** A notification editor publishes only against the exact draft it opened. */
+    public boolean updateCustomNotification(SettingKey<String> key, String expected, String encoded) throws IOException {
+        requireWorker();
+        var settings = com.nice.mm.core.feature.CustomNotificationSettings.ALL_SETTINGS;
+        if (key == null || !settings.contains(key) || key.type() != String.class
+                || expected == null || !key.accepts(encoded))
+            throw new IllegalArgumentException("Invalid notification setting");
+        synchronized (PaymentMediaStore.LOCK) {
+            validateNotificationConfiguration(Map.of(key.id(), encoded));
+            synchronized (LOCK) {
+                Map<String, Object> values = new TreeMap<>(readLocked());
+                if (!Objects.equals(values.get(key.id()), expected)) return false;
+                values.put(key.id(), encoded);
+                writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+            }
+        }
+        notifyCommitted();
+        return true;
+    }
+    private void validateNotificationConfiguration(Map<String, ?> configuration) throws IOException {
+        Map<String, Object> selected = new HashMap<>();
+        for (var key : com.nice.mm.core.feature.CustomNotificationSettings.ALL_SETTINGS) {
+            if (key.type() != String.class || !configuration.containsKey(key.id())) continue;
+            Object value = configuration.get(key.id());
+            if (!key.accepts(value)) throw new IllegalArgumentException("Invalid notification setting");
+            selected.put(key.id(), value);
+        }
+        PaymentMediaStore media = new PaymentMediaStore(context);
+        Map<String, File> attachments = media.referenced(selected);
+        for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        PaymentMediaStore.validateNotificationReferences(selected, attachments);
     }
     /** Merge one avatar change against current storage, not an out-of-date settings-page snapshot. */
     public void updateCustomAvatar(String id, String reference) throws IOException {

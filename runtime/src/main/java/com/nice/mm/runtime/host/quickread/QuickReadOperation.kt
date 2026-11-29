@@ -11,6 +11,7 @@ import com.nice.mm.core.host.MethodDescriptor
 import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.platform.MessageStorage
+import java.util.function.BooleanSupplier
 
 /** Reads and writes only the fields touched by pl's markAllRead operation. */
 internal class QuickReadOperation(
@@ -61,6 +62,28 @@ internal class QuickReadOperation(
         val played: String,
     )
 
+    /** Same source operation for a notification action; it does not depend on the drag feature switch. */
+    fun markConversationRead(user: String): Boolean =
+        markConversationRead(user, BooleanSupplier { true })
+
+    fun markConversationRead(user: String, actionCurrent: BooleanSupplier): Boolean {
+        HostEnvironment.requireWorker()
+        require(user.isNotBlank() && user.length <= 512)
+        check(actionCurrent.asBoolean) { "Notification action expired" }
+        val batch = Batch(directory.databaseIdentity(), actionCurrent)
+        val target = batch.target(user)
+        val receiver = HostReflection.invoke(service, null, contract) ?: throw HostNotReadyException()
+        val storage = HostReflection.invoke(conversationStore, receiver) ?: throw HostNotReadyException()
+        val alerts = target == null || !(target.redPacket || target.collection) || batch.clearAlerts(target)
+        val voice = target?.voice == null || batch.markVoice(target)
+        batch.requireCurrent()
+        val marked = HostReflection.invoke(markRead, storage, user) == true
+        // A native read already in flight may finish after its token is superseded.
+        if (!actionCurrent.asBoolean) return false
+        batch.requireCurrent(checkAction = false)
+        return alerts && voice && marked
+    }
+
     fun markAllRead(context: Context): QuickReadResult {
         HostEnvironment.requireWorker()
         val batch = Batch(directory.databaseIdentity())
@@ -110,7 +133,10 @@ internal class QuickReadOperation(
         )
     }
 
-    private inner class Batch(private val database: Any) {
+    private inner class Batch(
+        private val database: Any,
+        private val actionCurrent: BooleanSupplier = BooleanSupplier { true },
+    ) {
         private val query =
             HostReflection.findMethod(
                 database.javaClass,
@@ -131,8 +157,9 @@ internal class QuickReadOperation(
             )
         }
 
-        fun requireCurrent() {
+        fun requireCurrent(checkAction: Boolean = true) {
             check(feature.isActive && !Thread.currentThread().isInterrupted)
+            if (checkAction) check(actionCurrent.asBoolean) { "Notification action expired" }
             check(directory.databaseIdentity() === database) { "Unread account changed" }
         }
 
@@ -150,9 +177,28 @@ internal class QuickReadOperation(
             where: String,
             args: Array<String>,
         ): Boolean {
+            // Resolving the write identity/method may cross a host initialization boundary.
+            // Recheck the action after both lazy values are ready, immediately before mutation.
             requireCurrent()
-            return (HostReflection.invoke(update, writer, table, values, where, args, 0) as Number)
+            val databaseWriter = writer
+            val nativeUpdate = update
+            requireCurrent()
+            return (HostReflection.invoke(nativeUpdate, databaseWriter, table, values, where, args, 0) as Number)
                 .toInt() > 0
+        }
+
+        fun target(user: String): Target? = read(
+            "SELECT username,unReadCount,unReadMuteCount,atCount,hbMarkRed,attrflag,msgType,isSend," +
+                "CASE WHEN (CAST(IFNULL(msgType,'0') AS INTEGER)&65535)=34 AND IFNULL(isSend,0)=0 THEN substr(content,1,4097) END " +
+                "FROM rconversation WHERE username=? LIMIT 1", arrayOf(user)
+        ) { cursor ->
+            if (!cursor.moveToFirst()) null else {
+                val flags = cursor.getInt(5)
+                Target(user, cursor.getInt(1) > 0 || cursor.getInt(2) > 0 || cursor.getInt(3) > 0 || flags and AT_ALERT != 0,
+                    cursor.getInt(4) > 0, flags and COLLECTION_ALERT != 0,
+                    if (isVoice(cursor.getInt(6)) && cursor.getInt(7) == 0)
+                        cursor.getString(8).orEmpty().takeIf { playedVoiceContent(it) != null } else null)
+            }
         }
 
         fun targets(): List<Target> =
@@ -292,6 +338,7 @@ internal class QuickReadOperation(
                     messageContent.get(message) != voice.original
             )
                 return false
+            requireCurrent()
             messageContent.set(message, voice.played)
             var written = false
             try {

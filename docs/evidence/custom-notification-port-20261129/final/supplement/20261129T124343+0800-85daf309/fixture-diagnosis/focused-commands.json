@@ -1,0 +1,35 @@
+[
+  {
+    "label": "compile-focused",
+    "command": [
+      "javac",
+      "--release",
+      "17",
+      "-cp",
+      "/tmp/nice-cn-delivery-20261129/accepted-03/notification/run-fc2804479f/classes:/tmp/nice-cn-delivery-20261129/accepted-03/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+      "-d",
+      "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/classes",
+      "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/src/PendingIntent.java",
+      "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/src/CustomNotificationChecks.java",
+      "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/src/CustomNotificationActionChecks.java"
+    ],
+    "exitCode": 0,
+    "log": "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/compile-focused.log"
+  },
+  {
+    "label": "focused-two-suites",
+    "command": [
+      "java",
+      "-ea",
+      "-Dnice.install.files=/tmp/nice-cn-resume-notify-abi-20261129/focused-01/files",
+      "-Dnice.install.source=/root/Nice/scripts/check_custom_notification.py",
+      "-cp",
+      "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/classes:/tmp/nice-cn-delivery-20261129/accepted-03/notification/run-fc2804479f/classes:/tmp/join-json-20240303.jar:/tmp/nice-cn-delivery-20261129/accepted-03/sdk:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+      "com.nice.mm.runtime.CustomNotificationChecks",
+      "three-installer-coexistence",
+      "delivery-merge"
+    ],
+    "exitCode": 0,
+    "log": "/tmp/nice-cn-resume-notify-abi-20261129/focused-01/focused-two-suites.log"
+  }
+]

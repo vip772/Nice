@@ -1,0 +1,643 @@
+{
+  "status": "PASS_LOCAL_VALIDATION",
+  "completedAt": "2026-11-29T12:30:10.005903+08:00",
+  "head": "daac72c08f9fda7763d68054fded3ca9cbebe1ae",
+  "branch": "dev",
+  "versionName": "1.0.135",
+  "versionCode": 144,
+  "sourceChecklist": {
+    "completed": 4,
+    "total": 4
+  },
+  "checks": {
+    "sdk": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/sdk/result.json",
+      "logs": [],
+      "recordedInputCount": 843,
+      "commandExitCodes": []
+    },
+    "project": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/project/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/project/logs/0-project.log"
+      ],
+      "recordedInputCount": 1506,
+      "commandExitCodes": [
+        0
+      ]
+    },
+    "notification": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/notification/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/notification/logs/0-fixture-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/notification/logs/1-behavior.log"
+      ],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0
+      ]
+    },
+    "restoration": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/restoration/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/0-settings-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/1-settings.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/2-restore-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/3-restore.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/4-attachment-boundaries.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/5-RestoreValidationChecks.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/6-RestoreChecks.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/7-BubbleRestoreChecks.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/8-AvatarRestoreChecks.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/9-restored-installer-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/restoration/logs/10-restored-installer.log"
+      ],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "consumers": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/consumers/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/consumers/logs/0-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/consumers/logs/1-behavior.log"
+      ],
+      "recordedInputCount": 3905,
+      "commandExitCodes": [
+        0,
+        0
+      ]
+    },
+    "editor": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/editor/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/editor/logs/0-save-android-double-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/editor/logs/1-save-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/editor/logs/2-save-paths.log"
+      ],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "contacts": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/contacts/result.json",
+      "logs": [],
+      "recordedInputCount": 126,
+      "commandExitCodes": []
+    },
+    "resources": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/resources/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/resources/logs/0-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/resources/logs/1-sharing.log",
+        "docs/evidence/custom-notification-port-20261129/final/resources/logs/2-owners.log",
+        "docs/evidence/custom-notification-port-20261129/final/resources/logs/3-budget.log"
+      ],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "images": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/images/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/images/logs/0-compile.log",
+        "docs/evidence/custom-notification-port-20261129/final/images/logs/1-behavior.log"
+      ],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0
+      ]
+    },
+    "quickread": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/quickread/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/quickread/logs/0-fixture-javac.log",
+        "docs/evidence/custom-notification-port-20261129/final/quickread/logs/1-ChatUtilityRuntimeChecks.log",
+        "docs/evidence/custom-notification-port-20261129/final/quickread/logs/2-ChatLogRepairChecks.log"
+      ],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "network-room-names": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/network-room-names/result.json",
+      "logs": [
+        "docs/evidence/custom-notification-port-20261129/final/network-room-names/logs/0-network.log",
+        "docs/evidence/custom-notification-port-20261129/final/network-room-names/logs/1-room-names.log"
+      ],
+      "recordedInputCount": 1506,
+      "commandExitCodes": [
+        0,
+        0
+      ]
+    },
+    "native3180": {
+      "status": "PASS",
+      "receipt": "docs/evidence/custom-notification-port-20261129/final/native3180/result.json",
+      "logs": [],
+      "recordedInputCount": null,
+      "commandExitCodes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "finalProjectInputs": 1506,
+  "sdkSourceInputs": 843,
+  "budget": {
+    "oldDeclarationsBytes": 501841920,
+    "newDeclarationsBytes": 535396352,
+    "deltaMiB": 32,
+    "oldCeilingMiB": 479,
+    "newCeilingMiB": 511,
+    "remainingKiB": 416,
+    "meaning": "Resource admission envelope, not measured RAM"
+  },
+  "git": {
+    "staging": false,
+    "committed": false,
+    "pushed": false,
+    "indexEmpty": true
+  },
+  "platform": {
+    "gradle": false,
+    "apk": false,
+    "ciTracked": false,
+    "phoneOperated": false,
+    "androidR8": "PENDING",
+    "artAndSystemDelivery": "PENDING",
+    "realUiAndActions": "PENDING",
+    "devicePerformance60min": "PENDING"
+  },
+  "knownBoundaries": [
+    "Unprepared main-thread DND/mention state retains native notification ownership without replay.",
+    "An avatar shape-factor cold miss may publish the first notification without a custom avatar; warming never mutates/replays it."
+  ],
+  "evidence": [
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk-report/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/sdk/result.json",
+      "sha256": "270b532cc789d9f45317c18e4106375a75da361988f29526b047e2c3eb568fa0",
+      "bytes": 374
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/project-final/project-result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/project/result.json",
+      "sha256": "9cfeed9a4e74dd3b4a62e3a38976547802befd3a299ff9e3e438d76cecd7c668",
+      "bytes": 747
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/project-final/project.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/project/logs/0-project.log",
+      "sha256": "9e30551bf9b063a627d895d7c052a3519bdcdf3e928b8fded9c1932ca892f198",
+      "bytes": 35282
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/notification/latest-result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/notification/result.json",
+      "sha256": "3bc69d027486adf132aedefaeefbef0e142dd961db82fbe55afcdc96d7606e6f",
+      "bytes": 511658
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/notification/run-762947dbde/fixture-compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/notification/logs/0-fixture-compile.log",
+      "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+      "bytes": 110
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/notification/run-762947dbde/behavior.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/notification/logs/1-behavior.log",
+      "sha256": "c4f8bf2a531d5658859ff0125f276378a1fb9ff61b55a01206bd641aa2748d68",
+      "bytes": 3076
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/latest-result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/result.json",
+      "sha256": "0295a9f2c9630ee5372a21d923842361c5ee533acaee723efefec2a4de68eee7",
+      "bytes": 545917
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/settings-compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/0-settings-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/settings.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/1-settings.log",
+      "sha256": "7d11c2adc93fc557f93ae5b1f6192ee2dbfda97fbe8a0b133786fefa799a8c25",
+      "bytes": 600
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/restore-compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/2-restore-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/restore.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/3-restore.log",
+      "sha256": "037b24b7568b346725a0d44c8eb5ccf1f53993fc5f025ce621a1dc49250fa9d6",
+      "bytes": 970
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/attachment-boundaries.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/4-attachment-boundaries.log",
+      "sha256": "51fa643e01c60b59cab5c2cf6878bdfc239d0fe4da27db32100a2e916aa9ab15",
+      "bytes": 361
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/RestoreValidationChecks.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/5-RestoreValidationChecks.log",
+      "sha256": "6d8a738f070360d43975eac7a8c2bd193e2481f995aa98a9c6798fdd952e782f",
+      "bytes": 186
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/RestoreChecks.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/6-RestoreChecks.log",
+      "sha256": "0b5686fade01eb414e7af9899bbc287803c5661bba5a061b0af5129d336cc107",
+      "bytes": 290
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/BubbleRestoreChecks.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/7-BubbleRestoreChecks.log",
+      "sha256": "3351bc6b9b0b7f10fcb4d0ce3b992aa1b7e66d8dca81f7f1e097a19b0576533c",
+      "bytes": 329
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/AvatarRestoreChecks.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/8-AvatarRestoreChecks.log",
+      "sha256": "ab5b1eb7b1cb7952d8037bb8d6b40de9af84f1d8e7aca1611e790608c86a0fc8",
+      "bytes": 516
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/restored-installer-compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/9-restored-installer-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/restore/run-84b3337dd0/restored-installer.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/restoration/logs/10-restored-installer.log",
+      "sha256": "0cb12671348effe4df1426f7ef493c93e19efe2e0fb96552b8ea35d8ded4a9e2",
+      "bytes": 257
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/consumers-accepted/consumers-ca4df92f66/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/consumers/result.json",
+      "sha256": "b754cd8f235d1931993cfbafb756bb21789ff7034a069604ed8f8076dbdccd92",
+      "bytes": 43042
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/consumers-accepted/consumers-ca4df92f66/compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/consumers/logs/0-compile.log",
+      "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+      "bytes": 110
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/consumers-accepted/consumers-ca4df92f66/behavior.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/consumers/logs/1-behavior.log",
+      "sha256": "ee1e0d6c48c7b95aab2734e82e9fd1aa15d38b9d3265f16913656642686f7df9",
+      "bytes": 523
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/editor/result.json",
+      "sha256": "f24aaf65f1aaa2b40a9ff40fd7d7d0dff7f4dd508e9e5e887670068c9d4b8a49",
+      "bytes": 48455
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/save-android-double-compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/editor/logs/0-save-android-double-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/save-compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/editor/logs/1-save-compile.log",
+      "sha256": "cafe9b68ee576be56452948b39c1d3f3db487c98b93ae7c788268e22a97f7e65",
+      "bytes": 349
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/editor-accepted/save-a1e2173c63/save-paths.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/editor/logs/2-save-paths.log",
+      "sha256": "3abb89382511c6c525a2e855152d4065471afd1a3e84aa2ea688a2062fb932a6",
+      "bytes": 750
+    },
+    {
+      "source": "/tmp/nice-cn-resume-contacts-20261129/attempt-02/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/contacts/result.json",
+      "sha256": "7211c8a04a5190b872804bd5726f5bf2223b48a2f09463bbe7627bac13527158",
+      "bytes": 2275
+    },
+    {
+      "source": "/tmp/nice-notification-resource-audit-20261129/resources-473922feb2/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resources/result.json",
+      "sha256": "a0f700696e549076383100b83c1fa3313da1be884a9fb8bfcd66aee1f6c61b9e",
+      "bytes": 49098
+    },
+    {
+      "source": "/tmp/nice-notification-resource-audit-20261129/resources-473922feb2/compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resources/logs/0-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/tmp/nice-notification-resource-audit-20261129/resources-473922feb2/sharing.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resources/logs/1-sharing.log",
+      "sha256": "de03994dbae58ef97c08323c9322f1e763c7f3d2520920d7d6807a3c12ec5d16",
+      "bytes": 482
+    },
+    {
+      "source": "/tmp/nice-notification-resource-audit-20261129/resources-473922feb2/owners.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resources/logs/2-owners.log",
+      "sha256": "4353606604ee43fae3df26883e5a7b29d2915928991821ce6463c685213c0a94",
+      "bytes": 561
+    },
+    {
+      "source": "/tmp/nice-notification-resource-audit-20261129/resources-473922feb2/budget.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resources/logs/3-budget.log",
+      "sha256": "76796c7c11cdd3f6045046c877621fa06b748764c7a7b0b64f1c8d8ecd7b1860",
+      "bytes": 490
+    },
+    {
+      "source": "/tmp/nice-custom-notification-continuation-20261129/images-final-02/images-fb154e1ee9/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/images/result.json",
+      "sha256": "70e14181324a40c695ef8033d8f124734ed9d7209803c979edfb97b8791cf2bb",
+      "bytes": 27630
+    },
+    {
+      "source": "/tmp/nice-custom-notification-continuation-20261129/images-final-02/images-fb154e1ee9/compile.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/images/logs/0-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/tmp/nice-custom-notification-continuation-20261129/images-final-02/images-fb154e1ee9/behavior.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/images/logs/1-behavior.log",
+      "sha256": "f7b13136ce429342bfefdb55ef84a09a0f449837ca39a7fcabe12cbc9e6441aa",
+      "bytes": 738
+    },
+    {
+      "source": "/tmp/nice-cn-resume-quickread-20261129/run-4695819f8f/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/quickread/result.json",
+      "sha256": "ff53c00a9b9f5ac916f1a76638d5fce954be29ac9d7368dfe4c60b5098d9c1c0",
+      "bytes": 47264
+    },
+    {
+      "source": "/tmp/nice-cn-resume-quickread-20261129/run-4695819f8f/fixture-javac.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/quickread/logs/0-fixture-javac.log",
+      "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+      "bytes": 110
+    },
+    {
+      "source": "/tmp/nice-cn-resume-quickread-20261129/run-4695819f8f/ChatUtilityRuntimeChecks.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/quickread/logs/1-ChatUtilityRuntimeChecks.log",
+      "sha256": "8fb05b5900ccf31621a41b86398fcd67a0c2f231a20dcdaf70182b9c938fe491",
+      "bytes": 803
+    },
+    {
+      "source": "/tmp/nice-cn-resume-quickread-20261129/run-4695819f8f/ChatLogRepairChecks.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/quickread/logs/2-ChatLogRepairChecks.log",
+      "sha256": "bfa72cb6fbe016d33602afedeedf920d6c4af15045d40248245f228e3ae48582",
+      "bytes": 175
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/shared-accepted/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/network-room-names/result.json",
+      "sha256": "dce2887daa373977e1ac3558e8e5ce0f0fb7ca2d10c5c7419a024aec6b744918",
+      "bytes": 623
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/shared-accepted/network.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/network-room-names/logs/0-network.log",
+      "sha256": "bbf00a632d8fabd3babfe2ad32334073d7b1f7e1a4eaffe5536a4808c996a240",
+      "bytes": 221
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/shared-accepted/room-names.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/network-room-names/logs/1-room-names.log",
+      "sha256": "a78786a091e359bb906868ec042566df26f755456ad6db75b79457866335fa13",
+      "bytes": 221
+    },
+    {
+      "source": "/tmp/nice-custom-notification-continuation-20261129/native-final-02/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/native3180/result.json",
+      "sha256": "485edd81368756787ac0a04ee0c46e4a5334493c9534d513d1f2afee79903ffd",
+      "bytes": 9997
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk-report/inputs.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/sdk/inputs.json",
+      "sha256": "1e145a65a681e28d56262afb89cbd9d99d7e9bc36bea8f26565b54b2f4d9d1cd",
+      "bytes": 120957
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk-report/dependencies.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/sdk/dependencies.json",
+      "sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+      "bytes": 16429
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk-report/android-requirements.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/sdk/android-requirements.json",
+      "sha256": "66578d38b970c68edcf0a9b7a22198453ccb4a81b279bb56053bdadc677bc034",
+      "bytes": 16806
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/verification-sdk.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/sdk/verification-sdk.json",
+      "sha256": "7a080f8c52d258fed7f0c5db4751bf91ad14a2dbbdc309c1032688b8869a7228",
+      "bytes": 911
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/sdk/compiler.log",
+      "sha256": "339e3d28cd56cd2c1cd73105f3e70ba8d30fbb925acd92dc1d8feb6026937353",
+      "bytes": 49117
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/project-final/inputs-before-project.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/project/inputs-before.json",
+      "sha256": "58da4239d389335df9ccb402586d2a121068c790bee583a69544d0a175d06b64",
+      "bytes": 203711
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/project-final/inputs-after-project.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/project/inputs-after.json",
+      "sha256": "58da4239d389335df9ccb402586d2a121068c790bee583a69544d0a175d06b64",
+      "bytes": 203711
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-07/verification-behavior-restore.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/notification/verification-behavior-restore.json",
+      "sha256": "3825b96c2296c2f3af903f5ba01cb4656c8b654233df04e1590366aaf67c1345",
+      "bytes": 1818
+    },
+    {
+      "source": "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/contacts/entry-receipt.json",
+      "sha256": "36871d650f10900494d0051990f57612a990073f72eb11cbeaadecbb201c37e3",
+      "bytes": 20527
+    },
+    {
+      "source": "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/contacts/contacts.log",
+      "sha256": "ebb1e9d39a97578146b914b72243ed5d286e194ddce9a63c28fe14f9c2c06412",
+      "bytes": 21857
+    },
+    {
+      "source": "/tmp/nice-cn-resume-resource-20261129/resource-review.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resource-review.json",
+      "sha256": "30d51bda83f8488722e01fb43b78b3139b76ae17ba2c0c43f96b902438439a20",
+      "bytes": 5794
+    },
+    {
+      "source": "/tmp/nice-cn-resume-resource-20261129/receipt-audit.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/resource-input-audit.json",
+      "sha256": "f424921a3474fce3bb17270718406f974341ef9429cf21026802b66467042362",
+      "bytes": 166182
+    },
+    {
+      "source": "/tmp/nice-cn-resume-resource-20261129/host3180-audit.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/host3180-audit.json",
+      "sha256": "b1e9bcaa0f349b53f8da6f03524b1c0a4519d57ee35f32446979b83ee94ec84d",
+      "bytes": 7924
+    },
+    {
+      "source": "/tmp/nice-cn-resume-ui-20261129/delivery.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/editor/delivery.json",
+      "sha256": "3ba055750a318b8f12e3e161828b23f43dfbffee40992a4de75341cdbe6d6179",
+      "bytes": 2083
+    },
+    {
+      "source": "/tmp/nice-cn-resume-quickread-20261129/accepted04-delivery.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/quickread/delivery.json",
+      "sha256": "d128110cff247effa1248cd0c30ca44644bc5723273dcdbfacff1e6fbf319ddb",
+      "bytes": 1444
+    },
+    {
+      "source": "/tmp/nice-cn-resume-runtime-fixes-20261129/source-freeze.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/runtime/source-freeze.json",
+      "sha256": "0b434075382a31cb591cadf03b91523ec6ab0c9849ebb239c0c186f55f2d61e9",
+      "bytes": 1226
+    },
+    {
+      "source": "/tmp/nice-cn-resume-runtime-fixes-20261129/runtime-fixes.patch",
+      "path": "docs/evidence/custom-notification-port-20261129/final/runtime/fixes.patch",
+      "sha256": "f779f46e8857da4a34e0da29ea9e09b9b5526f1b958bbb890f779e59dfe5e2c7",
+      "bytes": 4912
+    },
+    {
+      "source": "/tmp/nice-cn-resume-notify-abi-20261129/diagnosis.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/fixture-diagnosis.json",
+      "sha256": "c2058188cef86bc77275cae388d0d213cf11e61278c833b84cd4c86cf762e61c",
+      "bytes": 3501
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/verification-sdk.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/sdk-interrupted.json",
+      "sha256": "712581d76083b35d4f9547a0c3a77e05d4df72da495e5343ac5afb2e56fb47ac",
+      "bytes": 501
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/sdk-attempt-02/notification.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/pre-boxing-notification.log",
+      "sha256": "5fc87fa788801d33076dc3798afe36954078ffcbec43d618cccf9c758b4385cc",
+      "bytes": 14449
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-03/notification.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/pre-lifecycle-notification.log",
+      "sha256": "17eb85d48c6a2175dfab2179e3cd0df4c25225537a2590c77e4ab9fdca1f3967",
+      "bytes": 7127
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-04/notification.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/pre-account-expectation-notification.log",
+      "sha256": "6a7a2c907f64428298a45b84773cf6fab9d625759bf70aa324d0528f65a23ebf",
+      "bytes": 4385
+    },
+    {
+      "source": "/tmp/nice-custom-notification-editor-snapshot-20261129/pre-fix/save-b1df0ddb88/result.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/editor-pre-fix.json",
+      "sha256": "a9adcce5a30fad3415d2adf5d98bc0e007de8990e82caae59b6680ebe7710ddc",
+      "bytes": 48801
+    },
+    {
+      "source": "/tmp/nice-cn-resume-contacts-20261129/interruption-audit.json",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/contacts-interrupted.json",
+      "sha256": "501b6abd2abc4906a1bdc7ab4b480827628c1d2e1aed19ba044078104c262999",
+      "bytes": 19586
+    },
+    {
+      "source": "/tmp/nice-cn-resume-consumers-20261129/accepted-final/consumers-8027a53c7c/behavior.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/consumer-close-failure.log",
+      "sha256": "d50e93c3a5e05df1db1f2de410acc0fed87770415e502fac4a745c47c9c5f231",
+      "bytes": 598
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-05/notification.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/pre-async-account-cleanup-notification.log",
+      "sha256": "7c4fd7270b8908d6b3acc4ca85446c3b651462cc3aea513566647b1aa8486890",
+      "bytes": 4369
+    },
+    {
+      "source": "/tmp/nice-cn-delivery-20261129/accepted-06/restore.log",
+      "path": "docs/evidence/custom-notification-port-20261129/final/history/restore-missing-api-dependency.log",
+      "sha256": "2e40036a5d60a0062f30db3b1068d274a249bcdad7e40803d7cf819145238341",
+      "bytes": 1642
+    }
+  ]
+}

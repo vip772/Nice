@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "verifiedAt": "2026-11-29T03:45:52.341817+00:00",
+  "frozenAt": "2026-11-29T03:34:17.831712+00:00",
+  "inputs": {
+    "app/src/main/java/com/nice/mm/ui/CustomNotificationPage.kt": "a163230ae729609f6fda8eb4a47b14fd709eeca3191b3c50a2ffce11bce96e7a",
+    "scripts/fixtures/custom-notification-restore/NotificationSaveChecks.kt": "a048c2e2890b83095101b7bd1e87744db501881085ce0ac253f601c9aea8f87b",
+    "scripts/check_custom_notification_restore.py": "2bbb70299c9c69fd3d3085839cd754088f6d143feb7453f2b8b0dcec071b9536"
+  },
+  "changedSource": [
+    "app/src/main/java/com/nice/mm/ui/CustomNotificationPage.kt"
+  ],
+  "unchangedTests": [
+    "scripts/fixtures/custom-notification-restore/NotificationSaveChecks.kt",
+    "scripts/check_custom_notification_restore.py"
+  ],
+  "receipt": "/tmp/nice-cn-resume-ui-20261129/save-b3c24086f6/result.json",
+  "assertions": 216,
+  "commands": [
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-cn-resume-ui-20261129/save-b3c24086f6/save-android-double-compile.log"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-cn-resume-ui-20261129/save-b3c24086f6/save-compile.log"
+    },
+    {
+      "exitCode": 0,
+      "log": "/tmp/nice-cn-resume-ui-20261129/save-b3c24086f6/save-paths.log"
+    }
+  ],
+  "inputCounts": {
+    "productionInputs": 2,
+    "checkInputs": 2,
+    "storageProduction": 111,
+    "retainedStorageClasses": 227,
+    "dependencies": 8
+  },
+  "drift": {},
+  "gitChecks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--quiet"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "interruptedAttempt": {
+    "path": "/tmp/nice-cn-resume-ui-20261129/save-1c8873d210",
+    "result": "No final receipt; job lost after resume, processes absent; not counted as PASS"
+  },
+  "scope": "Real extracted current model/page callbacks and ConfigStore; queue/theme/host/Compose effect delivery/Android ABI doubles; no full SDK, Gradle, APK, rendered UI or device acceptance"
+}

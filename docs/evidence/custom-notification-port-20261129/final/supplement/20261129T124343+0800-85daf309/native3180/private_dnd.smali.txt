@@ -1,0 +1,38 @@
+# file_id=0 method_idx=3210 source="/tmp/wechat8078_dex/classes8.dex" entry="classes8.dex" descriptor="Lb41/d2;->S(Lcom/tencent/mm/storage/y3;)Z"
+.method public static S(Lcom/tencent/mm/storage/y3;)Z
+    .registers 4
+
+    const/4 v0, 0x0
+    if-nez v3, :label_0004
+    return v0
+    :label_0004
+    invoke-virtual {v3}, Lcom/tencent/mm/contact/s;->m2()Z
+    move-result v1
+    const/4 v2, 0x1
+    if-eqz v1, :label_0026
+    invoke-virtual {v3}, Lim/f2;->b1()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v1}, Lb41/d2;->d(Ljava/lang/String;)Z
+    move-result v1
+    if-nez v1, :label_0026
+    invoke-static {}, Lb41/y1;->y()Z
+    move-result v1
+    if-eqz v1, :label_0026
+    const/high16 v1, -0x80000000
+    invoke-virtual {v3}, Lim/f2;->getType()I
+    move-result v3
+    and-int/2addr v3, v1
+    if-nez v3, :label_0025
+    move v0, v2
+    :label_0025
+    return v0
+    :label_0026
+    invoke-virtual {v3}, Lim/f2;->getType()I
+    move-result v3
+    and-int/lit16 v3, v3, 0x200
+    if-eqz v3, :label_002f
+    move v0, v2
+    :label_002f
+    return v0
+.end method
+

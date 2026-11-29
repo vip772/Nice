@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "command": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-u",
+    "/tmp/nice-cn-resume-quickread-20261129/focused_quickread_accepted04.py"
+  ],
+  "exitCode": 0,
+  "receipt": "/tmp/nice-cn-resume-quickread-20261129/run-4695819f8f/result.json",
+  "sdk": "/tmp/nice-cn-delivery-20261129/accepted-04/sdk",
+  "commandExitCodes": [
+    0,
+    0,
+    0
+  ],
+  "inputCounts": {
+    "sdkReceipts": 4,
+    "sdkProductionInputs": 843,
+    "retainedSdkClasses": 2271,
+    "wrapper": 1,
+    "toolchain": 3,
+    "runtimeCompileDependencies": 7,
+    "originalCompilerLibrariesNotExecuted": 39,
+    "focusedRunAst": 1,
+    "compiledFixtureSources": 402,
+    "generatedSources": 375,
+    "observedReadInputs": 954,
+    "fixtureClasses": 484
+  },
+  "drift": {},
+  "originalRunnerPreserved": true,
+  "latestRuntimeFixesIncluded": true,
+  "unrelatedActionFixtureReadInputs": [],
+  "gitChecks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--quiet"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "scope": "Unchanged original chat-utility fixture generation/javac/alias and both complete suites against source-verified PASS SDK classes. No K2, production recompilation, Gradle/APK, ART, native OS/WeChat or device acceptance. Explicit original platform/host/HostDirectory fixtures retained."
+}

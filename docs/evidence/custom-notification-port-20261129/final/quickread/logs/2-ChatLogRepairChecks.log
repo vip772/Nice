@@ -1,0 +1,2 @@
+PASS both real event consumers, 80 cycles, return/exception/scope and independent removal
+PASS forward cold-start rollback and existing retry; unrelated errors remain visible

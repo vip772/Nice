@@ -1,0 +1,3 @@
+PASS actual old editor lambdas with fresh model snapshots: all four String keys, ordinary/file/content saves, same-target stale refusal, unrelated-rule merge, real async audio import/final CAS, single deletion and obsolete-route completion
+PASS unchanged notification save/operate/page callback bodies with actual ConfigStore: all four String keys; worker/main success ordering; two-store stale refusal; in-place switch; delete selection retained on write/rejection and cleared only on success; closed/changed/revisited route callback isolation; assertions=216
+BOUNDARY queues/theme/host/Compose effect delivery and Android disk/AtomicFile/audio ABI are explicit doubles; no SDK recompilation, rendered UI, ART, OS notifications or device acceptance

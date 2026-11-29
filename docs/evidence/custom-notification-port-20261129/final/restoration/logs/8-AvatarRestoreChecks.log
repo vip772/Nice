@@ -1,0 +1,2 @@
+PASS avatar production restore/import: 12 fields+PNG archive clean install, strict reference set/digest, malformed/unknown/oversized/non-square/non-PNG rejection preserves original, raw validation, latest mapping merge, 128/129, publication-full replacement retains old, normalize/cancel/compression/raw-limit scratch cleanup, rollback
+BOUNDARY explicit synthetic PNG decoder/Bitmap/SQLite/AtomicFile/content-resolver doubles; not real PNG decoder, Android/ART, UI, notifications or long-term performance acceptance

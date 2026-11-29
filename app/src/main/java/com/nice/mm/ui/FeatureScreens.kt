@@ -21,6 +21,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (CustomNotificationNavigation.owns(route)) {
+            CustomNotificationPage(model, route, navigate)
+            return
+        }
         if (route == com.nice.mm.core.feature.RoundAvatarSettings.ROUTE) {
             RoundAvatarPage(model)
             return
@@ -215,6 +219,7 @@ internal object FeatureScreens {
                     ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     com.nice.mm.core.feature.InputHintSettings.ROUTE to com.nice.mm.core.feature.InputHintSettings.TITLE,
                     com.nice.mm.core.feature.EditMessageSettings.ROUTE to com.nice.mm.core.feature.EditMessageSettings.TITLE,
+                    com.nice.mm.core.feature.CustomNotificationSettings.ROUTE to com.nice.mm.core.feature.CustomNotificationSettings.TITLE,
                     QuickReadSettings.ROUTE to QuickReadSettings.TITLE,
                     RemoveRestrictionsSettings.ROUTE to RemoveRestrictionsSettings.TITLE).forEach { (target, title) ->
                     OutlinedCard(onClick = { navigate(target) }, modifier = Modifier.fillMaxWidth()) {

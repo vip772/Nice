@@ -1,0 +1,6 @@
+[
+  "python3",
+  "scripts/check_custom_notification_contacts.py",
+  "--output",
+  "/tmp/nice-cn-resume-contacts-20261129/attempt-02/contacts.json"
+]

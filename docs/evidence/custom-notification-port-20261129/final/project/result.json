@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "command": [
+        "/usr/local/bin/python3",
+        "-B",
+        "-u",
+        "/root/Nice/scripts/check_project.py"
+      ],
+      "cwd": "/root/Nice",
+      "startedAt": "2026-11-29T12:26:16.390342+08:00",
+      "exitCode": 0,
+      "log": "/tmp/nice-cn-delivery-20261129/project-final/project.log",
+      "finishedAt": "2026-11-29T12:28:19.336807+08:00"
+    }
+  ],
+  "inputCount": 1506,
+  "drift": [],
+  "runnerSha256": "a68b95a267a3cd7e22573d06b48bebf1169e1ab64a3a98fd0ca82f33cc67986c",
+  "scope": "Current worktree full check_project.py entrypoint, source guardrails and production core/JVM behavior; no Gradle/APK, ART, system notifications, UI pixels or long-term performance claim."
+}

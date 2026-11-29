@@ -17,6 +17,7 @@ import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.core.config.ConfigSchema
 import com.nice.mm.core.feature.ScriptPluginSettings
 import com.nice.mm.core.feature.CustomFriendAvatarSettings as CustomAvatarSettings
+import com.nice.mm.core.feature.CustomNotificationSettings as NotificationSettings
 import com.nice.mm.runtime.plugin.PluginProtocol
 import com.nice.mm.core.feature.FeatureCatalog
 import com.nice.mm.contacts.ContactDirectory
@@ -312,13 +313,20 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         cancelPluginRequest()
         host = receiver
         contactDirectory.attach(ReceiverContactDirectoryTransport(receiver))
+        notificationContactDirectory.attach(ReceiverContactDirectoryTransport(receiver, "custom_notification"))
     }
     fun requestPinnedGroupPage(data: Bundle): Boolean {
         val receiver = host ?: return false
         return try { receiver.send(23, data); true } catch (_: RuntimeException) { false }
     }
+    /** Notification member pages have their own host owner, session and budget (not pinned groups). */
+    fun requestCustomNotificationGroupMembers(data: Bundle): Boolean {
+        if (cleared) return false
+        val receiver = host ?: return false
+        return try { receiver.send(24, data); true } catch (_: RuntimeException) { false }
+    }
     fun preparePaymentContacts() { contactDirectory.prepare() }
-    fun detachHost() { cancelPluginRequest(); host = null; clearPaymentContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
+    fun detachHost() { cancelPluginRequest(); host = null; clearPaymentContacts(); clearNotificationContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
     private val main = Handler(Looper.getMainLooper())
     private var observing = false
     private val storageChanged = Runnable { reload() }
@@ -532,6 +540,67 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             }
         } } catch (_: RejectedExecutionException) { homeCitiesLoading = false; message = "查询繁忙，请稍后重试。" }
     }
+    /** All notification text edits compare their opened snapshot before committing on the worker. */
+    fun saveCustomNotification(
+        key: com.nice.mm.core.config.SettingKey<String>,
+        expected: String,
+        encoded: String,
+        completed: () -> Unit,
+    ): Boolean {
+        require(key in listOf(NotificationSettings.RULES, NotificationSettings.DEFAULT_PRIVATE, NotificationSettings.DEFAULT_GROUP, NotificationSettings.DEFAULT_OFFICIAL))
+        require(key.accepts(encoded))
+        if (cleared || busy || operating || pendingUpdates.isNotEmpty()) {
+            message = "已有设置正在保存，请稍后重试。"
+            return false
+        }
+        operate("通知规则已保存", status = false, completed = completed) {
+            check(store.updateCustomNotification(key, expected, encoded)) { "Notification configuration changed" }
+            try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+        }
+        return true
+    }
+
+    /** Import only on an explicit rule save, then commit its complete JSON in one atomic update. */
+    fun saveCustomNotificationRingtone(
+        key: com.nice.mm.core.config.SettingKey<String>,
+        expected: String,
+        encoded: String,
+        talker: String?,
+        uri: Uri,
+        completed: () -> Unit,
+    ): Boolean {
+        require(key in listOf(NotificationSettings.RULES, NotificationSettings.DEFAULT_PRIVATE, NotificationSettings.DEFAULT_GROUP, NotificationSettings.DEFAULT_OFFICIAL))
+        require(key.accepts(encoded))
+        if (cleared || busy || operating || pendingUpdates.isNotEmpty()) {
+            message = "已有设置正在保存，请稍后重试。"
+            return false
+        }
+        operate("通知规则已保存", status = false, completed = completed) {
+            val app = getApplication<Application>()
+            check(store.read()[key.id()] == expected) { "Notification configuration changed" }
+            val mime = app.contentResolver.getType(uri).orEmpty()
+            require(mime.startsWith("audio/"))
+            val extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+                ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "audio"
+            val reference = com.nice.mm.runtime.config.PaymentMediaStore(app).importDocument(
+                app, uri, extension, NotificationSettings.MAX_RINGTONE_BYTES,
+            ) { file -> com.nice.mm.runtime.config.PaymentMediaStore.validateNotificationRingtone(file) }
+            val prepared = if (key == NotificationSettings.RULES) {
+                val array = org.json.JSONArray(encoded)
+                var matches = 0
+                for (index in 0 until array.length()) {
+                    val rule = array.getJSONObject(index)
+                    if (rule.getString("talker") == talker) { rule.put("ringtone", reference); matches++ }
+                }
+                check(matches == 1)
+                array.toString()
+            } else org.json.JSONObject(encoded).put("ringtone", reference).toString()
+            require(key.accepts(prepared))
+            check(store.updateCustomNotification(key, expected, prepared)) { "Notification configuration changed" }
+            try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+        }
+        return true
+    }
     fun importCustomAvatar(id: String, uri: Uri) {
         if (!CustomAvatarSettings.validId(id)) { message = "联系人标识无效，未更改头像。"; return }
         val entries = CustomAvatarSettings.entries(value(CustomAvatarSettings.ENTRIES))
@@ -615,11 +684,23 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     val paymentContactsStatus: String get() = contactState.status
     val paymentContactsAccount: String get() = contactState.account
     val paymentContactsVerified: Boolean get() = contactState.verified
+    private var notificationContactState by mutableStateOf(ContactDirectoryState(), referentialEqualityPolicy())
+    var notificationContactsVersion by mutableLongStateOf(0L)
+        private set
+    var notificationContactsAccountEpoch by mutableLongStateOf(0L)
+        private set
+    val notificationContacts: List<PaymentContact> get() = notificationContactState.contacts
+    val notificationContactsLoading: Boolean get() = notificationContactState.loading
+    val notificationContactsError: String get() = notificationContactState.error
+    val notificationContactsStatus: String get() = notificationContactState.status
+    val notificationContactsAccount: String get() = notificationContactState.account
+    val notificationContactsVerified: Boolean get() = notificationContactState.verified
     private val contactWorker = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, ArrayBlockingQueue(2),
         { task -> Thread(task, "Nice-contact-directory") }, ThreadPoolExecutor.AbortPolicy()).apply {
         allowCoreThreadTimeOut(true)
     }
     private var contactTimeout: Runnable? = null
+    private var notificationContactTimeout: Runnable? = null
     private val contactDirectory = ContactDirectory(
         ContactSnapshotStore { java.io.File(application.noBackupFilesDir, "contact-directory") },
         contactWorker,
@@ -640,9 +721,32 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             contactState = next
         }
     )
+    private val notificationContactDirectory = ContactDirectory(
+        ContactSnapshotStore(notification = true) { java.io.File(application.noBackupFilesDir, "notification-contact-directory") },
+        contactWorker,
+        object : ContactDirectoryDispatch {
+            override fun post(action: () -> Unit) { main.post { if (!cleared) action() } }
+            override fun armTimeout(action: () -> Unit) {
+                cancelTimeout()
+                notificationContactTimeout = Runnable { action() }.also { main.postDelayed(it, 10000) }
+            }
+            override fun cancelTimeout() {
+                notificationContactTimeout?.let(main::removeCallbacks)
+                notificationContactTimeout = null
+            }
+        },
+        changed = { next ->
+            if (next.account != notificationContactState.account) notificationContactsAccountEpoch++
+            if (next.contacts !== notificationContactState.contacts) notificationContactsVersion++
+            notificationContactState = next
+        }
+    )
     fun loadPaymentContacts(force: Boolean = false) { contactDirectory.load(force) }
     fun cancelPaymentContacts() { contactDirectory.cancel() }
     fun clearPaymentContacts() { contactDirectory.detach() }
+    fun loadNotificationContacts(force: Boolean = false) { notificationContactDirectory.load(force) }
+    fun cancelNotificationContacts() { notificationContactDirectory.cancel() }
+    fun clearNotificationContacts() { notificationContactDirectory.detach() }
     private val avatarWorker = ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS, ArrayBlockingQueue(32),
         { task -> Thread(task, "Nice-contact-avatar") }, ThreadPoolExecutor.AbortPolicy()).apply { allowCoreThreadTimeOut(true) }
     private val avatarCache = object : android.util.LruCache<String, android.graphics.Bitmap>(2 * 1024 * 1024) {
@@ -654,10 +758,14 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         avatarCache.evictAll()
         avatarWorker.queue.clear()
     }
-    fun loadContactAvatar(contact: PaymentContact, callback: (android.graphics.Bitmap?) -> Unit): () -> Unit {
+    fun loadContactAvatar(
+        contact: PaymentContact,
+        account: String = contactState.account,
+        callback: (android.graphics.Bitmap?) -> Unit,
+    ): () -> Unit {
         val active = java.util.concurrent.atomic.AtomicBoolean(true)
         val generation = avatarGeneration
-        val key = "${contactState.account}/${contact.id}/${contact.avatar}"
+        val key = "$account/${contact.id}/${contact.avatar}"
         val cached = avatarCache.get(key)
         if (cached != null) callback(cached)
         else if (contact.avatar.isNotEmpty()) try {
@@ -739,6 +847,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         cancelPluginRequest()
         stopObserving()
         contactDirectory.close()
+        notificationContactDirectory.close()
         cancelTransferAccounts()
         cancelHomeCities()
         avatarWorker.shutdownNow()

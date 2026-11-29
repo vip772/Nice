@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "label": "network",
+      "command": [
+        "python3",
+        "-B",
+        "-u",
+        "/root/Nice/scripts/check_payment_network_runtime.py"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/nice-cn-delivery-20261129/shared-accepted/network.log"
+    },
+    {
+      "label": "room-names",
+      "command": [
+        "python3",
+        "-B",
+        "-u",
+        "/root/Nice/scripts/check_payment_room_names.py"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/nice-cn-delivery-20261129/shared-accepted/room-names.log"
+    }
+  ],
+  "inputCount": 1506,
+  "drift": []
+}
