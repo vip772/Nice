@@ -1,0 +1,8 @@
+{
+  "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java": "c046c04186b3d092de6bc86578107c40da378205fa49fe55214109951a8ebaf7",
+  "core/src/test/java/com/nice/mm/core/FloatingHomeBarSettingChecks.java": "a71788806fd24007b9f5298ea0440551c392da50813cb965ad6e4e1f4c533eef",
+  "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt": "eacbfe5dee6074dde4e4b89f35aa52e798fc77843864107972f6c476a4aa2cb3",
+  "scripts/check_home_bar_runtime.py": "a519b0b09c10c48db97766236eb45c310d22c6032d027ec53823ef44a4639224",
+  "scripts/fixtures/home_bar/HomeBarRuntimeChecks.java": "24d1960a825cdf56fa26c6b51d5d348ef92517d3bc4382332805b1e3e755de4b",
+  "scripts/fixtures/home_bar/platform.py": "36a33005ecdc45e2240fcf33fdcf7310da694065bd2567eaaa8ccbe96a0b08d5"
+}

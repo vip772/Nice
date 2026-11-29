@@ -1,0 +1,19 @@
+[
+  {
+    "attempt": "initial full SDK foreground",
+    "result": "tool timeout interrupted compilation at 120 seconds; no successful SDK stamp, never reused",
+    "rawLog": "/tmp/nice-immersive-observation-20261129/final-full.log"
+  },
+  {
+    "attempt": "first repeatable full home-bar fixture",
+    "exit": 1,
+    "result": "Missing LauncherUI.getInstance declaration in home-bar double; added retained 3180 signature with null cold singleton, rerun passed",
+    "rawLog": "/tmp/nice-immersive-observation-20261129/verified-homebar.log"
+  },
+  {
+    "attempt": "first project check",
+    "exit": 1,
+    "result": "Exact budget assertion still expected 18 modifying; updated to exact 16 modifying plus 2 after, all other limits unchanged; rerun passed",
+    "rawLog": "/tmp/nice-immersive-observation-20261129/project.log"
+  }
+]

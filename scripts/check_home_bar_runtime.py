@@ -52,7 +52,13 @@ def fixture_inputs():
     spec = importlib.util.spec_from_file_location("home_bar_platform", FIXTURES / "platform.py")
     platform = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(platform)
-    return platform.extend(extend(namespace["fixtures"])), namespace["libs"], namespace["deps"]
+    # Full immersive installation also resolves host declarations omitted by the narrow
+    # home-bar fixture. Keep those bodies, but let the home-bar pager/platform win.
+    # Never substitute HostDirectory (or any other production class) in this suite.
+    fixtures = {name: text for name, text in namespace["fixtures"].items()
+                if not name.startswith("com/nice/")}
+    fixtures.update(platform.extend(extend(namespace["fixtures"])))
+    return fixtures, namespace["libs"], namespace["deps"]
 
 
 def fingerprints(paths):
@@ -65,7 +71,8 @@ def run(work):
     current = work / "current"
     platform = work / "platform"
     tests = work / "tests"
-    for directory in (current, platform, tests):
+    native = work / "native"
+    for directory in (current, platform, tests, native):
         if directory.exists() and any(directory.iterdir()):
             raise ValueError("Use a fresh --work; this suite never reuses affected production or fixture classes")
         directory.mkdir(parents=True, exist_ok=True)
@@ -97,11 +104,17 @@ def run(work):
         if args.suite in ("all", "owner"):
             driver_names.append("HomeBarRuntimeChecks")
         drivers = [FIXTURES / (name + ".java") for name in driver_names]
-        inputs += [*java, *kotlin, *drivers, FIXTURES / "platform.py",
-                   ROOT / "scripts/floating_install_fixtures.py", ROOT / "scripts/first_chat_fixtures.py"]
+        fixture_drivers = [ROOT / "runtime/src/test/java/com/nice/mm/runtime" / name for name in
+                           ("PaymentInstallationBudgetChecks.java", "TransferInstallationBudgetChecks.java")]
+        fixture_drivers.append(ROOT / "scripts/fixtures/balance/CustomBalanceRuntimeChecks.java")
+        native_generator = ROOT / "scripts/fixtures/immersive/ImmersiveNativeFixtures.java"
+        inventory = ROOT / "docs/evidence/home-side/immersive-install/host-3180-declarations.json"
+        inputs += [*java, *kotlin, *drivers, *fixture_drivers, native_generator, inventory,
+                   FIXTURES / "platform.py", ROOT / "scripts/floating_install_fixtures.py",
+                   ROOT / "scripts/first_chat_fixtures.py"]
         before = fingerprints(inputs)
         sdk_cp = ":".join(map(str, [current, args.sdk, *deps]))
-        runtime_cp = ":".join(map(str, [platform, tests, current, args.sdk,
+        runtime_cp = ":".join(map(str, [platform, tests, native, current, args.sdk,
                 Path(os.environ.get("NICE_TEST_JSON_JAR", "/tmp/join-json-20240303.jar")), *deps]))
         with (work / "verification.log").open("w") as log:
             run_command(["java", "-Xmx512m", "-cp", ":".join(map(str, libs.glob("*.jar"))),
@@ -116,7 +129,15 @@ def run(work):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
                 fixture_paths.append(path)
-            run_command(["javac", "--release", "17", "-cp", runtime_cp, "-d", str(platform), *map(str, fixture_paths)], log)
+            run_command(["javac", "--release", "17", "-cp", runtime_cp, "-d", str(platform),
+                         *map(str, [*fixture_paths, *fixture_drivers])], log)
+            alias = platform / "com/tencent/mm/ui/chatting/viewitems/ix.class"
+            alias.with_name("if.class").write_bytes(alias.read_bytes().replace(b"viewitems/ix", b"viewitems/if"))
+            exports = "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED"
+            run_command(["javac", "--add-exports", exports, "-cp", runtime_cp, "-d", str(tests),
+                         str(native_generator)], log)
+            run_command(["java", "--add-exports", exports, "-cp", runtime_cp, "ImmersiveNativeFixtures",
+                         str(inventory), str(native)], log)
             run_command(["javac", "--release", "17", "-cp", runtime_cp, "-d", str(tests),
                          *map(str, [*drivers, *resource_java[1:]])], log)
             suites = ["HomeBarRenderResourceChecks", *driver_names]

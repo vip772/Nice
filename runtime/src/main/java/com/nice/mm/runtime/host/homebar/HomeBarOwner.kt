@@ -125,8 +125,13 @@ class HomeBarOwner private constructor(
         }
         // The native header animation is optional even when the panel opens. Read the actual
         // open flag instead. n() also has direct callers outside m(), so keep both subscriptions.
-        after(targets.recentChanged) { call -> publishRecent(call.receiver()) }
-        after(targets.recentClose) { call -> publishRecent(call.receiver()) }
+        // These callbacks only read the native open flag after a successful transition.
+        // Share the observation channel with immersive, not an exclusive modification slot.
+        for (method in listOf(targets.recentChanged, targets.recentClose)) {
+            context.after(method) { call ->
+                if (active() && onMain()) safely { publishRecent(call.receiver()) }
+            }
+        }
         after(targets.listScroll) { call ->
             if (appearance.floating() && appearance.autoHide()) {
                 val list = call.receiver() as? AbsListView

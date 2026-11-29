@@ -1353,15 +1353,90 @@ public final class HomeBarRuntimeChecks {
         }
         System.out.println("PASS production STARTED recovery: 40 attached/unattached cycles, pre-RESUMED mount, repeated callbacks, native restoration, no resources or late remount; renderer is explicit double");
     }
+    private static void fullImmersiveInstallation() throws Throwable {
+        installDispatcher();
+        String immersive = "four_page_immersive";
+        Map<String, String> switches = Map.of(OWNER, FloatingHomeBarSettings.ENABLED.id(),
+                immersive, com.nice.mm.core.feature.ImmersiveSettings.ENABLE.id());
+        Method changed = com.tencent.mm.plugin.taskbar.ui.b0.class.getDeclaredMethod(
+                "m", boolean.class, boolean.class, int.class, int.class);
+        Method closed = com.tencent.mm.plugin.taskbar.ui.b0.class.getDeclaredMethod("n", boolean.class);
+        for (boolean homeFirst : new boolean[] {true, false})
+            for (boolean closeHomeFirst : new boolean[] {true, false})
+                for (int round = 0; round < 20; round++) {
+                    try (Fixture fixture = new Fixture()) {
+                        var definition = FeatureDefinitions.all().stream()
+                                .filter(item -> item.id().equals(immersive)).findFirst().orElseThrow();
+                        fixture.registry.register(definition, context ->
+                                com.nice.mm.runtime.features.home.ImmersiveFeature.install(context, fixture.application));
+                        // A non-entry image enables the real full hook installer without starting
+                        // image IO or inventing a resumed Activity in this installer regression.
+                        fixture.configuration.put("four_page_immersive.contacts",
+                                "nice-media:" + "a".repeat(64) + ".png");
+                        for (String id : homeFirst ? List.of(OWNER, immersive) : List.of(immersive, OWNER)) {
+                            fixture.configuration.put(switches.get(id), true);
+                            fixture.applyOnWorker();
+                            Handler.drain();
+                            check("ENABLED".equals(fixture.registry.states().get(id)),
+                                    "Real full installer failed: " + fixture.registry.states() + " " + fixture.errors);
+                        }
+                        check(fixture.errors.isEmpty(), "No full installation errors: " + fixture.errors);
+                        var changedHook = HOOKS.get(changed);
+                        var closedHook = HOOKS.get(closed);
+                        check(changedHook != null && closedHook != null,
+                                "Both exact native recent-task entry points installed once");
+                        check(used(fixture.services, "afterSubscriptions", OWNER) == 2L,
+                                "Home bar pays two success-observation subscriptions");
+                        check(!SharedHomeBarTargets.accepts(changed, OWNER)
+                                        && !SharedHomeBarTargets.accepts(closed, immersive),
+                                "Pure observations do not gain modification-sharing permission");
+                        var taskbar = new com.tencent.mm.plugin.taskbar.ui.b0(fixture.application);
+                        onMain(() -> invokeNative(changed, taskbar, new Object[] {true, false, 0, 0}));
+                        onMain(() -> invokeNative(closed, taskbar, new Object[] {false}));
+                        check(taskbar.opens == 1 && taskbar.closes == 1 && !taskbar.P,
+                                "Each host task transition executes exactly once with original arguments");
+                        String first = closeHomeFirst ? OWNER : immersive;
+                        String last = closeHomeFirst ? immersive : OWNER;
+                        fixture.configuration.put(switches.get(first), false);
+                        fixture.applyOnWorker();
+                        Handler.drain();
+                        fixture.applyOnWorker();
+                        check("DISABLED".equals(fixture.registry.states().get(first))
+                                        && "ENABLED".equals(fixture.registry.states().get(last)),
+                                "Closing either real owner retains its peer");
+                        check(HOOKS.get(changed) == changedHook && HOOKS.get(closed) == closedHook,
+                                "Peer close retains original physical observation hooks");
+                        onMain(() -> invokeNative(changed, taskbar, new Object[] {true, false, 0, 0}));
+                        onMain(() -> invokeNative(closed, taskbar, new Object[] {false}));
+                        check(taskbar.opens == 2 && taskbar.closes == 2,
+                                "Remaining owner still permits one original host call");
+                        fixture.configuration.put(switches.get(last), false);
+                        fixture.applyOnWorker();
+                        Handler.drain();
+                        fixture.applyOnWorker();
+                        assertZero(fixture);
+                        for (String id : List.of(OWNER, immersive))
+                            for (String resource : List.of("handles", "ownedHandles", "capabilityLeases",
+                                    "cacheBytes", "cacheEntries", "afterSubscriptions"))
+                                check(used(fixture.services, resource, id) == 0L,
+                                        "Full-install cleanup releases " + id + " " + resource);
+                        check(fixture.errors.isEmpty(), "No complete install/close errors: " + fixture.errors);
+                    }
+                }
+        System.out.println("PASS real full immersive + home-bar installers: both enable/close orders x20 (80 cycles), exact taskbar m/n success observations, single host execution and physical identity, independent cleanup and zero quotas; JVM platform bodies, not ART/pixels");
+    }
+
     public static void main(String[] args) throws Throwable {
         if (args.length == 1) {
             switch (args[0]) {
+                case "immersive-install" -> fullImmersiveInstallation();
                 case "cold-order" -> coldRegistrationOrder();
                 case "cold-started" -> coldStartedRecovery();
                 default -> throw new IllegalArgumentException("Unknown suite: " + args[0]);
             }
             return;
         }
+        fullImmersiveInstallation();
         coldRegistrationOrder();
         coldStartedRecovery();
         renderingFailureRetiresOnlyItsWindow(false);

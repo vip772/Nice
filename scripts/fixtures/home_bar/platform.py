@@ -202,7 +202,7 @@ public class ConversationRecyclerView extends androidx.recyclerview.widget.Recyc
     result["com/tencent/mm/ui/HomeUI.java"] = r'''package com.tencent.mm.ui;
 public class HomeUI {private final MainTabUI mainTab;public HomeUI(MainTabUI tab){mainTab=tab;}public MainTabUI getMainTabUI(){return mainTab;}}'''
     result["com/tencent/mm/ui/LauncherUI.java"] = r'''package com.tencent.mm.ui;
-public class LauncherUI extends MMFragmentActivity {private final HomeUI home;public LauncherUI(){home=new HomeUI(new MainTabUI(this));}public HomeUI getHomeUI(){return home;}public void onCreate(android.os.Bundle state){}public void onPause(){}public void onResume(){}public void onDestroy(){}public void onWindowFocusChanged(boolean focused){}}'''
+public class LauncherUI extends MMFragmentActivity {public static LauncherUI getInstance(){return null;}private final HomeUI home;public LauncherUI(){home=new HomeUI(new MainTabUI(this));}public HomeUI getHomeUI(){return home;}public void onCreate(android.os.Bundle state){}public void onPause(){}public void onResume(){}public void onDestroy(){}public void onWindowFocusChanged(boolean focused){}}'''
     result["com/tencent/mm/ui/MainTabUI.java"] = r'''package com.tencent.mm.ui;
 import android.view.View;import android.view.ViewGroup;import android.widget.FrameLayout;import java.util.HashMap;
 public class MainTabUI {

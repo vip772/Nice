@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-29",
+  "branch": "dev",
+  "baseHead": "e1d1ad84db1c62d8932e8c83b1a3583e409e6e94",
+  "versionUnchanged": "1.0.135 (144)",
+  "scope": "Second round: full immersive installer conflicts with floating_home_bar pure-success observations; not the accepted home side panel",
+  "userLog": {
+    "lines": 14,
+    "allImmersiveObservationConflicts": true,
+    "rawLogInRepository": false,
+    "limitation": "No exact method, incumbent owner, or APK provenance in log; source and matched negative control prove this deterministic code conflict, not every possible device cause."
+  },
+  "negativeControl": {
+    "compileExits": [
+      0,
+      0
+    ],
+    "regressionExit": 1,
+    "baseline": "e1d1ad84db1c62d8932e8c83b1a3583e409e6e94",
+    "onlyOldProductionOverrides": [
+      "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt",
+      "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java"
+    ]
+  },
+  "checks": {
+    "sdkImmersive": 0,
+    "fullHomeBar": 0,
+    "homeAndVisibility": 0,
+    "monetSharing": 0,
+    "project": 0
+  },
+  "sdkInputCount": 763,
+  "sdkProductionSourceCount": 747,
+  "realFullInstallerEnableCloseCycles": 80,
+  "homeVisibilityCycles": 240,
+  "budgets": {
+    "homeBarBefore": {
+      "modifyingTargets": 18,
+      "afterTargets": 0,
+      "handles": 23,
+      "ownedHandles": 3,
+      "capabilityLeases": 2,
+      "cacheEntries": 34,
+      "cacheBytes": 142606336
+    },
+    "homeBarAfter": {
+      "modifyingTargets": 16,
+      "afterTargets": 2,
+      "handles": 23,
+      "ownedHandles": 3,
+      "capabilityLeases": 2,
+      "cacheEntries": 34,
+      "cacheBytes": 142606336
+    },
+    "globalDeclaredBefore": {
+      "modifyingTargets": 444,
+      "afterTargets": 221
+    },
+    "globalDeclaredAfter": {
+      "modifyingTargets": 442,
+      "afterTargets": 223
+    },
+    "globalLimitsChanged": false,
+    "globalCacheBytesDeclared": 535396352,
+    "globalCacheBytesLimit": 640679936,
+    "statement": "Two pure subscriptions moved from modifying to shared successful observation; no general handle/task/cache expansion; not RAM measurement."
+  },
+  "productionFiles": [
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt"
+  ],
+  "device": {
+    "homeSidePanel": "accepted by user after e1d1ad84 first round",
+    "fourPageImmersive": "prior installed package failed; second-round patch pending new package and device retest",
+    "floatingHomeBar": "not the same feature as the accepted homeSidePanel"
+  },
+  "git": {
+    "staged": false,
+    "submitted": false,
+    "pushed": false,
+    "remoteQueriedThisRound": false,
+    "phase": "Historical local-only snapshot before user authorized this commit and push"
+  },
+  "limitations": [
+    "JVM Android/host/API102 Chain and renderer bodies, not ART or actual rendering",
+    "No full app/Compose rebuild: no app source modified; 747 core/runtime/script production SDK sources compiled; the home-bar suite also compiles existing app graphics-budget dependencies",
+    "No Gradle, APK, phone operation or CI tracking",
+    "Android/R8, actual four pages/background resume and same-condition long-term performance remain pending"
+  ],
+  "finalVerification": {
+    "headUnchanged": true,
+    "branch": "dev",
+    "stagedPaths": [],
+    "submitted": false,
+    "pushed": false,
+    "trackedChangedPaths": [
+      "AGENTS.md",
+      "README.md",
+      "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+      "core/src/test/java/com/nice/mm/core/FloatingHomeBarSettingChecks.java",
+      "docs/FLOATING_HOME_BAR.md",
+      "docs/HOME_SIDE.md",
+      "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt",
+      "scripts/check_home_bar_runtime.py",
+      "scripts/fixtures/home_bar/HomeBarRuntimeChecks.java",
+      "scripts/fixtures/home_bar/platform.py"
+    ],
+    "untrackedEvidenceFileCount": 13,
+    "diffCheckExit": 0,
+    "sourceManifestCounts": {
+      "sdk-input-sha256.json": 763,
+      "homebar-input-sha256.json": 133,
+      "changed-source-sha256.json": 6
+    },
+    "sourceDrift": [],
+    "newReviewLinksMissing": [],
+    "sidePanelAndFirstRoundSharedProductionUntouched": true,
+    "versionUnchanged": true,
+    "localChecklistCompleted": 4,
+    "localChecklistTotal": 4,
+    "deviceRetest": "pending on a new package containing the second-round patch",
+    "phase": "Historical pre-authorization local verification; not post-push state"
+  },
+  "deliveryAuthorization": {
+    "date": "2026-11-29",
+    "instruction": "提交推送，不更新版本号。",
+    "versionUnchanged": "1.0.135 (144)",
+    "remoteBeforeCommit": "e1d1ad84db1c62d8932e8c83b1a3583e409e6e94",
+    "aheadBehindBeforeCommit": "0/0",
+    "actualDeliveryEvidence": "Actual git commit, push and live ls-remote verification; see final response and external backup push-result.json",
+    "localPrecommitRecord": "PUSH_DELIVERY.md"
+  }
+}

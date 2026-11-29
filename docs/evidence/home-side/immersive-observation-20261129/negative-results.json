@@ -1,0 +1,12 @@
+{
+  "compileExits": [
+    0,
+    0
+  ],
+  "regressionExit": 1,
+  "baseline": "e1d1ad84db1c62d8932e8c83b1a3583e409e6e94",
+  "onlyOldProductionOverrides": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java"
+  ]
+}
