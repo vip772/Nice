@@ -1,0 +1,46 @@
+{
+  "base_revision": "52d9732b57d4cf2eff63205170af7922fba4951a",
+  "scope": "Final working-tree verification before unified commit; Git delivery recorded outside repository",
+  "input_manifests": [
+    {
+      "manifest": "inputs.json",
+      "input_count": 843,
+      "changed_inputs": []
+    },
+    {
+      "manifest": "homebar-inputs.json",
+      "input_count": 133,
+      "changed_inputs": []
+    },
+    {
+      "manifest": "floating-inputs.json",
+      "input_count": 137,
+      "changed_inputs": []
+    }
+  ],
+  "version_name": "1.0.135",
+  "version_code": 144,
+  "version_file_unchanged": true,
+  "diff_check_returncode": 0,
+  "changed_task_files_sha256": {
+    "AGENTS.md": "6ed6e205fe6a37146ae9526939e080bafc31ff8acb79859d5ea5429f388c22c3",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java": "ec7538d6de39fdf2f67e0289014eabcbae53d38316c2ac725a95b2235a02c554",
+    "core/src/test/java/com/nice/mm/core/FloatingHomeBarSettingChecks.java": "7356e83925e2b8d89d39c817e0395a888abb3b6a46c74dcdb63d6ca2a6d61fe9",
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt": "2d6d5119851179f1ec1cf1628e61ac63d612e3a352a4de98aa73f0169dc4a9ca",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt": "68beeb1c2448f018351b7e74d8de6bb59fcc333c00dc61af084d10a2a182d31e",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/ImmersiveServices.kt": "9723b40d972fb54bcc959a8ff93b55323fef83f43e80f2a60734304faa33e316",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java": "aad704fa6f8714f7d35706368c4841bf3193163a143ba94d9926d1ab1c79123d",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java": "5c6540c5d57f14de052cc5a0cfc65890ee6fd9f81ecedf5973e85a746976e429",
+    "scripts/check_immersive_install.py": "2e8f15f1e822b247f1b4d9730516d4a763f15a4cb6ab4b0872dd912cf7053e07",
+    "scripts/fixtures/home_bar/HomeBarRuntimeChecks.java": "09d7a4f41f9efec9da8e6b71c13773ef543e95b7253780472baded1e2962967c",
+    "scripts/fixtures/home_bar/platform.py": "ddaa7f2e73a1b92ad0a4c5902a156a016ed45c9a0839d6aad131cad2197c6099",
+    "scripts/fixtures/immersive/ImmersiveRuntimeRegressionChecks.java": "20d06d062a4fb54639ceaacaa176a48d2d07ddb4f5f0ffc43129202d5b7292cf",
+    "scripts/fixtures/immersive/ImmersiveWindowOwnershipChecks.java": "d99ca25bdde24321324130a18ab36c7394da2e579ad6de8663d37db72808edf8"
+  },
+  "final_project_returncode": 0,
+  "release_immersive_returncode": 0,
+  "gradle": false,
+  "apk": false,
+  "device_acceptance": "pending",
+  "unresolved_device_causality": "Liquid-glass real color anomaly and complete excess status-owner creation sequence not uniquely established on device"
+}

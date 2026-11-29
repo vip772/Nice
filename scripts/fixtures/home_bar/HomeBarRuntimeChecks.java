@@ -1385,8 +1385,8 @@ public final class HomeBarRuntimeChecks {
                         var closedHook = HOOKS.get(closed);
                         check(changedHook != null && closedHook != null,
                                 "Both exact native recent-task entry points installed once");
-                        check(used(fixture.services, "afterSubscriptions", OWNER) == 2L,
-                                "Home bar pays two success-observation subscriptions");
+                        check(used(fixture.services, "afterSubscriptions", OWNER) == 10L,
+                                "Home bar pays all ten read-only success-observation subscriptions");
                         check(!SharedHomeBarTargets.accepts(changed, OWNER)
                                         && !SharedHomeBarTargets.accepts(closed, immersive),
                                 "Pure observations do not gain modification-sharing permission");

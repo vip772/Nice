@@ -1,0 +1,3 @@
+PASS actual AAR manifest/metadata requirements: 55 libraries
+PASS compiled renderer calls its own HomeBarContent; zero ComposeView.Content calls
+PASS all app/runtime SDK/Compose compilation; 843 unchanged inputs; no duplicate classes; /tmp/nice-immersive-20261129/ui-final

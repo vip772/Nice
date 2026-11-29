@@ -34,6 +34,18 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     private var runtime: BackgroundBeautyRuntime? = null
     @Volatile private var closed = false
     @Volatile private var cleaned = false
+    @Volatile private var cleanupFailure: Throwable? = null
+    @Volatile private var cleanupPending = false
+    private val cleanupTask = Runnable {
+        synchronized(this) { cleanupPending = false }
+        try {
+            cleanup()
+        } catch (failure: Throwable) {
+            // Keep the owner and its reservation live. The next explicit close reports this
+            // original failure to ResourceScope and retries; never throw on Android's main loop.
+            cleanupFailure = failure
+        }
+    }
 
     internal fun hostContext(): Context = application
 
@@ -154,7 +166,20 @@ private constructor(internal val feature: FeatureContext, internal val applicati
         main.removeCallbacksAndMessages(null)
         worker.close()
         if (cleaned) return
-        if (Looper.myLooper() == Looper.getMainLooper()) cleanup() else CLEANUP.post { cleanup() }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            cleanup()
+        } else {
+            synchronized(this) {
+                if (!cleanupPending) {
+                    cleanupPending = true
+                    if (!CLEANUP.post(cleanupTask)) {
+                        cleanupPending = false
+                        error("Immersive cleanup queue rejected")
+                    }
+                }
+            }
+            cleanupFailure?.let { throw it }
+        }
     }
 
     private fun cleanup() {
@@ -165,10 +190,11 @@ private constructor(internal val feature: FeatureContext, internal val applicati
         main.removeCallbacksAndMessages(null)
         activity.clear()
         if (active === this) active = null
+        cleanupFailure = null
         cleaned = true
     }
 
-    override fun cleanupComplete() = cleaned && worker.cleanupComplete()
+    override fun cleanupComplete() = cleaned && !cleanupPending && worker.cleanupComplete()
 
     companion object {
         @Volatile private var active: ImmersiveServices? = null

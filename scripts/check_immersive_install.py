@@ -136,6 +136,7 @@ public class Uri {
     functional_cp = ':'.join(map(str, [functional, tests, work, native, sdk, api, kotlin, json_jar, android]))
     subprocess.run(['javac', '--release', '17', '-cp', functional_cp, '-d', str(tests),
                     str(fixture_root / 'ImmersiveRuntimeRegressionChecks.java'),
+                    str(fixture_root / 'ImmersiveWindowOwnershipChecks.java'),
                     str(fixture_root / 'ImmersiveBackgroundResumeChecks.java'),
                     str(fixture_root / 'ViewGroupTouchSharingChecks.java')], check=True)
     subprocess.run(['java', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),

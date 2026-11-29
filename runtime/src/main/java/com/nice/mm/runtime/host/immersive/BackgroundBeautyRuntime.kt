@@ -361,25 +361,24 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private class HostState(val activity: Activity) {
-        init {
-            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBars(activity)
-        }
         val inputUnderlay = ChatInputMessageUnderlay()
         val surfaces = IdentityHashMap<View, SurfaceSnapshot>()
         val nativeImages = IdentityHashMap<ImageView, NativeImageSnapshot>()
         val loadedBitmaps =
             LinkedHashMap<BackgroundBeautySettings.Slot, LoadedBitmap>(4, 0.75f, true)
         var originalNavigationBarColor = activity.window.navigationBarColor
-        val originalNavigationBarDividerColor =
+        var originalNavigationBarDividerColor =
             if (android.os.Build.VERSION.SDK_INT >= 28) {
                 activity.window.navigationBarDividerColor
             } else null
-        val originalNavigationBarContrast =
+        var originalNavigationBarContrast =
             if (android.os.Build.VERSION.SDK_INT >= 29) {
                 activity.window.isNavigationBarContrastEnforced
             } else null
         val layoutOwner = Any()
         var systemBarsApplied = false
+        var applyingSystemBars = false
+        var barsCaptured = false
         var lastLoggedSlot: BackgroundBeautySettings.Slot? = null
     }
 
@@ -418,7 +417,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     @Volatile private var configuredBackgroundSlots = emptySet<BackgroundBeautySettings.Slot>()
     private val nativeFieldCache = NativeFieldAccessors()
     private val homeLists = WeakHashMap<View, BackgroundBeautySettings.Slot>()
-    private val configurationRefresh = Runnable { if (alive()) refreshAll() }
+    private val configurationRefresh = Runnable { uiCallback { refreshAll() } }
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (
             key == null ||
@@ -442,6 +441,19 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private fun alive() = !destroyed && !invalidated && context.isActive()
 
+    /** Native frame/listener callbacks do not pass through FeatureContext's Hook guard. */
+    private inline fun uiCallback(action: () -> Unit) {
+        if (!alive()) return
+        try {
+            action()
+        } catch (failure: Throwable) {
+            // Report before invalidation; rollback retains failed restoration debt for retry.
+            context.feature.report(failure)
+            invalidate()
+            context.feature.abortInstallation()
+        }
+    }
+
     fun invalidate() {
         invalidated = true
     }
@@ -463,7 +475,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         prepareEntryBitmaps()
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
         updateBackgroundHooks()
-        main.post(::refreshAll)
+        main.post { uiCallback { refreshAll() } }
         check(alive()) { "Background installation aborted" }
         return true
     }
@@ -517,17 +529,19 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             bitmap != null && alive() && prefs.getString(slot.key, "") == reference
                         ) {
                             main.post {
-                                if (alive() && prefs.getString(slot.key, "") == reference) {
-                                    val activities =
-                                        synchronized(observedActivities) {
-                                            observedActivities.keys.toList()
+                                uiCallback {
+                                    if (alive() && prefs.getString(slot.key, "") == reference) {
+                                        val activities =
+                                            synchronized(observedActivities) {
+                                                observedActivities.keys.toList()
+                                            }
+                                        activities.forEach { activity ->
+                                            if (
+                                                slot != BackgroundBeautySettings.Slot.CHAT ||
+                                                    !applyReadyChat(activity)
+                                            )
+                                                scheduleRefresh(activity)
                                         }
-                                    activities.forEach { activity ->
-                                        if (
-                                            slot != BackgroundBeautySettings.Slot.CHAT ||
-                                                !applyReadyChat(activity)
-                                        )
-                                            scheduleRefresh(activity)
                                     }
                                 }
                             }
@@ -927,8 +941,13 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                 val activity = findActivity(param.thisObject) ?: return@hookOnce
                                 applyWechatStatusMasks(activity, "main-configuration")
                                 activity.window.decorView.postOnAnimation {
-                                    if (!destroyed)
-                                        applyWechatStatusMasks(activity, "main-configuration-frame")
+                                    uiCallback {
+                                        if (!destroyed)
+                                            applyWechatStatusMasks(
+                                                activity,
+                                                "main-configuration-frame",
+                                            )
+                                    }
                                 }
                             },
                         ) || installed
@@ -1523,8 +1542,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                     return@hookOnce
                                 if (chatting.visibility == View.GONE) {
                                     activity.window.decorView.postOnAnimation {
-                                        if (chatting.visibility == View.GONE)
-                                            completeWechatReturn(activity, "chat-tab-$name")
+                                        uiCallback {
+                                            if (chatting.visibility == View.GONE)
+                                                completeWechatReturn(activity, "chat-tab-$name")
+                                        }
                                     }
                                 }
                             },
@@ -1623,8 +1644,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         after = { param ->
                             (param.thisObject as? View)?.let { view ->
                                 view.post {
-                                    findActivity(view)?.let {
-                                        scheduleRefresh(it, MAX_INITIAL_REFRESHES)
+                                    uiCallback {
+                                        findActivity(view)?.let {
+                                            scheduleRefresh(it, MAX_INITIAL_REFRESHES)
+                                        }
                                     }
                                 }
                             }
@@ -2401,43 +2424,47 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             }
         if (view is ViewGroup && !listPreDraws.containsKey(view)) {
             val listener = ViewTreeObserver.OnPreDrawListener {
-                if (!destroyed && view.isShown) {
-                    if (view.childCount > 0) {
-                        val ready = pendingPageRoots.keys.firstOrNull { isDescendantOf(view, it) }
-                        if (ready != null) {
-                            pendingPageRoots.remove(ready)
-                            preparedRoots.remove(ready)
-                            findActivity(view)?.let { activity ->
-                                val state = states[activity]
-                                val slot = homeLists[view]
-                                if (state != null && slot != null) preparePage(state, ready, slot)
+                uiCallback {
+                        if (!destroyed && view.isShown) {
+                            if (view.childCount > 0) {
+                                val ready =
+                                    pendingPageRoots.keys.firstOrNull { isDescendantOf(view, it) }
+                                if (ready != null) {
+                                    pendingPageRoots.remove(ready)
+                                    preparedRoots.remove(ready)
+                                    findActivity(view)?.let { activity ->
+                                        val state = states[activity]
+                                        val slot = homeLists[view]
+                                        if (state != null && slot != null)
+                                            preparePage(state, ready, slot)
+                                    }
+                                }
                             }
-                        }
-                    }
-                    val slot = homeLists[view]
-                    val owner = findActivity(view)?.let { states[it] }
-                    if (
-                        slot != null &&
-                            owner?.loadedBitmaps?.get(slot)?.bitmap?.isRecycled == false &&
-                            prefs.getBoolean(
-                                BackgroundBeautySettings.KEY_ENABLE,
-                                BackgroundBeautySettings.DEFAULT_ENABLE,
-                            )
-                    ) {
-                        for (index in 0 until view.childCount) {
-                            val row = view.getChildAt(index)
-                            val snapshot = owner.surfaces[row]
+                            val slot = homeLists[view]
+                            val owner = findActivity(view)?.let { states[it] }
                             if (
-                                dirtyBoundRows.remove(row) == true ||
-                                    snapshot == null ||
-                                    (slot == BackgroundBeautySettings.Slot.CONTACTS &&
-                                        row.background !== snapshot.appliedBackground)
+                                slot != null &&
+                                    owner?.loadedBitmaps?.get(slot)?.bitmap?.isRecycled == false &&
+                                    prefs.getBoolean(
+                                        BackgroundBeautySettings.KEY_ENABLE,
+                                        BackgroundBeautySettings.DEFAULT_ENABLE,
+                                    )
                             ) {
-                                applyHomeRow(owner, row, slot)
+                                for (index in 0 until view.childCount) {
+                                    val row = view.getChildAt(index)
+                                    val snapshot = owner.surfaces[row]
+                                    if (
+                                        dirtyBoundRows.remove(row) == true ||
+                                            snapshot == null ||
+                                            (slot == BackgroundBeautySettings.Slot.CONTACTS &&
+                                                row.background !== snapshot.appliedBackground)
+                                    ) {
+                                        applyHomeRow(owner, row, slot)
+                                    }
+                                }
                             }
                         }
                     }
-                }
                 true
             }
             listPreDraws[view] = listener
@@ -2663,11 +2690,17 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         synchronized(layoutListeners) {
             if (layoutListeners.containsKey(view)) return
             val listener = View.OnLayoutChangeListener { target, _, _, _, _, _, _, _, _ ->
-                synchronized(layoutListeners) {
-                    layoutListeners.remove(target)?.let(target::removeOnLayoutChangeListener)
-                }
-                if (alive())
-                    findActivity(target)?.let { if (!applyReadyChat(it)) scheduleRefresh(it) }
+                uiCallback {
+                        synchronized(layoutListeners) {
+                            layoutListeners
+                                .remove(target)
+                                ?.let(target::removeOnLayoutChangeListener)
+                        }
+                        if (alive())
+                            findActivity(target)?.let {
+                                if (!applyReadyChat(it)) scheduleRefresh(it)
+                            }
+                    }
             }
             layoutListeners[view] = listener
             view.addOnLayoutChangeListener(listener)
@@ -2737,36 +2770,40 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 if (pendingRefreshes.containsKey(activity)) return@synchronized null
                 Runnable {
                     val activity = activityRef.get() ?: return@Runnable
-                    val current =
-                        synchronized(pendingRefreshes) {
-                            if (pendingRefreshes[activity] !== refreshTask) false
-                            else {
-                                pendingRefreshes.remove(activity)
-                                true
+                    uiCallback {
+                            val current =
+                                synchronized(pendingRefreshes) {
+                                    if (pendingRefreshes[activity] !== refreshTask) false
+                                    else {
+                                        pendingRefreshes.remove(activity)
+                                        true
+                                    }
+                                }
+                            if (
+                                !current || !alive() || activity.isFinishing || activity.isDestroyed
+                            )
+                                return@Runnable
+                            // Resume/focus refreshes revisit prepared header rows once, including
+                            // preference descendants replaced without an adapter bind.
+                            homeLists.entries.toList().forEach { (list, slot) ->
+                                if (
+                                    slot == BackgroundBeautySettings.Slot.CONTACTS &&
+                                        findActivity(list) === activity &&
+                                        list is ViewGroup
+                                ) {
+                                    for (i in 0 until list.childCount) dirtyBoundRows[
+                                        list.getChildAt(i)] = true
+                                }
+                            }
+                            applyForActivity(activity)
+
+                            if (retries > 0 && !destroyed) {
+                                main.postDelayed(
+                                    { activityRef.get()?.let { scheduleRefresh(it, retries - 1) } },
+                                    120L,
+                                )
                             }
                         }
-                    if (!current || !alive() || activity.isFinishing || activity.isDestroyed)
-                        return@Runnable
-                    // Resume/focus refreshes revisit prepared header rows once, including
-                    // preference descendants replaced without an adapter bind.
-                    homeLists.entries.toList().forEach { (list, slot) ->
-                        if (
-                            slot == BackgroundBeautySettings.Slot.CONTACTS &&
-                                findActivity(list) === activity &&
-                                list is ViewGroup
-                        ) {
-                            for (i in 0 until list.childCount) dirtyBoundRows[list.getChildAt(i)] =
-                                true
-                        }
-                    }
-                    applyForActivity(activity)
-
-                    if (retries > 0 && !destroyed) {
-                        main.postDelayed(
-                            { activityRef.get()?.let { scheduleRefresh(it, retries - 1) } },
-                            120L,
-                        )
-                    }
                 }
                     .also {
                         refreshTask = it
@@ -2777,7 +2814,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     fun activityDestroyed(activity: Activity) {
-        if (!destroyed) forgetActivity(activity)
+        uiCallback { forgetActivity(activity) }
     }
 
     fun resumed(activity: Activity) {
@@ -2826,23 +2863,27 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     fun onChatPageChanged(entered: Boolean) {
         if (!alive() || !backgroundRenderingEnabled) return
         val update = Runnable {
-            if (!alive()) return@Runnable
-            val hosts =
-                synchronized(observedActivities) {
-                    observedActivities.keys
-                        .filter {
-                            it.javaClass.name == LAUNCHER_ACTIVITY ||
-                                hasClassName(it, CHAT_ACTIVITY)
+            uiCallback {
+                if (!alive()) return@Runnable
+                val hosts =
+                    synchronized(observedActivities) {
+                        observedActivities.keys
+                            .filter {
+                                it.javaClass.name == LAUNCHER_ACTIVITY ||
+                                    hasClassName(it, CHAT_ACTIVITY)
+                            }
+                            .toMutableSet()
+                    }
+                context.currentActivity()?.let(hosts::add)
+                hosts.forEach { activity ->
+                    if (!entered || !applyReadyChat(activity)) scheduleRefresh(activity, 1)
+                    invalidateWechatBackdrops(activity)
+                    if (!entered) {
+                        preparedRoots.entries.removeAll {
+                            it.value.first.get()?.activity === activity
                         }
-                        .toMutableSet()
-                }
-            context.currentActivity()?.let(hosts::add)
-            hosts.forEach { activity ->
-                if (!entered || !applyReadyChat(activity)) scheduleRefresh(activity, 1)
-                invalidateWechatBackdrops(activity)
-                if (!entered) {
-                    preparedRoots.entries.removeAll { it.value.first.get()?.activity === activity }
-                    scheduleRefresh(activity, 1)
+                        scheduleRefresh(activity, 1)
+                    }
                 }
             }
         }
@@ -3009,41 +3050,43 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 }.onFailure { HLog.e("$TAG 背景加载失败: $slot", it) }.getOrNull()
                 main.post {
                     val host = activityRef.get() ?: return@post
-                    val current =
-                        synchronized(pendingLoads) {
-                            if (pendingLoads[host] !== request) false
-                            else {
-                                pendingLoads.remove(host)
-                                true
+                    uiCallback {
+                        val current =
+                            synchronized(pendingLoads) {
+                                if (pendingLoads[host] !== request) false
+                                else {
+                                    pendingLoads.remove(host)
+                                    true
+                                }
                             }
+                        if (
+                            !current ||
+                                bitmap == null ||
+                                !alive() ||
+                                host.isFinishing ||
+                                host.isDestroyed
+                        )
+                            return@post
+                        if (revision != prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)) {
+                            scheduleRefresh(host)
+                            return@post
                         }
-                    if (
-                        !current ||
-                            bitmap == null ||
-                            !alive() ||
-                            host.isFinishing ||
-                            host.isDestroyed
-                    )
-                        return@post
-                    if (revision != prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)) {
-                        scheduleRefresh(host)
-                        return@post
+                        if (
+                            !prefs.getBoolean(
+                                BackgroundBeautySettings.KEY_ENABLE,
+                                BackgroundBeautySettings.DEFAULT_ENABLE,
+                            ) || !hasBackgroundImage(slot)
+                        )
+                            return@post
+                        if (resolveTarget(host) != slot) {
+                            scheduleRefresh(host)
+                            return@post
+                        }
+                        val currentState = ensureState(host)
+                        currentState.loadedBitmaps[slot] = LoadedBitmap(revision, bitmap)
+                        trimLauncherBitmaps(currentState, slot)
+                        applyBitmap(currentState, slot, bitmap)
                     }
-                    if (
-                        !prefs.getBoolean(
-                            BackgroundBeautySettings.KEY_ENABLE,
-                            BackgroundBeautySettings.DEFAULT_ENABLE,
-                        ) || !hasBackgroundImage(slot)
-                    )
-                        return@post
-                    if (resolveTarget(host) != slot) {
-                        scheduleRefresh(host)
-                        return@post
-                    }
-                    val currentState = ensureState(host)
-                    currentState.loadedBitmaps[slot] = LoadedBitmap(revision, bitmap)
-                    trimLauncherBitmaps(currentState, slot)
-                    applyBitmap(currentState, slot, bitmap)
                 }
                 Unit
             }
@@ -4699,13 +4742,25 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun applySystemBars(state: HostState) {
-        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBars(state.activity)
-        applyWechatStatusMasks(state.activity, "apply-bars")
-        val window = state.activity.window
-        // Record cleanup debt before the first setter, including partial apply failures.
-        state.systemBarsApplied = true
+        // Handoff invokes native setters and may synchronously reenter this renderer. The
+        // state is already anchored in ensureState; never construct or recapture a second owner.
+        if (state.applyingSystemBars) return
+        state.applyingSystemBars = true
         surfaceMutationDepth++
         try {
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.suspendBars(state.activity)
+            val window = state.activity.window
+            if (!state.barsCaptured) {
+                state.originalNavigationBarColor = window.navigationBarColor
+                if (android.os.Build.VERSION.SDK_INT >= 28)
+                    state.originalNavigationBarDividerColor = window.navigationBarDividerColor
+                if (android.os.Build.VERSION.SDK_INT >= 29)
+                    state.originalNavigationBarContrast = window.isNavigationBarContrastEnforced
+                state.barsCaptured = true
+            }
+            // Retain partial setter cleanup debt before any actual window mutation.
+            state.systemBarsApplied = true
+            applyWechatStatusMasks(state.activity, "apply-bars")
             // BaseConversationUI reparents its native action bar/content into a
             // FitSystemWindowLayoutView on first chat. Keep its original inset policy
             // throughout chat/return rather than toggling full-window layout flags.
@@ -4728,6 +4783,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             state.systemBarsApplied = true
         } finally {
             surfaceMutationDepth--
+            state.applyingSystemBars = false
         }
     }
 
@@ -4749,13 +4805,14 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     state.originalNavigationBarDividerColor != null &&
                     window.navigationBarDividerColor == Color.TRANSPARENT
             ) {
-                window.navigationBarDividerColor = state.originalNavigationBarDividerColor
+                state.originalNavigationBarDividerColor?.let { window.navigationBarDividerColor = it }
             }
             if (android.os.Build.VERSION.SDK_INT >= 29 && state.originalNavigationBarContrast != null) {
-                window.isNavigationBarContrastEnforced = state.originalNavigationBarContrast
+                state.originalNavigationBarContrast?.let { window.isNavigationBarContrastEnforced = it }
             }
-            state.systemBarsApplied = false
             com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.resumeBars(state.activity)
+            state.systemBarsApplied = false
+            state.barsCaptured = false
         } finally {
             surfaceMutationDepth--
         }

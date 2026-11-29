@@ -1,0 +1,9 @@
+Exception in thread "main" java.lang.AssertionError: Window handoff reentry
+	at com.nice.mm.runtime.ImmersiveWindowOwnershipChecks.run(ImmersiveWindowOwnershipChecks.java:49)
+	at com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks.main(ImmersiveRuntimeRegressionChecks.java:587)
+Caused by: java.lang.AssertionError: External bar restoration must see the already published HostState
+	at com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks.check(ImmersiveRuntimeRegressionChecks.java:18)
+	at com.nice.mm.runtime.ImmersiveWindowOwnershipChecks.lambda$run$1(ImmersiveWindowOwnershipChecks.java:37)
+	at android.os.Looper.onMain(Looper.java:7)
+	at com.nice.mm.runtime.ImmersiveWindowOwnershipChecks.run(ImmersiveWindowOwnershipChecks.java:31)
+	... 1 more

@@ -1,0 +1,3 @@
+PASS production draw gate: 20 sessions, reentry, retirement, one-shot failure, peer isolation, report failure, Error propagation; capture key/window reuse
+PASS source integration: native capture precedes Compose draw; native Compose host guarded; deferred per-window retirement
+PASS current-tree inputs unchanged; device cause and pixel correctness require separate evidence

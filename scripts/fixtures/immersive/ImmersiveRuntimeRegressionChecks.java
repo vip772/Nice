@@ -584,6 +584,7 @@ public final class ImmersiveRuntimeRegressionChecks {
   }
 
   public static void main(String[] args) throws Exception {
+    ImmersiveWindowOwnershipChecks.run();
     configuration();
     lifecycle();
     sharedHooks();

@@ -1,0 +1,8 @@
+PASS actual header default/integrated/separated/invalid style transitions
+PASS60 actual registered native left/title/right detach replacements without reapply or outer geometry change; three-card geometry, retired callbacks and close restoration
+PASS actual unsupported split fallback then native structure recovery
+PASS separated-header close preserves native later background writes
+PASS40 first-themed/native-restored split re-entries in light/dark, production draw inputs, surface gate, independent disabled fallback and native restore; no device pixel claim
+PASS default light/dark split-header surface matches composer with surfaces on/off and restores native background
+PASS20 exact native unread-count split/integrated/re-entry/close cycles, late visibility, native text and alpha preservation; return target untouched
+PASS current production floating header: native3180 structure, separated cards, replacement, fallback and restore; JVM bodies only

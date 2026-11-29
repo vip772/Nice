@@ -1,0 +1,19 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS retained 3180 inventory signatures and runtime declarations; missing DEX boundaries reported above if applicable
+PASS declared physical-owner partitions at exact limits; per-owner overflow cannot spend another partition; unsupported owner/duplicate target refusal; idempotent cleanup
+PASS in-flight duplicate reservation, install failure rollback, general-handle refusal rollback, failed unhook retains target/quota until explicit retry
+PASS exact item/full bindings, both enable/close orders, stable nesting, single native execution and 160 reopen cycles
+PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry
+PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation
+PASS message text colour exact full binding, details coexistence, both close orders and 20 reopen cycles
+PASS production success-only text-colour subscription with details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue
+PASS real message/mention/recall installers, single and combined, both enable/close orders, config reinstall, 240 message reopen cycles and zero managed residue
+PASS all five physical installation failures roll back, preserve pre-existing owners and recover on explicit retry
+PASS production nested full/item/payload binding, original time/type/content click, recycled rows, record enum/placement, disable and failed UI cleanup retry; Android geometry is a fixture
+PASS cached position getters: normal, null and throwing paths preserve ordered data-list fallback with one call
+PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary
+PASS production time style custom/hidden/original, live updates, recycled rows, fallback and native visibility
+PASS text/visibility ownership and 128-live-view capacity/complete restoration
+PASS details/recall both enable/close orders, single host execution, independent close and 160 reopen cycles
+PASS install rollback, main-queue rejection, retained cleanup/retry, refresh retry and late callbacks
+PASS production message-details lifecycle, shared hook and ephemeral bridge JVM suites; SKIPPED DEX/parser boundaries above still apply; no device acceptance

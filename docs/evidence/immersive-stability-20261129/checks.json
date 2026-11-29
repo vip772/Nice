@@ -1,0 +1,101 @@
+{
+  "base_revision": "52d9732b57d4cf2eff63205170af7922fba4951a",
+  "command_notation": "含尖括号的是检查入口/参数模式，不冒充完整历史shell命令；完整同次路径位于/tmp/nice-immersive-20261129。",
+  "checks": [
+    {
+      "command": "NICE_HOME_WORK=/tmp/nice-immersive-20261129/release-check python3 scripts/check_immersive_install.py",
+      "returncode": 0,
+      "evidence": "release-immersive.log",
+      "result_source": "本接续交付阶段重新执行，工具记录 immersive_exit=0"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_runtime.py --suite all",
+      "returncode": 0,
+      "evidence": "homebar-final2.log",
+      "result_source": "本会话既有成功结果；--sdk/--work 见同次产物，未再执行"
+    },
+    {
+      "command": "python3 scripts/check_monet.py",
+      "returncode": 0,
+      "evidence": "monet-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_floating_runtime.py --sdk <同次SDK>",
+      "returncode": 0,
+      "evidence": "floating-runtime.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_floating_install.py --sdk <同次SDK> --suite all",
+      "returncode": 0,
+      "evidence": "floating-install.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_draw.py",
+      "returncode": 0,
+      "evidence": "draw-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_compose_mount.py --sdk <同次SDK/classes> --production-inputs <同次inputs.json> --work <同次目录>",
+      "returncode": 0,
+      "evidence": "compose-final.summary.log",
+      "result_source": "本会话既有成功结果；真实Recomposer，不是ART像素"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_ui.py --report-dir <ui-final> --classes-dir <ui-final/classes>",
+      "returncode": 0,
+      "evidence": "ui-final.summary.log",
+      "result_source": "本会话既有成功结果；独立 result.json 记录编译返回码"
+    },
+    {
+      "command": "python3 scripts/check_message_details.py",
+      "returncode": 0,
+      "evidence": "messages-final.summary.log",
+      "result_source": "本会话既有成功结果；日志声明DEX/parser保证边界，不能计为该部分验收"
+    },
+    {
+      "command": "python3 scripts/check_message_text_color.py --reuse-message-work <messages-final>",
+      "returncode": 0,
+      "evidence": "message-textcolor-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_home_text_color.py --work <home-textcolor-final>",
+      "returncode": 0,
+      "evidence": "home-textcolor-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_home_text_color_monet.py --message-work <messages-final> --work <home-textcolor-monet-final>",
+      "returncode": 0,
+      "evidence": "home-textcolor-monet-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_message_bubble_monet.py --message-work <messages-final> --work <bubble-monet-final>",
+      "returncode": 0,
+      "evidence": "bubble-monet-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    },
+    {
+      "command": "python3 scripts/check_floating_header.py --sdk <同次SDK> --work <header-final>",
+      "returncode": 0,
+      "evidence": "header-final.summary.log",
+      "result_source": "本会话既有成功结果"
+    }
+  ],
+  "additional_evidence": {
+    "profile-final.summary.log": "资料页直接消费者的本会话成功回归；本条不重构不可见的完整历史命令。"
+  },
+  "excluded_acceptance": [
+    "Gradle/AGP/R8",
+    "ART hooks",
+    "device pixels",
+    "real hardware rendering",
+    "long-term performance/memory"
+  ],
+  "git_delivery": "以实际提交、远端同SHA及仓库外git-delivery.json为准"
+}

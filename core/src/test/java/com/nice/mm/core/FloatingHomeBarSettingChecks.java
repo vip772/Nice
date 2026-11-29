@@ -290,7 +290,7 @@ public final class FloatingHomeBarSettingChecks {
             boolean retiredSearch = query.equals("页面排序") || query.equals("隐藏页面");
             check(found != retiredSearch, "catalog search phrase retirement: " + query);
         }
-        check(homeBar.budget().modifyingTargets() == 16 && homeBar.budget().afterTargets() == 2
+        check(homeBar.budget().modifyingTargets() == 8 && homeBar.budget().afterTargets() == 10
                 && homeBar.budget().handles() == 23
                 && homeBar.budget().ownedHandles() == 3 && homeBar.budget().capabilityLeases() == 2
                 && homeBar.budget().cacheEntries() == 34 && homeBar.budget().cacheBytes() == 136 * 1024 * 1024

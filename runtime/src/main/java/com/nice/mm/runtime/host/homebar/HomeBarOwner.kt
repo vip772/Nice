@@ -61,10 +61,8 @@ class HomeBarOwner private constructor(
         try { action() } catch (failure: Throwable) { failed(failure) }
     }
     private fun after(method: Method, callback: (FeatureInvocation) -> Unit) {
-        context.modify(method) { call ->
-            val result = call.proceed()
+        context.after(method) { call ->
             if (active() && onMain()) safely { callback(call) }
-            result
         }
     }
     private fun adapterSession(adapter: Any?) = adapter?.let { windows[targets.adapterMainTab.get(it)] }

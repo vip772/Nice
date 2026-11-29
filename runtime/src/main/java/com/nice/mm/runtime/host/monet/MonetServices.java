@@ -65,7 +65,7 @@ import java.util.concurrent.RejectedExecutionException;
 /** Native UI adapter: bounded journal/queues, weak pages, reversible writes and no idle polling. */
 public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff.Owner {
     private static final int TAG = 0x7e0f4e41;
-    static final int TAG_ADAPTER_PARENT = 0x7e0f4e42;
+    static final int TAG_ADAPTER_PARENT = 0x7e0f4e47;
     static final int MAX_VIEWS = 2048;
     static final int MAX_ROOTS = 32;
     private static final int MAX_ADAPTER_PARENTS_PER_WINDOW = 64;

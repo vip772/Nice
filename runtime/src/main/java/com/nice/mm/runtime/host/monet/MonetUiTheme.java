@@ -18,7 +18,7 @@ import java.util.Map;
 
 /** Read-only module chrome colors. Callers retain the lifecycle and content of their own UI. */
 public final class MonetUiTheme {
-    private static final int PROTECTED_FOREGROUND = 0x7e0f4e43;
+    private static final int PROTECTED_FOREGROUND = 0x7e0f4e48;
     private static final String EXTRA = "com.nice.mm.MONET_UI";
     private static final int VERSION = 1;
     private static final int AUTO = 0, LIGHT = 1, DARK = 2;

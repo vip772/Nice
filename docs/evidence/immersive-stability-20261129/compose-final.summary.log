@@ -1,0 +1,9 @@
+PASS native home-bar view visibility: immediate panel priority, scroll reversal, inactive snap and cleanup
+PASS original Compose1.12.1 default parent resolver fails without contentChild owner; explicit session Recomposer selected through 20 reparent pairs, zero host root tag changes
+PASS real Recomposer/pausable frame clock: CREATED/STOPPED pause frames, STARTED resumes; engine remains alive
+PASS real non-cooperative Recomposer effect child retains root until finally exits; repeated close is safe, one actual completion notification
+PASS 20 real two-session engine generations: independent close, lifecycle changes, no pending frame callbacks or reported failures
+PASS production pill motion on real Recomposer: tap animation, LTR/RTL, conflated drag/reverse, STOP/START, cancel-to-selected, close
+PASS freshly compiled production ComposeHomeBar.close disposes the real Composition once, destroys Lifecycle, clears ViewModelStore, retries parent removal, retains RenderResources while engine is pending, and releases after actual effect termination
+PASS production native dispatchDraw: 20 sessions, Canvas restoration, recursive/inactive suppression, one-shot failure, live peer isolation, deferred removal, report failure and Error propagation; Android bodies are doubles
+PASS real Compose host-mount/owned-engine checks; no Gradle, ART or native rendering claim
