@@ -27,7 +27,7 @@ def prefix(path, stop):
     exec(compile(ast.Module(nodes, type_ignores=[]), str(path), 'exec'), ns)
     return ns
 
-def run(sdk, work, repair_case=None):
+def run(sdk, work, repair_case=None, input_startup_only=False):
     assert (sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file()
     forward = prefix(ROOT / 'scripts/check_forward.py', lambda n: isinstance(n, ast.FunctionDef) and n.name == 'run')
     floating = prefix(ROOT / 'scripts/check_immersive_first_chat.py', lambda n: isinstance(n, ast.FunctionDef) and n.name == 'sdk_inputs')
@@ -68,7 +68,7 @@ def run(sdk, work, repair_case=None):
     cp = ':'.join(map(str, [platform, tests, current, sdk, Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *deps]))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(platform), *map(str, paths)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(tests), *map(str, drivers)], check=True)
-    suites = [('com.nice.mm.runtime.EditMessageRepairChecks', [repair_case])] if repair_case else [
+    suites = [('com.nice.mm.runtime.ChatRecordChecks', ['input-startup'])] if input_startup_only else [('com.nice.mm.runtime.EditMessageRepairChecks', [repair_case])] if repair_case else [
         ('com.nice.mm.runtime.ChatRecordChecks', []), ('com.nice.mm.runtime.EditMessageRepairChecks', [])]
     for suite, arguments in suites:
         subprocess.run(['java', '-ea', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
@@ -89,9 +89,10 @@ if __name__ == '__main__':
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--work', type=Path)
     parser.add_argument('--repair-case', help='Run one named local-edit repair regression only')
+    parser.add_argument('--input-startup-only', action='store_true', help='Run the actual input-installer cold-start regression only')
     args = parser.parse_args()
     if args.work:
-        run(args.sdk, args.work, args.repair_case)
+        run(args.sdk, args.work, args.repair_case, args.input_startup_only)
     else:
         with tempfile.TemporaryDirectory(prefix='nice-chat-record-') as temp:
-            run(args.sdk, Path(temp), args.repair_case)
+            run(args.sdk, Path(temp), args.repair_case, args.input_startup_only)

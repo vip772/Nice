@@ -1,0 +1,108 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:108:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt:209:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:921:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:523:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:526:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: /root/Nice/scripts/fixtures/chatrecord/ChatRecordChecks.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS 20 real input-installer cold waits/recovery/statistics-off cycles, zero resource residue; ordinary identity failure remains visible
+PASS real input installer/template/statistics/bulk/native-write protection
+PASS seven variable colors, 20 color-only reloads, resume recovery and original-hint cleanup; JVM spans, not native pixels
+PASS native/fallback edit, prefix, first-original restore, quote/transfer and capacity refusal
+PASS actual edit menu ordering, item identity and native cleanup
+PASS 80 paired cycles, both enable/disable orders and managed resource release
+PASS 13 physical install failure points, exact handles/journal bounds, failed-unhook accounting and retry
+PASS all four direct Footer and three direct menu peer adapter contracts, both orders; peer business bodies are doubles
+PASS actual RuntimeFeatures/config bindings, account refresh, 20 statistics-on cycles, in-flight close/accounting/late isolation
+PASS 65536 exact contributions, overflow no partial publish and retry recovery
+PASS editor save/restore -> shared WCDB -> input statistics; native write/SQL bodies are explicit doubles
+PASS chat record production checks: 24596 assertions; platform/host/SQL are doubles
+PASS edit boundary: prefix
+PASS edit boundary: transfer-quote
+PASS edit boundary: cross-chat
+PASS edit boundary: typed-text
+PASS edit boundary: validation
+PASS edit boundary: nested-xml
+PASS edit boundary: quote-chain
+PASS edit boundary: snapshot
+PASS edit boundary: cas-race
+PASS edit boundary: partition
+PASS edit boundary: account
+PASS edit boundary: notify
+PASS edit boundary: notify-failure
+PASS edit boundary: preview-journal
+PASS edit boundary: save-cycles
+PASS edit boundary: transfer-markup-capacity
+PASS edit boundary: cascade-conflict
+PASS edit boundary: journal-concurrency
+PASS edit boundary: in-flight-close
+PASS edit repair checks; native/SQL/observer bodies are doubles, XML uses independent parser; assertions=2466
+{
+  "source": "runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRepository.kt",
+  "sha256": "59b328f6a7d9090530744750e2fae49ca54851eb1d03b14f9afbcd45c16698f7",
+  "extracted_where": "username=? AND ?=(SELECT msgId FROM \"message_current\" WHERE talker=? ORDER BY createTime DESC,msgId DESC LIMIT 1) AND (content=? OR content=?)",
+  "production_bindings": [
+    "message.talker",
+    "message.msgId.toString()",
+    "message.talker",
+    "message.content",
+    "content"
+  ],
+  "cases": [
+    {
+      "case": "latest-old-preview",
+      "affected": 1,
+      "passed": true
+    },
+    {
+      "case": "already-native-updated-preview",
+      "affected": 1,
+      "passed": true
+    },
+    {
+      "case": "foreign-preview-content",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "newer-distinct-message",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "same-content-same-time-newer-id",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "larger-time-smaller-id",
+      "affected": 0,
+      "passed": true
+    },
+    {
+      "case": "older-time-larger-id",
+      "affected": 1,
+      "passed": true
+    }
+  ],
+  "boundary": "Python in-memory SQLite only; not WCDB, Android transaction, ART, UI or performance acceptance"
+}
+PASS extracted production preview SQL: 7 SQLite cases; not WCDB/ART
+PASS unchanged worktree inputs: 161 ; SHA256 manifest: /tmp/nice-notification-picker-repair-20261129/final-chat-records/work/input-sha256.json
+PASS current input/edit installers and explicit host/platform doubles; not ART/UI/SQLite/performance

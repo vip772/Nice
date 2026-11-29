@@ -51,7 +51,7 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
         }) requestedAppearance = appearance // A refused update remains retryable by the next config event.
     }
     private fun active() = !closed && feature.isActive
-    private fun start(application: Application) {
+    private fun start(application: Application, store: ChatRecordStore?) {
         feature.cache<String, Any>(this).put("state", this, S.STATE_BYTES)
         val loader = application.classLoader
         val footer = Class.forName(FOOTER, false, loader)
@@ -73,8 +73,7 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
             footer, Class.forName("androidx.recyclerview.widget.RecyclerView", false, loader), { bind(it) })
         feature.own(recovery)
         recovery.start()
-        if (statsEnabled) {
-            val store = ChatRecordStore(feature, loader)
+        if (store != null) {
             statistics = OutgoingStatistics(feature, store) { day, stats ->
                 main.post("statistics") {
                     if (snapshotDay != day || snapshot != stats) {
@@ -214,9 +213,12 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
         private const val MAX_INPUTS = 64
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            // Resolve cold database dependencies before owning any UI state that needs deferred
+            // main-thread cleanup. A readiness miss can then roll back completely into WAITING.
+            val store = if (feature.setting(S.STATISTICS)) ChatRecordStore(feature, application.classLoader) else null
             val runtime = InputHintRuntime(feature)
             feature.own(runtime)
-            runtime.start(application)
+            runtime.start(application, store)
             current = WeakReference(runtime)
         }
         @Volatile private var current = WeakReference<InputHintRuntime>(null)

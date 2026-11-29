@@ -13,6 +13,10 @@ fixtures = {
 public interface Cursor extends AutoCloseable {
     boolean moveToFirst(); boolean moveToNext(); boolean isNull(int index);
     String getString(int index); byte[] getBlob(int index); void close();
+    // Paging only reads text; unrelated analysis methods stay explicitly outside this double.
+    default int getColumnIndexOrThrow(String name) { throw new UnsupportedOperationException(name); }
+    default long getLong(int index) { throw new UnsupportedOperationException("numeric cursor outside paging fixture"); }
+    default int getInt(int index) { throw new UnsupportedOperationException("numeric cursor outside paging fixture"); }
 }''',
     'android/os/Bundle.java': '''package android.os;
 public class Bundle {
@@ -112,7 +116,12 @@ with tempfile.TemporaryDirectory(prefix='nice-contact-transport-') as tmp:
                                        'ContactDirectory.kt', 'ReceiverContactDirectoryTransport.kt')]
     kotlin.append(root / 'scripts/fixtures/contacts/ContactDirectoryTransportChecks.kt')
     stdlib = libs / 'kotlin-stdlib-2.4.0.jar'
-    subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, sorted(libs.glob('*.jar')))),
+    compiler = [libs / name for name in (
+        'kotlin-compiler-embeddable-2.4.0.jar', 'kotlin-stdlib-2.4.0.jar',
+        'kotlin-script-runtime-2.4.0.jar', 'kotlin-daemon-embeddable-2.4.0.jar',
+        'kotlin-reflect-1.6.10.jar', 'annotations-23.0.0.jar', 'kotlinx-coroutines-core-jvm-1.8.0.jar')]
+    assert all(path.is_file() for path in compiler), 'Pinned Kotlin compiler dependencies unavailable'
+    subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, compiler)),
                     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
                     '-jvm-target', '17', '-classpath', f'{tmp}:{stdlib}', '-d', tmp,
                     *map(str, kotlin)], check=True)

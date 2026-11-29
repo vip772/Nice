@@ -111,7 +111,11 @@ private fun codecChecks(host: HostContactPage) {
         { response -> response.putStringArrayList(P.LABEL_COUNTS, ArrayList(response.getStringArrayList("ids")!!.map { "01" })) },
         { response -> response.putStringArrayList(P.LABELS, ArrayList(response.getStringArrayList(P.LABELS)!! + "unclaimed")) },
     )
-    for ((index, mutation) in mutations.withIndex()) expect(page(transport(host, mutation)).code == P.FAILED, "malformed notification metadata $index rejected")
+    for ((index, mutation) in mutations.withIndex()) expect(page(transport(host, mutation)).let {
+        it.code == P.FAILED && it.failureStage == P.STAGE_RESPONSE
+    }, "malformed notification metadata $index rejected with a fixed validation stage")
+    expect(P.searchAliases("\u0000invalid", "\uD800", "usable") == listOf("usable"),
+        "malformed optional search aliases are discarded without changing valid aliases")
     val db = gp0.j1.storage.f
     db.accountOverride = "bob"
     expect(page(transport(host)).code == P.ACCOUNT_CHANGED, "host rejects stale expected account")
@@ -126,6 +130,12 @@ private fun codecChecks(host: HostContactPage) {
     expect(page(transport(host)).let { it.code == P.OK && it.contacts.all { row -> row.labels.isEmpty() } },
         "missing optional source label table preserves ordinary contacts")
     db.missingLabels = false
+    gp0.j1.DB.execute("UPDATE rcontact SET nickname=? WHERE username='friend'", " ".repeat(P.MAX_ALIAS_CHARS) + "later-name")
+    try {
+        val reply = page(transport(host), after = "frienc")
+        expect(reply.code == P.OK && reply.contacts.any { it.id == "friend" },
+            "optional alias becoming blank after bounding must not reject an otherwise valid contact page")
+    } finally { gp0.j1.DB.execute("UPDATE rcontact SET nickname='原昵称' WHERE username='friend'") }
     val unicodeName = "a".repeat(255) + "😀"
     gp0.j1.DB.execute("INSERT INTO rcontact VALUES(?,?,?,?,?,?,?,?)", "unicode-contact", "", unicodeName, "", "0", "1", "enc", "")
     try {
@@ -160,6 +170,11 @@ private fun controllerChecks(host: HostContactPage, cacheRoot: File): List<Payme
     db.failPage = true; directory.load(true)
     dispatch.until("failed refresh") { !directory.state.loading && directory.state.error.isNotEmpty() }
     expect(directory.state.contacts === complete && directory.state.verified, "same-account refresh failure retains complete visible rows")
+    expect(directory.state.error.contains("会话查询"), "host query failure reaches the page as a fixed stage without contact or exception text")
+    var selectionVerified: Boolean? = null
+    directory.verifySelection { selectionVerified = it }
+    dispatch.until("fresh identity before saving retained rows") { selectionVerified != null }
+    expect(selectionVerified == true, "same-account retained rows pass fresh host validation despite refresh error")
     expect(store.read("alice")?.contacts == complete, "refresh failure preserves complete disk snapshot")
     db.failPage = false
 

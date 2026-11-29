@@ -1,0 +1,76 @@
+{
+  "base_head": "b73d90f28aee10b5adb16d4b3df710ecd13316ee",
+  "remote_dev_head_checked_before_commit": "b73d90f28aee10b5adb16d4b3df710ecd13316ee",
+  "final_versionName": "1.0.135",
+  "final_versionCode": 144,
+  "build_file_identical_to_base": true,
+  "version_only_reconstruction_matches_original_verification_hash": true,
+  "original_verification_inputs": 1499,
+  "unchanged_input_count": 1498,
+  "allowed_input_changes": {
+    "app/build.gradle.kts": {
+      "verified": "502fe146464d3bedf0c04b943c67c33a2050a3155fc44147cc8999c4df3ee4d7",
+      "delivery": "0afd3bfa16bfe6588656425698a3a024e024cbcbf4d216bcc582849c52af45a4"
+    }
+  },
+  "production_and_regression_manifest_counts": {
+    "sdk": 843,
+    "runtime": 161,
+    "contacts": 126
+  },
+  "all_production_and_regression_hashes_match": true,
+  "historical_archive_changes": {
+    "REVIEW.md": "Current delivery/version/authorization preface and evidence formatting note changed; original results and verification logs preserved",
+    "native/kernel.smali.txt": "Removed one redundant final LF; original byte count and SHA256 remain in results.json; append one LF to reconstruct",
+    "native/readiness.smali.txt": "Removed one redundant final LF; original byte count and SHA256 remain in results.json; append one LF to reconstruct",
+    "native/storage.smali.txt": "Removed one redundant final LF; original byte count and SHA256 remain in results.json; append one LF to reconstruct"
+  },
+  "diff_check_exit": 0,
+  "staged_before_commit": false,
+  "checks_rerun": false,
+  "documentation_sha256": {
+    "README.md": "e060c1b83f77b4ae1a72cdcab9c9b23d00f986e8f87b96ef3f34ce79da473681",
+    "docs/CHAT_RECORDS.md": "bf7ee0d43d33407ae4f4fef453923c12d5f7c6005dfd52dac09feb6077a7bf57",
+    "docs/CUSTOM_NOTIFICATION.md": "6046cfa470cb5b7fd1abe0656648300b577372f3b85be298bc1b609c996de010",
+    "docs/evidence/notification-picker-repair-136/REVIEW.md": "ae23a2de83370646e234073952c45ad62d13d5579f3c27ab1841cecf2c042bd5",
+    "docs/evidence/notification-picker-repair-136/PUSH_DELIVERY.md": "67e0a7a6afef214fe7d91a3f97dcef2d6843f5c4cbff2f1f0c673e67c8f2285d"
+  },
+  "archive_sha256": {
+    "PUSH_DELIVERY.md": "67e0a7a6afef214fe7d91a3f97dcef2d6843f5c4cbff2f1f0c673e67c8f2285d",
+    "REVIEW.md": "ae23a2de83370646e234073952c45ad62d13d5579f3c27ab1841cecf2c042bd5",
+    "checks/dependencies.json": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e",
+    "checks/edit-sql.json": "873ce6bcc299f4197239ea4ebf56430fea89abbea7e42897c12602e503ddcd43",
+    "checks/notification-contacts.json": "e16c3400562f4b1db34e6ebad2c56b1bba9c6e690548734d02609ae9fe98dd5d",
+    "checks/sdk.json": "270b532cc789d9f45317c18e4106375a75da361988f29526b047e2c3eb568fa0",
+    "failures/alias-baseline-exit.json": "85c76c5876a38f5d7ad72bdc09ec32c0eb97601cf8841e3fed2fdcc8ca018c73",
+    "failures/alias-baseline.log": "d3e69bc7cfbf83323575e77593aaa4b6152dbe0f4768d5a59d959c26b525a434",
+    "failures/input-baseline-exit.json": "a85f83d8f814633a8b2465f072488e129c75fa78461b9eaefa290e3e45d2f4ba",
+    "failures/input-baseline.log": "4dfb96022d5640cf1bb1706c70aaf4ae29bb4ee647c8f3c1c0a923fc72467f19",
+    "failures/input-incomplete-sdk-exit.json": "6f16014466b2199abf192b211a909d202e2919731af5988d4bb69afacf8f68a8",
+    "failures/input-incomplete-sdk.log": "352efd68acbf37b48b93114408d062b40e6e64370655dace198cd4a7d3264534",
+    "failures/payment-compiler-classpath.log": "e1b66e9b45801769d5bb74a0e97b6d16c661ddc9ee0ca73d53a27c6c0312697d",
+    "failures/payment-cursor-fixture.log": "fb366977762d5202b0f27ca2e2effcce9460a8bed0858f0cac53ca7dfe433995",
+    "inputs.json": "99edf38a099a9834196f7e3e1f1110a7e46b25af1eeffcc2b0071359c684d042",
+    "logs/contact-transport.log": "e442d960bf368a83db1149a4b928a69e9b8360b4dc747942b9df8b393bb57dde",
+    "logs/host-startup.log": "32d464ec196f55c8df9dabccedfcfe2a83e9187924dd48b0b53c0da00b204e67",
+    "logs/input-edit-installers.log": "8da8f62d11984c88d93691f0373d215e1732dd983b3a3c85be09e397dbff2ca5",
+    "logs/notification-contacts.log": "30d1c76a04a1ed3290d051df164af8263b37e868df0821bb735c5a56a5f59597",
+    "logs/project.log": "eff916c7cadc40b3ddefa97dc212d70f22770ed9d91f51f0c4350777769f0ac7",
+    "logs/sdk.log": "ff9f01d54425dd5ab5480f77f417e1e1f08d17e3cc23af1256b05c121626917f",
+    "native/kernel.smali.txt": "b451e0974141e11a4415305f4e2bd8b488bee8d649f8bf4179f9c5d90d570453",
+    "native/lookup-not-found.txt": "21387b0ed929ad4330bf15e46f1da7d742415fb14389b5e131486cfee1cb1e89",
+    "native/readiness.smali.txt": "888e81f5a2cfcff170dcde4e90c8aa324ee1b6600cbd4c15e5e3e5821cc93d6e",
+    "native/signatures.txt": "90da33394921f6ae4b9e392f53a8d9abfceddf0d7da0062b7418784501d3e3b6",
+    "native/storage.smali.txt": "10c51807983800b5f07ed7b2f5918d714ef90197e5a527ade88d0ef2cc9aeeed",
+    "results.json": "b682fb1681a7b5568ab4f94f250b12144e95e45199a015d0212a4e44848bbb6b",
+    "runtime-inputs.json": "fb48e3080d5283834fa78001636a7f3fdfabea9bce698801250a9f5f8d6620d6",
+    "sdk-inputs.json": "2e78be715affd59574a480a0adb55471f81f2e604c787bcf7bfc67d79bf9b54a"
+  },
+  "boundaries": [
+    "Original contact data branch is not uniquely identified by provided logs",
+    "yu0 exact class requires matching 1.0.135/b73 R8 mapping; available historical mapping does not match",
+    "31620ms covers the whole feature initialization; no per-feature attribution",
+    "JVM platform/host/SQL doubles, local synthetic SQLite, real Android SDK/API102/Compose type checks only",
+    "Android/R8, ART, Binder, real UI/contacts/notifications and long-term performance pending"
+  ]
+}

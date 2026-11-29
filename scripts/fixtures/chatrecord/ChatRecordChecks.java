@@ -496,8 +496,44 @@ public final class ChatRecordChecks {
         }
         System.out.println("PASS editor save/restore -> shared WCDB -> input statistics; native write/SQL bodies are explicit doubles");
     }
+    static void inputHintStartup() throws Exception {
+        for (int round = 0; round < 20; round++) {
+            reset();
+            try (Session s = new Session()) {
+                var waiting = new com.nice.mm.core.host.HostNotReadyException();
+                HostDirectory.identityFailure = waiting;
+                s.set(HINT, true);
+                check("WAITING".equals(s.registry.states().get(HINT)), "Database-not-ready before input UI ownership must remain WAITING: " + s.registry.states() + s.errors);
+                check(s.errors.isEmpty(), "Expected input startup wait produces no lifecycle error");
+                check(FloatingInstallerChecks.hooks.isEmpty() && s.app.callbacks() == 0 && Handler.pending() == 0,
+                        "Waiting does not install hooks, retain callbacks or require asynchronous UI rollback");
+                for (String n : List.of("handles", "ownedHandles", "capabilityLeases"))
+                    check(((ResourceBudget) field(s.services, n)).used() == 0, "Waiting returns all " + n);
+                HostDirectory.identityFailure = null;
+                s.registry.apply(s.values, 3180); s.settle(); s.healthy(HINT);
+                s.set(HINT, false);
+                HostDirectory.identityFailure = waiting;
+                s.values.put(InputHintSettings.STATISTICS.id(), false);
+                s.set(HINT, true); s.healthy(HINT);
+                check(field(s.owner(HINT), "statistics") == null, "Statistics-off hint never requires the database");
+                s.set(HINT, false);
+            } finally { HostDirectory.identityFailure = null; }
+        }
+        reset();
+        try (Session s = new Session()) {
+            var failure = new IllegalStateException("fixture ordinary identity failure");
+            HostDirectory.identityFailure = failure;
+            s.set(HINT, true);
+            check("FAILED".equals(s.registry.states().get(HINT)) && s.errors.contains(failure),
+                    "Ordinary identity error remains FAILED and keeps exact error identity");
+            HostDirectory.identityFailure = null; s.errors.clear();
+            s.registry.apply(s.values, 3180); s.settle(); s.healthy(HINT);
+        } finally { HostDirectory.identityFailure = null; }
+        System.out.println("PASS 20 real input-installer cold waits/recovery/statistics-off cycles, zero resource residue; ordinary identity failure remains visible");
+    }
     public static void main(String[] args) throws Throwable {
-        hintAndStatistics(); colorOnlyReload(); edits(); menus(); lifecycles(); rollbackAndLimits(); sharedConsumers(); configurationAndGeneration(); statisticsCapacity(); editStatisticsNotifications();
+        if (args.length > 0 && args[0].equals("input-startup")) { inputHintStartup(); return; }
+        inputHintStartup(); hintAndStatistics(); colorOnlyReload(); edits(); menus(); lifecycles(); rollbackAndLimits(); sharedConsumers(); configurationAndGeneration(); statisticsCapacity(); editStatisticsNotifications();
         System.out.println("PASS chat record production checks: " + assertions + " assertions; platform/host/SQL are doubles");
     }
 }

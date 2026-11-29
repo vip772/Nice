@@ -15,6 +15,8 @@
 
 所有名单、文本和附件都有明确容量拒绝；不静默截断已保存规则。具体上限和资源推导见[接入审查](evidence/custom-notification-port-20261129/REVIEW.md)。
 
+本次 1.0.135（144）同版本修复，修正可选搜索别名截取后成为空白导致整页失败的路径。同账户刷新失败时，可选择已读取并校验的会话，保存前再异步核验微信当前账户；账户、名单或连接变化、校验超时及退出页面均不保存旧选择。部分名单不会写成完整缓存。失败提示增加固定的查询／账户／返回数据阶段，便于继续定位实际数据条件；代码回归和实机证据限制见[本轮修复审查](evidence/notification-picker-repair-136/REVIEW.md)。
+
 ## 运行链和独立性
 
 统一配置 → 宿主配置通知 → `HostRuntime.refresh` → `FeatureRegistry.apply` → `RuntimeFeatures` → `CustomNotificationFeature` → `CustomNotificationRuntime`。

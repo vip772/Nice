@@ -1,0 +1,30 @@
+# file_id=0 method_idx=40740 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lgp0/j1;->a()Z"
+.method public static a()Z
+    .registers 3
+
+    invoke-static {}, Lcom/tencent/mm/sdk/platformtools/a3;->o()Z
+    move-result v0
+    const/4 v1, 0x0
+    if-nez v0, :label_0008
+    return v1
+    :label_0008
+    invoke-static {}, Lgp0/j1;->j()Lgp0/j1;
+    move-result-object v0
+    iget-object v0, v0, Lgp0/j1;->e:Lgp0/m;
+    if-eqz v0, :label_0021
+    invoke-virtual {v0}, Lgp0/m;->o()Z
+    move-result v2
+    if-eqz v2, :label_0021
+    iget-boolean v0, v0, Lgp0/m;->p:Z
+    const/4 v2, 0x1
+    if-ne v0, v2, :label_001d
+    move v0, v2
+    goto :label_001e
+    :label_001d
+    move v0, v1
+    :label_001e
+    if-eqz v0, :label_0021
+    move v1, v2
+    :label_0021
+    return v1
+.end method

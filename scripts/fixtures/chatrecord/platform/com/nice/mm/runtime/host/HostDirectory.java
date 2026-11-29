@@ -6,15 +6,16 @@ public final class HostDirectory implements AutoCloseable {
     public static com.nice.mm.runtime.ChatRecordDb db = com.nice.mm.runtime.ChatRecordDb.forAccount(currentAccount);
     public static com.tencent.wcdb.database.SQLiteDatabase writer = writer(currentAccount);
     public static Runnable writerLookup;
+    public static RuntimeException identityFailure;
     private static com.tencent.wcdb.database.SQLiteDatabase writer(String account) {
         var result = new com.tencent.wcdb.database.SQLiteDatabase(); result.fixtureAccount = account; return result;
     }
     public static void switchAccount(String account) {
         currentAccount = account; db = com.nice.mm.runtime.ChatRecordDb.forAccount(account); writer = writer(account);
     }
-    public static void reset() { writerLookup = null; switchAccount("fixture-account"); }
+    public static void reset() { writerLookup = null; identityFailure = null; switchAccount("fixture-account"); }
     public String account() { return currentAccount; }
-    public Object databaseIdentity() { return db; }
+    public Object databaseIdentity() { if (identityFailure != null) throw identityFailure; return db; }
     public Object writeDatabaseIdentity() {
         var captured = writer;
         Runnable action = writerLookup; writerLookup = null;

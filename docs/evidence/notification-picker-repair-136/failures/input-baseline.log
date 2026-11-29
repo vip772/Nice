@@ -1,0 +1,35 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:108:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt:209:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:921:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:523:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:526:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: /root/Nice/scripts/fixtures/chatrecord/ChatRecordChecks.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Exception in thread "main" java.lang.AssertionError: Database-not-ready before input UI ownership must remain WAITING: {input_hint=FAILED, edit_message=DISABLED}[com.nice.mm.core.host.HostNotReadyException: Host database is not ready]
+	at com.nice.mm.runtime.ChatRecordChecks.check(ChatRecordChecks.java:30)
+	at com.nice.mm.runtime.ChatRecordChecks.inputHintStartup(ChatRecordChecks.java:506)
+	at com.nice.mm.runtime.ChatRecordChecks.main(ChatRecordChecks.java:535)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_chat_records.py", line 95, in <module>
+    run(args.sdk, args.work, args.repair_case, args.input_startup_only)
+  File "/root/Nice/scripts/check_chat_records.py", line 74, in run
+    subprocess.run(['java', '-ea', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-notification-picker-repair-20261129/input-baseline-02/work/files', '-cp', '/tmp/nice-notification-picker-repair-20261129/input-baseline-02/work/platform:/tmp/nice-notification-picker-repair-20261129/input-baseline-02/work/tests:/tmp/nice-notification-picker-repair-20261129/input-baseline-02/work/current:/tmp/nice-cn-delivery-20261129/accepted-04/sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.ChatRecordChecks', 'input-startup']' returned non-zero exit status 1.

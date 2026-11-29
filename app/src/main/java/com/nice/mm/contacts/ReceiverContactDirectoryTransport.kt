@@ -36,7 +36,7 @@ internal class ReceiverContactDirectoryTransport(
                 val page = try {
                     decode(code, data)
                 } catch (_: RuntimeException) {
-                    DirectoryPage(Limits.FAILED)
+                    invalidPage()
                 }
                 callback(page)
             }
@@ -50,50 +50,57 @@ internal class ReceiverContactDirectoryTransport(
         })
     }
 
+    private fun invalidPage() = DirectoryPage(Limits.FAILED,
+        failureStage = if (notification) Limits.STAGE_RESPONSE else 0)
+
     private fun decode(code: Int, data: Bundle?): DirectoryPage {
-        if (code != Limits.OK) return DirectoryPage(code)
-        if (data == null || data.getInt("version") != version) return DirectoryPage(Limits.FAILED)
-        val ids = data.getStringArrayList("ids") ?: return DirectoryPage(Limits.FAILED)
-        val names = data.getStringArrayList("names") ?: return DirectoryPage(Limits.FAILED)
-        val avatars = data.getStringArrayList("avatars") ?: return DirectoryPage(Limits.FAILED)
+        if (code != Limits.OK) {
+            val stage = if (notification && data?.getInt("version") == version)
+                data.getInt(Limits.FAILURE_STAGE).takeIf { it in Limits.STAGE_QUERY..Limits.STAGE_BUSY } ?: 0 else 0
+            return DirectoryPage(code, failureStage = stage)
+        }
+        if (data == null || data.getInt("version") != version) return invalidPage()
+        val ids = data.getStringArrayList("ids") ?: return invalidPage()
+        val names = data.getStringArrayList("names") ?: return invalidPage()
+        val avatars = data.getStringArrayList("avatars") ?: return invalidPage()
         if (ids.size > Limits.MAX_PAGE_ITEMS || ids.size != names.size || ids.size != avatars.size)
-            return DirectoryPage(Limits.FAILED)
+            return invalidPage()
         val aliases = if (notification) data.getStringArrayList(Limits.SEARCH_ALIASES)
-            ?: return DirectoryPage(Limits.FAILED) else null
+            ?: return invalidPage() else null
         val officials = if (notification) data.getStringArrayList(Limits.OFFICIALS)
-            ?: return DirectoryPage(Limits.FAILED) else null
+            ?: return invalidPage() else null
         if (notification && (aliases?.size != ids.size * Limits.MAX_SEARCH_ALIASES || officials?.size != ids.size ||
                 aliases.any { !Limits.validSearchAlias(it) } || officials.any { it != "0" && it != "1" }))
-            return DirectoryPage(Limits.FAILED)
+            return invalidPage()
         val labels = if (notification) data.getStringArrayList(Limits.LABELS)
-            ?: return DirectoryPage(Limits.FAILED) else null
+            ?: return invalidPage() else null
         val labelCounts = if (notification) data.getStringArrayList(Limits.LABEL_COUNTS)
-            ?: return DirectoryPage(Limits.FAILED) else null
+            ?: return invalidPage() else null
         if (notification && (labelCounts?.size != ids.size || labels.orEmpty().any { !Limits.validLabel(it) }))
-            return DirectoryPage(Limits.FAILED)
+            return invalidPage()
         var bytes = 4096
         var labelOffset = 0
         val contacts = ids.indices.map { index ->
             val aliasSlots = aliases?.subList(index * Limits.MAX_SEARCH_ALIASES,
                 (index + 1) * Limits.MAX_SEARCH_ALIASES).orEmpty()
             val searchAliases = aliasSlots.takeWhile { it.isNotEmpty() }
-            if (aliasSlots.drop(searchAliases.size).any { it.isNotEmpty() }) return DirectoryPage(Limits.FAILED)
+            if (aliasSlots.drop(searchAliases.size).any { it.isNotEmpty() }) return invalidPage()
             val labelCount = if (notification) {
-                val encoded = labelCounts?.get(index) ?: return DirectoryPage(Limits.FAILED)
-                val count = encoded.toIntOrNull() ?: return DirectoryPage(Limits.FAILED)
+                val encoded = labelCounts?.get(index) ?: return invalidPage()
+                val count = encoded.toIntOrNull() ?: return invalidPage()
                 if (count !in 0..Limits.MAX_LABELS || count.toString() != encoded ||
-                    labelOffset + count > requireNotNull(labels).size) return DirectoryPage(Limits.FAILED)
+                    labelOffset + count > requireNotNull(labels).size) return invalidPage()
                 count
             } else 0
             val rowLabels = labels?.subList(labelOffset, labelOffset + labelCount)?.toList().orEmpty()
             labelOffset += labelCount
             val contact = PaymentContact(ids[index], names[index], avatars[index], searchAliases, officials?.get(index) == "1", rowLabels)
-            if (!ContactSnapshotStore.validRow(contact)) return DirectoryPage(Limits.FAILED)
+            if (!ContactSnapshotStore.validRow(contact)) return invalidPage()
             bytes += if (notification) Limits.notificationRowBytes(contact.id, contact.name, contact.avatar, searchAliases, rowLabels)
                 else Limits.parcelRowBytes(contact.id, contact.name, contact.avatar)
             contact
         }
-        if (bytes > Limits.MAX_PAGE_BYTES || notification && labelOffset != labels?.size) return DirectoryPage(Limits.FAILED)
+        if (bytes > Limits.MAX_PAGE_BYTES || notification && labelOffset != labels?.size) return invalidPage()
         return DirectoryPage(code, data.getString("account").orEmpty(), contacts,
             data.getBoolean("more"), data.getString("next").orEmpty())
     }

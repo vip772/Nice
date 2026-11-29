@@ -38,6 +38,7 @@ public final class HostContactPage implements AutoCloseable {
         try {
             owner.submit(() -> {
                 if (closed.get()) return;
+                int stage = ContactDirectoryProtocol.STAGE_ACCOUNT;
                 try {
                     if (directory == null) directory = new HostDirectory(loader);
                     if (closed.get()) { directory.close(); return; }
@@ -49,7 +50,9 @@ public final class HostContactPage implements AutoCloseable {
                         reply.send(ContactDirectoryProtocol.ACCOUNT_CHANGED, null);
                         return;
                     }
+                    stage = ContactDirectoryProtocol.STAGE_QUERY;
                     HostDirectory.ContactPage page = identityOnly ? null : directory.contactsAfter(after, notification);
+                    stage = ContactDirectoryProtocol.STAGE_ACCOUNT;
                     if (closed.get()) return;
                     if (!account.equals(directory.account()) || database != directory.databaseIdentity()) {
                         reply.send(ContactDirectoryProtocol.ACCOUNT_CHANGED, null);
@@ -73,10 +76,22 @@ public final class HostContactPage implements AutoCloseable {
                     }
                     reply.send(ContactDirectoryProtocol.OK, result);
                 } catch (Exception failure) {
-                    if (!closed.get()) reply.send(ContactDirectoryProtocol.FAILED, null);
+                    if (!closed.get()) fail(reply, notification, version, stage);
                 }
             });
-        } catch (RuntimeException rejected) { reply.send(ContactDirectoryProtocol.FAILED, null); }
+        } catch (RuntimeException rejected) {
+            fail(reply, notification, version, ContactDirectoryProtocol.STAGE_BUSY);
+        }
+    }
+
+    private static void fail(ResultReceiver reply, boolean notification, int version, int stage) {
+        Bundle result = null;
+        if (notification) {
+            result = new Bundle();
+            result.putInt("version", version);
+            result.putInt(ContactDirectoryProtocol.FAILURE_STAGE, stage);
+        }
+        reply.send(ContactDirectoryProtocol.FAILED, result);
     }
 
     @Override public void close() {

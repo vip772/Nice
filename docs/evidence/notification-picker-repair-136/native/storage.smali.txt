@@ -1,0 +1,14 @@
+# file_id=0 method_idx=40763 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lgp0/j1;->x()Lgp0/b0;"
+.method public static x()Lgp0/b0;
+    .registers 2
+
+    invoke-static {}, Lgp0/j1;->j()Lgp0/j1;
+    move-result-object v0
+    iget-object v0, v0, Lgp0/j1;->d:Lgp0/b0;
+    const-string v1, "mCoreStorage not initialized!"
+    invoke-static {v1, v0}, Lb96/a;->c(Ljava/lang/String;Ljava/lang/Object;)V
+    invoke-static {}, Lgp0/j1;->j()Lgp0/j1;
+    move-result-object v0
+    iget-object v0, v0, Lgp0/j1;->d:Lgp0/b0;
+    return-object v0
+.end method

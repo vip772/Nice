@@ -1,0 +1,237 @@
+{
+  "status": "PASS local source and targeted regressions; device acceptance pending",
+  "base_head": "b73d90f28aee10b5adb16d4b3df710ecd13316ee",
+  "branch": "dev",
+  "versionName": "1.0.136",
+  "versionCode": 145,
+  "checks": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exitCode": 0,
+      "seconds": 273.42,
+      "scope_note": "Only the separately executed contact-transport test harness was corrected after project checks; all project production/test inputs otherwise match."
+    },
+    {
+      "name": "contact-transport",
+      "command": [
+        "python3",
+        "scripts/check_contact_transport.py"
+      ],
+      "exitCode": 0,
+      "seconds": 28.45
+    },
+    {
+      "name": "host-startup",
+      "command": [
+        "python3",
+        "scripts/check_host_database_startup.py"
+      ],
+      "exitCode": 0,
+      "seconds": 11.62
+    },
+    {
+      "name": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--classes-dir",
+        "/tmp/nice-notification-picker-repair-20261129/final-sdk/classes",
+        "--report-dir",
+        "/tmp/nice-notification-picker-repair-20261129/final-sdk/report"
+      ],
+      "exitCode": 0,
+      "seconds": 331.63
+    },
+    {
+      "name": "notification-contacts",
+      "command": [
+        "python3",
+        "scripts/check_custom_notification_contacts.py",
+        "--output",
+        "/tmp/nice-notification-picker-repair-20261129/contact-current-01/result.json"
+      ],
+      "exitCode": 0,
+      "seconds": 70.36
+    },
+    {
+      "name": "input-edit-installers",
+      "command": [
+        "python3",
+        "scripts/check_chat_records.py",
+        "--sdk",
+        "/tmp/nice-notification-picker-repair-20261129/final-sdk/classes",
+        "--work",
+        "/tmp/nice-notification-picker-repair-20261129/final-chat-records/work"
+      ],
+      "exitCode": 0,
+      "seconds": 152.48
+    }
+  ],
+  "input_consistency": {
+    "final_source_and_check_files": 1499,
+    "directory_before_equals_after": true,
+    "sdk_files": 843,
+    "contacts_files": 126,
+    "runtime_files": 161,
+    "all_recorded_hashes_match_current": true,
+    "project_after_check_differences": [
+      "scripts/check_contact_transport.py"
+    ],
+    "project_difference_reason": "Cursor fixture signatures and pinned compiler dependencies; script is not executed by check_project.py"
+  },
+  "budget": {
+    "cache_bytes": 535396352,
+    "max_cache_bytes": 535822336,
+    "cache_entries": 21863,
+    "task_slots": 72,
+    "changed": false,
+    "ram_measurement": false
+  },
+  "known_fixed_defects": [
+    "optional contact alias becoming blank after truncation rejected page",
+    "input statistics dependency failure after UI ownership cannot complete immediate rollback into WAITING"
+  ],
+  "evidence_limits": [
+    "Original contact data branch is not uniquely identified by provided logs",
+    "yu0 exact class requires matching 1.0.135/b73 R8 mapping; available historical mapping does not match",
+    "31620ms covers the whole feature initialization; no per-feature attribution",
+    "JVM platform/host/SQL doubles, local synthetic SQLite, real Android SDK/API102/Compose type checks only",
+    "Android/R8, ART, Binder, real UI/contacts/notifications and long-term performance pending"
+  ],
+  "git": {
+    "staged": false,
+    "committed": false,
+    "pushed": false
+  },
+  "gradle": false,
+  "apk": false,
+  "phone_operations": false,
+  "ci_tracking": false,
+  "files": {
+    "checks/dependencies.json": {
+      "bytes": 16429,
+      "sha256": "4a5dec48e2a58cab6cf42280beb9d9b433d7201f298b60b2f6297ef845b63e6e"
+    },
+    "checks/edit-sql.json": {
+      "bytes": 1298,
+      "sha256": "873ce6bcc299f4197239ea4ebf56430fea89abbea7e42897c12602e503ddcd43"
+    },
+    "checks/notification-contacts.json": {
+      "bytes": 20713,
+      "sha256": "e16c3400562f4b1db34e6ebad2c56b1bba9c6e690548734d02609ae9fe98dd5d"
+    },
+    "checks/sdk.json": {
+      "bytes": 374,
+      "sha256": "270b532cc789d9f45317c18e4106375a75da361988f29526b047e2c3eb568fa0"
+    },
+    "failures/alias-baseline-exit.json": {
+      "bytes": 146,
+      "sha256": "85c76c5876a38f5d7ad72bdc09ec32c0eb97601cf8841e3fed2fdcc8ca018c73"
+    },
+    "failures/alias-baseline.log": {
+      "bytes": 1310,
+      "sha256": "d3e69bc7cfbf83323575e77593aaa4b6152dbe0f4768d5a59d959c26b525a434"
+    },
+    "failures/input-baseline-exit.json": {
+      "bytes": 394,
+      "sha256": "a85f83d8f814633a8b2465f072488e129c75fa78461b9eaefa290e3e45d2f4ba"
+    },
+    "failures/input-baseline.log": {
+      "bytes": 3835,
+      "sha256": "4dfb96022d5640cf1bb1706c70aaf4ae29bb4ee647c8f3c1c0a923fc72467f19"
+    },
+    "failures/input-incomplete-sdk-exit.json": {
+      "bytes": 394,
+      "sha256": "6f16014466b2199abf192b211a909d202e2919731af5988d4bb69afacf8f68a8"
+    },
+    "failures/input-incomplete-sdk.log": {
+      "bytes": 40688,
+      "sha256": "352efd68acbf37b48b93114408d062b40e6e64370655dace198cd4a7d3264534"
+    },
+    "failures/payment-compiler-classpath.log": {
+      "bytes": 3689,
+      "sha256": "e1b66e9b45801769d5bb74a0e97b6d16c661ddc9ee0ca73d53a27c6c0312697d"
+    },
+    "failures/payment-cursor-fixture.log": {
+      "bytes": 14950,
+      "sha256": "fb366977762d5202b0f27ca2e2effcce9460a8bed0858f0cac53ca7dfe433995"
+    },
+    "inputs.json": {
+      "bytes": 202903,
+      "sha256": "99edf38a099a9834196f7e3e1f1110a7e46b25af1eeffcc2b0071359c684d042"
+    },
+    "logs/contact-transport.log": {
+      "bytes": 643,
+      "sha256": "e442d960bf368a83db1149a4b928a69e9b8360b4dc747942b9df8b393bb57dde"
+    },
+    "logs/host-startup.log": {
+      "bytes": 1486,
+      "sha256": "32d464ec196f55c8df9dabccedfcfe2a83e9187924dd48b0b53c0da00b204e67"
+    },
+    "logs/input-edit-installers.log": {
+      "bytes": 5417,
+      "sha256": "8da8f62d11984c88d93691f0373d215e1732dd983b3a3c85be09e397dbff2ca5"
+    },
+    "logs/notification-contacts.log": {
+      "bytes": 22076,
+      "sha256": "30d1c76a04a1ed3290d051df164af8263b37e868df0821bb735c5a56a5f59597"
+    },
+    "logs/project.log": {
+      "bytes": 35282,
+      "sha256": "eff916c7cadc40b3ddefa97dc212d70f22770ed9d91f51f0c4350777769f0ac7"
+    },
+    "logs/sdk.log": {
+      "bytes": 49126,
+      "sha256": "ff9f01d54425dd5ab5480f77f417e1e1f08d17e3cc23af1256b05c121626917f"
+    },
+    "native/kernel.smali.txt": {
+      "bytes": 439,
+      "sha256": "965d562da3cd77756268ef4696092bc4adeecd627f951223ebc4514c34381407"
+    },
+    "native/lookup-not-found.txt": {
+      "bytes": 81,
+      "sha256": "21387b0ed929ad4330bf15e46f1da7d742415fb14389b5e131486cfee1cb1e89"
+    },
+    "native/readiness.smali.txt": {
+      "bytes": 814,
+      "sha256": "de0024a50b73b2436c992c72567ff3efcd1f1190e818e1131f1517ab1dd39ff6"
+    },
+    "native/signatures.txt": {
+      "bytes": 246,
+      "sha256": "90da33394921f6ae4b9e392f53a8d9abfceddf0d7da0062b7418784501d3e3b6"
+    },
+    "native/storage.smali.txt": {
+      "bytes": 576,
+      "sha256": "bc7d9edbea76b292e05aca672ab8ca25d65b5db858d3cafeba31565e1ca1ed07"
+    },
+    "runtime-inputs.json": {
+      "bytes": 22830,
+      "sha256": "fb48e3080d5283834fa78001636a7f3fdfabea9bce698801250a9f5f8d6620d6"
+    },
+    "sdk-inputs.json": {
+      "bytes": 120957,
+      "sha256": "2e78be715affd59574a480a0adb55471f81f2e604c787bcf7bfc67d79bf9b54a"
+    },
+    "REVIEW.md": {
+      "bytes": 9781,
+      "sha256": "b73fe479287ea28e1447dbe766427739d0bd0808ad17921482ff0a6b37ed7063"
+    }
+  },
+  "delivery_audit": {
+    "diff_check_exit": 0,
+    "index_empty": true,
+    "head_unchanged": true,
+    "archive_files_verified": 26,
+    "final_inputs_verified": 1499,
+    "documentation_sha256": {
+      "README.md": "37596b9071c335dc57199578fdf04f0ad6bc71c31f233aa6ca66c4104bc599dd",
+      "docs/CHAT_RECORDS.md": "bc1e62d16c732de16ce7ec032b5382656ccb0828fae75179d9e95ceae007f1bf",
+      "docs/CUSTOM_NOTIFICATION.md": "d8e918f0d74d2dc064345e8bb14029a8a648d46bb22bb352dc25cd24fdb692c8",
+      "docs/evidence/notification-picker-repair-136/REVIEW.md": "b73fe479287ea28e1447dbe766427739d0bd0808ad17921482ff0a6b37ed7063"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:351: error: cannot find symbol
+            int talker = cursor.getColumnIndexOrThrow("talker"), title = cursor.getColumnIndexOrThrow("title");
+                               ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:351: error: cannot find symbol
+            int talker = cursor.getColumnIndexOrThrow("talker"), title = cursor.getColumnIndexOrThrow("title");
+                                                                               ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:380: error: cannot find symbol
+            int talker = cursor.getColumnIndexOrThrow("talker"), title = cursor.getColumnIndexOrThrow("title");
+                               ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:380: error: cannot find symbol
+            int talker = cursor.getColumnIndexOrThrow("talker"), title = cursor.getColumnIndexOrThrow("title");
+                                                                               ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:414: error: cannot find symbol
+                int index = cursor.getColumnIndexOrThrow(name);
+                                  ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:415: error: cannot find symbol
+                row.put(name, cursor.isNull(index) ? 0L : cursor.getLong(index));
+                                                                ^
+  symbol:   method getLong(int)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:435: error: cannot find symbol
+            int senderIndex = cursor.getColumnIndexOrThrow("sender");
+                                    ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:436: error: cannot find symbol
+            int countIndex = cursor.getColumnIndexOrThrow("cnt");
+                                   ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:440: error: cannot find symbol
+                rows.add(java.util.Map.of("sender", id, "count", Math.max(0, cursor.getInt(countIndex))));
+                                                                                   ^
+  symbol:   method getInt(int)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:459: error: cannot find symbol
+            int content = cursor.getColumnIndexOrThrow("content");
+                                ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:460: error: cannot find symbol
+            int type = cursor.getColumnIndexOrThrow("type");
+                             ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:461: error: cannot find symbol
+            int time = cursor.getColumnIndexOrThrow("createTime");
+                             ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:462: error: cannot find symbol
+            int sent = cursor.getColumnIndexOrThrow("isSend");
+                             ^
+  symbol:   method getColumnIndexOrThrow(String)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:467: error: cannot find symbol
+                rows.add(java.util.Map.of("content", text, "type", cursor.getInt(type),
+                                                                         ^
+  symbol:   method getInt(int)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:468: error: cannot find symbol
+                        "time", cursor.getLong(time), "sent", cursor.getInt(sent)));
+                                      ^
+  symbol:   method getLong(int)
+  location: variable cursor of type Cursor
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:468: error: cannot find symbol
+                        "time", cursor.getLong(time), "sent", cursor.getInt(sent)));
+                                                                    ^
+  symbol:   method getInt(int)
+  location: variable cursor of type Cursor
+16 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_contact_transport.py", line 109, in <module>
+    subprocess.run(['javac', '--release', '17', '-d', tmp, *map(str, sources)], check=True)
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-d', '/tmp/nice-contact-transport-smh0cfvo', '/tmp/nice-contact-transport-smh0cfvo/android/database/Cursor.java', '/tmp/nice-contact-transport-smh0cfvo/android/os/Bundle.java', '/tmp/nice-contact-transport-smh0cfvo/android/os/ResultReceiver.java', '/tmp/nice-contact-transport-smh0cfvo/com/nice/mm/runtime/config/ReceiverTransport.java', '/tmp/nice-contact-transport-smh0cfvo/com/nice/mm/runtime/host/HostEnvironment.java', '/tmp/nice-contact-transport-smh0cfvo/b41/u1.java', '/tmp/nice-contact-transport-smh0cfvo/gp0/j1.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/BackupPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigCodec.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigSchema.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/RetiredHomeBarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/RetiredPaymentSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/SettingKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoCacheSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoMergeSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoOriginalImageSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoRedPacketSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoTransferSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoViewOriginalSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ChatTimeStyleSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ConversationAnalysisSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/CustomBalanceSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/CustomFriendAvatarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/EditMessageSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureCatalog.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureContext.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureController.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinition.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInterceptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResources.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingChatFooterSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingChatHeaderSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingHomeBarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/GameEmojiSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/HomeExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/HomeSidePanelSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/HomeTextColorSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ImmersiveSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/InputHintSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MemberTitleSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageBubbleSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageDetailsSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageForwardSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MonetPalette.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MonetSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfigMutation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfiguration.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentDailyStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentNoticeDelivery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentSettingSnapshot.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentTransactions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentVibrationPattern.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PinnedGroupSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ProfileExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/QuickReadSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/QuickTerminateSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/RoundAvatarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/RemoveRestrictionsSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ScopedHook.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ScriptPluginSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsAntiRecallSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsFakeSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsRecallSql.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsWire.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SwipeQuoteSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/CustomNotificationSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityLease.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexLocator.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexQuery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostCapabilities.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostEvents.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostIdentity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostNotReadyException.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostReflection.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/MethodDescriptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BudgetCache.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ErrorBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/KeyedCallbacks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/RecentEventWindow.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedHooks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java', '/root/Nice/core/src/main/java/com/nice/mm/core/membertitle/MemberTitleEntries.java', '/root/Nice/core/src/main/java/com/nice/mm/core/membertitle/MemberTitleModel.java', '/root/Nice/core/src/main/java/com/nice/mm/core/plugin/PluginArchive.java', '/root/Nice/core/src/main/java/com/nice/mm/core/plugin/PluginCatalog.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostContactPage.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/RoomMemberNames.java']' returned non-zero exit status 1.

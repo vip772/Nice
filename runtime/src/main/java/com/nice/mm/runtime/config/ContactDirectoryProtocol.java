@@ -21,6 +21,12 @@ public final class ContactDirectoryProtocol {
     public static final int OK = 0;
     public static final int FAILED = 1;
     public static final int ACCOUNT_CHANGED = 2;
+    /** Optional failure-only metadata. Values are fixed stages, never host text or user data. */
+    public static final String FAILURE_STAGE = "failureStage";
+    public static final int STAGE_QUERY = 1;
+    public static final int STAGE_ACCOUNT = 2;
+    public static final int STAGE_BUSY = 3;
+    public static final int STAGE_RESPONSE = 4;
     public static final int MAX_PAGE_ITEMS = 128;
     public static final int MAX_PAGE_BYTES = 128 * 1024;
     public static final int MAX_CONTACTS = 20_000;
@@ -47,7 +53,9 @@ public final class ContactDirectoryProtocol {
             int end = Math.min(value.length(), MAX_ALIAS_CHARS);
             if (end < value.length() && Character.isHighSurrogate(value.charAt(end - 1))) end--;
             String alias = value.substring(0, end);
-            if (!validSearchAlias(alias)) throw new IllegalArgumentException("Contact search alias invalid");
+            // Optional search text is not an identity. Bounding can turn a nonblank raw
+            // nickname into whitespace; malformed native text must not poison its page.
+            if (alias.isBlank() || !validSearchAlias(alias)) continue;
             if (!aliases.contains(alias)) {
                 if (aliases.size() == MAX_SEARCH_ALIASES) throw new IllegalArgumentException("Contact alias capacity");
                 aliases.add(alias);

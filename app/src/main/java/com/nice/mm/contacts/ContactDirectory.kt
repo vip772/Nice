@@ -11,7 +11,8 @@ internal data class DirectoryPage(
     val account: String = "",
     val contacts: List<PaymentContact> = emptyList(),
     val more: Boolean = false,
-    val next: String = ""
+    val next: String = "",
+    val failureStage: Int = 0
 )
 
 internal interface ContactDirectoryTransport {
@@ -158,7 +159,14 @@ internal class ContactDirectory(
                         reply.contacts.all(ContactSnapshotStore::validRow) &&
                         reply.contacts.sumOf(PaymentContact::parcelBytes) <= Limits.MAX_PAGE_BYTES - 4096
                     if (!valid) {
-                        dispatch.post { failLoad(load, "好友与群聊更新失败，请重试") }
+                        val detail = when (reply.failureStage) {
+                            Limits.STAGE_QUERY -> "（会话查询）"
+                            Limits.STAGE_ACCOUNT -> "（账户校验）"
+                            Limits.STAGE_BUSY -> "（宿主任务繁忙）"
+                            Limits.STAGE_RESPONSE -> "（返回数据校验）"
+                            else -> ""
+                        }
+                        dispatch.post { failLoad(load, "好友与群聊更新失败$detail，请重试") }
                         return@execute
                     }
                     for (row in reply.contacts) {
@@ -204,6 +212,44 @@ internal class ContactDirectory(
         } catch (_: RuntimeException) {
             failLoad(load, "微信连接不可用，请重新进入")
         }
+    }
+
+    /** Revalidate the host account before saving explicitly selected, individually validated rows.
+     * A failed refresh may leave useful rows, but never grants authority for an unknown account.
+     * The caller owns its timeout and calls the returned cancellation on page exit. */
+    fun verifySelection(callback: (Boolean) -> Unit): () -> Unit {
+        val received = AtomicBoolean()
+        val source = transport
+        val token = generation
+        val account = state.account
+        val rows = state.contacts
+        if (closed || source == null || checking || session != null || !state.verified ||
+            state.loading || rows.isEmpty() || !Limits.validAccount(account)) {
+            callback(false)
+            return {}
+        }
+        try {
+            source.identity { identity ->
+                dispatch.post {
+                    if (!received.compareAndSet(false, true)) return@post
+                    val current = current(token) && state.contacts === rows && !state.loading && state.verified
+                    val valid = identity.code == Limits.OK && identity.account == account
+                    if (current && !valid) {
+                        if (identity.code == Limits.ACCOUNT_CHANGED ||
+                            identity.code == Limits.OK && Limits.validAccount(identity.account) && identity.account != account) {
+                            invalidateAccount()
+                        } else failIdentity(token)
+                    }
+                    callback(current && valid)
+                }
+            }
+        } catch (_: RuntimeException) {
+            if (received.compareAndSet(false, true)) {
+                failIdentity(token)
+                callback(false)
+            }
+        }
+        return { received.set(true) }
     }
 
     /** Leaving the picker cancels refresh but keeps the validated snapshot and an in-flight warmup. */

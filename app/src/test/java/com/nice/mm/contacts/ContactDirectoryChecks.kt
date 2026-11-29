@@ -259,12 +259,80 @@ private fun checkLifecycle(root: File) {
     println("PASS lifecycle: 20 attach/load/cancel/close cycles, coalesced requests, late isolation, bounded worker rejection, disk false/exception keeps live rows, picker exit during warmup")
 }
 
+private fun checkSelectionVerification(root: File) {
+    val cache = ContactSnapshotStore(root)
+    val rig = Rig(cache)
+    rig.attach()
+    rig.load()
+    val rows = listOf(contact("first"))
+    var replies = 0
+    var accepted = false
+    rig.directory.verifySelection { accepted = it; replies++ }
+    check(replies == 1 && !accepted && rig.host.identities.isEmpty())
+    rig.host.page(rows, more = true)
+    rig.pump()
+    rig.host.page(emptyList(), code = Limits.FAILED)
+    rig.pump()
+    check(rig.directory.state.contacts == rows && rig.directory.state.verified && !rig.directory.state.loading)
+    rig.directory.verifySelection { accepted = it; replies++ }
+    check(replies == 1)
+    val response = rig.host.identities.remove()
+    response(DirectoryIdentity(Limits.OK, "alice"))
+    response(DirectoryIdentity(Limits.OK, "alice"))
+    rig.pump()
+    check(replies == 2 && accepted && rig.directory.state.error.isNotBlank())
+    check(cache.read("alice") == null) // A selected partial page is never persisted as a complete directory.
+
+    // Timeout/page exit cancels authority even when a response has already been queued.
+    val cancel = rig.directory.verifySelection { replies++ }
+    rig.host.identify(); cancel(); rig.directory.cancel(); rig.pump()
+    check(replies == 2)
+    val cancelLate = rig.directory.verifySelection { replies++ }
+    cancelLate(); rig.host.identify("bob"); rig.pump()
+    check(replies == 2 && rig.directory.state.account == "alice")
+
+    // A new refresh retires a save verification; it cannot save rows from an older list.
+    rig.directory.verifySelection { accepted = it; replies++ }
+    val stale = rig.host.identities.remove()
+    rig.load(true)
+    stale(DirectoryIdentity(Limits.OK, "alice")); rig.pump()
+    check(replies == 3 && !accepted && rig.directory.state.loading)
+    rig.host.page(rows); rig.pump()
+    check(cache.read("alice")?.contacts == rows)
+
+    // Unknown identity keeps display data but forbids saving; a confirmed switch clears it.
+    rig.directory.verifySelection { accepted = it; replies++ }
+    rig.host.identify(code = Limits.FAILED); rig.pump()
+    check(!accepted && !rig.directory.state.verified && rig.directory.state.contacts == rows)
+    rig.directory.verifySelection { accepted = it; replies++ }
+    check(!accepted && rig.host.identities.isEmpty())
+    rig.load(true)
+    rig.host.page(rows); rig.pump()
+    rig.directory.verifySelection { accepted = it; replies++ }
+    rig.host.identify("bob"); rig.pump()
+    check(!accepted && rig.directory.state.account.isEmpty() && rig.directory.state.contacts.isEmpty())
+    rig.directory.close()
+    rig.directory.verifySelection { accepted = it; replies++ }
+    check(!accepted && rig.host.identities.isEmpty())
+
+    val disconnected = Rig(cache)
+    disconnected.attach()
+    disconnected.directory.verifySelection { accepted = it }
+    val detachedReply = disconnected.host.identities.remove()
+    disconnected.directory.detach()
+    detachedReply(DirectoryIdentity(Limits.OK, "alice")); disconnected.pump()
+    check(!accepted && disconnected.directory.state.contacts.isEmpty())
+    disconnected.directory.close()
+    println("PASS selection verification: partial rows after failure, fresh account check, duplicate/timeout/exit/refresh/detach isolation, unknown vs changed account, no partial disk snapshot")
+}
+
 fun main() {
     val root = Files.createTempDirectory("nice-contact-behavior-").toFile()
     try {
         checkCache(File(root, "cache"))
         checkDirectory(File(root, "directory"))
         checkLifecycle(File(root, "lifecycle"))
+        checkSelectionVerification(File(root, "selection"))
     } finally {
         root.deleteRecursively()
     }

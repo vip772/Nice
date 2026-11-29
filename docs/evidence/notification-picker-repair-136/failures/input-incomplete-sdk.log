@@ -1,0 +1,309 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:9:33: error: unresolved reference 'HostDomains'.
+import com.nice.mm.runtime.host.HostDomains
+                                ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:10:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:16:37: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val directory = feature.capability(HostDomains.DIRECTORY).get()
+                                    ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:16:48: error: unresolved reference 'HostDomains'.
+    private val directory = feature.capability(HostDomains.DIRECTORY).get()
+                                               ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:17:37: error: unresolved reference 'account'.
+    val account: String = directory.account().also { if (it.isBlank()) throw HostNotReadyException() }
+                                    ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:17:47: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    val account: String = directory.account().also { if (it.isBlank()) throw HostNotReadyException() }
+                                              ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:17:52: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    val account: String = directory.account().also { if (it.isBlank()) throw HostNotReadyException() }
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:18:38: error: unresolved reference 'databaseIdentity'.
+    private val database = directory.databaseIdentity()
+                                     ^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:19:60: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val query = HostReflection.findMethod(database.javaClass, "B", String::class.java, Array<String>::class.java)
+                                                           ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:19:60: error: 'val <T : Any> KClass<T>.javaClass: Class<KClass<T>>' is deprecated. Use 'java' property to get Java class corresponding to this Kotlin class or cast this instance to Any if you really want to get the runtime Java class of this implementation of KClass.
+    private val query = HostReflection.findMethod(database.javaClass, "B", String::class.java, Array<String>::class.java)
+                                                           ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:22:24: error: type 'Lazy<uninferred ??? (Unknown type for type parameter T)>' has no method 'getValue(ChatRecordStore, KProperty1<ChatRecordStore, ??? (Unknown type for type parameter T)>)', so it cannot serve as a delegate.
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
+                       ^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:22:27: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
+                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:22:27: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:22:44: error: unresolved reference 'writeDatabaseIdentity'.
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
+                                           ^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:22:68: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
+                                                                   ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:22:73: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
+                                                                        ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:26:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:28:23: error: unresolved reference 'databaseIdentity'.
+        if (directory.databaseIdentity() !== database || directory.account() != account) {
+                      ^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:28:68: error: unresolved reference 'account'.
+        if (directory.databaseIdentity() !== database || directory.account() != account) {
+                                                                   ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:117:55: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+        val update = HostReflection.findMethod(target.javaClass, "updateWithOnConflict", String::class.java,
+                                                      ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:117:55: error: 'val <T : Any> KClass<T>.javaClass: Class<KClass<T>>' is deprecated. Use 'java' property to get Java class corresponding to this Kotlin class or cast this instance to Any if you really want to get the runtime Java class of this implementation of KClass.
+        val update = HostReflection.findMethod(target.javaClass, "updateWithOnConflict", String::class.java,
+                                                      ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt:124:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:20:33: error: unresolved reference 'monet'.
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+                                ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:114:16: error: unresolved reference 'MonetUiTheme'.
+        return MonetUiTheme.current(activity)?.color(role, fallback) ?: fallback
+               ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt:17:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt:238:13: error: unresolved reference 'HostEnvironment'.
+            HostEnvironment.requireWorker()
+            ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/MessageOriginals.kt:6:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/MessageOriginals.kt:51:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:32:33: error: unresolved reference 'HostDomains'.
+import com.nice.mm.runtime.host.HostDomains
+                                ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:33:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:34:33: error: unresolved reference 'monet'.
+import com.nice.mm.runtime.host.monet.MonetSurfaceHandoff
+                                ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:35:33: error: unresolved reference 'monet'.
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+                                ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:72:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:438:22: error: unresolved reference 'MonetUiTheme'.
+        val colors = MonetUiTheme.current(footer.context)
+                     ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:511:23: error: unresolved reference 'MonetSurfaceHandoff'.
+        val current = MonetSurfaceHandoff.logicalBackground(view) ?: return
+                      ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:514:20: error: only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Drawable?'.
+            current.colorFilter != null || view.backgroundTintList != null) {
+                   ^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:515:52: error: argument type mismatch: actual type is 'Drawable?', but 'Drawable' was expected.
+            mutations.rebaseNativeBackground(view, current)
+                                                   ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:517:27: error: only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Drawable?'.
+        } else if (current.alpha != card.appliedAlpha) {
+                          ^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:520:77: error: only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Drawable?'.
+                native.color = (card.nativeColor and 0x00ffffff) or (current.alpha shl 24)
+                                                                            ^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:524:40: error: only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Drawable?'.
+            card.appliedAlpha = current.alpha
+                                       ^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:528:60: error: unresolved reference 'MonetUiTheme'.
+    private fun refreshCardColor(card: FooterCard, colors: MonetUiTheme.Colors?, headerFill: Int?) {
+                                                           ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:531:23: error: unresolved reference 'MonetSurfaceHandoff'.
+        var current = MonetSurfaceHandoff.logicalBackground(view)
+                      ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:538:23: error: unresolved reference 'MonetSurfaceHandoff'.
+            current = MonetSurfaceHandoff.logicalBackground(view)
+                      ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:552:24: error: unresolved reference 'nativeBackgroundColor'.
+        } else colors?.nativeBackgroundColor(card.nativeColor) ?: card.nativeColor
+                       ^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:572:17: error: unresolved reference 'MonetSurfaceHandoff'.
+            if (MonetSurfaceHandoff.logicalBackground(view) === next) {
+                ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:1068:47: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+        private val dex: DexLocator = context.capability(HostDomains.DEX).get()
+                                              ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:1068:58: error: unresolved reference 'HostDomains'.
+        private val dex: DexLocator = context.capability(HostDomains.DEX).get()
+                                                         ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:40:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:41:33: error: unresolved reference 'monet'.
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+                                ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:518:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1353:49: error: unresolved reference 'MonetUiTheme'.
+        floatingChromeColor(state.surfaceColor, MonetUiTheme.current(state.header.context))
+                                                ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterInstaller.kt:5:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterInstaller.kt:9:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterRecovery.kt:12:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterRecovery.kt:47:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:9:33: error: unresolved reference 'HostDomains'.
+import com.nice.mm.runtime.host.HostDomains
+                                ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:52:31: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    private val dex = context.capability(HostDomains.DEX).get()
+                              ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:52:42: error: unresolved reference 'HostDomains'.
+    private val dex = context.capability(HostDomains.DEX).get()
+                                         ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:53:88: error: unresolved reference 'locate'.
+    private fun animation(id: String, fieldCount: Int, verified: String): Method = dex.locate(
+                                                                                       ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:61:7: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    ).apply {
+      ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:61:13: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+    ).apply {
+            ^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:62:15: error: unresolved reference 'name'.
+        check(name == "onAnimationUpdate" && !Modifier.isStatic(modifiers))
+              ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:62:65: error: unresolved reference 'modifiers'.
+        check(name == "onAnimationUpdate" && !Modifier.isStatic(modifiers))
+                                                                ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:63:9: error: unresolved reference 'isAccessible'.
+        isAccessible = true
+        ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:76:40: error: unresolved reference 'locate'.
+    val tipsAdapterCount: Method = dex.locate(DexQuery("floating_header.tips_count", 1, emptyList(), "", "int",
+                                       ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:78:48: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+        "Lcom/tencent/mm/ui/tipsbar/n;->F()I").apply {
+                                               ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:78:54: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+        "Lcom/tencent/mm/ui/tipsbar/n;->F()I").apply {
+                                                     ^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:79:16: error: unresolved reference 'isSynthetic'.
+        check(!isSynthetic && !Modifier.isStatic(modifiers))
+               ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:79:50: error: unresolved reference 'modifiers'.
+        check(!isSynthetic && !Modifier.isStatic(modifiers))
+                                                 ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt:80:9: error: unresolved reference 'isAccessible'.
+        isAccessible = true
+        ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:9:33: error: unresolved reference 'WindowStatusBarHandoff'.
+import com.nice.mm.runtime.host.WindowStatusBarHandoff
+                                ^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:10:33: error: unresolved reference 'WindowLayoutHandoff'.
+import com.nice.mm.runtime.host.WindowLayoutHandoff
+                                ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:11:33: error: unresolved reference 'monet'.
+import com.nice.mm.runtime.host.monet.MonetSurfaceHandoff
+                                ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:85:13: error: unresolved reference 'MonetSurfaceHandoff'.
+            MonetSurfaceHandoff.claimBackground(view, token)
+            ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:87:22: error: unresolved reference 'MonetSurfaceHandoff'.
+        val before = MonetSurfaceHandoff.logicalBackground(view)
+                     ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:90:21: error: unresolved reference 'MonetSurfaceHandoff'.
+        val after = MonetSurfaceHandoff.logicalBackground(view)
+                    ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:101:61: error: unresolved reference 'MonetSurfaceHandoff'.
+        if (top.owner !== token || top.value !== applied || MonetSurfaceHandoff.logicalBackground(view) !== applied) return
+                                                            ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:123:9: error: unresolved reference 'WindowStatusBarHandoff'.
+        WindowStatusBarHandoff.claim(window, token)
+        ^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:136:13: error: unresolved reference 'MonetSurfaceHandoff'.
+            MonetSurfaceHandoff.claimNavigationBackground(owner, token)
+            ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:146:17: error: unresolved reference 'MonetSurfaceHandoff'.
+                MonetSurfaceHandoff.claimBars(owner, token)
+                ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:178:9: error: unresolved reference 'WindowLayoutHandoff'.
+        WindowLayoutHandoff.claim(decor, token, LAYOUT_FLAGS)
+        ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:239:13: error: unresolved reference 'MonetSurfaceHandoff'.
+            MonetSurfaceHandoff.releaseBackground(view, token)
+            ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:286:21: error: unresolved reference 'WindowStatusBarHandoff'.
+                    WindowStatusBarHandoff.release(window, token)
+                    ^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:297:21: error: unresolved reference 'WindowLayoutHandoff'.
+                    WindowLayoutHandoff.release(decor, token)
+                    ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:308:21: error: unresolved reference 'MonetSurfaceHandoff'.
+                    MonetSurfaceHandoff.releaseBackground(view, token)
+                    ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:320:25: error: unresolved reference 'MonetSurfaceHandoff'.
+                        MonetSurfaceHandoff.releaseNavigationBackground(owner, token)
+                        ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:331:25: error: unresolved reference 'MonetSurfaceHandoff'.
+                        MonetSurfaceHandoff.releaseBars(owner, token)
+                        ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:388:21: error: unresolved reference 'MonetSurfaceHandoff'.
+                    MonetSurfaceHandoff.rebaseBackgroundRestore(
+                    ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:426:29: error: unresolved reference 'MonetSurfaceHandoff'.
+        out.references[0] = MonetSurfaceHandoff.logicalBackground(view)
+                            ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:482:26: error: unresolved reference 'MonetSurfaceHandoff'.
+                    if (!MonetSurfaceHandoff.rebaseBackgroundRestore(view, MonetSurfaceHandoff.logicalBackground(view), next)) {
+                         ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt:482:76: error: unresolved reference 'MonetSurfaceHandoff'.
+                    if (!MonetSurfaceHandoff.rebaseBackgroundRestore(view, MonetSurfaceHandoff.logicalBackground(view), next)) {
+                                                                           ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderTargets.kt:5:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderTargets.kt:12:9: error: unresolved reference 'HostEnvironment'.
+        HostEnvironment.requireWorker()
+        ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:7:33: error: unresolved reference 'monet'.
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+                                ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:15:57: error: unresolved reference 'MonetUiTheme'.
+internal fun floatingChromeColor(original: Int, colors: MonetUiTheme.Colors?): Int {
+                                                        ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:19:32: error: unresolved reference 'nativeBackgroundColor'.
+        else -> return colors?.nativeBackgroundColor(original) ?: original
+                               ^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:22:20: error: unresolved reference 'color'.
+    return colors?.color(Role.SURFACE, fallback) ?: fallback
+                   ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:69:70: error: unresolved reference 'MonetUiTheme'.
+        applySurface(view, cornerRadiusDp, floatingChromeColor(base, MonetUiTheme.current(view.context)), dark)
+                                                                     ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/inputhint/InputHintRuntime.kt:17:33: error: unresolved reference 'HostEnvironment'.
+import com.nice.mm.runtime.host.HostEnvironment
+                                ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/inputhint/InputHintRuntime.kt:216:13: error: unresolved reference 'HostEnvironment'.
+            HostEnvironment.requireWorker()
+            ^^^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_chat_records.py", line 95, in <module>
+    run(args.sdk, args.work, args.repair_case, args.input_startup_only)
+  File "/root/Nice/scripts/check_chat_records.py", line 58, in run
+    subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx640m', '-cp', '/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-build-tools-api-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/annotations-13.0.jar:/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar:/tmp/pl-kotlin-libs/annotations-23.0.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.9.21.jar:/tmp/pl-kotlin-libs/kotlin-compose-compiler-plugin-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.5.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.5.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.7.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.7.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.22.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.22.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk8-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk7-1.8.20.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.6.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.6.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.8.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.8.10.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk8-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk7-1.6.21.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-1.3.41.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-common-1.3.41.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk8-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-jdk7-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.7.3.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.6.4.jar', 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-classpath', '/tmp/nice-notification-picker-repair-20261129/input-baseline-01/work/current:/tmp/nice-notification-ui-sdk-htb6au9f/classes:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', '-d', '/tmp/nice-notification-picker-repair-20261129/input-baseline-01/work/current', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatMainQueue.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/chatrecord/ChatRecordStore.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/inputhint/InputHintModel.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/inputhint/InputHintRuntime.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/inputhint/OutgoingStatistics.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRepository.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageWriter.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageXml.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/editmsg/MessageOriginals.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterInstaller.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterRecovery.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingFooterShadow.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderTargets.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHeaderWeakState.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingHooks.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingListPadding.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingReparentPolicy.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingRuntimeSupport.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderTargets.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/inputhint/InputHintFeature.kt', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/features/editmsg/EditMessageFeature.kt', '/root/Nice/core/src/main/java/com/nice/mm/core/config/BackupPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigCodec.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/ConfigSchema.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/RetiredHomeBarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/RetiredPaymentSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/config/SettingKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoCacheSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoMergeSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoOriginalImageSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoRedPacketSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoTransferSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/AutoViewOriginalSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ChatTimeStyleSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ConversationAnalysisSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/CustomBalanceSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/CustomFriendAvatarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/EditMessageSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureCatalog.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureContext.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureController.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinition.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInterceptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResources.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingChatFooterSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingChatHeaderSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingHomeBarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/GameEmojiSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/HomeExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/HomeSidePanelSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/HomeTextColorSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ImmersiveSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/InputHintSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MemberTitleSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageBubbleSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageDetailsSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageForwardSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MonetPalette.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/MonetSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfigMutation.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfiguration.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentDailyStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentNoticeDelivery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentSettingSnapshot.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatistics.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentTransactions.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentVibrationPattern.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/PinnedGroupSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ProfileExtensionSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/QuickReadSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/QuickTerminateSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/RoundAvatarSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/RemoveRestrictionsSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ScopedHook.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/ScriptPluginSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsAntiRecallSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsFakeSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsRecallSql.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SnsWire.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/SwipeQuoteSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/feature/CustomNotificationSettings.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityKey.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityLease.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexLocator.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/DexQuery.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostCapabilities.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostEvents.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostIdentity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostNotReadyException.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/HostReflection.java', '/root/Nice/core/src/main/java/com/nice/mm/core/host/MethodDescriptor.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BudgetCache.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ErrorBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/KeyedCallbacks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/RecentEventWindow.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedHooks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java', '/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java', '/root/Nice/core/src/main/java/com/nice/mm/core/membertitle/MemberTitleEntries.java', '/root/Nice/core/src/main/java/com/nice/mm/core/membertitle/MemberTitleModel.java', '/root/Nice/core/src/main/java/com/nice/mm/core/plugin/PluginArchive.java', '/root/Nice/core/src/main/java/com/nice/mm/core/plugin/PluginCatalog.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/SharedDatabaseWrites.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/SharedFloatingTargets.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/SharedForwardTargets.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java', '/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java']' returned non-zero exit status 1.

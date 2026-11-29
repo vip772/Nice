@@ -638,6 +638,8 @@ private fun NotificationContactSelection(
     var selectionError by rememberSaveable { mutableStateOf("") }
     var selectionAccountEpoch by rememberSaveable { mutableStateOf(model.notificationContactsAccountEpoch) }
     var selectionDirectoryVersion by rememberSaveable { mutableStateOf(model.notificationContactsVersion) }
+    var verifying by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(model.notificationContactsAccountEpoch, model.notificationContactsVersion) {
         if (selectionAccountEpoch != model.notificationContactsAccountEpoch ||
             selectionDirectoryVersion != model.notificationContactsVersion) {
@@ -651,8 +653,8 @@ private fun NotificationContactSelection(
     val selectedNewRules = selected.count { it !in existingTalkers }
     val accountReady = selectionAccountEpoch == model.notificationContactsAccountEpoch &&
         selectionDirectoryVersion == model.notificationContactsVersion && model.notificationContactsAccount.isNotBlank() &&
-        model.notificationContactsVerified && !model.notificationContactsLoading && model.notificationContactsError.isBlank()
-    val canSelect = accountReady && !model.busy
+        model.notificationContactsVerified && !model.notificationContactsLoading
+    val canSelect = accountReady && !model.busy && !verifying
     fun updateSelection(next: List<String>) {
         if (next.count { it !in existingTalkers } > availableNewRules) {
             selectionError = "最多可配置 ${S.MAX_RULES} 条会话规则；请减少新增选择后再保存。"
@@ -685,12 +687,17 @@ private fun NotificationContactSelection(
         OutlinedTextField(query, { query = it.take(128) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("搜索备注、昵称、微信号或标签") })
         if (model.notificationContactsLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (model.notificationContactsStatus.isNotBlank()) Text(model.notificationContactsStatus, style = MaterialTheme.typography.bodySmall)
-        if (model.notificationContactsError.isNotBlank()) Text(model.notificationContactsError, color = MaterialTheme.colorScheme.error)
+        if (model.notificationContactsError.isNotBlank()) {
+            Text(model.notificationContactsError, color = MaterialTheme.colorScheme.error)
+            if (accountReady && rows.isNotEmpty()) Text("可选择已读取的会话；保存前会重新校验微信账户，刷新成功后再显示完整名单。",
+                style = MaterialTheme.typography.bodySmall)
+        }
+        if (verifying) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (selectionError.isNotBlank()) Text(selectionError, color = MaterialTheme.colorScheme.error)
         if (selectedNewRules > availableNewRules) Text("规则已更新，当前选择超过 ${S.MAX_RULES} 条上限；请取消部分新增选择。", color = MaterialTheme.colorScheme.error)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NotificationSelectVisible(rows.map { it.id }, selected, canSelect) { updateSelection(it) }
-            TextButton(onClick = { model.loadNotificationContacts(true) }, enabled = !model.notificationContactsLoading) { Text("刷新") }
+            TextButton(onClick = { model.loadNotificationContacts(true) }, enabled = !model.notificationContactsLoading && !verifying) { Text("刷新") }
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
             items(rows, key = { it.id }) { contact ->
@@ -716,16 +723,32 @@ private fun NotificationContactSelection(
             val epoch = model.notificationContactsAccountEpoch
             val directoryVersion = model.notificationContactsVersion
             val account = model.notificationContactsAccount
-            if (!model.notificationContactsVerified || model.notificationContactsLoading || model.notificationContactsError.isNotBlank() ||
+            if (!model.notificationContactsVerified || model.notificationContactsLoading ||
                 selectionAccountEpoch != epoch || selectionDirectoryVersion != directoryVersion || account.isBlank()) {
                 selectionError = "账户或名单状态已变化，请刷新后重新选择。"
             } else {
-                val current = model.notificationContacts.filter { it.id in selected }
-                if (model.notificationContactsAccountEpoch != epoch || model.notificationContactsVersion != directoryVersion ||
-                    model.notificationContactsAccount != account || !model.notificationContactsVerified ||
-                    model.notificationContactsLoading || model.notificationContactsError.isNotBlank() || current.size != selected.size) {
-                    selectionError = "账户或完整名单已变化，旧选择未保存；请刷新后重新选择。"
-                } else save(current)
+                val chosen = selected.toSet()
+                verifying = true
+                scope.launch {
+                    try {
+                        val verified = withTimeoutOrNull(10000) {
+                            suspendCancellableCoroutine<Boolean> { continuation ->
+                                val cancel = model.verifyNotificationContacts { valid ->
+                                    if (continuation.isActive) continuation.resume(valid)
+                                }
+                                continuation.invokeOnCancellation { cancel() }
+                            }
+                        } == true
+                        val current = model.notificationContacts.filter { it.id in chosen }
+                        if (!verified || model.notificationContactsAccountEpoch != epoch || model.notificationContactsVersion != directoryVersion ||
+                            model.notificationContactsAccount != account || !model.notificationContactsVerified ||
+                            model.notificationContactsLoading || current.size != chosen.size || selected.toSet() != chosen) {
+                            selectionError = "账户或已读取名单已变化，旧选择未保存；请刷新后重新选择。"
+                        } else save(current)
+                    } catch (cancelled: CancellationException) { throw cancelled }
+                    catch (_: Exception) { selectionError = "账户校验未完成，所选会话未保存，请重试。" }
+                    finally { verifying = false }
+                }
             }
         }, dismiss)
     }

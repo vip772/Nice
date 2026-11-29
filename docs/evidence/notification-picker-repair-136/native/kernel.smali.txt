@@ -1,0 +1,10 @@
+# file_id=0 method_idx=40749 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lgp0/j1;->j()Lgp0/j1;"
+.method public static j()Lgp0/j1;
+    .registers 2
+
+    const-string v0, "Kernel not initialized by MMApplication!"
+    sget-object v1, Lgp0/j1;->m:Lgp0/j1;
+    invoke-static {v0, v1}, Lb96/a;->c(Ljava/lang/String;Ljava/lang/Object;)V
+    sget-object v0, Lgp0/j1;->m:Lgp0/j1;
+    return-object v0
+.end method

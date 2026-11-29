@@ -745,6 +745,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun cancelPaymentContacts() { contactDirectory.cancel() }
     fun clearPaymentContacts() { contactDirectory.detach() }
     fun loadNotificationContacts(force: Boolean = false) { notificationContactDirectory.load(force) }
+    fun verifyNotificationContacts(callback: (Boolean) -> Unit): () -> Unit = notificationContactDirectory.verifySelection(callback)
     fun cancelNotificationContacts() { notificationContactDirectory.cancel() }
     fun clearNotificationContacts() { notificationContactDirectory.detach() }
     private val avatarWorker = ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS, ArrayBlockingQueue(32),
