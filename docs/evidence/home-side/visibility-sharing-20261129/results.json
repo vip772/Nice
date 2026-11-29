@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-29",
+  "branch": "dev",
+  "baseHead": "12aacac73c25a484965e83ab7393e3b8b2246477",
+  "versionUnchanged": "1.0.135 (144)",
+  "userLog": {
+    "attachment": "Nice-logs.txt",
+    "lines": 64,
+    "homeSideModificationConflicts": 61,
+    "source": "Read from user attachment before conversation interruption; transient attachment no longer present. Raw log was not copied into repository.",
+    "limitation": "Names failing feature, not contested method/incumbent owner/APK version; source and manager negative control supply the conflict chain."
+  },
+  "productionFiles": [
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java",
+    "runtime/src/main/java/com/nice/mm/runtime/SharedHomeSurfaceTargets.java"
+  ],
+  "negativeControl": {
+    "compileExit": 0,
+    "regressionExit": 1,
+    "result": "monet_color ENABLED -> home_side_panel FAILED with ModificationTargetConflict"
+  },
+  "checks": {
+    "integration": 0,
+    "home-regression": 0,
+    "home-surface-final": 0,
+    "monet-sharing": 0,
+    "project": 0
+  },
+  "targetedCurrentCompileExit": 0,
+  "targetedCurrentRegressionExit": 0,
+  "sdkInputCount": 763,
+  "changedSdkInputs": [],
+  "visibilityLifecycleCycles": 240,
+  "budgetChanges": false,
+  "resources": {
+    "modifyingTargets": 444,
+    "handles": 1125,
+    "ownedHandles": 447,
+    "observations": 32,
+    "taskSlots": 72,
+    "cacheEntries": 21863,
+    "cacheBytes": 535396352,
+    "capabilityLeases": 52,
+    "afterTargets": 221,
+    "scopedTargets": 4,
+    "cacheByteLimit": 640679936,
+    "homeSurfacePhysicalLimit": 3
+  },
+  "deviceAcceptance": "pending",
+  "limitations": [
+    "JVM native/platform bodies, not ART/pixels",
+    "No full Monet+side+immersive renderer integration in a live WeChat process",
+    "No device performance or memory measurement",
+    "No Gradle/APK build; no UI or CI operation"
+  ],
+  "finalVerification": {
+    "headUnchanged": true,
+    "stagedPaths": [],
+    "diffCheckExit": 0,
+    "onlyExpectedTrackedPaths": true,
+    "budgetAndVersionFilesUnchanged": true,
+    "reviewLinksValid": true,
+    "sdkInputDrift": []
+  },
+  "localVerificationSnapshot": {
+    "submitted": false,
+    "pushed": false,
+    "staged": false,
+    "phase": "Before the user authorized commit and push; historical local-only snapshot."
+  },
+  "deliveryAuthorization": {
+    "date": "2026-11-29",
+    "scope": "Unified commit and push to origin/dev; device validation performed by the user.",
+    "gitResultSource": "Actual local commit and live remote ref verification at handoff; not inferred from test success."
+  }
+}

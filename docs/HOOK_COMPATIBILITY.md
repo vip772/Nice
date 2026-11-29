@@ -1,3 +1,5 @@
+> **2026-11-29 可见性共享修复**：仅为 `monet_color` 的 `View.setVisibility(int):void` 成功观察接入 `home_surface_sharing`，不扩通用 modify／exclusiveModification 或会话绑定资格。保留侧屏→沉浸→莫奈成功观察包装顺序、宿主至多一次／异常及独立关闭计费，3 个物理目标分区和全部预算不变。真实管理器旧失败／新 240 轮顺序回归、原绑定消费者、完整当前 SDK 与关联检查通过；ART／真实渲染和性能仍待验收，详见[审查与验证](evidence/home-side/visibility-sharing-20261129/REVIEW.md)。用户已授权统一提交推送并自行实机验收，实际 Git 结果以交付核验为准。
+
 > 圆形头像1.0.130整合：新增精确五目标 `avatar_shape_sharing`，只准入 round_avatar/custom_friend_avatar；头像入口先设弧度、通知先自定义副本后最终形状，保持宿主至多一次/异常与独立关闭。SharedChatBindings默认消费者排序不变；生产管理器和两头像安装器80轮、消息/游戏/SNS/首页/分组/浮窗/底栏关联检查及失败保留计费边界见[本轮审查](evidence/round-avatar/REVIEW.md)。只读来源配置优先关系改用受管理形状租约，未扩通用白名单。整合7b1a9a5后10组本地检查均0，见[整合审查](evidence/round-avatar/remote-integration-20261127/REVIEW.md)。未Gradle/APK，ART/真实通知/长期性能待验收；用户最新授权统一提交推送。
 
 > 1.0.118 系统时间样式：仅新增 chat_time_style 对已审查 xl5.g.h 消息绑定目标的成功订阅资格，复用原物理 Hook；消息详情外层和防撤回成功回调、独立关闭及失败恢复保持。未扩其他目标白名单或全局额度。整合远端 aec157c 的悬浮输入框／分体标题栏修复，五个远端 floating/monet 生产文件保持一致。当前工作树 SDK、消息与悬浮关联验证及实机边界见[整合交付](evidence/system-time-style/DELIVERY.md)。

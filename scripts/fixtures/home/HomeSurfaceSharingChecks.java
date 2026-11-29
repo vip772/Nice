@@ -24,7 +24,10 @@ public final class HomeSurfaceSharingChecks {
                 .orElseThrow();
     }
 
+    public static void main(String[] args) throws Exception { run(); }
+
     public static void run() throws Exception {
+        HomeVisibilitySharingChecks.main(new String[0]);
         Method visibility = View.class.getDeclaredMethod("setVisibility", int.class);
         Method binding =
                 com.tencent.mm.ui.conversation.o2.class.getDeclaredMethod(
@@ -41,6 +44,10 @@ public final class HomeSurfaceSharingChecks {
                 SharedHomeSurfaceTargets.accepts(binding, "home_extension")
                         && SharedHomeSurfaceTargets.accepts(binding, "four_page_immersive"),
                 "Verified native binding owners");
+        check(SharedHomeSurfaceTargets.accepts(binding, HomeTextColorSettings.ID)
+                        && !SharedHomeSurfaceTargets.acceptsAfter(binding, MonetSettings.ID)
+                        && !SharedHomeSurfaceTargets.accepts(visibility, MonetSettings.ID),
+                "Home text binding preserved; Monet is visibility-success-only");
         for (boolean reverse : new boolean[] {false, true})
             for (int cycle = 0; cycle < 20; cycle++) {
                 var errors = new ArrayList<Throwable>();
@@ -94,19 +101,23 @@ public final class HomeSurfaceSharingChecks {
                                                     call.argument(1, null);
                                                 return call.proceed();
                                             }));
+                    registry.register(
+                            definition(HomeTextColorSettings.ID),
+                            ctx -> ctx.after(binding, call -> observed.incrementAndGet()));
                     String first = reverse ? "four_page_immersive" : "home_side_panel";
                     String second = reverse ? "home_side_panel" : "four_page_immersive";
                     values.put(first + ".enable", true);
                     registry.apply(values, 3180);
                     values.put(second + ".enable", true);
                     values.put("home_extension.enable", true);
+                    values.put(HomeTextColorSettings.ENABLED.id(), true);
                     registry.apply(values, 3180);
                     check(
                             registry.states().values().stream().allMatch("ENABLED"::equals),
                             "Both install orders " + registry.states() + errors);
                     check(
                             nativeHooks.size() == 2,
-                            "Two physical targets across four subscriptions");
+                            "Two physical targets across five subscriptions");
                     var view = new View(new android.content.Context());
                     QuickTerminateChecks.onMain(visibility, view, 4);
                     check(view.getVisibility() == 8, "Side visibility rewrite retained");
@@ -118,8 +129,8 @@ public final class HomeSurfaceSharingChecks {
                             view,
                             new android.widget.FrameLayout(new android.content.Context()));
                     check(
-                            observed.get() == 1 && adapter.calls == 1,
-                            "One native execution and observer");
+                            observed.get() == 2 && adapter.calls == 1,
+                            "One native execution and both independent binding observers");
                     values.put(first + ".enable", false);
                     registry.apply(values, 3180);
                     check(

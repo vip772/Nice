@@ -170,7 +170,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 handles, errors, SharedGameEmojiTargets::accepts, 1);
         homeSurfaceTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "home_surface_sharing", callback),
-                handles, errors, SharedHomeSurfaceTargets::accepts, 3);
+                handles, errors, SharedHomeSurfaceTargets::acceptsAfter, 3);
         viewGroupTouchTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "view_group_touch_sharing", callback),
                 handles, errors, SharedViewGroupTouchTargets::accepts, 3);
@@ -383,7 +383,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         SharedChatBindings registry = SharedHomeBarTargets.accepts(method, feature) ? homeBarTargets
                 : SharedFloatingTargets.accepts(method, feature) ? floatingTargets
                 : SharedEventDispatch.acceptsAfter(method, feature) ? eventDispatch
-                : SharedHomeSurfaceTargets.accepts(method, feature) ? homeSurfaceTargets
+                : SharedHomeSurfaceTargets.acceptsAfter(method, feature) ? homeSurfaceTargets
                 : SharedForwardTargets.accepts(method, feature) ? forwardTargets
                 : SharedChatBindings.accepts(method, feature) ? chatBindings : null;
         if (registry != null) {

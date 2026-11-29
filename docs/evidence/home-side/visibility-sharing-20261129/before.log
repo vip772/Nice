@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: visibility owner must install: home_side_panel {monet_color=ENABLED, four_page_immersive=DISABLED, home_side_panel=FAILED} [com.nice.mm.runtime.RuntimeServices$ModificationTargetConflict]
+	at com.nice.mm.runtime.HomeVisibilitySharingChecks.check(HomeVisibilitySharingChecks.java:21)
+	at com.nice.mm.runtime.HomeVisibilitySharingChecks$Case.enabled(HomeVisibilitySharingChecks.java:127)
+	at com.nice.mm.runtime.HomeVisibilitySharingChecks.permutations(HomeVisibilitySharingChecks.java:152)
+	at com.nice.mm.runtime.HomeVisibilitySharingChecks.main(HomeVisibilitySharingChecks.java:246)
