@@ -101,6 +101,21 @@ private fun cacheChecks(directory: File, contacts: List<PaymentContact>) {
     expect(cacheMiss, "corrupt digest rejected")
 }
 
+private fun aliasWhitespaceChecks() {
+    var blanks = 0
+    for (character in Char.MIN_VALUE..Char.MAX_VALUE) {
+        val text = character.toString()
+        if (!text.isBlank()) continue
+        blanks++
+        expect(P.searchAliases(text).isEmpty(), "producer omits every alias the Kotlin receiver considers blank")
+        expect(P.searchAliases(text.repeat(P.MAX_ALIAS_CHARS) + "later-name").isEmpty(),
+            "bounded alias blankness uses the same receiving-side Unicode rules")
+        expect(P.searchAliases("visible$text").single() == "visible$text",
+            "meaningful search aliases retain their original spacing")
+    }
+    println("aliases: $blanks Unicode whitespace code points checked against Kotlin blankness before and after bounding")
+}
+
 private fun codecChecks(host: HostContactPage) {
     val mutations = listOf<(Bundle) -> Unit>(
         { it.putInt("version", P.VERSION) },
@@ -136,6 +151,48 @@ private fun codecChecks(host: HostContactPage) {
         expect(reply.code == P.OK && reply.contacts.any { it.id == "friend" },
             "optional alias becoming blank after bounding must not reject an otherwise valid contact page")
     } finally { gp0.j1.DB.execute("UPDATE rcontact SET nickname='原昵称' WHERE username='friend'") }
+    for (space in listOf("\u00A0", "\u2007", "\u202F")) {
+        for (nickname in listOf(space, space.repeat(P.MAX_ALIAS_CHARS) + "later-name")) {
+            gp0.j1.DB.execute("UPDATE rcontact SET nickname=? WHERE username='friend'", nickname)
+            try {
+                val reply = page(transport(host), after = "frienc")
+                expect(reply.code == P.OK,
+                    "host Unicode-blank optional alias must not reject its page: code=${reply.code}, stage=${reply.failureStage}")
+                val friend = reply.contacts.single { it.id == "friend" }
+                expect(friend.name == "已备注" && friend.searchAliases == listOf("已备注", "CustomWxId"),
+                    "Unicode-blank nickname is omitted without changing visible name, raw ID or other search aliases")
+            } finally { gp0.j1.DB.execute("UPDATE rcontact SET nickname='原昵称' WHERE username='friend'") }
+        }
+    }
+    for (space in listOf("\u00A0", "\u2007", "\u202F")) {
+        val malformed = page(transport(host) { response ->
+            response.putStringArrayList(P.SEARCH_ALIASES, ArrayList(response.getStringArrayList("ids")!!.flatMap {
+                listOf(space, "", "")
+            }))
+        })
+        expect(malformed.code == P.FAILED && malformed.failureStage == P.STAGE_RESPONSE,
+            "raw Unicode-blank aliases remain rejected; only producer metadata is normalized")
+    }
+    aliasWhitespaceChecks()
+    val avatarCases = listOf(
+        "a".repeat(P.MAX_AVATAR_CHARS) to "a".repeat(P.MAX_AVATAR_CHARS),
+        "a".repeat(P.MAX_AVATAR_CHARS + 1) to "a".repeat(P.MAX_AVATAR_CHARS),
+        "a".repeat(P.MAX_AVATAR_CHARS - 1) + "😀" to "a".repeat(P.MAX_AVATAR_CHARS - 1),
+        "a".repeat(P.MAX_AVATAR_CHARS - 2) + "😀" to ("a".repeat(P.MAX_AVATAR_CHARS - 2) + "😀"),
+        "😀".repeat(P.MAX_AVATAR_CHARS / 2 + 1) to "😀".repeat(P.MAX_AVATAR_CHARS / 2),
+    )
+    for ((avatar, bounded) in avatarCases) {
+        gp0.j1.DB.execute("UPDATE img_flag SET reserved2=? WHERE username='friend'", avatar)
+        try {
+            val reply = page(transport(host), after = "frienc")
+            expect(reply.code == P.OK,
+                "SQLite code-point avatar boundary must fit receiver UTF16 units: code=${reply.code}, stage=${reply.failureStage}")
+            val friend = reply.contacts.single { it.id == "friend" }
+            expect(friend.avatar == bounded && friend.name == "已备注",
+                "optional avatar keeps exactly bounded text without splitting a surrogate pair or losing the contact")
+        } finally { gp0.j1.DB.execute("UPDATE img_flag SET reserved2=? WHERE username='friend'", "https://example.invalid/friend") }
+    }
+    println("avatars: ${avatarCases.size} actual SQLite code-point/UTF16 boundary cases passed")
     val unicodeName = "a".repeat(255) + "😀"
     gp0.j1.DB.execute("INSERT INTO rcontact VALUES(?,?,?,?,?,?,?,?)", "unicode-contact", "", unicodeName, "", "0", "1", "enc", "")
     try {
@@ -145,6 +202,40 @@ private fun codecChecks(host: HostContactPage) {
             "bounded visible host name remains a valid notification Rule label")
         expect(unicode.searchAliases.all { P.validSearchAlias(it) }, "alias and display truncation both keep valid Unicode")
     } finally { gp0.j1.DB.execute("DELETE FROM rcontact WHERE username=?", "unicode-contact") }
+}
+
+private fun labelPackingChecks(host: HostContactPage) {
+    val heavyIds = setOf("alice", "claw_alias", "claw_id", "enterprise@im.chatroom")
+    val labelIds = (0 until 130).map { "pressure$it" }
+    try {
+        for ((index, id) in labelIds.withIndex()) {
+            gp0.j1.DB.execute("INSERT INTO ContactLabel VALUES(?,?,0)", id,
+                "L${index.toString().padStart(3, '0')}" + "x".repeat(P.MAX_LABEL_NAME_CHARS - 4))
+        }
+        for (id in heavyIds) gp0.j1.DB.execute("UPDATE rcontact SET contactLabelIds=? WHERE username=?", labelIds.joinToString(","), id)
+        val rows = mutableListOf<PaymentContact>()
+        var after = ""
+        var pages = 0
+        do {
+            val reply = page(transport(host), after = after)
+            expect(reply.code == P.OK && reply.contacts.isNotEmpty() && reply.next > after,
+                "label byte repacking keeps parallel arrays aligned and advances the retained keyset cursor")
+            expect(4096 + reply.contacts.sumOf { P.notificationRowBytes(it.id, it.name, it.avatar, it.searchAliases, it.labels) } <= P.MAX_PAGE_BYTES,
+                "every label-packed reply respects the unchanged wire byte cap")
+            if (pages++ == 0) expect(reply.more && reply.contacts.size == 3,
+                "130 long labels per early contact force the actual second-pass prefix repacking")
+            rows += reply.contacts
+            after = reply.next
+        } while (reply.more)
+        expect(rows.size == 309 && rows.map { it.id }.distinct().size == 309,
+            "label-limited pages preserve all source contacts without duplicates or omissions")
+        expect(rows.filter { it.id in heavyIds }.all { it.labels.size == 130 },
+            "all labels survive prefix repacking across page boundaries")
+        println("labels: $pages packed pages, 309 contacts, 130 long labels per heavy row; no skipped IDs or weakened byte limits")
+    } finally {
+        for (id in heavyIds) gp0.j1.DB.execute("UPDATE rcontact SET contactLabelIds=? WHERE username=?", if (id == "alice") "2" else "", id)
+        gp0.j1.DB.execute("DELETE FROM ContactLabel WHERE labelID LIKE 'pressure%'")
+    }
 }
 
 private fun controllerChecks(host: HostContactPage, cacheRoot: File): List<PaymentContact> {
@@ -233,6 +324,7 @@ fun main() {
         val contacts = controllerChecks(host, File(root, "controller"))
         cacheChecks(root, contacts)
         codecChecks(host)
+        labelPackingChecks(host)
         timeoutAndLateIdentity(File(root, "timeout"))
         expect(gp0.j1.storage.f.opened.get() == gp0.j1.storage.f.closed.get(), "all real host SQL cursors closed")
         com.nice.mm.ui.runNotificationRuleChecks()

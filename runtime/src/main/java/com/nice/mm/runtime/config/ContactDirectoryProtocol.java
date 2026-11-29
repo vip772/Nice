@@ -49,19 +49,28 @@ public final class ContactDirectoryProtocol {
     public static java.util.ArrayList<String> searchAliases(String... values) {
         var aliases = new java.util.ArrayList<String>();
         for (String value : values) {
-            if (value == null || value.isBlank()) continue;
+            if (value == null) continue;
             int end = Math.min(value.length(), MAX_ALIAS_CHARS);
             if (end < value.length() && Character.isHighSurrogate(value.charAt(end - 1))) end--;
             String alias = value.substring(0, end);
             // Optional search text is not an identity. Bounding can turn a nonblank raw
             // nickname into whitespace; malformed native text must not poison its page.
-            if (alias.isBlank() || !validSearchAlias(alias)) continue;
+            if (!hasSearchText(alias) || !validSearchAlias(alias)) continue;
             if (!aliases.contains(alias)) {
                 if (aliases.size() == MAX_SEARCH_ALIASES) throw new IllegalArgumentException("Contact alias capacity");
                 aliases.add(alias);
             }
         }
         return aliases;
+    }
+
+    /** Match the Kotlin cache/member decoder's Unicode whitespace rules, including nonbreaking spaces. */
+    private static boolean hasSearchText(String value) {
+        for (int index = 0; index < value.length(); index++) {
+            char character = value.charAt(index);
+            if (!Character.isWhitespace(character) && !Character.isSpaceChar(character)) return true;
+        }
+        return false;
     }
 
     /** Empty strings are legal only as padding in the flattened contact wire format. */

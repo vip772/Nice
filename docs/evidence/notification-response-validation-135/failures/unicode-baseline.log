@@ -1,0 +1,13 @@
+Exception in thread "main" java.lang.IllegalStateException: host optional alias blank under Kotlin Unicode whitespace rules must not reject its contact page
+	at com.nice.mm.contacts.ContactsChecksKt.expect(ContactsChecks.kt:17)
+	at com.nice.mm.contacts.ContactsChecksKt.codecChecks(ContactsChecks.kt:144)
+	at com.nice.mm.contacts.ContactsChecksKt.main(ContactsChecks.kt:248)
+	at com.nice.mm.contacts.ContactsChecksKt.main(ContactsChecks.kt)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_custom_notification_contacts.py", line 273, in <module>
+    main()
+  File "/root/Nice/scripts/check_custom_notification_contacts.py", line 250, in main
+    completed.check_returncode()
+  File "/opt/python/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['java', '-Xmx256m', '-Dcontacts.query=/root/Nice/scripts/fixtures/custom-notification-contacts/query.py', '-Dcontacts.database=/tmp/nice-custom-notification-contacts-_ox7olwp/contacts.sqlite', '-cp', '/tmp/nice-custom-notification-contacts-_ox7olwp:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar', 'com.nice.mm.contacts.ContactsChecksKt']' returned non-zero exit status 1.

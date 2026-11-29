@@ -56,6 +56,21 @@ fun runMemberChecks() = runBlocking {
         val searchName = NotificationMemberSession("room@chatroom")
         memberExpect(notificationMemberPage(model, searchName, 0, "群昵称-member0256").rows.single().id == "member0256", "search native room display name")
         closeAndConfirm(model, searchName)
+        for (space in listOf("\u00A0", "\u2007", "\u202F")) {
+            gp0.j1.DB.execute("UPDATE rcontact SET conRemark=?, nickname=? WHERE username='member0000'",
+                space, space.repeat(com.nice.mm.runtime.config.ContactDirectoryProtocol.MAX_ALIAS_CHARS) + "later-name")
+            val unicode = NotificationMemberSession("room@chatroom")
+            try {
+                val row = notificationMemberPage(model, unicode, 0, "memberalias0").rows.single { it.id == "member0000" }
+                memberExpect(row.name == "群昵称-member0000" && row.searchAliases == listOf("MemberAlias0"),
+                    "shared alias normalization preserves member ID, native display name and useful search metadata")
+                memberExpect(!notificationMemberRequest(model, unicode, 0, verify = true).getBoolean("failed"),
+                    "Unicode-blank source metadata does not prevent saving a verified member choice")
+            } finally {
+                closeAndConfirm(model, unicode)
+                gp0.j1.DB.execute("UPDATE rcontact SET conRemark='', nickname='成员本名0' WHERE username='member0000'")
+            }
+        }
         val rewind = NotificationMemberSession("room@chatroom")
         val back = notificationMemberPage(model, rewind, 128, "")
         memberExpect(back.offset == 128 && back.next == 256 && back.rows.first().id == "member0128",

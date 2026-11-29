@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_contact_transport.py"
+  ],
+  "exit_code": 0,
+  "seconds": 34.08
+}

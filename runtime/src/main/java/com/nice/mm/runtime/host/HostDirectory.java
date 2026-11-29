@@ -127,6 +127,13 @@ public final class HostDirectory implements AutoCloseable {
                     name = name.substring(0, end);
                 }
                 String avatar = cursor.isNull(2) ? "" : cursor.getString(2);
+                // SQLite substr counts code points; the Parcel/cache limits count UTF-16 units.
+                if (avatar.length() > ContactDirectoryProtocol.MAX_AVATAR_CHARS) {
+                    int end = ContactDirectoryProtocol.MAX_AVATAR_CHARS;
+                    if (Character.isHighSurrogate(avatar.charAt(end - 1))
+                            && Character.isLowSurrogate(avatar.charAt(end))) end--;
+                    avatar = avatar.substring(0, end);
+                }
                 var rowAliases = notification ? ContactDirectoryProtocol.searchAliases(
                         cursor.getString(3), cursor.getString(4), cursor.getString(5)) : java.util.List.<String>of();
                 int rowBytes = notification ? ContactDirectoryProtocol.notificationRowBytes(id, name, avatar, rowAliases)

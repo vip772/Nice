@@ -1,0 +1,14 @@
+aliases: 28 Unicode whitespace code points checked against Kotlin blankness before and after bounding
+Exception in thread "main" java.lang.IllegalStateException: SQLite code-point avatar boundary must fit receiver UTF16 units: code=1, stage=4
+	at com.nice.mm.contacts.ContactsChecksKt.expect(ContactsChecks.kt:17)
+	at com.nice.mm.contacts.ContactsChecksKt.codecChecks(ContactsChecks.kt:181)
+	at com.nice.mm.contacts.ContactsChecksKt.main(ContactsChecks.kt:283)
+	at com.nice.mm.contacts.ContactsChecksKt.main(ContactsChecks.kt)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_custom_notification_contacts.py", line 273, in <module>
+    main()
+  File "/root/Nice/scripts/check_custom_notification_contacts.py", line 250, in main
+    completed.check_returncode()
+  File "/opt/python/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['java', '-Xmx256m', '-Dcontacts.query=/root/Nice/scripts/fixtures/custom-notification-contacts/query.py', '-Dcontacts.database=/tmp/nice-custom-notification-contacts-xm4p4opi/contacts.sqlite', '-cp', '/tmp/nice-custom-notification-contacts-xm4p4opi:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar', 'com.nice.mm.contacts.ContactsChecksKt']' returned non-zero exit status 1.

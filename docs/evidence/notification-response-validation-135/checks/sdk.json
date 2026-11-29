@@ -1,0 +1,24 @@
+{
+  "command": [
+    "javac",
+    "--release",
+    "17",
+    "-cp",
+    "/tmp/nice-android37-sdk/android.jar:/tmp/nice-stage2/api102.jar:/tmp/nice-notification-picker-repair-20261129/final-sdk/classes:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+    "-d",
+    "/tmp/nice-notification-response-20261129/final/sdk/classes",
+    "runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java"
+  ],
+  "exit_code": 0,
+  "seconds": 3.91,
+  "input_sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java": "f0813aef197493976d21fa80ff600eafbd49cb250f00f2c5bad1a739e091c966",
+    "runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java": "269f845d4b47c6a70ffb6ddec8ba6301300e46dced264611c124cbc97d366d6d"
+  },
+  "unchanged_baseline_inputs": 841,
+  "dependency_baseline": "/tmp/nice-notification-picker-repair-20261129/final-sdk",
+  "sdk_sha256": "bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177",
+  "api102_sha256": "a515dd7a53cd7a47c05e101dff77d61acb3091a97b20a885b9ea3494412db985",
+  "scope": "Both changed Java files compiled freshly against real Android37/API102; unchanged compiled dependency symbols reused after 841-source hash verification; no Compose rerun, Gradle, APK, R8 or ART"
+}

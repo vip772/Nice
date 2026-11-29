@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_custom_notification_contacts.py",
+    "--output",
+    "/tmp/nice-notification-response-20261129/baseline/result.json"
+  ],
+  "exit_code": 1,
+  "seconds": 35.05,
+  "expected_failure": true,
+  "production_head": "bc0de378963bbf2ebd705a180990ca6320aaf526",
+  "protocol_sha256": "65ad67de69095b9132095c9f75372cd50a1388855ba723fe2e622aec75ec6a14"
+}

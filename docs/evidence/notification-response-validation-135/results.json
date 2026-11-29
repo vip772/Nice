@@ -1,0 +1,168 @@
+{
+  "status": "PASS local source and targeted regressions; real-device acceptance pending",
+  "base_head": "bc0de378963bbf2ebd705a180990ca6320aaf526",
+  "branch": "dev",
+  "versionName": "1.0.135",
+  "versionCode": 144,
+  "version_file_identical_to_base": true,
+  "checks": {
+    "contacts": {
+      "command": [
+        "python3",
+        "scripts/check_custom_notification_contacts.py",
+        "--output",
+        "/tmp/nice-notification-response-20261129/final/contacts/result.json"
+      ],
+      "exit_code": 0,
+      "seconds": 98.67
+    },
+    "payment": {
+      "command": [
+        "python3",
+        "scripts/check_contact_transport.py"
+      ],
+      "exit_code": 0,
+      "seconds": 34.08
+    },
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 123.71
+    },
+    "sdk": {
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-android37-sdk/android.jar:/tmp/nice-stage2/api102.jar:/tmp/nice-notification-picker-repair-20261129/final-sdk/classes:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+        "-d",
+        "/tmp/nice-notification-response-20261129/final/sdk/classes",
+        "runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java",
+        "runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java"
+      ],
+      "exit_code": 0,
+      "seconds": 3.91,
+      "scope": "Both changed Java files compiled freshly against real Android37/API102; unchanged compiled dependency symbols reused after 841-source hash verification; no Compose rerun, Gradle, APK, R8 or ART"
+    }
+  },
+  "expected_old_production_failures": {
+    "unicode_alias": {
+      "command": [
+        "python3",
+        "scripts/check_custom_notification_contacts.py",
+        "--output",
+        "/tmp/nice-notification-response-20261129/baseline/result.json"
+      ],
+      "exit_code": 1,
+      "seconds": 35.05,
+      "expected_failure": true,
+      "production_head": "bc0de378963bbf2ebd705a180990ca6320aaf526",
+      "protocol_sha256": "65ad67de69095b9132095c9f75372cd50a1388855ba723fe2e622aec75ec6a14"
+    },
+    "avatar_utf16_after_alias_fix": {
+      "command": [
+        "python3",
+        "scripts/check_custom_notification_contacts.py",
+        "--output",
+        "/tmp/nice-notification-response-20261129/avatar-baseline/result.json"
+      ],
+      "exit_code": 1,
+      "seconds": 38.79,
+      "expected_failure": true,
+      "host_directory_sha256": "bd3ee5bff81a046390ae7002cd38ac759d018f0483c80dc0c1d53d73b3e75e93"
+    }
+  },
+  "input_consistency": {
+    "frozen_inputs": 1499,
+    "all_hashes_match": true,
+    "contact_check_inputs": 126,
+    "fresh_sdk_java_sources": 2,
+    "unchanged_dependency_sources": 841
+  },
+  "regressions": {
+    "unicode_blank_characters": 28,
+    "avatar_boundary_cases": 5,
+    "synthetic_contacts": 309,
+    "label_pressure_pages": 4,
+    "long_labels_per_heavy_contact": 130,
+    "contact_assertions": 272,
+    "member_assertions": 139,
+    "rule_draft_assertions": 41
+  },
+  "budget": {
+    "changed": false,
+    "new_threads": 0,
+    "new_tasks": 0,
+    "new_hooks": 0,
+    "new_cache_reservations": 0,
+    "max_cache_bytes": 535822336,
+    "ram_measurement": false
+  },
+  "diff_check_exit": 0,
+  "documentation_sha256": {
+    "AGENTS.md": "eac34e9a57e6bd131f0df0e366d30faf6fc2a87dda8d0e7790d6076eb8ce8ac8",
+    "README.md": "6244f034932d0c0d73b837b45af1944c14fba2ffcc77e4c4a13db0d9f7a62ab9",
+    "docs/CUSTOM_NOTIFICATION.md": "5b74cd0d7b5745bea5c369aa025b53ce73bbe81c027419b67fabd1737ba881d4",
+    "docs/evidence/notification-response-validation-135/REVIEW.md": "179b287971c353d61fdfcf9c39f6e4149fdf916dfa91dc75abc419f8e3ecb446"
+  },
+  "archive_files": {
+    "failures/unicode-baseline.log": {
+      "bytes": 1314,
+      "sha256": "548879bd5813bd1fab468d97aa6c87a453ffb2c547eb08df652b1d2e31b51a09"
+    },
+    "failures/unicode-baseline.json": {
+      "bytes": 395,
+      "sha256": "a7a2bfe32d2820977af64f6e946fcefceb9b42d692532d3e7f6b4907861db8a5"
+    },
+    "failures/avatar-baseline.log": {
+      "bytes": 1400,
+      "sha256": "0e2a0bf1c4b73aa2f20e4edb4549a5d1c9ed1617752fcb54912253a2ea9a84ec"
+    },
+    "failures/avatar-baseline.json": {
+      "bytes": 343,
+      "sha256": "46b77efadcf08e78a19917323077c83471a540bc2bda76552fbe4904c797ae38"
+    },
+    "logs/notification-contacts.log": {
+      "bytes": 22646,
+      "sha256": "b54efdc00cd83ab015da0f29a7abd8435aa668c966c97441ee66948afb289781"
+    },
+    "checks/notification-contacts.json": {
+      "bytes": 21009,
+      "sha256": "7247041c0dc5725b3646844005db1a53f4d75924be2df6c0b9c6861a425a49c2"
+    },
+    "logs/payment.log": {
+      "bytes": 643,
+      "sha256": "e442d960bf368a83db1149a4b928a69e9b8360b4dc747942b9df8b393bb57dde"
+    },
+    "checks/payment.json": {
+      "bytes": 117,
+      "sha256": "6bff2ebfeda0aab69086928685e211a267b0c580141d6aa863f8a7e4d8b2e4a9"
+    },
+    "logs/project.log": {
+      "bytes": 35282,
+      "sha256": "2813c42f71aae129272791fff49d9966fe88e2cd3ad5a86e7fc02c133bd18f58"
+    },
+    "checks/project.json": {
+      "bytes": 108,
+      "sha256": "e17af81627f65127771c07a71759281cb4e2b929c617930e258be62c36f9496a"
+    },
+    "checks/sdk.json": {
+      "bytes": 1342,
+      "sha256": "118e91e37001c22d8ea1879d60a7284c607a74be8bccbba0ae06b93fcf86214d"
+    },
+    "inputs.json": {
+      "bytes": 202903,
+      "sha256": "53f69b776d577cc7b73f3d5c7ae3c8b1aea21de2bef5829af79c8090d53befda"
+    }
+  },
+  "limits": [
+    "Screenshot establishes STAGE_RESPONSE only; exact device data branch and APK identity are not uniquely established",
+    "Synthetic SQLite and explicit Android/3180 host doubles; no real contacts copied or queried",
+    "Two current Java sources compiled against real SDK37/API102 using hash-verified unchanged dependency symbols; Compose was not rerun",
+    "No Gradle, APK build, phone operations or CI tracking; ART/R8/Binder/real lists/saving and long-term performance pending"
+  ]
+}

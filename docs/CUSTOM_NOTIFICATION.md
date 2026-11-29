@@ -17,6 +17,8 @@
 
 本次 1.0.135（144）同版本修复，修正可选搜索别名截取后成为空白导致整页失败的路径。同账户刷新失败时，可选择已读取并校验的会话，保存前再异步核验微信当前账户；账户、名单或连接变化、校验超时及退出页面均不保存旧选择。部分名单不会写成完整缓存。失败提示增加固定的查询／账户／返回数据阶段，便于继续定位实际数据条件；代码回归和实机证据限制见[本轮修复审查](evidence/notification-picker-repair-136/REVIEW.md)。
 
+随后用户反馈仍出现“返回数据校验”。当前保持 1.0.135（144）继续修正两条已复现的生产／接收边界：可选搜索别名按接收端相同的 Unicode 空白规则过滤，临时列表头像按 UTF-16 上限安全裁剪；保留原始会话身份、正常显示／搜索、标签与真实校验。旧生产失败对照、28 种空白／5 种头像边界、标签裁页和关联名单验证见[同版本续修审查](evidence/notification-response-validation-135/REVIEW.md)。用户真实账户上的全部失败条件尚未唯一确认，新版完整列表及保存仍待实机复测，无需清空配置或缓存。
+
 ## 运行链和独立性
 
 统一配置 → 宿主配置通知 → `HostRuntime.refresh` → `FeatureRegistry.apply` → `RuntimeFeatures` → `CustomNotificationFeature` → `CustomNotificationRuntime`。

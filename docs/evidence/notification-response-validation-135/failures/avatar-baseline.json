@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_custom_notification_contacts.py",
+    "--output",
+    "/tmp/nice-notification-response-20261129/avatar-baseline/result.json"
+  ],
+  "exit_code": 1,
+  "seconds": 38.79,
+  "expected_failure": true,
+  "host_directory_sha256": "bd3ee5bff81a046390ae7002cd38ac759d018f0483c80dc0c1d53d73b3e75e93"
+}
