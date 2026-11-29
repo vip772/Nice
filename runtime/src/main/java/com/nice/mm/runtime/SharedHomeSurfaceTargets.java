@@ -8,8 +8,9 @@ final class SharedHomeSurfaceTargets {
     /** Monet joins only the success-observation path, never either modifying entry point. */
     static boolean acceptsAfter(Executable executable, String owner) {
         return accepts(executable, owner)
-                || owner.equals("monet_color") && executable instanceof Method method
-                        && !Modifier.isStatic(method.getModifiers()) && visibility(method);
+                || executable instanceof Method method && !Modifier.isStatic(method.getModifiers())
+                        && (owner.equals("monet_color") && visibility(method)
+                            || owner.equals("four_page_immersive") && colourBinding(method));
     }
 
     private static boolean visibility(Method method) {
@@ -19,6 +20,17 @@ final class SharedHomeSurfaceTargets {
                 && Arrays.equals(method.getParameterTypes(), new Class<?>[] {int.class});
     }
 
+    // The renderer discovers these exact adapters after layout, including when colour installed first.
+    // Only the colour modifier and immersive success observer join; no generic adapter wildcard.
+    private static boolean colourBinding(Method method) {
+        return java.util.Set.of("com.tencent.mm.ui.contact.e", "com.tencent.mm.ui.base.preference.g0")
+                        .contains(method.getDeclaringClass().getName())
+                && method.getName().equals("getView")
+                && method.getReturnType() == android.view.View.class
+                && !Modifier.isAbstract(method.getModifiers())
+                && Arrays.equals(method.getParameterTypes(),
+                        new Class<?>[]{int.class, android.view.View.class, android.view.ViewGroup.class});
+    }
     static boolean accepts(Executable executable, String owner) {
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers()))
             return false;
@@ -34,7 +46,8 @@ final class SharedHomeSurfaceTargets {
                                 new Class<?>[] {
                                     int.class, android.view.View.class, android.view.ViewGroup.class
                                 });
-        return visibility
+        return colourBinding(method) && owner.equals("home_text_color")
+                || visibility
                         && (owner.equals("home_side_panel") || owner.equals("four_page_immersive"))
                 || binding
                         && (owner.equals("home_extension") || owner.equals("four_page_immersive")

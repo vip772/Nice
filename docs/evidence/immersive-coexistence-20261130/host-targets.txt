@@ -1,0 +1,5 @@
+Host: WeChat 8.0.78 / 3180, com.tencent.mm main process, libxposed API 102.
+DEXSQL, JADX, and Smali were used to verify the exact concrete instance methods:
+com.tencent.mm.ui.contact.e.getView(int, android.view.View, android.view.ViewGroup): android.view.View
+com.tencent.mm.ui.base.preference.g0.getView(int, android.view.View, android.view.ViewGroup): android.view.View
+These excerpts describe host method contracts only; no user messages, contacts, screenshots, or credentials are included.

@@ -253,4 +253,12 @@ public final class ComposeHomeBar {
  }
  private ComposeHomeBar(){}
 }'''
+    # Exact retained 3180 signatures; bodies below are explicit adapter doubles.
+    for owner in ("com.tencent.mm.ui.contact.e", "com.tencent.mm.ui.base.preference.g0"):
+        package, name = owner.rsplit(".", 1)
+        result[owner.replace(".", "/") + ".java"] = (
+            "package " + package + "; public class " + name + " {"
+            " public android.view.View getView(int index, android.view.View recycled, android.view.ViewGroup parent) {return recycled;}"
+            " public android.view.View getView(long index, android.view.View recycled, android.view.ViewGroup parent) {return recycled;} }"
+        )
     return result

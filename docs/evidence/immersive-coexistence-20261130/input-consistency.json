@@ -1,0 +1,19 @@
+{
+  "sdk-inputs.json": {
+    "count": 843,
+    "drift": []
+  },
+  "homebar-inputs.json": {
+    "count": 135,
+    "drift": []
+  },
+  "versionName": "1.0.135",
+  "versionCode": 144,
+  "diff_check": 0,
+  "sdk_returncode": 0,
+  "gradle_run": false,
+  "apk_built": false,
+  "device_operated": false,
+  "device_acceptance": "pending",
+  "note": "Existing completed local runs retained; hashes compare those inputs to the current worktree."
+}

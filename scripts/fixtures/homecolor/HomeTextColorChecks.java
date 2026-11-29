@@ -326,6 +326,36 @@ public final class HomeTextColorChecks {
         }
         System.out.println("PASS tree/text exact boundaries, failure cleanup and native Neat replacement identity isolation");
     }
+    private static void sharedSurfaceBindings() throws Throwable {
+        String immersive="four_page_immersive", key=ImmersiveSettings.ENABLE.id();
+        for(boolean colorFirst:new boolean[]{true,false})for(boolean closeColorFirst:new boolean[]{true,false})
+            try(var run=new Run()) {
+                int[] observations={0};
+                run.register(immersive,context->{
+                    for(Class<?> type:List.of(com.tencent.mm.ui.contact.e.class,com.tencent.mm.ui.base.preference.g0.class))
+                        context.after(adapter(type),call->{check(call.result()==call.argument(1),"immersive observes exact native row");observations[0]++;});
+                });
+                for(int cycle=0;cycle<20;cycle++) {
+                    for(String feature:colorFirst?List.of(ID,immersive):List.of(immersive,ID)) {
+                        run.values.put(feature.equals(ID)?HomeTextColorSettings.ENABLED.id():key,true);run.flush();
+                    }
+                    run.healthy();
+                    for(Class<?> type:List.of(com.tencent.mm.ui.contact.e.class,com.tencent.mm.ui.base.preference.g0.class)) {
+                        Row row=new Row();
+                        if(type==com.tencent.mm.ui.contact.e.class){row.title.setTag("kbq");row.subtitle.setTag("kjp");}
+                        Object receiver=type.getConstructor().newInstance();int previous=observations[0];
+                        run.invoke(adapter(type),receiver,new Object[]{0,row.root,row.root},()->row.root);
+                        check(row.title.getCurrentTextColor()==TITLE && observations[0]==previous+1,
+                                "real colour renderer and immersive observer both run");
+                    }
+                    if(closeColorFirst){run.apply(false);check(run.registry.states().get(immersive).equals("ENABLED"),"observer survives colour close");}
+                    run.values.put(key,false);run.flush();
+                    if(!closeColorFirst){Row row=new Row();run.bind(row);check(row.title.getCurrentTextColor()==TITLE,"real colour survives immersive close");run.apply(false);}
+                    check(nativeHooks.isEmpty(),"no dynamic surface binding residue");
+                }
+            }
+        System.out.println("PASS real HomeTextColor installer/rendering + exact immersive success subscribers: contacts/preference, both enable/close orders x20, independent colour and observation, clean restart; immersive callbacks are explicit peer doubles");
+    }
     private static void sharedHomeChain() throws Throwable {
         String extension="home_extension", immersive="four_page_immersive";
         String[][] orders={{ID,extension,immersive},{ID,immersive,extension},{extension,ID,immersive},
@@ -366,7 +396,7 @@ public final class HomeTextColorChecks {
         System.out.println("PASS real message/home installers: 80 dual-enable/close order cycles and independent resource release; message render paths covered by message suite");
     }
     public static void main(String[] args) throws Throwable {
-        sourceBranches(); modernAndFixed(); lifecycleFailures(); replayAndConfiguration(); capacityAndRejection(); traversalAndReplacement(); sharedHomeChain(); messageIndependence();
+        sourceBranches(); modernAndFixed(); lifecycleFailures(); replayAndConfiguration(); capacityAndRejection(); traversalAndReplacement(); sharedHomeChain();sharedSurfaceBindings(); messageIndependence();
         System.out.println("PASS homepage-colour production installer checks; ART/pixels/real scrolling and long-term memory remain unverified");
     }
 }

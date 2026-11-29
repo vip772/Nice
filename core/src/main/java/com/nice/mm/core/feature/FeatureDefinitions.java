@@ -48,7 +48,7 @@ public final class FeatureDefinitions {
             "聊天功能 文本颜色 首页文字颜色 标题 副标题 会话 通讯录 发现 我 渐变",
             HomeTextColorSettings.ROUTE, HomeTextColorSettings.ENABLED, HomeTextColorSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 12,
-            new FeatureBudget(7, 11, 2, 0, 0, 1, HomeTextColorSettings.STATE_BYTES, 0, 2, 0)), new FeatureDefinition(
+            new FeatureBudget(5, 11, 2, 0, 0, 1, HomeTextColorSettings.STATE_BYTES, 0, 2, 0)), new FeatureDefinition(
             MessageTextColorSettings.ID, MessageTextColorSettings.TITLE,
             "聊天功能 文本颜色 消息文本颜色 左侧 右侧 浅色 深色 渐变 链接 取色器",
             MessageTextColorSettings.ROUTE, MessageTextColorSettings.ENABLED, MessageTextColorSettings.ALL_SETTINGS,

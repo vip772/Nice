@@ -90,6 +90,7 @@ def run(work):
         fixtures, libs, deps = fixture_inputs()
         java = core + [RUNTIME / name for name in (
             "RuntimeServices.java", "RuntimeFeatures.java", "SharedChatBindings.java", "SharedHomeBarTargets.java",
+            "SharedHomeSurfaceTargets.java",
             "features/floating/FloatingHomeBarFeature.java",
             "host/HostDomains.java", "host/homebar/HomeBarUi.java", "host/homebar/HomeBarRenderResources.java",
             "platform/HostRecoverySignals.java")]
@@ -100,7 +101,7 @@ def run(work):
                    ROOT / "app/src/main/java/com/nice/mm/host/homebar/NativeIconBitmaps.kt"]
         driver_names = ["HomeBarCentralBudgetChecks", "HomeBarAppResourceChecks"]
         if args.suite in ("all", "central"):
-            driver_names.append("HomeBarSharedTargetChecks")
+            driver_names += ["HomeBarSharedTargetChecks", "HomeSurfaceCoexistenceChecks"]
         if args.suite in ("all", "owner"):
             driver_names.append("HomeBarRuntimeChecks")
         drivers = [FIXTURES / (name + ".java") for name in driver_names]

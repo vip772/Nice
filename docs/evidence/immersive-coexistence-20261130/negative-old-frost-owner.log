@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: A transferred native view must not consume a third feature owner: [java.lang.IllegalStateException: Native frost owner capacity exceeded]
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.check(HomeBarRuntimeChecks.java:51)
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.transferredFrostOwnership(HomeBarRuntimeChecks.java:636)
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.main(HomeBarRuntimeChecks.java:1486)

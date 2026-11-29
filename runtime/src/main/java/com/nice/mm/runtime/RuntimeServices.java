@@ -170,7 +170,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 handles, errors, SharedGameEmojiTargets::accepts, 1);
         homeSurfaceTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "home_surface_sharing", callback),
-                handles, errors, SharedHomeSurfaceTargets::acceptsAfter, 3);
+                handles, errors, SharedHomeSurfaceTargets::acceptsAfter, 5);
         viewGroupTouchTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "view_group_touch_sharing", callback),
                 handles, errors, SharedViewGroupTouchTargets::accepts, 3);

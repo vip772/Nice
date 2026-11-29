@@ -35,6 +35,9 @@ class HomeBarOwner private constructor(
     private val cleanupToken = HostRecoverySignals.uiCleanupToken()
     private val ledger = FloatingMutationLedger(context, 32) { queueCleanup() }
     private val windows = IdentityHashMap<Any, WindowSession>()
+    // NativeFrostHandoff bounds feature generations, not windows. A native View can move
+    // between our two admitted windows while the retiring session still retains its claim.
+    private val frostOwner = Any()
     private val renderResources = context.capability(HostDomains.HOME_BAR_RENDER).get()
     private lateinit var targets: HomeBarTargets
     @Volatile private var appearance = configuration { key -> context.setting(key) }
@@ -248,7 +251,6 @@ class HomeBarOwner private constructor(
         private val children = ArrayList<Pair<View, ViewGroup.LayoutParams>>(8)
         private val frost = ArrayList<View>(2)
         private val mutationTargets = java.util.WeakHashMap<View, Boolean>()
-        private val frostOwner = Any()
         private var listener: View.OnClickListener? = null
         private var probe: View? = null
         private var attached = false
@@ -520,7 +522,12 @@ class HomeBarOwner private constructor(
             while (frostIterator.hasNext()) {
                 val request = frostIterator.next()
                 retire {
-                    NativeFrostHandoff.release(request, frostOwner)
+                    // Each window keeps its own bounded restoration debt. Release the shared
+                    // feature claim only after the last window relinquishes this exact View.
+                    // A failed last release leaves the local entry available for cleanup retry.
+                    if (windows.values.none { other ->
+                            other !== this && other.frost.any { it === request }
+                        }) NativeFrostHandoff.release(request, frostOwner)
                     frostIterator.remove()
                 }
             }

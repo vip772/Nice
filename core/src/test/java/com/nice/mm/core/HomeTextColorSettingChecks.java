@@ -52,10 +52,13 @@ public final class HomeTextColorSettingChecks {
         }
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         var budget = plan.budget(HomeTextColorSettings.ID);
-        check(budget.modifyingTargets() == 7 && budget.afterTargets() == 2, "eight source targets plus one resume subscription");
+        check(budget.modifyingTargets() == 5 && budget.afterTargets() == 2,
+                "two binding targets transferred to reviewed physical sharing, subscriptions preserved");
+        check(plan.modifyingPartitions().get("home_surface_sharing") == 5,
+                "visibility, two original home adapters and two colour/immersive adapters");
         check(budget.handles() == 11 && budget.ownedHandles() == 2, "complete handle budget");
         check(budget.cacheEntries() == 1 && budget.cacheBytes() == 4L * 1024 * 1024, "deferred state envelope");
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "all declarations fit");
-        System.out.println("PASS homepage colors: source grammar/native defaults, independent activation, backup/migration, catalog and 7+2 target/4MiB declaration");
+        System.out.println("PASS homepage colors: source grammar/native defaults, independent activation, backup/migration, catalog and 5+2 target/shared-contact-preference/4MiB declaration");
     }
 }

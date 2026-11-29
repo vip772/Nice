@@ -64,7 +64,8 @@ public final class FeatureResourcePlan {
         addAdapter(result, "forward_menu_sharing", 8);
         addAdapter(result, "sns_fake_shared", 7);
         addAdapter(result, "game_emoji_send_sharing", 1);
-        addAdapter(result, "home_surface_sharing", 3);
+        // Visibility + two home adapters + contacts/preference colour/immersive bindings.
+        addAdapter(result, "home_surface_sharing", 5);
         addAdapter(result, "view_group_touch_sharing", 3);
         addAdapter(result, "event_dispatch_sharing", 1);
         addAdapter(result, "floating_surface_sharing", 3);

@@ -603,6 +603,65 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS production old local/backup codec migration: sorted/partly-hidden/all-hidden fields discarded, nine live settings retained, fixed four-page rendering/navigation and unchanged adapter on close");
     }
 
+    /** A native view may outlive/reparent between window sessions; ownership is per feature. */
+    private static void transferredFrostOwnership() throws Throwable {
+        String immersive = "four_page_immersive";
+        String immersiveKey = com.nice.mm.core.feature.ImmersiveSettings.ENABLE.id();
+        Class<?> slotType = Class.forName("com.nice.mm.runtime.host.immersive.BackgroundBeautySettings$Slot");
+        Object wechat = Arrays.stream(slotType.getEnumConstants())
+                .filter(value -> value.toString().equals("WECHAT")).findFirst().orElseThrow();
+        for (boolean closeOldFirst : new boolean[]{true, false}) for (int round=0; round<20; round++) {
+            HOOKS.clear(); installDispatcher();
+            try (Fixture fixture = new Fixture()) {
+                fixture.registerImmersiveChrome();
+                fixture.configuration.put(immersiveKey, true);
+                fixture.enableOnWorker();
+                LauncherUI first = new LauncherUI();
+                LauncherUI second = new LauncherUI();
+                MainTabUI firstTab = first.getHomeUI().getMainTabUI();
+                MainTabUI secondTab = second.getHomeUI().getMainTabUI();
+                FrostedContentView frost = new FrostedContentView(first);
+                frost.nativeState(true, 4, 11, 12, 13);
+                Method chrome = fixture.immersiveRuntime.getClass().getDeclaredMethod("applyNativeChrome", android.view.View.class, slotType);
+                chrome.setAccessible(true);
+                onMain(() -> {
+                    ((ViewGroup)first.getWindow().getDecorView()).addView(frost);
+                    invokeNative(MainTabUI.class.getDeclaredMethod("d"), firstTab, new Object[0]);
+                    invokeReflect(chrome, fixture.immersiveRuntime, new Object[]{frost, wechat});
+                    ((ViewGroup)first.getWindow().getDecorView()).removeView(frost);
+                    ((ViewGroup)second.getWindow().getDecorView()).addView(frost);
+                    invokeNative(MainTabUI.class.getDeclaredMethod("d"), secondTab, new Object[0]);
+                });
+                Handler.drain();
+                check(fixture.errors.isEmpty(), "A transferred native view must not consume a third feature owner: " + fixture.errors);
+                var ownerField = com.nice.mm.runtime.host.homebar.HomeBarOwner.class.getDeclaredField("activeOwner");
+                ownerField.setAccessible(true);
+                Object owner = ownerField.get(null);
+                @SuppressWarnings("unchecked") Map<Object,Object> windows = (Map<Object,Object>)field(owner,"windows");
+                check(windows.size()==2, "Both real window sessions remain admitted");
+                Object retiring = windows.get(closeOldFirst ? firstTab : secondTab);
+                onMain(() -> {
+                    Method close = retiring.getClass().getDeclaredMethod("close"); close.setAccessible(true);
+                    check(Boolean.TRUE.equals(invokeReflect(close,retiring,new Object[0])), "One window releases successfully");
+                    check(!frost.rawEnabled() && frost.getFrostedEnabled(), "A surviving window and immersive keep native frost suppressed");
+                });
+                fixture.configuration.put(immersiveKey,false);
+                fixture.applyOnWorker(); Handler.drain(); fixture.applyOnWorker();
+                onMain(() -> check(!frost.rawEnabled(), "Closing immersive cannot restore another window's claim"));
+                onMain(() -> { frost.failBeforeWrite = true; });
+                fixture.disableOnMain();
+                check("FAILED".equals(fixture.registry.states().get(OWNER))
+                                && used(fixture.services,"ownedHandles",OWNER)>0,
+                        "Failed last-window restore retains feature cleanup debt and charge");
+                fixture.retryDisableOnMain();
+                check("DISABLED".equals(fixture.registry.states().get(OWNER)),"Explicit retry releases transferred-view debt");
+                onMain(() -> check(frost.rawEnabled() && frost.getFrostedEnabled(), "Last feature restores native logical request"));
+                assertZero(fixture);
+                check(!fixture.errors.isEmpty(),"Original injected restoration failure remains reported");
+            }
+        }
+        System.out.println("PASS production frost view transfer: 40 two-window/immersive cycles, either window close, surviving feature suppression, final restore and no owner-capacity expansion; JVM view reparent bodies, not device cause/pixels");
+    }
     private static void sharedFrostOwnership() throws Throwable {
         final String immersive = "four_page_immersive";
         final String homeKey = FloatingHomeBarSettings.ENABLED.id();
@@ -1430,6 +1489,7 @@ public final class HomeBarRuntimeChecks {
         if (args.length == 1) {
             switch (args[0]) {
                 case "immersive-install" -> fullImmersiveInstallation();
+                case "frost-window-handoff" -> transferredFrostOwnership();
                 case "cold-order" -> coldRegistrationOrder();
                 case "cold-started" -> coldStartedRecovery();
                 default -> throw new IllegalArgumentException("Unknown suite: " + args[0]);
@@ -1450,6 +1510,7 @@ public final class HomeBarRuntimeChecks {
         thirdWindowCapacityIsIsolated();
         windowRetirementWithSurvivor();
         sharedFrostOwnership();
+        transferredFrostOwnership();
         fixedPagesAndRetry();
         partialChildrenAndDeferredRenderer();
         retiredPageConfigurations();
