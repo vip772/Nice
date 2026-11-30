@@ -1,0 +1,263 @@
+COMMAND: ["python3", "scripts/check_group_statistics_runtime.py", "--sdk", "/tmp/nice-homebar-runtime-r17-20261126/current", "--work", "/tmp/nice-statistics-overlay-20261130-final"]
+PASS compile-kotlin; log=/tmp/nice-statistics-overlay-20261130-final/compile-kotlin.log
+rror: cannot find symbol
+                handles, errors, SharedViewGroupTouchTargets::accepts, 3);
+                                 ^
+  symbol:   variable SharedViewGroupTouchTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:185: error: cannot find symbol
+                handles, errors, (method, owner) -> SharedEventDispatch.acceptsModify(method, owner)
+                                                    ^
+  symbol:   variable SharedEventDispatch
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:186: error: cannot find symbol
+                        || SharedEventDispatch.acceptsAfter(method, owner), 1);
+                           ^
+  symbol:   variable SharedEventDispatch
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:187: error: cannot find symbol
+        paymentMessages = new SharedPaymentMessages(
+                              ^
+  symbol:   class SharedPaymentMessages
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:190: error: cannot find symbol
+        snsTargets = new SharedSnsTargets(
+                         ^
+  symbol:   class SharedSnsTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:262: error: cannot find symbol
+        if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedEventDispatch
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:265: error: cannot find symbol
+        if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedViewGroupTouchTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:266: error: cannot find symbol
+        if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedHomeSurfaceTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:267: error: cannot find symbol
+        if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedGameEmojiTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:268: error: cannot find symbol
+        if (SharedAvatarTargets.accepts(method, feature)) return avatarTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedAvatarTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:269: error: cannot find symbol
+        if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedForwardTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:270: error: cannot find symbol
+        if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedSnsTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:272: error: cannot find symbol
+        if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedPaymentMessages
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:273: error: cannot find symbol
+        if (SharedDatabaseWrites.acceptsAfter(method, feature))
+            ^
+  symbol:   variable SharedDatabaseWrites
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:275: error: cannot find symbol
+        if (SharedDatabaseWrites.accepts(method, feature)) return databaseWrites.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedDatabaseWrites
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:276: error: cannot find symbol
+        if (SharedDatabaseQueries.accepts(method, feature)) return databaseQueries.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedDatabaseQueries
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:283: error: cannot find symbol
+        if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedViewGroupTouchTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:284: error: cannot find symbol
+        if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedHomeSurfaceTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:285: error: cannot find symbol
+        if (SharedAvatarTargets.accepts(method, feature)) return avatarTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedAvatarTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:286: error: cannot find symbol
+        if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedForwardTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:287: error: cannot find symbol
+        if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
+            ^
+  symbol:   variable SharedSnsTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:288: error: cannot find symbol
+        if (SharedDatabaseWrites.acceptsAfter(method, feature))
+            ^
+  symbol:   variable SharedDatabaseWrites
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:369: error: cannot find symbol
+        if (SharedSnsTargets.acceptsAfter(method, feature)) {
+            ^
+  symbol:   variable SharedSnsTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:376: error: cannot find symbol
+        if (SharedDatabaseWrites.acceptsAfter(method, feature)) {
+            ^
+  symbol:   variable SharedDatabaseWrites
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:385: error: cannot find symbol
+                : SharedEventDispatch.acceptsAfter(method, feature) ? eventDispatch
+                  ^
+  symbol:   variable SharedEventDispatch
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:386: error: cannot find symbol
+                : SharedHomeSurfaceTargets.acceptsAfter(method, feature) ? homeSurfaceTargets
+                  ^
+  symbol:   variable SharedHomeSurfaceTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java:387: error: cannot find symbol
+                : SharedForwardTargets.accepts(method, feature) ? forwardTargets
+                  ^
+  symbol:   variable SharedForwardTargets
+  location: class RuntimeServices
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:81: error: cannot find symbol
+        if (after == null || after.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+                                              ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:119: error: cannot find symbol
+                if (id == null || id.isBlank() || id.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+                                                                ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:123: error: cannot find symbol
+                if (name.length() > ContactDirectoryProtocol.MAX_NAME_CHARS) {
+                                    ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:124: error: cannot find symbol
+                    int end = ContactDirectoryProtocol.MAX_NAME_CHARS;
+                              ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:131: error: cannot find symbol
+                if (avatar.length() > ContactDirectoryProtocol.MAX_AVATAR_CHARS) {
+                                      ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:132: error: cannot find symbol
+                    int end = ContactDirectoryProtocol.MAX_AVATAR_CHARS;
+                              ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:137: error: cannot find symbol
+                var rowAliases = notification ? ContactDirectoryProtocol.searchAliases(
+                                                ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:139: error: cannot find symbol
+                int rowBytes = notification ? ContactDirectoryProtocol.notificationRowBytes(id, name, avatar, rowAliases)
+                                              ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:140: error: cannot find symbol
+                        : ContactDirectoryProtocol.parcelRowBytes(id, name, avatar);
+                          ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:141: error: cannot find symbol
+                if (ids.size() == ContactDirectoryProtocol.MAX_PAGE_ITEMS ||
+                                  ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:142: error: cannot find symbol
+                        bytes + rowBytes > ContactDirectoryProtocol.MAX_PAGE_BYTES) {
+                                           ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:150: error: cannot find symbol
+                    for (int index = 0; index < ContactDirectoryProtocol.MAX_SEARCH_ALIASES; index++)
+                                                ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:165: error: cannot find symbol
+                var rowAliases = aliases.subList(count * ContactDirectoryProtocol.MAX_SEARCH_ALIASES,
+                                                         ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:166: error: cannot find symbol
+                        (count + 1) * ContactDirectoryProtocol.MAX_SEARCH_ALIASES);
+                                      ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:167: error: cannot find symbol
+                int rowBytes = ContactDirectoryProtocol.notificationRowBytes(ids.get(count), names.get(count),
+                               ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:169: error: cannot find symbol
+                if (packedBytes + rowBytes > ContactDirectoryProtocol.MAX_PAGE_BYTES) break;
+                                             ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:180: error: cannot find symbol
+                aliases.subList(count * ContactDirectoryProtocol.MAX_SEARCH_ALIASES, aliases.size()).clear();
+                                        ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:204: error: cannot find symbol
+                if (++count > ContactDirectoryProtocol.MAX_LABELS) throw new IllegalStateException("Contact label capacity");
+                              ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:210: error: cannot find symbol
+                if (!ContactDirectoryProtocol.validLabel(name)) throw new IllegalStateException("Contact label text capacity");
+                     ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:230: error: cannot find symbol
+                if (!requested.contains(id) || result.containsKey(id) || labelIds.length() > ContactDirectoryProtocol.MAX_LABEL_IDS_CHARS)
+                                                                                             ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:262: error: cannot find symbol
+        if (ids == null || ids.size() > ContactDirectoryProtocol.MAX_PAGE_ITEMS)
+                                        ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:266: error: cannot find symbol
+            if (id == null || id.isBlank() || id.length() > ContactDirectoryProtocol.MAX_ID_CHARS || !requested.add(id))
+                                                            ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:282: error: cannot find symbol
+                result.put(id, ContactDirectoryProtocol.searchAliases(cursor.getString(1), cursor.getString(2), cursor.getString(3)));
+                               ^
+  symbol:   variable ContactDirectoryProtocol
+  location: class HostDirectory
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:318: error: cannot find symbol
+            String result = RoomMemberNames.resolve(data, members, names, member);
+                            ^
+  symbol:   variable RoomMemberNames
+  location: class HostDirectory
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+64 errors
+
+
+[exit code: 1]

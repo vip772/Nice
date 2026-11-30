@@ -154,7 +154,7 @@ public final class ConfigStore {
         RuntimeDiagnostics diagnostics = new RuntimeDiagnostics(context);
         String event = report.getString("event", "");
         final boolean accepted;
-        if (event.equals("loaded") || event.equals("error")) {
+        if (event.equals("error")) {
             synchronized (LOCK) {
                 boolean enabled = false;
                 try { enabled = Boolean.TRUE.equals(readLocked().get(ConfigSchema.LOGGING_ENABLED.id())); }
@@ -164,6 +164,7 @@ public final class ConfigStore {
                 accepted = diagnostics.report(report, enabled);
             }
         } else {
+            // Loaded/state reports update the current health snapshot only and never inspect the log switch.
             accepted = diagnostics.report(report, false);
         }
         if (!accepted) return;
@@ -178,15 +179,29 @@ public final class ConfigStore {
         requireWorker();
         if (updates.containsKey(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id()))
             validateAvatarConfiguration(updates);
-        if (notificationTextUpdated(updates)) {
-            // Restore publishes under this lock before taking LOCK. Keep validation and commit
-            // in that same order so a failing restore cannot roll back a newly referenced tone.
+        boolean notification = notificationTextUpdated(updates);
+        boolean homeBarIcons = homeBarIconUpdated(updates);
+        if (notification || homeBarIcons) {
+            // Media is validated before the configuration lock is committed. A refusal leaves
+            // the previous settings and every already-published attachment untouched.
             synchronized (PaymentMediaStore.LOCK) {
-                validateNotificationConfiguration(updates);
+                if (notification) validateNotificationConfiguration(updates);
+                if (homeBarIcons) validateHomeBarIconConfiguration(updates);
                 updateAllValidated(updates);
             }
         } else updateAllValidated(updates);
         notifyCommitted();
+    }
+    private static boolean homeBarIconUpdated(Map<String, ?> updates) {
+        for (var slot : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS)
+            if (updates.containsKey(slot.icon().id())) return true;
+        return false;
+    }
+    private void validateHomeBarIconConfiguration(Map<String, ?> configuration) throws IOException {
+        PaymentMediaStore media = new PaymentMediaStore(context);
+        Map<String, File> attachments = media.referenced(configuration);
+        for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        HomeBarIconMedia.validateReferences(configuration, attachments);
     }
     private static boolean notificationTextUpdated(Map<String, ?> updates) {
         for (var key : com.nice.mm.core.feature.CustomNotificationSettings.ALL_SETTINGS)
@@ -279,6 +294,7 @@ public final class ConfigStore {
         for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
         PaymentMediaStore.validateNotificationReferences(values, attachments);
         CustomAvatarMedia.validateReferences(values, attachments);
+        HomeBarIconMedia.validateReferences(values, attachments);
         PaymentBackupArchive.write(SCHEMA, values, attachments, output);
     }
     android.os.ParcelFileDescriptor openPaymentMedia(String id) throws IOException {
@@ -520,7 +536,8 @@ public final class ConfigStore {
             restored.forEach((key, value) -> {
                 if (key.startsWith("message_bubble.")
                         || key.startsWith(com.nice.mm.core.feature.CustomNotificationSettings.ID + ".")
-                        || key.equals(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id()))
+                        || key.equals(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id())
+                        || isHomeBarIconKey(key))
                     bubbleConfiguration.put(key, value);
             });
             synchronized (PaymentMediaStore.LOCK) {
@@ -529,6 +546,7 @@ public final class ConfigStore {
                 BubbleMediaValidation.validateReferences(restored, bubbleAttachments);
                 PaymentMediaStore.validateNotificationReferences(restored, bubbleAttachments);
                 CustomAvatarMedia.validateReferences(restored, bubbleAttachments);
+                HomeBarIconMedia.validateReferences(restored, bubbleAttachments);
                 replaceConfiguration(restored);
             }
             return;
@@ -547,6 +565,7 @@ public final class ConfigStore {
             BubbleMediaValidation.validateReferences(restored.configuration(), restored.attachments());
             PaymentMediaStore.validateNotificationReferences(restored.configuration(), restored.attachments());
             CustomAvatarMedia.validateReferences(restored.configuration(), restored.attachments());
+            HomeBarIconMedia.validateReferences(restored.configuration(), restored.attachments());
             synchronized (PaymentMediaStore.LOCK) {
                 List<String> published = new ArrayList<>();
                 try {
@@ -635,6 +654,11 @@ public final class ConfigStore {
         Map<String, File> attachments = media.referenced(selected);
         for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
         CustomAvatarMedia.validateReferences(selected, attachments);
+    }
+    private static boolean isHomeBarIconKey(String key) {
+        for (var slot : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS)
+            if (slot.icon().id().equals(key)) return true;
+        return false;
     }
     public void reset() throws IOException {
         replaceConfiguration(SCHEMA.defaults());

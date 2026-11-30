@@ -621,6 +621,13 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
         }
     }
+    fun importHomeBarIcon(slot: com.nice.mm.core.feature.FloatingHomeBarSettings.Slot, uri: Uri) {
+        operate("底栏图标已保存", status = false) {
+            val reference = com.nice.mm.runtime.config.HomeBarIconMedia.importDocument(getApplication(), uri)
+            store.update(slot.icon().id(), reference)
+            try { host?.send(0, Bundle()) } catch (_: RuntimeException) { }
+        }
+    }
     fun importBubbleImage(slot: com.nice.mm.core.feature.MessageBubbleSettings.Slot, uri: Uri) {
         var reference = ""
         operate("气泡图片已选择", status = false, completed = { update(slot.setting(), reference) }) {

@@ -1,0 +1,23 @@
+COMMAND: ["python3", "scripts/check_group_statistics_runtime.py", "--sdk", "/tmp/nice-floating-customization-sdk-20261130b/classes", "--work", "/tmp/nice-statistics-overlay-20261130-final2"]
+PASS compile-kotlin; log=/tmp/nice-statistics-overlay-20261130-final2/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-statistics-overlay-20261130-final2/compile-java.log
+PASS compile-platform; log=/tmp/nice-statistics-overlay-20261130-final2/compile-platform.log
+/root/Nice/scripts/fixtures/groupstatistics/GroupStatisticsRuntimeChecks.java:262: error: cannot find symbol
+            titleParams.addRule(RelativeLayout.CENTER_IN_PARENT);
+                                              ^
+  symbol:   variable CENTER_IN_PARENT
+  location: class RelativeLayout
+/root/Nice/scripts/fixtures/groupstatistics/GroupStatisticsRuntimeChecks.java:268: error: cannot find symbol
+            leftParams.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
+                                             ^
+  symbol:   variable ALIGN_PARENT_LEFT
+  location: class RelativeLayout
+/root/Nice/scripts/fixtures/groupstatistics/GroupStatisticsRuntimeChecks.java:273: error: cannot find symbol
+            rightParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+                                              ^
+  symbol:   variable ALIGN_PARENT_RIGHT
+  location: class RelativeLayout
+3 errors
+
+
+[exit code: 1]

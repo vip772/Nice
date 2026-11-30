@@ -21,18 +21,46 @@ public final class TaskOwner implements AutoCloseable {
             throw new IllegalArgumentException("Executor must reject explicitly");
         this.executor=executor; this.capacity=capacity; this.errors=Objects.requireNonNull(errors);
     }
-    public synchronized Future<?> submit(Runnable work) {
+    public Future<?> submit(Runnable work) {
+        return submit(work, () -> { });
+    }
+    /** The completion callback runs only after an admitted task has left owner accounting. */
+    public Future<?> submit(Runnable work, Runnable afterExit) {
         Objects.requireNonNull(work);
-        if (closed || tasks.size() >= capacity) throw new RejectedExecutionException("Owner unavailable");
-        OwnedTask task = new OwnedTask(work);
-        tasks.add(task);
-        try { executor.execute(task); }
-        catch (RejectedExecutionException rejected) { task.cancel(false); throw rejected; }
+        Objects.requireNonNull(afterExit);
+        OwnedTask task;
+        RejectedExecutionException rejected = null;
+        synchronized (this) {
+            if (closed || tasks.size() >= capacity) throw new RejectedExecutionException("Owner unavailable");
+            task = new OwnedTask(work, afterExit);
+            tasks.add(task);
+            try {
+                executor.execute(task);
+                // run() cannot pass its Owner lock until this admission is recorded.
+                task.accepted = true;
+            } catch (RejectedExecutionException failure) {
+                tasks.remove(task);
+                rejected = failure;
+            }
+        }
+        if (rejected != null) {
+            // FutureTask.done() is synchronous; never invoke it while holding the Owner lock.
+            task.cancel(false);
+            throw rejected;
+        }
         return task;
     }
     private final class OwnedTask extends FutureTask<Void> {
+        private final Runnable afterExit;
+        private final java.util.concurrent.atomic.AtomicBoolean notified = new java.util.concurrent.atomic.AtomicBoolean();
         private boolean running;
-        OwnedTask(Runnable work) { super(work, null); }
+        private boolean accepted;
+        OwnedTask(Runnable work, Runnable afterExit) { super(work, null); this.afterExit = afterExit; }
+        private void notifyExit() {
+            if (!accepted || !notified.compareAndSet(false, true)) return;
+            try { afterExit.run(); }
+            catch (Throwable failure) { try { errors.accept(failure); } catch (Throwable ignored) { } }
+        }
         @Override public void run() {
             boolean unavailable;
             synchronized (TaskOwner.this) {
@@ -50,19 +78,27 @@ public final class TaskOwner implements AutoCloseable {
             try { super.run(); }
             finally {
                 synchronized (TaskOwner.this) { tasks.remove(this); }
+                notifyExit();
             }
         }
         @Override protected void done() {
+            final boolean unclaimed;
             synchronized (TaskOwner.this) {
-                if (!running) tasks.remove(this);
+                unclaimed = !running;
+                if (unclaimed) tasks.remove(this);
             }
-            executor.remove(this);
-            if (!isCancelled()) {
-                try { get(); }
-                catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
-                catch (ExecutionException failure) {
-                    try { errors.accept(failure.getCause()); } catch (RuntimeException ignored) { }
+            try {
+                executor.remove(this);
+                if (!isCancelled()) {
+                    try { get(); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                    catch (ExecutionException failure) {
+                        try { errors.accept(failure.getCause()); } catch (RuntimeException ignored) { }
+                    }
                 }
+            } finally {
+                // Running work signals from run() finally, after any error reporting tail.
+                if (unclaimed) notifyExit();
             }
         }
     }

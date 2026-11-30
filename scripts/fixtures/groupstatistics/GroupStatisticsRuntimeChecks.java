@@ -11,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import androidx.appcompat.widget.ActionBarContainer;
+import androidx.appcompat.widget.Toolbar;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.*;
@@ -213,8 +214,12 @@ public final class GroupStatisticsRuntimeChecks {
         final ChatFooterBottom panel = new ChatFooterBottom(activity);
         final AppPanel app = new AppPanel(activity);
         final View panelBody = new View(activity);
-        final LinearLayout.LayoutParams originalHeader = new LinearLayout.LayoutParams(300, 66);
-        final FrameLayout.LayoutParams originalTitle = new FrameLayout.LayoutParams(300, 44);
+        ViewGroup.LayoutParams originalHeader = new LinearLayout.LayoutParams(300, 66);
+        ViewGroup originalHeaderParent = layout;
+        androidx.appcompat.widget.ActionBarOverlayLayout windowHeaderHost;
+        ViewGroup.LayoutParams originalTitle = new FrameLayout.LayoutParams(300, 44);
+        Toolbar splitToolbar;
+        RelativeLayout splitRoot;
         final LinearLayout.LayoutParams originalPanel = new LinearLayout.LayoutParams(300, 900);
         Tree() {
             activity.fragment = fragment;
@@ -236,6 +241,38 @@ public final class GroupStatisticsRuntimeChecks {
             app.addView(panelBody, new FrameLayout.LayoutParams(300, 900)); footer.app = app;
             footer.rootInsets(new android.view.WindowInsets(24, 0, 0));
         }
+        void useWindowHeader() {
+            layout.removeView(header);
+            windowHeaderHost = new androidx.appcompat.widget.ActionBarOverlayLayout(activity);
+            root.addView(windowHeaderHost, new RelativeLayout.LayoutParams(300, 150));
+            windowHeaderHost.layout(13, 19, 313, 169);
+            originalHeader = new FrameLayout.LayoutParams(300, 66);
+            originalHeaderParent = windowHeaderHost;
+            windowHeaderHost.addView(header, originalHeader);
+        }
+        void useSeparatedHeader(int top, int height) {
+            header.removeView(title);
+            splitToolbar = new Toolbar(activity);
+            splitToolbar.layout(0, 0, 300, 66);
+            splitRoot = new RelativeLayout(activity);
+            splitRoot.layout(0, top, 300, top + height);
+            splitToolbar.addView(splitRoot, new ViewGroup.LayoutParams(300, 66));
+            header.addView(splitToolbar, new FrameLayout.LayoutParams(300, 66));
+            RelativeLayout.LayoutParams titleParams = new RelativeLayout.LayoutParams(100, 44);
+            titleParams.addRule(RelativeLayout.CENTER_IN_PARENT);
+            originalTitle = titleParams;
+            title.setLayoutParams(titleParams);
+            title.layout(100, 3, 200, 47);
+            View left = new View(activity);
+            RelativeLayout.LayoutParams leftParams = new RelativeLayout.LayoutParams(32, height);
+            leftParams.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
+            splitRoot.addView(left, leftParams);
+            splitRoot.addView(title, titleParams);
+            View right = new View(activity);
+            RelativeLayout.LayoutParams rightParams = new RelativeLayout.LayoutParams(32, height);
+            rightParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+            splitRoot.addView(right, rightParams);
+        }
         void enter(String room) throws Exception {
             fragment.room = room;
             invoke(ENTER, fragment, new Object[0]);
@@ -251,11 +288,23 @@ public final class GroupStatisticsRuntimeChecks {
                     check(found == null, "At most one production statistics row per header"); found = text;
                 }
             }
+            if (header.getParent() instanceof ViewGroup host) {
+                for (View child : host.getOverlay().views) if (child instanceof TextView text) {
+                    check(found == null, "At most one production statistics row across native/overlay hosts"); found = text;
+                }
+            }
             return found;
+        }
+        int rowTopInHost() {
+            TextView label = label();
+            if (label == null) return -1;
+            if (header.getParent() instanceof ViewGroup host && host.getOverlay().views.contains(label)) return label.getTop();
+            if (label.getLayoutParams() instanceof FrameLayout.LayoutParams params) return params.topMargin;
+            return label.getTop();
         }
         String text() { TextView label = label(); return label == null ? "" : label.getText().toString(); }
         void restored() {
-            check(label() == null && header.getParent() == layout && header.getLayoutParams() == originalHeader,
+            check(label() == null && header.getParent() == originalHeaderParent && header.getLayoutParams() == originalHeader,
                     "Native header parent and exact LayoutParams identity restored");
             check(originalHeader.height == 66 && originalTitle.height == 44 && title.getLayoutParams() == originalTitle,
                     "Statistics/header restore original native title and header heights");
@@ -361,8 +410,8 @@ public final class GroupStatisticsRuntimeChecks {
                         check(Db.members.get() == 1 && Db.peak.get() == 1, "Shared entry targets retain one actual query");
                         if (peers.contains(HEADER)) {
                             check(tree.header.getParent() == tree.root, "Actual FloatingHeader reparents native header");
-                            check(tree.header.getLayoutParams().height == 87 && tree.recycler.getPaddingTop() >= 87,
-                                    "Statistics requested height reserves native header and message-list space before Android remeasurement; headerHeight=" +
+                            check(tree.header.getLayoutParams().height == 66 && tree.recycler.getPaddingTop() >= 92,
+                                    "Statistics preserves native title height while requested geometry still reserves message-list space; headerHeight=" +
                                              tree.header.getLayoutParams().height + ", measured=" + tree.header.getHeight() +
                                              ", rowTop=" + (tree.label() == null ? -1 : tree.label().getTop()) +
                                              ", rowMeasured=" + (tree.label() == null ? -1 : tree.label().getMeasuredHeight()) +
@@ -391,6 +440,95 @@ public final class GroupStatisticsRuntimeChecks {
             }
         }
         System.out.println("PASS240 actual statistics/header/footer coexistence cycles: each peer/pair, both enable orders, both close orders, 20 repetitions");
+    }
+    private static void checkFloatingGap(Tree tree, String style) {
+        ViewGroup host = (ViewGroup) tree.header.getParent();
+        TextView row = tree.label();
+        int[] hostPosition = new int[2], headerPosition = new int[2], cardPosition = new int[2];
+        host.getLocationInWindow(hostPosition); tree.header.getLocationInWindow(headerPosition);
+        View card = style.equals("SEPARATED") ? tree.splitRoot : tree.header;
+        card.getLocationInWindow(cardPosition);
+        int gap = Math.round(2f * tree.header.getResources().getDisplayMetrics().density);
+        int visibleBottom = cardPosition[1] - hostPosition[1] + card.getHeight();
+        check(host.getOverlay().views.contains(row) && row.getParent() != tree.header,
+                style + " row belongs to the parent overlay outside title round-corner clipping");
+        check(row.getTop() == visibleBottom + gap &&
+                        row.getLeft() == headerPosition[0] - hostPosition[0] + (tree.header.getWidth() - row.getMeasuredWidth()) / 2,
+                style + " overlay follows actual title/card position and translation at exactly +2dp; bottom=" +
+                        visibleBottom + ", rowTop=" + row.getTop());
+        check(tree.header.getHeight() == 66 && tree.header.getLayoutParams().height == 66 && tree.originalTitle.height == 44,
+                style + " statistics never enlarges the native title View or its background/outline bounds");
+        if (style.equals("INTEGRATED")) {
+            android.graphics.Outline outline = new android.graphics.Outline();
+            tree.header.getOutlineProvider().getOutline(tree.header, outline);
+            android.graphics.Rect rect = new android.graphics.Rect();
+            check(outline.getRect(rect) && rect.bottom == 66 && tree.header.getClipToOutline() &&
+                            tree.header.getBackground().getBounds().bottom == 66,
+                    "Real integrated title outline and background remain at native card bottom");
+        }
+    }
+    private static void actualHeaderGap() throws Exception {
+        for (boolean windowHeader : new boolean[]{false, true})
+            for (String style : List.of("INTEGRATED", "SEPARATED"))
+                for (boolean statisticsFirst : new boolean[]{true, false})
+                    for (boolean headerClosesFirst : new boolean[]{true, false}) {
+                        Tree tree = new Tree();
+                        tree.header.setBackground(new android.graphics.drawable.ColorDrawable(-1));
+                        if (windowHeader) tree.useWindowHeader();
+                        if (style.equals("SEPARATED")) tree.useSeparatedHeader(3, 50);
+                        try (Session session = new Session()) {
+                            session.values.put(FloatingChatHeaderSettings.LAYOUT_STYLE.id(), style);
+                            if (statisticsFirst) session.set(STATS, true);
+                            session.set(HEADER, true);
+                            if (!statisticsFirst) session.set(STATS, true);
+                            session.enabled(HEADER); session.enabled(STATS);
+                            tree.enter("one@chatroom"); tree.attach(); tree.layoutEvent();
+                            try {
+                                await(tree, () -> ONE.equals(tree.text()), "Production floating header and statistics become visible: window=" +
+                                        windowHeader + ", style=" + style + ", statisticsFirst=" + statisticsFirst +
+                                        ", headerClosesFirst=" + headerClosesFirst);
+                            } catch (AssertionError failure) {
+                                Object owner = FloatingInstallerChecks.owner(session.contexts.get(STATS), "FloatingGroupStatisticsRuntime");
+                                System.err.println("gap diagnostic: errors=" + session.errors + ", text=" + field(owner, "text") +
+                                        ", boundRoom=" + field(owner, "boundRoom") + ", surfaceStates=" +
+                                        field(field(owner, "surfaces"), "states") + ", headerParent=" + tree.header.getParent() +
+                                        ", titleParent=" + tree.title.getParent() + ", headerHeight=" + tree.header.getHeight());
+                                for (Throwable error : session.errors) error.printStackTrace();
+                                throw failure;
+                            }
+                            check(tree.header.getParent() == (windowHeader ? tree.windowHeaderHost : tree.root) &&
+                                            tree.layout.getOverlay().views.isEmpty(),
+                                    "Window header retains its parent; normal reparent removes the old overlay row");
+                            tree.header.layout(17, 23, 317, 89);
+                            tree.header.setTranslationX(4f); tree.header.setTranslationY(7f);
+                            if (tree.splitRoot != null) {
+                                tree.splitToolbar.setTranslationY(2.5f); tree.splitRoot.setTranslationY(3.5f);
+                            }
+                            tree.layoutEvent(); pump(tree); checkFloatingGap(tree, style);
+                            TextView row = tree.label(); ViewGroup overlayHost = (ViewGroup) tree.header.getParent();
+                            for (int pass = 0; pass < 20; pass++) {
+                                tree.layoutEvent(); pump(tree); checkFloatingGap(tree, style);
+                                check(tree.label() == row && overlayHost.getOverlay().views.size() == 1,
+                                        "Repeated layout retains one overlay row without accumulating height");
+                            }
+                            if (headerClosesFirst) {
+                                session.set(HEADER, false); session.settled();
+                                await(tree, () -> ONE.equals(tree.text()), "Statistics remains active after header closes");
+                                check(tree.header.getParent() == tree.originalHeaderParent && overlayHost.getOverlay().views.isEmpty(),
+                                        "Header close clears the previous overlay before statistics returns to native geometry");
+                                session.set(STATS, false); session.settled();
+                            } else {
+                                session.set(STATS, false); session.settled();
+                                check(tree.label() == null && overlayHost.getOverlay().views.isEmpty() &&
+                                                tree.header.getParent() == (windowHeader ? tree.windowHeaderHost : tree.root),
+                                        "Statistics close removes only its overlay while floating header remains active");
+                                session.set(HEADER, false); session.settled();
+                            }
+                            tree.restored(); session.zero();
+                            check(session.errors.isEmpty(), "Gap/independent-close scenario has no isolated failures " + session.errors);
+                        }
+                    }
+        System.out.println("PASS normal/window integrated/separated title + statistics: unchanged actual card/outline +2dp, translated overlay, 20 layout reentries, both activation/close orders");
     }
     private static void resumedBootstrapAndIdentity() throws Exception {
         try (Session session = new Session()) {
@@ -502,6 +640,40 @@ public final class GroupStatisticsRuntimeChecks {
         }
         System.out.println("PASS native unhook, actual UI row removal and view-listener restore failures retain ownership/charges; reopen blocked until explicit retry");
     }
+    private static void overlayCleanupDebt() throws Exception {
+        for (boolean orphaned : new boolean[]{false, true}) try (Session session = new Session()) {
+            session.set(HEADER, true); session.set(STATS, true);
+            Tree tree = new Tree(); tree.enter("one@chatroom"); tree.layoutEvent();
+            await(tree, () -> ONE.equals(tree.text()), "Visible overlay before removal failure");
+            Object owner = FloatingInstallerChecks.owner(session.contexts.get(STATS), "FloatingGroupStatisticsRuntime");
+            Object surface = field(owner, "surfaces");
+            List<?> cleanup = (List<?>) field(surface, "floatingCleanup");
+            ViewGroup host = (ViewGroup) tree.header.getParent(); TextView row = tree.label();
+            if (orphaned) {
+                // Model the two weak references being cleared deterministically, without relying on GC timing.
+                ((java.lang.ref.WeakReference<?>) field(cleanup.get(0), "header")).clear();
+                ((Map<?, ?>) field(surface, "states")).clear();
+            }
+            host.getOverlay().failRemove = true;
+            try {
+                session.set(STATS, false); Handler.drain();
+                check("FAILED".equals(session.registry.states().get(STATS)) && cleanup.size() == 1 &&
+                                host.getOverlay().views.contains(row) && !((DeferredCleanup) owner).cleanupComplete(),
+                        "Overlay remove failure retains exact cleanup debt even after weak header retirement=" + orphaned);
+                check(session.budget("cacheBytes").used(STATS) == STATE_BYTES && session.budget("cacheEntries").used(STATS) == 2,
+                        "Failed overlay cleanup retains the original query/UI reservation");
+                FeatureContext old = session.contexts.get(STATS);
+                session.set(STATS, true); Handler.drain();
+                check(session.contexts.get(STATS) == old && !old.isActive(),
+                        "Pending overlay debt blocks replacement statistics generation");
+            } finally { host.getOverlay().failRemove = false; }
+            session.set(STATS, false); session.settled();
+            check(cleanup.isEmpty() && host.getOverlay().views.isEmpty(), "Explicit retry removes orphan/owned overlay and returns cleanup slot");
+            session.enabled(HEADER);
+            session.disableAll(); tree.restored(); session.zero();
+        }
+        System.out.println("PASS overlay removal failure/weak-header retirement retain cleanup ledger and budget; explicit retry clears debt and blocks stale generation replacement");
+    }
     private static void capacityAndUncooperativeTail() throws Exception {
         try (Session session = new Session()) {
             ResourceBudget bytes = session.budget("cacheBytes");
@@ -565,8 +737,8 @@ public final class GroupStatisticsRuntimeChecks {
     }
     public static void main(String[] args) throws Exception {
         check(Looper.myLooper() == null, "All production installers execute on worker boundary");
-        baselineAndTriggers(); switchWhileReading(); combinations(); resumedBootstrapAndIdentity();
-        installFailures(); retries(); capacityAndUncooperativeTail();
+        baselineAndTriggers(); switchWhileReading(); combinations(); actualHeaderGap(); resumedBootstrapAndIdentity();
+        installFailures(); retries(); overlayCleanupDebt(); capacityAndUncooperativeTail();
         System.out.println("PASS actual statistics runtime: assertions=" + checks + " coexistenceCycles=" + cycles + " installFailurePositions=" + failurePositions);
         System.out.println("BOUNDARY Android/3180/API102 entry bodies are doubles; production RuntimeServices/FeatureRegistry/installers/query/store/surfaces/header/footer are real; no ART, R8, device pixels or long-term performance claim");
     }

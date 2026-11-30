@@ -90,9 +90,10 @@ def run(work):
         fixtures, libs, deps = fixture_inputs()
         java = core + [RUNTIME / name for name in (
             "RuntimeServices.java", "RuntimeFeatures.java", "SharedChatBindings.java", "SharedHomeBarTargets.java",
-            "SharedHomeSurfaceTargets.java",
+            "SharedHomeSurfaceTargets.java", "config/PaymentMediaStore.java",
             "features/floating/FloatingHomeBarFeature.java",
-            "host/HostDomains.java", "host/homebar/HomeBarUi.java", "host/homebar/HomeBarRenderResources.java",
+            "host/HostDomains.java", "host/homebar/HomeBarUi.java", "host/homebar/HomeBarIconLoader.java",
+            "host/homebar/HomeBarRenderResources.java",
             "platform/HostRecoverySignals.java")]
         kotlin = sorted((RUNTIME / "host/homebar").glob("*.kt"))
         kotlin += [RUNTIME / "host/floating/FloatingMutationLedger.kt", RUNTIME / "host/NativeFrostHandoff.kt",

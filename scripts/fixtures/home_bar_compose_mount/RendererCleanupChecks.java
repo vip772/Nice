@@ -105,6 +105,25 @@ public final class RendererCleanupChecks {
             if (renderer.view() != hostView) throw new AssertionError("Runtime mount is not the guarded outer host");
             set(renderer, "resources", resources);
             set(renderer, "compositionEngine", engine);
+            set(renderer, "callbacks", callbacks);
+            set(renderer, "pendingIconDisposals", new java.util.ArrayList<HomeBarUi.IconBitmap>());
+            set(renderer, "pendingIconGroups", new java.util.IdentityHashMap<java.util.Map<String, HomeBarUi.IconBitmap>, kotlin.Unit>());
+            set(renderer, "customIcons$delegate", androidx.compose.runtime.SnapshotStateKt.mutableStateOf(
+                    java.util.Map.<String, HomeBarUi.IconBitmap>of(),
+                    androidx.compose.runtime.SnapshotStateKt.structuralEqualityPolicy()));
+            // CREATED/paused compositions may receive consecutive results without an apply.
+            // Exercise the production update path: replacement must release the unapplied group.
+            var first = new HomeBarUi.IconBitmap(android.graphics.Bitmap.createBitmap(2, 2,
+                    android.graphics.Bitmap.Config.ARGB_8888), callbacks.reserve(16));
+            var second = new HomeBarUi.IconBitmap(android.graphics.Bitmap.createBitmap(2, 2,
+                    android.graphics.Bitmap.Config.ARGB_8888), callbacks.reserve(16));
+            renderer.updateIcons(java.util.Map.of("first", first));
+            renderer.updateIcons(java.util.Map.of("second", second));
+            if (!first.bitmap().isRecycled() || second.bitmap().isRecycled() || outstanding != 2)
+                throw new AssertionError("Consecutive PNG delivery retained an unapplied group");
+            renderer.updateIcons(java.util.Map.of());
+            if (!second.bitmap().isRecycled() || outstanding != 1)
+                throw new AssertionError("Clearing unapplied PNGs did not restore the graphics baseline");
         }
 
         private void assertPlatformCleanup(String phase, int expectedChildren) {

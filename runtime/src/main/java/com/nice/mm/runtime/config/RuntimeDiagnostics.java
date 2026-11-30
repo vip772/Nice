@@ -11,7 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Private, bounded load/error evidence. No chat data, arbitrary exception messages or routine events. */
+/** Private, bounded error history and host status snapshot. No chat data, arbitrary exception messages or routine events. */
 public final class RuntimeDiagnostics {
     private static final Object LOCK = new Object();
     private static final int MAX_EVENTS = 64;
@@ -74,20 +74,13 @@ public final class RuntimeDiagnostics {
                     throw new IllegalArgumentException("Invalid runtime health");
                 status.put("state", health != null ? health : event.equals("loaded") ? "已加载" : "加载或功能异常");
                 root.put("status", status);
-                if (loggingEnabled && !event.equals("state")) {
+                if (loggingEnabled && event.equals("error")) {
                     JSONArray events = root.optJSONArray("events");
                     if (events == null) events = new JSONArray();
                     JSONArray next = new JSONArray();
                     for (int i = Math.max(0, events.length() - MAX_EVENTS + 1); i < events.length(); i++)
                         next.put(events.getString(i));
-                    String detail = event.equals("loaded") ?
-                            ("已加载".equals(status.optString("state")) ? "模块加载成功" :
-                                    "模块已加载 | " + status.optString("state")) +
-                            (report.getString("startupMillis") == null ? "" : " | 启动=" + bounded(report.getString("startupMillis"), 20) +
-                            "ms 配置=" + bounded(report.getString("configMillis", ""), 20) +
-                            "ms 功能=" + bounded(report.getString("featureMillis", ""), 20) + "ms") :
-                            bounded(report.getString("reason", "未知错误"), 256);
-                    next.put(now + " | " + detail);
+                    next.put(now + " | " + bounded(report.getString("reason", "未知错误"), 256));
                     root.put("events", next);
                 }
                 write(root);

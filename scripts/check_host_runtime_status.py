@@ -159,7 +159,7 @@ public class HostStatusChecks {
   check(RuntimeFeatures.attempts==2&&status().getString("state").equals("已加载"));
   check(status().getString("feature.auto_transfer").equals("ENABLED"));
   check(status().getString("framework").equals("fixture") && status().getString("hostVersion").equals("8.0.78"));
-  check(status().getStringArrayList("logs").size()==2); // original load + error retained, state update isn't a routine log
+  check(status().getStringArrayList("logs").size()==1); // failure retained; successful load and state updates are not history
   check(!HostRecoverySignals.needed.getAsBoolean());
   var error=HostRuntime.class.getDeclaredMethod("enqueueError",String.class,Throwable.class);error.setAccessible(true);
   var budget=(com.nice.mm.core.lifecycle.ErrorBudget)field(runtime,"errorBudget");
@@ -230,7 +230,7 @@ public class HostStatusChecks {
   var waiting=report("44444444-4444-4444-4444-444444444444",waitingAt,1,"loaded","等待微信初始化");
   waiting.putString("feature.auto_transfer","WAITING");accept.invoke(diagnostics,waiting,true);
   check(status().getString("state").equals("等待微信初始化")&&status().getString("feature.auto_transfer").equals("WAITING"));
-  var waitingLogs=status().getStringArrayList("logs");check(waitingLogs.size()==1&&waitingLogs.get(0).contains("模块已加载 | 等待微信初始化")&&!waitingLogs.get(0).contains("模块加载成功"));
+  var waitingLogs=status().getStringArrayList("logs");check(waitingLogs.isEmpty());
   var ready=report("44444444-4444-4444-4444-444444444444",waitingAt,2,"state","已加载");
   ready.putString("feature.auto_transfer","ENABLED");accept.invoke(diagnostics,ready,true);
   check(status().getString("feature.auto_transfer").equals("ENABLED")&&status().getStringArrayList("logs").equals(waitingLogs));

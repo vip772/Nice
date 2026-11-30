@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "/tmp/nice-three-updates-core-exit-20261130.py"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T15:21:42.636008+00:00",
+  "finished_at": "2026-11-30T15:21:48.018994+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/core-exit.log"
+}

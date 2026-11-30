@@ -220,8 +220,15 @@ public final class LoggingChecks {
         check(diagnostics.snapshot().getStringArrayList("logs").isEmpty());
         check("已加载".equals(diagnostics.snapshot().getString("state")));
         store.update(key,true);
+        int readsBeforeLoaded = android.util.AtomicFile.configReads.get();
         store.report(event("loaded"));
-        check(diagnostics.snapshot().getStringArrayList("logs").size()==1);
+        check(diagnostics.snapshot().getStringArrayList("logs").isEmpty());
+        check("已加载".equals(diagnostics.snapshot().getString("state")));
+        if (android.util.AtomicFile.configReads.get() != readsBeforeLoaded)
+            throw new AssertionError("Loaded status read log configuration");
+        store.report(event("error"));
+        var errorsOnly = diagnostics.snapshot().getStringArrayList("logs");
+        check(errorsOnly.size()==1 && errorsOnly.get(0).contains("test.error"));
         store.update(key,false);
         List<String> previous=diagnostics.snapshot().getStringArrayList("logs");
         ExecutorService reports=Executors.newFixedThreadPool(4);
@@ -248,8 +255,45 @@ public final class LoggingChecks {
         store.restore(new ByteArrayInputStream(backup.toByteArray()));
         check(Boolean.TRUE.equals(store.read().get(key)));
         checkDiagnostics(context, store, diagnostics);
-        System.out.println("PASS: configuration lock, bounded logging, backup/reset, state without config read, stale notification suppression, and corrupt config/history faults");
+        System.out.println("PASS: error-only bounded logging, loaded/state snapshot without history or config reads, configuration lock, backup/reset, stale-report suppression, and corrupt config/history faults");
     }
+}''',
+    # Attachment decoding has its own restore/runtime checks. Fail if this logging-only
+    # fixture ever crosses that boundary instead of silently accepting media validation.
+    'com/nice/mm/runtime/config/HomeBarIconMedia.java': '''package com.nice.mm.runtime.config;
+public final class HomeBarIconMedia {
+    public static void validateReferences(java.util.Map<String,?> values, java.util.Map<String,java.io.File> attachments) {
+        for (var slot : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS) {
+            Object value = values.get(slot.icon().id());
+            if (value != null && !value.equals("")) throw new AssertionError("Home bar media outside logging suite");
+        }
+    }
+}''',
+    'com/nice/mm/runtime/config/CustomAvatarMedia.java': '''package com.nice.mm.runtime.config;
+public final class CustomAvatarMedia {
+    public static void validateReferences(java.util.Map<String,?> values, java.util.Map<String,java.io.File> attachments) {
+        Object value = values.get(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id());
+        if (value != null && !value.equals("")) throw new AssertionError("Avatar media outside logging suite");
+    }
+}''',
+    'com/nice/mm/runtime/config/BubbleMediaValidation.java': '''package com.nice.mm.runtime.config;
+public final class BubbleMediaValidation {
+    public static void validateReferences(java.util.Map<String,?> values, java.util.Map<String,java.io.File> attachments) {
+        if (!attachments.isEmpty()) throw new AssertionError("Bubble media outside logging suite");
+    }
+}''',
+    'android/media/MediaExtractor.java': '''package android.media;
+public final class MediaExtractor {
+    public MediaExtractor() { throw new AssertionError("Audio media outside logging suite"); }
+    public void setDataSource(String path) { throw new AssertionError(); }
+    public int getTrackCount() { throw new AssertionError(); }
+    public MediaFormat getTrackFormat(int index) { throw new AssertionError(); }
+    public void release() { throw new AssertionError(); }
+}''',
+    'android/media/MediaFormat.java': '''package android.media;
+public final class MediaFormat {
+    public static final String KEY_MIME = "mime";
+    public String getString(String name) { throw new AssertionError("Audio media outside logging suite"); }
 }''',
     'android/database/sqlite/SQLiteException.java': '''package android.database.sqlite;
 public class SQLiteException extends RuntimeException { private static final long serialVersionUID = 1L; }''',
@@ -275,7 +319,8 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/config' / name
                 for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java',
                              'PaymentMediaStore.java', 'PaymentBackupArchive.java',
-                             'AnalysisConfigProtocol.java', 'SnsFakeConfigProtocol.java']]
+                             'AnalysisConfigProtocol.java', 'SnsFakeConfigProtocol.java',
+                             'MemberTitleConfigProtocol.java']]
     classes = work / 'classes'
     classes.mkdir()
     data = work / 'data'

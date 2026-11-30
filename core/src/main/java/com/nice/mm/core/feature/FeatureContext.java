@@ -53,15 +53,24 @@ public final class FeatureContext {
         Objects.requireNonNull(callback);
         return event -> { if (isActive()) callback.accept(event); };
     }
-    public synchronized Future<?> submit(Runnable work) {
+    public Future<?> submit(Runnable work) {
+        return submit(work, () -> { });
+    }
+    /** The after-exit signal is cleanup bookkeeping and intentionally remains callable after close. */
+    public Future<?> submit(Runnable work, Runnable afterExit) {
         Objects.requireNonNull(work);
-        requireActive();
-        if (tasks == null) {
-            TaskOwner next = resources.tasks(id(), errors);
-            session.own(next);
-            tasks = next;
+        Objects.requireNonNull(afterExit);
+        TaskOwner owner;
+        synchronized (this) {
+            requireActive();
+            if (tasks == null) {
+                TaskOwner next = resources.tasks(id(), errors);
+                session.own(next);
+                tasks = next;
+            }
+            owner = tasks;
         }
-        return tasks.submit(guard(work));
+        return owner.submit(guard(work), afterExit);
     }
     public <K, V> BudgetCache<K, V> cache() {
         requireActive();

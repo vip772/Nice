@@ -1,0 +1,20 @@
+{
+  "app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt": "2b0e1998921e7dd4d4d9e1a5a288ebc5cca9f021777d7b8bbdc47d5c70e00219",
+  "app/src/main/java/com/nice/mm/host/homebar/FloatingBottomBar.kt": "7b6e7ff6833b0f23a2f43738056a55f609097d106a67683894a95f82984d8c43",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarCompositionEngine.kt": "1f80ab5e9adf641b32bc9106c84eee6858aef16cfcefdc1aff8d891b46ede27b",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt": "5333ef05fd778ba5f1bad7dbd35bdbfdbb3374ef61a23d7934ace6cdc872b11f",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarHostView.kt": "862d8988641fedeb5f771f6b3ccde15218b62f07ec31b2b71300f2162fe2fdd8",
+  "app/src/main/java/com/nice/mm/host/homebar/HomeBarVisibility.kt": "ab1ee147e9e12835d123549aa20d91018fb24113624c3c2fbdb0f56d88b3b4b3",
+  "app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt": "7000fa02194b9883972cc81df7a8788335cf4c8a7c94efd6a694a2901377b037",
+  "app/src/main/java/com/nice/mm/host/homebar/animation/DampedDragAnimation.kt": "a2c28b91ee1f6b4426c8c038ef55df4484b3005a28cc0566d7be50e1b61b7b99",
+  "app/src/main/java/com/nice/mm/host/homebar/animation/DragTargetUpdates.kt": "9a5c9cef0c54e4600432ddb28550d664cb5861faea33ea42f1ead3391de621f3",
+  "app/src/main/java/com/nice/mm/host/homebar/animation/InteractiveHighlight.kt": "169d38bd0b507e6bca01c90379e77d74c99e3ee86fdf0a2f2f5d3d4d7d2d988a",
+  "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java": "062489c0e3e922b1ba7e77b04f8ac3ffeb0e6f715182a88bed73e4914bdd2074",
+  "scripts/check_home_bar_compose_mount.py": "8475c77434930f90fdbbcb9aed35b9793488a18adda857a9650e372d2e599cb2",
+  "scripts/fixtures/home_bar_compose_mount/CompositionEngineChecks.kt": "3aceb60175e78ac555529bf991dcdd4cddcd7d3d55aa5f533f9dc209f1efa233",
+  "scripts/fixtures/home_bar_compose_mount/HomeBarVisibilityChecks.java": "d578967c8773913d1b866f180803ba4cf4a5ef665f1d82af26eb11f0a55773c8",
+  "scripts/fixtures/home_bar_compose_mount/NativeHostDrawChecks.kt": "173699315c4b2a227813c7c7fcff3d87c99d6cc0378f261320315e5aacae6940",
+  "scripts/fixtures/home_bar_compose_mount/ParentContextChecks.java": "d5eee514876257b607a5108fba82d200bdb1ee8f5c215da3187c013f95a1f353",
+  "scripts/fixtures/home_bar_compose_mount/RendererCleanupChecks.java": "5f7b8f732b27ccc4d7983a8318cd5da3a05c5b35eb5acf94f7029078f5a9811b",
+  "scripts/fixtures/home_bar_compose_mount/platform.py": "36e65ea913d0e641f29b6c9260cbbd12b6735581e6b297bcccca244caea1dc69"
+}

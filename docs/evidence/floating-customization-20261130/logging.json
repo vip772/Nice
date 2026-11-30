@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_logging.py",
+    "--json-jar",
+    "/tmp/join-json-20240303.jar"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T14:56:32.640509+00:00",
+  "finished_at": "2026-11-30T14:56:41.587220+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/logging.log"
+}

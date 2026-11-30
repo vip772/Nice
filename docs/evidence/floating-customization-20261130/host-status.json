@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_host_runtime_status.py",
+    "--json-jar",
+    "/tmp/join-json-20240303.jar"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T14:58:59.780079+00:00",
+  "finished_at": "2026-11-30T14:59:04.355893+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/host-status.log"
+}

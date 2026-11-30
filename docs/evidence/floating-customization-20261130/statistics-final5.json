@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_group_statistics_runtime.py",
+    "--sdk",
+    "/tmp/nice-floating-customization-sdk-20261130b/classes",
+    "--work",
+    "/tmp/nice-statistics-overlay-20261130-final5"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T16:48:46.067406+00:00",
+  "finished_at": "2026-11-30T16:49:32.443902+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/statistics-final5.log"
+}

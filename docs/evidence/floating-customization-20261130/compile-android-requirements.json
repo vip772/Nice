@@ -1,0 +1,562 @@
+{
+  "min_sdk": 27,
+  "compile_sdk": 37,
+  "agp": "9.1.1",
+  "overrides": [
+    "top.yukonga.miuix.kmp.blur"
+  ],
+  "aar_count": 55,
+  "libraries": [
+    {
+      "artifact": "activity-1.10.1.aar",
+      "package": "androidx.activity",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "activity-compose-1.10.1.aar",
+      "package": "androidx.activity.compose",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "activity-ktx-1.10.1.aar",
+      "package": "androidx.activity.ktx",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "annotation-experimental-1.4.1.aar",
+      "package": "androidx.annotation.experimental",
+      "min_sdk": 19,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "core-runtime-2.2.0.aar",
+      "package": "androidx.arch.core",
+      "min_sdk": 14,
+      "min_compile_sdk": 33,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "autofill-1.0.0.aar",
+      "package": "androidx.autofill",
+      "min_sdk": 14,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "animation-android-1.12.1.aar",
+      "package": "androidx.compose.animation",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "animation-core-android-1.12.1.aar",
+      "package": "androidx.compose.animation.core",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "foundation-android-1.12.1.aar",
+      "package": "androidx.compose.foundation",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "foundation-layout-android-1.12.1.aar",
+      "package": "androidx.compose.foundation.layout",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "material-icons-core-android-1.7.8.aar",
+      "package": "androidx.compose.material.icons",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "material-icons-extended-android-1.7.8.aar",
+      "package": "androidx.compose.material.icons.extended",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "material-ripple-android-1.12.1.aar",
+      "package": "androidx.compose.material.ripple",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "material3-android-1.4.0.aar",
+      "package": "androidx.compose.material3",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.6.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "runtime-android-1.12.1.aar",
+      "package": "androidx.compose.runtime",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "runtime-annotation-android-1.12.1.aar",
+      "package": "androidx.compose.runtime.annotation",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "runtime-retain-android-1.12.1.aar",
+      "package": "androidx.compose.runtime.retain",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "runtime-saveable-android-1.12.1.aar",
+      "package": "androidx.compose.runtime.saveable",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "ui-android-1.12.1.aar",
+      "package": "androidx.compose.ui",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "ui-geometry-android-1.12.1.aar",
+      "package": "androidx.compose.ui.geometry",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "ui-graphics-android-1.12.1.aar",
+      "package": "androidx.compose.ui.graphics",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "ui-text-android-1.12.1.aar",
+      "package": "androidx.compose.ui.text",
+      "min_sdk": 23,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "9.1.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "ui-unit-android-1.12.1.aar",
+      "package": "androidx.compose.ui.unit",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "ui-util-android-1.12.1.aar",
+      "package": "androidx.compose.ui.util",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "core-1.16.0.aar",
+      "package": "androidx.core",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.6.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "core-ktx-1.16.0.aar",
+      "package": "androidx.core.ktx",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.6.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "core-viewtree-1.0.0.aar",
+      "package": "androidx.core.viewtree",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "customview-poolingcontainer-1.0.0.aar",
+      "package": "androidx.customview.poolingcontainer",
+      "min_sdk": 14,
+      "min_compile_sdk": 32,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "emoji2-1.4.0.aar",
+      "package": "androidx.emoji2",
+      "min_sdk": 14,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "graphics-path-1.0.1.aar",
+      "package": "androidx.graphics.path",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "interpolator-1.0.0.aar",
+      "package": "androidx.interpolator",
+      "min_sdk": 14,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-livedata-core-2.9.4.aar",
+      "package": "androidx.lifecycle.livedata.core",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-process-2.9.4.aar",
+      "package": "androidx.lifecycle.process",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-runtime-android-2.9.4.aar",
+      "package": "androidx.lifecycle.runtime",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-runtime-compose-android-2.9.4.aar",
+      "package": "androidx.lifecycle.runtime.compose",
+      "min_sdk": 21,
+      "min_compile_sdk": 35,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.6.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-runtime-ktx-android-2.9.4.aar",
+      "package": "androidx.lifecycle.ktx",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-viewmodel-android-2.9.4.aar",
+      "package": "androidx.lifecycle.viewmodel",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-viewmodel-ktx-2.9.4.aar",
+      "package": "androidx.lifecycle.viewmodel.ktx",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "lifecycle-viewmodel-savedstate-android-2.9.4.aar",
+      "package": "androidx.lifecycle.viewmodel.savedstate",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "profileinstaller-1.4.0.aar",
+      "package": "androidx.profileinstaller",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "savedstate-android-1.3.2.aar",
+      "package": "androidx.savedstate",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "savedstate-compose-android-1.3.2.aar",
+      "package": "androidx.savedstate.compose",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "savedstate-ktx-1.3.2.aar",
+      "package": "androidx.savedstate.ktx",
+      "min_sdk": 21,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "startup-runtime-1.1.1.aar",
+      "package": "androidx.startup",
+      "min_sdk": 14,
+      "min_compile_sdk": 31,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "tracing-1.2.0.aar",
+      "package": "androidx.tracing",
+      "min_sdk": 14,
+      "min_compile_sdk": 33,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "versionedparcelable-1.1.1.aar",
+      "package": "androidx.versionedparcelable",
+      "min_sdk": 14,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "window-1.5.0.aar",
+      "package": "androidx.window",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "window-core-android-1.5.0.aar",
+      "package": "androidx.window.core",
+      "min_sdk": 23,
+      "min_compile_sdk": 34,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "8.1.1",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "icons-material-symbols-cmp-android-2.2.1.aar",
+      "package": "com.composables.icons.materialsymbols",
+      "min_sdk": 21,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "icons-material-symbols-outlined-cmp-android-2.2.1.aar",
+      "package": "com.composables.icons.materialsymbols.outlined",
+      "min_sdk": 21,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar",
+      "package": "com.composables.icons.materialsymbols.outlinedfilled",
+      "min_sdk": 21,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "cxx-1.2.0.aar",
+      "package": "dev.rikka.ndk.thirdparty.libcxx",
+      "min_sdk": 16,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "dexkit-2.0.1.aar",
+      "package": "org.luckypray.dexkit",
+      "min_sdk": 21,
+      "min_compile_sdk": 1,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    },
+    {
+      "artifact": "miuix-blur-android-0.9.4-rc01.aar",
+      "package": "top.yukonga.miuix.kmp.blur",
+      "min_sdk": 33,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": true
+    },
+    {
+      "artifact": "miuix-shader-android-0.9.4-rc01.aar",
+      "package": "top.yukonga.miuix.kmp.shader",
+      "min_sdk": 24,
+      "min_compile_sdk": 37,
+      "min_compile_sdk_minor": 0,
+      "min_compile_sdk_extension": 0,
+      "min_agp": "1.0.0",
+      "explicit_min_sdk_override": false
+    }
+  ],
+  "scope": "Resolved AAR manifest/metadata requirements; no Gradle arbitration or ART proof"
+}

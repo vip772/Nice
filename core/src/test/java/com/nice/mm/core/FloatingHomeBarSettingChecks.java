@@ -31,11 +31,12 @@ public final class FloatingHomeBarSettingChecks {
     public static void main(String[] args) throws Exception {
         defaultsAndValidation();
         fixedPageIdentity();
+        customAppearanceValidationAndMigration();
         retiredBooleanMigration();
         completeRestoreAndRetiredMigration();
         rejectsRetiredWritesAndInvalidLegacyValues();
         independentActivationAndCatalog();
-        System.out.println("PASS floating home bar settings: 9 live INCLUDE keys, fixed four-page identity, "
+        System.out.println("PASS floating home bar settings: 17 live INCLUDE keys, fixed four-page identity, "
                 + "retired page settings read-and-discard from old local/backup formats, "
                 + "invalid/corrupt input rejection, independent activation and catalog");
     }
@@ -71,11 +72,15 @@ public final class FloatingHomeBarSettingChecks {
     }
 
     private static void defaultsAndValidation() {
-        var expected = Map.<String, Object>ofEntries(
+        var expected = new HashMap<String, Object>(Map.<String, Object>ofEntries(
                 Map.entry("enabled", false), Map.entry("floating", true), Map.entry("auto_hide", false),
                 Map.entry("backdrop", true), Map.entry("finder_badge", true),
                 Map.entry("native_icons", false), Map.entry("hide_labels", false), Map.entry("blur_radius", 8),
-                Map.entry("scale_percent", 100));
+                Map.entry("scale_percent", 100)));
+        for (var slot : FloatingHomeBarSettings.SLOTS) {
+            expected.put(slot.icon().id().substring(FloatingHomeBarSettings.ID.length() + 1), "");
+            expected.put(slot.label().id().substring(FloatingHomeBarSettings.ID.length() + 1), slot.title());
+        }
         var actual = new HashMap<String, Object>();
         for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
             check(setting.featureId().equals(FloatingHomeBarSettings.ID), "independent setting owner");
@@ -86,8 +91,8 @@ public final class FloatingHomeBarSettingChecks {
             actual.put(setting.id().substring(FloatingHomeBarSettings.ID.length() + 1), setting.defaultValue());
             if (setting.type() == Boolean.class) reject(setting, "true");
         }
-        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 9
-                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 9, "nine unique live settings");
+        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 17
+                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 17, "seventeen unique live settings");
         check(actual.equals(expected), "appearance defaults retained and feature disabled by default");
         check(!SCHEMA.keys().stream().anyMatch(key -> key.id().equals(TAB_ORDER) || key.id().equals(ENABLED_TABS)),
                 "page order and visibility are not live schema settings");
@@ -116,6 +121,33 @@ public final class FloatingHomeBarSettingChecks {
         } catch (UnsupportedOperationException expected) { }
     }
 
+    private static void customAppearanceValidationAndMigration() throws IOException {
+        var appearance = new ArrayList<SettingKey<?>>();
+        check(FloatingHomeBarSettings.SLOTS.stream().map(slot -> slot.index()).toList()
+                .equals(FloatingHomeBarSettings.TAB_INDICES), "appearance slots retain native page identities");
+        for (var slot : FloatingHomeBarSettings.SLOTS) {
+            appearance.add(slot.icon()); appearance.add(slot.label());
+            String png = "nice-media:" + Integer.toString(slot.index() + 1).repeat(64) + ".png";
+            check(slot.icon().accepts(png) && slot.icon().accepts(""), "PNG reference/default accepted");
+            for (String invalid : List.of("/sdcard/icon.png", "content://foreign/icon.png", png + ".jpg",
+                    png.replace(".png", ".jpeg"), "nice-media:../icon.png", "nice-media:" + "f".repeat(63) + ".png"))
+                reject(slot.icon(), invalid);
+            for (String valid : List.of("", "首页", "📨".repeat(FloatingHomeBarSettings.MAX_LABEL_LENGTH), "自定义 文字"))
+                check(slot.label().accepts(valid), "single-line Unicode label accepted");
+            for (String invalid : List.of("字".repeat(FloatingHomeBarSettings.MAX_LABEL_LENGTH + 1),
+                    "📨".repeat(FloatingHomeBarSettings.MAX_LABEL_LENGTH + 1), "A\nB", "A\tB", "A\u2028B", "A\u2029B", "\uD83D", "\uDC00"))
+                reject(slot.label(), invalid);
+        }
+        var old = new ConfigSchema(SCHEMA.keys().stream().filter(key -> !appearance.contains(key)).toList());
+        for (boolean backup : List.of(false, true)) {
+            var legacy = ConfigCodec.decode(SCHEMA, ConfigCodec.encode(old, old.defaults(), backup), backup);
+            for (var setting : appearance) check(legacy.get(setting.id()).equals(setting.defaultValue()), "old appearance gains defaults");
+            var customized = configured();
+            var restored = ConfigCodec.decode(SCHEMA, ConfigCodec.encode(SCHEMA, customized, backup), backup);
+            check(restored.equals(customized), "all four icons and labels round-trip");
+        }
+    }
+
     private static Map<String, Object> configured() {
         var values = new HashMap<String, Object>(SCHEMA.defaults());
         values.put(FloatingHomeBarSettings.ENABLED.id(), true);
@@ -127,6 +159,10 @@ public final class FloatingHomeBarSettingChecks {
         values.put(FloatingHomeBarSettings.HIDE_LABELS.id(), true);
         values.put(FloatingHomeBarSettings.BLUR_RADIUS.id(), 40);
         values.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 150);
+        for (var slot : FloatingHomeBarSettings.SLOTS) {
+            values.put(slot.icon().id(), "nice-media:" + Integer.toString(slot.index() + 1).repeat(64) + ".png");
+            values.put(slot.label().id(), "自定义" + slot.index());
+        }
         values.put(QuickReadSettings.ENABLED.id(), true);
         return values;
     }
@@ -154,7 +190,7 @@ public final class FloatingHomeBarSettingChecks {
                     "retired page settings are discarded");
             check(restored.keySet().stream().noneMatch(id -> id.startsWith(FloatingHomeBarSettings.ID + ".")
                     && !FloatingHomeBarSettings.ALL_SETTINGS.stream().anyMatch(key -> key.id().equals(id))),
-                    "only the nine live home-bar settings remain");
+                    "only the registered live home-bar settings remain");
             for (var setting : FloatingHomeBarSettings.ALL_SETTINGS) {
                 check(restored.get(setting.id()).equals(values.get(setting.id())),
                         "remaining setting restored " + setting.id());
@@ -282,7 +318,7 @@ public final class FloatingHomeBarSettingChecks {
         }
         check(homeBar.title().equals(FloatingHomeBarSettings.TITLE)
                 && homeBar.route().equals(FloatingHomeBarSettings.ROUTE), "consistent registered title and real route");
-        check(homeBar.settings().equals(FloatingHomeBarSettings.ALL_SETTINGS), "nine live settings registered");
+        check(homeBar.settings().equals(FloatingHomeBarSettings.ALL_SETTINGS), "all live settings registered");
         check(homeBar.activationSwitches().equals(List.of(FloatingHomeBarSettings.ENABLED)), "only explicit enabled switch activates");
         check(FeatureCatalog.search(FloatingHomeBarSettings.TITLE).equals(List.of(homeBar.catalogEntry())), "unique direct search");
         for (String query : List.of("美化功能", "悬浮扩展", "页面排序", "隐藏页面")) {

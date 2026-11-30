@@ -1,0 +1,4 @@
+COMMAND: ["python3", "scripts/check_logging.py", "--json-jar", "/tmp/join-json-20240303.jar"]
+PASS: error-only bounded logging, loaded/state snapshot without history or config reads, configuration lock, backup/reset, stale-report suppression, and corrupt config/history faults
+
+[exit code: 0]

@@ -1,0 +1,15 @@
+COMMAND: ["python3", "/tmp/nice-three-updates-core-exit-20261130.py"]
+PASS 100 deterministic close/cancel handoffs: no queued work after close, both futures cancelled, zero queue/owner residue
+PASS real executor dequeue-before-run: cancellation releases unclaimed task, late run executes no body
+PASS non-cooperative running work retains charge/reopen gate; queued cancellation does not cancel independent owner
+PASS Future completion before run-finally retains task ownership and original failure
+PASS task self-close and executor rejection: no deadlock, queued body blocked, no leaked reservation
+PASS actual-exit notification: capacity returned, owner lock released, synchronous replacement admitted exactly once
+PASS queued cancellation: one lock-free notification, no late body, no notification for unadmitted rejection
+PASS running cancellation: Future done precedes real exit, notification opens the next generation only after release
+PASS exit callback failure/reporting and executor rejection: no leaked capacity or false completion
+PASS: context work remains generation-guarded while admitted queued/running exit notifications survive close exactly once
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore
+PASS fresh current-core compilation and real TaskOwner/FeatureContext actual-exit lifecycle checks
+
+[exit code: 0]

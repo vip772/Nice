@@ -8,7 +8,7 @@ import java.lang.ref.WeakReference
 /** Geometry handoff only. Feature generations retain their own resources and cleanup debt. */
 internal object FloatingGroupStatisticsBridge {
     interface StatsPeer {
-        fun apply(layout: View, header: ViewGroup, title: TextView?, floating: Boolean)
+        fun apply(layout: View, header: ViewGroup, title: TextView?, floating: Boolean, visibleBottomPx: Int? = null)
         fun withdraw(layout: View)
         fun wake(layout: View? = null)
         fun requestedHeight(header: View): Int
@@ -17,6 +17,8 @@ internal object FloatingGroupStatisticsBridge {
     interface HeaderPeer {
         fun request(layout: View)
         fun active(): Boolean
+        /** Bottom of the visible title surface in header-local coordinates; null uses native geometry. */
+        fun visibleBottomPx(layout: View, header: View): Int?
     }
 
     interface HeaderLease : AutoCloseable {
@@ -95,7 +97,13 @@ internal object FloatingGroupStatisticsBridge {
     }
 
     fun apply(layout: View, header: ViewGroup, title: TextView?) {
-        stats()?.apply(layout, header, title, true)
+        val registration = synchronized(lock) { this.header }
+        val visibleBottomPx = registration?.let { current ->
+            val peer = current.peer.get()
+            val eligible = synchronized(lock) { this.header === current && !current.retiring }
+            if (eligible && peer?.active() == true) peer.visibleBottomPx(layout, header) else null
+        }
+        stats()?.apply(layout, header, title, true, visibleBottomPx)
     }
 
     fun effectiveHeight(header: View): Int = maxOf(header.height, stats()?.requestedHeight(header) ?: 0)

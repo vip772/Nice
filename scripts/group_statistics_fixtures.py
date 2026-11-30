@@ -5,6 +5,16 @@ def extend(fixtures):
     def add(name,text):
         source=f[name];index=source.rfind('}');f[name]=source[:index]+text+source[index:]
     # Extend the inherited platform declarations, rather than appending duplicate methods.
+    add('android/widget/RelativeLayout.java',
+        'public static final int CENTER_IN_PARENT=13,ALIGN_PARENT_LEFT=9,ALIGN_PARENT_RIGHT=11;')
+    add('android/graphics/Color.java', 'public static int alpha(int color){return color>>>24;}')
+    add('android/graphics/RectF.java', '''
+ public void set(RectF other){set(other.left,other.top,other.right,other.bottom);}
+ public void setEmpty(){set(0,0,0,0);}public float width(){return right-left;}
+ public float height(){return bottom-top;}public float centerX(){return (left+right)/2;}
+ public void offset(float x,float y){left+=x;right+=x;top+=y;bottom+=y;}
+ public void union(RectF other){if(other.isEmpty())return;if(isEmpty()){set(other);return;}left=Math.min(left,other.left);top=Math.min(top,other.top);right=Math.max(right,other.right);bottom=Math.max(bottom,other.bottom);}
+''')
     source=f['android/content/res/Resources.java']
     old='return name.equals("icons_filled_share")?shareIcon:0;'
     assert old in source, 'Inherited resource-ID boundary changed'
@@ -21,10 +31,19 @@ def extend(fixtures):
         'public int getCurrentTextColor(){return colors==null?0:colors.getDefaultColor();}')
     source=source.replace('text = value;', 'text = value==null?"":value;textWrites++;')
     f['android/widget/TextView.java']=source
-    f['android/graphics/drawable/GradientDrawable.java']='''package android.graphics.drawable;public class GradientDrawable extends Drawable {private int color;public void setCornerRadius(float r){}public void setColor(int value){color=value;}public android.content.res.ColorStateList getColor(){return android.content.res.ColorStateList.valueOf(color);}}'''
+    f['android/graphics/drawable/GradientDrawable.java']='''package android.graphics.drawable;public class GradientDrawable extends Drawable {public static final int RECTANGLE=0;private int color;public void setShape(int value){}public void setStroke(int width,int color){}public void setCornerRadius(float r){}public void setColor(int value){color=value;}public android.content.res.ColorStateList getColor(){return android.content.res.ColorStateList.valueOf(color);}}'''
+    source=f['android/view/View.java']
+    old='public void getLocationInWindow(int[] out){getLocationOnScreen(out);}'
+    assert old in source, 'Inherited window coordinate boundary changed'
+    source=source.replace(old, '''public void getLocationInWindow(int[] out){float x=0,y=0;for(View v=this;v!=null;){x+=v.getLeft()+v.getTranslationX();y+=v.getTop()+v.getTranslationY();View p=v.getParent() instanceof View parent?parent:null;if(p!=null){x-=p.getScrollX();y-=p.getScrollY();}v=p;}out[0]=Math.round(x);out[1]=Math.round(y);}''')
+    old='width=c-a;height=d-b;}'
+    assert old in source, 'Inherited layout boundary changed'
+    f['android/view/View.java']=source.replace(old,'width=c-a;height=d-b;if(getBackground()!=null)getBackground().setBounds(0,0,width,height);}')
+    f['android/view/ViewGroupOverlay.java']='''package android.view;public class ViewGroupOverlay extends ViewOverlay {public final java.util.Set<View> views=new java.util.HashSet<>();public void add(View v){adds++;if(failAddBeforeAdd)throw new IllegalStateException("view overlay before add fixture");views.add(v);if(failAddAfterAdd)throw new IllegalStateException("view overlay after add fixture");}public void remove(View v){removes++;if(failRemove)throw new IllegalStateException("view overlay remove fixture");views.remove(v);if(failRemoveAfterRemove)throw new IllegalStateException("view overlay after remove fixture");}}'''
     f['android/text/SpannableString.java']='''package android.text;public class SpannableString implements CharSequence {private final String text;public SpannableString(CharSequence value){text=value.toString();}public int length(){return text.length();}public char charAt(int i){return text.charAt(i);}public CharSequence subSequence(int a,int b){return text.subSequence(a,b);}public String toString(){return text;}public void setSpan(Object s,int a,int b,int flags){}}'''
     f['android/text/Spanned.java']='package android.text;public interface Spanned extends CharSequence {int SPAN_EXCLUSIVE_EXCLUSIVE=33;}'
     f['android/text/style/ImageSpan.java']='package android.text.style;public class ImageSpan {public static final int ALIGN_CENTER=2;public ImageSpan(android.graphics.drawable.Drawable d,int a){}}'
+    f['androidx/appcompat/widget/Toolbar.java']='''package androidx.appcompat.widget;public class Toolbar extends android.view.ViewGroup {public Toolbar(android.content.Context c){super(c);}}'''
     # Real SDK bytecode invokes this method through the ViewParent interface.
     add('android/view/ViewParent.java', 'ViewParent getParent();')
     # Only the Android cursor boundary is reduced; query/store use their real SDK-compiled bytecode.

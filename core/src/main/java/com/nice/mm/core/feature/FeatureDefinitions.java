@@ -59,7 +59,7 @@ public final class FeatureDefinitions {
             FloatingHomeBarSettings.ROUTE, FloatingHomeBarSettings.ENABLED, FloatingHomeBarSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 23,
             // 7 modifying + 10 success observations; read-only callbacks never claim exclusivity.
-            new FeatureBudget(8, 23, 3, 0, 0, 34, 136 * 1024 * 1024, 2, 10, 0)), new FeatureDefinition(
+            new FeatureBudget(8, 23, 3, 0, 1, 34, 136 * 1024 * 1024, 2, 10, 0)), new FeatureDefinition(
             ChatTimeStyleSettings.ID, ChatTimeStyleSettings.TITLE, "聊天功能 系统时间样式 会话时间样式 聊天时间 自定义时间 隐藏时间 时间格式",
             ChatTimeStyleSettings.ROUTE, ChatTimeStyleSettings.ENABLED, ChatTimeStyleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 6,

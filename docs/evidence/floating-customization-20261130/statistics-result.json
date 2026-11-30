@@ -1,0 +1,33 @@
+{
+  "returncode": 0,
+  "sdk": "/tmp/nice-floating-customization-sdk-20261130b/classes",
+  "input_count": 145,
+  "stages": {
+    "compile-kotlin": {
+      "returncode": 0,
+      "log": "/tmp/nice-statistics-overlay-20261130-final5/compile-kotlin.log"
+    },
+    "compile-java": {
+      "returncode": 0,
+      "log": "/tmp/nice-statistics-overlay-20261130-final5/compile-java.log"
+    },
+    "compile-platform": {
+      "returncode": 0,
+      "log": "/tmp/nice-statistics-overlay-20261130-final5/compile-platform.log"
+    },
+    "compile-tests": {
+      "returncode": 0,
+      "log": "/tmp/nice-statistics-overlay-20261130-final5/compile-tests.log"
+    },
+    "runtime": {
+      "returncode": 0,
+      "log": "/tmp/nice-statistics-overlay-20261130-final5/runtime.log"
+    }
+  },
+  "production_substitutions": false,
+  "gradle": false,
+  "apk": false,
+  "device": false,
+  "boundary": "SDK-compiled current Nice classes; Android/3180/API102 entry doubles; not ART/R8/pixels/performance",
+  "changed_inputs": []
+}

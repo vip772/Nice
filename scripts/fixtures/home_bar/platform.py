@@ -15,10 +15,64 @@ def extend(fixtures):
         result[name] = source[:at] + members + source[at:]
 
     add("android/app/Application.java", "public void start(Activity activity){for(var callback:lifecycleSnapshot())callback.onActivityStarted(activity);}")
+    result["android/graphics/Bitmap.java"] = result["android/graphics/Bitmap.java"].replace(
+        "public void recycle(){recycled=true;}",
+        'public void recycle(){fixtureRecycleCalls++;if(fixtureRefuseRecycle)throw new IllegalStateException("bitmap recycle fixture");recycled=true;}')
     add("android/graphics/Bitmap.java", """
  public enum Config {ARGB_8888}
+ public volatile boolean fixtureRefuseRecycle;public volatile int fixtureRecycleCalls;public int fixtureAllocation;
+ public int getAllocationByteCount(){return fixtureAllocation>0?fixtureAllocation:getByteCount();}
  public static Bitmap createBitmap(int width,int height,Config config){return new Bitmap(width,height,0);}
 """)
+    result["android/graphics/BitmapFactory.java"] = result["android/graphics/BitmapFactory.java"].replace(
+        "public boolean inJustDecodeBounds;",
+        "public boolean inJustDecodeBounds,inScaled=true;public String outMimeType;public Bitmap.Config inPreferredConfig;")
+    # Descriptor decoding is a controlled platform double, not a PNG codec. Each plan
+    # exposes only bounds, the returned bitmap, and an interruption-resistant decode gate.
+    add("android/graphics/BitmapFactory.java", """
+ public static final class DescriptorImage {
+  public final int width,height;public final Bitmap bitmap;public String mime="image/png";
+  public final java.util.concurrent.atomic.AtomicInteger boundsCalls=new java.util.concurrent.atomic.AtomicInteger(),decodeCalls=new java.util.concurrent.atomic.AtomicInteger();
+  public final java.util.concurrent.CountDownLatch decodeEntered=new java.util.concurrent.CountDownLatch(1);
+  public volatile java.util.concurrent.CountDownLatch decodeRelease;
+  public DescriptorImage(int width,int height,Bitmap bitmap){this.width=width;this.height=height;this.bitmap=bitmap;}
+ }
+ public static Bitmap decodeFileDescriptor(java.io.FileDescriptor descriptor,Rect padding,Options options){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("Descriptor decode on main");
+  DescriptorImage image=android.os.ParcelFileDescriptor.fixtureImage(descriptor);
+  options.outWidth=image.width;options.outHeight=image.height;options.outMimeType=image.mime;
+  if(options.inJustDecodeBounds){image.boundsCalls.incrementAndGet();return null;}
+  if(options.inScaled||options.inPreferredConfig!=Bitmap.Config.ARGB_8888)throw new AssertionError("Unscaled ARGB8888 decode required");
+  image.decodeCalls.incrementAndGet();image.decodeEntered.countDown();
+  var gate=image.decodeRelease;boolean interrupted=false;
+  if(gate!=null){for(;;){try{gate.await();break;}catch(InterruptedException failure){interrupted=true;}}}
+  if(interrupted)Thread.currentThread().interrupt();return image.bitmap;
+ }
+""")
+    add("android/content/ContentResolver.java", """
+ public static final java.util.Map<String,android.graphics.BitmapFactory.DescriptorImage> descriptorImages=new java.util.concurrent.ConcurrentHashMap<>();
+ public android.os.ParcelFileDescriptor openFileDescriptor(android.net.Uri uri,String mode)throws java.io.FileNotFoundException{
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("Descriptor open on main");
+  if(!"r".equals(mode))throw new AssertionError("Read-only icon descriptor required");
+  var image=descriptorImages.get(uri.toString());if(image==null)throw new java.io.FileNotFoundException("Unregistered icon fixture");
+  return new android.os.ParcelFileDescriptor(image);
+ }
+""")
+    result["android/os/ParcelFileDescriptor.java"] = """package android.os;
+ public final class ParcelFileDescriptor implements java.io.Closeable,android.os.Parcelable {
+  public static final int MODE_READ_ONLY=0x10000000;
+  public int describeContents(){return 1;}public void writeToParcel(android.os.Parcel parcel,int flags){}
+  public static final java.util.concurrent.atomic.AtomicInteger opened=new java.util.concurrent.atomic.AtomicInteger(),fixtureOpened=new java.util.concurrent.atomic.AtomicInteger(),fixtureClosed=new java.util.concurrent.atomic.AtomicInteger();
+  private static final java.util.Map<java.io.FileDescriptor,android.graphics.BitmapFactory.DescriptorImage> images=java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+  private final java.io.FileDescriptor descriptor;private java.io.RandomAccessFile file;private boolean complete;
+  public ParcelFileDescriptor(android.graphics.BitmapFactory.DescriptorImage image){descriptor=new java.io.FileDescriptor();images.put(descriptor,image);opened.incrementAndGet();fixtureOpened.incrementAndGet();}
+  private ParcelFileDescriptor(java.io.File path)throws java.io.IOException{file=new java.io.RandomAccessFile(path,"r");descriptor=file.getFD();opened.incrementAndGet();}
+  public java.io.FileDescriptor getFileDescriptor(){if(complete)throw new AssertionError("Closed descriptor");return descriptor;}
+  public static android.graphics.BitmapFactory.DescriptorImage fixtureImage(java.io.FileDescriptor descriptor){var image=images.get(descriptor);if(image==null)throw new AssertionError("Unknown or closed descriptor");return image;}
+  public static ParcelFileDescriptor open(java.io.File path,int mode)throws java.io.IOException{if(mode!=MODE_READ_ONLY)throw new AssertionError("Read only");return new ParcelFileDescriptor(path);}
+  public void close()throws java.io.IOException{if(!complete){if(file!=null)file.close();complete=true;if(images.remove(descriptor)!=null)fixtureClosed.incrementAndGet();opened.decrementAndGet();}}
+ }
+"""
     add("android/view/WindowInsets.java", "public int getSystemWindowInsetBottom(){return nav;}")
     result["android/util/DisplayMetrics.java"] = """package android.util;
 public class DisplayMetrics {public float density=1,scaledDensity=1;public int widthPixels=1080,heightPixels=2400;}"""
@@ -242,13 +296,13 @@ public final class ComposeHomeBar {
   } else renderer.charge=callbacks.reserve(256);created.add(renderer);return renderer;}
  public static void reset(){created.clear();useAppGraphics=false;failMountOnce=false;failAttachAfterWriteOnce=false;reenterPositionOnce=null;}
  public static final class Renderer implements HomeBarUi {
-  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,closeCalls,mountedCalls,nativeChildrenAtFailedMount=-1,nativeVisibilityAtFailedMount=-1;public boolean closed,failCloseOnce,throwCloseOnce,compositionReady,deferCloseUntilSignal;public AutoCloseable charge;public RenderResources graphics;
+  public final Activity activity;public final List<Tab> tabs;public final Callbacks callbacks;public final FrameLayout view;public Configuration configuration;public State state;public int lifecycle,configureCalls,updateCalls,iconUpdates,closeCalls,mountedCalls,nativeChildrenAtFailedMount=-1,nativeVisibilityAtFailedMount=-1;public boolean closed,failCloseOnce,throwCloseOnce,compositionReady,deferCloseUntilSignal;public AutoCloseable charge;public RenderResources graphics;
   Renderer(Activity a,List<Tab> t,Configuration c,State s,Callbacks cb){activity=a;tabs=List.copyOf(t);configuration=c;state=s;callbacks=cb;view=new FrameLayout(a){
    @Override public void parent(android.view.ViewParent value){super.parent(value);if(value!=null&&failAttachAfterWriteOnce){failAttachAfterWriteOnce=false;throw new IllegalStateException("Compose attach after parent write fixture");}}
   };}
   public View view(){return view;}
   public void mounted(){mountedCalls++;if(view.getParent()==null)throw new AssertionError("Composition requires a parent");if(reenterPositionOnce!=null){Runnable callback=reenterPositionOnce;reenterPositionOnce=null;callback.run();}if(failMountOnce){failMountOnce=false;android.view.ViewGroup decor=(android.view.ViewGroup)activity.getWindow().getDecorView();for(int i=0;i<decor.getChildCount();i++){if(decor.getChildAt(i) instanceof com.tencent.mm.ui.LauncherUIBottomTabView bottom){nativeChildrenAtFailedMount=bottom.getChildCount();nativeVisibilityAtFailedMount=bottom.getVisibility();}}throw new IllegalStateException("Compose mount fixture");}compositionReady=true;}
-  public void configure(Configuration value){configuration=value;configureCalls++;}public void update(State value){state=value;updateCalls++;}public void lifecycle(int value){lifecycle=value;}
+  public void configure(Configuration value){configuration=value;configureCalls++;}public void update(State value){state=value;updateCalls++;}public void updateIcons(java.util.Map<String,HomeBarUi.IconBitmap> icons){iconUpdates++;HomeBarUi.releaseIcons(icons);}public void lifecycle(int value){lifecycle=value;}
   public void close()throws Exception{closeCalls++;if(closed)return;if(throwCloseOnce){throwCloseOnce=false;throw new IllegalStateException("retiring renderer cleanup fixture");}if(failCloseOnce){failCloseOnce=false;return;}if(deferCloseUntilSignal)return;if(charge!=null){charge.close();charge=null;}closed=true;}
   public void finishClose(){deferCloseUntilSignal=false;callbacks.cleanupReady();}
   public boolean cleanupComplete(){return closed;}

@@ -1,0 +1,9 @@
+COMMAND: ["python3", "scripts/check_group_statistics_runtime.py", "--sdk", "/tmp/nice-floating-customization-sdk-20261130b/classes", "--work", "/tmp/nice-statistics-overlay-20261130-final5"]
+PASS compile-kotlin; log=/tmp/nice-statistics-overlay-20261130-final5/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-statistics-overlay-20261130-final5/compile-java.log
+PASS compile-platform; log=/tmp/nice-statistics-overlay-20261130-final5/compile-platform.log
+PASS compile-tests; log=/tmp/nice-statistics-overlay-20261130-final5/compile-tests.log
+PASS runtime; log=/tmp/nice-statistics-overlay-20261130-final5/runtime.log
+PASS actual statistics + floating installers, current query/store/managers and lifecycle; platform doubles, not ART/pixels/performance
+
+[exit code: 0]

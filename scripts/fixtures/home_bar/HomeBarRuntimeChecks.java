@@ -19,6 +19,7 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.HostEnvironment;
 import com.nice.mm.runtime.host.homebar.HomeBarRenderResources;
+import com.nice.mm.runtime.host.homebar.HomeBarIconLoader;
 import com.tencent.mm.ui.FrostedContentView;
 import com.tencent.mm.ui.LauncherUIBottomTabView;
 import com.tencent.mm.ui.MainTabUI;
@@ -1519,9 +1520,271 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS real full immersive + home-bar installers: both enable/close orders x20 (80 cycles), exact taskbar m/n success observations, single host execution and physical identity, independent cleanup and zero quotas; JVM platform bodies, not ART/pixels");
     }
 
+    private static void emptyIconRequestAdvancesPendingWindow() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            var activeOwnerField = com.nice.mm.runtime.host.homebar.HomeBarOwner.class.getDeclaredField("activeOwner");
+            activeOwnerField.setAccessible(true);
+            Object owner = activeOwnerField.get(null);
+            var context = (com.nice.mm.core.feature.FeatureContext) field(owner, "context");
+            var resources = (HomeBarRenderResources) field(owner, "renderResources");
+            List<Object> delivered = new ArrayList<>();
+            var loader = new HomeBarIconLoader(context, fixture.application, resources,
+                    (window, generation, icons) -> delivered.add(window), () -> { });
+            Class<?> requestType = Class.forName(HomeBarIconLoader.class.getName() + "$Request");
+            var constructor = requestType.getDeclaredConstructor(Object.class);
+            constructor.setAccessible(true);
+            Object stale = constructor.newInstance("retired-window");
+            Object pending = constructor.newInstance("surviving-window");
+            var generation = requestType.getDeclaredField("generation");
+            generation.setAccessible(true);
+            generation.setLong(stale, 2L);
+            generation.setLong(pending, 1L);
+            var isPending = requestType.getDeclaredField("pending");
+            isPending.setAccessible(true);
+            isPending.setBoolean(pending, true);
+            @SuppressWarnings("unchecked") Map<Object, Object> requests = (Map<Object, Object>) field(loader, "requests");
+            requests.put("retired-window", stale);
+            requests.put("surviving-window", pending);
+            Method finish = HomeBarIconLoader.class.getDeclaredMethod("finishWithoutTask", requestType, long.class);
+            finish.setAccessible(true);
+            finish.invoke(loader, stale, 1L); // Deliberately stale: completion must still pump the peer.
+            Handler.drain();
+            check(delivered.equals(List.of("surviving-window")),
+                    "A stale empty-icon completion still pumps and delivers the other window's pending empty request: "
+                            + delivered);
+            loader.close();
+            check(loader.cleanupComplete(), "Empty-only loader closes without task or graphics debt");
+            fixture.disableOnMain();
+            assertZero(fixture);
+        }
+        System.out.println("PASS HomeBarIconLoader empty-reference pump: stale first-window completion delivers second-window pending result; explicit JVM Handler/Owner doubles");
+    }
+
+    private record IconDelivery(Object window, long generation, List<String> references) { }
+
+    /** Real loader/context/central budgets; only descriptor data and Android decoding are synthetic. */
+    private static final class IconLoaderFixture implements AutoCloseable {
+        final Fixture fixture = new Fixture();
+        final com.nice.mm.core.feature.FeatureContext context;
+        final HomeBarRenderResources resources;
+        final List<IconDelivery> deliveries = new ArrayList<>();
+        final java.util.concurrent.Semaphore exits = new java.util.concurrent.Semaphore(0);
+        final HomeBarIconLoader loader;
+        final int opened = android.os.ParcelFileDescriptor.fixtureOpened.get();
+        final int closed = android.os.ParcelFileDescriptor.fixtureClosed.get();
+
+        IconLoaderFixture() throws Throwable {
+            HOOKS.clear();
+            installDispatcher();
+            android.content.ContentResolver.descriptorImages.clear();
+            fixture.enableOnWorker();
+            Handler.drain();
+            var active = com.nice.mm.runtime.host.homebar.HomeBarOwner.class.getDeclaredField("activeOwner");
+            active.setAccessible(true);
+            Object owner = active.get(null);
+            context = (com.nice.mm.core.feature.FeatureContext) field(owner, "context");
+            resources = (HomeBarRenderResources) field(owner, "renderResources");
+            loader = new HomeBarIconLoader(context, fixture.application, resources, (window, generation, icons) -> {
+                check(Looper.myLooper() == Looper.getMainLooper(), "Icon ownership is delivered on main");
+                deliveries.add(new IconDelivery(window, generation, List.copyOf(icons.keySet())));
+                com.nice.mm.runtime.host.homebar.HomeBarUi.releaseIcons(icons);
+            }, () -> {
+                if (Looper.myLooper() != Looper.getMainLooper()) exits.release();
+            });
+            graphics(0, 0);
+        }
+
+        android.graphics.BitmapFactory.DescriptorImage image(char token, int size, boolean blocked) {
+            var image = new android.graphics.BitmapFactory.DescriptorImage(size, size,
+                    new android.graphics.Bitmap(size, size, 0));
+            if (blocked) image.decodeRelease = new java.util.concurrent.CountDownLatch(1);
+            android.content.ContentResolver.descriptorImages.put(
+                    com.nice.mm.runtime.config.PaymentMediaStore.uriForReference(reference(token)).toString(), image);
+            return image;
+        }
+
+        int tasks() throws Exception {
+            var tasks = (com.nice.mm.core.lifecycle.TaskOwner) field(context, "tasks");
+            return tasks == null ? 0 : tasks.size();
+        }
+
+        void exited() throws InterruptedException {
+            check(exits.tryAcquire(5, java.util.concurrent.TimeUnit.SECONDS), "Admitted icon task actually exits");
+        }
+
+        void graphics(long entries, long bytes) throws Exception {
+            check(used(fixture.services, "cacheEntries", OWNER) == entries
+                            && used(fixture.services, "cacheBytes", OWNER) == bytes
+                            && resources.outstanding() == entries,
+                    "Real graphics accounting: entries=" + entries + ", bytes=" + bytes);
+        }
+
+        void descriptors(int count) {
+            check(android.os.ParcelFileDescriptor.fixtureOpened.get() - opened == count
+                            && android.os.ParcelFileDescriptor.fixtureClosed.get() - closed == count,
+                    "Every bounds/decode descriptor closes exactly once");
+        }
+
+        void finish() throws Throwable {
+            onMain(loader::close);
+            check(loader.cleanupComplete() && tasks() == 0, "Loader has no admitted task, callback or disposal debt");
+            graphics(0, 0);
+            fixture.disableOnMain();
+            Handler.drain();
+            fixture.retryDisableOnMain();
+            assertZero(fixture);
+            check(fixture.errors.isEmpty(), "No synthetic loader lifecycle errors: " + fixture.errors);
+        }
+
+        @Override public void close() {
+            for (var image : android.content.ContentResolver.descriptorImages.values())
+                if (image.decodeRelease != null) image.decodeRelease.countDown();
+            loader.close();
+            Handler.drain();
+            fixture.close();
+            android.content.ContentResolver.descriptorImages.clear();
+        }
+    }
+
+    private static String reference(char token) { return "nice-media:" + String.valueOf(token).repeat(64) + ".png"; }
+
+    private static void decoding(android.graphics.BitmapFactory.DescriptorImage image) throws InterruptedException {
+        check(image.decodeEntered.await(5, java.util.concurrent.TimeUnit.SECONDS), "Worker reaches controlled descriptor decode");
+    }
+
+    private static void iconLoaderSerialLatestAndLateDelivery() throws Throwable {
+        try (IconLoaderFixture test = new IconLoaderFixture()) {
+            Object first = new Object(), second = new Object();
+            var retired = test.image('a', 16, true);
+            var superseded = test.image('b', 12, false);
+            var latest = test.image('c', 8, true);
+            onMain(() -> test.loader.request(first, List.of(reference('a'))));
+            decoding(retired);
+            onMain(() -> {
+                test.loader.request(second, List.of(reference('b')));
+                test.loader.request(second, List.of(reference('c')));
+            });
+            check(test.tasks() == 1 && latest.decodeCalls.get() == 0 && superseded.boundsCalls.get() == 0,
+                    "Both windows share one admitted task and only the latest peer request waits");
+            boolean rejected = false;
+            try { test.context.submit(() -> { throw new AssertionError("No second feature task may run"); }); }
+            catch (java.util.concurrent.RejectedExecutionException expected) { rejected = true; }
+            check(rejected, "Actual FeatureContext enforces the feature's one-task capacity");
+            retired.decodeRelease.countDown();
+            test.exited();
+            check(test.tasks() == 0 && latest.boundsCalls.get() == 0 && test.deliveries.isEmpty(),
+                    "Actual task exit cannot advance the peer while first main delivery remains queued");
+            test.graphics(1, 16 * 16 * 4);
+            onMain(() -> test.loader.remove(first));
+            check(latest.boundsCalls.get() == 0, "Retiring a window does not bypass delivery backpressure");
+            Handler.drain();
+            decoding(latest);
+            check(retired.bitmap.isRecycled() && test.deliveries.isEmpty()
+                            && superseded.boundsCalls.get() == 0 && test.tasks() == 1,
+                    "Late retired result is disposed; only latest peer generation starts after main consumes it");
+            test.graphics(1, 8 * 8 * 4);
+            latest.decodeRelease.countDown();
+            test.exited();
+            check(test.deliveries.isEmpty(), "Peer result also waits for main ownership transfer");
+            Handler.drain();
+            check(test.deliveries.size() == 1 && test.deliveries.get(0).window() == second
+                            && test.deliveries.get(0).generation() == 2L
+                            && test.deliveries.get(0).references().equals(List.of(reference('c')))
+                            && latest.bitmap.isRecycled(),
+                    "Latest pending peer result alone transfers ownership and releases its bitmap");
+            test.descriptors(4);
+            test.finish();
+        }
+    }
+
+    private static void iconLoaderCloseWaitsForActualExit() throws Throwable {
+        try (IconLoaderFixture test = new IconLoaderFixture()) {
+            var blocked = test.image('d', 16, true);
+            var ignored = test.image('e', 8, false);
+            Object window = new Object();
+            onMain(() -> test.loader.request(window, List.of(reference('d'))));
+            decoding(blocked);
+            Object ticket = field(test.loader, "activeTicket");
+            var future = (java.util.concurrent.Future<?>) field(ticket, "future");
+            onMain(test.loader::close);
+            onMain(() -> test.loader.request(new Object(), List.of(reference('e'))));
+            check(future.isCancelled() && future.isDone() && test.tasks() == 1
+                            && !test.loader.cleanupComplete() && ignored.boundsCalls.get() == 0,
+                    "Cancel/done and close retain the still-running task and reject later windows");
+            test.graphics(1, 16 * 16 * 4);
+            check(android.os.ParcelFileDescriptor.fixtureOpened.get() - test.opened == 2
+                            && android.os.ParcelFileDescriptor.fixtureClosed.get() - test.closed == 1,
+                    "Blocked worker still owns its pixel descriptor after bounds descriptor closed");
+            blocked.decodeRelease.countDown();
+            test.exited();
+            check(test.tasks() == 0 && blocked.bitmap.isRecycled() && !test.loader.cleanupComplete(),
+                    "Actual worker exit disposes cancelled pixels but queued completion still prevents cleanup");
+            test.graphics(0, 0);
+            Handler.drain();
+            check(test.deliveries.isEmpty() && test.loader.cleanupComplete(),
+                    "Closed loader consumes late completion without delivering to a retired window");
+            test.descriptors(2);
+            test.finish();
+        }
+    }
+
+    private static void iconLoaderValidationFailureRetainsGraphicsDebt() throws Throwable {
+        try (IconLoaderFixture test = new IconLoaderFixture()) {
+            var invalid = test.image('f', 16, false);
+            invalid.bitmap.fixtureAllocation = 4 * FloatingHomeBarSettings.MAX_ICON_DIMENSION
+                    * FloatingHomeBarSettings.MAX_ICON_DIMENSION + 4;
+            invalid.bitmap.fixtureRefuseRecycle = true;
+            var good = test.image('1', 8, false);
+            onMain(() -> test.loader.request(new Object(), List.of(reference('f'), reference('1'))));
+            test.exited();
+            check(invalid.decodeCalls.get() == 1 && invalid.bitmap.fixtureRecycleCalls > 0
+                            && !invalid.bitmap.isRecycled(),
+                    "Allocation validation failure attempts recycle on the actual decoded object");
+            test.graphics(2, (16 * 16 + 8 * 8) * 4);
+            List<?> debts = (List<?>) field(test.loader, "pendingDisposals");
+            check(debts.size() == 1, "Rejected recycle retains exactly one disposal debt");
+            Object debt = debts.get(0);
+            check(debt instanceof com.nice.mm.runtime.host.homebar.HomeBarUi.IconBitmap
+                            && ((com.nice.mm.runtime.host.homebar.HomeBarUi.IconBitmap) debt).bitmap() == invalid.bitmap,
+                    "Decode failure retains its original bitmap and original reservation together");
+            Handler.drain();
+            check(test.deliveries.size() == 1
+                            && test.deliveries.get(0).references().equals(List.of(reference('1')))
+                            && good.bitmap.isRecycled(),
+                    "One invalid slot does not prevent the healthy slot's main-thread delivery");
+            test.graphics(1, 16 * 16 * 4);
+            onMain(test.loader::close);
+            check(!test.loader.cleanupComplete() && !test.loader.cleanupComplete()
+                            && ((List<?>) field(test.loader, "pendingDisposals")).get(0) == debt,
+                    "Repeated cleanup refusal retains the same debt object and its graphics charge");
+            test.graphics(1, 16 * 16 * 4);
+            invalid.bitmap.fixtureRefuseRecycle = false;
+            check(test.loader.cleanupComplete() && invalid.bitmap.isRecycled()
+                            && ((List<?>) field(test.loader, "pendingDisposals")).isEmpty(),
+                    "Allowing recycle clears the same decoded object's debt without re-decoding");
+            int attempts = invalid.bitmap.fixtureRecycleCalls;
+            check(test.loader.cleanupComplete() && invalid.bitmap.fixtureRecycleCalls == attempts
+                            && invalid.decodeCalls.get() == 1, "Successful disposal is idempotent");
+            test.descriptors(4);
+            test.finish();
+        }
+    }
+
+    private static void syntheticIconLoaderChecks() throws Throwable {
+        emptyIconRequestAdvancesPendingWindow();
+        iconLoaderSerialLatestAndLateDelivery();
+        iconLoaderCloseWaitsForActualExit();
+        iconLoaderValidationFailureRetainsGraphicsDebt();
+        System.out.println("PASS real HomeBarIconLoader: feature-wide task/delivery backpressure, latest peer and late isolation, close waits for exit, rejected recycle retains graphics until same-object retry; synthetic descriptor/codec bodies only");
+    }
+
     public static void main(String[] args) throws Throwable {
         if (args.length == 1) {
             switch (args[0]) {
+                case "icon-loader" -> syntheticIconLoaderChecks();
                 case "immersive-install" -> fullImmersiveInstallation();
                 case "frost-window-handoff" -> transferredFrostOwnership();
                 case "cold-order" -> coldRegistrationOrder();
@@ -1530,6 +1793,7 @@ public final class HomeBarRuntimeChecks {
             }
             return;
         }
+        syntheticIconLoaderChecks();
         fullImmersiveInstallation();
         coldRegistrationOrder();
         coldStartedRecovery();

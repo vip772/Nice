@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T15:24:16.567948+00:00",
+  "finished_at": "2026-11-30T15:25:34.530290+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/project.log"
+}

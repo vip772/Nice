@@ -7,7 +7,7 @@ public final class BitmapFactory {
     public static int fixtureWidth=4, fixtureHeight=4, calls;
     public static boolean failCompress;
     public static final class Options {
-        public boolean inJustDecodeBounds;
+        public boolean inJustDecodeBounds, inScaled = true;
         public int outWidth,outHeight,inSampleSize=1;
         public String outMimeType;
         public Bitmap.Config inPreferredConfig;

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_runtime.py",
+    "--sdk",
+    "/tmp/nice-floating-customization-sdk-20261130b/classes",
+    "--suite",
+    "all",
+    "--work",
+    "/tmp/nice-homebar-all-20261130-final"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T16:41:09.297751+00:00",
+  "finished_at": "2026-11-30T16:42:06.845006+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/homebar-final.log"
+}

@@ -1,0 +1,9 @@
+{
+  "command": ["python3", "scripts/check_payment_restore_runtime.py"],
+  "reported_by": "subagent-b7229b67-7baa-4345-a7de-28f6c79a9138",
+  "completed_job": "bash-9663321733e946b0",
+  "returncode": 0,
+  "scope": "Existing restore validation/rollback/bubble/avatar suites and HomeBarIconRestoreChecks; all 17 home-bar settings, four PNG references and labels, legacy defaults, attachment set/digest, invalid type/missing/corrupt/oversized rejection preserving configuration and bytes",
+  "synthetic_boundary": "PNG decoder, Bitmap, SQLite, AtomicFile and ContentResolver bodies are explicit doubles; not real PNG decoding, Android/ART/R8/UI or long-term performance acceptance",
+  "earlier_failure": "Whole-schema comparison included unrelated derived auto_redpacket.present metadata. The test now compares all 17 FloatingHomeBarSettings fields and retains the home-bar attachment and rejection assertions. No production restore semantics changed."
+}

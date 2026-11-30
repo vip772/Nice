@@ -1,0 +1,27 @@
+{
+  "scope": "Preliminary checks before the final source freeze; not current full-source certification",
+  "attempts": [
+    {
+      "command": ["python3", "scripts/check_logging.py", "--json-jar", "/tmp/join-json-20240303.jar"],
+      "job": "bash-d45ada42a6404cdb",
+      "returncode": 1,
+      "failure": "javac lacked MemberTitleConfigProtocol, CustomAvatarMedia, BubbleMediaValidation, HomeBarIconMedia and android.media types; no logging behavior assertion ran",
+      "resolution": "Include real MemberTitleConfigProtocol and explicit fail-fast media boundary doubles in the logging-only fixture; preserve all original logging assertions"
+    },
+    {
+      "command": ["python3", "scripts/check_logging.py", "--json-jar", "/tmp/join-json-20240303.jar"],
+      "job": "bash-1182172dc7634832",
+      "returncode": 0,
+      "result": "Error-only bounded logging, status-only loaded/state snapshots without log configuration reads, configuration lock, backup/reset, stale suppression and corrupt configuration/history faults"
+    },
+    {
+      "command": ["python3", "scripts/check_host_runtime_status.py", "--json-jar", "/tmp/join-json-20240303.jar"],
+      "job": "bash-40dffef5d61b4ee5",
+      "returncode": 0,
+      "result": "Real HostRuntime/control/registry/RuntimeDiagnostics recovery, status ordering and error-only persistence with explicit platform/API/services/installer doubles"
+    }
+  ],
+  "gradle": false,
+  "apk": false,
+  "device": false
+}

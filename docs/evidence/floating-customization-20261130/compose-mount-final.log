@@ -1,0 +1,52 @@
+COMMAND: ["python3", "scripts/check_home_bar_compose_mount.py", "--sdk", "/tmp/nice-floating-customization-sdk-20261130b/classes", "--production-inputs", "/tmp/nice-floating-customization-sdk-20261130b/inputs.json", "--deps-lock", "/tmp/nice-floating-customization-sdk-20261130b/dependencies.json", "--work", "/tmp/nice-homebar-mount-20261130-final"]
+/root/Nice/scripts/fixtures/home_bar_compose_mount/ParentContextChecks.java:18: warning: Unsafe is internal proprietary API and may be removed in a future release
+import sun.misc.Unsafe;
+               ^
+/root/Nice/scripts/fixtures/home_bar_compose_mount/ParentContextChecks.java:37: warning: Unsafe is internal proprietary API and may be removed in a future release
+        var field=Unsafe.class.getDeclaredField("theUnsafe");field.setAccessible(true);
+                  ^
+/root/Nice/scripts/fixtures/home_bar_compose_mount/ParentContextChecks.java:40: warning: Unsafe is internal proprietary API and may be removed in a future release
+        var view=(ComposeView)((Unsafe)field.get(null)).allocateInstance(ComposeView.class);
+                                ^
+3 warnings
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:278:68: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = problem else failure!!.addSuppressed(problem)
+                                                                   ^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:373:22: warning: unnecessary safe call on a non-null receiver of type 'Map<Int, NativeIcons>'.
+                icons?.values?.forEach { item ->
+                     ^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:390:13: warning: condition is always 'false'.
+        if (icons == null) return
+            ^^^^^^^^^^^^^
+/root/Nice/scripts/fixtures/home_bar_compose_mount/RendererCleanupChecks.java:14: warning: Unsafe is internal proprietary API and may be removed in a future release
+import sun.misc.Unsafe;
+               ^
+/root/Nice/scripts/fixtures/home_bar_compose_mount/RendererCleanupChecks.java:50: warning: Unsafe is internal proprietary API and may be removed in a future release
+            var unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
+                              ^
+/root/Nice/scripts/fixtures/home_bar_compose_mount/RendererCleanupChecks.java:52: warning: Unsafe is internal proprietary API and may be removed in a future release
+            var unsafe = (Unsafe) unsafeField.get(null);
+                          ^
+3 warnings
+PASS native home-bar view visibility: immediate panel priority, scroll reversal, inactive snap and cleanup
+PASS original Compose1.12.1 default parent resolver fails without contentChild owner; explicit session Recomposer selected through 20 reparent pairs, zero host root tag changes
+PASS real Recomposer/pausable frame clock: CREATED/STOPPED pause frames, STARTED resumes; engine remains alive
+PASS real non-cooperative Recomposer effect child retains root until finally exits; repeated close is safe, one actual completion notification
+PASS 20 real two-session engine generations: independent close, lifecycle changes, no pending frame callbacks or reported failures
+Exception in thread "main" java.lang.UnsupportedClassVersionError: top/yukonga/miuix/kmp/blur/highlight/Highlight has been compiled by a more recent version of the Java Runtime (class file version 65.0), this version of the Java Runtime only recognizes class file versions up to 61.0
+	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+	at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1017)
+	at java.base/java.security.SecureClassLoader.defineClass(SecureClassLoader.java:150)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.defineClass(BuiltinClassLoader.java:862)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(BuiltinClassLoader.java:760)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(BuiltinClassLoader.java:681)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:639)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525)
+	at com.nice.mm.host.homebar.FloatingBottomBarKt.<clinit>(FloatingBottomBar.kt:132)
+	at com.nice.mm.host.homebar.CompositionEngineChecksKt.checkIndicatorMotion$offset(CompositionEngineChecks.kt:162)
+	at com.nice.mm.host.homebar.CompositionEngineChecksKt.checkIndicatorMotion(CompositionEngineChecks.kt:163)
+	at com.nice.mm.host.homebar.CompositionEngineChecksKt.main(CompositionEngineChecks.kt:110)
+	at com.nice.mm.host.homebar.CompositionEngineChecksKt.main(CompositionEngineChecks.kt)
+
+[exit code: 1]

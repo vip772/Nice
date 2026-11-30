@@ -1,9 +1,11 @@
 package com.nice.mm.runtime.host.homebar;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.view.View;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import java.util.List;
+import java.util.Map;
 
 /** Android-only port between the owned host session and the app's Compose renderer. */
 public interface HomeBarUi extends DeferredCleanup {
@@ -13,7 +15,62 @@ public interface HomeBarUi extends DeferredCleanup {
 
     record Configuration(boolean floating, boolean autoHide, boolean backdrop,
                          boolean finderBadge, boolean hideLabels, boolean nativeIcons,
-                         int blurRadius, int scalePercent) { }
+                         int blurRadius, int scalePercent,
+                         List<String> labels, List<String> iconReferences) {
+        public Configuration {
+            labels = normalize(labels, "labels");
+            iconReferences = normalize(iconReferences, "iconReferences");
+        }
+        /** Compatibility constructor for existing fixtures and callers. */
+        public Configuration(boolean floating, boolean autoHide, boolean backdrop,
+                             boolean finderBadge, boolean hideLabels, boolean nativeIcons,
+                             int blurRadius, int scalePercent) {
+            this(floating, autoHide, backdrop, finderBadge, hideLabels, nativeIcons,
+                    blurRadius, scalePercent, List.of(), List.of());
+        }
+        private static List<String> normalize(List<String> values, String name) {
+            if (values == null || values.isEmpty()) return List.of();
+            if (values.size() != 4) throw new IllegalArgumentException(name + " must have four slots");
+            return List.copyOf(values);
+        }
+        public String label(int logicalIndex, String fallback) {
+            return labels.isEmpty() ? fallback : labels.get(logicalIndex);
+        }
+        public String iconReference(int logicalIndex) {
+            return iconReferences.isEmpty() ? "" : iconReferences.get(logicalIndex);
+        }
+    }
+
+    /** A decoded custom icon plus its central graphics reservation, transferred to the UI owner. */
+    final class IconBitmap implements AutoCloseable {
+        private final Bitmap bitmap;
+        private final AutoCloseable reservation;
+        private boolean complete;
+        public IconBitmap(Bitmap bitmap, AutoCloseable reservation) {
+            this.bitmap = java.util.Objects.requireNonNull(bitmap);
+            this.reservation = java.util.Objects.requireNonNull(reservation);
+        }
+        public Bitmap bitmap() { return bitmap; }
+        public AutoCloseable reservation() { return reservation; }
+        @Override public synchronized void close() throws Exception {
+            if (complete) return;
+            // Keep the central reservation charged until both bitmap disposal and lease close succeed.
+            if (!bitmap.isRecycled()) bitmap.recycle();
+            reservation.close();
+            complete = true;
+        }
+    }
+
+    static void releaseIcons(Map<String, IconBitmap> icons) {
+        Throwable failure = null;
+        for (IconBitmap icon : icons.values()) {
+            try { icon.close(); }
+            catch (Throwable problem) { if (failure == null) failure = problem; else failure.addSuppressed(problem); }
+        }
+        if (failure instanceof RuntimeException runtime) throw runtime;
+        if (failure instanceof Error error) throw error;
+        if (failure != null) throw new IllegalStateException(failure);
+    }
 
     record Tab(int logicalIndex, String label, View nativeIcon) { }
 
@@ -57,6 +114,7 @@ public interface HomeBarUi extends DeferredCleanup {
     /** Called on main after parent attachment; implementations may establish and validate composition. */
     default void mounted() { }
     void configure(Configuration configuration);
+    default void updateIcons(Map<String, IconBitmap> icons) { releaseIcons(icons); }
     void update(State state);
     void lifecycle(int state);
 

@@ -33,9 +33,12 @@ for name, text in BUBBLE_IMAGES.items():
     if name not in fixtures: fixtures[name] = text
 fixtures['android/graphics/Bitmap.java'] = fixtures['android/graphics/Bitmap.java'].replace('public int getWidth()', 'public int getAllocationByteCount(){return width*height*4;}public int getWidth()')
 fixtures['android/graphics/Bitmap.java'] = fixtures['android/graphics/Bitmap.java'].replace('public enum Config', 'public enum CompressFormat {PNG} public boolean compress(CompressFormat format,int quality,java.io.OutputStream output){return BitmapFactory.encode(this,output);}public enum Config')
+fixtures['android/graphics/Bitmap.java'] = fixtures['android/graphics/Bitmap.java'].replace('public byte[] getNinePatchChunk()', 'public static Bitmap createScaledBitmap(Bitmap src,int width,int height,boolean filter){if(width<=0||height<=0)throw new IllegalArgumentException("dimensions");if(src.getWidth()==width&&src.getHeight()==height)return src;Bitmap out=new Bitmap(width,height,src.getPixel(0,0));for(int y=0;y<height;y++)for(int x=0;x<width;x++)out.fixturePixel(x,y,src.getPixel(Math.min(src.getWidth()-1,x*src.getWidth()/width),Math.min(src.getHeight()-1,y*src.getHeight()/height)));return out;}public byte[] getNinePatchChunk()')
 fixtures['android/graphics/BitmapFactory.java'] = (root / 'scripts/fixtures/avatar_restore/BitmapFactory.java').read_text()
+
 fixtures['android/net/Uri.java'] = '''package android.net;public class Uri {private final String text;private Uri(String text){this.text=text;}public static Uri parse(String s){return new Uri(s);}public Uri buildUpon(){return this;}public Uri path(String s){return this;}public Uri appendPath(String s){return this;}public Uri build(){return this;}public String toString(){return text;}}'''
 fixtures['android/content/ContentResolver.java'] = '''package android.content;public class ContentResolver {public java.io.InputStream openInputStream(android.net.Uri uri)throws java.io.IOException{return new java.io.FileInputStream(new java.io.File(java.net.URI.create(uri.toString())));}public void notifyChange(android.net.Uri uri,Object observer){}}'''
+fixtures['HomeBarIconRestoreChecks.java'] = (root / 'scripts/fixtures/home_bar_restore/HomeBarIconRestoreChecks.java').read_text()
 fixtures['AvatarRestoreChecks.java'] = (root / 'scripts/fixtures/avatar_restore/AvatarRestoreChecks.java').read_text()
 fixtures['BubbleRestoreChecks.java'] = (root / 'scripts/fixtures/bubble/restore/BubbleRestoreChecks.java').read_text()
 fixtures['RestoreValidationChecks.java'] = (root / 'scripts/fixtures/restore/RestoreValidationChecks.java').read_text()
@@ -53,6 +56,7 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         '-classpath',cp,'-d',tmp,str(root/'runtime/src/main/java/com/nice/mm/runtime/host/bubble/MessageBubbleImage.kt'),
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/BubbleMediaValidation.kt'),
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/CustomAvatarMedia.java'),
+        str(root/'runtime/src/main/java/com/nice/mm/runtime/config/HomeBarIconMedia.java'),
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java'),
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java')],check=True)
     sources = []
@@ -61,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         sources.append(path)
-    for name in ['ConfigStore', 'CustomAvatarMedia', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol']:
+    for name in ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol']:
         relative = 'runtime/src/main/java/com/nice/mm/runtime/config/' + name + '.java'
         if name == 'ConfigStore' and os.environ.get('NICE_RESTORE_REVISION'):
             archived = work / 'production' / (name + '.java')
@@ -77,3 +81,4 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'RestoreChecks'], check=True, timeout=30)
     subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'BubbleRestoreChecks'], check=True, timeout=45)
     subprocess.run(['java', '-Xmx256m', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'AvatarRestoreChecks'], check=True, timeout=90)
+    subprocess.run(['java', '-Xmx256m', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'HomeBarIconRestoreChecks'], check=True, timeout=45)

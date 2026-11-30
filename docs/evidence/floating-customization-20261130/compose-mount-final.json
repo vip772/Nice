@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_compose_mount.py",
+    "--sdk",
+    "/tmp/nice-floating-customization-sdk-20261130b/classes",
+    "--production-inputs",
+    "/tmp/nice-floating-customization-sdk-20261130b/inputs.json",
+    "--deps-lock",
+    "/tmp/nice-floating-customization-sdk-20261130b/dependencies.json",
+    "--work",
+    "/tmp/nice-homebar-mount-20261130-final"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T16:33:55.625778+00:00",
+  "finished_at": "2026-11-30T16:35:58.111926+00:00",
+  "returncode": 1,
+  "log": "docs/evidence/floating-customization-20261130/compose-mount-final.log"
+}

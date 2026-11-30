@@ -14,6 +14,19 @@ internal class NativeIconBitmaps(private val resources: RenderResources) : AutoC
         pending.remove(bitmap)
     }
 
+    fun checkpoint(): Int = pending.size
+
+    fun rollback(checkpoint: Int) {
+        require(checkpoint in 0..pending.size)
+        var failure: Throwable? = null
+        for (index in pending.lastIndex downTo checkpoint) {
+            val bitmap = pending[index]
+            try { recycle(bitmap) }
+            catch (problem: Throwable) { if (failure == null) failure = problem else failure.addSuppressed(problem) }
+        }
+        failure?.let { throw it }
+    }
+
     /** Only the fully constructed group may transfer to the composition's disposal effect. */
     fun commit() { pending.clear() }
 

@@ -208,7 +208,7 @@ internal class FloatingGroupStatisticsRuntime(
         apply(layout, header, null, false)
     }
 
-    override fun apply(layout: View, header: ViewGroup, title: TextView?, floating: Boolean) {
+    override fun apply(layout: View, header: ViewGroup, title: TextView?, floating: Boolean, visibleBottomPx: Int?) {
         if (!onMain() || !active()) return
         if (!visible(layout) || !store.currentIdentity() || (!room.endsWith("@chatroom") && !room.endsWith("@im.chatroom"))) {
             withdraw(layout)
@@ -241,7 +241,7 @@ internal class FloatingGroupStatisticsRuntime(
             text = LOADING
             pendingRead = true
         }
-        surfaces.apply(header, anchor, text, floating)
+        surfaces.apply(header, anchor, text, floating, visibleBottomPx)
         completeRead()
     }
 

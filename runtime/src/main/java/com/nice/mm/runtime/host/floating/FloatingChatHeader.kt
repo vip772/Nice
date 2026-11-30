@@ -626,6 +626,26 @@ internal class FloatingChatHeader(
         scheduleReconcile(layout, RECONCILE_LAYOUT)
     }
 
+    private val statisticsCardPosition = IntArray(2)
+    private val statisticsHeaderPosition = IntArray(2)
+
+    override fun visibleBottomPx(layout: View, header: View): Int? {
+        if (!activeOnMain()) return null
+        val root = separatedHeaderStates[layout]?.takeIf { it.header === header }?.root ?: return null
+        if (!root.isAttachedToWindow || root.height <= 0) return null
+        var current: View? = root
+        repeat(48) {
+            val view = current ?: return null
+            if (view === header) {
+                root.getLocationInWindow(statisticsCardPosition)
+                header.getLocationInWindow(statisticsHeaderPosition)
+                return statisticsCardPosition[1] - statisticsHeaderPosition[1] + root.height
+            }
+            current = view.parent as? View
+        }
+        return null
+    }
+
     private fun activeOnMain(): Boolean = active() && Looper.myLooper() == Looper.getMainLooper()
 
     private inline fun safely(action: () -> Unit) {
@@ -1480,6 +1500,9 @@ internal class FloatingChatHeader(
                     // Attachment changes can replace a native part without resizing this root.
                     // Re-enter ownership validation before reading cached part geometry.
                     applyHeaderStyle(state.layout, state.header)
+                    (state.header as? ViewGroup)?.let {
+                        FloatingGroupStatisticsBridge.apply(state.layout, it, null)
+                    }
                 } else scheduleReconcile(state.layout, RECONCILE_LAYOUT)
             }
         }

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "env",
+    "PATH=/tmp/nice-validation-jre21/root/usr/lib/jvm/java-21-openjdk-arm64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "python3",
+    "scripts/check_home_bar_compose_mount.py",
+    "--sdk",
+    "/tmp/nice-floating-customization-sdk-20261130b/classes",
+    "--production-inputs",
+    "/tmp/nice-floating-customization-sdk-20261130b/inputs.json",
+    "--deps-lock",
+    "/tmp/nice-floating-customization-sdk-20261130b/dependencies.json",
+    "--work",
+    "/tmp/nice-homebar-mount-20261130-final2"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T16:41:32.784516+00:00",
+  "finished_at": "2026-11-30T16:42:10.174084+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/compose-mount-final2.log"
+}

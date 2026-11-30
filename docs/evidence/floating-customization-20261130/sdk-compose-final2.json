@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_home_bar_ui.py",
+    "--report-dir",
+    "/tmp/nice-floating-customization-sdk-20261130b",
+    "--classes-dir",
+    "/tmp/nice-floating-customization-sdk-20261130b/classes"
+  ],
+  "cwd": "/root/Nice",
+  "started_at": "2026-11-30T16:29:27.041762+00:00",
+  "finished_at": "2026-11-30T16:32:46.626790+00:00",
+  "returncode": 0,
+  "log": "docs/evidence/floating-customization-20261130/sdk-compose-final2.log"
+}

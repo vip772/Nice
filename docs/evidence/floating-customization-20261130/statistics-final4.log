@@ -1,0 +1,15 @@
+COMMAND: ["python3", "scripts/check_group_statistics_runtime.py", "--sdk", "/tmp/nice-floating-customization-sdk-20261130b/classes", "--work", "/tmp/nice-statistics-overlay-20261130-final4"]
+PASS compile-kotlin; log=/tmp/nice-statistics-overlay-20261130-final4/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-statistics-overlay-20261130-final4/compile-java.log
+PASS compile-platform; log=/tmp/nice-statistics-overlay-20261130-final4/compile-platform.log
+PASS compile-tests; log=/tmp/nice-statistics-overlay-20261130-final4/compile-tests.log
+PASS standalone/default-off, actual a1/layout/footer/c1, 100 same-page deduplicated bursts, private/enterprise chat, exact UI restore
+PASS switched group with blocked SQL: stale snapshot discarded, latest replacement serialized, every cursor closes
+PASS240 actual statistics/header/footer coexistence cycles: each peer/pair, both enable orders, both close orders, 20 repetitions
+Exception in thread "main" java.lang.AssertionError: Production floating header and statistics become visible: window=false, style=SEPARATED, statisticsFirst=true, headerClosesFirst=true, errors=[]; text=; SQL=[one@chatroom]
+	at com.nice.mm.runtime.GroupStatisticsRuntimeChecks.await(GroupStatisticsRuntimeChecks.java:340)
+	at com.nice.mm.runtime.GroupStatisticsRuntimeChecks.actualHeaderGap(GroupStatisticsRuntimeChecks.java:486)
+	at com.nice.mm.runtime.GroupStatisticsRuntimeChecks.main(GroupStatisticsRuntimeChecks.java:730)
+
+
+[exit code: 1]

@@ -92,6 +92,17 @@ public final class PaymentMediaStore {
                 if (result.size() > PaymentBackupArchive.MAX_ATTACHMENTS) throw new IOException("Media reference capacity");
             }
         }
+        for (com.nice.mm.core.feature.FloatingHomeBarSettings.Slot slot
+                : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS) {
+            Object value = configuration.get(slot.icon().id());
+            if (value == null) continue;
+            if (!(value instanceof String reference) || !slot.icon().accepts(reference))
+                throw new IOException("Invalid home bar icon reference");
+            if (!reference.isEmpty()) {
+                result.add(reference.substring(PREFIX.length()));
+                if (result.size() > PaymentBackupArchive.MAX_ATTACHMENTS) throw new IOException("Media reference capacity");
+            }
+        }
         try {
             // Parse actual ringtone fields, including disabled rules/templates, not user-entered labels or IDs.
             for (String reference : com.nice.mm.core.feature.CustomNotificationSettings.ringtoneReferences(configuration)) {

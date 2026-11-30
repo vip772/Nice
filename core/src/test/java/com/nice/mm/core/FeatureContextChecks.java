@@ -84,6 +84,63 @@ public final class FeatureContextChecks {
                 Set.of("com.tencent.mm"), Set.of(3180L), capacity);
     }
     public static void observed() { }
+    private static void exitNotificationSurvivesClose() throws Exception {
+        FeatureDefinition definition = definition(8);
+        ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));
+        Map<String, Object> enabled = new HashMap<>(schema.defaults());
+        enabled.put(ENABLED.id(), true);
+        CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
+        CountDownLatch runningExited = new CountDownLatch(1), queuedExited = new CountDownLatch(1);
+        AtomicInteger bodies = new AtomicInteger(), runningExits = new AtomicInteger(), queuedExits = new AtomicInteger();
+        ConcurrentLinkedQueue<Throwable> failures = new ConcurrentLinkedQueue<>();
+        FeatureContext[] current = {null};
+        try (Services services = new Services()) {
+            FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", failures::add);
+            registry.register(definition, context -> current[0] = context);
+            try {
+                registry.apply(enabled, 3180L);
+                FeatureContext context = current[0];
+                Future<?> running = context.submit(() -> {
+                    entered.countDown();
+                    boolean interrupted = false;
+                    for (;;) {
+                        try { release.await(); break; }
+                        catch (InterruptedException ignored) { interrupted = true; }
+                    }
+                    if (interrupted) Thread.currentThread().interrupt();
+                }, () -> {
+                    try {
+                        check(!context.isActive() && !Thread.holdsLock(context));
+                        check(services.owners.get(context.id()).size() == 0);
+                        runningExits.incrementAndGet();
+                    } finally { runningExited.countDown(); }
+                });
+                check(entered.await(5, TimeUnit.SECONDS));
+                Future<?> queued = context.submit(bodies::incrementAndGet, () -> {
+                    try {
+                        check(!context.isActive() && !Thread.holdsLock(context));
+                        check(services.owners.get(context.id()).size() == 1);
+                        queuedExits.incrementAndGet();
+                    } finally { queuedExited.countDown(); }
+                });
+                registry.close();
+                check(queuedExited.await(5, TimeUnit.SECONDS));
+                check(running.isCancelled() && queued.isCancelled() && bodies.get() == 0);
+                check(queuedExits.get() == 1 && runningExits.get() == 0);
+                reject(() -> context.submit(bodies::incrementAndGet, queuedExits::incrementAndGet));
+                check(queuedExits.get() == 1);
+                release.countDown();
+                check(runningExited.await(5, TimeUnit.SECONDS));
+                check(runningExits.get() == 1 && failures.isEmpty());
+                registry.close();
+                check(runningExits.get() == 1 && queuedExits.get() == 1);
+            } finally {
+                release.countDown(); registry.close(); services.tasks.close();
+                check(services.tasks.awaitTermination(5, TimeUnit.SECONDS));
+            }
+        }
+        System.out.println("PASS: context work remains generation-guarded while admitted queued/running exit notifications survive close exactly once");
+    }
     public static void main(String[] args) throws Exception {
         FeatureDefinition definition = definition(8);
         ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));
@@ -236,6 +293,7 @@ public final class FeatureContextChecks {
             registry.close(); registry.close();
             check(services.bytes.used() == 0 && services.handles.used() == 0);
         }
+        exitNotificationSurvivesClose();
         System.out.println("PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore");
     }
 }

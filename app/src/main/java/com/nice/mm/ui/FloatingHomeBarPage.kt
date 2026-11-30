@@ -1,10 +1,25 @@
 package com.nice.mm.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
@@ -36,6 +51,47 @@ internal fun FloatingHomeBarPage(model: SettingsModel) {
     FloatingIntegerSlider(model, S.SCALE_PERCENT, "底栏缩放", S.MIN_SCALE_PERCENT..S.MAX_SCALE_PERCENT,
         unit = "%", step = S.SCALE_STEP)
     HomeBarSwitch(model, S.FINDER_BADGE, "显示“发现”标签角标", "包含朋友圈新通知数量等")
+    S.SLOTS.forEach { slot -> key(slot) { HomeBarTabSettings(model, slot) } }
+}
+
+@Composable
+private fun HomeBarTabSettings(model: SettingsModel, slot: S.Slot) {
+    val icon = model.value(slot.icon())
+    val label = model.value(slot.label())
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) model.importHomeBarIcon(slot, uri)
+    }
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(slot.title(), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { editing = true }, enabled = !model.busy) {
+                Text("图标文本：${label.ifEmpty { "空" }}")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(onClick = { picker.launch(arrayOf("image/png")) }, enabled = !model.busy) {
+                    Text(if (icon.isEmpty()) "选择图标" else "更换图标")
+                }
+                TextButton(onClick = {
+                    model.updateAll(mapOf(slot.icon() to "", slot.label() to slot.title()))
+                }, enabled = !model.busy && (icon.isNotEmpty() || label != slot.title())) {
+                    Text("恢复默认")
+                }
+            }
+        }
+    }
+    if (editing) {
+        var draft by rememberSaveable { mutableStateOf(label) }
+        AlertDialog(onDismissRequest = { editing = false }, title = { Text(slot.title() + "图标文本") },
+            text = {
+                OutlinedTextField(value = draft, onValueChange = { if (S.validLabel(it)) draft = it },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !model.busy)
+            },
+            confirmButton = {
+                TextButton(onClick = { model.update(slot.label(), draft); editing = false }, enabled = !model.busy) { Text("确定") }
+            },
+            dismissButton = { TextButton(onClick = { editing = false }) { Text("取消") } })
+    }
 }
 
 @Composable

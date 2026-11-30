@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.AndroidUiDispatcher
@@ -84,6 +85,7 @@ import com.nice.mm.runtime.host.homebar.HomeBarUi
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.ui.theme.NiceTheme
 import java.lang.reflect.Method
+import java.util.LinkedHashMap
 
 /** A session-owned renderer. Runtime owns host navigation and forwards the real lifecycle. */
 class ComposeHomeBar private constructor(
@@ -102,6 +104,7 @@ class ComposeHomeBar private constructor(
     private var configuration by mutableStateOf(configuration)
     private var theme by mutableStateOf(MonetUiTheme.snapshot())
     private var state by mutableStateOf(initialState)
+    private var customIcons by mutableStateOf<Map<String, HomeBarUi.IconBitmap>>(emptyMap())
     private val resources = RenderResources(callbacks)
     private var hostView: HomeBarHostView? = null
     private var barVisibility: HomeBarVisibility? = null
@@ -190,6 +193,39 @@ class ComposeHomeBar private constructor(
         check(view.hasComposition)
     }
 
+    private val pendingIconDisposals = ArrayList<HomeBarUi.IconBitmap>()
+    private val pendingIconGroups = java.util.IdentityHashMap<Map<String, HomeBarUi.IconBitmap>, Unit>()
+    private var appliedIconGroup: Map<String, HomeBarUi.IconBitmap>? = null
+    private fun retireIconGroup(group: Map<String, HomeBarUi.IconBitmap>) {
+        pendingIconGroups.remove(group)
+        group.values.forEach { icon -> if (pendingIconDisposals.none { it === icon }) pendingIconDisposals += icon }
+        drainIconDisposals()
+    }
+    private fun retireUnappliedIconGroups() {
+        pendingIconGroups.keys.toList().forEach(::retireIconGroup)
+    }
+    private fun drainIconDisposals() {
+        val iterator = pendingIconDisposals.iterator()
+        while (iterator.hasNext()) {
+            val icon = iterator.next()
+            try { icon.close(); iterator.remove() }
+            catch (failure: Throwable) { callbacks.failure(failure) }
+        }
+    }
+
+    override fun updateIcons(icons: Map<String, HomeBarUi.IconBitmap>) {
+        requireMainThread()
+        if (closing || !callbacks.active()) {
+            HomeBarUi.releaseIcons(icons)
+            return
+        }
+        val previous = customIcons
+        val snapshot = if (icons.isEmpty()) emptyMap() else LinkedHashMap(icons)
+        if (snapshot.isNotEmpty()) pendingIconGroups[snapshot] = Unit
+        if (previous.isNotEmpty() && previous !== appliedIconGroup) retireIconGroup(previous)
+        customIcons = snapshot
+    }
+
     override fun update(state: HomeBarUi.State) {
         requireMainThread()
         if (closing || !callbacks.active() || this.state == state) return
@@ -203,6 +239,11 @@ class ComposeHomeBar private constructor(
         resources.ensureGraphics(pager, activity, tabs.size)
         theme = MonetUiTheme.snapshot()
         val sameMode = this.configuration.floating() == configuration.floating()
+        if (this.configuration.iconReferences() != configuration.iconReferences()) {
+            // Do not retain unrelated PNG groups while a new configuration waits for a frame.
+            // Applied icons retire through their existing disposal effect; pending groups can go now.
+            updateIcons(emptyMap())
+        }
         this.configuration = configuration
         applyVisibility(state, configuration, animate = sameMode)
     }
@@ -246,6 +287,8 @@ class ComposeHomeBar private constructor(
             view?.disposeComposition()
             compositionDisposed = true
         }
+        attempt { retireUnappliedIconGroups() }
+        attempt { drainIconDisposals() }
         if (!lifecycleDestroyed) attempt {
             registry.currentState = Lifecycle.State.DESTROYED
             lifecycleDestroyed = true
@@ -262,7 +305,8 @@ class ComposeHomeBar private constructor(
         // Normal coroutine cancellation may finish asynchronously. The completion signal retries
         // this same renderer; it must not fail/reinstall another live window in the meantime.
         if (!engineTerminated) return
-        check(compositionDisposed && lifecycleDestroyed && storesCleared && mount?.parent == null) {
+        check(compositionDisposed && lifecycleDestroyed && storesCleared && mount?.parent == null
+                && appliedIconGroup == null && pendingIconGroups.isEmpty() && pendingIconDisposals.isEmpty()) {
             "Home bar renderer cleanup incomplete"
         }
         // view() remains usable for the runtime's final parent/identity check after close().
@@ -301,19 +345,28 @@ class ComposeHomeBar private constructor(
             Density(baseDensity.density * scale, baseDensity.fontScale)
         }
         val dark = isSystemInDarkTheme()
-        val icons = remember(configuration.nativeIcons(), dark, theme) {
-            try {
-                if (configuration.nativeIcons()) NativeIconBitmaps(resources).use { owned ->
-                    val result = tabs.associate { tab ->
-                        tab.logicalIndex() to readNativeIcons(requireNotNull(tab.nativeIcon()), owned)
+        val icons = remember(configuration.nativeIcons(), configuration.iconReferences(), dark, theme) {
+            if (configuration.nativeIcons()) try {
+                NativeIconBitmaps(resources).use { owned ->
+                    val result = LinkedHashMap<Int, NativeIcons>(tabs.size)
+                    tabs.forEach { tab ->
+                        // A configured custom slot intentionally uses the vector fallback until its
+                        // PNG is ready; omitting two native snapshots reserves room for old/new PNGs.
+                        if (configuration.iconReference(tab.logicalIndex()).isEmpty()) {
+                            val checkpoint = owned.checkpoint()
+                            try {
+                                tab.nativeIcon()?.let { result[tab.logicalIndex()] = readNativeIcons(it, owned) }
+                            } catch (_: Throwable) {
+                                owned.rollback(checkpoint)
+                            }
+                        }
                     }
                     owned.commit()
                     result
-                } else emptyMap()
-            } catch (failure: Throwable) {
-                callbacks.failure(failure)
-                null
-            }
+                }
+            } catch (_: Throwable) {
+                emptyMap()
+            } else emptyMap()
         }
         DisposableEffect(icons) {
             onDispose {
@@ -323,6 +376,15 @@ class ComposeHomeBar private constructor(
                         catch (failure: Throwable) { callbacks.failure(failure) }
                     }
                 }
+            }
+        }
+        val iconSnapshot = customIcons
+        DisposableEffect(iconSnapshot) {
+            pendingIconGroups.remove(iconSnapshot)
+            appliedIconGroup = iconSnapshot
+            onDispose {
+                if (appliedIconGroup === iconSnapshot) appliedIconGroup = null
+                retireIconGroup(iconSnapshot)
             }
         }
         if (icons == null) return
@@ -355,6 +417,7 @@ class ComposeHomeBar private constructor(
                             else -> inactive
                         }
                         val filled = if (offset < 0.5f) selected else next
+                        val label = configuration.label(tab.logicalIndex(), tab.label())
                         NavigationBarItem(
                             selected = selected && offset < 0.5f,
                             onClick = { select(index, selected = true) },
@@ -364,12 +427,12 @@ class ComposeHomeBar private constructor(
                             icon = {
                                 TabBadge(tab.logicalIndex(), snapshot) {
                                     Crossfade(filled, animationSpec = tween(200), label = "homeBarIcon") {
-                                        TabIcon(tab, it, tint, icons, if (it) palette.tintNativeActive else palette.tintNativeInactive)
+                                        TabIcon(tab, label, it, tint, icons, if (it) palette.tintNativeActive else palette.tintNativeInactive)
                                     }
                                 }
                             },
-                            label = null,
-                            alwaysShowLabel = false,
+                            label = if (configuration.hideLabels()) null else { { Text(label, maxLines = 1, softWrap = false) } },
+                            alwaysShowLabel = !configuration.hideLabels(),
                             colors = NavigationBarItemDefaults.colors(
                                 indicatorColor = active.copy(alpha = 0.15f),
                                 selectedIconColor = active, unselectedIconColor = inactive,
@@ -402,14 +465,14 @@ class ComposeHomeBar private constructor(
                         val selected = if (configuration.nativeIcons()) previewSelected else index == snapshot.targetIndex()
                         TabBadge(tab.logicalIndex(), snapshot) {
                             Crossfade(selected, animationSpec = tween(200), label = "homeBarFloatingIcon") {
-                                TabIcon(tab, it, androidx.compose.material3.LocalContentColor.current, icons,
+                                TabIcon(tab, configuration.label(tab.logicalIndex(), tab.label()), it, androidx.compose.material3.LocalContentColor.current, icons,
                                     if (it) palette.tintNativeActive else palette.tintNativeInactive)
                             }
                         }
                     },
                     labelContent = { tab, _ ->
                         if (!configuration.hideLabels()) Text(
-                            tab.label(), fontSize = 11.sp, lineHeight = 14.sp,
+                            configuration.label(tab.logicalIndex(), tab.label()), fontSize = 11.sp, lineHeight = 14.sp,
                             maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
                         )
                     },
@@ -435,13 +498,20 @@ class ComposeHomeBar private constructor(
     }
 
     @Composable
-    private fun TabIcon(tab: HomeBarUi.Tab, filled: Boolean, tint: Color, icons: Map<Int, NativeIcons>, tintNative: Boolean) {
-        if (configuration.nativeIcons()) {
-            val images = icons.getValue(tab.logicalIndex())
-            Image(if (filled) images.filled else images.outlined, tab.label(), Modifier.size(24.dp),
-                colorFilter = if (tintNative) ColorFilter.tint(tint) else null)
+    private fun TabIcon(tab: HomeBarUi.Tab, label: String, filled: Boolean, tint: Color,
+                        icons: Map<Int, NativeIcons>, tintNative: Boolean) {
+        val reference = configuration.iconReference(tab.logicalIndex())
+        val custom = customIcons[reference]
+        if (reference.isNotEmpty() && custom != null && !custom.bitmap().isRecycled) {
+            Image(custom.bitmap().asImageBitmap(), label, Modifier.size(24.dp), contentScale = ContentScale.Fit)
+        } else if (configuration.nativeIcons()) {
+            val images = icons[tab.logicalIndex()]
+            if (images != null) Image(
+                if (filled) images.filled else images.outlined, label, Modifier.size(24.dp),
+                colorFilter = if (tintNative) ColorFilter.tint(tint) else null,
+            ) else Icon(symbol(tab.logicalIndex(), filled), label, tint = tint)
         } else {
-            Icon(symbol(tab.logicalIndex(), filled), tab.label(), tint = tint)
+            Icon(symbol(tab.logicalIndex(), filled), label, tint = tint)
         }
     }
 

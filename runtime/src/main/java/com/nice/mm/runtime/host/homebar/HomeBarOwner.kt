@@ -39,6 +39,12 @@ class HomeBarOwner private constructor(
     // between our two admitted windows while the retiring session still retains its claim.
     private val frostOwner = Any()
     private val renderResources = context.capability(HostDomains.HOME_BAR_RENDER).get()
+    private val iconLoader = HomeBarIconLoader(context, application, renderResources,
+        { owner, _, icons ->
+            val session = owner as? WindowSession
+            val renderer = session?.takeIf { it.active() }?.ui
+            if (renderer == null) HomeBarUi.releaseIcons(icons) else renderer.updateIcons(icons)
+        }, this::queueCleanup)
     private lateinit var targets: HomeBarTargets
     @Volatile private var appearance = configuration { key -> context.setting(key) }
 
@@ -313,6 +319,7 @@ class HomeBarOwner private constructor(
                     throw failure
                 }
                 ui!!.lifecycle(if (activity?.hasWindowFocus() == true) HomeBarUi.RESUMED else HomeBarUi.STARTED)
+                iconLoader.request(this, appearance.iconReferences())
             }
             // Retain every detached native child before mutation, including a setter throwing after write.
             attached = true
@@ -389,8 +396,10 @@ class HomeBarOwner private constructor(
             if (appearance.floating() != lastAppearance.floating() || appearance.autoHide() != lastAppearance.autoHide()) {
                 resetScroll()
             }
+            val iconsChanged = lastAppearance.iconReferences() != appearance.iconReferences()
             lastAppearance = appearance
             ui?.configure(appearance)
+            if (iconsChanged) iconLoader.request(this, appearance.iconReferences())
             positionBar()
             publish()
         }
@@ -500,6 +509,7 @@ class HomeBarOwner private constructor(
         fun close(): Boolean {
             requireMain()
             retiring = true
+            iconLoader.remove(this)
             var first: Throwable? = null
             var pending = false
             fun retire(action: () -> Unit) {
@@ -592,6 +602,7 @@ class HomeBarOwner private constructor(
             application.unregisterActivityLifecycleCallbacks(this)
             registered = false
         }
+        attempt { iconLoader.close() }
         if (!complete) attempt {
             if (onMain()) cleanOnMain() else queueCleanup()
         }
@@ -634,8 +645,8 @@ class HomeBarOwner private constructor(
             }
             retirementPending = windows.values.any { it.needsCleanup() }
             if (closed) ledger.close()
-            if (closed && windows.isEmpty() && ledger.cleanupComplete() && renderResources.outstanding() == 0
-                && !registered && !bootstrapPending && !refreshPending && !cleanupPending) {
+            if (closed && windows.isEmpty() && ledger.cleanupComplete() && iconLoader.cleanupComplete()
+                && renderResources.outstanding() == 0 && !registered && !bootstrapPending && !refreshPending && !cleanupPending) {
                 complete = true
                 if (activeOwner === this) activeOwner = null
                 HostRecoverySignals.uiCleanupCompleted(cleanupToken)
@@ -645,7 +656,7 @@ class HomeBarOwner private constructor(
             cleanupRunning = false
         }
     }
-    override fun cleanupComplete() = complete && !registered && !bootstrapPending && !refreshPending && !cleanupPending
+    override fun cleanupComplete() = complete && iconLoader.cleanupComplete() && !registered && !bootstrapPending && !refreshPending && !cleanupPending
     override fun onActivityCreated(activity: Activity, state: Bundle?) { }
     override fun onActivityStarted(activity: Activity) {
         if (!active()) return
@@ -724,6 +735,7 @@ class HomeBarOwner private constructor(
             HomeBarUi.Configuration(value(S.FLOATING) as Boolean, value(S.AUTO_HIDE) as Boolean,
                 value(S.BACKDROP) as Boolean, value(S.FINDER_BADGE) as Boolean,
                 value(S.HIDE_LABELS) as Boolean, value(S.NATIVE_ICONS) as Boolean,
-                value(S.BLUR_RADIUS) as Int, value(S.SCALE_PERCENT) as Int)
+                value(S.BLUR_RADIUS) as Int, value(S.SCALE_PERCENT) as Int,
+                S.SLOTS.map { value(it.label()) as String }, S.SLOTS.map { value(it.icon()) as String })
     }
 }

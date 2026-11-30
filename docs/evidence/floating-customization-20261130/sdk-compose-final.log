@@ -1,0 +1,1 @@
+COMMAND: ["python3", "scripts/check_home_bar_ui.py", "--report-dir", "/tmp/nice-floating-customization-sdk-20261130", "--classes-dir", "/tmp/nice-floating-customization-sdk-20261130/classes"]

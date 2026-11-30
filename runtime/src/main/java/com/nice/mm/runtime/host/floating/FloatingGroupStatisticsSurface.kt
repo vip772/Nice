@@ -25,10 +25,11 @@ internal class FloatingGroupStatisticsSurface(
     private val male: Drawable.ConstantState?,
     private val female: Drawable.ConstantState?,
 ) {
-    private class State(header: ViewGroup, titleRoot: View, label: TextView, val floating: Boolean) {
+    private class State(header: ViewGroup, titleRoot: View, label: TextView, val floating: Boolean, overlayHost: ViewGroup?) {
         val header = WeakReference(header)
         val titleRoot = WeakReference(titleRoot)
         val label = WeakReference(label)
+        val overlayHost = WeakReference(overlayHost)
         val headerParams = header.layoutParams
         val titleParams = titleRoot.layoutParams
         val originalHeight = headerParams.height
@@ -43,20 +44,27 @@ internal class FloatingGroupStatisticsSurface(
         var femaleIcon: Drawable? = null
     }
     private val states = WeakHashMap<ViewGroup, State>()
+    /** Overlay parents retain labels independently of headers; keep bounded cleanup debt until remove succeeds. */
+    private val floatingCleanup = ArrayList<State>(S.MAX_SURFACES)
+    private val hostPosition = IntArray(2)
+    private val headerPosition = IntArray(2)
 
-    fun apply(header: ViewGroup, title: TextView?, text: String?, floating: Boolean) {
+    fun apply(header: ViewGroup, title: TextView?, text: String?, floating: Boolean, visibleBottomPx: Int?) {
         if (text == null || title == null || header.height <= 0) { restore(header); return }
         var titleRoot: View = title
-        repeat(48) {
-            if (titleRoot.parent === header) return@repeat
+        var rootDepth = 0
+        while (titleRoot.parent !== header && rootDepth++ < 48) {
             titleRoot = titleRoot.parent as? View ?: run { restore(header); return }
         }
         if (titleRoot.parent !== header) { restore(header); return }
+        val floatingParent = if (floating) header.parent as? ViewGroup ?: run { restore(header); return } else null
         val previous = states[header]
         if (previous != null && (previous.titleRoot.get() !== titleRoot || previous.floating != floating ||
-                previous.headerParams !== header.layoutParams || previous.titleParams !== titleRoot.layoutParams)) restore(header)
+                previous.overlayHost.get() !== floatingParent || previous.headerParams !== header.layoutParams ||
+                previous.titleParams !== titleRoot.layoutParams)) restore(header)
         val state = states[header] ?: run {
-            check(states.size < S.MAX_SURFACES) { "Group statistics surface capacity exceeded" }
+            val retained = floatingCleanup.size + states.values.count { !it.floating }
+            check(retained < S.MAX_SURFACES) { "Group statistics surface capacity exceeded" }
             val label = TextView(header.context).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 setSingleLine(true)
@@ -69,14 +77,20 @@ internal class FloatingGroupStatisticsSurface(
                 isFocusable = false
                 MonetUiTheme.protectForeground(this, true)
             }
-            State(header, titleRoot, label, floating).also {
-                // Keep cleanup debt before the first setter/addView, including a partial failure.
-                states[header] = it
-                it.appliedTitleHeight = it.baseHeight
-                val params = titleRoot.layoutParams
-                params.height = it.appliedTitleHeight
-                titleRoot.layoutParams = params
-                header.addView(label, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+            State(header, titleRoot, label, floating, floatingParent).also { state ->
+                // Retain the exact host before add/overlay operations so partial failure is retryable.
+                states[header] = state
+                if (floating) {
+                    floatingCleanup.add(state)
+                    check(floatingParent != null) { "Floating statistics overlay host disappeared" }
+                    floatingParent.overlay.add(label)
+                } else {
+                    state.appliedTitleHeight = state.baseHeight
+                    val params = titleRoot.layoutParams
+                    params.height = state.appliedTitleHeight
+                    titleRoot.layoutParams = params
+                    header.addView(label, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+                }
             }
         }
         val label = state.label.get() ?: run { restore(header); return }
@@ -110,27 +124,45 @@ internal class FloatingGroupStatisticsSurface(
             state.width = width
             state.measuredHeight = label.measuredHeight
         }
-        val top = bottom + dp(header, 3)
-        val params = label.layoutParams as FrameLayout.LayoutParams
-        if (params.topMargin != top) { params.topMargin = top; label.layoutParams = params }
-        state.requestedHeight = maxOf(state.baseHeight, top + state.measuredHeight)
-        if (header.layoutParams.height != state.requestedHeight) {
+        val anchorBottom = if (floating) visibleBottomPx ?: header.height else bottom
+        val gap = dp(header, if (floating) 2 else 3)
+        val top = anchorBottom + gap
+        if (floating) {
+            val host = state.overlayHost.get()?.takeIf { header.parent === it } ?: run { restore(header); return }
+            host.getLocationInWindow(hostPosition)
+            header.getLocationInWindow(headerPosition)
+            val left = headerPosition[0] - hostPosition[0] + (header.width - label.measuredWidth) / 2
+            val overlayTop = headerPosition[1] - hostPosition[1] + top
+            label.layout(left, overlayTop, left + label.measuredWidth, overlayTop + state.measuredHeight)
+            if (label.elevation != header.elevation) label.elevation = header.elevation
+            if (label.translationZ != header.translationZ) label.translationZ = header.translationZ
+        } else {
+            val params = label.layoutParams as FrameLayout.LayoutParams
+            if (params.topMargin != top) { params.topMargin = top; label.layoutParams = params }
+        }
+        state.requestedHeight = maxOf(if (floating) header.height else state.baseHeight, top + state.measuredHeight)
+        if (!floating && header.layoutParams.height != state.requestedHeight) {
             state.appliedHeight = state.requestedHeight
             header.layoutParams.height = state.appliedHeight
             header.layoutParams = header.layoutParams
         }
         if (label.visibility != View.VISIBLE) label.visibility = View.VISIBLE
-        if (header.getChildAt(header.childCount - 1) !== label) label.bringToFront()
+        if (!floating && header.getChildAt(header.childCount - 1) !== label) label.bringToFront()
     }
 
     fun requestedHeight(header: View): Int = (header as? ViewGroup)?.let { states[it]?.requestedHeight } ?: 0
 
     /** Compare before restoring. An exception leaves this exact record available for retry. */
     fun restore(header: ViewGroup) {
-        val state = states[header] ?: return
+        val state = states[header] ?: floatingCleanup.firstOrNull { it.header.get() === header } ?: return
+        restoreState(state, header)
+    }
+
+    private fun restoreState(state: State, header: ViewGroup? = state.header.get()) {
         val label = state.label.get()
         if (label != null) {
-            if (label.parent === header) header.removeView(label)
+            if (state.floating) state.overlayHost.get()?.overlay?.remove(label)
+            else if (header != null && label.parent === header) header.removeView(label)
             label.text = null
             label.contentDescription = null
             MonetUiTheme.protectForeground(label, false)
@@ -142,24 +174,31 @@ internal class FloatingGroupStatisticsSurface(
                 title.layoutParams = params
             }
         }
-        val params = header.layoutParams
-        if (params === state.headerParams && params.height == state.appliedHeight) {
-            params.height = state.originalHeight
-            header.layoutParams = params
+        header?.let { owner ->
+            val params = owner.layoutParams
+            if (params === state.headerParams && params.height == state.appliedHeight) {
+                params.height = state.originalHeight
+                owner.layoutParams = params
+            }
         }
         state.maleIcon = null
         state.femaleIcon = null
-        states.remove(header)
+        states.keys.toList().filter { states[it] === state }.forEach(states::remove)
+        if (state.floating) floatingCleanup.remove(state)
     }
 
     fun clear() {
         var failure: Throwable? = null
+        floatingCleanup.toList().forEach { state ->
+            try { restoreState(state) } catch (next: Throwable) { if (failure == null) failure = next }
+        }
         states.keys.toList().forEach { header ->
-            try { restore(header) } catch (next: Throwable) { if (failure == null) failure = next }
+            if (states[header]?.floating != true) try { restore(header) }
+            catch (next: Throwable) { if (failure == null) failure = next }
         }
         failure?.let { throw it }
     }
-    fun empty() = states.isEmpty()
+    fun empty() = states.isEmpty() && floatingCleanup.isEmpty()
 
     private fun statisticsText(header: ViewGroup, state: State, text: String): CharSequence {
         if (!text.startsWith("男 ")) return text
