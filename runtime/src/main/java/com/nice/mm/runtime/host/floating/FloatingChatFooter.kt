@@ -57,6 +57,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     private val scratch = arrayOfNulls<View>(MAX_DISCOVERY)
     private val panelLocation = IntArray(2)
     private val footerLocation = IntArray(2)
+    private val listLocation = IntArray(2)
     private lateinit var targets: FooterTargets
     private var installed = false
     @Volatile private var closed = false
@@ -308,6 +309,8 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var naturalHeight = 0
         var keyboardScroll = 0
         var inputHeight = 0
+        var listOverlap = -1
+        var listPadding = -1
         var resizing = false
         var edgeApplied = false
         var watching = false
@@ -340,7 +343,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 for (card in cards) safely { card.shadow?.hide() }
                 safely { unobserve(this@FooterState) }
                 // Cached footer may be reattached to another conversation/window.
+                safely { recycler.get()?.let { FloatingListPadding.release(this@FloatingChatFooter, it) } }
                 recycler.clear(); bubble.clear(); layout.clear(); scroll.clear()
+                listOverlap = -1; listPadding = -1
                 keyboardScroll = 0
             }
         }
@@ -602,6 +607,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             val bottom = (gap * density).toInt() + nav
             applyAboveMargins(footer, lp, (side * density).toInt(), bottom, state.inputHeight)
         }
+        reserveListSpace(state)
         if (panelAbove) liftBubble(state)
     }
 
@@ -629,12 +635,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + navigationInset(footer)
         if (panelAbove) {
             applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(), bottomGap, state.inputHeight)
-            val recycler = state.recycler.get() ?: return
-            if (!recycler.isAttachedToWindow) return
-            val previous = recycler.paddingBottom
-            val atBottom = !recycler.canScrollVertically(1)
-            val target = FloatingListPadding.set(this, recycler, state.inputHeight + bottomGap)
-            if (atBottom && target > previous) recycler.scrollBy(0, target - previous)
+
         } else {
             val panelHeight = state.panel.get()?.layoutParams?.height ?: return
             if (panelHeight <= 0) return
@@ -643,6 +644,25 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 lp.topMargin = 0; lp.bottomMargin = target; footer.requestLayout()
             }
         }
+        reserveListSpace(state)
+    }
+
+    /** Cached list + footer geometry only: no traversal, reflection, task or scroll on steady frames. */
+    private fun reserveListSpace(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val recycler = state.recycler.get() ?: return
+        if (!footer.isAttachedToWindow || !recycler.isAttachedToWindow || recycler.height <= 0) return
+        recycler.getLocationInWindow(listLocation)
+        footer.getLocationInWindow(footerLocation)
+        val overlap = if (footer.isShown) (listLocation[1] + recycler.height - footerLocation[1]).coerceAtLeast(0) else 0
+        if (state.listOverlap == overlap && state.listPadding == recycler.paddingBottom) return
+        val previous = recycler.paddingBottom
+        val atBottom = !recycler.canScrollVertically(1)
+        val target = FloatingListPadding.set(this, recycler, overlap)
+        state.listOverlap = overlap
+        state.listPadding = target
+        // Only keep an already bottom-anchored conversation at its end. Reading history stays put.
+        if (atBottom && target > previous) recycler.scrollBy(0, target - previous)
     }
 
     private fun applyAboveMargins(footer: View, lp: ViewGroup.MarginLayoutParams?, sidePx: Int, bottom: Int, inputHeight: Int) {
@@ -777,7 +797,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         check(scroll.childCount <= MAX_PEERS) { "Floating footer scroll peer budget exceeded" }
         // The message list is reached only once per attach; never traverse its message children.
         val host = unique(scroll, stopAtRecycler = true) { it.javaClass.name == LIST_HOST }
-        state.recycler = WeakReference(host?.let { unique(it, stopAtRecycler = true) { candidate -> targets.recycler.isInstance(candidate) } })
+        val recycler = host?.let { unique(it, stopAtRecycler = true) { candidate -> targets.recycler.isInstance(candidate) } }
+        state.recycler.get()?.takeIf { it !== recycler }?.let { FloatingListPadding.release(this, it) }
+        state.recycler = WeakReference(recycler)
+        state.listOverlap = -1; state.listPadding = -1
         var bubble: View? = null
         for (index in 0 until scroll.childCount) {
             val sibling = scroll.getChildAt(index) as? ViewGroup ?: continue

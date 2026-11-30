@@ -135,8 +135,6 @@ internal class FloatingChatHeader(
     /** 每个会话页布局的状态栏偏移刷新监听。 */
     private val statusBarPreDraws = FloatingHeaderWeakState<View, ViewTreeObserver.OnPreDrawListener>(weakValues = true, limit = 32)
 
-    /** 已把微信 EdgeToEdgeWrapperLayout 的状态栏 padding/色块压掉的窗口包装。 */
-    private val statusBarWrappersNeutralized = FloatingHeaderWeakState<View, Boolean>()
 
     /** 每个会话页布局 (View) 对应的标题栏容器。 */
     private val headerViews = FloatingHeaderWeakState<View, View>(weakValues = true)
@@ -291,6 +289,8 @@ internal class FloatingChatHeader(
     private class TrackedViewListeners(
         val attachListener: View.OnAttachStateChangeListener,
         val layoutListener: View.OnLayoutChangeListener,
+        val backgroundObserver: Runnable,
+        var backgroundLease: AutoCloseable? = null,
     )
 
     private class LayoutTracker(val layout: View) {
@@ -329,8 +329,14 @@ internal class FloatingChatHeader(
     private val statusBarWrappers = FloatingHeaderWeakState<View, View>(weakValues = true, limit = 32)
     private val standaloneBodies = FloatingHeaderWeakState<View, View>(weakValues = true, limit = 32)
     private val layoutWindows = FloatingHeaderWeakState<View, Window>(weakValues = true, limit = 32)
-    private class StatusColorChange(view: View, var original: Int, var applied: Int) {
+    private class StatusColorChange(view: View, background: Int, foreground: Int, overlay: Boolean) {
         val view = WeakReference(view)
+        var originalBackground = background
+        var appliedBackground = background
+        var originalForeground = foreground
+        var appliedForeground = foreground
+        var originalOverlay = overlay
+        var appliedOverlay = overlay
     }
     private val statusColors = ArrayList<StatusColorChange>(32)
     private val layoutAttachListeners = FloatingHeaderWeakState<View, View.OnAttachStateChangeListener>(weakValues = true, limit = 32)
@@ -686,8 +692,13 @@ internal class FloatingChatHeader(
         tipsBarRecycler(group)?.let { observeTrackedView(tracker, it, RECONCILE_TIPS) }
     }
 
-    private fun observeTrackedView(tracker: LayoutTracker, view: View, flags: Int) {
-        if (tracker.observedViews[view] != null) return
+    private fun observeTrackedView(tracker: LayoutTracker, view: View, flags: Int, background: Boolean = false) {
+        tracker.observedViews[view]?.let { listeners ->
+            if (background && listeners.backgroundLease == null) {
+                listeners.backgroundLease = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.observeBackground(view, listeners.backgroundObserver)
+            }
+            return
+        }
         val attachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
                 scheduleReconcile(tracker.layout, flags)
@@ -708,7 +719,10 @@ internal class FloatingChatHeader(
                 scheduleReconcile(tracker.layout, flags)
             }
         }
-        tracker.observedViews[view] = TrackedViewListeners(attachListener, layoutListener)
+        val backgroundObserver = Runnable { safely { scheduleReconcile(tracker.layout, flags) } }
+        val listeners = TrackedViewListeners(attachListener, layoutListener, backgroundObserver)
+        tracker.observedViews[view] = listeners
+        if (background) listeners.backgroundLease = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.observeBackground(view, backgroundObserver)
         view.addOnAttachStateChangeListener(attachListener)
         view.addOnLayoutChangeListener(layoutListener)
     }
@@ -717,6 +731,8 @@ internal class FloatingChatHeader(
         val listeners = tracker.observedViews[view] ?: return
         view.removeOnAttachStateChangeListener(listeners.attachListener)
         view.removeOnLayoutChangeListener(listeners.layoutListener)
+        listeners.backgroundLease?.close()
+        listeners.backgroundLease = null
         tracker.observedViews.remove(view)
     }
 
@@ -758,6 +774,7 @@ internal class FloatingChatHeader(
 
     private fun applyIfReady(layout: View): Int {
         val header = currentHeader(layout) ?: return 0
+        layoutTrackers[layout]?.let { observeTrackedView(it, header, RECONCILE_LAYOUT, background = true) }
         reparentIfNeeded(layout, header)
         applyHeaderStyle(layout, header)
         applyMargins(layout, header)
@@ -953,7 +970,8 @@ internal class FloatingChatHeader(
     private fun applyCardStyle(view: View) {
         val style = HeaderStyle(cornerRadiusDp, elevationDp)
         val expectedElevation = elevationDp * view.resources.displayMetrics.density
-        visuals.applyIntegratedSurface(view, cornerRadiusDp)
+        visuals.applyIntegratedSurface(view, cornerRadiusDp,
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(view))
         var provider = cardOutlines[view]
         if (provider == null || headerStyles[view] != style) {
             val radius = cornerRadiusDp
@@ -1033,7 +1051,7 @@ internal class FloatingChatHeader(
             mutations.background(view) { } // hand back Monet's background before capturing native state
             HeaderVisualState(
                 view = view,
-                background = view.background,
+                background = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view),
                 outlineProvider = view.outlineProvider,
                 clipToOutline = view.clipToOutline,
                 elevation = view.elevation,
@@ -1043,6 +1061,9 @@ internal class FloatingChatHeader(
         }
         // Handoff restores native chrome first. Never save a timing-dependent Monet pixel
         // as the card's baseline; module-owned cards resolve their color from its snapshot.
+        layoutTrackers[layout]?.let { tracker ->
+            visualStates.forEach { observeTrackedView(tracker, it.view, RECONCILE_LAYOUT, background = true) }
+        }
         val surfaceColor = sampleHeaderSurfaceColor(header)
         val clipStates = captureHeaderClipStates(parts.root, header)
         val decorationLayer = FrameLayout(header.context).apply {
@@ -1241,7 +1262,7 @@ internal class FloatingChatHeader(
             val transparent = original.appliedBackground ?: ColorDrawable(Color.TRANSPARENT).also {
                 original.appliedBackground = it
             }
-            mutations.background(view) { if (view.background !== transparent) view.background = transparent }
+            mutations.setBackground(view, transparent)
             if (view.outlineProvider != null || view.clipToOutline || view.elevation != 0f ||
                 view.translationZ != 0f || view.stateListAnimator != null) mutations.mutate(view) {
                 view.outlineProvider = null
@@ -1350,7 +1371,10 @@ internal class FloatingChatHeader(
     }
 
     private fun separatedSurfaceColor(state: SeparatedHeaderState): Int =
-        floatingChromeColor(state.surfaceColor, MonetUiTheme.current(state.header.context))
+        if (state.visualStates.any {
+                com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(it.view)
+            }) Color.TRANSPARENT
+        else floatingChromeColor(state.surfaceColor, MonetUiTheme.current(state.header.context))
 
     private fun syncSeparatedHeaderObservers(state: SeparatedHeaderState) {
         val observed = LinkedHashSet<View>()
@@ -1465,8 +1489,8 @@ internal class FloatingChatHeader(
             }
             state.visualStates.forEach { original ->
                 val view = original.view
-                if (view.background === original.appliedBackground) mutations.background(view) {
-                    view.background = original.background
+                if (com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view) === original.appliedBackground) {
+                    mutations.setBackground(view, original.background)
                 }
                 mutations.mutate(view) {
                     if (view.outlineProvider == null) view.outlineProvider = original.outlineProvider
@@ -2326,39 +2350,72 @@ internal class FloatingChatHeader(
         val field = targets.statusStrategyField
         val setter = targets.setStatusStrategy
         val hidden = targets.hiddenStatusStrategy
-        if (field != null && setter != null && hidden != null &&
-            (statusBarWrappersNeutralized[wrapper] != true || wrapper.paddingTop != 0)) {
-            writeField(wrapper, field, hidden, setter)
-            val getter = targets.getStatusColor
-            val colorSetter = targets.setStatusColor
-            if (getter != null && colorSetter != null) {
-                val before = getter.invoke(wrapper) as Int
-                statusColors.removeAll { it.view.get() == null }
-                var change = statusColors.firstOrNull { it.view.get() === wrapper }
-                if (change == null) {
-                    check(statusColors.size < 32) { "Floating header status color capacity exceeded" }
-                    change = StatusColorChange(wrapper, before, before)
-                    statusColors.add(change)
-                } else if (before != change.applied) change.original = before
-                try { if (before != Color.TRANSPARENT) colorSetter.invoke(wrapper, Color.TRANSPARENT) }
-                finally { change.applied = getter.invoke(wrapper) as Int }
-            }
-            statusBarWrappersNeutralized[wrapper] = true
-            wrapper.requestApplyInsets()
+        val policyChanged = field != null && setter != null && hidden != null &&
+            field.declaringClass.isInstance(wrapper) && field.get(wrapper) !== hidden
+        if (policyChanged) writeField(wrapper, field!!, hidden, setter)
+        val background = targets.statusBackground.getInt(wrapper)
+        val foreground = targets.statusForeground.getInt(wrapper)
+        val overlay = targets.statusOverlay.getBoolean(wrapper)
+        statusColors.removeAll { it.view.get() == null }
+        val change = statusColors.firstOrNull { it.view.get() === wrapper } ?: run {
+            check(statusColors.size < 32) { "Floating header status color capacity exceeded" }
+            StatusColorChange(wrapper, background, foreground, overlay).also(statusColors::add)
         }
+        if (background != change.appliedBackground) change.originalBackground = background
+        if (foreground != change.appliedForeground) change.originalForeground = foreground
+        if (overlay != change.appliedOverlay) change.originalOverlay = overlay
+        try {
+            // Native K(height) then keeps zero top padding instead of fighting a per-frame reset.
+            if (!overlay) targets.setStatusOverlay.invoke(wrapper, true)
+            // T(IZZ) derives a foreground contrast scrim even for a transparent background.
+            if (targets.statusBackground.getInt(wrapper) != Color.TRANSPARENT)
+                targets.statusBackground.setInt(wrapper, Color.TRANSPARENT)
+            if (targets.statusForeground.getInt(wrapper) != Color.TRANSPARENT)
+                targets.statusForeground.setInt(wrapper, Color.TRANSPARENT)
+        } finally {
+            change.appliedBackground = targets.statusBackground.getInt(wrapper)
+            change.appliedForeground = targets.statusForeground.getInt(wrapper)
+            change.appliedOverlay = targets.statusOverlay.getBoolean(wrapper)
+        }
+        if (policyChanged) wrapper.requestApplyInsets()
         setTopPadding(wrapper, 0)
     }
-
+    private fun restoreStatusChrome(change: StatusColorChange) {
+        val view = change.view.get() ?: return
+        if (targets.statusBackground.getInt(view) == change.appliedBackground)
+            targets.statusBackground.setInt(view, change.originalBackground)
+        if (targets.statusForeground.getInt(view) == change.appliedForeground)
+            targets.statusForeground.setInt(view, change.originalForeground)
+        if (targets.statusOverlay.getBoolean(view) == change.appliedOverlay)
+            targets.setStatusOverlay.invoke(view, change.originalOverlay)
+    }
+    private fun releaseStatusWrapper(wrapper: View) {
+        for (index in fields.indices.reversed()) {
+            val change = fields[index]
+            if (change.view.get() !== wrapper || change.field !== targets.statusStrategyField) continue
+            if (change.field.get(wrapper) == change.applied) {
+                if (change.setter != null) change.setter.invoke(wrapper, change.original)
+                else change.field.set(wrapper, change.original)
+            }
+            fields.removeAt(index)
+        }
+        for (index in statusColors.indices.reversed()) {
+            val change = statusColors[index]
+            if (change.view.get() !== wrapper) continue
+            restoreStatusChrome(change)
+            statusColors.removeAt(index)
+        }
+    }
     private fun View.findEdgeToEdgeWrapper(): View? {
         var current: View? = this
         repeat(48) {
             val view = current ?: return null
-            if (view.javaClass.name == "com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout") return view
+            if (view.javaClass.name == "com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout" ||
+                view.javaClass.name == "com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout") return view
             current = view.parent as? View
         }
         return null
     }
-
     /**
      * 标题栏盖在整页之上后, 给消息列表补 [header.height + 顶部间距] 的 top padding,
      * 让第一条消息停在卡片下沿而不是藏在卡片后面。RecyclerView 本身 clipToPadding=false,
@@ -2638,7 +2695,9 @@ internal class FloatingChatHeader(
                 reparents.removeAt(index)
             }
         }
-        statusBarWrappers.remove(layout)
+        statusBarWrappers.remove(layout)?.let { wrapper ->
+            if (statusBarWrappers.values.none { it === wrapper }) releaseStatusWrapper(wrapper)
+        }
         standaloneBodies.remove(layout)
         layoutWindows.remove(layout)
         newMsgChipViews.remove(layout)
@@ -2776,10 +2835,7 @@ internal class FloatingChatHeader(
             }
             for (index in statusColors.indices.reversed()) release {
                 val change = statusColors[index]
-                val view = change.view.get()
-                if (view != null && targets.getStatusColor?.invoke(view) == change.applied) {
-                    targets.setStatusColor?.invoke(view, change.original)
-                }
+                restoreStatusChrome(change)
                 statusColors.removeAt(index)
             }
             if (!failed) {
@@ -2796,7 +2852,7 @@ internal class FloatingChatHeader(
                 tipsBarBodyOutlineHeights.clear(); tipsBarCardOutlineHeights.clear(); tipsBarFoldHeights.clear()
                 chatListBasePaddings.clear(); chatListAppliedPaddings.clear(); reparentBlocked.clear(); lookupWarned.clear()
                 headerStyles.clear(); cardOutlines.clear(); separatedHeaderWarned.clear(); statusBarOffsets.clear()
-                statusBarWrappersNeutralized.clear(); edgeToEdgeApplied.clear(); statusBarWrappers.clear()
+                edgeToEdgeApplied.clear(); statusBarWrappers.clear()
                 standaloneBodies.clear(); layoutWindows.clear(); visuals.close()
                 cleanupFinished = true
             }

@@ -54,7 +54,11 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
     private data class Style(val radius: Int, val stroke: Int, val color: Int)
     private val styles = FloatingHeaderWeakState<View, Style>()
 
-    fun applyIntegratedSurface(view: View, cornerRadiusDp: Int) {
+    fun applyIntegratedSurface(view: View, cornerRadiusDp: Int, transparent: Boolean = false) {
+        if (transparent) {
+            applySurface(view, cornerRadiusDp, android.graphics.Color.TRANSPARENT, false)
+            return
+        }
         val dark = view.context.isDarkMode
         val base = if (dark) FLOATING_CHROME_DARK else FLOATING_CHROME_LIGHT
         if (!dark) {
@@ -95,9 +99,8 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
             applied[view] = background
             styles[view] = style
         }
-        // Equal background writes still acquire this generation's handoff/ownership layer.
-        val target = background
-        mutations.background(view) { if (view.background !== target) view.background = target }
+        // Equal logical writes still acquire this generation's handoff/ownership layer.
+        mutations.setBackground(view, background)
     }
 
     fun close() { applied.clear(); styles.clear() }

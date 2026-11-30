@@ -439,7 +439,40 @@ public final class FloatingFooterRenderingChecks {
         System.out.println("PASS composer exact title fill, both panel modes and isolation across live chat layouts");
     }
 
+    private static void actualListClearance() throws Exception {
+        for (boolean above : new boolean[]{false,true}) {
+            View recycler = new View(new Activity()); recycler.height=800;recycler.top=0;
+            recycler.setPadding(0,0,0,7);
+            Object immersive = new Object();
+            try (Session session = new Session(above)) {
+                ChatFooter footer = new ChatFooter(new Activity(),null);footer.top=700;footer.height=70;
+                Object state=call(session.owner,"state",footer);
+                Field listField=state.getClass().getDeclaredField("recycler");listField.setAccessible(true);
+                listField.set(state,new java.lang.ref.WeakReference<View>(recycler));
+                for(int cycle=0;cycle<20;cycle++) {
+                    footer.top=700;
+                    main(()->call(session.owner,"reserveListSpace",state));
+                    check(recycler.getPaddingBottom()==107,"Both modes reserve measured viewport/card overlap, not panel-height guess");
+                    int scroll=recycler.getScrollY();
+                    main(()->call(session.owner,"reserveListSpace",state));
+                    check(recycler.getPaddingBottom()==107 && recycler.getScrollY()==scroll,"Steady frames do not scroll or feed owned padding into baseline");
+                    main(()->com.nice.mm.runtime.host.floating.FloatingListPadding.set(immersive,recycler,120));
+                    main(()->call(session.owner,"reserveListSpace",state));
+                    check(recycler.getPaddingBottom()==127,"Immersive and footer reserve max, not sum");
+                    main(()->com.nice.mm.runtime.host.floating.FloatingListPadding.release(immersive,recycler));
+                    footer.top=650;
+                    main(()->call(session.owner,"reserveListSpace",state));
+                    check(recycler.getPaddingBottom()==157,"Keyboard/card motion adjusts exact overlap");
+                    footer.top=820;
+                    main(()->call(session.owner,"reserveListSpace",state));
+                    check(recycler.getPaddingBottom()==7,"No physical overlap leaves native spacing only");
+                }
+            }
+            check(recycler.getPaddingBottom()==7,"Footer closes only its list claim");
+        }
+        System.out.println("PASS actual footer/list clearance both modes x20, stable no-scroll frames, shared max ownership, keyboard motion, no-overlap and close; geometry/layout JVM doubles, not ART/pixels");
+    }
     public static void main(String[] args) throws Exception {
-        inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

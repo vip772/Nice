@@ -88,8 +88,10 @@ def run(work):
     drivers = ['ImmersiveRuntimeRegressionChecks', 'ImmersiveBackgroundResumeChecks',
                'ImmersiveFirstChatChecks', 'FloatingImmersiveBackgroundHandoffChecks',
                'FloatingUnderlayPaddingChecks']
+    # Invoked by ImmersiveRuntimeRegressionChecks; this helper has no main entry point.
+    regression_sources = [*drivers, 'ImmersiveWindowOwnershipChecks']
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests),
-                    *[str(fixture_root / (name + '.java')) for name in drivers]], check=True)
+                    *[str(fixture_root / (name + '.java')) for name in regression_sources]], check=True)
     for driver in drivers:
         print('RUN ' + driver, flush=True)
         subprocess.run(['java', '-ea', '-Djava.awt.headless=true',

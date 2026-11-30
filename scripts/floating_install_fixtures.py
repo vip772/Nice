@@ -182,6 +182,20 @@ public class ColorDrawable extends Drawable {
     f['com/tencent/mm/ui/widget/imageview/WeImageView.java'] = '''package com.tencent.mm.ui.widget.imageview;public class WeImageView extends android.widget.ImageView {public WeImageView(android.content.Context c){super(c);}}'''
     # Real 3180 classes7.dex wrapper contract: the Kotlin property is obfuscated to C.
     # Keep it present so installation cannot silently bypass edge-to-edge resolution.
-    f['com/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout.java'] = '''package com.tencent.mm.ui.statusbar;public class DrawStatusBarFrameLayout extends android.widget.FrameLayout {private int color;public DrawStatusBarFrameLayout(android.content.Context c){super(c);}public void setStatusBarColor(int value){color=value;}public int getStatusBarColor(){return color;}}'''
-    f['com/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout.java'] = '''package com.tencent.mm.ui.widget;public class EdgeToEdgeWrapperLayout extends com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout {private int C=0xffededed;public EdgeToEdgeWrapperLayout(android.content.Context c){super(c);}public int getNavigationBarBackgroundColor(){return C;}public void setNavigationBarBackgroundColor(int value){C=value;}}'''
+    f['com/tencent/mm/ui/statusbar/DrawStatusBarFrameLayout.java'] = '''package com.tencent.mm.ui.statusbar;public class DrawStatusBarFrameLayout extends android.widget.FrameLayout {
+        public int i,m,h=24;public boolean n;public int modeWrites;
+        public DrawStatusBarFrameLayout(android.content.Context c){super(c);}
+        public void setStatusBarColor(int value){i=value;m=0xffeeeeee;}
+        public void M(boolean overlay){modeWrites++;n=overlay;K(h);}
+        public void K(int height){h=height;setPadding(getPaddingLeft(),n?0:h,getPaddingRight(),getPaddingBottom());}
+    }'''
+
+    f['com/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout.java'] = '''package com.tencent.mm.ui.widget;public class EdgeToEdgeWrapperLayout extends com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout {
+        public enum Strategy {ALWAYS_HIDE,ALWAYS_AVOID}private Strategy D=Strategy.ALWAYS_AVOID;
+        private int C=0xffededed;public EdgeToEdgeWrapperLayout(android.content.Context c){super(c);}
+        public Strategy getStatusBarStrategy(){return D;}public void setStatusBarStrategy(Strategy next){D=next;}
+        public int getNavigationBarBackgroundColor(){return C;}public void setNavigationBarBackgroundColor(int value){C=value;}
+        @Override public void K(int height){h=height;setPadding(getPaddingLeft(),D==Strategy.ALWAYS_HIDE?0:h,getPaddingRight(),getPaddingBottom());}
+    }'''
+
     return f

@@ -1,0 +1,96 @@
+{
+  "scope": "Latest logical-background continuation: retained dependency evidence plus current SDK-directed floating compilation and production linkage checks; not a new whole-app or whole-immersive run.",
+  "previous_all_inputs_unchanged_conclusion_superseded": true,
+  "latest_full_sdk_compose_rerun": false,
+  "latest_full_immersive_suite_rerun": false,
+  "fixture_prefix_unchanged": true,
+  "reports": {
+    "sdk-final/inputs.json": {
+      "count": 844,
+      "changed": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt"
+      ],
+      "missing": [],
+      "unchanged": 841,
+      "current_all_inputs_match": false
+    },
+    "immersive-continuation/sdk-input-sha256.json": {
+      "count": 763,
+      "changed": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt"
+      ],
+      "missing": [],
+      "unchanged": 760,
+      "current_all_inputs_match": false
+    },
+    "header-final/input-sha256.json": {
+      "count": 135,
+      "changed": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt",
+        "scripts/check_immersive_first_chat.py",
+        "scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java"
+      ],
+      "missing": [],
+      "unchanged": 130,
+      "current_all_inputs_match": false,
+      "unchanged_native_layouts": 5
+    },
+    "floating-final/input-sha256.json": {
+      "count": 137,
+      "changed": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt",
+        "scripts/check_immersive_first_chat.py"
+      ],
+      "missing": [],
+      "unchanged": 133,
+      "current_all_inputs_match": false
+    },
+    "header-background-ownership/header/input-sha256.json": {
+      "count": 135,
+      "changed": [
+        "scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java"
+      ],
+      "missing": [],
+      "unchanged": 134,
+      "current_all_inputs_match": false,
+      "unchanged_native_layouts": 5
+    },
+    "header-background-ownership/header-final/input-sha256.json": {
+      "count": 135,
+      "changed": [],
+      "missing": [],
+      "unchanged": 135,
+      "current_all_inputs_match": true,
+      "unchanged_native_layouts": 5
+    },
+    "header-background-ownership/floating/input-sha256.json": {
+      "count": 137,
+      "changed": [],
+      "missing": [],
+      "unchanged": 137,
+      "current_all_inputs_match": true
+    }
+  },
+  "current_directed_compile_manifests": [
+    "header-background-ownership/header-final/input-sha256.json",
+    "header-background-ownership/floating/input-sha256.json"
+  ],
+  "handoff_overlay": "header-background-ownership/header/current",
+  "handoff_source_provenance": "Retained execution log and unchanged-since-run source; closing hashes below are audit-time hashes, not retroactive test-start stamps.",
+  "audit_time_source_sha256": {
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt": "a95b39622aaf7c8006b8463702a17b093c0cebb31b5ad37878b31a618ad8bb8d",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingMutationLedger.kt": "ae5301cd358d7c3c5e628a36bfcc332c96882ef2751e52419b170edfc376aa37",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt": "3aad21a0fa455d264e5d653afd12049efc1c1ef3551e1adbe0e95e052b30e249",
+    "scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java": "69c142953cfa8974941d32c1aeb8edd2fcbb8a6bcf5214a92f9b82164a922c12",
+    "scripts/fixtures/immersive/FloatingImmersiveBackgroundHandoffChecks.java": "f40748ab07cab2b951949be368464be561e1aff050a39d076aa87bb1ab5f31be"
+  },
+  "device_acceptance": "not_performed"
+}

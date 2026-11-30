@@ -361,10 +361,130 @@ public final class FloatingHeaderSeparatedChecks {
         System.out.println("PASS default light/dark split-header surface matches composer with surfaces on/off and restores native background");
     }
 
+    private static void immersiveChrome() throws Exception {
+        for (boolean immersiveFirst : new boolean[]{false, true}) {
+            Tree tree = new Tree();
+            var restore = new MonetSurfaceHandoff.BackgroundRestore() {
+                public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+                public boolean transparentChrome() { return true; }
+            };
+            if (immersiveFirst) main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+            try (Session session = new Session("SEPARATED")) {
+                session.apply(tree);
+                if (!immersiveFirst) main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+                for (int cycle=0; cycle<20; cycle++) {
+                    main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+                    session.apply(tree);
+                    check((Integer)field(field(session.state(tree),"decoration"),"surfaceColor")==0,
+                        "Actual managed immersive chrome must not become an opaque fallback card");
+                    main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, restore));
+                    session.apply(tree);
+                    check((Integer)field(field(session.state(tree),"decoration"),"surfaceColor")!=0,
+                        "Independent native card fill returns when immersive releases chrome");
+                }
+            }
+            tree.restore();
+        }
+        View view = new View(new Activity());
+        int[] changes={0}; Runnable observer=()->changes[0]++;
+        var restore = new MonetSurfaceHandoff.BackgroundRestore() {
+            public boolean rebase(View v, android.graphics.drawable.Drawable a, android.graphics.drawable.Drawable b) { return false; }
+            public boolean transparentChrome() { return true; }
+        };
+        try (var lease=MonetSurfaceHandoff.observeBackground(view,observer)) {
+            MonetSurfaceHandoff.bindBackgroundRestore(view,restore);
+            MonetSurfaceHandoff.bindBackgroundRestore(view,restore);
+            check(changes[0]==1 && MonetSurfaceHandoff.transparentChrome(view),"One notification per actual acquisition");
+            try { MonetSurfaceHandoff.observeBackground(view,()->{}); throw new AssertionError("duplicate observer"); }
+            catch (IllegalStateException expected) { }
+            MonetSurfaceHandoff.unbindBackgroundRestore(view,restore);
+            check(changes[0]==2 && !MonetSurfaceHandoff.transparentChrome(view),"Release notifies surviving style owner");
+        }
+        check(view.getTag(0x7e0f4e42)==null,"Observer close returns otherwise idle native tag");
+        MonetSurfaceHandoff.bindBackgroundRestore(view,restore);
+        MonetSurfaceHandoff.unbindBackgroundRestore(view,restore);
+        check(changes[0]==2,"Closed observer cannot be called by later generations");
+        System.out.println("PASS managed immersive/header chrome: both orders x20, transparent split draw input, native fill on release, bounded observer refusal/idempotence/close; peer marker and Android bodies are JVM doubles, not ART/pixels");
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void logicalImmersiveChrome() throws Exception {
+        for (boolean immersiveFirst : new boolean[]{false, true}) {
+            Tree tree = new Tree();
+            var nativeBackground = tree.header.getBackground();
+            Class<?> snapshotType = Class.forName("com.nice.mm.runtime.host.immersive.BackgroundBeautyRuntime$SurfaceSnapshot");
+            Constructor<?> snapshotConstructor = snapshotType.getDeclaredConstructor(View.class);
+            snapshotConstructor.setAccessible(true);
+            Object snapshot = null;
+            try (Session session = new Session("SEPARATED")) {
+                if (!immersiveFirst) session.apply(tree);
+                snapshot = snapshotConstructor.newInstance(tree.header);
+                Field applied = snapshotType.getDeclaredField("appliedBackground"); applied.setAccessible(true);
+                var marker = new ColorDrawable(0);
+                applied.set(snapshot, marker);
+                Field registered = snapshotType.getDeclaredField("backgroundRestoreRegistered"); registered.setAccessible(true);
+                registered.setBoolean(snapshot, true);
+                Field slot = snapshotType.getDeclaredField("slot"); slot.setAccessible(true);
+                slot.set(snapshot, Enum.valueOf((Class) slot.getType(), "CHAT"));
+                Object activeSnapshot = snapshot;
+                main(() -> {
+                    tree.header.setBackground(marker);
+                    MonetSurfaceHandoff.bindBackgroundRestore(tree.header, (MonetSurfaceHandoff.BackgroundRestore) activeSnapshot);
+                });
+                for (int cycle = 0; cycle < 20; cycle++) {
+                    session.apply(tree);
+                    Object state = session.state(tree);
+                    Object headerVisual = ((List<?>)field(state, "visualStates")).stream().filter(value -> {
+                        try { return field(value, "view") == tree.header; }
+                        catch (Exception error) { throw new AssertionError(error); }
+                    }).findFirst().orElseThrow();
+                    check(field(headerVisual, "background") == nativeBackground,
+                        "Split baseline is native logical fill, never an immersive marker");
+                    check(tree.header.getBackground() == marker,
+                        "Split application preserves physical immersive marker");
+                    main(() -> call(session.owner, "removeSeparatedHeader", tree.layout));
+                    check(tree.header.getBackground() == marker && MonetSurfaceHandoff.logicalBackground(tree.header) == nativeBackground,
+                        "Split disposal restores logical baseline without replacing live marker");
+                }
+            } finally {
+                if (snapshot != null) {
+                    Object activeSnapshot = snapshot;
+                    main(() -> {
+                        MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, (MonetSurfaceHandoff.BackgroundRestore) activeSnapshot);
+                        tree.header.setBackground(nativeBackground);
+                    });
+                }
+                tree.restore();
+            }
+        }
+        System.out.println("PASS actual immersive SurfaceSnapshot with split header: both enable orders x20, logical native baseline, physical marker retention and live disposal restore; Android drawing bodies remain JVM doubles");
+    }
+
+    private static void nativeStatusChrome() throws Exception {
+        for(boolean edge : new boolean[]{false,true}) {
+            var wrapper=edge ? new com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout(new Activity())
+                : new com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout(new Activity());
+            wrapper.i=0xffeeeeee;wrapper.m=0xffdddddd;wrapper.K(24);
+            try(Session session=new Session("SEPARATED")) {
+                main(()->call(session.owner,"neutralizeWrapper",wrapper));
+                check(wrapper.i==0 && wrapper.m==0 && wrapper.n && wrapper.getPaddingTop()==0,"Both native status drawing modes neutralized without a nonexistent getter");
+                int writes=wrapper.modeWrites;
+                for(int frame=0;frame<20;frame++) {
+                    main(()->{wrapper.K(24);call(session.owner,"neutralizeWrapper",wrapper);});
+                    check(wrapper.getPaddingTop()==0 && wrapper.modeWrites==writes,"Native inset reapply keeps zero padding with no repeated mode mutation");
+                }
+                main(()->{wrapper.i=0xffaabbcc;wrapper.m=0xff112233;call(session.owner,"neutralizeWrapper",wrapper);});
+                check(wrapper.i==0 && wrapper.m==0,"Late native colors cleared before drawing");
+                main(()->call(session.owner,"releaseStatusWrapper",wrapper));
+                check(wrapper.i==0xffaabbcc && wrapper.m==0xff112233 && !wrapper.n,"Release restores latest native color/mode");
+            }
+        }
+        System.out.println("PASS exact3180 base/edge status fields, both draw modes, native inset replay x20 without mode toggling, native color rebase and scoped restore; Android bodies JVM doubles, not ART/pixels; sporadic device flicker not uniquely attributed");
+    }
     public static void main(String[] args) throws Exception {
         if (args.length != 0 && args[0].equals("theme")) { themedReentry(); defaultChromeSurface(); return; }
         if (args.length != 0 && args[0].equals("unread")) { unreadCountPresentation(); return; }
-        defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose();
-        themedReentry(); defaultChromeSurface(); unreadCountPresentation(); Handler.drain();
+        nativeStatusChrome(); defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose();
+        themedReentry(); defaultChromeSurface(); unreadCountPresentation(); immersiveChrome(); logicalImmersiveChrome(); Handler.drain();
     }
 }

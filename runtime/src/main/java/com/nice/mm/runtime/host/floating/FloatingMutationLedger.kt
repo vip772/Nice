@@ -91,6 +91,10 @@ internal class FloatingMutationLedger @JvmOverloads constructor(
         if (before === after) claim(view, 0, before, after)
     }
 
+    /** Update the saved logical fill without writing through an active immersive marker. */
+    fun setBackground(view: View, value: Drawable?) = background(view) {
+        if (MonetSurfaceHandoff.logicalBackground(view) !== value) write(view, 0, value)
+    }
     /** A proved in-place native write supersedes our background layer even if identity is unchanged. */
     fun rebaseNativeBackground(view: View, applied: Drawable) {
         requireMain()

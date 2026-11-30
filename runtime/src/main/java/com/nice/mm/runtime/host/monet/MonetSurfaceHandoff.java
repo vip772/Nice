@@ -12,6 +12,7 @@ public final class MonetSurfaceHandoff {
     private static final int TAG = 0x7e0f4e42;
 
     public interface BackgroundRestore {
+        default boolean transparentChrome() { return false; }
         boolean rebase(View view, android.graphics.drawable.Drawable previous, android.graphics.drawable.Drawable next);
         default android.graphics.drawable.Drawable logicalBackground(View view, android.graphics.drawable.Drawable displayed) {
             return displayed;
@@ -38,6 +39,7 @@ public final class MonetSurfaceHandoff {
             return navigationBackgroundClaims != null && !navigationBackgroundClaims.isEmpty();
         }
         WeakReference<BackgroundRestore> backgroundRestore = new WeakReference<>(null);
+        WeakReference<Runnable> backgroundObserver = new WeakReference<>(null);
         boolean backgroundHeld() { return background || backgroundClaims != null && !backgroundClaims.isEmpty(); }
         boolean barsHeld() { return bars || barClaims != null && !barClaims.isEmpty(); }
     }
@@ -78,12 +80,18 @@ public final class MonetSurfaceHandoff {
 
     /** Weak callback from an immersive surface snapshot; floating owners may only rebase it by identity. */
     public static void bindBackgroundRestore(View view, BackgroundRestore restore) {
-        token(view).backgroundRestore = new WeakReference<>(java.util.Objects.requireNonNull(restore));
+        Token token = token(view);
+        if (token.backgroundRestore.get() == restore) return;
+        token.backgroundRestore = new WeakReference<>(java.util.Objects.requireNonNull(restore));
+        Runnable observer = token.backgroundObserver.get();
+        if (observer != null) observer.run();
     }
 
     public static void unbindBackgroundRestore(View view, BackgroundRestore restore) {
         if (!(view.getTag(TAG) instanceof Token token) || token.backgroundRestore.get() != restore) return;
         token.backgroundRestore.clear();
+        Runnable observer = token.backgroundObserver.get();
+        if (observer != null) observer.run();
         clearIfIdle(view, token);
     }
 
@@ -92,6 +100,29 @@ public final class MonetSurfaceHandoff {
         if (!(view.getTag(TAG) instanceof Token token)) return false;
         BackgroundRestore restore = token.backgroundRestore.get();
         return restore != null && restore.rebase(view, previous, next);
+    }
+
+    /** Actual managed chat-chrome state, not the configured feature switch or a sampled pixel. */
+    public static boolean transparentChrome(View view) {
+        if (!(view.getTag(TAG) instanceof Token token)) return false;
+        BackgroundRestore restore = token.backgroundRestore.get();
+        return restore != null && restore.transparentChrome();
+    }
+
+    /** One weak style observer per tracked chrome View; no hook, task, polling or global index. */
+    public static AutoCloseable observeBackground(View view, Runnable observer) {
+        Token token = token(view);
+        Runnable previous = token.backgroundObserver.get();
+        if (previous != null && previous != observer)
+            throw new IllegalStateException("Background style observer already owned");
+        token.backgroundObserver = new WeakReference<>(java.util.Objects.requireNonNull(observer));
+        WeakReference<View> target = new WeakReference<>(view);
+        return () -> {
+            View current = target.get();
+            if (current == null || token.backgroundObserver.get() != observer) return;
+            token.backgroundObserver.clear();
+            clearIfIdle(current, token);
+        };
     }
 
     /** Read through an active immersive marker without mistaking it for the native baseline. */
@@ -104,7 +135,8 @@ public final class MonetSurfaceHandoff {
 
     private static void clearIfIdle(View view, Token token) {
         if (!token.backgroundHeld() && !token.barsHeld() && !token.navigationBackgroundHeld()
-                && !token.image && token.backgroundRestore.get() == null)
+                && !token.image && token.backgroundRestore.get() == null
+                && token.backgroundObserver.get() == null)
             view.setTag(TAG, null);
     }
 
@@ -234,7 +266,8 @@ public final class MonetSurfaceHandoff {
         Owner owner = token.owner.get();
         if (owner != null) owner.refresh(view);
         else if (!token.backgroundHeld() && !token.barsHeld() && !token.navigationBackgroundHeld()
-                && !token.image && token.backgroundRestore.get() == null)
+                && !token.image && token.backgroundRestore.get() == null
+                && token.backgroundObserver.get() == null)
             view.setTag(TAG, null);
     }
 }

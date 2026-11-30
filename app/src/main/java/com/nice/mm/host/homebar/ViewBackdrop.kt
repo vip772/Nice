@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.core.graphics.withTranslation
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -43,7 +42,8 @@ import top.yukonga.miuix.kmp.blur.Backdrop
  * behind it, so the layer is empty and the glass shows nothing.
  *
  * This backdrop instead records `sourceView` (WeChat's ViewPager) into the layer whenever the
- * source content redraws, so the real chat / contacts / discover content shows through the glass.
+ * source content redraws, including ancestor backgrounds, so immersive wallpapers as well as native page content
+ * show through the glass. Ancestor View trees and the Compose overlay are never redrawn.
  * It cannot capture hardware surfaces (SurfaceView / TextureView — e.g. video calls or Channels),
  * which draw blank behind the bar; that is an accepted limitation of View.draw().
  */
@@ -194,10 +194,12 @@ class ViewBackdrop(
     // recapture) rather than just recompositing stale render nodes.
     private var generation by mutableIntStateOf(0)
     private val captureState = ViewBackdropCaptureState()
+    private val nativeSource = NativeBackdropSource()
     private var captureInProgress = false
     private var lifecycleStarted = false
     private var sourceIdentity: ViewBackdropCaptureIdentity? = null
     private val windowIdentityState = ViewBackdropWindowIdentityState()
+    private val viewLocation = IntArray(2)
 
     // Coordinate lookups are done against the source view's window position, so the offset the
     // effect needs doesn't depend on Compose recomposition.
@@ -299,16 +301,7 @@ class ViewBackdrop(
             }
             drawIntoCanvas { canvas ->
                 val nativeCanvas = canvas.nativeCanvas
-                // Replicate the scroll translation the parent normally applies when it draws this
-                // view. WeChat's WxViewPager selects the visible tab by scrolling itself
-                // (scrollTo(clientWidth * position, 0)) — pages are laid out side by side and only
-                // the pager's own scrollX chooses which one shows. That scroll offset is applied by
-                // the *parent's* draw traversal, NOT by the public View.draw(canvas) we call here, so
-                // without this translate every page draws at its raw layout x and only page 0 (home)
-                // fits in the layer. This is why the glass was stuck on the home tab.
-                nativeCanvas.withTranslation(-view.scrollX.toFloat(), -view.scrollY.toFloat()) {
-                    view.draw(nativeCanvas)
-                }
+                nativeSource.draw(nativeCanvas, view)
             }
             recorded = true
         }
@@ -318,8 +311,9 @@ class ViewBackdrop(
     /** At most one native capture per key, and never from a Compose drawing callback. */
     fun captureBeforeDraw() {
         val view = sourceView ?: return
+        if (!resources.active() || !lifecycleStarted || !view.isAttachedToWindow || captureInProgress) return
+        if (nativeSource.refresh(view)) bumpGeneration()
         val key = currentCaptureKey(view) ?: return
-        if (captureInProgress) return
         if (captureState.decide(key) != ViewBackdropCaptureDecision.CAPTURE) return
         captureInProgress = true
         try {
@@ -353,7 +347,7 @@ class ViewBackdrop(
         // into the source the region behind the bar sits. We translate the layer by -offset so that
         // region aligns under the bar.
         val barInWindow = barCoordinates.positionInWindow()
-        val viewLocation = IntArray(2).also { view.getLocationInWindow(it) }
+        view.getLocationInWindow(viewLocation)
         val offsetX = barInWindow.x - viewLocation[0]
         val offsetY = barInWindow.y - viewLocation[1]
 

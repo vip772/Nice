@@ -1,0 +1,195 @@
+{
+  "date": "2026-11-30",
+  "head": "5708be49b529bf1303e5f3d4deb13465a0286cf3",
+  "branch": "dev",
+  "versionName": "1.0.135",
+  "versionCode": 144,
+  "status": "source_fix_and_targeted_local_checks_complete_device_acceptance_pending",
+  "local_checklist_complete": "4/4",
+  "device_acceptance": "not_performed",
+  "sporadic_header_flicker": "not_uniquely_attributed_on_device",
+  "gradle_apk_phone_ci_operations": false,
+  "work_directory": "/tmp/nice-title-glass-20261130",
+  "durable_log_directory": "/storage/emulated/0/1-Nice备份/title-glass-20261130/continuation/evidence",
+  "budget_changes": 0,
+  "new_hooks_threads_polling_delayed_refresh": 0,
+  "resource_declaration_totals": {
+    "modifyingTargets": 432,
+    "handles": 1125,
+    "ownedHandles": 447,
+    "observations": 32,
+    "afterTargets": 231,
+    "scopedTargets": 4,
+    "taskSlots": 72,
+    "capabilityLeases": 52,
+    "cacheEntries": 21863,
+    "cacheBytes": 535396352,
+    "global_cache_admission_limit_mib": 511,
+    "measured_process_ram": false
+  },
+  "unverified": [
+    "Android/R8 build",
+    "ART/native Hook execution",
+    "actual RecyclerView/IME layout and hardware pixels",
+    "search-entry status area and sporadic header flicker",
+    "RenderEffect and four-page liquid-glass device appearance",
+    "same-condition CPU/allocations/GC/frame time and at least 60-minute memory trend"
+  ],
+  "phase": "latest_header_logical_background_continuation",
+  "latest_work_directory": "/tmp/nice-title-glass-20261130/header-background-ownership",
+  "latest_durable_log_directory": "/storage/emulated/0/1-Nice备份/title-glass-20261130/continuation/evidence/header-background-ownership",
+  "latest_snapshot_directory": "/storage/emulated/0/1-Nice备份/title-glass-20261130/continuation/header-background-ownership/final",
+  "latest_full_sdk_compose_rerun": false,
+  "latest_full_immersive_suite_rerun": false,
+  "latest_full_project_command_rerun": false,
+  "previous_phase_checks": [
+    {
+      "command": "python3 scripts/check_home_bar_ui.py --report-dir /tmp/nice-title-glass-20261130/sdk-final --classes-dir /tmp/nice-title-glass-20261130/sdk-final/classes",
+      "returncode": 0,
+      "evidence": "sdk-final/result.json; sdk-final.log",
+      "retained_result": true,
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 scripts/check_floating_header.py --sdk /tmp/nice-title-glass-20261130/sdk-final/classes --work /tmp/nice-title-glass-20261130/header-final",
+      "returncode": 0,
+      "evidence": "header-final.log; header-final/input-sha256.json",
+      "retained_result": true,
+      "scope": "Historical inputs before latest logical-background production changes; superseded by latest directed compile manifests.",
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 scripts/check_floating_install.py --sdk /tmp/nice-title-glass-20261130/sdk-final/classes --work /tmp/nice-title-glass-20261130/floating-final",
+      "returncode": 0,
+      "evidence": "floating-final.log; floating-final/input-sha256.json",
+      "retained_result": true,
+      "scope": "Historical inputs before latest logical-background production changes; superseded by latest directed compile manifests.",
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_draw.py",
+      "returncode": 0,
+      "evidence": "draw-final.log",
+      "retained_result": true,
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_backdrop.py",
+      "returncode": 0,
+      "evidence": "backdrop-continuation.log; backdrop-continuation.exit",
+      "retained_result": false,
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "NICE_CHAT_WORK=/tmp/nice-title-glass-20261130/immersive-continuation python3 scripts/check_immersive_first_chat.py",
+      "returncode": 0,
+      "evidence": "immersive-continuation.log; immersive-continuation.exit",
+      "retained_result": false,
+      "original_failure_retained": "immersive-final.log: returncode 1, missing helper in javac compile inputs; fixed without changing production logic or assertions",
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "previous_complete_returncode": 0,
+      "previous_evidence": "project-final.log",
+      "latest_returncode": null,
+      "latest_tool_status": "timeout_after_180_seconds_keyboard_interrupt_at_final_feature_binding_suite",
+      "latest_evidence": "project-continuation.log",
+      "completion": "all earlier suites completed; final feature-binding suite separately rerun with returncode 0; latest aggregate command not reported as exit 0",
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 scripts/check_feature_bindings.py",
+      "returncode": 0,
+      "evidence": "bindings-continuation.log; bindings-continuation.exit",
+      "retained_result": false,
+      "phase": "historical_before_latest_logical_background_fix"
+    },
+    {
+      "command": "python3 /tmp/nice-title-glass-20261130/verify_current_inputs.py",
+      "returncode": 0,
+      "evidence": "retained-input-verification.json",
+      "scope": "Verify retained compilation inputs and fixture-generation prefix instead of repeating unchanged compilation",
+      "phase": "historical_before_latest_logical_background_fix",
+      "valid_for_latest_phase": false
+    }
+  ],
+  "previous_phase_scope": "Historical commands and results only. Full SDK/Compose and immersive SDK now differ in three production files; their unchanged dependencies plus latest floating SDK-directed compilation are used, not a latest whole-suite pass.",
+  "checks": [
+    {
+      "kind": "old_production_negative_control",
+      "command": "python3 /tmp/nice-title-glass-20261130/header-background-ownership/run_handoff.py --output /tmp/nice-title-glass-20261130/header-background-ownership/before --focused",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "evidence": [
+        "before.log",
+        "before.exit"
+      ]
+    },
+    {
+      "kind": "current_production_handoff",
+      "command": "python3 /tmp/nice-title-glass-20261130/header-background-ownership/run_handoff.py --output /tmp/nice-title-glass-20261130/header-background-ownership/after --overlay /tmp/nice-title-glass-20261130/header-background-ownership/header/current",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "evidence": [
+        "after.log",
+        "after.exit"
+      ]
+    },
+    {
+      "kind": "current_header_sdk_and_behavior",
+      "command": "python3 scripts/check_floating_header.py --sdk /tmp/nice-title-glass-20261130/sdk-final/classes --work /tmp/nice-title-glass-20261130/header-background-ownership/header-final",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "evidence": [
+        "header-final.log",
+        "header-final.exit"
+      ]
+    },
+    {
+      "kind": "current_installers_sdk_and_behavior",
+      "command": "python3 scripts/check_floating_install.py --sdk /tmp/nice-title-glass-20261130/sdk-final/classes --work /tmp/nice-title-glass-20261130/header-background-ownership/floating",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "evidence": [
+        "floating.log",
+        "floating.exit"
+      ]
+    },
+    {
+      "kind": "current_resource_guardrails",
+      "command": "feature_guardrails.check(Path.cwd()) (Python call from repository root)",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "evidence": [
+        "guardrails.log",
+        "guardrails.exit"
+      ]
+    },
+    {
+      "kind": "latest_input_applicability",
+      "command": "python3 /tmp/nice-title-glass-20261130/header-background-ownership/verify_latest_inputs.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "evidence": [
+        "input-verification.log",
+        "input-verification.exit"
+      ]
+    },
+    {
+      "kind": "final_diff_format",
+      "command": "git diff --check",
+      "returncode": 0,
+      "evidence": "latest final-verification.json"
+    }
+  ],
+  "previous_local_snapshot_staged_committed_pushed": false,
+  "git_delivery": {
+    "authorization": "User explicitly requested unified commit and push; user performs device acceptance.",
+    "prepared_base_head": "5708be49b529bf1303e5f3d4deb13465a0286cf3",
+    "preparation_remote_dev_same_as_base": true,
+    "preparation_verified_snapshot_files": 19,
+    "final_git_result_record": "/storage/emulated/0/1-Nice备份/title-glass-20261130/continuation/header-background-ownership/git-delivery.json",
+    "device_acceptance": "pending_user_test"
+  }
+}

@@ -313,6 +313,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         var appliedOpacity: Float? = null
         var slot: BackgroundBeautySettings.Slot? = null
 
+        override fun transparentChrome(): Boolean = backgroundRestoreRegistered &&
+            slot == BackgroundBeautySettings.Slot.CHAT && appliedBackground != null && appliedBitmap == null
+
         override fun logicalBackground(view: View, displayed: Drawable?): Drawable? =
             if (backgroundRestoreRegistered && this.view.get() === view &&
                 appliedBackground != null && displayed === appliedBackground) originalBackground else displayed

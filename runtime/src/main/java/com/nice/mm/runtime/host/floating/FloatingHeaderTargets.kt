@@ -99,11 +99,18 @@ internal class FloatingHeaderTargets(context: FeatureContext, private val loader
     val hiddenStatusStrategy: Any? = setStatusStrategy?.parameterTypes?.single()?.enumConstants?.singleOrNull {
         (it as Enum<*>).name == "ALWAYS_HIDE"
     }
-    val setStatusColor: Method? = wrapperClass?.let { inherited(it, "setStatusBarColor", Integer.TYPE) }
-    val getStatusColor: Method? = wrapperClass?.declaredMethods?.singleOrNull {
-        it.name == "getStatusBarColor" && it.parameterCount == 0 && it.returnType == Integer.TYPE
-    }?.apply { isAccessible = true }
-
+    // 3180 has no getStatusBarColor(). Both wrappers render i/m in the shared base class.
+    private val statusClass = type("com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout")
+    val statusBackground: Field = statusClass.getDeclaredField("i").apply {
+        check(type == Integer.TYPE); isAccessible = true
+    }
+    val statusForeground: Field = statusClass.getDeclaredField("m").apply {
+        check(type == Integer.TYPE); isAccessible = true
+    }
+    val statusOverlay: Field = statusClass.getDeclaredField("n").apply {
+        check(type == Boolean::class.javaPrimitiveType); isAccessible = true
+    }
+    val setStatusOverlay: Method = inherited(statusClass, "M", Boolean::class.javaPrimitiveType!!)
     // Only inspect declared field metadata on the worker, never call arbitrary host getters.
     val decorationLists: List<Field> = generateSequence(recyclerClass) { it.superclass }
         .flatMap { it.declaredFields.asSequence() }

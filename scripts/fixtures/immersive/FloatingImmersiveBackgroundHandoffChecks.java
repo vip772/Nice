@@ -590,6 +590,45 @@ public final class FloatingImmersiveBackgroundHandoffChecks {
         System.out.println("PASS actual immersive destroy before/after setter failures retain exact state for second destroy retry");
     }
 
+    private static void headerStylePreservesLiveSurface(SideOwnerChecks.Session session) throws Exception {
+        Class<?> visualsType = Class.forName("com.nice.mm.runtime.host.floating.FloatingChatCardVisuals");
+        Constructor<?> constructor = visualsType.getDeclaredConstructor(FloatingMutationLedger.class);
+        constructor.setAccessible(true);
+        Method apply = visualsType.getDeclaredMethod("applyIntegratedSurface", View.class, int.class, boolean.class);
+        apply.setAccessible(true);
+        Method close = visualsType.getDeclaredMethod("close"); close.setAccessible(true);
+        for (boolean immersiveFirst : new boolean[]{false, true}) {
+            for (boolean headerClosesFirst : new boolean[]{false, true}) {
+                Drawable nativeValue = new android.graphics.drawable.ColorDrawable(0xfff7f7f7);
+                SetterView view = new SetterView(new Activity()); view.setBackground(nativeValue);
+                FloatingMutationLedger ledger = new FloatingMutationLedger(session.context, 16);
+                Object visuals = constructor.newInstance(ledger);
+                if (!immersiveFirst) apply.invoke(visuals, view, 16, true);
+                LiveSurface live = new LiveSurface(session, view, view.getBackground());
+                int writes = view.dispatches;
+                for (int frame = 0; frame < 20; frame++) {
+                    apply.invoke(visuals, view, 16, true);
+                    check(view.dispatches == writes && view.getBackground() == live.marker,
+                            "Header style must rebase its logical background without setter dispatch through a live immersive marker");
+                    check(MonetSurfaceHandoff.transparentChrome(view), "Live chrome ownership remains registered");
+                }
+                if (headerClosesFirst) {
+                    ledger.close();
+                    check(view.getBackground() == live.marker && original(live.snapshot) == nativeValue,
+                            "Header close preserves live marker and restores its saved native baseline");
+                    live.restore();
+                } else {
+                    live.restore();
+                    ledger.close();
+                }
+                close.invoke(visuals);
+                check(view.getBackground() == nativeValue, "Both close orders restore exact native background");
+                live.released(ledger);
+            }
+        }
+        System.out.println("PASS actual header visuals + immersive setter callback: both enable/close orders, 80 stable style applications, zero setter dispatch through live marker, exact native restore and no residual claims; JVM bodies, not device flicker proof");
+    }
+
     public static void main(String[] args) throws Exception {
         try (var session = new SideOwnerChecks.Session("four_page_immersive")) {
             session.values.put("four_page_immersive.chat", ImmersiveRuntimeRegressionChecks.image(901));
@@ -611,6 +650,8 @@ public final class FloatingImmersiveBackgroundHandoffChecks {
             Object runtime = ImmersiveRuntimeRegressionChecks.runtime(session);
             check(Boolean.TRUE.equals(ImmersiveRuntimeRegressionChecks.call(runtime, "installBackgroundWriteHook")),
                     "production immersive background setter callbacks install");
+            onMain(() -> headerStylePreservesLiveSurface(session));
+            if (args.length > 0 && args[0].equals("--header-style")) return;
             onMain(() -> {
                 for (int cycle = 0; cycle < 20; cycle++) {
                     floatingEnabledBeforeImmersive(session);
