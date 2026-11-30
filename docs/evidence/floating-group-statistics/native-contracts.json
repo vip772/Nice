@@ -1,0 +1,125 @@
+{
+  "apk": "微信8078.apk",
+  "apkSha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
+  "contracts": [
+    [
+      "METHOD",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;",
+      "1"
+    ],
+    [
+      "ACCESS",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;",
+      "IGET_OBJECT",
+      "Lcom/tencent/mm/ui/LauncherUI;->chattingTabUI:Lcom/tencent/mm/ui/NewChattingTabUI;"
+    ],
+    [
+      "ACCESS",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;",
+      "IGET_BOOLEAN",
+      "Lcom/tencent/mm/ui/NewChattingTabUI;->k:Z"
+    ],
+    [
+      "ACCESS",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;",
+      "IGET_OBJECT",
+      "Lcom/tencent/mm/ui/NewChattingTabUI;->o:Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;"
+    ],
+    [
+      "ACCESS",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;",
+      "INVOKE_SUPER",
+      "Lcom/tencent/mm/ui/MMFragmentActivity;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;"
+    ],
+    [
+      "METHOD",
+      "Lcom/tencent/mm/ui/chatting/ChattingUI;->o7()Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+      "Lcom/tencent/mm/ui/chatting/ChattingUI;->o7()Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+      "1"
+    ],
+    [
+      "ACCESS",
+      "Lcom/tencent/mm/ui/chatting/ChattingUI;->o7()Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+      "NEW_INSTANCE",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;"
+    ],
+    [
+      "ACCESS",
+      "Lcom/tencent/mm/ui/chatting/ChattingUI;->o7()Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+      "INVOKE_DIRECT",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;-><init>(Z)V"
+    ],
+    [
+      "METHOD",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
+      "1"
+    ],
+    [
+      "METHOD",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
+      "1"
+    ],
+    [
+      "METHOD",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;",
+      "Lcom/tencent/mm/ui/FragmentActivitySupport;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;",
+      "1"
+    ],
+    [
+      "METHOD",
+      "Lcom/tencent/mm/pluginsdk/ui/chat/ChattingUILayout;->onLayout(ZIIII)V",
+      "Lcom/tencent/mm/ui/KeyboardLinearLayout;->onLayout(ZIIII)V",
+      "1"
+    ],
+    [
+      "METHOD",
+      "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->onAttachedToWindow()V",
+      "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->onAttachedToWindow()V",
+      "1"
+    ],
+    [
+      "METHOD",
+      "Lgp0/j1;->a()Z",
+      "Lgp0/j1;->a()Z",
+      "9"
+    ],
+    [
+      "METHOD",
+      "Lb41/y1;->u()Ljava/lang/String;",
+      "Lb41/y1;->u()Ljava/lang/String;",
+      "9"
+    ],
+    [
+      "METHOD",
+      "Lke5/a;->i(Landroid/content/Context;I)Landroid/graphics/drawable/Drawable;",
+      "Lke5/a;->i(Landroid/content/Context;I)Landroid/graphics/drawable/Drawable;",
+      "9"
+    ],
+    [
+      "METHOD",
+      "storage",
+      "Lgp0/j1;->x()Lgp0/b0;",
+      "9"
+    ],
+    [
+      "FIELD",
+      "Lgp0/b0;->f:Lqf5/k0;"
+    ]
+  ],
+  "ids": {
+    "obn": 2131389206,
+    "bki": 2131365747,
+    "k52": 2131381472
+  },
+  "publicSha256": "869d7d87973580fa8fb076d667007e7023831e61ffc965c16650c6f4b8c5f8c3",
+  "layouts": {
+    "ss": "a553f97cb7dfab792a71d0fb96e31c0f3bd1b373e3146cb7e23e0f5d6a6357eb",
+    "bb": "266704542710ee2b5372ccfbd554a8158050e032d6f903e0cd76425eae4fb534",
+    "ba": "e6a21e348b771de4df70802eda08fe97114d5e5e220d27a24685600a542582e3",
+    "bl": "5c109c40a6de1d76fd59133d0389141e9740e6b0ceebc0b8d4e4595710fc6ee2"
+  },
+  "scope": "Complete local 3180 APK declarations, inherited owners, static/instance flags and native resource IDs. Not ART/pixels/performance."
+}

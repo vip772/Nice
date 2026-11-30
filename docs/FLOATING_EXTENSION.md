@@ -1,5 +1,7 @@
 # 悬浮扩展
 
+当前新增独立默认关闭的「悬浮群聊统计」：群名下显示男／女／未知／好友人数，开关完整备份，统计行高度与标题栏及列表避让交接。来源、资源和验收边界见[功能说明](FLOATING_GROUP_STATISTICS.md)与[本轮审查](evidence/floating-group-statistics/REVIEW.md)。以下标题栏／输入框／底栏描述保留其各次交付时点。
+
 版本：Nice 1.0.121（130）。入口：功能 → 美化功能 → 悬浮扩展。
 
 1.0.121 新增独立「首页悬浮底栏」，保留附件中的页面管理、角标、手势、自动隐藏及液态玻璃，使用 Nice 配置、主题和资源生命周期；标题栏、输入框和底栏分别默认关闭。13 项设置完整备份，图形资源及共享磨砂有明确计费／失败恢复边界。范围及本地验证见[底栏说明](FLOATING_HOME_BAR.md)与[移植审查](evidence/floating-extension/home-bar-20261126/REVIEW.md)。按用户最新授权整合远端消息文本颜色后统一提交推送，见[交付记录](evidence/floating-extension/home-bar-20261126/DELIVERY.md)；下文为标题栏／输入框历史记录。

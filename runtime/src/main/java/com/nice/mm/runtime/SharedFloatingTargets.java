@@ -15,16 +15,17 @@ final class SharedFloatingTargets {
         String owner = method.getDeclaringClass().getName();
         boolean header = feature.equals("floating_chat_header");
         boolean footer = feature.equals("floating_chat_footer");
+        boolean statistics = feature.equals("floating_group_statistics");
         boolean attached = owner.equals("com.tencent.mm.pluginsdk.ui.chat.ChatFooter")
                 && method.getName().equals("onAttachedToWindow")
                 && method.getReturnType() == void.class && method.getParameterCount() == 0;
-        if (attached) return header || footer || feature.equals("four_page_immersive")
+        if (attached) return header || footer || statistics || feature.equals("four_page_immersive")
                 || feature.equals("swipe_quote") || feature.equals("input_hint");
         if (!owner.equals("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")) {
             boolean floatingLayout = owner.equals("com.tencent.mm.ui.KeyboardLinearLayout")
                     && method.getName().equals("onLayout") && method.getReturnType() == void.class
                     && Arrays.equals(method.getParameterTypes(), new Class<?>[]{boolean.class, int.class, int.class, int.class, int.class});
-            return floatingLayout && (header || feature.equals("four_page_immersive"));
+            return floatingLayout && (header || statistics || feature.equals("four_page_immersive"));
         }
         if (method.getName().equals("fitSystemWindows") && method.getReturnType() == boolean.class
                 && Arrays.equals(method.getParameterTypes(), new Class<?>[]{android.graphics.Rect.class}))

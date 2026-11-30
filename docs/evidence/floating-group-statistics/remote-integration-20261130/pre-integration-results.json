@@ -1,0 +1,91 @@
+{
+  "task": "floating_group_statistics",
+  "baseline": {
+    "branch": "dev",
+    "head": "12aacac73c25a484965e83ab7393e3b8b2246477",
+    "staged": false,
+    "workingTree": "preserved local implementation; no reset/commit/push"
+  },
+  "verification": {
+    "check_project": {
+      "command": "python3 scripts/check_project.py",
+      "exitCode": 0
+    },
+    "statistics_data": {
+      "command": "python3 scripts/check_group_statistics_data.py",
+      "exitCode": 0,
+      "assertions": 2440,
+      "scope": "source-equivalent SQL and synthetic SQLite/cursor boundary"
+    },
+    "full_current_sdk": {
+      "command": "NICE_CHAT_WORK=/tmp/nice-group-statistics-current-chat-20261129-1806 python3 scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "sourceAndDependencyInputCount": 799,
+      "inputDrift": false,
+      "scope": "current Java/Kotlin production sources with Android SDK/API102/Compose compiler plus first-chat/floating/immersive shared-consumer JVM regressions"
+    },
+    "statistics_runtime": {
+      "command": "python3 scripts/check_group_statistics_runtime.py --sdk /tmp/nice-group-statistics-current-chat-20261129-1806/sdk --work /tmp/nice-group-statistics-runtime-current-sdk-20261129-1806-rerun",
+      "exitCode": 0,
+      "assertions": 17555,
+      "coexistenceCycles": 240,
+      "installFailurePositions": 29,
+      "inputCount": 145,
+      "inputDrift": false,
+      "productionSubstitutions": false,
+      "boundary": "real Nice managers, installers, query/store, header/footer/surface logic; Android/3180/API102 entry bodies are JVM doubles; not ART/R8/pixels/performance"
+    },
+    "statistics_native_contracts": {
+      "command": "python3 scripts/check_group_statistics_native.py --apk /sdcard/Download/微信8078.apk --decoded /sdcard/Download/wechat8078_decoded --parser-jar /root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar --output docs/evidence/floating-group-statistics/native-contracts.json",
+      "exitCode": 0,
+      "scope": "3180 APK declarations, inherited owners, static/instance flags, database identity field and native layout IDs"
+    },
+    "resource_budget": {
+      "command": "python3 docs/evidence/floating-group-statistics/audit_budget.py",
+      "exitCode": 0,
+      "evidence": "budget.json"
+    },
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  },
+  "resourceBudget": {
+    "cacheBytesDeclared": {
+      "before": 535396352,
+      "after": 553222144,
+      "delta": 17825792
+    },
+    "cacheAdmissionCeilingBytes": {
+      "before": 535822336,
+      "after": 553648128,
+      "delta": 17825792
+    },
+    "displayUnits": "MiB",
+    "beforeCeilingMiB": 511,
+    "afterCeilingMiB": 528,
+    "scope": "declared admission weights, not measured process RAM",
+    "modifyingTargetsBeforeAfter": [
+      444,
+      444
+    ],
+    "sharedFloatingPhysicalTargetsBeforeAfter": [
+      3,
+      3
+    ]
+  },
+  "retainedSupersededFailures": "runtime-diagnostics.md",
+  "platformAcceptance": {
+    "gradle": false,
+    "apkBuild": false,
+    "androidLintR8": "pending",
+    "artHooksAndRealDisplay": "pending device acceptance",
+    "sameCondition60MinutePerformanceAndMemory": "pending device measurements",
+    "ciTracked": false
+  },
+  "delivery": {
+    "commit": false,
+    "push": false,
+    "finalHead": "12aacac73c25a484965e83ab7393e3b8b2246477"
+  }
+}

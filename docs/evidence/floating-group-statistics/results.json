@@ -1,0 +1,137 @@
+{
+  "task": "floating_group_statistics",
+  "baseline": {
+    "branch": "dev",
+    "initialHead": "12aacac73c25a484965e83ab7393e3b8b2246477",
+    "head": "34050a2103d9492dbbad5c57d9d06e0e3178d82c",
+    "remoteCommitsIntegrated": 6,
+    "safetySnapshot": "retained local stash; include-untracked snapshot applied after fast-forward",
+    "versionName": "1.0.135",
+    "versionCode": 144
+  },
+  "verification": {
+    "check_project": {
+      "command": "python3 scripts/check_project.py",
+      "exitCode": 0
+    },
+    "statistics_data": {
+      "command": "python3 scripts/check_group_statistics_data.py",
+      "exitCode": 0,
+      "assertions": 2440,
+      "scope": "source-equivalent SQL and synthetic SQLite/cursor boundary"
+    },
+    "full_current_sdk": {
+      "command": "NICE_CHAT_WORK=/tmp/nice-group-statistics-integrated-20261130 python3 scripts/check_immersive_first_chat.py",
+      "exitCode": 0,
+      "sourceAndDependencyInputCount": 797,
+      "inputDrift": false,
+      "scope": "core/runtime/script-engine Java and Kotlin symbols with Android SDK/API102; first-chat, immersive and floating handoff JVM regressions; app Compose compilation is recorded separately"
+    },
+    "statistics_runtime": {
+      "command": "python3 scripts/check_group_statistics_runtime.py --sdk /tmp/nice-group-statistics-integrated-20261130/sdk --work /tmp/nice-group-statistics-runtime-integrated-20261130",
+      "exitCode": 0,
+      "assertions": 17575,
+      "coexistenceCycles": 240,
+      "installFailurePositions": 29,
+      "inputCount": 145,
+      "inputDrift": false,
+      "productionSubstitutions": false,
+      "boundary": "real Nice managers, installers, query/store, header/footer/surface logic; Android/3180/API102 entry bodies are JVM doubles; not ART/R8/pixels/performance"
+    },
+    "statistics_native_contracts": {
+      "command": "python3 scripts/check_group_statistics_native.py --apk /sdcard/Download/微信8078.apk --decoded /sdcard/Download/wechat8078_decoded --parser-jar /root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar",
+      "exitCode": 0,
+      "scope": "3180 APK declarations, inherited owners, static/instance flags, database identity field and native layout IDs"
+    },
+    "resource_budget": {
+      "command": "python3 docs/evidence/floating-group-statistics/audit_budget.py",
+      "exitCode": 0,
+      "evidence": "budget.json"
+    },
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    "floating_header": {
+      "command": "python3 scripts/check_floating_header.py --sdk /tmp/nice-group-statistics-integrated-20261130/sdk --work /tmp/nice-group-statistics-header-integrated-20261130",
+      "exitCode": 0,
+      "inputCount": 139,
+      "inputDrift": false,
+      "scope": "current header status fields, separated/native replacement, immersive logical background, exterior shadow and one-shot frame admission; JVM drawing/layout doubles"
+    },
+    "floating_install": {
+      "command": "python3 scripts/check_floating_install.py --sdk /tmp/nice-group-statistics-integrated-20261130/sdk --work /tmp/nice-group-statistics-install-integrated-20261130",
+      "exitCode": 0,
+      "inputCount": 141,
+      "inputDrift": false,
+      "coexistenceCycles": 80,
+      "installFailurePositions": 68,
+      "scope": "current actual header/footer installers, recovery, rendering, footer overlap clearance and shadow; JVM platform doubles"
+    },
+    "feature_bindings": {
+      "command": "python3 scripts/check_feature_bindings.py",
+      "exitCode": 0
+    },
+    "app_compose_sdk": {
+      "command": "python3 scripts/check_home_bar_ui.py --report-dir /tmp/nice-group-statistics-app-sdk-20261130/report --classes-dir /tmp/nice-group-statistics-app-sdk-20261130/classes",
+      "exitCode": 0,
+      "inputCount": 851,
+      "inputDrift": false,
+      "dependencyCount": 80,
+      "duplicateClasses": 0,
+      "receipt": "remote-integration-20261130/app-sdk-result.json",
+      "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+    },
+    "floating_shared": {
+      "command": "python3 scripts/check_floating_runtime.py --sdk /tmp/nice-group-statistics-integrated-20261130/sdk",
+      "exitCode": 0,
+      "directConsumers": 6,
+      "bothOrderCycles": 40,
+      "receipt": "remote-integration-20261130/floating-shared.log",
+      "scope": "current shared managers, exactly-once host/exception/late/unhook semantics, ledger cleanup and padding; explicit JVM bodies"
+    }
+  },
+  "resourceBudget": {
+    "cacheBytesDeclared": {
+      "before": 535396352,
+      "after": 553222144,
+      "delta": 17825792
+    },
+    "cacheAdmissionCeilingBytes": {
+      "before": 535822336,
+      "after": 553648128,
+      "delta": 17825792
+    },
+    "displayUnits": "MiB",
+    "beforeCeilingMiB": 511,
+    "afterCeilingMiB": 528,
+    "scope": "declared admission weights, not measured process RAM",
+    "modifyingTargetsBeforeAfter": [
+      432,
+      432
+    ],
+    "sharedFloatingPhysicalTargetsBeforeAfter": [
+      3,
+      3
+    ],
+    "afterTargetsBeforeAfter": [
+      231,
+      233
+    ]
+  },
+  "retainedSupersededFailures": "runtime-diagnostics.md",
+  "platformAcceptance": {
+    "gradle": false,
+    "apkBuild": false,
+    "androidLintR8": "pending",
+    "artHooksAndRealDisplay": "pending device acceptance",
+    "sameCondition60MinutePerformanceAndMemory": "pending device measurements",
+    "ciTracked": false
+  },
+  "delivery": {
+    "authorization": "User explicitly requests pull, adapt and push; supersedes prior local-only constraint",
+    "branch": "dev",
+    "remoteBase": "34050a2103d9492dbbad5c57d9d06e0e3178d82c",
+    "verification": "Commit/push outcomes must be confirmed by actual Git results; this file is the pre-publication validation receipt"
+  }
+}

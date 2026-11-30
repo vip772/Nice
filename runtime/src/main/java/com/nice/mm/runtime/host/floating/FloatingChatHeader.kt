@@ -52,7 +52,8 @@ internal class FloatingChatHeader(
     private val context: FeatureContext,
     private val application: Application,
     private val targets: FloatingHeaderTargets,
-) : DeferredCleanup {
+) : DeferredCleanup, FloatingGroupStatisticsBridge.HeaderPeer {
+    private var statisticsGeometry: FloatingGroupStatisticsBridge.HeaderLease? = null
     private val mutations = FloatingMutationLedger(context, 512)
     private val visuals = FloatingChatCardVisuals(mutations)
     private val fillOwner = Any()
@@ -555,6 +556,7 @@ internal class FloatingChatHeader(
         HostEnvironment.requireWorker()
         check(!installed && !closed) { "Floating header generation already installed or closed" }
         installed = true
+        statisticsGeometry = FloatingGroupStatisticsBridge.registerHeader(this)
         cacheAnimationGroupFields()
         after(targets.tipsExpandAnimationUpdate) { call ->
             (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
@@ -615,7 +617,16 @@ internal class FloatingChatHeader(
         }
     }
 
-    private fun activeOnMain(): Boolean = !closed && context.isActive && Looper.myLooper() == Looper.getMainLooper()
+    override fun active(): Boolean = !closed && context.isActive
+
+    override fun request(layout: View) {
+        if (!activeOnMain()) return
+        ensureLayoutAttachListener(layout)
+        trackLayout(layout)
+        scheduleReconcile(layout, RECONCILE_LAYOUT)
+    }
+
+    private fun activeOnMain(): Boolean = active() && Looper.myLooper() == Looper.getMainLooper()
 
     private inline fun safely(action: () -> Unit) {
         try { action() } catch (failure: Throwable) {
@@ -817,6 +828,7 @@ internal class FloatingChatHeader(
         reparentIfNeeded(layout, header)
         applyHeaderStyle(layout, header)
         applyMargins(layout, header)
+        if (header is ViewGroup) FloatingGroupStatisticsBridge.apply(layout, header, null)
         applyHeaderZoneCards(layout, header)
         val tipsCovered = applyHeaderZoneOverlays(layout, header)
         suppressTipsBarDimFor(layout)
@@ -964,6 +976,7 @@ internal class FloatingChatHeader(
             reparentBlocked[layout] = true
             return
         }
+        FloatingGroupStatisticsBridge.beforeHeaderChange(layout)
         reparents.removeAll { it.header.get() == null }
         check(reparents.size < 32) { "Floating header reparent capacity exceeded" }
         val change = ReparentChange(header, parent, root)
@@ -986,6 +999,7 @@ internal class FloatingChatHeader(
         val header = change.header.get() ?: return
         val parent = change.parent.get() ?: return
         val root = change.root.get() ?: return
+        FloatingGroupStatisticsBridge.beforeHeaderChange(parent)
         val current = header.parent
         if (current != null && (current !== root || header.layoutParams !== change.applied)) return
         val shouldRestore = FloatingReparentPolicy.shouldRestore(
@@ -1640,7 +1654,7 @@ internal class FloatingChatHeader(
         val sidePx = (sideMarginDp * density).toInt()
         val gapPx = (extraGapDp * density).toInt()
         val baseOffsetPx = statusBarOffset(layout) +
-            header.height + (topGapDp * density).toInt() + gapPx
+            FloatingGroupStatisticsBridge.effectiveHeight(header) + (topGapDp * density).toInt() + gapPx
         var firstVisible = true
         for (i in 0 until group.childCount) {
             val child = group.getChildAt(i)
@@ -1687,7 +1701,7 @@ internal class FloatingChatHeader(
         val density = layout.resources.displayMetrics.density
         val sidePx = (sideMarginDp * density).toInt()
         val gapPx = (extraGapDp * density).toInt()
-        val titleBottomPx = header.height + (topGapDp * density).toInt()
+        val titleBottomPx = FloatingGroupStatisticsBridge.effectiveHeight(header) + (topGapDp * density).toInt()
         // 下一张卡的期望顶部 (View 坐标系)
         val hostTopPx = hostGroup.offsetTopIn(layout)
         // 流内挂件已把内容宿主推下去时, 期望位置不会高于宿主顶部
@@ -2477,7 +2491,7 @@ internal class FloatingChatHeader(
             overlayBottom != null -> (overlayBottom - recycler.offsetTopIn(layout)).coerceAtLeast(0)
             // 流内挂件已把列表整体推到卡片下方
             hasVisibleHeaderExtras(layout, header) -> 0
-            else -> statusBarOffset(layout) + header.height + (topGapDp * density).toInt()
+            else -> statusBarOffset(layout) + FloatingGroupStatisticsBridge.effectiveHeight(header) + (topGapDp * density).toInt()
         }
         val target = Math.addExact(base, extra)
         setTopPadding(recycler, target)
@@ -2525,7 +2539,7 @@ internal class FloatingChatHeader(
         val gapPx = (extraGapDp * density).toInt()
         // 标题卡下沿 (View 坐标系): statusBarOffset + 卡高 + 顶部间距
         val titleBottomPx = statusBarOffset(layout) +
-            header.height + (topGapDp * density).toInt()
+            FloatingGroupStatisticsBridge.effectiveHeight(header) + (topGapDp * density).toInt()
         // ChattingScrollLayout 滚动时用 translationY 移动内容区, 要一起算进按钮的屏幕位置
         val contentTopPx = content.offsetTopIn(layout) + content.translationY.roundToInt()
         val marginTop = (titleBottomPx + gapPx - contentTopPx).coerceAtLeast(0)
@@ -2548,7 +2562,7 @@ internal class FloatingChatHeader(
         val density = layout.resources.displayMetrics.density
         val gapPx = (extraGapDp * density).toInt()
         val titleBottomPx = statusBarOffset(layout) +
-            header.height + (topGapDp * density).toInt()
+            FloatingGroupStatisticsBridge.effectiveHeight(header) + (topGapDp * density).toInt()
         // 置顶消息卡等悬浮覆盖卡存在时角标排到它们下方, 不与卡片重叠
         val targetPx = (overlayCardBottoms[layout] ?: titleBottomPx) + gapPx
         // ChattingScrollLayout 滚动时用 translationY 移动内容区, 要一起算进角标的屏幕位置
@@ -2704,6 +2718,7 @@ internal class FloatingChatHeader(
     }
 
     private fun disposeTracker(layout: View) {
+        FloatingGroupStatisticsBridge.beforeHeaderChange(layout)
         FloatingChromeFill.remove(fillOwner, layout)
         removeSeparatedHeader(layout)
         statusBarPreDraws[layout]?.let { listener ->
@@ -2810,6 +2825,7 @@ internal class FloatingChatHeader(
 
     override fun close() {
         closed = true // Invalidate hook/listener/runnable work before scheduling any UI release.
+        statisticsGeometry?.retiring()
         if (cleanupComplete()) return
         if (Looper.myLooper() == Looper.getMainLooper()) cleanup() else synchronized(this) {
             if (!cleanupQueued) {
@@ -2899,6 +2915,12 @@ internal class FloatingChatHeader(
         release { mutations.close() }
     }
 
-    override fun cleanupComplete(): Boolean = cleanupFinished && mutations.cleanupComplete()
+    override fun cleanupComplete(): Boolean {
+        if (!cleanupFinished || !mutations.cleanupComplete()) return false
+        // Keep geometry retired until the last asynchronous property restore actually exits.
+        statisticsGeometry?.close()
+        statisticsGeometry = null
+        return true
+    }
 
 }

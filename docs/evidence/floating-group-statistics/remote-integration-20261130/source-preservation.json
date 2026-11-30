@@ -1,0 +1,16 @@
+{
+  "initialBase": "12aacac73c25a484965e83ab7393e3b8b2246477",
+  "remoteBase": "34050a2103d9492dbbad5c57d9d06e0e3178d82c",
+  "safetyStash": "5af7278fae043400b3c22417786cdfc25c812fb3",
+  "remoteChangedPathCount": 120,
+  "remoteDisjointFilesExactCount": 116,
+  "overlap": [
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "scripts/check_project.py"
+  ],
+  "newLocalCodeExactCount": 18,
+  "allChecksPassed": true,
+  "scope": "remote disjoint files byte-identical; locally new code byte-identical to pre-integration snapshot; overlap reviewed separately and covered by current regressions"
+}

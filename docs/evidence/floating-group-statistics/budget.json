@@ -1,0 +1,228 @@
+{
+  "units": "counts; cacheBytes/cacheByteCeiling/owner cache weights are bytes, not measured process RAM",
+  "before": "current definitions excluding the new statistics owner; prior ceiling reconstructed by its documented 17MiB delta",
+  "totals": {
+    "features": {
+      "before": 41,
+      "after": 42
+    },
+    "modifyingTargets": {
+      "before": 432,
+      "after": 432
+    },
+    "handles": {
+      "before": 1125,
+      "after": 1135
+    },
+    "ownedHandles": {
+      "before": 447,
+      "after": 451
+    },
+    "observations": {
+      "before": 32,
+      "after": 32
+    },
+    "taskSlots": {
+      "before": 72,
+      "after": 74
+    },
+    "cacheEntries": {
+      "before": 21863,
+      "after": 21865
+    },
+    "cacheBytes": {
+      "before": 535396352,
+      "after": 553222144
+    },
+    "capabilityLeases": {
+      "before": 52,
+      "after": 53
+    },
+    "afterTargets": {
+      "before": 231,
+      "after": 233
+    },
+    "scopedTargets": {
+      "before": 4,
+      "after": 4
+    },
+    "cacheByteCeiling": {
+      "before": 535822336,
+      "after": 553648128
+    },
+    "sharedFloatingPhysical": {
+      "before": 3,
+      "after": 3
+    }
+  },
+  "ownerCache": {
+    "custom_notification": {
+      "bytes": 33554432,
+      "entries": 65
+    },
+    "input_hint": {
+      "bytes": 20971520,
+      "entries": 1
+    },
+    "edit_message": {
+      "bytes": 8388608,
+      "entries": 1
+    },
+    "round_avatar": {
+      "bytes": 34603008,
+      "entries": 1
+    },
+    "custom_friend_avatar": {
+      "bytes": 54525952,
+      "entries": 2
+    },
+    "message_bubble": {
+      "bytes": 134217728,
+      "entries": 2
+    },
+    "home_text_color": {
+      "bytes": 4194304,
+      "entries": 1
+    },
+    "message_text_color": {
+      "bytes": 2097152,
+      "entries": 1
+    },
+    "floating_home_bar": {
+      "bytes": 142606336,
+      "entries": 34
+    },
+    "chat_time_style": {
+      "bytes": 1048576,
+      "entries": 1
+    },
+    "monet_color": {
+      "bytes": 4194304,
+      "entries": 20480
+    },
+    "floating_group_statistics": {
+      "bytes": 17825792,
+      "entries": 2
+    },
+    "floating_chat_header": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "floating_chat_footer": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "sns_anti_recall": {
+      "bytes": 32768,
+      "entries": 128
+    },
+    "sns_fake_like": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "sns_fake_comment": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "sns_fake_forward": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "pinned_groups": {
+      "bytes": 4194304,
+      "entries": 65
+    },
+    "home_side_panel": {
+      "bytes": 8388608,
+      "entries": 64
+    },
+    "four_page_immersive": {
+      "bytes": 41943040,
+      "entries": 8
+    },
+    "home_extension": {
+      "bytes": 8388608,
+      "entries": 64
+    },
+    "quick_terminate": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "game_emoji_result": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "message_forward": {
+      "bytes": 4194304,
+      "entries": 16
+    },
+    "swipe_quote": {
+      "bytes": 4194304,
+      "entries": 8
+    },
+    "mention_extension": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "anti_recall": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "auto_redpacket": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "auto_transfer": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "custom_balance": {
+      "bytes": 1048576,
+      "entries": 64
+    },
+    "quick_read": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "remove_restrictions": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "member_title": {
+      "bytes": 4194304,
+      "entries": 5
+    },
+    "conversation_analysis": {
+      "bytes": 524288,
+      "entries": 10
+    },
+    "script_plugins": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "profile_extension": {
+      "bytes": 4194304,
+      "entries": 385
+    },
+    "message_details": {
+      "bytes": 6291456,
+      "entries": 8
+    },
+    "auto_cache": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "auto_original_image": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "auto_merge": {
+      "bytes": 0,
+      "entries": 0
+    },
+    "auto_view_original": {
+      "bytes": 65536,
+      "entries": 1
+    }
+  }
+}

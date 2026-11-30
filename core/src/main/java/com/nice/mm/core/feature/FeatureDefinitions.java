@@ -68,6 +68,12 @@ public final class FeatureDefinitions {
             MonetSettings.ROUTE, MonetSettings.ENABLED, MonetSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 62,
             new FeatureBudget(31, 60, 3, 0, 1, 20480, 4 * 1024 * 1024, 0, 26, 0)), new FeatureDefinition(
+            FloatingGroupStatisticsSettings.ID, FloatingGroupStatisticsSettings.TITLE,
+            "美化功能 悬浮扩展 悬浮群聊统计 群员性别好友统计 男 女 未知 好友人数 群名称",
+            FloatingGroupStatisticsSettings.ROUTE, FloatingGroupStatisticsSettings.ENABLED,
+            FloatingGroupStatisticsSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 14,
+            // Two shared mutations, two success subscriptions, owner/directory and one read plus exit tail.
+            new FeatureBudget(0, 10, 4, 0, 2, 2, FloatingGroupStatisticsSettings.STATE_BYTES, 1, 2, 0)), new FeatureDefinition(
             FloatingChatHeaderSettings.ID, FloatingChatHeaderSettings.TITLE,
             "美化功能 悬浮扩展 悬浮标题栏 聊天 标题栏 置顶消息 卡片 圆角 阴影 一体式 分体式",
             FloatingChatHeaderSettings.ROUTE, FloatingChatHeaderSettings.ENABLED,

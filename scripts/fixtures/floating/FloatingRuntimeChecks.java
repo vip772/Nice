@@ -22,7 +22,8 @@ import kotlin.Unit;
 
 /** Production managers/ledger under explicit native-chain and Android JVM doubles. */
 public final class FloatingRuntimeChecks {
-    static final String H="floating_chat_header", F="floating_chat_footer", I="four_page_immersive", S="swipe_quote";
+    static final String H="floating_chat_header", F="floating_chat_footer", I="four_page_immersive", S="swipe_quote",
+            G="floating_group_statistics", T="input_hint";
     static final Map<Executable,XposedInterface.Hooker> hooks=new HashMap<>();
     static Executable failInstall;
     static boolean failClose;
@@ -46,7 +47,7 @@ public final class FloatingRuntimeChecks {
         });
     });}
     static FeatureDefinition definition(String id){return FeatureDefinitions.all().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();}
-    static String enabled(String id){return switch(id){case H->FloatingChatHeaderSettings.ENABLED.id();case F->FloatingChatFooterSettings.ENABLED.id();case I->ImmersiveSettings.ENABLE.id();default->SwipeQuoteSettings.QUOTE_ENABLED.id();};}
+    static String enabled(String id){return switch(id){case H->FloatingChatHeaderSettings.ENABLED.id();case F->FloatingChatFooterSettings.ENABLED.id();case I->ImmersiveSettings.ENABLE.id();case G->FloatingGroupStatisticsSettings.ENABLED.id();case T->InputHintSettings.ENABLED.id();default->SwipeQuoteSettings.QUOTE_ENABLED.id();};}
     static final class Case implements AutoCloseable {
         final List<Throwable> errors=new ArrayList<>();
         final RuntimeServices services=new RuntimeServices(api(),errors::add);
@@ -60,7 +61,7 @@ public final class FloatingRuntimeChecks {
             for(String id:order)registry.register(definition(id),context->{
                 contexts.put(id,context);
                 if(bindings)for(Method target:targets)if(SharedFloatingTargets.accepts(target,id)){
-                    if(id.equals(H)||id.equals(F))context.modify(target,call->{
+                    if(id.equals(H)||id.equals(F)||id.equals(G))context.modify(target,call->{
                         Object result=call.proceed();
                         calls.merge(id,1,Integer::sum);
                         return result;
@@ -98,10 +99,10 @@ public final class FloatingRuntimeChecks {
         check(Objects.equals(hook.intercept(chain),result),"host result preserved");
     }
     static void bindings()throws Throwable{
-        for(List<String> order:List.of(List.of(H,F,I,S),List.of(S,I,F,H))){
+        for(List<String> order:List.of(List.of(H,F,I,S,G,T),List.of(T,G,S,I,F,H))){
             try(Case c=new Case(order,true)){
                 for(String id:order)c.set(id,true);
-                check(hooks.size()==3,"four independent owners share three exact targets");
+                check(hooks.size()==3,"all six reviewed consumers share three exact targets");
                 for(int round=0;round<20;round++){
                     AtomicInteger nativeCalls=new AtomicInteger();
                     for(Method target:targets)invoke(hooks.get(target),target,nativeCalls,null);
@@ -138,7 +139,7 @@ public final class FloatingRuntimeChecks {
         check(!SharedFloatingTargets.accepts(targets.get(0),"monet_color"),"unknown owner refused");
         Method detached=Class.forName("com.tencent.mm.pluginsdk.ui.chat.ChatFooter").getMethod("onDetachedFromWindow");
         check(!SharedFloatingTargets.accepts(detached,H),"unreviewed method refused");
-        System.out.println("PASS shared production managers: four owners, both orders, 40 cycles, exactly-once host, exception/late/installation/unhook boundaries");
+        System.out.println("PASS shared production managers: all six direct owners (header/footer/immersive/swipe/statistics/hint), both orders, 40 cycles, exactly-once host, exception/late/installation/unhook boundaries");
     }
     static void mutate(FloatingMutationLedger ledger,View view,Runnable action){ledger.mutate(view,()->{action.run();return Unit.INSTANCE;});}
     static void ledger()throws Throwable{

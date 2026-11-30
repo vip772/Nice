@@ -26,8 +26,9 @@ def check_floating_rows():
     assert '.padding(horizontal = 16.dp)' in row and 'Modifier.padding(16.dp)' not in row
     assert 'OutlinedCard(onClick = openSettings' in row, 'Card must still open its settings'
     assert 'onCheckedChange = { model.update(enabledKey, it) }' in row
-    assert page.count('FloatingFeatureRow(model, ') == 3
-    print('PASS all three compact floating rows retain independent switches and settings navigation')
+    assert page.count('FloatingFeatureRow(model, ') == 4
+    assert 'navigate(Statistics.ROUTE)' in page and '"group-statistics" ->' in page
+    print('PASS all four compact floating rows retain independent switches and settings navigation')
 
 
 def check_avatar_row():

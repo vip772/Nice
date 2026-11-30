@@ -19,6 +19,7 @@ import com.nice.mm.core.config.SettingKey
 import com.nice.mm.core.feature.FloatingChatFooterSettings as Footer
 import com.nice.mm.core.feature.FloatingChatHeaderSettings as Header
 import com.nice.mm.core.feature.FloatingHomeBarSettings as HomeBar
+import com.nice.mm.core.feature.FloatingGroupStatisticsSettings as Statistics
 import kotlin.math.roundToInt
 
 internal const val FLOATING_EXTENSION_ROUTE = "floating-extension"
@@ -31,11 +32,18 @@ internal fun FloatingExtensionPage(model: SettingsModel, section: String, naviga
         "header" -> FloatingHeaderSettingsPage(model)
         "footer" -> FloatingFooterSettingsPage(model)
         "home-bar" -> FloatingHomeBarPage(model)
+        "group-statistics" -> {
+            Text(Statistics.TITLE, style = MaterialTheme.typography.headlineSmall)
+            PaymentSwitchRow("启用" + Statistics.TITLE, model.value(Statistics.ENABLED), !model.busy) {
+                model.update(Statistics.ENABLED, it)
+            }
+        }
         else -> {
             Text(FLOATING_EXTENSION_TITLE, style = MaterialTheme.typography.headlineSmall)
             FloatingFeatureRow(model, Header.TITLE, Header.ENABLED) { navigate(Header.ROUTE) }
             FloatingFeatureRow(model, Footer.TITLE, Footer.ENABLED) { navigate(Footer.ROUTE) }
             FloatingFeatureRow(model, HomeBar.TITLE, HomeBar.ENABLED) { navigate(HomeBar.ROUTE) }
+            FloatingFeatureRow(model, Statistics.TITLE, Statistics.ENABLED) { navigate(Statistics.ROUTE) }
         }
     }
 }

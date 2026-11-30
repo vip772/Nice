@@ -8,9 +8,9 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Existing 479 MiB + notification 16 MiB state/scratch and 16 MiB live bitmap debt.
+    // Existing 511 MiB + group statistics: one serial 16 MiB read and 1 MiB bounded UI/cleanup state.
     // Audited admission ceilings, not measured process RAM; owner partitions remain independent.
-    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L + 32L) * 1024 * 1024;
+    public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L + 32L + 17L) * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
