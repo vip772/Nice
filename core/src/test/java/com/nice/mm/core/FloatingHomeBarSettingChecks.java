@@ -32,11 +32,12 @@ public final class FloatingHomeBarSettingChecks {
         defaultsAndValidation();
         fixedPageIdentity();
         customAppearanceValidationAndMigration();
+        customIconsSwitchMigration();
         retiredBooleanMigration();
         completeRestoreAndRetiredMigration();
         rejectsRetiredWritesAndInvalidLegacyValues();
         independentActivationAndCatalog();
-        System.out.println("PASS floating home bar settings: 17 live INCLUDE keys, fixed four-page identity, "
+        System.out.println("PASS floating home bar settings: 18 live INCLUDE keys, fixed four-page identity, "
                 + "retired page settings read-and-discard from old local/backup formats, "
                 + "invalid/corrupt input rejection, independent activation and catalog");
     }
@@ -75,7 +76,8 @@ public final class FloatingHomeBarSettingChecks {
         var expected = new HashMap<String, Object>(Map.<String, Object>ofEntries(
                 Map.entry("enabled", false), Map.entry("floating", true), Map.entry("auto_hide", false),
                 Map.entry("backdrop", true), Map.entry("finder_badge", true),
-                Map.entry("native_icons", false), Map.entry("hide_labels", false), Map.entry("blur_radius", 8),
+                Map.entry("native_icons", false), Map.entry("custom_icons", false),
+                Map.entry("hide_labels", false), Map.entry("blur_radius", 8),
                 Map.entry("scale_percent", 100)));
         for (var slot : FloatingHomeBarSettings.SLOTS) {
             expected.put(slot.icon().id().substring(FloatingHomeBarSettings.ID.length() + 1), "");
@@ -91,8 +93,11 @@ public final class FloatingHomeBarSettingChecks {
             actual.put(setting.id().substring(FloatingHomeBarSettings.ID.length() + 1), setting.defaultValue());
             if (setting.type() == Boolean.class) reject(setting, "true");
         }
-        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 17
-                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 17, "seventeen unique live settings");
+        check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 18
+                && new HashSet<>(FloatingHomeBarSettings.ALL_SETTINGS).size() == 18, "eighteen unique live settings");
+        check(FloatingHomeBarSettings.CUSTOM_ICONS_TITLE.equals("自定义图标")
+                && FloatingHomeBarSettings.CUSTOM_ICONS_ROUTE.equals(FloatingHomeBarSettings.ROUTE + "/custom-icons"),
+                "custom icon settings have their own title and child route");
         check(actual.equals(expected), "appearance defaults retained and feature disabled by default");
         check(!SCHEMA.keys().stream().anyMatch(key -> key.id().equals(TAB_ORDER) || key.id().equals(ENABLED_TABS)),
                 "page order and visibility are not live schema settings");
@@ -138,13 +143,64 @@ public final class FloatingHomeBarSettingChecks {
                     "📨".repeat(FloatingHomeBarSettings.MAX_LABEL_LENGTH + 1), "A\nB", "A\tB", "A\u2028B", "A\u2029B", "\uD83D", "\uDC00"))
                 reject(slot.label(), invalid);
         }
-        var old = new ConfigSchema(SCHEMA.keys().stream().filter(key -> !appearance.contains(key)).toList());
+        var old = new ConfigSchema(SCHEMA.keys().stream().filter(key -> !appearance.contains(key)
+                && !key.id().equals(FloatingHomeBarSettings.CUSTOM_ICONS.id())).toList());
         for (boolean backup : List.of(false, true)) {
             var legacy = ConfigCodec.decode(SCHEMA, ConfigCodec.encode(old, old.defaults(), backup), backup);
             for (var setting : appearance) check(legacy.get(setting.id()).equals(setting.defaultValue()), "old appearance gains defaults");
             var customized = configured();
             var restored = ConfigCodec.decode(SCHEMA, ConfigCodec.encode(SCHEMA, customized, backup), backup);
             check(restored.equals(customized), "all four icons and labels round-trip");
+        }
+    }
+
+    private static void customIconsSwitchMigration() throws IOException {
+        var previous = new ConfigSchema(SCHEMA.keys().stream()
+                .filter(key -> !key.id().equals(FloatingHomeBarSettings.CUSTOM_ICONS.id())).toList());
+        check(previous.keys().stream().filter(key -> key.featureId().equals(FloatingHomeBarSettings.ID)).count() == 17,
+                "previous home-bar schema retains seventeen settings");
+        for (boolean backup : List.of(false, true)) {
+            byte[] defaults = ConfigCodec.encode(previous, previous.defaults(), backup);
+            check(ConfigCodec.decode(previous, defaults, backup).equals(previous.defaults()),
+                    "schema without the new switch is not migrated");
+            check(ConfigCodec.decode(SCHEMA, defaults, backup).equals(SCHEMA.defaults()),
+                    "old default appearance keeps customization disabled");
+            var builtInAppearance = new HashMap<String, Object>(previous.defaults());
+            builtInAppearance.put(FloatingHomeBarSettings.ENABLED.id(), true);
+            builtInAppearance.put(FloatingHomeBarSettings.NATIVE_ICONS.id(), true);
+            builtInAppearance.put(FloatingHomeBarSettings.HIDE_LABELS.id(), true);
+            var builtInRestored = ConfigCodec.decode(SCHEMA,
+                    ConfigCodec.encode(previous, builtInAppearance, backup), backup);
+            check(Boolean.FALSE.equals(builtInRestored.get(FloatingHomeBarSettings.CUSTOM_ICONS.id())),
+                    "existing built-in appearance switches do not enable customization");
+
+            for (var slot : FloatingHomeBarSettings.SLOTS) {
+                for (var setting : List.of(slot.icon(), slot.label())) {
+                    var oldValues = new HashMap<String, Object>(previous.defaults());
+                    oldValues.put(setting.id(), setting == slot.icon()
+                            ? "nice-media:" + Integer.toString(slot.index() + 1).repeat(64) + ".png" : "");
+                    byte[] encoded = ConfigCodec.encode(previous, oldValues, backup);
+                    check(ConfigCodec.decode(previous, encoded, backup).equals(oldValues),
+                            "unregistered new switch leaves old custom appearance unchanged");
+                    var expected = new HashMap<String, Object>(SCHEMA.defaults());
+                    expected.putAll(oldValues);
+                    expected.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), true);
+                    var restored = ConfigCodec.decode(SCHEMA, encoded, backup);
+                    check(restored.equals(expected), "single old icon or label migrates: " + setting.id());
+                    check(restored.equals(ConfigCodec.decodeCurrentOrLegacy(encoded, backup)),
+                            "local and backup entrypoints retain old custom appearance");
+                    check(ConfigCodec.decode(SCHEMA, ConfigCodec.encode(SCHEMA, restored, backup), backup)
+                            .equals(restored), "migrated switch persists on the next round-trip");
+                }
+            }
+            var values = configured();
+            for (boolean enabled : List.of(true, false, true, false)) {
+                values.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), enabled);
+                var restored = ConfigCodec.decode(SCHEMA, ConfigCodec.encode(SCHEMA, values, backup), backup);
+                check(restored.equals(values), "explicit custom icon switch round-trips with four saved icons and labels");
+                check(Boolean.valueOf(enabled).equals(restored.get(FloatingHomeBarSettings.CUSTOM_ICONS.id())),
+                        "explicit false is never inferred back to true");
+            }
         }
     }
 
@@ -156,6 +212,7 @@ public final class FloatingHomeBarSettingChecks {
         values.put(FloatingHomeBarSettings.BACKDROP.id(), false);
         values.put(FloatingHomeBarSettings.FINDER_BADGE.id(), false);
         values.put(FloatingHomeBarSettings.NATIVE_ICONS.id(), true);
+        values.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), true);
         values.put(FloatingHomeBarSettings.HIDE_LABELS.id(), true);
         values.put(FloatingHomeBarSettings.BLUR_RADIUS.id(), 40);
         values.put(FloatingHomeBarSettings.SCALE_PERCENT.id(), 150);
@@ -293,12 +350,14 @@ public final class FloatingHomeBarSettingChecks {
         FeatureDefinition homeBar = definition(FloatingHomeBarSettings.ID);
         FeatureDefinition header = definition(FloatingChatHeaderSettings.ID);
         FeatureDefinition footer = definition(FloatingChatFooterSettings.ID);
-        for (int state = 0; state < 8; state++) {
+        for (int state = 0; state < 16; state++) {
             var values = configured();
             boolean homeBarEnabled = (state & 1) != 0;
             boolean headerEnabled = (state & 2) != 0;
             boolean footerEnabled = (state & 4) != 0;
+            boolean customIconsEnabled = (state & 8) != 0;
             values.put(FloatingHomeBarSettings.ENABLED.id(), homeBarEnabled);
+            values.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), customIconsEnabled);
             values.put(FloatingChatHeaderSettings.ENABLED.id(), headerEnabled);
             values.put(FloatingChatFooterSettings.ENABLED.id(), footerEnabled);
             check(homeBar.enabledIn(values) == homeBarEnabled, "home bar activation is independent");

@@ -316,6 +316,75 @@ public final class HomeBarRuntimeChecks {
         check(fixture.application.lifecycleSnapshot().isEmpty(), "Activity lifecycle callback unregistered");
     }
 
+    private static void customAppearanceToggle() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            List<String> labels = List.of("消息", "好友", "动态", "个人");
+            List<String> references = List.of(reference('a'), reference('b'), reference('c'), reference('d'));
+            for (int index = 0; index < FloatingHomeBarSettings.SLOTS.size(); index++) {
+                var slot = FloatingHomeBarSettings.SLOTS.get(index);
+                fixture.configuration.put(slot.label().id(), labels.get(index));
+                fixture.configuration.put(slot.icon().id(), references.get(index));
+            }
+            fixture.enableOnWorker();
+            Handler.drain();
+            var active = com.nice.mm.runtime.host.homebar.HomeBarOwner.class.getDeclaredField("activeOwner");
+            active.setAccessible(true);
+            Object owner = active.get(null);
+            var defaults = (com.nice.mm.runtime.host.homebar.HomeBarUi.Configuration) field(owner, "appearance");
+            check(defaults.labels().isEmpty() && defaults.iconReferences().isEmpty(),
+                    "Disabled customization keeps stored PNGs and labels out of runtime appearance");
+            int descriptors = android.os.ParcelFileDescriptor.fixtureOpened.get();
+            Map<Executable, XposedInterface.Hooker> hooks = Map.copyOf(HOOKS);
+            fixture.configuration.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), true);
+            fixture.applyOnWorker();
+            Handler.drain();
+            var custom = (com.nice.mm.runtime.host.homebar.HomeBarUi.Configuration) field(owner, "appearance");
+            check(custom.labels().equals(labels) && custom.iconReferences().equals(references),
+                    "Enabled customization exposes all four stored slots without changing logical pages");
+            fixture.configuration.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), false);
+            fixture.applyOnWorker();
+            Handler.drain();
+            createHome(fixture);
+            var ui = renderer();
+            check(ui.configuration.labels().isEmpty() && ui.configuration.iconReferences().isEmpty()
+                            && ui.configuration.label(0, "主页").equals("主页")
+                            && ui.configuration.iconReference(0).isEmpty()
+                            && android.os.ParcelFileDescriptor.fixtureOpened.get() == descriptors,
+                    "A mounted bar uses defaults and performs no PNG reads while customization is off");
+            for (int index = 0; index < FloatingHomeBarSettings.SLOTS.size(); index++) {
+                var slot = FloatingHomeBarSettings.SLOTS.get(index);
+                check(fixture.configuration.get(slot.icon().id()).equals(references.get(index))
+                                && fixture.configuration.get(slot.label().id()).equals(labels.get(index)),
+                        "Turning customization off preserves each saved PNG reference and label");
+                fixture.configuration.put(slot.icon().id(), "");
+            }
+            for (int cycle = 0; cycle < 20; cycle++) {
+                fixture.configuration.put(FloatingHomeBarSettings.NATIVE_ICONS.id(), cycle % 2 == 0);
+                for (boolean enabled : List.of(true, false)) {
+                    fixture.configuration.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), enabled);
+                    fixture.applyOnWorker();
+                    Handler.drain();
+                    check(renderer() == ui && active.get(null) == owner && HOOKS.equals(hooks)
+                                    && "ENABLED".equals(fixture.registry.states().get(OWNER)),
+                            "Customization updates retain the installed owner, renderer and physical hooks");
+                    check(ui.configuration.labels().equals(enabled ? labels : List.of())
+                                    && ui.configuration.nativeIcons() == (cycle % 2 == 0)
+                                    && ui.tabs.stream().map(tab -> tab.logicalIndex()).toList().equals(NATIVE_PAGES),
+                            "Live label toggles preserve native icon selection and the four native page identities");
+                }
+            }
+            fixture.disableOnMain();
+            Handler.drain();
+            fixture.retryDisableOnMain();
+            assertZero(fixture);
+            check(fixture.errors.isEmpty(), "Customization toggles produce no lifecycle errors: " + fixture.errors);
+        }
+        com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        System.out.println("PASS custom home-bar appearance: four-slot preservation, disabled PNG I/O, 20 live on/off cycles, stable owner/hooks/native pages and zero cleanup debt; explicit renderer/platform doubles");
+    }
+
     private static void fixedPagesAndRetry() throws Throwable {
         HOOKS.clear();
         installDispatcher();
@@ -1700,6 +1769,33 @@ public final class HomeBarRuntimeChecks {
         }
     }
 
+    private static void emptyIconRequestCancelsDecode() throws Throwable {
+        try (IconLoaderFixture test = new IconLoaderFixture()) {
+            Object window = new Object();
+            var blocked = test.image('2', 16, true);
+            onMain(() -> test.loader.request(window, List.of(reference('2'))));
+            decoding(blocked);
+            var future = (java.util.concurrent.Future<?>) field(field(test.loader, "activeTicket"), "future");
+            onMain(() -> test.loader.request(window, List.of()));
+            Handler.drain();
+            check(future.isCancelled() && test.tasks() == 1 && test.deliveries.isEmpty(),
+                    "Turning custom icons off cancels decode while retaining its running task and graphics charge");
+            test.graphics(1, 16 * 16 * 4);
+            blocked.decodeRelease.countDown();
+            test.exited();
+            check(test.tasks() == 0 && blocked.bitmap.isRecycled() && test.deliveries.isEmpty(),
+                    "Cancelled decode recycles its actual bitmap before the empty appearance is delivered");
+            test.graphics(0, 0);
+            Handler.drain();
+            check(test.deliveries.size() == 1 && test.deliveries.get(0).window() == window
+                            && test.deliveries.get(0).generation() == 2L
+                            && test.deliveries.get(0).references().isEmpty(),
+                    "Only the latest empty appearance reaches the same window; late PNGs cannot reappear");
+            test.descriptors(2);
+            test.finish();
+        }
+    }
+
     private static void iconLoaderCloseWaitsForActualExit() throws Throwable {
         try (IconLoaderFixture test = new IconLoaderFixture()) {
             var blocked = test.image('d', 16, true);
@@ -1776,6 +1872,7 @@ public final class HomeBarRuntimeChecks {
     private static void syntheticIconLoaderChecks() throws Throwable {
         emptyIconRequestAdvancesPendingWindow();
         iconLoaderSerialLatestAndLateDelivery();
+        emptyIconRequestCancelsDecode();
         iconLoaderCloseWaitsForActualExit();
         iconLoaderValidationFailureRetainsGraphicsDebt();
         System.out.println("PASS real HomeBarIconLoader: feature-wide task/delivery backpressure, latest peer and late isolation, close waits for exit, rejected recycle retains graphics until same-object retry; synthetic descriptor/codec bodies only");
@@ -1793,6 +1890,7 @@ public final class HomeBarRuntimeChecks {
             }
             return;
         }
+        customAppearanceToggle();
         syntheticIconLoaderChecks();
         fullImmersiveInstallation();
         coldRegistrationOrder();

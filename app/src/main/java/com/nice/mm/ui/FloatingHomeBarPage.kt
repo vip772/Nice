@@ -1,12 +1,14 @@
 package com.nice.mm.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -20,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
@@ -27,7 +30,7 @@ import com.nice.mm.core.feature.FloatingHomeBarSettings as S
 
 /** The surrounding Page owns scrolling and NiceTheme; the source appearance options save immediately. */
 @Composable
-internal fun FloatingHomeBarPage(model: SettingsModel) {
+internal fun FloatingHomeBarPage(model: SettingsModel, navigate: (String) -> Unit) {
     val floating = model.value(S.FLOATING)
     val backdrop = model.value(S.BACKDROP)
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
@@ -51,9 +54,19 @@ internal fun FloatingHomeBarPage(model: SettingsModel) {
     FloatingIntegerSlider(model, S.SCALE_PERCENT, "底栏缩放", S.MIN_SCALE_PERCENT..S.MAX_SCALE_PERCENT,
         unit = "%", step = S.SCALE_STEP)
     HomeBarSwitch(model, S.FINDER_BADGE, "显示“发现”标签角标", "包含朋友圈新通知数量等")
-    S.SLOTS.forEach { slot -> key(slot) { HomeBarTabSettings(model, slot) } }
+    FloatingFeatureRow(model, S.CUSTOM_ICONS_TITLE, S.CUSTOM_ICONS) { navigate(S.CUSTOM_ICONS_ROUTE) }
 }
 
+@Composable
+internal fun FloatingHomeBarIconsPage(model: SettingsModel) {
+    Text(S.CUSTOM_ICONS_TITLE, style = MaterialTheme.typography.headlineSmall)
+    HomeBarSwitch(model, S.CUSTOM_ICONS, "启用自定义图标")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        S.SLOTS.forEach { slot -> key(slot) { HomeBarTabSettings(model, slot) } }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeBarTabSettings(model: SettingsModel, slot: S.Slot) {
     val icon = model.value(slot.icon())
@@ -63,20 +76,24 @@ private fun HomeBarTabSettings(model: SettingsModel, slot: S.Slot) {
         if (uri != null) model.importHomeBarIcon(slot, uri)
     }
     OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(slot.title(), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { editing = true }, enabled = !model.busy) {
-                Text("图标文本：${label.ifEmpty { "空" }}")
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = { editing = true }, enabled = !model.busy,
+                modifier = Modifier.widthIn(max = 140.dp)) {
+                Column {
+                    Text(slot.title(), style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface)
+                    Text("图标文本：${label.ifEmpty { "空" }}", style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = { picker.launch(arrayOf("image/png")) }, enabled = !model.busy) {
-                    Text(if (icon.isEmpty()) "选择图标" else "更换图标")
-                }
-                TextButton(onClick = {
-                    model.updateAll(mapOf(slot.icon() to "", slot.label() to slot.title()))
-                }, enabled = !model.busy && (icon.isNotEmpty() || label != slot.title())) {
-                    Text("恢复默认")
-                }
+            TextButton(onClick = { picker.launch(arrayOf("image/png")) }, enabled = !model.busy) {
+                Text(if (icon.isEmpty()) "选择图标" else "更换图标")
+            }
+            TextButton(onClick = {
+                model.updateAll(mapOf(slot.icon() to "", slot.label() to slot.title()))
+            }, enabled = !model.busy && (icon.isNotEmpty() || label != slot.title())) {
+                Text("恢复默认")
             }
         }
     }

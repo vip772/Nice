@@ -21,7 +21,7 @@ def check_text_group():
 
 def check_floating_rows():
     page = (ROOT / 'app/src/main/java/com/nice/mm/ui/FloatingExtensionPage.kt').read_text()
-    row = page.split('private fun FloatingFeatureRow(', 1)[1].split('@Composable', 1)[0]
+    row = page.split('fun FloatingFeatureRow(', 1)[1].split('@Composable', 1)[0]
     assert 'heightIn(min = 52.dp)' in row, 'Floating row must use compact 52dp minimum, not an 80dp padded switch'
     assert '.padding(horizontal = 16.dp)' in row and 'Modifier.padding(16.dp)' not in row
     assert 'OutlinedCard(onClick = openSettings' in row, 'Card must still open its settings'

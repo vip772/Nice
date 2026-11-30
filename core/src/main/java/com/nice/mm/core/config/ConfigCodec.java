@@ -1,5 +1,6 @@
 package com.nice.mm.core.config;
 
+import com.nice.mm.core.feature.FloatingHomeBarSettings;
 import java.io.*;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -74,6 +75,7 @@ public final class ConfigCodec {
                     throw new IOException("Invalid retired plugin setting");
             }
             Map<String,Object> validated=schema.validate(values);
+            validated = migrateMissingHomeBarCustomIcons(schema, values, validated);
             if (backup) {
                 for (SettingKey<?> key:schema.keys()) {
                     if (key.backupPolicy()!=BackupPolicy.INCLUDE && values.containsKey(key.id()))
@@ -83,6 +85,25 @@ public final class ConfigCodec {
             return validated;
         } catch (IllegalArgumentException failure) { throw new IOException("Invalid configuration",failure); }
     }
+    private static Map<String,Object> migrateMissingHomeBarCustomIcons(ConfigSchema schema,
+            Map<String,Object> decoded, Map<String,Object> validated) {
+        SettingKey<Boolean> customIcons = FloatingHomeBarSettings.CUSTOM_ICONS;
+        if (schema.keys().stream().noneMatch(key -> key.id().equals(customIcons.id()))
+                || decoded.containsKey(customIcons.id())) return validated;
+        // The old schema applied stored appearance directly; retain it once when the switch is absent.
+        for (FloatingHomeBarSettings.Slot slot : FloatingHomeBarSettings.SLOTS) {
+            if ((decoded.containsKey(slot.icon().id())
+                    && !Objects.equals(validated.get(slot.icon().id()), slot.icon().defaultValue()))
+                    || (decoded.containsKey(slot.label().id())
+                    && !Objects.equals(validated.get(slot.label().id()), slot.label().defaultValue()))) {
+                Map<String,Object> migrated = new TreeMap<>(validated);
+                migrated.put(customIcons.id(), Boolean.TRUE);
+                return Collections.unmodifiableMap(migrated);
+            }
+        }
+        return validated;
+    }
+
     /** Validate both formats completely; only explicitly retired settings are discarded. */
     public static Map<String,Object> decodeCurrentOrLegacy(byte[] data, boolean backup) throws IOException {
         try { return decode(ConfigSchema.standard(), data, backup); }

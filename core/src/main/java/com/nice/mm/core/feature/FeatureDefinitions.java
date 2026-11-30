@@ -55,7 +55,7 @@ public final class FeatureDefinitions {
             Set.of("com.tencent.mm"), Set.of(3180L), 5,
             new FeatureBudget(0, 4, 3, 0, 0, 1, MessageTextColorSettings.STATE_BYTES, 1, 1, 0)), new FeatureDefinition(
             FloatingHomeBarSettings.ID, FloatingHomeBarSettings.TITLE,
-            "美化功能 悬浮扩展 首页悬浮底栏 底部导航 固定页面 液态玻璃 未读角标 滚动隐藏",
+            "美化功能 悬浮扩展 首页悬浮底栏 底部导航 固定页面 液态玻璃 未读角标 滚动隐藏 自定义图标 PNG 标签",
             FloatingHomeBarSettings.ROUTE, FloatingHomeBarSettings.ENABLED, FloatingHomeBarSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 23,
             // 7 modifying + 10 success observations; read-only callbacks never claim exclusivity.

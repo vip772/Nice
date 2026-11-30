@@ -68,10 +68,11 @@ public final class HomeBarIconRestoreChecks {
                 check(decoded != null && decoded.getPixel(0,0) == color + index, "ARGB alpha/color survives normalization");
                 decoded.recycle();
             }
+            check(FloatingHomeBarSettings.ALL_SETTINGS.size() == 18, "all eighteen home-bar settings are included");
             var values = withIcons(ConfigStore.SCHEMA.defaults(), refs);
             values.put(FloatingHomeBarSettings.ENABLED.id(), true);
+            values.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), true);
             sourceStore.updateAll(values);
-            var expectedValues = sourceStore.read();
             var exported = new ByteArrayOutputStream(); sourceStore.exportBackup(exported);
             var freshContext = new android.content.Context(root.resolve("fresh-install").toFile());
             var freshStore = new ConfigStore(freshContext);
@@ -88,6 +89,35 @@ public final class HomeBarIconRestoreChecks {
             check(freshMedia.referenced(freshStore.read()).keySet().equals(ids), "only four *_icon references create four attachments");
             for (var entry : freshMedia.referenced(freshStore.read()).entrySet()) {
                 freshMedia.verify(entry.getKey(), entry.getValue()); HomeBarIconMedia.validate(entry.getValue());
+            }
+
+            // Turning customization off preserves saved appearance and all four backup attachments.
+            freshStore.update(FloatingHomeBarSettings.CUSTOM_ICONS.id(), false);
+            var disabledValues = freshStore.read();
+            check(Boolean.FALSE.equals(disabledValues.get(FloatingHomeBarSettings.CUSTOM_ICONS.id())),
+                    "custom icon switch is explicitly disabled");
+            for (var slot : FloatingHomeBarSettings.SLOTS) {
+                check(Objects.equals(disabledValues.get(slot.icon().id()), values.get(slot.icon().id()))
+                        && Objects.equals(disabledValues.get(slot.label().id()), values.get(slot.label().id())),
+                        "disabled customization retains icon and label: " + slot.index());
+            }
+            check(freshMedia.referenced(disabledValues).keySet().equals(ids),
+                    "disabled customization keeps four media attachments");
+            var disabledBackup = new ByteArrayOutputStream(); freshStore.exportBackup(disabledBackup);
+            var disabledContext = new android.content.Context(root.resolve("disabled-install").toFile());
+            var disabledStore = new ConfigStore(disabledContext);
+            disabledStore.restore(new ByteArrayInputStream(disabledBackup.toByteArray()));
+            var disabledRestored = disabledStore.read();
+            for (var setting : FloatingHomeBarSettings.ALL_SETTINGS)
+                check(Objects.equals(disabledRestored.get(setting.id()), disabledValues.get(setting.id())),
+                        "disabled home-bar setting round-trips: " + setting.id());
+            check(Boolean.FALSE.equals(new ConfigStore(disabledContext).read()
+                    .get(FloatingHomeBarSettings.CUSTOM_ICONS.id())), "reloaded explicit false never migrates to true");
+            var disabledMedia = new PaymentMediaStore(disabledContext);
+            check(disabledMedia.referenced(disabledRestored).keySet().equals(ids),
+                    "disabled backup restores all four attachments");
+            for (var entry : disabledMedia.referenced(disabledRestored).entrySet()) {
+                disabledMedia.verify(entry.getKey(), entry.getValue()); HomeBarIconMedia.validate(entry.getValue());
             }
 
             // A pre-home-bar schema restores without icon fields and acquires their declared defaults.
@@ -134,7 +164,7 @@ public final class HomeBarIconRestoreChecks {
             try (var cache = Files.list(freshContext.getCacheDir().toPath())) {
                 check(cache.findAny().isEmpty(), "restore/import scratch files cleaned");
             }
-            System.out.println("PASS HomeBar PNG import/restore: four icon + four label backup roundtrip, legacy defaults, icon-only attachment references, wrong type/missing/corrupt/oversized rejection preserves config, 256x128 aspect and ARGB alpha, worker scratch cleanup");
+            System.out.println("PASS HomeBar PNG import/restore: 18 settings, four icon + four label backup roundtrip, disabled customization preserves saved appearance and attachments, legacy defaults, icon-only attachment references, wrong type/missing/corrupt/oversized rejection preserves config, 256x128 aspect and ARGB alpha, worker scratch cleanup");
             System.out.println("BOUNDARY real ConfigStore/PaymentMediaStore/PaymentBackupArchive/HomeBarIconMedia; deterministic synthetic PNG/BitmapFactory, AtomicFile/SQLite/ContentResolver doubles; not real Android PNG codec, ART, UI or device acceptance");
         } finally { removeTree(root); }
     }

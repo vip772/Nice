@@ -1,0 +1,13 @@
+{
+  "compiled_inputs": 854,
+  "runtime_inputs": 138,
+  "final_inputs": 873,
+  "changed_inputs": [],
+  "version": "1.0.135",
+  "version_code": 144,
+  "sdk": 0,
+  "project_final": 0,
+  "restore": 0,
+  "runtime_final": 0,
+  "scope": "Compiled production sources, runtime regression inputs and changed source/check files; no APK or device claim"
+}

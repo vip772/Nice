@@ -10,6 +10,8 @@ public final class FloatingHomeBarSettings {
     public static final String ID = "floating_home_bar";
     public static final String TITLE = "首页悬浮底栏";
     public static final String ROUTE = "floating-extension/home-bar";
+    public static final String CUSTOM_ICONS_TITLE = "自定义图标";
+    public static final String CUSTOM_ICONS_ROUTE = ROUTE + "/custom-icons";
     public static final int MIN_BLUR_RADIUS = 0;
     public static final int MAX_BLUR_RADIUS = 40;
     public static final int MIN_SCALE_PERCENT = 50;
@@ -47,6 +49,7 @@ public final class FloatingHomeBarSettings {
     public static final SettingKey<Boolean> BACKDROP = bool("backdrop", true);
     public static final SettingKey<Boolean> FINDER_BADGE = bool("finder_badge", true);
     public static final SettingKey<Boolean> NATIVE_ICONS = bool("native_icons", false);
+    public static final SettingKey<Boolean> CUSTOM_ICONS = bool("custom_icons", false);
     public static final SettingKey<Boolean> HIDE_LABELS = bool("hide_labels", false);
     public static final SettingKey<Integer> BLUR_RADIUS = key("blur_radius", Integer.class, 8,
             value -> value >= MIN_BLUR_RADIUS && value <= MAX_BLUR_RADIUS);
@@ -57,7 +60,7 @@ public final class FloatingHomeBarSettings {
     private static List<SettingKey<?>> allSettings() {
         var settings = new java.util.ArrayList<SettingKey<?>>(List.of(
                 ENABLED, FLOATING, AUTO_HIDE, BACKDROP, FINDER_BADGE,
-                NATIVE_ICONS, HIDE_LABELS, BLUR_RADIUS, SCALE_PERCENT));
+                NATIVE_ICONS, CUSTOM_ICONS, HIDE_LABELS, BLUR_RADIUS, SCALE_PERCENT));
         for (Slot slot : SLOTS) {
             settings.add(slot.icon());
             settings.add(slot.label());

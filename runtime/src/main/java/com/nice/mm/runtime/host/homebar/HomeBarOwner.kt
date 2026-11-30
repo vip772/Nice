@@ -731,11 +731,14 @@ class HomeBarOwner private constructor(
             return null
         }
         private fun activityOf(view: View): Activity? = activityOf(view.context)
-        private fun configuration(value: (com.nice.mm.core.config.SettingKey<*>) -> Any): HomeBarUi.Configuration =
-            HomeBarUi.Configuration(value(S.FLOATING) as Boolean, value(S.AUTO_HIDE) as Boolean,
+        private fun configuration(value: (com.nice.mm.core.config.SettingKey<*>) -> Any): HomeBarUi.Configuration {
+            val customIcons = value(S.CUSTOM_ICONS) as Boolean
+            return HomeBarUi.Configuration(value(S.FLOATING) as Boolean, value(S.AUTO_HIDE) as Boolean,
                 value(S.BACKDROP) as Boolean, value(S.FINDER_BADGE) as Boolean,
                 value(S.HIDE_LABELS) as Boolean, value(S.NATIVE_ICONS) as Boolean,
                 value(S.BLUR_RADIUS) as Int, value(S.SCALE_PERCENT) as Int,
-                S.SLOTS.map { value(it.label()) as String }, S.SLOTS.map { value(it.icon()) as String })
+                if (customIcons) S.SLOTS.map { value(it.label()) as String } else emptyList(),
+                if (customIcons) S.SLOTS.map { value(it.icon()) as String } else emptyList())
+        }
     }
 }

@@ -1,0 +1,12 @@
+SOURCE: original logging check stdout and completion status reported by agent 865097b7-4219-4674-bb35-223e453aad75; not rerun for archiving.
+JOB: bash-51c66ec3cb5e423b; completed; exit code 0.
+COMMAND: python3 scripts/check_logging.py --json-jar /tmp/nice-local-checks/org/json/json/20240303/json-20240303.jar
+
+PASS: error-only bounded logging, complete feature snapshots with logging on/off, loaded/state snapshot without history or config reads, configuration lock, backup/reset, stale-report suppression, and corrupt config/history faults
+PASS: production app status display, 22 configuration/host combinations; only closed configuration, disabled host and errors appear
+PASS static UI: page filters feature rows with the production display helper
+PASS static UI: empty feature list omits the status card
+PASS static UI: card renders the filtered feature rows
+[exit code: 0]
+
+Boundary: this logging check ran after the logging/display changes and before the other configuration task was handed off. The production display helper, LogPage and logging checker were unchanged afterwards. Final full-source compilation and project/restore/runtime checks are recorded separately.

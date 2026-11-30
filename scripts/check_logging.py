@@ -1,7 +1,7 @@
-"""Exercise real ConfigStore/RuntimeDiagnostics with small Android file/Bundle test doubles.
+"""Exercise real ConfigStore/RuntimeDiagnostics and app status presentation with small Android doubles.
 
 Usage: python3 scripts/check_logging.py --json-jar /path/to/org-json.jar
-This is a JVM behavior check, not Android framework or device verification.
+This is a JVM behavior check plus static UI wiring, not Compose rendering or device verification.
 """
 import argparse
 from pathlib import Path
@@ -119,6 +119,28 @@ public class AtomicFile {
     public void failWrite(FileOutputStream out) throws IOException { out.close(); Files.deleteIfExists(Path.of(file+".new")); }
     public void delete() { file.delete(); }
 }''',
+    'com/nice/mm/ui/FeatureStatusDisplayChecks.java': '''package com.nice.mm.ui;
+import java.util.Objects;
+public final class FeatureStatusDisplayChecks {
+    private static void line(boolean enabled, String state, String expected) {
+        String actual = FeatureStatusDisplay.line("示例功能", enabled, state);
+        if (!Objects.equals(expected, actual))
+            throw new AssertionError("configured=" + enabled + ", host=" + state + ": " + actual);
+    }
+    public static void main(String[] args) {
+        for (String state : new String[]{"ENABLED", "STARTING", "STOPPING", "WAITING", null, "", "UNKNOWN", "FUTURE_STATE"}) {
+            line(true, state, null);
+            line(false, state, "示例功能：配置已关闭");
+        }
+        line(true, "DISABLED", "示例功能：微信最近反馈：已停用");
+        line(false, "DISABLED", "示例功能：配置已关闭 · 微信最近反馈：已停用");
+        line(true, "FAILED", "示例功能：微信最近反馈：安装或清理失败");
+        line(false, "FAILED", "示例功能：配置已关闭 · 微信最近反馈：安装或清理失败");
+        line(true, "UNSUPPORTED", "示例功能：微信最近反馈：当前微信版本或进程不支持");
+        line(false, "UNSUPPORTED", "示例功能：配置已关闭 · 微信最近反馈：当前微信版本或进程不支持");
+        System.out.println("PASS: production app status display, 22 configuration/host combinations; only closed configuration, disabled host and errors appear");
+    }
+}''',
     'com/nice/mm/runtime/config/LoggingChecks.java': '''package com.nice.mm.runtime.config;
 import android.os.Bundle;
 import android.content.Context;
@@ -139,6 +161,25 @@ public final class LoggingChecks {
         report.putLong("sequence", sequence);
         report.putString("state", health);
         return report;
+    }
+
+    private static void checkFeatureSnapshots(ConfigStore store, RuntimeDiagnostics diagnostics) throws Exception {
+        List<String> history = diagnostics.snapshot().getStringArrayList("logs");
+        for (boolean logging : new boolean[]{false, true}) {
+            store.update(ConfigSchema.LOGGING_ENABLED.id(), logging);
+            for (String state : new String[]{"DISABLED", "STARTING", "WAITING", "ENABLED", "STOPPING", "FAILED", "UNSUPPORTED"}) {
+                Bundle report = event("state");
+                for (var feature : com.nice.mm.core.feature.FeatureDefinitions.all())
+                    report.putString("feature." + feature.id(), state);
+                store.report(report);
+                Bundle snapshot = diagnostics.snapshot();
+                for (var feature : com.nice.mm.core.feature.FeatureDefinitions.all()) {
+                    if (!state.equals(snapshot.getString("feature." + feature.id())))
+                        throw new AssertionError("Snapshot filtered " + feature.id() + ": " + state + ", logging=" + logging);
+                }
+                check(history.equals(snapshot.getStringArrayList("logs")));
+            }
+        }
     }
 
     private static void checkDiagnostics(Context context, ConfigStore store, RuntimeDiagnostics diagnostics) throws Exception {
@@ -254,8 +295,9 @@ public final class LoggingChecks {
         store.reset(); check(Boolean.FALSE.equals(store.read().get(key)));
         store.restore(new ByteArrayInputStream(backup.toByteArray()));
         check(Boolean.TRUE.equals(store.read().get(key)));
+        checkFeatureSnapshots(store, diagnostics);
         checkDiagnostics(context, store, diagnostics);
-        System.out.println("PASS: error-only bounded logging, loaded/state snapshot without history or config reads, configuration lock, backup/reset, stale-report suppression, and corrupt config/history faults");
+        System.out.println("PASS: error-only bounded logging, complete feature snapshots with logging on/off, loaded/state snapshot without history or config reads, configuration lock, backup/reset, stale-report suppression, and corrupt config/history faults");
     }
 }''',
     # Attachment decoding has its own restore/runtime checks. Fail if this logging-only
@@ -316,6 +358,7 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
         path.write_text(content)
     sources = list(work.rglob('*.java'))
     sources += list((root / 'core/src/main/java').rglob('*.java'))
+    sources += [root / 'app/src/main/java/com/nice/mm/ui/FeatureStatusDisplay.java']
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/config' / name
                 for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java',
                              'PaymentMediaStore.java', 'PaymentBackupArchive.java',
@@ -329,3 +372,18 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
                     '-d', str(classes), *map(str, sources)], check=True)
     subprocess.run(['java', '-cp', f'{classes}:{args.json_jar}',
                     'com.nice.mm.runtime.config.LoggingChecks', str(data)], check=True)
+    subprocess.run(['java', '-cp', str(classes), 'com.nice.mm.ui.FeatureStatusDisplayChecks'], check=True)
+
+log_page = ' '.join((root / 'app/src/main/java/com/nice/mm/ui/LogPage.kt').read_text().split())
+ui_checks = {
+    'page filters feature rows with the production display helper':
+        'FeatureDefinitions.all().mapNotNull {' in log_page and 'FeatureStatusDisplay.line(' in log_page,
+    'empty feature list omits the status card':
+        'if (featureStates.isNotEmpty()) { DetailCard("功能运行状态") {' in log_page,
+    'card renders the filtered feature rows':
+        'featureStates.forEach { line -> Text(line,' in log_page,
+}
+for name, passed in ui_checks.items():
+    print(f'{"PASS" if passed else "FAIL"} static UI: {name}')
+if not all(ui_checks.values()):
+    raise SystemExit(1)

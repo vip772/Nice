@@ -1,0 +1,10 @@
+COMMAND: python3 scripts/check_payment_restore_runtime.py
+PASS actual ConfigStore raw/ZIP rejects unknown, wrong-policy and trailing presence before writes; non-default config/media preserved; explicit-empty and retired-wish migration retained
+PASS real ConfigStore restore: configuration commit failure preserves original and rolls back new media; concurrent restores produce consistent configuration/media and remove staging; Android/AtomicFile doubles, SQLite replacement failure injected; not Android SQLite transaction execution
+PASS actual ConfigStore bubble restore: all 14 slots + existing home/side/immersive/payment consumers, image/digest/missing rejection before publish, AtomicFile failure rollback, raw legacy preservation, public MAX_ATTACHMENTS/+1 and exact total/+1 byte preflight; BitmapFactory/SQLite/AtomicFile doubles, not Android acceptance
+PASS avatar production restore/import: 12 fields+PNG archive clean install, strict reference set/digest, malformed/unknown/oversized/non-square/non-PNG rejection preserves original, raw validation, latest mapping merge, 128/129, publication-full replacement retains old, normalize/cancel/compression/raw-limit scratch cleanup, rollback
+BOUNDARY explicit synthetic PNG decoder/Bitmap/SQLite/AtomicFile/content-resolver doubles; not real PNG decoder, Android/ART, UI, notifications or long-term performance acceptance
+PASS HomeBar PNG import/restore: 18 settings, four icon + four label backup roundtrip, disabled customization preserves saved appearance and attachments, legacy defaults, icon-only attachment references, wrong type/missing/corrupt/oversized rejection preserves config, 256x128 aspect and ARGB alpha, worker scratch cleanup
+BOUNDARY real ConfigStore/PaymentMediaStore/PaymentBackupArchive/HomeBarIconMedia; deterministic synthetic PNG/BitmapFactory, AtomicFile/SQLite/ContentResolver doubles; not real Android PNG codec, ART, UI or device acceptance
+
+[exit code: 0]

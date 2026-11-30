@@ -31,7 +31,8 @@ internal fun FloatingExtensionPage(model: SettingsModel, section: String, naviga
     when (section) {
         "header" -> FloatingHeaderSettingsPage(model)
         "footer" -> FloatingFooterSettingsPage(model)
-        "home-bar" -> FloatingHomeBarPage(model)
+        "home-bar" -> FloatingHomeBarPage(model, navigate)
+        "home-bar/custom-icons" -> FloatingHomeBarIconsPage(model)
         "group-statistics" -> {
             Text(Statistics.TITLE, style = MaterialTheme.typography.headlineSmall)
             PaymentSwitchRow("启用" + Statistics.TITLE, model.value(Statistics.ENABLED), !model.busy) {
@@ -49,7 +50,7 @@ internal fun FloatingExtensionPage(model: SettingsModel, section: String, naviga
 }
 
 @Composable
-private fun FloatingFeatureRow(
+internal fun FloatingFeatureRow(
     model: SettingsModel,
     title: String,
     enabledKey: SettingKey<Boolean>,
