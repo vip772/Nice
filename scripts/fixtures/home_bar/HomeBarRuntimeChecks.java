@@ -332,7 +332,7 @@ public final class HomeBarRuntimeChecks {
                 ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
                 FrostedContentView frost = new FrostedContentView(activity);
                 frost.nativeState(true, 4, 11, 12, 13);
-                decor.addView(frost);
+                mainTab.nativePages.add(frost);
                 Method create = MainTabUI.class.getDeclaredMethod("d");
                 invokeNative(create, mainTab, new Object[0]);
                 mainTabRef[0] = mainTab;
@@ -625,11 +625,11 @@ public final class HomeBarRuntimeChecks {
                 Method chrome = fixture.immersiveRuntime.getClass().getDeclaredMethod("applyNativeChrome", android.view.View.class, slotType);
                 chrome.setAccessible(true);
                 onMain(() -> {
-                    ((ViewGroup)first.getWindow().getDecorView()).addView(frost);
+                    firstTab.nativePages.add(frost);
                     invokeNative(MainTabUI.class.getDeclaredMethod("d"), firstTab, new Object[0]);
                     invokeReflect(chrome, fixture.immersiveRuntime, new Object[]{frost, wechat});
-                    ((ViewGroup)first.getWindow().getDecorView()).removeView(frost);
-                    ((ViewGroup)second.getWindow().getDecorView()).addView(frost);
+                    pager(firstTab).removeView(frost);
+                    secondTab.nativePages.add(frost);
                     invokeNative(MainTabUI.class.getDeclaredMethod("d"), secondTab, new Object[0]);
                 });
                 Handler.drain();
@@ -662,6 +662,40 @@ public final class HomeBarRuntimeChecks {
         }
         System.out.println("PASS production frost view transfer: 40 two-window/immersive cycles, either window close, surviving feature suppression, final restore and no owner-capacity expansion; JVM view reparent bodies, not device cause/pixels");
     }
+    private static void exactFrostScopeAndReplacement() throws Throwable {
+        HOOKS.clear(); installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI tab = createHome(fixture);
+            Method configure = FrostedContentView.class.getDeclaredMethod("a", boolean.class, int.class, float.class);
+            onMain(() -> {
+                ViewGroup decor = (ViewGroup) tab.a.getWindow().getDecorView();
+                FrostedContentView unrelated = new FrostedContentView(tab.a);
+                decor.addView(unrelated);
+                invokeNative(configure, unrelated, new Object[]{true, 4, 0.5f});
+                check(unrelated.rawEnabled(), "Unrelated Activity frost is not claimed by the bottom bar");
+                android.widget.FrameLayout nested = new android.widget.FrameLayout(tab.a);
+                pager(tab).addView(nested);
+                decor.removeView(unrelated);
+                nested.addView(unrelated);
+                invokeNative(configure, unrelated, new Object[]{true, 4, 0.5f});
+                check(unrelated.rawEnabled(), "Nested chat frost is not a direct native pager page");
+                FrostedContentView previous = null;
+                for (int round = 0; round < 24; round++) {
+                    if (previous != null) pager(tab).removeView(previous);
+                    FrostedContentView next = new FrostedContentView(tab.a);
+                    pager(tab).addView(next);
+                    invokeNative(configure, next, new Object[]{true, 4, 0.5f});
+                    check(!next.rawEnabled() && next.getFrostedEnabled(), "Direct native page is suppressed");
+                    if (previous != null) check(previous.rawEnabled(), "Departed page is restored before replacement claim");
+                    previous = next;
+                }
+            });
+            check(fixture.errors.isEmpty(), "Replacement does not accumulate restoration slots: " + fixture.errors);
+            fixture.disableOnMain(); assertZero(fixture);
+        }
+        System.out.println("PASS exact native frost scope: decor/nested exclusion, 24 page replacements and zero cleanup charge; JVM contract, not device pixels");
+    }
     private static void sharedFrostOwnership() throws Throwable {
         final String immersive = "four_page_immersive";
         final String homeKey = FloatingHomeBarSettings.ENABLED.id();
@@ -682,7 +716,7 @@ public final class HomeBarRuntimeChecks {
                         MainTabUI mainTab = activity.getHomeUI().getMainTabUI();
                         FrostedContentView frost = new FrostedContentView(activity);
                         frost.nativeState(true, 4, 11, 12, 13);
-                        onMain(() -> ((ViewGroup) activity.getWindow().getDecorView()).addView(frost));
+                        onMain(() -> mainTab.nativePages.add(frost));
                         if (homeFirst) {
                             onMain(() -> invokeNative(MainTabUI.class.getDeclaredMethod("d"), mainTab, new Object[0]));
                             fixture.configuration.put(immersiveKey, true);
@@ -1511,6 +1545,7 @@ public final class HomeBarRuntimeChecks {
         windowRetirementWithSurvivor();
         sharedFrostOwnership();
         transferredFrostOwnership();
+        exactFrostScopeAndReplacement();
         fixedPagesAndRetry();
         partialChildrenAndDeferredRenderer();
         retiredPageConfigurations();

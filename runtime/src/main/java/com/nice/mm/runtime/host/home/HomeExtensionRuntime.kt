@@ -178,17 +178,31 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
             if (destroyed || !services.isActive()) return@execute
             val result = runCatching {
                 val disk = java.io.File(avatarDisk, java.security.MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) } + ".jpg")
-                val cached = if (disk.isFile) BitmapFactory.decodeFile(disk.path) else null
-                if (cached != null) return@runCatching cached
+                // Disk entries are external input too: enforce the download's size/decode
+                // bound before allocating pixels. A corrupt cache must not shadow a good URL.
+                if (disk.isFile) {
+                    val cached = if (disk.length() in 1..(512 * 1024)) {
+                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeFile(disk.path, bounds)
+                        if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                            var sample = 1
+                            while (bounds.outWidth / sample > 128 || bounds.outHeight / sample > 128) sample *= 2
+                            BitmapFactory.decodeFile(disk.path, BitmapFactory.Options().apply { inSampleSize = sample })
+                        } else null
+                    } else null
+                    if (cached != null) return@runCatching cached
+                    disk.delete()
+                }
                 val address = URL(url)
                 require(address.protocol == "http" || address.protocol == "https")
                 val connection = services.track(address.openConnection() as HttpURLConnection)
                 try {
                     connection.connectTimeout = 4000; connection.readTimeout = 4000
                     connection.inputStream.use { input ->
-                        val bytes = input.readBytesLimited(512 * 1024) ?: error("avatar too large")
+                        val bytes = input.readBytesLimited(512 * 1024) ?: return@runCatching null
                         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
                         var sample = 1
                         while (bounds.outWidth / sample > 128 || bounds.outHeight / sample > 128) sample *= 2
                         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
@@ -200,13 +214,13 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                                     // Bound disk use, retaining the most recently downloaded avatars.
                                     avatarDisk.listFiles()?.filter { it.extension == "jpg" }?.sortedByDescending { it.lastModified() }?.drop(128)?.forEach { it.delete() }
                                 }
-                            } ?: error("avatar decode failed")
+                            } // Missing/invalid image uses the existing backup URL/placeholder path.
                     }
                 } finally { connection.disconnect(); services.untrack(connection) }
             }
-            if (!destroyed) main.post {
+            if (!destroyed && services.isActive()) main.post {
                 val callbacks = avatarRequests.remove(url).orEmpty()
-                if (!destroyed) {
+                if (!destroyed && services.isActive()) {
                     result.getOrNull()?.let { avatars.put(url, it) }
                     result.exceptionOrNull()?.let { HomeLog.e("[Nice:HomeExtension] 头像加载失败", it) }
                     callbacks.forEach { callback ->

@@ -130,9 +130,41 @@ public final class CustomNotificationNativeChecks {
         var extract=type.getDeclaredMethod("payload",android.app.Notification.class);extract.setAccessible(true);
         Object payload;
         try{payload=extract.invoke(null,notice);}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
+        if(payload==null)return null;
         var text=payload.getClass().getDeclaredMethod("text");text.setAccessible(true);return(String)text.invoke(payload);
     }
+    static void inputCapacity()throws Throwable {
+        Class<?> type=Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationMessageObserver");
+        var preview=type.getDeclaredMethod("preview",String.class,int.class);preview.setAccessible(true);
+        String astral="x".repeat(32767)+"\ud83d\ude00";
+        String clipped=(String)preview.invoke(null,astral,32768);
+        check(clipped.length()==32767&&!Character.isHighSurrogate(clipped.charAt(clipped.length()-1)),"display prefix never cuts a surrogate pair");
+        var strict=type.getDeclaredMethod("bounded",String.class,int.class);strict.setAccessible(true);
+        try{strict.invoke(null,"x".repeat(513),512);throw new AssertionError("identity capacity weakened");}
+        catch(java.lang.reflect.InvocationTargetException expected){check(expected.getCause() instanceof IllegalArgumentException,"identity validation remains strict");}
+        try(Run run=new Run()){
+            run.rules(draft("friend"));run.set(N,true);
+            Object runtime=owned(run.current.get(N),Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime"));
+            Object observer=field(runtime,"messages");
+            var snapshot=type.getDeclaredMethod("snapshot",Object.class);snapshot.setAccessible(true);
+            var edge=message("friend","x".repeat(32768),"",1,0);
+            check(snapshot.invoke(observer,edge)!=null,"exact 32768 raw characters still accepted");
+            edge.G="x".repeat(32769);check(snapshot.invoke(observer,edge)==null,"raw source XML is refused, never truncated or parsed as complete");
+            for(int i=0;i<20;i++){
+                var raw=message("friend","x".repeat(32769),"",1,i%2);
+                add(run,raw);run.advance(900);check(moduleCount()==0,"oversized/sent AddMsg never retained for fallback");
+                var notice=new android.app.Notification();notice.extras.putString("nice.custom_notification.talker","friend");
+                notice.extras.putLong("nice.custom_notification.native_id",raw.field_msgSvrId);
+                notice.extras.putString("nice.custom_notification.native_text","x".repeat(32769));
+                NM.notify(77,notice);run.settle();run.advance(900);
+                check(android.app.NotificationManager.delivered.contains(notice)&&moduleCount()==0,"oversized native post passes through exactly once, without duplicate custom fallback");
+            }
+            run.healthy(N);
+        }
+        System.out.println("PASS capacity boundary: raw XML refusal/native pass-through 20 rounds, strict identities and UTF-16 display prefix");
+    }
     public static void payloadSelection()throws Throwable {
+        inputCapacity();
         final String nativeText="nice.custom_notification.native_text",nativeSummary="nice.custom_notification.native_summary";
         for(String winner:List.of(nativeText,nativeSummary,android.app.Notification.EXTRA_BIG_TEXT,android.app.Notification.EXTRA_TEXT,
                 android.app.Notification.EXTRA_TEXT_LINES,android.app.Notification.EXTRA_SUMMARY_TEXT,"ticker")){
@@ -158,8 +190,7 @@ public final class CustomNotificationNativeChecks {
             if(source.equals("ticker"))notice.tickerText=oversized;
             else if(source.equals(android.app.Notification.EXTRA_TEXT_LINES))notice.extras.putCharSequenceArray(source,new CharSequence[]{oversized});
             else notice.extras.putCharSequence(source,oversized);
-            boolean rejected=false;try{payloadText(notice);}catch(IllegalArgumentException expected){rejected=true;}
-            check(rejected&&oversized.copies==0,"selected styled length 32769 rejects before toString: "+source);
+            check(payloadText(notice)==null&&oversized.copies==0,"selected styled length 32769 declines without copying and preserves native ownership: "+source);
         }
         var notice=new android.app.Notification();var first=new CountedText("earlier");var last=new CountedText("last nonempty");
         notice.extras.putCharSequenceArray(android.app.Notification.EXTRA_TEXT_LINES,new CharSequence[]{first,null,"",last,"",null});

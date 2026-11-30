@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
@@ -409,7 +410,15 @@ internal class FloatingChatHeader(
         private val leftRect = RectF()
         private val titleRect = RectF()
         private val rightRect = RectF()
-        private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        // Same exterior-only eight-layer soft edge as the accepted input card.
+        // All workspace is retained by this existing decoration; draw allocates nothing.
+        private val cardRects = arrayOf(leftRect, titleRect, rightRect)
+        private val cardShapes = Array(3) { Path() }
+        private val shadowLayers = Array(24) { RectF() }
+        private val shadowRadii = FloatArray(24)
+        private val shadowPaints = Array(8) { index ->
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; alpha = index + 2 }
+        }
         private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -419,12 +428,10 @@ internal class FloatingChatHeader(
         private var surfaceColor = Color.TRANSPARENT
         private var shadowRadius = 0f
         private var shadowOffsetY = 0f
-        private var shadowColor = Color.TRANSPARENT
         private var strokeWidth = 0f
         private var strokeColor = Color.TRANSPARENT
 
         init {
-            setLayerType(LAYER_TYPE_SOFTWARE, null)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             isClickable = false
             isFocusable = false
@@ -459,9 +466,8 @@ internal class FloatingChatHeader(
             val rightTop = right.top + offset
             val rightRight = right.right + offset
             val rightBottom = right.bottom + offset
-            val nextShadowRadius = elevationPx * 1.5f
-            val nextShadowOffsetY = elevationPx * 0.5f
-            val nextShadowColor = if (darkMode) 0x99000000.toInt() else 0x52000000
+            val nextShadowRadius = elevationPx
+            val nextShadowOffsetY = elevationPx * 0.35f
             val nextStrokeWidth = if (darkMode) density.coerceAtLeast(1f) else 0f
             if (leftRect.left == leftLeft && leftRect.top == leftTop &&
                 leftRect.right == leftRight && leftRect.bottom == leftBottom &&
@@ -471,7 +477,7 @@ internal class FloatingChatHeader(
                 rightRect.right == rightRight && rightRect.bottom == rightBottom &&
                 this.titleRadius == titleRadius && this.surfaceColor == surfaceColor &&
                 shadowRadius == nextShadowRadius && shadowOffsetY == nextShadowOffsetY &&
-                shadowColor == nextShadowColor && strokeWidth == nextStrokeWidth
+                strokeWidth == nextStrokeWidth
             ) {
                 return
             }
@@ -486,19 +492,44 @@ internal class FloatingChatHeader(
             this.surfaceColor = surfaceColor
             shadowRadius = nextShadowRadius
             shadowOffsetY = nextShadowOffsetY
-            shadowColor = nextShadowColor
             strokeWidth = nextStrokeWidth
             strokeColor = 0x24FFFFFF
+            for (card in cardRects.indices) {
+                val rect = cardRects[card]
+                val requested = if (card == 1) titleRadius else buttonRadius
+                val radius = minOf(requested, minOf(rect.width(), rect.height()) * 0.5f).coerceAtLeast(0f)
+                cardShapes[card].rewind()
+                if (!rect.isEmpty) cardShapes[card].addRoundRect(rect, radius, radius, Path.Direction.CW)
+                for (layer in shadowPaints.indices) {
+                    val index = card * shadowPaints.size + layer
+                    val spread = elevationPx * (shadowPaints.size - layer).toFloat() / shadowPaints.size
+                    shadowLayers[index].set(rect.left - spread, rect.top - spread + shadowOffsetY,
+                        rect.right + spread, rect.bottom + spread + shadowOffsetY)
+                    shadowRadii[index] = radius + spread
+                }
+            }
             invalidate()
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             if (shadowRadius > 0f) {
-                shadowPaint.color = surfaceColor
-                shadowPaint.setShadowLayer(shadowRadius, 0f, shadowOffsetY, shadowColor)
-                drawCards(canvas, shadowPaint)
-                shadowPaint.clearShadowLayer()
+                val saved = canvas.save()
+                try {
+                    var visible = true
+                    for (card in cardRects.indices) if (!cardRects[card].isEmpty) {
+                        if (!canvas.clipOutPath(cardShapes[card])) { visible = false; break }
+                    }
+                    if (visible) for (card in cardRects.indices) if (!cardRects[card].isEmpty) {
+                        for (layer in shadowPaints.indices) {
+                            val index = card * shadowPaints.size + layer
+                            val radius = shadowRadii[index]
+                            canvas.drawRoundRect(shadowLayers[index], radius, radius, shadowPaints[layer])
+                        }
+                    }
+                } finally {
+                    canvas.restoreToCount(saved)
+                }
             }
             fillPaint.color = surfaceColor
             drawCards(canvas, fillPaint)
@@ -755,6 +786,14 @@ internal class FloatingChatHeader(
                 tracker.pendingFlags = 0
                 if (activeOnMain() && tracker.active && layout.isAttachedToWindow) {
                     safely { runReconciliation(layout, pending) }
+                    // This callback runs after measure/layout. Do not submit a native/interim
+                    // frame while our queued reparent or new decoration still needs layout.
+                    // Returning false asks ViewRootImpl for its normal next traversal; this
+                    // one-shot listener is already removed, with no timer or redraw loop.
+                    val split = separatedHeaderStates[layout]
+                    return tracker.reparentRunnable == null &&
+                        split?.decorationLayer?.isLayoutRequested != true &&
+                        split?.decoration?.isLayoutRequested != true
                 }
                 return true
             }
@@ -1064,7 +1103,7 @@ internal class FloatingChatHeader(
         layoutTrackers[layout]?.let { tracker ->
             visualStates.forEach { observeTrackedView(tracker, it.view, RECONCILE_LAYOUT, background = true) }
         }
-        val surfaceColor = sampleHeaderSurfaceColor(header)
+        val surfaceColor = nativeHeaderSurfaceColor(header)
         val clipStates = captureHeaderClipStates(parts.root, header)
         val decorationLayer = FrameLayout(header.context).apply {
             clipChildren = false
@@ -1447,16 +1486,15 @@ internal class FloatingChatHeader(
         out.set(left, top, left + view.width, top + view.height)
     }
 
-    private fun sampleHeaderSurfaceColor(header: View): Int {
+    private fun nativeHeaderSurfaceColor(header: View): Int {
         val fallback = if (header.context.isDarkMode) FLOATING_CHROME_DARK else FLOATING_CHROME_LIGHT
-        if (header.width <= 0 || header.height <= 0) return fallback
-        val bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.translate(-(header.width / 2f), -1f)
-        header.draw(canvas)
-        val sampled = bitmap.getPixel(0, 0)
-        bitmap.recycle()
-        return if (Color.alpha(sampled) >= 0x80) sampled else fallback
+        // Match the input card's logical scalar-fill contract. Never draw a live native
+        // header during reconciliation or cache a transition marker/child pixel as its fill.
+        val background = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(header)
+        if (header.backgroundTintList != null || background?.colorFilter != null ||
+            background?.javaClass != ColorDrawable::class.java) return fallback
+        val color = (background as ColorDrawable).color
+        return if (Color.alpha(color) >= 0x80) color else fallback
     }
 
     private fun removeSeparatedHeader(layout: View) {

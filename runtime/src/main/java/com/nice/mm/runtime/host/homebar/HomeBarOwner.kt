@@ -165,7 +165,7 @@ class HomeBarOwner private constructor(
         NativeFrostHandoff.install(context, targets.frostEnabledGetter, targets.frostEnabledSetter)
         context.modify(targets.frost) { call ->
             if (active() && onMain()) (call.receiver() as? View)?.let { view ->
-                windows.values.firstOrNull { it.active() && it.owns(view) }?.claimFrost(view)
+                windows.values.firstOrNull { it.active() && it.ownsFrost(view) }?.claimFrost(view)
             }
             NativeFrostHandoff.interceptRequest(call)
         }
@@ -320,7 +320,7 @@ class HomeBarOwner private constructor(
             // addView may assign a parent and then throw from Compose's attach callback.
             positionBar()
             if (!active()) return
-            suppressExistingFrost(checkNotNull(activity).window.decorView)
+            suppressExistingFrost()
             for ((child, _) in children) if (child.parent === nativeBottom) nativeBottom.removeView(child)
         }
         private fun nativeIcons(root: ViewGroup): Map<Int, View> {
@@ -466,22 +466,35 @@ class HomeBarOwner private constructor(
             scrollHidden = hidden
             publish()
         }
+        // 3180 LauncherUIBottomTabView.onLayout updates only direct FrostedContentView
+        // children of its pager. An Activity can also host cached chats/other frost roots.
+        fun ownsFrost(view: View): Boolean = pager != null && view.parent === pager
+        private fun releaseFrost(view: View) {
+            if (windows.values.none { other -> other !== this && other.frost.any { it === view } }) {
+                NativeFrostHandoff.release(view, frostOwner)
+            }
+            frost.removeAll { it === view }
+        }
         fun claimFrost(view: View) {
+            if (!ownsFrost(view)) return
+            // Native page roots can be replaced without destroying the Activity. Return only
+            // departed claims before admitting replacements; a failed release stays charged.
+            for (index in frost.lastIndex downTo 0) {
+                val previous = frost[index]
+                if (!ownsFrost(previous)) releaseFrost(previous)
+            }
             if (frost.none { it === view }) {
                 check(frost.size < 4) { "Home bar frost restoration capacity exceeded" }
                 frost += view
             }
             NativeFrostHandoff.claim(view, frostOwner, targets.frostEnabledGetter, targets.frostEnabledSetter)
         }
-        private fun suppressExistingFrost(root: View) {
-            val pending = java.util.ArrayDeque<View>()
-            pending.add(root)
-            var visited = 0
-            while (pending.isNotEmpty()) {
-                check(++visited <= 4096) { "Home bar frost discovery exceeds native tree budget" }
-                val view = pending.removeLast()
+        private fun suppressExistingFrost() {
+            val source = pager ?: return
+            // No decor/tree scan: these are the native bottom bar's exact targets.
+            for (index in 0 until source.childCount) {
+                val view = source.getChildAt(index)
                 if (targets.frost.declaringClass.isInstance(view)) claimFrost(view)
-                if (view is ViewGroup) for (index in 0 until view.childCount) pending.add(view.getChildAt(index))
             }
         }
         fun close(): Boolean {

@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-30",
+  "base": "0507f1ea6e4b2d3b6d1cb47a5d004434a0ac7eaf",
+  "version": {
+    "name": "1.0.135",
+    "code": 144
+  },
+  "input_receipts": {
+    "complete_sdk": {
+      "count": 844,
+      "different": []
+    },
+    "header": {
+      "count": 135,
+      "different": []
+    },
+    "homebar_owner": {
+      "count": 133,
+      "different": []
+    },
+    "floating_install": {
+      "count": 137,
+      "different": []
+    },
+    "notification_production": {
+      "count": 747,
+      "different": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt"
+      ],
+      "reuse_reason": "Only unrelated FloatingChatHeader.kt changed after notification regression; current header is covered by complete_sdk, header and floating_install checks."
+    },
+    "homepage_dependency_snapshot": {
+      "count": 844,
+      "different": [
+        "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt"
+      ],
+      "scope": "Snapshot is the earlier complete SDK manifest, not a per-run HomeExtension input freeze. Homepage script compiled current production itself; actual image/network/codec behavior untested."
+    }
+  },
+  "checks": [
+    {
+      "command": "python3 scripts/check_home_bar_ui.py --report-dir /tmp/nice-header-errors-search-20261130/sdk-final3 --classes-dir /tmp/nice-header-errors-search-20261130/sdk-final3/classes",
+      "exit": 0,
+      "result": "844 inputs, 55 AAR metadata, no duplicates",
+      "log": "sdk-final3.log"
+    },
+    {
+      "command": "python3 scripts/check_floating_header.py --sdk /tmp/nice-header-errors-search-20261130/sdk-final3/classes --work /tmp/nice-header-errors-search-20261130/header-current-all --case all",
+      "exit": 0,
+      "log": "header-current-all.log"
+    },
+    {
+      "command": "python3 scripts/check_floating_header.py --sdk /tmp/nice-header-errors-search-20261130/sdk-final/classes --work /tmp/nice-header-errors-search-20261130/header-frame-negative --header-source /tmp/nice-header-errors-search-20261130/FloatingChatHeader-before-frame.kt --case frame",
+      "exit": 1,
+      "expected_failure": true,
+      "log": "header-frame-negative.log"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-header-errors-search-20261130/sdk-final3/classes --work /tmp/nice-header-errors-search-20261130/homebar-owner-final --suite owner",
+      "exit": 0,
+      "log": "homebar-owner-final.log"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-header-errors-search-20261130/sdk-final/classes --work /tmp/nice-header-errors-search-20261130/homebar-central --suite central",
+      "exit": 0,
+      "log": "homebar-central.log"
+    },
+    {
+      "command": "python3 scripts/check_custom_notification.py --sdk /tmp/nice-header-errors-search-20261130/sdk-final/classes --sdk-inputs /tmp/nice-header-errors-search-20261130/sdk-final/inputs.json --work /tmp/nice-header-errors-search-20261130/notification-all",
+      "exit": 0,
+      "result": "17 suites, 3165 assertions",
+      "log": "notification-all.log"
+    },
+    {
+      "command": "NICE_HOME_WORK=/tmp/nice-header-errors-search-20261130/home-extension-v2 python3 scripts/check_home_extension.py",
+      "exit": 0,
+      "log": "home-extension-v2.log"
+    },
+    {
+      "command": "python3 scripts/check_floating_install.py --sdk /tmp/nice-header-errors-search-20261130/sdk-final3/classes --work /tmp/nice-header-errors-search-20261130/floating-prepush --suite all",
+      "exit": 0,
+      "log": "floating-prepush.log"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "exit": 0,
+      "log": "project-prepush.log"
+    }
+  ],
+  "unchanged_version_and_budget_files": [
+    "app/build.gradle.kts",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java"
+  ],
+  "unresolved": [
+    "Device search-entry flicker unique cause/effect not established",
+    "Individual RejectedExecutionException cause not identified from redacted logs",
+    "Historical avatar IllegalStateException triggering input not established"
+  ],
+  "not_performed": [
+    "Gradle",
+    "APK build",
+    "Android/R8",
+    "WeChat UI operations",
+    "device acceptance",
+    "long-term performance measurement",
+    "CI polling"
+  ],
+  "raw_evidence_archive": "/storage/emulated/0/1-Nice备份/header-errors-search-20261130/pre-push-1455/verification-evidence.tar.gz"
+}

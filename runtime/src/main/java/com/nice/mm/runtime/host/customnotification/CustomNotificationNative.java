@@ -113,20 +113,21 @@ final class CustomNotificationNative {
         if (extras != null) {
             // Read only the first usable source; unselected styled text must not allocate copies.
             text = selected(extras.getString(NATIVE_TEXT));
-            if (text.isEmpty()) text = selected(extras.getString(NATIVE_SUMMARY));
-            if (text.isEmpty()) text = sequence(extras, Notification.EXTRA_BIG_TEXT);
-            if (text.isEmpty()) text = sequence(extras, Notification.EXTRA_TEXT);
-            if (text.isEmpty()) text = lastLine(extras);
-            if (text.isEmpty()) text = sequence(extras, Notification.EXTRA_SUMMARY_TEXT);
-            if (text.isEmpty()) text = selected(notification.tickerText);
+            if (text != null && text.isEmpty()) text = selected(extras.getString(NATIVE_SUMMARY));
+            if (text != null && text.isEmpty()) text = sequence(extras, Notification.EXTRA_BIG_TEXT);
+            if (text != null && text.isEmpty()) text = sequence(extras, Notification.EXTRA_TEXT);
+            if (text != null && text.isEmpty()) text = lastLine(extras);
+            if (text != null && text.isEmpty()) text = sequence(extras, Notification.EXTRA_SUMMARY_TEXT);
+            if (text != null && text.isEmpty()) text = selected(notification.tickerText);
         }
+        if (text == null) return null; // Capacity refusal: caller keeps the original native post.
         return new CustomNotificationDelivery.Payload("", CustomNotificationRules.sanitize(
                 CustomNotificationMessageObserver.bounded(text, 32768)), notification.when, 0L,
                 extras == null ? 0 : extras.getLong(NATIVE_ID, 0), extras == null ? 0 : extras.getInt(NATIVE_UNREAD, 0), notification.contentIntent);
     }
     private static String selected(CharSequence value) {
         if (value == null) return "";
-        if (value.length() > 32768) throw new IllegalArgumentException("Notification text capacity");
+        if (value.length() > 32768) return null; // Do not allocate a styled oversized copy.
         String text = CustomNotificationMessageObserver.bounded(value.toString(), 32768);
         return text.isBlank() ? "" : text;
     }

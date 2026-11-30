@@ -53,11 +53,17 @@ final class CustomNotificationMessageObserver {
     }
     Message snapshot(Object message) throws Exception {
         if (!feature.isActive() || !messageClass.isInstance(message)) return null;
-        String chat = text(talker, message, 512);
-        String body = text(content, message, 32768);
-        String metadata = text(source, message, 32768);
+        // Host messages (including large XML and our own sent messages) are not config
+        // input. Refuse an oversized snapshot before retaining/parsing it; leave native
+        // notification ownership intact rather than turning normal input into a lifecycle error.
         long id = localId.getLong(message), server = serverId.getLong(message);
-        if (chat.isBlank() || body.isEmpty() || id < 0 || sent.getInt(message) != 0) return null;
+        if (id < 0 || sent.getInt(message) != 0) return null;
+        String chat = (String) talker.get(message);
+        String body = (String) content.get(message);
+        String metadata = (String) source.get(message);
+        if (!fits(chat, 512) || !fits(body, 32768) || !fits(metadata, 32768)) return null;
+        if (chat == null || chat.isBlank() || body == null || body.isEmpty()) return null;
+        if (metadata == null) metadata = "";
         return new Message(chat, body, metadata, id, server, time.getLong(message), kind.getInt(message),
                 sent.getInt(message), SystemClock.elapsedRealtime());
     }
@@ -70,6 +76,16 @@ final class CustomNotificationMessageObserver {
     }
     static String text(Field field, Object owner, int maximum) throws IllegalAccessException {
         return bounded((String) field.get(owner), maximum);
+    }
+    static boolean fits(String value, int maximum) { return value == null || value.length() <= maximum; }
+    /** Display-only prefix. Never truncate message XML, source metadata or identity fields. */
+    static String preview(String value, int maximum) {
+        if (value == null) return "";
+        if (value.length() <= maximum) return value;
+        int end = maximum;
+        if (end > 0 && Character.isHighSurrogate(value.charAt(end - 1))
+                && Character.isLowSurrogate(value.charAt(end))) end--;
+        return value.substring(0, end);
     }
     static String bounded(String value, int maximum) {
         if (value == null) return "";

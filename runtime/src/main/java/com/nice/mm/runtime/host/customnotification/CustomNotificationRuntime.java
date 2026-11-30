@@ -198,7 +198,7 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
                     if (!name.isBlank()) text = name + ": " + text;
                 }
             }
-            text = CustomNotificationMessageObserver.bounded(text, 32768);
+            text = CustomNotificationMessageObserver.preview(text, 32768);
             var ticket = delivery.reserve(rule, text.length());
             if (ticket == null) return;
             boolean keep = false;
@@ -234,6 +234,7 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
         CustomNotificationDelivery.Payload payload;
         try { payload = CustomNotificationNative.payload(notification); }
         catch (RuntimeException invalid) { feature.report(invalid); return false; }
+        if (payload == null) return false;
         String text = rule.showDetail() ? CustomNotificationRules.first(payload.text(), "[收到一条新消息]") : "[收到一条新消息]";
         var ticket = delivery.reserve(rule, text.length());
         if (ticket == null) return false;

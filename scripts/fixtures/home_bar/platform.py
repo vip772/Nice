@@ -208,9 +208,11 @@ import android.view.View;import android.view.ViewGroup;import android.widget.Fra
 public class MainTabUI {
  public final MMFragmentActivity a;private com.tencent.mm.ui.base.CustomViewPager mViewPager;private MainTabUI$TabsAdapter mTabsAdapter;public final HashMap<Integer,Object> o=new HashMap<>();
  public int nativeChanges;
+ public final java.util.List<View> nativePages=new java.util.ArrayList<>();
  public MainTabUI(MMFragmentActivity activity){a=activity;}
  public void d(){
   ViewGroup content=(ViewGroup)a.getWindow().getDecorView();mViewPager=new com.tencent.mm.ui.base.CustomViewPager(a);content.addView(mViewPager);
+  for(View page:nativePages)mViewPager.addView(page);
   LauncherUIBottomTabView bottom=new LauncherUIBottomTabView(a);content.addView(bottom);
   for(int i=0;i<4;i++){android.widget.FrameLayout tab=new android.widget.FrameLayout(a);tab.setTag(i);tab.addView(new TabIconView(a));bottom.addView(tab);}
   bottom.click(v->nativeChanges++);mTabsAdapter=new MainTabUI$TabsAdapter(this,a,mViewPager);
