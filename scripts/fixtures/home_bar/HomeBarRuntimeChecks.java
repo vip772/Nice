@@ -1914,6 +1914,251 @@ public final class HomeBarRuntimeChecks {
         }
     }
 
+    private static final class ResizeActivity extends LauncherUI {
+        boolean destroyed, finishing;
+        @Override public boolean isDestroyed() { return destroyed; }
+        @Override public boolean isFinishing() { return finishing; }
+    }
+
+    private static MainTabUI sourceResizeHome(Fixture fixture, ResizeActivity activity) throws Throwable {
+        MainTabUI mainTab = activity.getHomeUI().getMainTabUI();
+        onMain(() -> {
+            // Match cold STARTED recovery: native creation predates this lifecycle callback.
+            mainTab.d();
+            activity.metrics.bounds = new android.graphics.Rect(0, 0, 720, 1200);
+            pager(mainTab).layout(0, 0, 720, 1200);
+            fixture.application.start(activity);
+        });
+        Handler.drain();
+        check(renderer().graphics != null && renderer().callbacks.active(),
+                "Resize scenario uses the actual app allocator and an active production window");
+        return mainTab;
+    }
+
+    private static void growSource(ResizeActivity activity, MainTabUI mainTab,
+                                   com.nice.mm.host.homebar.ComposeHomeBar.Renderer original) throws Throwable {
+        onMain(() -> {
+            activity.metrics.bounds = new android.graphics.Rect(0, 0, 1080, 2400);
+            pager(mainTab).layout(0, 0, 1080, 2400);
+            check(!original.graphics.checkSource(1080, 2400) && !original.graphics.checkSource(1080, 2400),
+                    "A larger valid source is rejected before recording and duplicate checks are inert");
+        });
+    }
+
+    private static void sourceResizeRecreatesOnlyItsWindow() throws Throwable {
+        HOOKS.clear(); installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            com.nice.mm.host.homebar.ComposeHomeBar.useAppGraphics = true;
+            ResizeActivity peerActivity = new ResizeActivity(), activity = new ResizeActivity();
+            MainTabUI peerTab = sourceResizeHome(fixture, peerActivity);
+            var peer = renderer();
+            MainTabUI mainTab = sourceResizeHome(fixture, activity);
+            var original = renderer();
+            var nativePager = pager(mainTab);
+            Object nativeAdapter = field(mainTab, "mTabsAdapter");
+            int hooks = HOOKS.size(), created = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
+            long charged = used(fixture.services, "cacheBytes", OWNER);
+            onMain(() -> { fixture.application.resume(activity); fixture.application.pause(activity); });
+            growSource(activity, mainTab, original);
+            check(!original.callbacks.active() && original.closeCalls == 0 && Handler.pending() == 1
+                            && used(fixture.services, "cacheBytes", OWNER) == charged
+                            && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created,
+                    "Resize invalidates only its source and retains the complete old charge outside the draw callback");
+            check(fixture.errors.isEmpty(), "Ordinary viewport growth is not a feature error: " + fixture.errors);
+            Handler.drain();
+            var replacement = renderer();
+            check(replacement != original && original.cleanupComplete() && original.view().getParent() == null
+                            && replacement.activity == activity && replacement.compositionReady
+                            && replacement.graphics.checkSource(1080, 2400)
+                            && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created + 1,
+                    "A paused but STARTED Activity gets one fresh renderer only after actual old cleanup");
+            check(peer.callbacks.active() && peer.closeCalls == 0 && HOOKS.size() == hooks
+                            && pager(mainTab) == nativePager && field(mainTab, "mTabsAdapter") == nativeAdapter
+                            && bottom(mainTab).getChildCount() == 0 && replacement.tabs.stream()
+                                    .map(com.nice.mm.runtime.host.homebar.HomeBarUi.Tab::logicalIndex).toList().equals(NATIVE_PAGES)
+                            && "ENABLED".equals(fixture.registry.states().get(OWNER)) && fixture.errors.isEmpty(),
+                    "Readmission preserves peer, native pager/adapter/pages, hooks and feature state");
+            onMain(() -> peer.callbacks.select(3));
+            check(pager(peerTab).getCurrentItem() == 3, "The peer remains navigable during source readmission");
+            int settled = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
+            Handler.drain();
+            onMain(() -> check(replacement.graphics.checkSource(1080, 2400), "Settled source fits its new reservation"));
+            check(Handler.pending() == 0 && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == settled,
+                    "Settled dimensions do not schedule another renderer or polling work");
+            fixture.disableOnMain();
+            assertZero(fixture);
+        } finally { com.nice.mm.host.homebar.ComposeHomeBar.reset(); }
+    }
+
+    private static void sourceResizeWaitsForActualCleanup() throws Throwable {
+        for (boolean failedClose : List.of(false, true)) {
+            HOOKS.clear(); installDispatcher();
+            try (Fixture fixture = new Fixture()) {
+                fixture.enableOnWorker();
+                com.nice.mm.host.homebar.ComposeHomeBar.useAppGraphics = true;
+                ResizeActivity activity = new ResizeActivity();
+                MainTabUI mainTab = sourceResizeHome(fixture, activity);
+                var original = renderer();
+                original.deferCloseUntilSignal = true;
+                original.throwCloseOnce = failedClose;
+                int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
+                long charged = used(fixture.services, "cacheBytes", OWNER);
+                growSource(activity, mainTab, original);
+                Handler.drain();
+                check(!original.cleanupComplete() && !original.callbacks.active() && Handler.pending() == 0
+                                && used(fixture.services, "cacheBytes", OWNER) == charged
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created
+                                && fixture.errors.size() == (failedClose ? 1 : 0),
+                        "Deferred or failed disposal retains the same renderer, resize request and charge without polling");
+                if (failedClose) check(fixture.errors.get(0) instanceof IllegalStateException,
+                        "The actual cleanup exception remains reported instead of being mistaken for viewport growth");
+                original.finishClose(); original.finishClose();
+                check(Handler.pending() == 1 && !original.cleanupComplete()
+                                && used(fixture.services, "cacheBytes", OWNER) == charged,
+                        "Repeated completion signals coalesce and cannot return graphics before main cleanup");
+                Handler.drain();
+                var replacement = renderer();
+                check(original.cleanupComplete() && replacement != original && replacement.callbacks.active()
+                                && replacement.graphics.checkSource(1080, 2400)
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created + 1
+                                && fixture.errors.size() == (failedClose ? 1 : 0) && Handler.pending() == 0,
+                        "Actual cleanup completion consumes the retained resize once, including after a close failure");
+                fixture.disableOnMain();
+                assertZero(fixture);
+            } finally { com.nice.mm.host.homebar.ComposeHomeBar.reset(); }
+        }
+    }
+
+    private static void sourceResizeSurvivesPeerCleanupFailure() throws Throwable {
+        HOOKS.clear(); installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            com.nice.mm.host.homebar.ComposeHomeBar.useAppGraphics = true;
+            ResizeActivity peerActivity = new ResizeActivity(), activity = new ResizeActivity();
+            MainTabUI peerTab = sourceResizeHome(fixture, peerActivity);
+            var peer = renderer();
+            MainTabUI mainTab = sourceResizeHome(fixture, activity);
+            var original = renderer();
+            int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size(), hooks = HOOKS.size();
+            peer.throwCloseOnce = true;
+            growSource(peerActivity, peerTab, peer);
+            growSource(activity, mainTab, original);
+            check(Handler.pending() == 1, "Two resizing windows share one bounded cleanup callback");
+            Handler.drain();
+            var replacement = renderer();
+            check(original.cleanupComplete() && replacement != original && replacement.activity == activity
+                            && replacement.callbacks.active() && replacement.graphics.checkSource(1080, 2400)
+                            && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created + 1,
+                    "A peer close exception cannot skip readmission of the window whose cleanup really completed");
+            check(!peer.cleanupComplete() && !peer.callbacks.active() && fixture.errors.size() == 1
+                            && fixture.errors.get(0) instanceof IllegalStateException && HOOKS.size() == hooks
+                            && "ENABLED".equals(fixture.registry.states().get(OWNER)) && Handler.pending() == 0,
+                    "The failing peer retains its own restoration debt and reports the real cleanup exception once");
+            peer.finishClose();
+            Handler.drain();
+            check(peer.cleanupComplete() && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created + 2
+                            && renderer().activity == peerActivity && renderer().callbacks.active()
+                            && renderer().graphics.checkSource(1080, 2400) && replacement.callbacks.active()
+                            && fixture.errors.size() == 1 && Handler.pending() == 0,
+                    "The peer's later cleanup signal independently completes its retained resize request");
+            fixture.disableOnMain();
+            assertZero(fixture);
+        } finally { com.nice.mm.host.homebar.ComposeHomeBar.reset(); }
+    }
+
+    private static void sourceResizeBudgetRefusalDoesNotLoop() throws Throwable {
+        HOOKS.clear(); installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            com.nice.mm.host.homebar.ComposeHomeBar.useAppGraphics = true;
+            ResizeActivity activity = new ResizeActivity();
+            MainTabUI mainTab = sourceResizeHome(fixture, activity);
+            var original = renderer();
+            int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size(), hooks = HOOKS.size();
+            long limit = FeatureDefinitions.all().stream().filter(item -> item.id().equals(OWNER))
+                    .findFirst().orElseThrow().budget().cacheBytes();
+            long retainedBytes = limit - used(fixture.services, "cacheBytes", OWNER);
+            AutoCloseable retained = original.callbacks.reserve(retainedBytes);
+            try {
+                growSource(activity, mainTab, original);
+                Handler.drain();
+                check(original.cleanupComplete() && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created
+                                && bottom(mainTab).getChildCount() == 4
+                                && bottom(mainTab).getVisibility() == android.view.View.VISIBLE
+                                && used(fixture.services, "cacheBytes", OWNER) == retainedBytes
+                                && used(fixture.services, "cacheEntries", OWNER) == 1,
+                        "A real readmission refusal restores native navigation and preserves only the unrelated held permit");
+                check(fixture.errors.size() == 1 && fixture.errors.get(0).getClass() == java.util.concurrent.RejectedExecutionException.class
+                                && "ENABLED".equals(fixture.registry.states().get(OWNER)) && HOOKS.size() == hooks,
+                        "True byte-capacity rejection remains an error without failing the entire feature");
+                Handler.drain();
+                check(Handler.pending() == 0 && fixture.errors.size() == 1
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created,
+                        "Failed fresh admission does not retry itself or duplicate diagnostics");
+            } finally { retained.close(); }
+            onMain(() -> fixture.application.start(activity));
+            Handler.drain();
+            check(com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created + 1
+                            && renderer().callbacks.active() && renderer().graphics.checkSource(1080, 2400)
+                            && fixture.errors.size() == 1,
+                    "A later real STARTED event can admit the released capacity without a new feature generation");
+            fixture.disableOnMain();
+            assertZero(fixture);
+        } finally { com.nice.mm.host.homebar.ComposeHomeBar.reset(); }
+    }
+
+    private static void sourceResizeHonorsLateLifecycleChanges() throws Throwable {
+        for (String transition : List.of("stopped", "destroyed", "finishing", "disabled")) {
+            HOOKS.clear(); installDispatcher();
+            try (Fixture fixture = new Fixture()) {
+                fixture.enableOnWorker();
+                com.nice.mm.host.homebar.ComposeHomeBar.useAppGraphics = true;
+                ResizeActivity activity = new ResizeActivity();
+                MainTabUI mainTab = sourceResizeHome(fixture, activity);
+                var original = renderer();
+                original.deferCloseUntilSignal = true;
+                int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
+                growSource(activity, mainTab, original);
+                Handler.drain();
+                check(!original.cleanupComplete(), "Lifecycle transition occurs while the old renderer still owns graphics");
+                switch (transition) {
+                    case "stopped" -> onMain(() -> fixture.application.stop(activity));
+                    case "destroyed" -> onMain(() -> { activity.destroyed = true; fixture.application.destroy(activity); });
+                    case "finishing" -> activity.finishing = true;
+                    case "disabled" -> fixture.disableOnMain();
+                    default -> throw new AssertionError(transition);
+                }
+                original.finishClose(); original.finishClose();
+                Handler.drain();
+                check(original.cleanupComplete() && original.view().getParent() == null
+                                && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created
+                                && used(fixture.services, "cacheBytes", OWNER) == 0
+                                && used(fixture.services, "cacheEntries", OWNER) == 0
+                                && fixture.errors.isEmpty() && Handler.pending() == 0,
+                        "Late cleanup releases graphics without remounting a " + transition + " Activity");
+                if (transition.equals("stopped")) {
+                    onMain(() -> fixture.application.start(activity));
+                    Handler.drain();
+                    check(com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created + 1
+                                    && renderer().callbacks.active() && renderer().graphics.checkSource(1080, 2400),
+                            "A stopped source waits for its next real STARTED event before rebuilding");
+                }
+                fixture.disableOnMain();
+                assertZero(fixture);
+            } finally { com.nice.mm.host.homebar.ComposeHomeBar.reset(); }
+        }
+    }
+
+    private static void sourceResizeChecks() throws Throwable {
+        sourceResizeRecreatesOnlyItsWindow();
+        sourceResizeWaitsForActualCleanup();
+        sourceResizeSurvivesPeerCleanupFailure();
+        sourceResizeBudgetRefusalDoesNotLoop();
+        sourceResizeHonorsLateLifecycleChanges();
+        System.out.println("PASS production source resize: deferred readmission, peer isolation, actual cleanup/backpressure, real capacity refusal without a loop, stopped/destroyed/finishing/disabled late completion and zero charges; renderer/platform bodies are explicit doubles");
+    }
+
     private static void syntheticIconLoaderChecks() throws Throwable {
         emptyIconRequestAdvancesPendingWindow();
         iconLoaderSerialLatestAndLateDelivery();
@@ -1931,6 +2176,7 @@ public final class HomeBarRuntimeChecks {
                 case "frost-window-handoff" -> transferredFrostOwnership();
                 case "cold-order" -> coldRegistrationOrder();
                 case "cold-started" -> coldStartedRecovery();
+                case "source-resize" -> sourceResizeChecks();
                 default -> throw new IllegalArgumentException("Unknown suite: " + args[0]);
             }
             return;
@@ -1940,6 +2186,7 @@ public final class HomeBarRuntimeChecks {
         fullImmersiveInstallation();
         coldRegistrationOrder();
         coldStartedRecovery();
+        sourceResizeChecks();
         renderingFailureRetiresOnlyItsWindow(false);
         renderingFailureRetiresOnlyItsWindow(true);
         recoveryAndMountFailures();

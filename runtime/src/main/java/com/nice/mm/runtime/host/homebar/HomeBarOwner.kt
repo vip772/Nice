@@ -262,6 +262,8 @@ class HomeBarOwner private constructor(
         private var attached = false
         private var positioning = false
         @Volatile private var retiring = false
+        private var recreateAfterCleanup = false
+        var hostStarted = true
         private var lastTap = 0L
         private var lastState: HomeBarUi.State? = null
         private var lastAppearance = appearance
@@ -280,6 +282,9 @@ class HomeBarOwner private constructor(
         private var draggingList: WeakReference<View>? = null
         override fun active() = this@HomeBarOwner.active() && !retiring
         fun needsCleanup() = retiring
+        fun resizeRecoveryActivity(): Activity? = activity?.takeIf {
+            recreateAfterCleanup && hostStarted && !it.isDestroyed && !it.isFinishing
+        }
         override fun cleanupReady() {
             try { queueCleanup() } catch (failure: Throwable) { context.report(failure) }
         }
@@ -428,13 +433,14 @@ class HomeBarOwner private constructor(
         override fun reserve(bytes: Long): AutoCloseable = renderResources.reserve(bytes)
         override fun failure(failure: Throwable) {
             if (!active()) return
-            // Renderer callbacks are local to this window, including graphics admission and
-            // composition failures. Invalidating the feature generation here also tears down a
-            // healthy peer and can immediately retry the same allocation under memory pressure.
-            // Unwind the current callback before disposal; retry only on a later host lifecycle.
+            // Renderer failures retire only this window. A larger source needs fresh viewport
+            // admission after disposal; real allocation/rendering failures await host lifecycle.
+            recreateAfterCleanup = failure is HomeBarUi.SourceViewportChanged
             retiring = true
             retirementPending = true
-            try { context.report(failure) } finally { queueCleanup() }
+            try {
+                if (!recreateAfterCleanup) context.report(failure)
+            } finally { queueCleanup() }
         }
         /** Only consumed motion from the current touch drag changes the bar, not layout replay/bounce. */
         fun scrollState(list: View, state: Int) {
@@ -633,15 +639,25 @@ class HomeBarOwner private constructor(
     private fun cleanOnMain() {
         requireMain()
         if (cleanupRunning) return
+        var first: Throwable? = null
+        val recoveries = ArrayList<Activity>(MAX_WINDOWS)
         cleanupRunning = true
         try {
-            var first: Throwable? = null
             val iterator = windows.entries.iterator()
             while (iterator.hasNext()) {
                 val session = iterator.next().value
                 if (!closed && !session.needsCleanup()) continue
-                try { if (session.close()) iterator.remove() }
-                catch (failure: Throwable) { if (first == null) first = failure else first.addSuppressed(failure) }
+                // close() clears activity on success. Retain a recovery target only for this
+                // pass; incomplete/failed disposal keeps the marker and its charged session.
+                val recovery = if (active()) session.resizeRecoveryActivity() else null
+                try {
+                    if (session.close()) {
+                        iterator.remove()
+                        if (recovery != null) recoveries += recovery
+                    }
+                } catch (failure: Throwable) {
+                    if (first == null) first = failure else first.addSuppressed(failure)
+                }
             }
             retirementPending = windows.values.any { it.needsCleanup() }
             if (closed) ledger.close()
@@ -651,10 +667,16 @@ class HomeBarOwner private constructor(
                 if (activeOwner === this) activeOwner = null
                 HostRecoverySignals.uiCleanupCompleted(cleanupToken)
             }
-            first?.let { throw it }
         } finally {
             cleanupRunning = false
         }
+        // Re-admission may fail its real quota and retire again; do not turn that into a
+        // resize loop. A peer's cleanup error must not skip a successfully released window.
+        for (activity in recoveries) if (active()) {
+            try { recover(activity) }
+            catch (failure: Throwable) { if (first == null) first = failure else first.addSuppressed(failure) }
+        }
+        first?.let { throw it }
     }
     override fun cleanupComplete() = complete && iconLoader.cleanupComplete() && !registered && !bootstrapPending && !refreshPending && !cleanupPending
     override fun onActivityCreated(activity: Activity, state: Bundle?) { }
@@ -663,7 +685,10 @@ class HomeBarOwner private constructor(
         retryRetiredWindows()
         safely {
             recover(activity)
-            windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.STARTED) }
+            windows.values.filter { it.activity === activity }.forEach {
+                it.hostStarted = true
+                it.ui?.lifecycle(HomeBarUi.STARTED)
+            }
         }
     }
     override fun onActivityResumed(activity: Activity) {
@@ -671,14 +696,27 @@ class HomeBarOwner private constructor(
         retryRetiredWindows()
         safely {
             recover(activity)
-            windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.RESUMED) }
+            windows.values.filter { it.activity === activity }.forEach {
+                it.hostStarted = true
+                it.ui?.lifecycle(HomeBarUi.RESUMED)
+            }
         }
     }
     override fun onActivityPaused(activity: Activity) {
-        if (active()) safely { windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.STARTED) } }
+        if (active()) safely {
+            windows.values.filter { it.activity === activity }.forEach {
+                it.hostStarted = true
+                it.ui?.lifecycle(HomeBarUi.STARTED)
+            }
+        }
     }
     override fun onActivityStopped(activity: Activity) {
-        if (active()) safely { windows.values.filter { it.activity === activity }.forEach { it.ui?.lifecycle(HomeBarUi.CREATED) } }
+        if (active()) safely {
+            windows.values.filter { it.activity === activity }.forEach {
+                it.hostStarted = false
+                it.ui?.lifecycle(HomeBarUi.CREATED)
+            }
+        }
     }
     override fun onActivityDestroyed(activity: Activity) {
         if (!onMain()) return
@@ -687,6 +725,7 @@ class HomeBarOwner private constructor(
         while (iterator.hasNext()) {
             val session = iterator.next().value
             if (session.activity === activity) try {
+                session.hostStarted = false
                 retirementPending = true
                 if (session.close()) iterator.remove()
             }

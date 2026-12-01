@@ -107,7 +107,7 @@ class RenderResources(private val callbacks: HomeBarUi.Callbacks) : AutoCloseabl
         if (width.toLong() * height <= sourcePixels) return true
         if (!capacityFailureReported) {
             capacityFailureReported = true
-            callbacks.failure(java.util.concurrent.RejectedExecutionException("Home bar source exceeds admitted viewport"))
+            callbacks.failure(HomeBarUi.SourceViewportChanged())
         }
         return false
     }

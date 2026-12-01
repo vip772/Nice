@@ -67,6 +67,8 @@ ComposeView 使用独立 LifecycleOwner、SavedStateRegistryOwner 和 ViewModelS
 
 功能不修改微信原生分页 adapter，也不清理或重建 MainTabUI 的逻辑 Fragment 表。关闭时恢复原生底栏子控件、角标和布局属性；窗口清理失败保留对象及计费并按恢复信号重试，不影响其他存活窗口。同步关闭过程合并其间的恢复回调；控制重试仅在 renderer、账本、预约及注册状态实际全部清理后通知，避免提前释放或重复排队。
 
+窗口采样超过首次准入的面积时，在 resize／record 之前停止采样并发送专用 `SourceViewportChanged` 信号；仅退役当前窗口，不当作一般渲染失败记录。旧渲染器及其预约真正释放后，宿主仍处于 STARTED／RESUMED 才按最新窗口边界重新准入；清理失败／异步等待保留原对象、标记和计费。等待期间 STOPPED 则释放后等待真实 STARTED／RESUMED 恢复，功能关闭或 Activity 销毁／结束时不重建。重新准入的真实预算拒绝仍上报并恢复原生，不在本轮自动重试，也不扩额。新附件只有一行异常类，未唯一证明设备事件来自此路径；本次修复与验证见[续修记录](evidence/message-menu-grid/inline-homebar-20261201/REVIEW.md)。
+
 ## 共存及资源边界
 
 删除动画强制 Hook 后，不再拦截 TabsAdapter.onTabClick(int) 或两个 pager setCurrentItem 重载，并删除两条已无消费者的反射定位。与四页沉浸继续共享 MainTabUI.a(int)、TabsAdapter.onPageSelected(int) 及 FrostedContentView 的 enabled getter／setter；与置顶分组共享 ConversationListView.onScroll。底栏外层、分组中层、沉浸内层，成功观察在宿主成功后执行；原生调用至多一次，异常继续传播。其他所有者及 observe／after／独占等入口不能绕过冲突检查。

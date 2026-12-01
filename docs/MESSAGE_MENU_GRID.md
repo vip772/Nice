@@ -1,6 +1,6 @@
 # 消息菜单扩展
 
-本轮从 pl 移植至「功能 → 聊天功能 → 消息菜单扩展」，保持 Nice 1.0.135（144）。源码接入和定向本地验证已完成；真实微信显示、滚动、点击及长期性能仍待验收。完整项目、SDK/Compose 和最终交付状态见[审查记录](evidence/message-menu-grid/REVIEW.md)。
+从 pl 移植至「功能 → 聊天功能 → 消息菜单扩展」，保持 Nice 1.0.135（144）。用户已确认此前移植版验收成功；本次将两项参数改为功能页内直接下拉，新布局仍待实机验收。原移植证据见[审查记录](evidence/message-menu-grid/REVIEW.md)，本次变更与底栏窗口恢复修复见[续修记录](evidence/message-menu-grid/inline-homebar-20261201/REVIEW.md)。
 
 ## 来源与保留范围
 
@@ -14,7 +14,7 @@
 
 ## Nice 页面与备份
 
-[设置页](../app/src/main/java/com/nice/mm/ui/MessageMenuGridPage.kt)复用 Nice `Page`、`MaterialTheme` 和 `PaymentSwitchRow`。两项参数保留三级选择页，使用统一 `PaymentChoiceRow` 下拉；返回先回本功能，再回聊天分类。分类入口和参数入口沿同类 52dp 最小高度、16dp 水平边距；开关／下拉尺寸沿共享组件，不嵌套纵向滚动。
+[设置页](../app/src/main/java/com/nice/mm/ui/MessageMenuGridPage.kt)复用 Nice `Page`、`MaterialTheme` 和 `PaymentSwitchRow`。开启后在当前功能页直接显示「横向图标数量」和「竖向最多排数」两项统一 `PaymentChoiceRow` 下拉，选择后通过 `SettingsModel.update` 即时保存，忙碌时禁用；两行不再导航到参数子页。旧参数路由保留兼容，旧路由选择后返回本功能；功能页返回聊天分类。条目尺寸和边距沿共享组件，不嵌套纵向滚动。
 
 [三个持久字段](../core/src/main/java/com/nice/mm/core/feature/MessageMenuGridSettings.java)全部进入统一 `ConfigSchema`，并声明 `BackupPolicy.INCLUDE`：
 

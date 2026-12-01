@@ -151,6 +151,16 @@ def static_checks():
     ui = ROOT / 'app/src/main/java/com/nice/mm/ui'
     page = (ui / 'MessageMenuGridPage.kt').read_text()
     assert 'PaymentSwitchRow' in page and page.count('PaymentChoiceRow') >= 2, 'Use existing Nice switch/choice rows'
+    inline = page.split('if (enabled) {', 1)[1]
+    assert inline.count('PaymentChoiceRow(') == 2 and 'navigate(' not in inline, 'Show both dropdowns directly on the enabled feature page'
+    assert 'MessageMenuSettingRow' not in page, 'Do not reopen separate parameter pages from the feature page'
+    for title, key, minimum, choices, labels in (
+            ('横向图标数量', 'COLUMNS', 5, 'messageMenuColumnChoices', '"5个", "6个", "7个", "8个"'),
+            ('竖向最多排数', 'MAX_ROWS', 3, 'messageMenuRowChoices', '"3排", "4排", "5排"')):
+        assert f'private val {choices} = listOf({labels})' in page, 'Retain the exact source choice ranges and order'
+        assert f'PaymentChoiceRow("{title}", model.value(S.{key}) - {minimum}, {choices}, !model.busy)' in inline, 'Map the current value to the Nice dropdown and disable it while busy'
+        assert f'model.update(S.{key}, it + {minimum})' in inline, 'Save dropdown selections immediately through SettingsModel'
+    assert 'MessageMenuGridNavigation.COLUMNS ->' in page and 'MessageMenuGridNavigation.ROWS ->' in page, 'Keep the existing parameter routes compatible'
     assert 'MaterialTheme' in page and 'verticalScroll' not in page and 'LazyColumn' not in page, 'Keep the shared Nice Page scroll owner'
     assert 'MessageMenuGridSettings' in (ui / 'FeatureScreens.kt').read_text(), 'Real chat-category and page route required'
     assert 'MessageMenuGridNavigation.parent(featureRoute)' in (ui / 'NiceApp.kt').read_text() and 'S.ROUTE -> Categories.CHAT.route' in page, 'Back navigation must return from choices to the feature, then to chat category'

@@ -91,6 +91,12 @@ public interface HomeBarUi extends DeferredCleanup {
         default void cleanupReady() { }
     }
 
+    /** The source outgrew its admitted viewport; re-admit only after the old renderer is released. */
+    final class SourceViewportChanged extends java.util.concurrent.RejectedExecutionException {
+        private static final long serialVersionUID = 1L;
+        public SourceViewportChanged() { super("Home bar source viewport changed"); }
+    }
+
     /** Retire this window after its current draw, without an automatic reinstall loop. */
     final class RenderingFailure extends RuntimeException {
         private static final long serialVersionUID = 1L;

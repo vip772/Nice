@@ -30,6 +30,11 @@ public final class HomeBarAppResourceChecks {
     @FunctionalInterface private interface Action { void run() throws Exception; }
 
     public static void main(String[] args) throws Exception {
+        if (args.length == 1) {
+            if (!args[0].equals("source-resize")) throw new IllegalArgumentException("Unknown suite: " + args[0]);
+            sourceResizeRequiresReadmission();
+            return;
+        }
         check(BUDGET.cacheBytes() == 136 * MIB, "graphics byte partition stays 136 MiB");
         // Optional override supplies a real old-32 negative run through this same production allocator.
         long entryLimit = Long.getLong("nice.homebar.app.entryLimit", BUDGET.cacheEntries());
@@ -38,6 +43,7 @@ public final class HomeBarAppResourceChecks {
         partialIconFailureReleasesEarlierBitmaps();
         largeViewportRefusesBeforeAllocation();
         coldWindowAdmission();
+        sourceResizeRequiresReadmission();
         legacyAndMultiWindowAdmission();
         configureDoesNotChargeAgain();
         System.out.println("PASS actual app RenderResources + HomeBarRenderResources/ResourceBudget: "
@@ -227,6 +233,42 @@ public final class HomeBarAppResourceChecks {
         }
         check(!renderer.checkSource(1, 1), "closed renderer rejects late source work");
         harness.empty("configuration reuse and late-source refusal");
+    }
+
+    /** A valid larger window needs a new complete reservation, after the old renderer really closes. */
+    private static void sourceResizeRequiresReadmission() throws Exception {
+        Harness harness = new Harness(BUDGET.cacheBytes(), BUDGET.cacheEntries());
+        RenderResources original = harness.renderer(), replacement = harness.renderer();
+        try {
+            harness.activity.metrics.bounds = new Rect(0, 0, 720, 1560);
+            View source = viewport(720, 1560, 3.75f);
+            original.ensureGraphics(source, harness.activity, 4);
+            long admitted = harness.bytes.used();
+            check(admitted > 0 && harness.entries.used() == 1 && harness.central.outstanding() == 1,
+                    "Split window owns its actual graphics estimate before enlargement");
+            harness.activity.metrics.bounds = new Rect(0, 0, 1440, 3120);
+            source.layout(0, 0, 1440, 3120);
+            check(!original.checkSource(1440, 3120) && !original.checkSource(1440, 3120)
+                            && harness.failures.size() == 1
+                            && harness.failures.get(0) instanceof RejectedExecutionException
+                            && harness.failures.get(0).getClass().getSimpleName().equals("SourceViewportChanged"),
+                    "A legitimate larger viewport emits one typed readmission signal before recording");
+            original.ensureGraphics(source, harness.activity, 4);
+            check(harness.bytes.used() == admitted && harness.entries.used() == 1
+                            && harness.central.outstanding() == 1 && harness.failures.size() == 1,
+                    "Resize neither releases the old graphics early nor silently grows its reservation");
+            original.close();
+            harness.empty("completed old-renderer close before readmission");
+            replacement.ensureGraphics(source, harness.activity, 4);
+            check(replacement.checkSource(1440, 3120) && harness.bytes.used() > admitted
+                            && harness.bytes.used() <= BUDGET.cacheBytes() && harness.entries.used() == 1
+                            && harness.central.outstanding() == 1 && harness.failures.size() == 1,
+                    "A fresh renderer admits the real full window inside the unchanged 136 MiB partition");
+        } finally {
+            original.close(); replacement.close(); harness.close();
+        }
+        harness.empty("source resize readmission");
+        System.out.println("PASS actual app source resize: one typed signal, old graphics retained until close, fresh full-window admission and zero charge; platform dimensions are explicit doubles");
     }
 
     private static void legacyAndMultiWindowAdmission() throws Exception {
