@@ -11,6 +11,14 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            MessageMenuGridSettings.ID, MessageMenuGridSettings.TITLE,
+            "聊天功能 消息菜单扩展 长按消息 菜单布局 横向图标数量 竖向最多排数 菜单列数 滚动菜单",
+            MessageMenuGridSettings.ROUTE, MessageMenuGridSettings.ENABLED, MessageMenuGridSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 8,
+            // Three exclusive targets plus one shared menu-create subscription and one runtime owner.
+            // One main-thread cleanup slot; no worker. Four 64 KiB reservations retain active frames
+            // and restoration debt through deferred cleanup.
+            new FeatureBudget(3, 5, 1, 0, 1, 4, 256 * 1024, 0, 0, 0)), new FeatureDefinition(
             MeEntryVisibilitySettings.ID, MeEntryVisibilitySettings.TITLE,
             "美化功能 隐藏条目 我页面 收藏 朋友圈 作品 小店与卡包 表情 主页电脑登录 电脑登录状态 输入框语音图标 麦克风",
             MeEntryVisibilitySettings.ROUTE, MeEntryVisibilitySettings.FAVORITE, MeEntryVisibilitySettings.ALL_SETTINGS,

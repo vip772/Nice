@@ -126,6 +126,9 @@ public final class FeatureRegistry implements AutoCloseable {
             return Objects.equals(next.get(FloatingHomeBarSettings.ENABLED.id()), previous.get(FloatingHomeBarSettings.ENABLED.id()));
         if (ChatTimeStyleSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(ChatTimeStyleSettings.ENABLED.id()), previous.get(ChatTimeStyleSettings.ENABLED.id()));
+        if (MessageMenuGridSettings.ID.equals(definition.id()))
+            // Geometry changes apply to the next native menu through the current runtime owner.
+            return Objects.equals(next.get(MessageMenuGridSettings.ENABLED.id()), previous.get(MessageMenuGridSettings.ENABLED.id()));
         if (MemberTitleSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(MemberTitleSettings.ENABLED.id()), previous.get(MemberTitleSettings.ENABLED.id()));
         if (PinnedGroupSettings.ID.equals(definition.id()))

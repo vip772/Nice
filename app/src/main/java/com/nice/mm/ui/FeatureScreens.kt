@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.HomeTextColorSettings
 import com.nice.mm.core.feature.MessageTextColorSettings
+import com.nice.mm.core.feature.MessageMenuGridSettings
 import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MemberTitleSettings
@@ -52,6 +53,10 @@ internal object FeatureScreens {
         }
         if (route == com.nice.mm.core.feature.EditMessageSettings.ROUTE) {
             EditMessagePage(model)
+            return
+        }
+        if (MessageMenuGridNavigation.owns(route)) {
+            MessageMenuGridPage(model, route, navigate)
             return
         }
         if (route == ChatTimeStyleSettings.ROUTE || route == ChatTimeStyleSettings.ROUTE + "/format") {
@@ -226,6 +231,12 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
             } else if (category == Categories.CHAT) {
+                OutlinedCard(onClick = { navigate(MessageMenuGridSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                        Text(MessageMenuGridSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 listOf(MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
                     ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     com.nice.mm.core.feature.InputHintSettings.ROUTE to com.nice.mm.core.feature.InputHintSettings.TITLE,

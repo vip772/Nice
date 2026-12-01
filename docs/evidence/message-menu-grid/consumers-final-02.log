@@ -1,0 +1,41 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+RUN forward/ConversationAnalysisMenuChecks
+PASS actual analysis installer and N-forward: both enable/close orders, inherited message fields/wrapper, native once, independent survivor, queued-close guard and 80 reopen cycles; platform/database doubles, no ART/UI acceptance
+RUN forward/ChatBindingChecks
+PASS exact item/full bindings, both enable/close orders, stable nesting, single native execution and 160 reopen cycles
+PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry
+PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation
+PASS message text colour exact full binding, details coexistence, both close orders and 20 reopen cycles
+PASS production success-only text-colour subscription with details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue
+RUN forward/ForwardSharedChecks
+PASS all three shared forward targets, both install/close orders, 240 reopen cycles, fixed argument visibility/nesting, short circuit, native/pre/post exceptions and cross-entry conflict
+PASS actual PluginMenus plus forward installers, real PluginOwner/BeanShell callbacks, both enable/close orders, native menu/click once and surviving feature behavior
+PASS edit-message/forward shared context-menu targets, both registration and close orders, one native call and survivor behavior
+RUN forward/ForwardOwnershipChecks
+PASS actual editor launch: all media handed off, disable retains, Activity terminal releases, launch/closed/capacity failures roll back atomically
+PASS fold listeners: main-thread restoration, immediate model release, dispatch/setter failure retains ownership, isolated retry, no overwrite of another owner
+RUN forward/ForwardCombinationChecks
+PASS nine-feature production installer graph: 115 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+RUN chatrecord/ChatRecordChecks
+PASS 20 real input-installer cold waits/recovery/statistics-off cycles, zero resource residue; ordinary identity failure remains visible
+PASS real input installer/template/statistics/bulk/native-write protection
+PASS seven variable colors, 20 color-only reloads, resume recovery and original-hint cleanup; JVM spans, not native pixels
+PASS native/fallback edit, prefix, first-original restore, quote/transfer and capacity refusal
+PASS actual edit menu ordering, item identity and native cleanup
+PASS 80 paired cycles, both enable/disable orders and managed resource release
+PASS 13 physical install failure points, exact handles/journal bounds, failed-unhook accounting and retry
+PASS all four direct Footer and three direct menu peer adapter contracts, both orders; peer business bodies are doubles
+PASS actual RuntimeFeatures/config bindings, account refresh, 20 statistics-on cycles, in-flight close/accounting/late isolation
+PASS 65536 exact contributions, overflow no partial publish and retry recovery
+PASS editor save/restore -> shared WCDB -> input statistics; native write/SQL bodies are explicit doubles
+PASS chat record production checks: 24229 assertions; platform/host/SQL are doubles
+RUN chatrecord/EditMessageRepairChecks
+PASS edit boundary: in-flight-close
+PASS edit repair checks; native/SQL/observer bodies are doubles, XML uses independent parser; assertions=61
+PASS seven affected consumer suites using current production SDK classes; explicit host/platform doubles
+Grid-specific ordering and lifecycle are independently covered by the menugrid sharing/runtime suites; not ART/UI acceptance

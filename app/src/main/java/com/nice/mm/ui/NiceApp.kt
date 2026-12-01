@@ -33,7 +33,9 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
         val pinnedParent = PinnedGroupNavigation.parent(featureRoute)
         val avatarParent = CustomAvatarNavigation.parent(featureRoute)
         val notificationParent = CustomNotificationNavigation.parent(featureRoute)
+        val messageMenuParent = MessageMenuGridNavigation.parent(featureRoute)
         featureRoute = when {
+            messageMenuParent != null -> messageMenuParent
             notificationParent != null -> notificationParent
             featureRoute == com.nice.mm.core.feature.RoundAvatarSettings.ROUTE -> com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE
             avatarParent != null -> avatarParent

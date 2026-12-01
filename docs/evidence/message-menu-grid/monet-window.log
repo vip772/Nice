@@ -1,0 +1,20 @@
+Production sources: working tree
+PASS window repair: startup window retains native colors
+PASS window repair: Kinda native host and protected web content
+PASS window repair: Kinda native bank selection
+PASS window repair: Kinda native profession selection
+PASS window repair: menu patch light native resources
+PASS window repair: menu patch dark native resources
+PASS window repair: menu repeated enable, dismiss, close and native replacement
+PASS window repair: MallIndexUIv2 header follows light palette
+PASS window repair: MallIndexUIv2 header follows dark palette
+Window probe [resume]: decor=Application/fff5f4fe middle=ContextWrapper/fffaf9ff childBg=fffaf9ff,fffaf9ff,fffaf9ff; hooks=57 errors=0
+PASS window repair: application decor after Activity resume
+Window probe [bootstrap]: decor=ContextWrapper/fff5f4fe middle=Application/fffaf9ff childBg=fffaf9ff,fffaf9ff,fffaf9ff; hooks=57 errors=0
+PASS window repair: wrapped application decor at Launcher bootstrap
+PASS window repair: native WebView chrome with protected XWeb content
+PASS window repair: mixed context descendants and foreign boundaries
+PASS window repair: four same-Activity fragment attachments
+PASS window repair: cached tabs use the successful selection signal
+PASS window repair: destroy and closed-generation callbacks
+PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified

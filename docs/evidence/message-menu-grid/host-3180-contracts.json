@@ -1,0 +1,3290 @@
+{
+  "scope": "Exact retained WeChat 3180 declarations and instruction events; no host execution",
+  "source_reference": "pl/dev@678d1bf887926c077eceacdd17f0989f3bd402dc message-menu extension; source repository is read-only",
+  "decoder": "Instruction-boundary-aware standard DEX decoder; not JADX or Smali output",
+  "inputs": [
+    {
+      "path": "/tmp/wechat8078_dex/classes8.dex",
+      "bytes": 11449548,
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+    },
+    {
+      "path": "/tmp/wechat8078_dex/classes12.dex",
+      "bytes": 12657288,
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+    },
+    {
+      "path": "/tmp/wechat8078_dex/classes10.dex",
+      "bytes": 10685420,
+      "sha256": "81159c39bf58dec7af999e73765848b5f964148b0f5ab0b483566f4784e155b5"
+    }
+  ],
+  "contracts": {
+    "native_rows": [
+      {
+        "id": "0x7f0a48cf",
+        "constant_offset": 631,
+        "lookup_offset": 634,
+        "cast_offset": 638,
+        "lookup_root_register": 4,
+        "row_register": 6,
+        "cast_type": "Landroid/widget/LinearLayout;"
+      },
+      {
+        "id": "0x7f0a48d2",
+        "constant_offset": 640,
+        "lookup_offset": 643,
+        "cast_offset": 647,
+        "lookup_root_register": 4,
+        "row_register": 8,
+        "cast_type": "Landroid/widget/LinearLayout;"
+      },
+      {
+        "id": "0x7f0a48d1",
+        "constant_offset": 649,
+        "lookup_offset": 652,
+        "cast_offset": 656,
+        "lookup_root_register": 4,
+        "row_register": 10,
+        "cast_type": "Landroid/widget/LinearLayout;"
+      }
+    ],
+    "grid_bytecode_order": [
+      {
+        "step": "native menu-create interface call",
+        "code_unit_offset": 126,
+        "target": "Lkj5/p4;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V"
+      },
+      {
+        "step": "native menu root inflation",
+        "code_unit_offset": 619,
+        "target": "Landroid/view/View;->inflate(Landroid/content/Context;ILandroid/view/ViewGroup;)Landroid/view/View;"
+      },
+      {
+        "step": "native indexed click listener construction",
+        "code_unit_offset": 1282,
+        "target": "Leu5/l0;-><init>(Leu5/s0;I)V"
+      },
+      {
+        "step": "native item binding callback inside loop",
+        "code_unit_offset": 1304,
+        "target": "Lkj5/t4;->a(Landroid/view/View;ILandroid/view/MenuItem;)V"
+      },
+      {
+        "step": "m popup content assignment after loop",
+        "code_unit_offset": 1372,
+        "target": "Lkj5/f5;->setContentView(Landroid/view/View;)V"
+      },
+      {
+        "step": "native measurement inside F branch",
+        "code_unit_offset": 1394,
+        "target": "Landroid/view/View;->measure(II)V"
+      },
+      {
+        "step": "native measurement after F branch",
+        "code_unit_offset": 1533,
+        "target": "Landroid/view/View;->measure(II)V"
+      },
+      {
+        "step": "m popup absolute position show",
+        "code_unit_offset": 1700,
+        "target": "Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V"
+      }
+    ],
+    "F_branch": {
+      "field_read_offset": 1375,
+      "if_eqz_offset": 1377,
+      "zero_target": 1524,
+      "note": "F=false skips offsets 1379..1523; measurement at 1533 remains after the branch."
+    },
+    "xml_hierarchy_reverified": false,
+    "xml_boundary": "Same parent, parent orientation and child order remain source/runtime checks; XML files are not present in the read-only source checkout."
+  },
+  "limits": [
+    "Instruction offsets describe bytecode order, not an executed branch trace.",
+    "No APK manifest/version certificate/full fingerprint revalidation was performed.",
+    "Resource IDs, casts and lookup calls do not prove XML parent/child hierarchy or orientation.",
+    "No ART/API102 install, real window layout, click or long-term performance acceptance."
+  ],
+  "classes": [
+    {
+      "class": "Leu5/s0;",
+      "flags": 1,
+      "super": "Ljava/lang/Object;",
+      "interfaces": [
+        "Landroid/widget/PopupWindow$OnDismissListener;",
+        "Landroid/widget/AdapterView$OnItemClickListener;",
+        "Landroid/view/View$OnKeyListener;"
+      ],
+      "fields": [
+        {
+          "owner": "Leu5/s0;",
+          "name": "F",
+          "type": "Z",
+          "flags": 1
+        },
+        {
+          "owner": "Leu5/s0;",
+          "name": "f",
+          "type": "Landroid/view/View;",
+          "flags": 1
+        },
+        {
+          "owner": "Leu5/s0;",
+          "name": "m",
+          "type": "Lkj5/f5;",
+          "flags": 1
+        },
+        {
+          "owner": "Leu5/s0;",
+          "name": "t",
+          "type": "Lkj5/t4;",
+          "flags": 1
+        },
+        {
+          "owner": "Leu5/s0;",
+          "name": "w",
+          "type": "Lkj5/p4;",
+          "flags": 1
+        },
+        {
+          "owner": "Leu5/s0;",
+          "name": "x",
+          "type": "Lkj5/i4;",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "descriptor": "Leu5/s0;->p(II)Z",
+          "flags": 17,
+          "code_offset": 5873736,
+          "body": {
+            "registers": 31,
+            "incoming_words": 3,
+            "try_items": 0,
+            "code_units": 2815,
+            "complete_instruction_boundaries": true,
+            "total_invokes": 385,
+            "events": [
+              {
+                "code_unit_offset": 0,
+                "opcode": "0x8",
+                "raw_code_units": [
+                  "0008",
+                  "001c"
+                ],
+                "kind": "move",
+                "register": 0,
+                "source_register": 28
+              },
+              {
+                "code_unit_offset": 2,
+                "opcode": "0x2",
+                "raw_code_units": [
+                  "0102",
+                  "001d"
+                ],
+                "kind": "move",
+                "register": 1,
+                "source_register": 29
+              },
+              {
+                "code_unit_offset": 4,
+                "opcode": "0x2",
+                "raw_code_units": [
+                  "0202",
+                  "001e"
+                ],
+                "kind": "move",
+                "register": 2,
+                "source_register": 30
+              },
+              {
+                "code_unit_offset": 6,
+                "opcode": "0x74",
+                "raw_code_units": [
+                  "0174",
+                  "9774",
+                  "001c"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual/range",
+                "target": "Leu5/s0;->e()Z",
+                "registers": [
+                  28
+                ]
+              },
+              {
+                "code_unit_offset": 9,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "030a"
+                ],
+                "kind": "move_result",
+                "register": 3
+              },
+              {
+                "code_unit_offset": 10,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0412"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 4
+              },
+              {
+                "code_unit_offset": 11,
+                "opcode": "0x39",
+                "raw_code_units": [
+                  "0339",
+                  "0af2"
+                ],
+                "kind": "control_flow",
+                "branch_target": 2813
+              },
+              {
+                "code_unit_offset": 13,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0354",
+                  "5e14"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "i",
+                  "type": "Lkj5/f5;"
+                },
+                "register": 3,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 15,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0338",
+                  "000a"
+                ],
+                "kind": "control_flow",
+                "branch_target": 25
+              },
+              {
+                "code_unit_offset": 17,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "083c",
+                  "0003"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/widget/PopupWindow;->isShowing()Z",
+                "registers": [
+                  3
+                ]
+              },
+              {
+                "code_unit_offset": 118,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0654",
+                  "5e20"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "w",
+                  "type": "Lkj5/p4;"
+                },
+                "register": 6,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 120,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0638",
+                  "000a"
+                ],
+                "kind": "control_flow",
+                "branch_target": 130
+              },
+              {
+                "code_unit_offset": 122,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0a54",
+                  "5e21"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "x",
+                  "type": "Lkj5/i4;"
+                },
+                "register": 10,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 124,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0b54",
+                  "5e11"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "f",
+                  "type": "Landroid/view/View;"
+                },
+                "register": 11,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 126,
+                "opcode": "0x72",
+                "raw_code_units": [
+                  "4072",
+                  "b293",
+                  "9ba6"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-interface",
+                "target": "Lkj5/p4;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+                "registers": [
+                  6,
+                  10,
+                  11,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 129,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "0c28"
+                ],
+                "kind": "control_flow",
+                "branch_target": 141
+              },
+              {
+                "code_unit_offset": 130,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0654",
+                  "5e1c"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "s",
+                  "type": "Landroid/view/View$OnCreateContextMenuListener;"
+                },
+                "register": 6,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 132,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0638",
+                  "0009"
+                ],
+                "kind": "control_flow",
+                "branch_target": 141
+              },
+              {
+                "code_unit_offset": 134,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0a54",
+                  "5e21"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "x",
+                  "type": "Lkj5/i4;"
+                },
+                "register": 10,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 136,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0b54",
+                  "5e11"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "f",
+                  "type": "Landroid/view/View;"
+                },
+                "register": 11,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 138,
+                "opcode": "0x72",
+                "raw_code_units": [
+                  "4072",
+                  "0632",
+                  "9ba6"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-interface",
+                "target": "Landroid/view/View$OnCreateContextMenuListener;->onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+                "registers": [
+                  6,
+                  10,
+                  11,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 527,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "b1e4",
+                  "0065"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Lkj5/f5;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  5,
+                  6
+                ]
+              },
+              {
+                "code_unit_offset": 548,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "526e",
+                  "084d",
+                  "1453"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V",
+                "registers": [
+                  3,
+                  5,
+                  4,
+                  1,
+                  2
+                ]
+              },
+              {
+                "code_unit_offset": 615,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0414",
+                  "1214",
+                  "7f0e"
+                ],
+                "kind": "constant",
+                "value": 2131628564,
+                "hex_value": "0x7f0e1214",
+                "register": 4
+              },
+              {
+                "code_unit_offset": 618,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0512"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 619,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "3071",
+                  "067f",
+                  "0543"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Landroid/view/View;->inflate(Landroid/content/Context;ILandroid/view/ViewGroup;)Landroid/view/View;",
+                "registers": [
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 622,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "040c"
+                ],
+                "kind": "move_result",
+                "register": 4
+              },
+              {
+                "code_unit_offset": 623,
+                "opcode": "0x22",
+                "raw_code_units": [
+                  "0522",
+                  "02a2"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/LinearLayout$LayoutParams;",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 625,
+                "opcode": "0x70",
+                "raw_code_units": [
+                  "3070",
+                  "0813",
+                  "0cc5"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-direct",
+                "target": "Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V",
+                "registers": [
+                  5,
+                  12,
+                  12
+                ]
+              },
+              {
+                "code_unit_offset": 628,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06c4",
+                  "0054"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V",
+                "registers": [
+                  4,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 631,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0514",
+                  "48cf",
+                  "7f0a"
+                ],
+                "kind": "constant",
+                "value": 2131380431,
+                "hex_value": "0x7f0a48cf",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 634,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "0647",
+                  "0054"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+                "registers": [
+                  4,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 637,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "060c"
+                ],
+                "kind": "move_result",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 638,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "061f",
+                  "02a3"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/LinearLayout;",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 640,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0714",
+                  "48d2",
+                  "7f0a"
+                ],
+                "kind": "constant",
+                "value": 2131380434,
+                "hex_value": "0x7f0a48d2",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 643,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "0647",
+                  "0074"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+                "registers": [
+                  4,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 646,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "080c"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 647,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "081f",
+                  "02a3"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/LinearLayout;",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 649,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0a14",
+                  "48d1",
+                  "7f0a"
+                ],
+                "kind": "constant",
+                "value": 2131380433,
+                "hex_value": "0x7f0a48d1",
+                "register": 10
+              },
+              {
+                "code_unit_offset": 652,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "0647",
+                  "00a4"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+                "registers": [
+                  4,
+                  10
+                ]
+              },
+              {
+                "code_unit_offset": 655,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "0a0c"
+                ],
+                "kind": "move_result",
+                "register": 10
+              },
+              {
+                "code_unit_offset": 656,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "0a1f",
+                  "02a3"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/LinearLayout;",
+                "register": 10
+              },
+              {
+                "code_unit_offset": 1076,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0754",
+                  "5e21"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "x",
+                  "type": "Lkj5/i4;"
+                },
+                "register": 7,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1078,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "b231",
+                  "0007"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Lkj5/i4;->size()I",
+                "registers": [
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1081,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "070a"
+                ],
+                "kind": "move_result",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1082,
+                "opcode": "0x35",
+                "raw_code_units": [
+                  "7535",
+                  "0120"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1370
+              },
+              {
+                "code_unit_offset": 1084,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0754",
+                  "5e0a"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "V",
+                  "type": "Leu5/o0;"
+                },
+                "register": 7,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1086,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0738",
+                  "0013"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1105
+              },
+              {
+                "code_unit_offset": 1088,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0954",
+                  "5e21"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "x",
+                  "type": "Lkj5/i4;"
+                },
+                "register": 9,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1090,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "9954",
+                  "746c"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Lkj5/i4;",
+                  "name": "d",
+                  "type": "Ljava/util/List;"
+                },
+                "register": 9,
+                "instance_register": 9
+              },
+              {
+                "code_unit_offset": 1092,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "091f",
+                  "3958"
+                ],
+                "kind": "type",
+                "target": "Ljava/util/ArrayList;",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1094,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "ab8b",
+                  "0059"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Ljava/util/ArrayList;->get(I)Ljava/lang/Object;",
+                "registers": [
+                  9,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1097,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "090c"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1098,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "091f",
+                  "0223"
+                ],
+                "kind": "type",
+                "target": "Landroid/view/MenuItem;",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1100,
+                "opcode": "0x72",
+                "raw_code_units": [
+                  "3072",
+                  "975e",
+                  "0937"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-interface",
+                "target": "Leu5/o0;->a(Landroid/content/Context;Landroid/view/MenuItem;)Landroid/view/View;",
+                "registers": [
+                  7,
+                  3,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1103,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "070c"
+                ],
+                "kind": "move_result",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1104,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "0228"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1106
+              },
+              {
+                "code_unit_offset": 1105,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0712"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1106,
+                "opcode": "0x39",
+                "raw_code_units": [
+                  "0739",
+                  "009b"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1261
+              },
+              {
+                "code_unit_offset": 1108,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0714",
+                  "17b4",
+                  "7f0e"
+                ],
+                "kind": "constant",
+                "value": 2131630004,
+                "hex_value": "0x7f0e17b4",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1111,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0912"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1112,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "3071",
+                  "067f",
+                  "0973"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Landroid/view/View;->inflate(Landroid/content/Context;ILandroid/view/ViewGroup;)Landroid/view/View;",
+                "registers": [
+                  3,
+                  7,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1115,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "070c"
+                ],
+                "kind": "move_result",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1116,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0914",
+                  "38f8",
+                  "7f0a"
+                ],
+                "kind": "constant",
+                "value": 2131376376,
+                "hex_value": "0x7f0a38f8",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1280,
+                "opcode": "0x22",
+                "raw_code_units": [
+                  "0b22",
+                  "308d"
+                ],
+                "kind": "type",
+                "target": "Leu5/l0;",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1282,
+                "opcode": "0x70",
+                "raw_code_units": [
+                  "3070",
+                  "9753",
+                  "050b"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-direct",
+                "target": "Leu5/l0;-><init>(Leu5/s0;I)V",
+                "registers": [
+                  11,
+                  0,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1285,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06ca",
+                  "00b7"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V",
+                "registers": [
+                  7,
+                  11
+                ]
+              },
+              {
+                "code_unit_offset": 1288,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0b54",
+                  "5e1d"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "t",
+                  "type": "Lkj5/t4;"
+                },
+                "register": 11,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1290,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0b38",
+                  "0011"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1307
+              },
+              {
+                "code_unit_offset": 1292,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0c54",
+                  "5e21"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "x",
+                  "type": "Lkj5/i4;"
+                },
+                "register": 12,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1294,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "cc54",
+                  "746c"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Lkj5/i4;",
+                  "name": "d",
+                  "type": "Ljava/util/List;"
+                },
+                "register": 12,
+                "instance_register": 12
+              },
+              {
+                "code_unit_offset": 1296,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "0c1f",
+                  "3958"
+                ],
+                "kind": "type",
+                "target": "Ljava/util/ArrayList;",
+                "register": 12
+              },
+              {
+                "code_unit_offset": 1298,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "ab8b",
+                  "005c"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Ljava/util/ArrayList;->get(I)Ljava/lang/Object;",
+                "registers": [
+                  12,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1301,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "0c0c"
+                ],
+                "kind": "move_result",
+                "register": 12
+              },
+              {
+                "code_unit_offset": 1302,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "0c1f",
+                  "0223"
+                ],
+                "kind": "type",
+                "target": "Landroid/view/MenuItem;",
+                "register": 12
+              },
+              {
+                "code_unit_offset": 1304,
+                "opcode": "0x72",
+                "raw_code_units": [
+                  "4072",
+                  "b2b8",
+                  "c57b"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-interface",
+                "target": "Lkj5/t4;->a(Landroid/view/View;ILandroid/view/MenuItem;)V",
+                "registers": [
+                  11,
+                  7,
+                  5,
+                  12
+                ]
+              },
+              {
+                "code_unit_offset": 1307,
+                "opcode": "0x55",
+                "raw_code_units": [
+                  "9b55",
+                  "7474"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Lkj5/j4;",
+                  "name": "E",
+                  "type": "Z"
+                },
+                "register": 11,
+                "instance_register": 9
+              },
+              {
+                "code_unit_offset": 1309,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0b38",
+                  "000d"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1322
+              },
+              {
+                "code_unit_offset": 1311,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "000a"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  10
+                ]
+              },
+              {
+                "code_unit_offset": 1314,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1315,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "5b12"
+                ],
+                "kind": "constant",
+                "value": 5,
+                "hex_value": "0x5",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1316,
+                "opcode": "0x35",
+                "raw_code_units": [
+                  "b935",
+                  "0032"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1318,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06fb",
+                  "007a"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->addView(Landroid/view/View;)V",
+                "registers": [
+                  10,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1321,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "2d28"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1322,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "5b12"
+                ],
+                "kind": "constant",
+                "value": 5,
+                "hex_value": "0x5",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1323,
+                "opcode": "0x55",
+                "raw_code_units": [
+                  "9955",
+                  "7473"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Lkj5/j4;",
+                  "name": "D",
+                  "type": "Z"
+                },
+                "register": 9,
+                "instance_register": 9
+              },
+              {
+                "code_unit_offset": 1325,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0938",
+                  "000c"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1337
+              },
+              {
+                "code_unit_offset": 1327,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "0008"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1330,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1331,
+                "opcode": "0x35",
+                "raw_code_units": [
+                  "b935",
+                  "0023"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1333,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06fb",
+                  "0078"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->addView(Landroid/view/View;)V",
+                "registers": [
+                  8,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1336,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "1e28"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1337,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "0006"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  6
+                ]
+              },
+              {
+                "code_unit_offset": 1340,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1341,
+                "opcode": "0x35",
+                "raw_code_units": [
+                  "b935",
+                  "0006"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1347
+              },
+              {
+                "code_unit_offset": 1343,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06fb",
+                  "0076"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->addView(Landroid/view/View;)V",
+                "registers": [
+                  6,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1346,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "1428"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1347,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "0008"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1350,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1351,
+                "opcode": "0x35",
+                "raw_code_units": [
+                  "b935",
+                  "0006"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1357
+              },
+              {
+                "code_unit_offset": 1353,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06fb",
+                  "0078"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->addView(Landroid/view/View;)V",
+                "registers": [
+                  8,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1356,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "0a28"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1357,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "000a"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  10
+                ]
+              },
+              {
+                "code_unit_offset": 1360,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1361,
+                "opcode": "0x35",
+                "raw_code_units": [
+                  "b935",
+                  "0005"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1366
+              },
+              {
+                "code_unit_offset": 1363,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "06fb",
+                  "007a"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->addView(Landroid/view/View;)V",
+                "registers": [
+                  10,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1368,
+                "opcode": "0x29",
+                "raw_code_units": [
+                  "0029",
+                  "fedc"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1076
+              },
+              {
+                "code_unit_offset": 1370,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0554",
+                  "5e15"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "m",
+                  "type": "Lkj5/f5;"
+                },
+                "register": 5,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1372,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "b1e4",
+                  "0045"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Lkj5/f5;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  5,
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 1375,
+                "opcode": "0x55",
+                "raw_code_units": [
+                  "0555",
+                  "5dfb"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "F",
+                  "type": "Z"
+                },
+                "register": 5,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1377,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0538",
+                  "0093"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1524
+              },
+              {
+                "code_unit_offset": 1379,
+                "opcode": "0x63",
+                "raw_code_units": [
+                  "0563",
+                  "5176"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Lcom/tencent/mm/ui/il;",
+                  "name": "a",
+                  "type": "Z"
+                },
+                "register": 5
+              },
+              {
+                "code_unit_offset": 1381,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "064f",
+                  "0004"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->getContext()Landroid/content/Context;",
+                "registers": [
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 1384,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "050c"
+                ],
+                "kind": "move_result",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 1385,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0612"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 1386,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "0630",
+                  "0066"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I",
+                "registers": [
+                  6,
+                  6
+                ]
+              },
+              {
+                "code_unit_offset": 1389,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "070a"
+                ],
+                "kind": "move_result",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1390,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "0630",
+                  "0066"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I",
+                "registers": [
+                  6,
+                  6
+                ]
+              },
+              {
+                "code_unit_offset": 1393,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "080a"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 1394,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "306e",
+                  "068d",
+                  "0874"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->measure(II)V",
+                "registers": [
+                  4,
+                  7,
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1397,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0614",
+                  "48cf",
+                  "7f0a"
+                ],
+                "kind": "constant",
+                "value": 2131380431,
+                "hex_value": "0x7f0a48cf",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 1400,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "0647",
+                  "0064"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+                "registers": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "code_unit_offset": 1403,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "060c"
+                ],
+                "kind": "move_result",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 1404,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "061f",
+                  "02a3"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/LinearLayout;",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 1406,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0714",
+                  "48d2",
+                  "7f0a"
+                ],
+                "kind": "constant",
+                "value": 2131380434,
+                "hex_value": "0x7f0a48d2",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1409,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "0647",
+                  "0074"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->findViewById(I)Landroid/view/View;",
+                "registers": [
+                  4,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1412,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "070c"
+                ],
+                "kind": "move_result",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1413,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "071f",
+                  "02a3"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/LinearLayout;",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1415,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "0006"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  6
+                ]
+              },
+              {
+                "code_unit_offset": 1418,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "080a"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 1419,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0702",
+                  "0007"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->getChildCount()I",
+                "registers": [
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1422,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1423,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "aa52",
+                  "0098"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Ljava/lang/Math;->max(II)I",
+                "registers": [
+                  8,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1426,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "080a"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 1427,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0914",
+                  "00d1",
+                  "7f07"
+                ],
+                "kind": "constant",
+                "value": 2131165393,
+                "hex_value": "0x7f0700d1",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1430,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8040",
+                  "0095"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/el;->e(Landroid/content/Context;I)I",
+                "registers": [
+                  5,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1433,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "0a0a"
+                ],
+                "kind": "move_result",
+                "register": 10
+              },
+              {
+                "code_unit_offset": 1434,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8040",
+                  "0095"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/el;->e(Landroid/content/Context;I)I",
+                "registers": [
+                  5,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1437,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "0b0a"
+                ],
+                "kind": "move_result",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1439,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0914",
+                  "00fe",
+                  "7f07"
+                ],
+                "kind": "constant",
+                "value": 2131165438,
+                "hex_value": "0x7f0700fe",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1442,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8040",
+                  "0095"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/el;->e(Landroid/content/Context;I)I",
+                "registers": [
+                  5,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1445,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "0b0a"
+                ],
+                "kind": "move_result",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1446,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8040",
+                  "0095"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/el;->e(Landroid/content/Context;I)I",
+                "registers": [
+                  5,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1449,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1451,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0914",
+                  "00d6",
+                  "7f07"
+                ],
+                "kind": "constant",
+                "value": 2131165398,
+                "hex_value": "0x7f0700d6",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1454,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8040",
+                  "0095"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/el;->e(Landroid/content/Context;I)I",
+                "registers": [
+                  5,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1457,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1458,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "1071",
+                  "8195",
+                  "0005"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->d(Landroid/content/Context;)Landroid/graphics/Point;",
+                "registers": [
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1461,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "0c0c"
+                ],
+                "kind": "move_result",
+                "register": 12
+              },
+              {
+                "code_unit_offset": 1462,
+                "opcode": "0x52",
+                "raw_code_units": [
+                  "cc52",
+                  "0193"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Landroid/graphics/Point;",
+                  "name": "x",
+                  "type": "I"
+                },
+                "register": 12,
+                "instance_register": 12
+              },
+              {
+                "code_unit_offset": 1467,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "aa56",
+                  "00c9"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Ljava/lang/Math;->min(II)I",
+                "registers": [
+                  9,
+                  12
+                ]
+              },
+              {
+                "code_unit_offset": 1470,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "080a"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 1471,
+                "opcode": "0x14",
+                "raw_code_units": [
+                  "0914",
+                  "0154",
+                  "7f07"
+                ],
+                "kind": "constant",
+                "value": 2131165524,
+                "hex_value": "0x7f070154",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1474,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8040",
+                  "0095"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/el;->e(Landroid/content/Context;I)I",
+                "registers": [
+                  5,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1477,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "050a"
+                ],
+                "kind": "move_result",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 1478,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "3071",
+                  "8194",
+                  "0856"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->b(Landroid/widget/LinearLayout;II)I",
+                "registers": [
+                  6,
+                  5,
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1481,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1482,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "3071",
+                  "8194",
+                  "0897"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->b(Landroid/widget/LinearLayout;II)I",
+                "registers": [
+                  7,
+                  9,
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1485,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "090a"
+                ],
+                "kind": "move_result",
+                "register": 9
+              },
+              {
+                "code_unit_offset": 1486,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "1071",
+                  "aa38",
+                  "0008"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;",
+                "registers": [
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1489,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "080c"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 1490,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "1071",
+                  "aa38",
+                  "0005"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;",
+                "registers": [
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1493,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "0a0c"
+                ],
+                "kind": "move_result",
+                "register": 10
+              },
+              {
+                "code_unit_offset": 1494,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "1071",
+                  "aa38",
+                  "0009"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;",
+                "registers": [
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1497,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "0b0c"
+                ],
+                "kind": "move_result",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1501,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "080c"
+                ],
+                "kind": "move_result",
+                "register": 8
+              },
+              {
+                "code_unit_offset": 1502,
+                "opcode": "0x1a",
+                "raw_code_units": [
+                  "0a1a",
+                  "9a41"
+                ],
+                "kind": "string",
+                "value": "WeUIUtil",
+                "register": 10
+              },
+              {
+                "code_unit_offset": 1504,
+                "opcode": "0x1a",
+                "raw_code_units": [
+                  "0b1a",
+                  "9fa5"
+                ],
+                "kind": "string",
+                "value": "[calculateMaxMenuWidth] maxWidth: %s, minWidth: %s, finalMenuWidth: %s",
+                "register": 11
+              },
+              {
+                "code_unit_offset": 1506,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "3071",
+                  "8030",
+                  "08ba"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/dl;->c(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V",
+                "registers": [
+                  10,
+                  11,
+                  8
+                ]
+              },
+              {
+                "code_unit_offset": 1509,
+                "opcode": "0x33",
+                "raw_code_units": [
+                  "5933",
+                  "0003"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1512
+              },
+              {
+                "code_unit_offset": 1511,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "0d28"
+                ],
+                "kind": "control_flow",
+                "branch_target": 1524
+              },
+              {
+                "code_unit_offset": 1512,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8197",
+                  "0096"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->h(Landroid/widget/LinearLayout;I)V",
+                "registers": [
+                  6,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1515,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8197",
+                  "0097"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->h(Landroid/widget/LinearLayout;I)V",
+                "registers": [
+                  7,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1518,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8193",
+                  "0096"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->a(Landroid/widget/LinearLayout;I)V",
+                "registers": [
+                  6,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1521,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "8193",
+                  "0097"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Lcom/tencent/mm/ui/il;->a(Landroid/widget/LinearLayout;I)V",
+                "registers": [
+                  7,
+                  9
+                ]
+              },
+              {
+                "code_unit_offset": 1524,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0512"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 1525,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "0630",
+                  "0055"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I",
+                "registers": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1528,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "060a"
+                ],
+                "kind": "move_result",
+                "register": 6
+              },
+              {
+                "code_unit_offset": 1529,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "2071",
+                  "0630",
+                  "0055"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Landroid/view/View$MeasureSpec;->makeMeasureSpec(II)I",
+                "registers": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 1532,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "070a"
+                ],
+                "kind": "move_result",
+                "register": 7
+              },
+              {
+                "code_unit_offset": 1533,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "306e",
+                  "068d",
+                  "0764"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->measure(II)V",
+                "registers": [
+                  4,
+                  6,
+                  7
+                ]
+              },
+              {
+                "code_unit_offset": 1536,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "065c",
+                  "0004"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->getMeasuredHeight()I",
+                "registers": [
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 1539,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "050a"
+                ],
+                "kind": "move_result",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 1689,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "026a",
+                  "0003"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/app/Activity;->isFinishing()Z",
+                "registers": [
+                  3
+                ]
+              },
+              {
+                "code_unit_offset": 1692,
+                "opcode": "0xa",
+                "raw_code_units": [
+                  "010a"
+                ],
+                "kind": "move_result",
+                "register": 1
+              },
+              {
+                "code_unit_offset": 1693,
+                "opcode": "0x39",
+                "raw_code_units": [
+                  "0139",
+                  "0455"
+                ],
+                "kind": "control_flow",
+                "branch_target": 2802
+              },
+              {
+                "code_unit_offset": 1695,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0154",
+                  "5e15"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "m",
+                  "type": "Lkj5/f5;"
+                },
+                "register": 1,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1697,
+                "opcode": "0x54",
+                "raw_code_units": [
+                  "0254",
+                  "5e11"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Leu5/s0;",
+                  "name": "f",
+                  "type": "Landroid/view/View;"
+                },
+                "register": 2,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 1699,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0312"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 3
+              },
+              {
+                "code_unit_offset": 1700,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "546e",
+                  "084d",
+                  "6321"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V",
+                "registers": [
+                  1,
+                  2,
+                  3,
+                  6,
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 1703,
+                "opcode": "0x71",
+                "raw_code_units": [
+                  "0071",
+                  "aace",
+                  "0000"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-static",
+                "target": "Ljava/lang/System;->currentTimeMillis()J",
+                "registers": []
+              },
+              {
+                "code_unit_offset": 1893,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "b1e4",
+                  "0045"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Lkj5/f5;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  5,
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 2056,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "546e",
+                  "084d",
+                  "8321"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V",
+                "registers": [
+                  1,
+                  2,
+                  3,
+                  8,
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 2179,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "b1e4",
+                  "0045"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Lkj5/f5;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  5,
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 2270,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "526e",
+                  "084d",
+                  "5431"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/widget/PopupWindow;->showAtLocation(Landroid/view/View;III)V",
+                "registers": [
+                  1,
+                  3,
+                  4,
+                  5,
+                  2
+                ]
+              }
+            ],
+            "retained_event_policy": "Exact grid-flow windows plus native create/bind/content/show calls; unrelated operations omitted."
+          }
+        }
+      ],
+      "dex": "/tmp/wechat8078_dex/classes8.dex"
+    },
+    {
+      "class": "Lkj5/f5;",
+      "flags": 1,
+      "super": "Landroid/widget/PopupWindow;",
+      "interfaces": [],
+      "methods": [
+        {
+          "descriptor": "Lkj5/f5;-><init>(Landroid/content/Context;)V",
+          "flags": 65537,
+          "code_offset": 6487960,
+          "body": {
+            "registers": 3,
+            "incoming_words": 2,
+            "try_items": 0,
+            "code_units": 16,
+            "complete_instruction_boundaries": true,
+            "total_invokes": 4,
+            "events": [
+              {
+                "code_unit_offset": 0,
+                "opcode": "0x70",
+                "raw_code_units": [
+                  "2070",
+                  "0830",
+                  "0021"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-direct",
+                "target": "Landroid/widget/PopupWindow;-><init>(Landroid/content/Context;)V",
+                "registers": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "code_unit_offset": 3,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "0012"
+                ],
+                "kind": "constant",
+                "value": 0,
+                "hex_value": "0x0",
+                "register": 0
+              },
+              {
+                "code_unit_offset": 4,
+                "opcode": "0x6f",
+                "raw_code_units": [
+                  "206f",
+                  "083e",
+                  "0001"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-super",
+                "target": "Landroid/widget/PopupWindow;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V",
+                "registers": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "code_unit_offset": 7,
+                "opcode": "0x22",
+                "raw_code_units": [
+                  "0022",
+                  "3b77"
+                ],
+                "kind": "type",
+                "target": "Lkj5/e5;",
+                "register": 0
+              },
+              {
+                "code_unit_offset": 9,
+                "opcode": "0x70",
+                "raw_code_units": [
+                  "3070",
+                  "b1ba",
+                  "0210"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-direct",
+                "target": "Lkj5/e5;-><init>(Lkj5/f5;Landroid/content/Context;)V",
+                "registers": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "code_unit_offset": 12,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "206e",
+                  "b1e4",
+                  "0001"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Lkj5/f5;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "code_unit_offset": 15,
+                "opcode": "0xe",
+                "raw_code_units": [
+                  "000e"
+                ],
+                "kind": "return"
+              }
+            ]
+          }
+        },
+        {
+          "descriptor": "Lkj5/f5;->setContentView(Landroid/view/View;)V",
+          "flags": 1,
+          "code_offset": 6488324,
+          "body": {
+            "registers": 6,
+            "incoming_words": 2,
+            "try_items": 0,
+            "code_units": 55,
+            "complete_instruction_boundaries": true,
+            "total_invokes": 9,
+            "events": [
+              {
+                "code_unit_offset": 0,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0838",
+                  "0004"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/widget/PopupWindow;->getContentView()Landroid/view/View;",
+                "registers": [
+                  4
+                ]
+              },
+              {
+                "code_unit_offset": 3,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "000c"
+                ],
+                "kind": "move_result",
+                "register": 0
+              },
+              {
+                "code_unit_offset": 4,
+                "opcode": "0x39",
+                "raw_code_units": [
+                  "0039",
+                  "0006"
+                ],
+                "kind": "control_flow",
+                "branch_target": 10
+              },
+              {
+                "code_unit_offset": 6,
+                "opcode": "0x6f",
+                "raw_code_units": [
+                  "206f",
+                  "083f",
+                  "0054"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-super",
+                "target": "Landroid/widget/PopupWindow;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  4,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 9,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "2a28"
+                ],
+                "kind": "control_flow",
+                "branch_target": 51
+              },
+              {
+                "code_unit_offset": 10,
+                "opcode": "0x20",
+                "raw_code_units": [
+                  "0120",
+                  "3b77"
+                ],
+                "kind": "type",
+                "target": "Lkj5/e5;",
+                "register": 1
+              },
+              {
+                "code_unit_offset": 12,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0138",
+                  "0027"
+                ],
+                "kind": "control_flow",
+                "branch_target": 51
+              },
+              {
+                "code_unit_offset": 14,
+                "opcode": "0x1f",
+                "raw_code_units": [
+                  "001f",
+                  "3b77"
+                ],
+                "kind": "type",
+                "target": "Lkj5/e5;",
+                "register": 0
+              },
+              {
+                "code_unit_offset": 16,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "070a",
+                  "0000"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->removeAllViews()V",
+                "registers": [
+                  0
+                ]
+              },
+              {
+                "code_unit_offset": 19,
+                "opcode": "0x39",
+                "raw_code_units": [
+                  "0539",
+                  "0006"
+                ],
+                "kind": "control_flow",
+                "branch_target": 25
+              },
+              {
+                "code_unit_offset": 21,
+                "opcode": "0x6f",
+                "raw_code_units": [
+                  "206f",
+                  "083f",
+                  "0004"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-super",
+                "target": "Landroid/widget/PopupWindow;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  4,
+                  0
+                ]
+              },
+              {
+                "code_unit_offset": 24,
+                "opcode": "0xe",
+                "raw_code_units": [
+                  "000e"
+                ],
+                "kind": "return"
+              },
+              {
+                "code_unit_offset": 25,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "106e",
+                  "0657",
+                  "0005"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;",
+                "registers": [
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 28,
+                "opcode": "0xc",
+                "raw_code_units": [
+                  "010c"
+                ],
+                "kind": "move_result",
+                "register": 1
+              },
+              {
+                "code_unit_offset": 29,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "f212"
+                ],
+                "kind": "constant",
+                "value": -1,
+                "hex_value": "0xffffffff",
+                "register": 2
+              },
+              {
+                "code_unit_offset": 30,
+                "opcode": "0x38",
+                "raw_code_units": [
+                  "0138",
+                  "0008"
+                ],
+                "kind": "control_flow",
+                "branch_target": 38
+              },
+              {
+                "code_unit_offset": 32,
+                "opcode": "0x52",
+                "raw_code_units": [
+                  "1152",
+                  "01da"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Landroid/view/ViewGroup$LayoutParams;",
+                  "name": "height",
+                  "type": "I"
+                },
+                "register": 1,
+                "instance_register": 1
+              },
+              {
+                "code_unit_offset": 34,
+                "opcode": "0x12",
+                "raw_code_units": [
+                  "e312"
+                ],
+                "kind": "constant",
+                "value": -2,
+                "hex_value": "0xfffffffe",
+                "register": 3
+              },
+              {
+                "code_unit_offset": 35,
+                "opcode": "0x33",
+                "raw_code_units": [
+                  "3133",
+                  "0003"
+                ],
+                "kind": "control_flow",
+                "branch_target": 38
+              },
+              {
+                "code_unit_offset": 37,
+                "opcode": "0x28",
+                "raw_code_units": [
+                  "0228"
+                ],
+                "kind": "control_flow",
+                "branch_target": 39
+              },
+              {
+                "code_unit_offset": 38,
+                "opcode": "0x1",
+                "raw_code_units": [
+                  "2301"
+                ],
+                "kind": "move",
+                "register": 3,
+                "source_register": 2
+              },
+              {
+                "code_unit_offset": 39,
+                "opcode": "0x22",
+                "raw_code_units": [
+                  "0122",
+                  "029a"
+                ],
+                "kind": "type",
+                "target": "Landroid/widget/FrameLayout$LayoutParams;",
+                "register": 1
+              },
+              {
+                "code_unit_offset": 41,
+                "opcode": "0x70",
+                "raw_code_units": [
+                  "3070",
+                  "07f3",
+                  "0321"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-direct",
+                "target": "Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V",
+                "registers": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "code_unit_offset": 44,
+                "opcode": "0x6e",
+                "raw_code_units": [
+                  "306e",
+                  "06ff",
+                  "0150"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-virtual",
+                "target": "Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V",
+                "registers": [
+                  0,
+                  5,
+                  1
+                ]
+              },
+              {
+                "code_unit_offset": 47,
+                "opcode": "0x6f",
+                "raw_code_units": [
+                  "206f",
+                  "083f",
+                  "0004"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-super",
+                "target": "Landroid/widget/PopupWindow;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  4,
+                  0
+                ]
+              },
+              {
+                "code_unit_offset": 50,
+                "opcode": "0xe",
+                "raw_code_units": [
+                  "000e"
+                ],
+                "kind": "return"
+              },
+              {
+                "code_unit_offset": 51,
+                "opcode": "0x6f",
+                "raw_code_units": [
+                  "206f",
+                  "083f",
+                  "0054"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-super",
+                "target": "Landroid/widget/PopupWindow;->setContentView(Landroid/view/View;)V",
+                "registers": [
+                  4,
+                  5
+                ]
+              },
+              {
+                "code_unit_offset": 54,
+                "opcode": "0xe",
+                "raw_code_units": [
+                  "000e"
+                ],
+                "kind": "return"
+              }
+            ]
+          }
+        }
+      ],
+      "dex": "/tmp/wechat8078_dex/classes8.dex"
+    },
+    {
+      "class": "Lcom/tencent/mm/ui/chatting/viewitems/o0;",
+      "flags": 1,
+      "super": "Ljava/lang/Object;",
+      "interfaces": [
+        "Lkj5/p4;"
+      ],
+      "methods": [
+        {
+          "descriptor": "Lcom/tencent/mm/ui/chatting/viewitems/o0;->a(Lkj5/i4;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V",
+          "flags": 1,
+          "code_offset": 4969892,
+          "body": {
+            "registers": 35,
+            "incoming_words": 4,
+            "try_items": 0,
+            "code_units": 2377,
+            "complete_instruction_boundaries": true,
+            "total_invokes": 349,
+            "events": [
+              {
+                "code_unit_offset": 49,
+                "opcode": "0x1a",
+                "raw_code_units": [
+                  "051a",
+                  "929d"
+                ],
+                "kind": "string",
+                "value": "MicroMsg.ChattingItem",
+                "register": 5
+              },
+              {
+                "code_unit_offset": 53,
+                "opcode": "0x1a",
+                "raw_code_units": [
+                  "011a",
+                  "f315"
+                ],
+                "kind": "string",
+                "value": "msg is null!",
+                "register": 1
+              }
+            ],
+            "retained_event_policy": "Only both pre-existing menu-create literal anchors; unrelated creation operations omitted."
+          }
+        }
+      ],
+      "dex": "/tmp/wechat8078_dex/classes12.dex"
+    },
+    {
+      "class": "Lkj5/t4;",
+      "flags": 1537,
+      "super": "Ljava/lang/Object;",
+      "interfaces": [],
+      "fields": [],
+      "methods": [
+        {
+          "descriptor": "Lkj5/t4;->a(Landroid/view/View;ILandroid/view/MenuItem;)V",
+          "flags": 1025,
+          "code_offset": 0
+        }
+      ],
+      "dex": "/tmp/wechat8078_dex/classes8.dex"
+    },
+    {
+      "class": "Lkj5/e5;",
+      "flags": 1,
+      "super": "Landroid/widget/FrameLayout;",
+      "interfaces": [],
+      "methods": [
+        {
+          "descriptor": "Lkj5/e5;-><init>(Lkj5/f5;Landroid/content/Context;)V",
+          "flags": 65537,
+          "code_offset": 5551144,
+          "body": {
+            "registers": 3,
+            "incoming_words": 3,
+            "try_items": 0,
+            "code_units": 6,
+            "complete_instruction_boundaries": true,
+            "total_invokes": 1,
+            "events": [
+              {
+                "code_unit_offset": 0,
+                "opcode": "0x5b",
+                "raw_code_units": [
+                  "015b",
+                  "6894"
+                ],
+                "kind": "field",
+                "target": {
+                  "owner": "Lkj5/e5;",
+                  "name": "d",
+                  "type": "Lkj5/f5;"
+                },
+                "register": 1,
+                "instance_register": 0
+              },
+              {
+                "code_unit_offset": 2,
+                "opcode": "0x70",
+                "raw_code_units": [
+                  "2070",
+                  "09ae",
+                  "0020"
+                ],
+                "kind": "invoke",
+                "instruction": "invoke-direct",
+                "target": "Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V",
+                "registers": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "code_unit_offset": 5,
+                "opcode": "0xe",
+                "raw_code_units": [
+                  "000e"
+                ],
+                "kind": "return"
+              }
+            ]
+          }
+        }
+      ],
+      "dex": "/tmp/wechat8078_dex/classes10.dex"
+    }
+  ]
+}

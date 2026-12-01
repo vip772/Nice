@@ -1,0 +1,1 @@
+PASS actual MessageMenuGridRuntime: 1371 assertions; four production interceptors, native-once/error, successful layout/click identity, false/exception rollback, partial failure, in-flight close, real restoration debt/retry, four-frame and 128-item boundaries, hot next-menu options and 20 generations; explicit Android/3180 doubles, no ART/pixel acceptance

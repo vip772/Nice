@@ -1,0 +1,8 @@
+最终 SDK/API102/Compose 输入复核（提交前）
+
+输入清单：sdk-final-02/inputs.json
+输入数：866
+复核方式：对清单每个相对路径（以 Nice 仓库根为基准）或绝对路径重新计算 SHA-256，并与编译清单比对。
+结果：PASS；missing=0，changed=0。
+
+边界：证明编译输入在本次复核时仍与最终工作树一致；不表示 Android/R8、ART、UI 或长期性能验收。

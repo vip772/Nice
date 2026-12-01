@@ -1,0 +1,6 @@
+/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/SharedChatBindings.java:151: warning: [try] auto-closeable resource SharedChatBindings.Subscription has a member method close() that could throw InterruptedException
+    private final class Subscription implements AutoCloseable {
+                  ^
+error: warnings found and -Werror specified
+1 error
+1 warning

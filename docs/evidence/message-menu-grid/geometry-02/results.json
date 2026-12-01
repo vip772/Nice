@@ -1,0 +1,37 @@
+[
+  {
+    "label": "geometry-compile",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-cp",
+      "/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-1.6.10.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar:/tmp/pl-kotlin-libs/annotations-23.0.0.jar",
+      "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+      "-no-stdlib",
+      "-no-reflect",
+      "-jvm-target",
+      "17",
+      "-classpath",
+      "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+      "-d",
+      "/tmp/nice-message-menu-grid-3hhmj381/geometry",
+      "/root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridGeometry.kt",
+      "/root/workspace/Nice/scripts/fixtures/menugrid/MenuGridGeometryChecks.kt"
+    ],
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-01T02:42:40.030990+00:00",
+    "output": ""
+  },
+  {
+    "label": "geometry-behavior",
+    "command": [
+      "java",
+      "-cp",
+      "/tmp/nice-message-menu-grid-3hhmj381/geometry:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+      "com.nice.mm.runtime.host.menugrid.MenuGridGeometryChecksKt"
+    ],
+    "exit_code": 0,
+    "finished_at_utc": "2026-12-01T02:42:40.114001+00:00",
+    "output": "PASS production MessageMenuGridGeometry: 2007 assertions; 5..8 columns, 3..5 rows, window bounds, native caps and source rejections; no Android pixels\n"
+  }
+]

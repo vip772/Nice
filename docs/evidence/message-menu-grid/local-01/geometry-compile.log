@@ -1,0 +1,7 @@
+Exception in thread "main" java.lang.NoSuchMethodError: 'void kotlin.jvm.internal.FunctionReferenceImpl.<init>(int, java.lang.Class, java.lang.String, java.lang.String, int)'
+	at org.jetbrains.kotlin.cli.common.CompilerSystemProperties$value$1.<init>(Properties.kt)
+	at org.jetbrains.kotlin.cli.common.CompilerSystemProperties$value$1.<clinit>(Properties.kt)
+	at org.jetbrains.kotlin.cli.common.CompilerSystemProperties.getValue(Properties.kt:88)
+	at org.jetbrains.kotlin.cli.common.CLICompiler$Companion.doMain(CLICompiler.kt:426)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler$Companion.main(K2JVMCompiler.kt:237)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.main(K2JVMCompiler.kt)

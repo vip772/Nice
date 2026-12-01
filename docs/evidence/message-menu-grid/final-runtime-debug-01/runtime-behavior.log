@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: A retained cleanup failure is propagated again on the next lifecycle close (before=2 after=4)
+	at com.nice.mm.runtime.host.menugrid.MenuGridRuntimeChecksKt.verify(MenuGridRuntimeChecks.kt:21)
+	at com.nice.mm.runtime.host.menugrid.MenuGridRuntimeChecksKt.inFlightAndRestorationDebt(MenuGridRuntimeChecks.kt:293)
+	at com.nice.mm.runtime.host.menugrid.MenuGridRuntimeChecksKt.main(MenuGridRuntimeChecks.kt:346)
+	at com.nice.mm.runtime.host.menugrid.MenuGridRuntimeChecksKt.main(MenuGridRuntimeChecks.kt)
