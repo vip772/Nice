@@ -1,0 +1,17 @@
+PASS history default-off, persistence/backup round trips, old backup migration, corrupt/oversize/type rejection and real catalogs
+PASS group history identity ordering, invalid profiles, and native row anchors
+PLAN features=45, exclusiveModifying=443, handles=1156, owned=454, tasks=76, cacheEntries=21871, cacheBytes=553680896/553713664, after=235, leases=53, sessionObjects=1417; declarations, not measured RAM
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance
+PASS hidden entries: seven default-off INCLUDE switches, 128 activation/mapping states, retained hot-update owner, all-off cleanup, local+backup round trips, old/missing fields and invalid types
+notification_member_fixture_count=1000 member_chars=29999 dual_list_json_bytes=60425 max_rules=1024 compact_rule_limit=1024
+Exception in thread "main" java.lang.AssertionError: Notification setting assertion 330
+	at com.nice.mm.core.CustomNotificationSettingChecks.check(CustomNotificationSettingChecks.java:28)
+	at com.nice.mm.core.CustomNotificationSettingChecks.declaredBudgetBoundaries(CustomNotificationSettingChecks.java:341)
+	at com.nice.mm.core.CustomNotificationSettingChecks.main(CustomNotificationSettingChecks.java:465)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-sqq_7mu_', 'com.nice.mm.core.CustomNotificationSettingChecks']' returned non-zero exit status 1.

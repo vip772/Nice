@@ -1,0 +1,5 @@
+Resource totals: modifyingTargets=440 handles=1151 ownedHandles=453 observations=32 taskSlots=75 cacheEntries=21867 cacheBytes=553418752 capabilityLeases=53 afterTargets=235 scopedTargets=4
+PASS real RuntimeFeatures.register: definitions/installers exact, home-bar first, default-off execution empty
+PASS negative binding registration rejected: Feature bindings incomplete
+PASS negative binding registration rejected: Feature bindings incomplete
+PASS feature binding regression: positive/default-off plus missing and extra binding rejection

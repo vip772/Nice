@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "integrated_remote": "f447b4f499ec1db83b8cfe67d83593d37e6e89c2",
+  "input_count": 1555,
+  "changed_inputs": [],
+  "changed_file_count_before_receipt": 84,
+  "checks": {
+    "project-check": 0,
+    "history-runtime-check": 0,
+    "sdk-compile": 0,
+    "message-menu": 0,
+    "homebar-runtime": 0,
+    "notification-resources": 0
+  },
+  "checks_scope": "Local sources, SDK/Compose and explicit JVM boundaries; no Gradle/APK/device acceptance",
+  "document_links": "PASS",
+  "unresolved_conflicts": 0,
+  "artifact_and_basic_secret_scan": "PASS; not a comprehensive credential audit"
+}

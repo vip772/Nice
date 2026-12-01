@@ -38,6 +38,9 @@ public final class FeatureFoundationChecks {
         check(handles.used() == 0);
         rejects(() -> new FeatureResourcePlan(List.of(definitions.get(0), definitions.get(0))));
         rejects(() -> new FeatureResourcePlan(List.of(definition("missing", FeatureBudget.UNDECLARED))));
+        var exactCache = new FeatureResourcePlan(List.of(definition("exact_cache",
+                new FeatureBudget(0, 1, 0, 0, 0, 1, FeatureResourcePlan.MAX_CACHE_BYTES, 0, 0, 0))));
+        check(exactCache.total(FeatureBudget::cacheBytes) == FeatureResourcePlan.MAX_CACHE_BYTES);
         rejects(() -> new FeatureResourcePlan(List.of(definition("too_large",
                 new FeatureBudget(0, 1, 0, 0, 0, 1, FeatureResourcePlan.MAX_CACHE_BYTES + 1, 0, 0, 0)))));
         rejects(() -> new FeatureResourcePlan(List.of(definition("database_write_sharing", budget))).modifyingPartitions());

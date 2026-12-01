@@ -1,0 +1,88 @@
+Group member history final LOCAL delivery review; no Gradle/APK/R8/device/CI execution.
+$ git branch --show-current [exit=0]
+dev
+$ git rev-parse HEAD [exit=0]
+47136b49ca267d47e65fca206115dd1c06b3011c
+$ git diff --cached --name-only [exit=0]
+$ git diff --check [exit=0]
+$ git diff --name-only [exit=0]
+AGENTS.md
+README.md
+app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+app/src/main/java/com/nice/mm/ui/NiceApp.kt
+core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+scripts/check_payment_page_sdk.py
+scripts/check_project.py
+$ git ls-files --others --exclude-standard [exit=0]
+app/src/main/java/com/nice/mm/ui/GroupMemberHistoryPage.kt
+core/src/main/java/com/nice/mm/core/feature/GroupMemberHistorySettings.java
+core/src/main/java/com/nice/mm/core/grouphistory/GroupMemberHistoryTarget.java
+core/src/test/java/com/nice/mm/core/GroupMemberHistoryChecks.java
+docs/GROUP_MEMBER_HISTORY.md
+docs/evidence/group-member-history/REVIEW.md
+docs/evidence/group-member-history/bindings-check.exit
+docs/evidence/group-member-history/bindings-check.log
+docs/evidence/group-member-history/final-review.log
+docs/evidence/group-member-history/host-contract.txt
+docs/evidence/group-member-history/project-check.exit
+docs/evidence/group-member-history/project-check.log
+docs/evidence/group-member-history/project-initial-catalog-failure.log
+docs/evidence/group-member-history/project-jdk21-fixture-warning.log
+docs/evidence/group-member-history/runtime-check.exit
+docs/evidence/group-member-history/runtime-check.log
+docs/evidence/group-member-history/ui-sdk-check.exit
+docs/evidence/group-member-history/ui-sdk-check.log
+docs/evidence/group-member-history/ui-sdk-heap-failure.txt
+docs/evidence/group-member-history/ui-sdk-initial-dependency-failure.txt
+docs/evidence/group-member-history/ui-sdk-interrupted.log
+runtime/src/main/java/com/nice/mm/runtime/features/grouphistory/GroupMemberHistoryFeature.java
+runtime/src/main/java/com/nice/mm/runtime/host/grouphistory/GroupMemberHistoryRuntime.java
+runtime/src/main/java/com/nice/mm/runtime/host/grouphistory/GroupMemberHistoryTargets.java
+scripts/check_group_member_history.py
+scripts/fixtures/group-history/GroupMemberHistoryRuntimeChecks.java
+PASS changed tracked and untracked source/document whitespace
+PASS new document links and current README/AGENTS delivery links
+PASS final successful log and saved exit=0: runtime-check
+PASS final successful log and saved exit=0: ui-sdk-check
+PASS final successful log and saved exit=0: bindings-check
+PASS final successful log and saved exit=0: project-check
+PASS input mtimes precede ui-sdk-check; newest input: scripts/check_payment_page_sdk.py
+PASS input mtimes precede runtime-check; newest input: scripts/check_group_member_history.py
+PASS input mtimes precede project-check; newest input: core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+Input ordering is an mtime cross-check, not a historical full-input content hash guarantee. Closing changes were documentation only.
+$ git diff --stat [exit=0]
+ AGENTS.md                                            |  2 ++
+ README.md                                            |  2 ++
+ app/src/main/java/com/nice/mm/ui/FeatureScreens.kt   | 10 ++++++++++
+ app/src/main/java/com/nice/mm/ui/NiceApp.kt          |  3 ++-
+ .../com/nice/mm/core/feature/FeatureDefinitions.java |  6 ++++++
+ .../java/com/nice/mm/core/UiFoundationChecks.java    |  2 +-
+ .../java/com/nice/mm/runtime/RuntimeFeatures.java    |  2 ++
+ scripts/check_payment_page_sdk.py                    | 20 +++++++++++++++-----
+ scripts/check_project.py                             |  2 +-
+ 9 files changed, 41 insertions(+), 8 deletions(-)
+$ git status --short --branch [exit=0]
+## dev...origin/dev
+ M AGENTS.md
+ M README.md
+ M app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+ M app/src/main/java/com/nice/mm/ui/NiceApp.kt
+ M core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+ M core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+ M runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+ M scripts/check_payment_page_sdk.py
+ M scripts/check_project.py
+?? app/src/main/java/com/nice/mm/ui/GroupMemberHistoryPage.kt
+?? core/src/main/java/com/nice/mm/core/feature/GroupMemberHistorySettings.java
+?? core/src/main/java/com/nice/mm/core/grouphistory/
+?? core/src/test/java/com/nice/mm/core/GroupMemberHistoryChecks.java
+?? docs/GROUP_MEMBER_HISTORY.md
+?? docs/evidence/group-member-history/
+?? runtime/src/main/java/com/nice/mm/runtime/features/grouphistory/
+?? runtime/src/main/java/com/nice/mm/runtime/host/grouphistory/
+?? scripts/check_group_member_history.py
+?? scripts/fixtures/group-history/
+PASS final local review; source/local checklist 4/4. Native/ART/UI/R8 and long-run performance remain untested.
+No staging, no new commit, no push. Existing local modifications and all prior evidence retained.

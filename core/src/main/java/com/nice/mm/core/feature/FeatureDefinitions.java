@@ -176,6 +176,12 @@ public final class FeatureDefinitions {
             RemoveRestrictionsSettings.ROUTE, RemoveRestrictionsSettings.TYPING,
             List.copyOf(RemoveRestrictionsSettings.SWITCHES), Set.of("com.tencent.mm"), Set.of(3180L), 20,
             RemoveRestrictionsSettings.SWITCHES, new FeatureBudget(14, 15, 0, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(
+            GroupMemberHistorySettings.ID, GroupMemberHistorySettings.TITLE,
+            "群聊功能 历史发言记录 群成员历史发言 群成员资料 消息历史",
+            GroupMemberHistorySettings.ROUTE, GroupMemberHistorySettings.ENABLED, GroupMemberHistorySettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 6,
+            // Two profile modifiers + two shared chat observers, one deferred owner and cache.
+            new FeatureBudget(2, 5, 1, 0, 0, 1, GroupMemberHistorySettings.STATE_BYTES, 0, 2, 0)), new FeatureDefinition(
             MemberTitleSettings.ID, MemberTitleSettings.TITLE,
             "群聊功能 群员头衔 群成员头衔 群主 管理员 群员 自定义头衔 头衔颜色 渐变",
             MemberTitleSettings.ROUTE, MemberTitleSettings.ENABLED, MemberTitleSettings.ALL_SETTINGS,

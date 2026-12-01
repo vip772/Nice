@@ -54,7 +54,8 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute == com.nice.mm.core.feature.MessageTextColorSettings.GROUP_ROUTE -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.InputHintSettings.ROUTE || featureRoute == com.nice.mm.core.feature.EditMessageSettings.ROUTE || featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
-            featureRoute == MemberTitleSettings.ROUTE ||
+            featureRoute == com.nice.mm.core.feature.GroupMemberHistorySettings.ROUTE ||
+                featureRoute == MemberTitleSettings.ROUTE ||
                 featureRoute == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE ||
                 featureRoute?.startsWith(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE + "/") == true -> Categories.GROUP.route
             featureRoute == "profile-extension" || featureRoute == "game-emoji" ||

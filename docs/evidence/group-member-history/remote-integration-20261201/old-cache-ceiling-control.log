@@ -1,0 +1,10 @@
+Exception in thread "main" java.lang.ExceptionInInitializerError
+	at com.nice.mm.core.MessageMenuGridSettingChecks.definition(MessageMenuGridSettingChecks.java:35)
+	at com.nice.mm.core.MessageMenuGridSettingChecks.main(MessageMenuGridSettingChecks.java:253)
+Caused by: java.lang.IllegalArgumentException: Declared runtime envelope exceeded
+	at com.nice.mm.core.feature.FeatureResourcePlan.requireTotal(FeatureResourcePlan.java:38)
+	at com.nice.mm.core.feature.FeatureResourcePlan.<init>(FeatureResourcePlan.java:31)
+	at com.nice.mm.core.feature.FeatureDefinitions.<clinit>(FeatureDefinitions.java:223)
+	... 2 more
+
+exit=1

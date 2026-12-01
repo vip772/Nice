@@ -1,0 +1,17 @@
+PASS actual SharedAvatarTargets/SharedChatBindings all seven targets and three consumer IDs; SharedPaymentMessages both targets and all five consumer IDs; two enable/two close orders x20, cycles=720, checks=11275
+PASS install rollback, weighted/duplicate refusal, unaccepted permits, short-circuit, original host failure despite consumer catch, module failure isolation, late callbacks, failed-unhook holding and retry; callback/host ABI doubles, not consumer business/ART evidence
+PASS actual notification main queue 160/161, replace, platform refusal repayment, failed removal and late callbacks
+PASS running callback/close/reopen gate with actual KeyedCallbacks and FeatureController
+Exception in thread "main" java.lang.AssertionError: in-flight sound loads prevent reopen after close
+	at com.nice.mm.runtime.host.customnotification.NotificationOwnerResourceChecks.check(NotificationOwnerResourceChecks.java:20)
+	at com.nice.mm.runtime.host.customnotification.NotificationOwnerResourceChecks.soundFailuresAndLoading(NotificationOwnerResourceChecks.java:100)
+	at com.nice.mm.runtime.host.customnotification.NotificationOwnerResourceChecks.main(NotificationOwnerResourceChecks.java:118)
+Resource evidence: /tmp/nice-history-notification-resources-rMrhYf/resources-7c0766f082/result.json
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_custom_notification_resources.py", line 131, in <module>
+    main()
+  File "/root/Nice/scripts/check_custom_notification_resources.py", line 125, in main
+    raise failure
+  File "/root/Nice/scripts/check_custom_notification_resources.py", line 111, in main
+    raise RuntimeError(f'{label} exit {result.returncode}; evidence: {run}')
+RuntimeError: owners exit 1; evidence: /tmp/nice-history-notification-resources-rMrhYf/resources-7c0766f082

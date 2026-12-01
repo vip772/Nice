@@ -14,6 +14,8 @@ final class RuntimeFeatures {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
                 Map.entry(com.nice.mm.core.feature.MessageMenuGridSettings.ID,
                         context -> com.nice.mm.runtime.features.menugrid.MessageMenuGridFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.GroupMemberHistorySettings.ID,
+                        context -> com.nice.mm.runtime.features.grouphistory.GroupMemberHistoryFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MeEntryVisibilitySettings.ID,
                         context -> com.nice.mm.runtime.features.entryvisibility.MeEntryVisibilityFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.CustomNotificationSettings.ID,

@@ -53,7 +53,14 @@ FIXTURES = {
         public static int TYPE_NOTIFICATION=2,loads;public static volatile java.util.concurrent.CountDownLatch entered,release;
         public static android.net.Uri getDefaultUri(int type){return new android.net.Uri();}
         public static Ringtone getRingtone(android.content.Context c,android.net.Uri u){loads++;var e=entered;var r=release;
-            if(e!=null){e.countDown();try{if(!r.await(5,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("fixture load timeout");}catch(InterruptedException failure){throw new AssertionError(failure);}}
+            if(e!=null){
+                // Model a native load still in progress: cancellation must not release this barrier.
+                e.countDown();boolean interrupted=false;long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+                try{for(;;){long remaining=deadline-System.nanoTime();if(remaining<=0)throw new AssertionError("fixture load timeout");
+                    try{if(r.await(remaining,java.util.concurrent.TimeUnit.NANOSECONDS))break;throw new AssertionError("fixture load timeout");}
+                    catch(InterruptedException ignored){interrupted=true;}}}
+                finally{if(interrupted)Thread.currentThread().interrupt();}
+            }
             return new Ringtone();}
     }''',
     'com/nice/mm/runtime/config/PaymentMediaStore.java': '''package com.nice.mm.runtime.config;public class PaymentMediaStore {

@@ -1,0 +1,15 @@
+{
+  "input_count": 1555,
+  "post_initial_lock_changes": [
+    "scripts/check_custom_notification_resources.py"
+  ],
+  "reason": "Only notification resource test barrier was corrected and its full dedicated suite rerun; production sources and all other test inputs unchanged.",
+  "final_checks": {
+    "project-check": 0,
+    "history-runtime-check": 0,
+    "sdk-compile": 0,
+    "message-menu": 0,
+    "homebar-runtime": 0,
+    "notification-resources": 0
+  }
+}

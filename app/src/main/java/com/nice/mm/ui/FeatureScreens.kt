@@ -11,6 +11,7 @@ import com.nice.mm.core.feature.MessageTextColorSettings
 import com.nice.mm.core.feature.MessageMenuGridSettings
 import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
+import com.nice.mm.core.feature.GroupMemberHistorySettings
 import com.nice.mm.core.feature.MemberTitleSettings
 import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.MentionExtensionSettings
@@ -135,6 +136,10 @@ internal object FeatureScreens {
             MessageForwardPage(model)
             return
         }
+        if (route == GroupMemberHistorySettings.ROUTE) {
+            GroupMemberHistoryPage(model)
+            return
+        }
         if (route == MemberTitleSettings.ROUTE) {
             MemberTitlePage(model)
             return
@@ -229,6 +234,11 @@ internal object FeatureScreens {
                 }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
+                }
+                OutlinedCard(onClick = { navigate(GroupMemberHistorySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(GroupMemberHistorySettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             } else if (category == Categories.CHAT) {
                 OutlinedCard(onClick = { navigate(MessageMenuGridSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {

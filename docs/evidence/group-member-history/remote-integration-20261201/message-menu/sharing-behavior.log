@@ -1,0 +1,1 @@
+PASS message-menu-grid sharing: 356 assertions; all four existing create consumers, both installation/close orders, native-once/error, admission, rollback, failed-unhook retention/retry and 20 cycles; no ART

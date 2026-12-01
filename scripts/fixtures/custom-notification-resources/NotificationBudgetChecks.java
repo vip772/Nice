@@ -45,7 +45,7 @@ public final class NotificationBudgetChecks {
         var prior=FeatureDefinitions.all().stream().filter(d->!d.id().equals(CustomNotificationSettings.ID)).toList();
         long before=new FeatureResourcePlan(prior).total(FeatureBudget::cacheBytes),after=plan.total(FeatureBudget::cacheBytes);
         check(after-before==budget.cacheBytes(),"new owner alone contributes declared cache increase");
-        check(FeatureResourcePlan.MAX_CACHE_BYTES==511*M&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,"audited 511MiB aggregate admission limit");
+        check(FeatureResourcePlan.MAX_CACHE_BYTES==528*M+GroupMemberHistorySettings.STATE_BYTES&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,"audited 528MiB plus history state aggregate admission limit");
         check(plan.modifyingPartitions().get("avatar_shape_sharing")==7&&plan.modifyingPartitions().get("payment_message_sharing")==2,"reviewed physical partitions 7/2");
         System.out.println("PASS exact notification chain budget: exclusive=5, shared subscriptions=5, after=2, handles=21, owners/leases=9, sessions=24, jobs=8");
         System.out.println("PASS conservative module state/scratch model: rules="+rules+",pending="+pending+",work="+work+",delivery="+delivery+",replies="+replies+",decode="+decode+",metadata="+metadata+",total="+state+",reservation="+CustomNotificationSettings.STATE_BYTES);

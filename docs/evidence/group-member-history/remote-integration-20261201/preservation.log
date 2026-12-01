@@ -1,0 +1,137 @@
+PRESERVED original local file: app/src/main/java/com/nice/mm/ui/GroupMemberHistoryPage.kt
+PRESERVED original local file: core/src/main/java/com/nice/mm/core/feature/GroupMemberHistorySettings.java
+PRESERVED original local file: core/src/main/java/com/nice/mm/core/grouphistory/GroupMemberHistoryTarget.java
+PRESERVED original local file: core/src/test/java/com/nice/mm/core/GroupMemberHistoryChecks.java
+PRESERVED original local file: docs/GROUP_MEMBER_HISTORY.md
+PRESERVED original local file: docs/evidence/group-member-history/REVIEW.md
+PRESERVED original local file: docs/evidence/group-member-history/bindings-check.exit
+PRESERVED original local file: docs/evidence/group-member-history/bindings-check.log
+PRESERVED original local file: docs/evidence/group-member-history/final-review.log
+PRESERVED original local file: docs/evidence/group-member-history/host-contract.txt
+PRESERVED original local file: docs/evidence/group-member-history/project-check.exit
+PRESERVED original local file: docs/evidence/group-member-history/project-check.log
+PRESERVED original local file: docs/evidence/group-member-history/project-initial-catalog-failure.log
+PRESERVED original local file: docs/evidence/group-member-history/project-jdk21-fixture-warning.log
+PRESERVED original local file: docs/evidence/group-member-history/runtime-check.exit
+PRESERVED original local file: docs/evidence/group-member-history/runtime-check.log
+PRESERVED original local file: docs/evidence/group-member-history/ui-sdk-check.exit
+PRESERVED original local file: docs/evidence/group-member-history/ui-sdk-check.log
+PRESERVED original local file: docs/evidence/group-member-history/ui-sdk-heap-failure.txt
+PRESERVED original local file: docs/evidence/group-member-history/ui-sdk-initial-dependency-failure.txt
+PRESERVED original local file: docs/evidence/group-member-history/ui-sdk-interrupted.log
+PRESERVED original local file: runtime/src/main/java/com/nice/mm/runtime/features/grouphistory/GroupMemberHistoryFeature.java
+PRESERVED original local file: runtime/src/main/java/com/nice/mm/runtime/host/grouphistory/GroupMemberHistoryRuntime.java
+PRESERVED original local file: runtime/src/main/java/com/nice/mm/runtime/host/grouphistory/GroupMemberHistoryTargets.java
+PRESERVED original local file: scripts/check_group_member_history.py
+PRESERVED original local file: scripts/check_payment_page_sdk.py
+PRESERVED original local file: scripts/fixtures/group-history/GroupMemberHistoryRuntimeChecks.java
+PRESERVED remote file: app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt
+PRESERVED remote file: app/src/main/java/com/nice/mm/ui/MessageMenuGridPage.kt
+PRESERVED remote file: core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java
+PRESERVED remote file: core/src/main/java/com/nice/mm/core/feature/MessageMenuGridSettings.java
+PRESERVED remote file: core/src/test/java/com/nice/mm/core/MessageMenuGridSettingChecks.java
+PRESERVED remote file: docs/FLOATING_HOME_BAR.md
+PRESERVED remote file: docs/MESSAGE_MENU_GRID.md
+PRESERVED remote file: docs/evidence/message-menu-grid/REVIEW.md
+PRESERVED remote file: docs/evidence/message-menu-grid/consumers-final-01.log
+PRESERVED remote file: docs/evidence/message-menu-grid/consumers-final-02.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-core-02/core-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-core-02/core-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-core-02/core-ui-catalog.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-core-02/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/core-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/core-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/core-ui-catalog.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/geometry-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/geometry-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/runtime-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/runtime-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/runtime-declarations.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/sharing-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-local-01/sharing-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-02/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-02/runtime-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-02/runtime-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-02/runtime-declarations.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-03/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-03/runtime-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-03/runtime-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-03/runtime-declarations.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-04/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-04/runtime-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-04/runtime-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-04/runtime-declarations.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-debug-01/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-debug-01/runtime-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-debug-01/runtime-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/final-runtime-debug-01/runtime-declarations.log
+PRESERVED remote file: docs/evidence/message-menu-grid/geometry-02/geometry-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/geometry-02/geometry-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/geometry-02/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/host-3180-contracts.json
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/REVIEW.md
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/old-runtime-control.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/precommit-input-verification.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/project-final-02.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-all-final-01/input-sha256.json
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-all-final-01/verification.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-owner-final-01/input-sha256.json
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-owner-final-01/verification.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-01.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02.log
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/android-requirements.json
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/content-target.txt
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/dependencies.json
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/inputs.json
+PRESERVED remote file: docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/result.json
+PRESERVED remote file: docs/evidence/message-menu-grid/local-01/core-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/local-01/core-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/local-01/geometry-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/local-01/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/monet-window.log
+PRESERVED remote file: docs/evidence/message-menu-grid/plugin-services.log
+PRESERVED remote file: docs/evidence/message-menu-grid/project-final-02.log
+PRESERVED remote file: docs/evidence/message-menu-grid/project-final.log
+PRESERVED remote file: docs/evidence/message-menu-grid/runtime-01/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/runtime-01/runtime-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/runtime-01/runtime-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/runtime-01/runtime-declarations.log
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-01.log
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-01/android-requirements.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-01/content-target.txt
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-01/dependencies.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-01/inputs.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-01/result.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02-recheck.txt
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02.log
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02/android-requirements.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02/content-target.txt
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02/dependencies.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02/inputs.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sdk-final-02/result.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sharing-01/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sharing-01/sharing-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/sharing-02/results.json
+PRESERVED remote file: docs/evidence/message-menu-grid/sharing-02/sharing-behavior.log
+PRESERVED remote file: docs/evidence/message-menu-grid/sharing-02/sharing-compile.log
+PRESERVED remote file: docs/evidence/message-menu-grid/verify_consumers.py
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/SharedForwardTargets.java
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/features/menugrid/MessageMenuGridFeature.kt
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarUi.java
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridGeometry.kt
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridRuntime.kt
+PRESERVED remote file: runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridTargets.kt
+PRESERVED remote file: scripts/check_message_menu_grid.py
+PRESERVED remote file: scripts/fixtures/home_bar/HomeBarAppResourceChecks.java
+PRESERVED remote file: scripts/fixtures/home_bar/HomeBarRuntimeChecks.java
+PRESERVED remote file: scripts/fixtures/menugrid/MenuGridGeometryChecks.kt
+PRESERVED remote file: scripts/fixtures/menugrid/MenuGridRuntimeChecks.kt
+PRESERVED remote file: scripts/fixtures/menugrid/MenuGridSharingChecks.java
+PRESERVED remote file: scripts/fixtures/menugrid/runtime_doubles.py
+PRESERVED remote file: scripts/inspect_message_menu_grid_dex.py
+Overlap reconciled: AGENTS.md, README.md, app/src/main/java/com/nice/mm/ui/FeatureScreens.kt, app/src/main/java/com/nice/mm/ui/NiceApp.kt, core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java, core/src/test/java/com/nice/mm/core/UiFoundationChecks.java, runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java, scripts/check_project.py
+Backup: /storage/emulated/0/1-Nice备份/group-history-remote-integration-20261201-060617

@@ -1,0 +1,65 @@
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:75:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.MaterialSymbols
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:76:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlined.Contacts
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:77:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlined.Explore
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:78:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlined.Home
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:79:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlined.Person
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:80:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlinedfilled.Contacts
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:81:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlinedfilled.Explore
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:82:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlinedfilled.Home
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:83:12: error: unresolved reference 'composables'.
+import com.composables.icons.materialsymbols.outlinedfilled.Person
+           ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:532:22: error: unresolved reference 'MaterialSymbols'.
+    0 -> if (filled) MaterialSymbols.OutlinedFilled.Home else MaterialSymbols.Outlined.Home
+                     ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:532:63: error: unresolved reference 'MaterialSymbols'.
+    0 -> if (filled) MaterialSymbols.OutlinedFilled.Home else MaterialSymbols.Outlined.Home
+                                                              ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:533:22: error: unresolved reference 'MaterialSymbols'.
+    1 -> if (filled) MaterialSymbols.OutlinedFilled.Contacts else MaterialSymbols.Outlined.Contacts
+                     ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:533:67: error: unresolved reference 'MaterialSymbols'.
+    1 -> if (filled) MaterialSymbols.OutlinedFilled.Contacts else MaterialSymbols.Outlined.Contacts
+                                                                  ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:534:22: error: unresolved reference 'MaterialSymbols'.
+    2 -> if (filled) MaterialSymbols.OutlinedFilled.Explore else MaterialSymbols.Outlined.Explore
+                     ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:534:66: error: unresolved reference 'MaterialSymbols'.
+    2 -> if (filled) MaterialSymbols.OutlinedFilled.Explore else MaterialSymbols.Outlined.Explore
+                                                                 ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:535:25: error: unresolved reference 'MaterialSymbols'.
+    else -> if (filled) MaterialSymbols.OutlinedFilled.Person else MaterialSymbols.Outlined.Person
+                        ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt:535:68: error: unresolved reference 'MaterialSymbols'.
+    else -> if (filled) MaterialSymbols.OutlinedFilled.Person else MaterialSymbols.Outlined.Person
+                                                                   ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/HomeBarBackdrop.kt:14:35: error: unresolved reference 'ProgressiveBlur'.
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+                                  ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/HomeBarBackdrop.kt:34:26: error: unresolved reference 'ProgressiveBlur'.
+    progressiveGradient: ProgressiveBlur? = null,
+                         ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/HomeBarBackdrop.kt:62:30: error: unresolved reference 'ProgressiveBlur'.
+        progressiveGradient: ProgressiveBlur?,
+                             ^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/HomeBarBackdrop.kt:75:9: error: no parameter with name 'progressiveGradient' found.
+        progressiveGradient = progressiveGradient,
+        ^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/host/homebar/animation/InteractiveHighlight.kt:24:12: error: unresolved reference 'intellij'.
+import org.intellij.lang.annotations.Language

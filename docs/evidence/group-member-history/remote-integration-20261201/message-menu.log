@@ -1,0 +1,23 @@
+RUN core-compile
+
+RUN core-behavior
+PLAN features=45, exclusiveModifying=443, handles=1156, owned=454, tasks=76, cacheEntries=21871, cacheBytes=553680896/553713664, after=235, leases=53, sessionObjects=1417; declarations, not measured RAM
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance
+RUN core-ui-catalog
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, search catalog, logging and SNS defaults/persistence/backup/migration
+RUN geometry-compile
+
+RUN geometry-behavior
+PASS production MessageMenuGridGeometry: 2007 assertions; 5..8 columns, 3..5 rows, window bounds, native caps and source rejections; no Android pixels
+RUN sharing-compile
+
+RUN sharing-behavior
+PASS message-menu-grid sharing: 356 assertions; all four existing create consumers, both installation/close orders, native-once/error, admission, rollback, failed-unhook retention/retry and 20 cycles; no ART
+RUN runtime-declarations
+
+RUN runtime-compile
+
+RUN runtime-behavior
+PASS actual MessageMenuGridRuntime: 1377 assertions; four production interceptors, native-once/error, successful layout/click identity, false/exception rollback, partial failure, in-flight close, real restoration debt/retry, four-frame and 128-item boundaries, hot next-menu options and 20 generations; explicit Android/3180 doubles, no ART/pixel acceptance
+PASS source routes, Nice components, hot configuration and managed hook boundaries
+PASS selected message-menu-grid checks; actual core/geometry/sharing/runtime with explicit boundary doubles, no real PopupWindow layout, ART, R8 or long-run device acceptance

@@ -1,0 +1,2 @@
+PLAN features=45, exclusiveModifying=443, handles=1156, owned=454, tasks=76, cacheEntries=21871, cacheBytes=553680896/553713664, after=235, leases=53, sessionObjects=1417; declarations, not measured RAM
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance

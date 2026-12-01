@@ -1,0 +1,269 @@
+$ git stash push --include-untracked -m 历史发言记录远端整合前保护
+Saved working directory and index state On dev: 历史发言记录远端整合前保护
+exit=0
+$ git merge --ff-only origin/dev
+Updating 47136b4..f447b4f
+Fast-forward
+ AGENTS.md                                          |    2 +
+ README.md                                          |    2 +
+ .../com/nice/mm/host/homebar/RenderResources.kt    |    2 +-
+ app/src/main/java/com/nice/mm/ui/FeatureScreens.kt |   11 +
+ .../java/com/nice/mm/ui/MessageMenuGridPage.kt     |   59 +
+ app/src/main/java/com/nice/mm/ui/NiceApp.kt        |    2 +
+ .../nice/mm/core/feature/FeatureDefinitions.java   |    8 +
+ .../com/nice/mm/core/feature/FeatureRegistry.java  |    3 +
+ .../mm/core/feature/MessageMenuGridSettings.java   |   22 +
+ .../nice/mm/core/MessageMenuGridSettingChecks.java |  257 ++
+ .../java/com/nice/mm/core/UiFoundationChecks.java  |    4 +-
+ docs/FLOATING_HOME_BAR.md                          |    2 +
+ docs/MESSAGE_MENU_GRID.md                          |   72 +
+ docs/evidence/message-menu-grid/REVIEW.md          |  110 +
+ .../message-menu-grid/consumers-final-01.log       |   32 +
+ .../message-menu-grid/consumers-final-02.log       |   41 +
+ .../final-core-02/core-behavior.log                |    2 +
+ .../final-core-02/core-compile.log                 |    0
+ .../final-core-02/core-ui-catalog.log              |    1 +
+ .../message-menu-grid/final-core-02/results.json   |  149 +
+ .../final-local-01/core-behavior.log               |    2 +
+ .../final-local-01/core-compile.log                |    0
+ .../final-local-01/core-ui-catalog.log             |    1 +
+ .../final-local-01/geometry-behavior.log           |    1 +
+ .../final-local-01/geometry-compile.log            |    0
+ .../message-menu-grid/final-local-01/results.json  |  515 +++
+ .../final-local-01/runtime-behavior.log            |    1 +
+ .../final-local-01/runtime-compile.log             |    0
+ .../final-local-01/runtime-declarations.log        |    0
+ .../final-local-01/sharing-behavior.log            |    1 +
+ .../final-local-01/sharing-compile.log             |    0
+ .../final-runtime-02/results.json                  |  184 ++
+ .../final-runtime-02/runtime-behavior.log          |    1 +
+ .../final-runtime-02/runtime-compile.log           |    0
+ .../final-runtime-02/runtime-declarations.log      |    0
+ .../final-runtime-03/results.json                  |  184 ++
+ .../final-runtime-03/runtime-behavior.log          |    5 +
+ .../final-runtime-03/runtime-compile.log           |    0
+ .../final-runtime-03/runtime-declarations.log      |    0
+ .../final-runtime-04/results.json                  |  184 ++
+ .../final-runtime-04/runtime-behavior.log          |    1 +
+ .../final-runtime-04/runtime-compile.log           |    0
+ .../final-runtime-04/runtime-declarations.log      |    0
+ .../final-runtime-debug-01/results.json            |  184 ++
+ .../final-runtime-debug-01/runtime-behavior.log    |    5 +
+ .../final-runtime-debug-01/runtime-compile.log     |    0
+ .../runtime-declarations.log                       |    0
+ .../geometry-02/geometry-behavior.log              |    1 +
+ .../geometry-02/geometry-compile.log               |    0
+ .../message-menu-grid/geometry-02/results.json     |   37 +
+ .../message-menu-grid/host-3180-contracts.json     | 3290 ++++++++++++++++++++
+ .../inline-homebar-20261201/REVIEW.md              |   61 +
+ .../old-runtime-control.log                        |   91 +
+ .../precommit-input-verification.log               |    6 +
+ .../inline-homebar-20261201/project-final-02.log   |  386 +++
+ .../runtime-all-final-01/input-sha256.json         |  144 +
+ .../runtime-all-final-01/verification.log          |  143 +
+ .../runtime-owner-final-01/input-sha256.json       |  142 +
+ .../runtime-owner-final-01/verification.log        |  135 +
+ .../inline-homebar-20261201/sdk-final-01.log       |    1 +
+ .../inline-homebar-20261201/sdk-final-02.log       |  518 +++
+ .../sdk-final-02/android-requirements.json         |  562 ++++
+ .../sdk-final-02/content-target.txt                |    5 +
+ .../sdk-final-02/dependencies.json                 |  407 +++
+ .../sdk-final-02/inputs.json                       |  868 ++++++
+ .../sdk-final-02/result.json                       |   13 +
+ .../message-menu-grid/local-01/core-behavior.log   |    1 +
+ .../message-menu-grid/local-01/core-compile.log    |    0
+ .../local-01/geometry-compile.log                  |    7 +
+ .../message-menu-grid/local-01/results.json        |  159 +
+ docs/evidence/message-menu-grid/monet-window.log   |   20 +
+ .../evidence/message-menu-grid/plugin-services.log |   13 +
+ .../message-menu-grid/project-final-02.log         |  386 +++
+ docs/evidence/message-menu-grid/project-final.log  |  386 +++
+ .../message-menu-grid/runtime-01/results.json      |  184 ++
+ .../runtime-01/runtime-behavior.log                |    1 +
+ .../runtime-01/runtime-compile.log                 |    0
+ .../runtime-01/runtime-declarations.log            |    0
+ docs/evidence/message-menu-grid/sdk-final-01.log   |  523 ++++
+ .../sdk-final-01/android-requirements.json         |  562 ++++
+ .../sdk-final-01/content-target.txt                |    5 +
+ .../sdk-final-01/dependencies.json                 |  407 +++
+ .../message-menu-grid/sdk-final-01/inputs.json     |  868 ++++++
+ .../message-menu-grid/sdk-final-01/result.json     |   15 +
+ .../message-menu-grid/sdk-final-02-recheck.txt     |    8 +
+ docs/evidence/message-menu-grid/sdk-final-02.log   |  518 +++
+ .../sdk-final-02/android-requirements.json         |  562 ++++
+ .../sdk-final-02/content-target.txt                |    5 +
+ .../sdk-final-02/dependencies.json                 |  407 +++
+ .../message-menu-grid/sdk-final-02/inputs.json     |  868 ++++++
+ .../message-menu-grid/sdk-final-02/result.json     |   13 +
+ .../message-menu-grid/sharing-01/results.json      |  133 +
+ .../sharing-01/sharing-compile.log                 |    6 +
+ .../message-menu-grid/sharing-02/results.json      |  145 +
+ .../sharing-02/sharing-behavior.log                |    1 +
+ .../sharing-02/sharing-compile.log                 |    0
+ .../evidence/message-menu-grid/verify_consumers.py |   90 +
+ .../main/java/com/nice/mm/runtime/HostRuntime.java |    1 +
+ .../java/com/nice/mm/runtime/RuntimeFeatures.java  |    2 +
+ .../java/com/nice/mm/runtime/RuntimeServices.java  |    2 +-
+ .../com/nice/mm/runtime/SharedForwardTargets.java  |   22 +-
+ .../features/menugrid/MessageMenuGridFeature.kt    |   11 +
+ .../nice/mm/runtime/host/homebar/HomeBarOwner.kt   |   65 +-
+ .../nice/mm/runtime/host/homebar/HomeBarUi.java    |    6 +
+ .../host/menugrid/MessageMenuGridGeometry.kt       |   18 +
+ .../host/menugrid/MessageMenuGridRuntime.kt        |  461 +++
+ .../host/menugrid/MessageMenuGridTargets.kt        |   56 +
+ scripts/check_message_menu_grid.py                 |  189 ++
+ scripts/check_project.py                           |    6 +-
+ .../home_bar/HomeBarAppResourceChecks.java         |   42 +
+ .../fixtures/home_bar/HomeBarRuntimeChecks.java    |  247 ++
+ .../fixtures/menugrid/MenuGridGeometryChecks.kt    |   66 +
+ scripts/fixtures/menugrid/MenuGridRuntimeChecks.kt |  357 +++
+ .../fixtures/menugrid/MenuGridSharingChecks.java   |  150 +
+ scripts/fixtures/menugrid/runtime_doubles.py       |  151 +
+ scripts/inspect_message_menu_grid_dex.py           |  380 +++
+ 116 files changed, 17365 insertions(+), 20 deletions(-)
+ create mode 100644 app/src/main/java/com/nice/mm/ui/MessageMenuGridPage.kt
+ create mode 100644 core/src/main/java/com/nice/mm/core/feature/MessageMenuGridSettings.java
+ create mode 100644 core/src/test/java/com/nice/mm/core/MessageMenuGridSettingChecks.java
+ create mode 100644 docs/MESSAGE_MENU_GRID.md
+ create mode 100644 docs/evidence/message-menu-grid/REVIEW.md
+ create mode 100644 docs/evidence/message-menu-grid/consumers-final-01.log
+ create mode 100644 docs/evidence/message-menu-grid/consumers-final-02.log
+ create mode 100644 docs/evidence/message-menu-grid/final-core-02/core-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-core-02/core-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-core-02/core-ui-catalog.log
+ create mode 100644 docs/evidence/message-menu-grid/final-core-02/results.json
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/core-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/core-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/core-ui-catalog.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/geometry-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/geometry-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/results.json
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/runtime-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/runtime-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/runtime-declarations.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/sharing-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-local-01/sharing-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-02/results.json
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-02/runtime-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-02/runtime-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-02/runtime-declarations.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-03/results.json
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-03/runtime-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-03/runtime-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-03/runtime-declarations.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-04/results.json
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-04/runtime-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-04/runtime-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-04/runtime-declarations.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-debug-01/results.json
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-debug-01/runtime-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-debug-01/runtime-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/final-runtime-debug-01/runtime-declarations.log
+ create mode 100644 docs/evidence/message-menu-grid/geometry-02/geometry-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/geometry-02/geometry-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/geometry-02/results.json
+ create mode 100644 docs/evidence/message-menu-grid/host-3180-contracts.json
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/REVIEW.md
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/old-runtime-control.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/precommit-input-verification.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/project-final-02.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-all-final-01/input-sha256.json
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-all-final-01/verification.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-owner-final-01/input-sha256.json
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/runtime-owner-final-01/verification.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-01.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02.log
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/android-requirements.json
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/content-target.txt
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/dependencies.json
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/inputs.json
+ create mode 100644 docs/evidence/message-menu-grid/inline-homebar-20261201/sdk-final-02/result.json
+ create mode 100644 docs/evidence/message-menu-grid/local-01/core-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/local-01/core-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/local-01/geometry-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/local-01/results.json
+ create mode 100644 docs/evidence/message-menu-grid/monet-window.log
+ create mode 100644 docs/evidence/message-menu-grid/plugin-services.log
+ create mode 100644 docs/evidence/message-menu-grid/project-final-02.log
+ create mode 100644 docs/evidence/message-menu-grid/project-final.log
+ create mode 100644 docs/evidence/message-menu-grid/runtime-01/results.json
+ create mode 100644 docs/evidence/message-menu-grid/runtime-01/runtime-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/runtime-01/runtime-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/runtime-01/runtime-declarations.log
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-01.log
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-01/android-requirements.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-01/content-target.txt
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-01/dependencies.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-01/inputs.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-01/result.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02-recheck.txt
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02.log
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02/android-requirements.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02/content-target.txt
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02/dependencies.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02/inputs.json
+ create mode 100644 docs/evidence/message-menu-grid/sdk-final-02/result.json
+ create mode 100644 docs/evidence/message-menu-grid/sharing-01/results.json
+ create mode 100644 docs/evidence/message-menu-grid/sharing-01/sharing-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/sharing-02/results.json
+ create mode 100644 docs/evidence/message-menu-grid/sharing-02/sharing-behavior.log
+ create mode 100644 docs/evidence/message-menu-grid/sharing-02/sharing-compile.log
+ create mode 100644 docs/evidence/message-menu-grid/verify_consumers.py
+ create mode 100644 runtime/src/main/java/com/nice/mm/runtime/features/menugrid/MessageMenuGridFeature.kt
+ create mode 100644 runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridGeometry.kt
+ create mode 100644 runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridRuntime.kt
+ create mode 100644 runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridTargets.kt
+ create mode 100644 scripts/check_message_menu_grid.py
+ create mode 100644 scripts/fixtures/menugrid/MenuGridGeometryChecks.kt
+ create mode 100644 scripts/fixtures/menugrid/MenuGridRuntimeChecks.kt
+ create mode 100644 scripts/fixtures/menugrid/MenuGridSharingChecks.java
+ create mode 100644 scripts/fixtures/menugrid/runtime_doubles.py
+ create mode 100644 scripts/inspect_message_menu_grid_dex.py
+exit=0
+$ git stash apply 6415c955897a4a071ef14d02e804b0cca4b11a80
+Auto-merging AGENTS.md
+CONFLICT (content): Merge conflict in AGENTS.md
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Auto-merging app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+Auto-merging app/src/main/java/com/nice/mm/ui/NiceApp.kt
+Auto-merging core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+Auto-merging core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+CONFLICT (content): Merge conflict in core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+Auto-merging runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+CONFLICT (content): Merge conflict in runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+Auto-merging scripts/check_project.py
+CONFLICT (content): Merge conflict in scripts/check_project.py
+On branch dev
+Your branch is up to date with 'origin/dev'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+	modified:   app/src/main/java/com/nice/mm/ui/NiceApp.kt
+	modified:   core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+	modified:   scripts/check_payment_page_sdk.py
+
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both modified:   AGENTS.md
+	both modified:   README.md
+	both modified:   core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+	both modified:   runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+	both modified:   scripts/check_project.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/src/main/java/com/nice/mm/ui/GroupMemberHistoryPage.kt
+	core/src/main/java/com/nice/mm/core/feature/GroupMemberHistorySettings.java
+	core/src/main/java/com/nice/mm/core/grouphistory/
+	core/src/test/java/com/nice/mm/core/GroupMemberHistoryChecks.java
+	docs/GROUP_MEMBER_HISTORY.md
+	docs/evidence/group-member-history/
+	runtime/src/main/java/com/nice/mm/runtime/features/grouphistory/
+	runtime/src/main/java/com/nice/mm/runtime/host/grouphistory/
+	scripts/check_group_member_history.py
+	scripts/fixtures/group-history/
+
+exit=1
