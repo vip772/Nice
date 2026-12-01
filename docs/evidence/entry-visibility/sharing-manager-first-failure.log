@@ -1,0 +1,11 @@
+PASS entry lifecycle + all six attached consumers: 320 cycles, both enable/close orders, owner reinstall, one native execution, exact exception identity, read-only observations, final hidden after, independent charged cleanup
+Exception in thread "main" java.lang.AssertionError: observer gained modifying path
+	at com.nice.mm.runtime.EntryLifecycleSharingChecks.rejected(EntryLifecycleSharingChecks.java:74)
+	at com.nice.mm.runtime.EntryLifecycleSharingChecks.failures(EntryLifecycleSharingChecks.java:263)
+	at com.nice.mm.runtime.EntryLifecycleSharingChecks.main(EntryLifecycleSharingChecks.java:327)
+	Suppressed: java.lang.AssertionError: native hooks released
+		at com.nice.mm.runtime.EntryLifecycleSharingChecks.check(EntryLifecycleSharingChecks.java:25)
+		at com.nice.mm.runtime.EntryLifecycleSharingChecks$Case.empty(EntryLifecycleSharingChecks.java:189)
+		at com.nice.mm.runtime.EntryLifecycleSharingChecks$Case.close(EntryLifecycleSharingChecks.java:197)
+		at com.nice.mm.runtime.EntryLifecycleSharingChecks.failures(EntryLifecycleSharingChecks.java:260)
+		... 1 more

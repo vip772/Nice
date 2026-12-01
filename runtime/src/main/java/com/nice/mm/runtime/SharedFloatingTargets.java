@@ -9,6 +9,11 @@ import java.util.Arrays;
 final class SharedFloatingTargets {
     private SharedFloatingTargets() { }
 
+    static int order(Executable executable, String feature) {
+        // Only the exact attached contract admits this owner; existing consumers keep their order.
+        return feature.equals(SharedEntryLifecycleTargets.OWNER) ? -1 : SharedChatBindings.order(feature);
+    }
+
     static boolean accepts(Executable executable, String feature) {
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())
                 || Modifier.isAbstract(method.getModifiers())) return false;
@@ -20,7 +25,8 @@ final class SharedFloatingTargets {
                 && method.getName().equals("onAttachedToWindow")
                 && method.getReturnType() == void.class && method.getParameterCount() == 0;
         if (attached) return header || footer || statistics || feature.equals("four_page_immersive")
-                || feature.equals("swipe_quote") || feature.equals("input_hint");
+                || feature.equals("swipe_quote") || feature.equals("input_hint")
+                || feature.equals(SharedEntryLifecycleTargets.OWNER);
         if (!owner.equals("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")) {
             boolean floatingLayout = owner.equals("com.tencent.mm.ui.KeyboardLinearLayout")
                     && method.getName().equals("onLayout") && method.getReturnType() == void.class

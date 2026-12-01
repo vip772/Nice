@@ -1,0 +1,33 @@
+{
+  "sdk": "/tmp/nice-entry-visibility-sdk-20261201",
+  "stages": {
+    "manager-current-sdk": {
+      "command": [
+        "python3",
+        "scripts/check_entry_lifecycle_sharing.py",
+        "--sdk",
+        "/tmp/nice-entry-visibility-sdk-20261201",
+        "--work",
+        "/tmp/nice-entry-sharing-20261201-final"
+      ],
+      "returncode": 0,
+      "log": "/tmp/nice-entry-associated-20261201/manager-current-sdk.log"
+    },
+    "floating-installers": {
+      "command": [
+        "python3",
+        "scripts/check_floating_install.py",
+        "--sdk",
+        "/tmp/nice-entry-visibility-sdk-20261201",
+        "--work",
+        "/tmp/nice-entry-floating-20261201"
+      ],
+      "returncode": 0,
+      "log": "/tmp/nice-entry-associated-20261201/floating-installers.log"
+    }
+  },
+  "gradle": false,
+  "apk": false,
+  "phone": false,
+  "ci": false
+}

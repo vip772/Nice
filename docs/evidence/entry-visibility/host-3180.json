@@ -1,0 +1,239 @@
+{
+  "basis": "Retained DEX class_data declarations read directly; native code is not executed.",
+  "version_boundary": "3180/WeChat 8.0.78 is the source-document label. This pass does not independently verify the original APK path, APK fingerprint or package version.",
+  "source_documents": [
+    "pl/docs/ME_ENTRY_VISIBILITY_8078.md"
+  ],
+  "source_files": [
+    {
+      "path": "/tmp/wechat8078_dex/classes3.dex",
+      "bytes": 11059772,
+      "sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea"
+    },
+    {
+      "path": "/tmp/wechat8078_dex/classes8.dex",
+      "bytes": 11449548,
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4"
+    },
+    {
+      "path": "/tmp/wechat8078_dex/classes9.dex",
+      "bytes": 11762936,
+      "sha256": "680b19e3ff868cd97db283a41b63538b0aa24173363bdd002eec6fa66ca27ffb"
+    },
+    {
+      "path": "/tmp/wechat8078_dex/classes11.dex",
+      "bytes": 11863292,
+      "sha256": "25e427d13ba8917bf1a523f1289fbc9f6f0ecf77b470306eace2c36926ebd7e8"
+    },
+    {
+      "path": "/tmp/wechat8078_dex/classes16.dex",
+      "bytes": 10784612,
+      "sha256": "464dd9fdaae5d3c1712566d0ccf7f052128a467a453db12cc020c27d2262c7c3"
+    }
+  ],
+  "classes": [
+    {
+      "class": "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;",
+      "dex": "classes3.dex",
+      "access_flags": 1,
+      "superclass": "Landroid/widget/FrameLayout;",
+      "fields": [],
+      "methods": [
+        {
+          "name": "Z0",
+          "signature": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+          "flags": 17,
+          "declared_instance": true,
+          "abstract": false
+        },
+        {
+          "name": "onAttachedToWindow",
+          "signature": "()V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    },
+    {
+      "class": "Lqb5/b;",
+      "dex": "classes8.dex",
+      "access_flags": 1025,
+      "superclass": "Ljava/lang/Object;",
+      "fields": [
+        {
+          "name": "f",
+          "type": "Landroid/view/View;",
+          "flags": 1
+        },
+        {
+          "name": "h",
+          "type": "Landroid/widget/LinearLayout;",
+          "flags": 17
+        }
+      ],
+      "methods": []
+    },
+    {
+      "class": "Lcom/tencent/mm/ui/conversation/banner/l0;",
+      "dex": "classes8.dex",
+      "access_flags": 1,
+      "superclass": "Lqb5/b;",
+      "fields": [
+        {
+          "name": "n",
+          "type": "Landroid/view/View;",
+          "flags": 1
+        },
+        {
+          "name": "p",
+          "type": "Lcom/tencent/mm/ui/widget/imageview/WeImageView;",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "i",
+          "signature": "()Z",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        },
+        {
+          "name": "k",
+          "signature": "(I)V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/ui/base/preference/g0;",
+      "dex": "classes9.dex",
+      "access_flags": 1,
+      "superclass": "Landroid/widget/BaseAdapter;",
+      "fields": [
+        {
+          "name": "e",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 17
+        },
+        {
+          "name": "f",
+          "type": "Ljava/util/HashMap;",
+          "flags": 17
+        },
+        {
+          "name": "g",
+          "type": "Ljava/util/HashSet;",
+          "flags": 17
+        },
+        {
+          "name": "h",
+          "type": "Ljava/util/LinkedList;",
+          "flags": 17
+        }
+      ],
+      "methods": [
+        {
+          "name": "q",
+          "signature": "()V",
+          "flags": 17,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/ui/MoreTabUI;",
+      "dex": "classes9.dex",
+      "access_flags": 1,
+      "superclass": "Lcom/tencent/mm/ui/AbstractTabChildPreference;",
+      "fields": [
+        {
+          "name": "s",
+          "type": "Lcom/tencent/mm/ui/base/preference/q;",
+          "flags": 1
+        }
+      ],
+      "methods": [
+        {
+          "name": "onActivityCreated",
+          "signature": "(Landroid/os/Bundle;)V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        },
+        {
+          "name": "onResume",
+          "signature": "()V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/ui/conversation/MainUI;",
+      "dex": "classes11.dex",
+      "access_flags": 1,
+      "superclass": "Lcom/tencent/mm/ui/AbstractTabChildActivity$AbStractTabFragment;",
+      "fields": [
+        {
+          "name": "x",
+          "type": "Lcom/tencent/mm/ui/conversation/r;",
+          "flags": 17
+        }
+      ],
+      "methods": [
+        {
+          "name": "onResume",
+          "signature": "()V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/ui/conversation/r;",
+      "dex": "classes11.dex",
+      "access_flags": 1,
+      "superclass": "Ljava/lang/Object;",
+      "fields": [],
+      "methods": [
+        {
+          "name": "h",
+          "signature": "()V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    },
+    {
+      "class": "Lcom/tencent/mm/pluginsdk/ui/SpeechInputLayout;",
+      "dex": "classes16.dex",
+      "access_flags": 17,
+      "superclass": "Landroid/widget/FrameLayout;",
+      "fields": [],
+      "methods": [
+        {
+          "name": "c",
+          "signature": "(I)V",
+          "flags": 17,
+          "declared_instance": true,
+          "abstract": false
+        },
+        {
+          "name": "onWindowVisibilityChanged",
+          "signature": "(I)V",
+          "flags": 1,
+          "declared_instance": true,
+          "abstract": false
+        }
+      ]
+    }
+  ]
+}

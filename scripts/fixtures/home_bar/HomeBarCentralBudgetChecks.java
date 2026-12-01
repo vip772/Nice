@@ -6,7 +6,9 @@ import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.FloatingHomeBarSettings;
 import com.nice.mm.core.host.CapabilityLease;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.core.lifecycle.ResourceScope;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.homebar.HomeBarRenderResources;
 import io.github.libxposed.api.XposedInterface;
@@ -34,7 +36,8 @@ public final class HomeBarCentralBudgetChecks {
     }
 
     public static void main(String[] args) throws Exception {
-        RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); });
+        var errors = new java.util.ArrayList<Throwable>();
+        RuntimeServices services = new RuntimeServices(api(), errors::add);
         services.initializeHost(new Application());
         var capabilities = (HostCapabilities) field(services, "capabilities");
         check(capabilities.state(HostDomains.HOME_BAR_RENDER) == HostCapabilities.State.IDLE,
@@ -54,22 +57,41 @@ public final class HomeBarCentralBudgetChecks {
         } catch (RejectedExecutionException expected) { }
         check(used(services, "cacheBytes") == budget.cacheBytes() && used(services, "cacheEntries") == 1,
                 "refused byte allocation returns central entry permit");
-        try {
-            lease.close();
-            throw new AssertionError("pending renderer lease released early");
-        } catch (IllegalStateException expected) { }
+        ResourceScope scope = new ResourceScope(1, errors::add, true);
+        check(scope.own(lease), "scope owns the actual RuntimeServices capability wrapper");
+        scope.close();
+        check(errors.isEmpty(), "normal pending domain cleanup produces no error report");
+        DeferredCleanup deferred = (DeferredCleanup) (Object) lease;
+        check(!deferred.cleanupComplete() && scope.size() == 1
+                        && capabilities.state(HostDomains.HOME_BAR_RENDER) == HostCapabilities.State.CLOSING,
+                "deferred final domain disposal retains scope ownership and CLOSING state");
         check(used(services, "capabilityLeases") == 1 && used(services, "cacheBytes") == budget.cacheBytes()
                         && used(services, "cacheEntries") == 1,
-                "failed final domain disposal keeps both graphics and capability charged");
+                "deferred final domain disposal keeps both graphics and capability charged");
         try {
             services.capability(HostDomains.HOME_BAR_RENDER, OWNER);
             throw new AssertionError("new render generation admitted before pending cleanup");
         } catch (RejectedExecutionException expected) { }
         check(used(services, "capabilityLeases") == 1, "refused replacement lease returns its pre-reserved central permit");
+        try {
+            lease.get();
+            throw new AssertionError("closing capability remains readable");
+        } catch (RejectedExecutionException expected) { }
+        try {
+            render.reserve(1);
+            throw new AssertionError("closing renderer still accepts graphics");
+        } catch (RejectedExecutionException expected) { }
+        scope.close();
+        check(errors.isEmpty() && scope.size() == 1 && !deferred.cleanupComplete()
+                        && used(services, "capabilityLeases") == 1,
+                "retry while graphics remain keeps the wrapper charged without errors");
         graphics.close();
-        lease.close();
-        check(used(services, "cacheBytes") == 0 && used(services, "cacheEntries") == 0
-                && used(services, "capabilityLeases") == 0, "actual cleanup retry returns all central charges");
+        scope.close(); scope.close();
+        check(deferred.cleanupComplete() && scope.size() == 0 && errors.isEmpty()
+                        && capabilities.state(HostDomains.HOME_BAR_RENDER) == HostCapabilities.State.IDLE
+                        && used(services, "cacheBytes") == 0 && used(services, "cacheEntries") == 0
+                        && used(services, "capabilityLeases") == 0,
+                "actual cleanup retry returns all central charges and returns the domain to IDLE");
         for (int round = 0; round < 20; round++) {
             CapabilityLease<HomeBarRenderResources> next = services.capability(HostDomains.HOME_BAR_RENDER, OWNER);
             AutoCloseable icon = next.get().reserve(4);
@@ -78,8 +100,9 @@ public final class HomeBarCentralBudgetChecks {
         check(used(services, "cacheBytes") == 0 && used(services, "cacheEntries") == 0
                 && used(services, "capabilityLeases") == 0, "20 real capability reopenings leave zero charge");
         services.close();
+        check(errors.isEmpty(), "normal deferred disposal and 20 reopenings emit no runtime errors");
         System.out.println("PASS real RuntimeServices central render domain: lazy registration, exact declared "
-                + budget.cacheBytes() + "-byte partition, rejected byte/lease rollback, failed disposal retains "
+                + budget.cacheBytes() + "-byte partition, rejected byte/lease rollback, silent deferred disposal retains "
                 + "graphics+capability charge, cleanup/reopen20 returns zero");
     }
 

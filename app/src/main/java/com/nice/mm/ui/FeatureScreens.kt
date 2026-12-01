@@ -11,6 +11,7 @@ import com.nice.mm.core.feature.MessageTextColorSettings
 import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.MemberTitleSettings
+import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.MentionExtensionSettings
 import com.nice.mm.core.feature.MonetSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
@@ -71,6 +72,10 @@ internal object FeatureScreens {
         }
         if (route == MonetSettings.ROUTE) {
             MonetPage(model)
+            return
+        }
+        if (route == MeEntryVisibilitySettings.ROUTE) {
+            MeEntryVisibilityPage(model)
             return
         }
         if (route == "home-side-panel" || route.startsWith("home-side-panel/")) {
@@ -188,6 +193,12 @@ internal object FeatureScreens {
                     }
                 }
             } else if (category == Categories.APPEARANCE) {
+                OutlinedCard(onClick = { navigate(MeEntryVisibilitySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                        Text(MeEntryVisibilitySettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(CustomAvatarNavigation.GROUP_TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                 }

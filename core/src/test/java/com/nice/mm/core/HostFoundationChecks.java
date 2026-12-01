@@ -1,5 +1,8 @@
 package com.nice.mm.core;
 import com.nice.mm.core.host.*;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
+import com.nice.mm.core.lifecycle.ResourceScope;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -13,6 +16,19 @@ public final class HostFoundationChecks {
     }
     public static final class Broken implements AutoCloseable {
         public void close() { throw new IllegalStateException(); }
+    }
+    public static final class Pending implements DeferredCleanup {
+        final AtomicInteger closes = new AtomicInteger();
+        final IllegalStateException failure = new IllegalStateException("actual capability close failure");
+        volatile boolean ready, broken, complete;
+        CountDownLatch closing, finishClosing;
+        @Override public void close() throws Exception {
+            int attempt = closes.incrementAndGet();
+            if (closing != null && attempt == 1) { closing.countDown(); await(finishClosing); }
+            if (broken) throw failure;
+            if (ready) complete = true;
+        }
+        @Override public boolean cleanupComplete() { return complete; }
     }
     public static final class Structured implements Runnable {
         public int count;
@@ -30,7 +46,90 @@ public final class HostFoundationChecks {
     private static void await(CountDownLatch latch) throws InterruptedException {
         if (!latch.await(3, TimeUnit.SECONDS)) throw new AssertionError("Timeout");
     }
+    private static int leases(HostCapabilities capabilities) throws Exception {
+        var field = HostCapabilities.class.getDeclaredField("leases");
+        field.setAccessible(true);
+        return field.getInt(capabilities);
+    }
+    private static void deferredCapabilities() throws Exception {
+        var key = new CapabilityKey<>("test.deferred", Pending.class);
+        var other = new CapabilityKey<>("test.independent", Service.class);
+        var capabilities = new HostCapabilities(2, 2);
+        AtomicInteger opens = new AtomicInteger();
+        capabilities.register(key, () -> { opens.incrementAndGet(); return new Pending(); });
+        capabilities.register(other, Service::new);
+        var first = capabilities.acquire(key); var last = capabilities.acquire(key);
+        Pending value = first.get();
+        check(value == last.get() && opens.get() == 1 && leases(capabilities) == 2);
+        first.close(); first.close();
+        check(((DeferredCleanup) (Object) first).cleanupComplete() && value.closes.get() == 0
+                && leases(capabilities) == 1 && capabilities.state(key) == HostCapabilities.State.READY);
+        var errors = new ArrayList<Throwable>();
+        var scope = new ResourceScope(1, errors::add, true);
+        check(scope.own(last)); scope.close();
+        DeferredCleanup deferred = (DeferredCleanup) (Object) last;
+        check(errors.isEmpty() && scope.size() == 1 && !deferred.cleanupComplete()
+                && capabilities.state(key) == HostCapabilities.State.CLOSING && leases(capabilities) == 1);
+        reject(last::get); reject(() -> capabilities.acquire(key));
+        var independent = capabilities.acquire(other);
+        reject(() -> capabilities.acquire(other)); // The pending final lease still occupies its slot.
+        independent.close(); scope.close();
+        check(errors.isEmpty() && scope.size() == 1 && leases(capabilities) == 1 && value.closes.get() == 2);
+        value.ready = true; scope.close(); scope.close();
+        check(errors.isEmpty() && scope.size() == 0 && deferred.cleanupComplete() && value.closes.get() == 3
+                && leases(capabilities) == 0 && capabilities.state(key) == HostCapabilities.State.IDLE);
+        var reopened = capabilities.acquire(key);
+        Pending failing = reopened.get();
+        check(failing != value && opens.get() == 2);
+        failing.broken = true; failing.ready = true;
+        var failedScope = new ResourceScope(1, errors::add, true);
+        check(failedScope.own(reopened)); failedScope.close();
+        check(errors.equals(List.of(failing.failure)) && failedScope.size() == 1
+                && !((DeferredCleanup) (Object) reopened).cleanupComplete()
+                && capabilities.state(key) == HostCapabilities.State.FAILED && leases(capabilities) == 1);
+        reject(() -> capabilities.acquire(key));
+        capabilities.acquire(other).close(); // Actual failure remains confined to its own domain.
+        failing.broken = false; failedScope.close(); failedScope.close();
+        check(errors.equals(List.of(failing.failure)) && failedScope.size() == 0 && failing.cleanupComplete()
+                && failing.closes.get() == 2 && capabilities.state(key) == HostCapabilities.State.IDLE
+                && leases(capabilities) == 0);
+        capabilities.close();
+    }
+    private static void deferredOrphans() throws Exception {
+        var key = new CapabilityKey<>("test.deferred_orphan", Pending.class);
+        for (boolean broken : List.of(false, true)) {
+            var capabilities = new HostCapabilities(1, 1);
+            var entered = new CountDownLatch(1); var proceed = new CountDownLatch(1);
+            Pending late = new Pending(); late.broken = broken;
+            late.closing = new CountDownLatch(1); late.finishClosing = new CountDownLatch(1);
+            capabilities.register(key, () -> { entered.countDown(); await(proceed); return late; });
+            var error = new AtomicReference<Throwable>();
+            Thread installer = new Thread(() -> {
+                try { capabilities.acquire(key); error.set(new AssertionError("Orphan lease escaped shutdown")); }
+                catch (java.util.concurrent.RejectedExecutionException expected) { /* Runtime closed during factory open. */ }
+                catch (Throwable failure) { error.set(failure); }
+            });
+            installer.start(); await(entered); capabilities.close(); proceed.countDown();
+            try {
+                await(late.closing);
+                capabilities.close();
+                check(late.closes.get() == 1 && leases(capabilities) == 1);
+            } finally { late.finishClosing.countDown(); installer.join(3000); }
+            check(!installer.isAlive() && (broken ? error.get() == late.failure : error.get() == null)
+                    && !late.cleanupComplete() && leases(capabilities) == 1);
+            if (broken) {
+                try { capabilities.close(); throw new AssertionError("Real orphan close failure suppressed"); }
+                catch (IllegalStateException failure) { check(failure == late.failure); }
+                late.broken = false;
+            } else capabilities.close();
+            check(late.closes.get() == 2 && !late.cleanupComplete() && leases(capabilities) == 1);
+            late.ready = true; capabilities.close(); capabilities.close();
+            check(late.cleanupComplete() && late.closes.get() == 3 && leases(capabilities) == 0);
+        }
+    }
     public static void main(String[] args) throws Exception {
+        deferredCapabilities();
+        deferredOrphans();
         var key = new CapabilityKey<>("test.service.v1", Service.class);
         var capabilities = new HostCapabilities(2, 2);
         AtomicInteger opens = new AtomicInteger();
@@ -139,6 +238,6 @@ public final class HostFoundationChecks {
         events.publish("snapshot"); check(signals.get() == 3);
         events.close(); events.publish("snapshot"); check(signals.get() == 3);
         healthy.close(); reject(() -> events.subscribe(value -> { }));
-        System.out.println("PASS: host domains lazy/share/last release/reopen/failure quarantine/close-install race; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race");
+        System.out.println("PASS: host domains lazy/share/deferred final release/error reporting/retry/orphan close-install race and release exclusion; DEX fast path/cache/capacity/signature/ambiguity/negative cache/worker guard/close-scan race");
     }
 }

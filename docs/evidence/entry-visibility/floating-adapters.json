@@ -1,0 +1,23 @@
+{
+  "command": ["python3", "scripts/check_floating_runtime.py", "--sdk", "/tmp/nice-icons-status-sdk-20261201/classes"],
+  "returncode": 0,
+  "dependency_boundary": "Historical SDK is used only for unchanged dependency types. The suite recompiles current core, RuntimeServices, SharedChatBindings, SharedFloatingTargets, SharedEntryLifecycleTargets, handoff Java and restoration Kotlin.",
+  "passed": [
+    "Production WindowLayoutHandoff: 2880 three-owner cycles, all enable/close permutations, stable no-write, native rebase and before/after setter failures",
+    "Production transparent status coordinator: 80 two-owner cycles, stable no-write, native colors and before/after setter failure retries",
+    "Shared production managers: six direct owners (header/footer/immersive/swipe/statistics/hint), both orders, 40 cycles, exactly-once host and exception/late/install/unhook boundaries",
+    "Real restoration ledger: independent edges, equal window claims, native later writes, failed cleanup retry, bounded batches and late callbacks",
+    "Layered ledger restore before/after-write failure retries: scalar/reference layers and later native writes",
+    "Actual status ledger cleanup retry retains Monet reservation until restoration succeeds",
+    "Floating/immersive background handoff: both close orders, retired-owner baseline and remaining floating layer",
+    "Real floating/immersive padding coordinator: 200 stable updates, both close orders, native rebase, failed-release retry and batch isolation",
+    "Padding before/after-write failures: 16 release/set scenarios, stable remaining owner, explicit retry/close and native later writes",
+    "Monet background handoff releases bounded to 24 per cleanup turn",
+    "Production floating restore policy and API 27-29/30+ status inset selection"
+  ],
+  "boundary": "Explicit JVM native/API102 bodies; not the complete business installers, ART, pixels, R8 or device performance acceptance.",
+  "gradle": false,
+  "apk": false,
+  "phone": false,
+  "ci": false
+}

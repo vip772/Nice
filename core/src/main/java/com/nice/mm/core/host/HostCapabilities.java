@@ -1,4 +1,5 @@
 package com.nice.mm.core.host;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -14,6 +15,7 @@ public final class HostCapabilities implements AutoCloseable {
         AutoCloseable value;
         int users;
         boolean orphaned;
+        boolean releasing;
         Entry(Factory<? extends AutoCloseable> factory) { this.factory = factory; }
     }
     private final Map<CapabilityKey<?>, Entry> entries = new HashMap<>();
@@ -67,7 +69,7 @@ public final class HostCapabilities implements AutoCloseable {
                 throw new RejectedExecutionException("Capability runtime closed");
             }
         }
-        return new CapabilityLease<>() {
+        class Lease implements CapabilityLease<T>, DeferredCleanup {
             private boolean released;
             public T get() {
                 synchronized (HostCapabilities.this) {
@@ -84,12 +86,14 @@ public final class HostCapabilities implements AutoCloseable {
                     if (last) entry.state = State.CLOSING;
                     else { released = true; entry.users--; leases--; }
                 }
-                // A failed final release keeps this lease charged and can be retried explicitly.
+                // Pending or failed final cleanup keeps this lease charged for an explicit retry.
                 if (last) {
                     AutoCloseable value;
                     synchronized (HostCapabilities.this) { value = entry.value; }
-                    try { if (value != null) value.close(); }
-                    catch (Exception | Error failure) {
+                    try {
+                        if (value != null) value.close();
+                        if (value instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
+                    } catch (Exception | Error failure) {
                         synchronized (HostCapabilities.this) { entry.state = State.FAILED; }
                         throw failure;
                     }
@@ -99,17 +103,30 @@ public final class HostCapabilities implements AutoCloseable {
                     }
                 }
             }
-        };
+            public synchronized boolean cleanupComplete() { return released; }
+        }
+        return new Lease();
     }
     private void release(Entry entry) throws Exception {
         AutoCloseable value;
-        synchronized (this) { value = entry.value; }
-        try { if (value != null) value.close(); }
-        catch (Exception | Error failure) { synchronized (this) { entry.state = State.FAILED; } throw failure; }
         synchronized (this) {
-            entry.value = null;
-            if (entry.orphaned) { entry.orphaned = false; entry.users--; leases--; }
-            entry.state = closed ? State.CLOSED : State.IDLE;
+            if (entry.releasing || entry.value == null) return;
+            entry.releasing = true;
+            value = entry.value;
+        }
+        try {
+            value.close();
+            if (value instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
+            synchronized (this) {
+                entry.value = null;
+                if (entry.orphaned) { entry.orphaned = false; entry.users--; leases--; }
+                entry.state = closed ? State.CLOSED : State.IDLE;
+            }
+        } catch (Exception | Error failure) {
+            synchronized (this) { entry.state = State.FAILED; }
+            throw failure;
+        } finally {
+            synchronized (this) { entry.releasing = false; }
         }
     }
     /** Leases drain before service cleanup; active consumers are not destroyed underneath. */
@@ -118,7 +135,8 @@ public final class HostCapabilities implements AutoCloseable {
         synchronized (this) {
             closed = true;
             for (Entry entry : entries.values()) {
-                if (entry.orphaned && entry.state == State.FAILED) {
+                if (entry.orphaned && !entry.releasing &&
+                        (entry.state == State.FAILED || entry.state == State.CLOSING)) {
                     entry.state = State.CLOSING;
                     pending.add(entry);
                 } else if (entry.users == 0 && entry.state == State.IDLE) entry.state = State.CLOSED;

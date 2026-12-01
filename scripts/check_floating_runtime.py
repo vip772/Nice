@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix='nice-floating-behavior-') as temporary:
         files.append(target)
     cp=':'.join(map(str,[out,*DEPS]))
     java=list((ROOT/'core/src/main/java').rglob('*.java'))
-    java += [P/'RuntimeServices.java', P/'SharedChatBindings.java', P/'SharedFloatingTargets.java',
+    java += [P/'RuntimeServices.java', P/'SharedChatBindings.java', P/'SharedFloatingTargets.java', P/'SharedEntryLifecycleTargets.java',
              P/'host/WindowStatusBarHandoff.java', P/'host/WindowLayoutHandoff.java', P/'host/monet/MonetSurfaceHandoff.java']
     subprocess.run(['javac','--release','17','-cp',cp,'-d',str(out),*map(str,files+java)],check=True)
     kotlin=[P/'host/floating/FloatingMutationLedger.kt',P/'host/floating/FloatingListPadding.kt',

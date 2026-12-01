@@ -39,7 +39,7 @@ def run(sdk, work, repair_case=None, input_startup_only=False):
     for folder in (current, platform, tests):
         folder.mkdir(parents=True, exist_ok=False)
     java = list((ROOT / 'core/src/main/java').rglob('*.java'))
-    java += [P / n for n in ('RuntimeServices.java', 'SharedDatabaseWrites.java', 'SharedFloatingTargets.java',
+    java += [P / n for n in ('RuntimeServices.java', 'SharedDatabaseWrites.java', 'SharedFloatingTargets.java', 'SharedEntryLifecycleTargets.java',
                             'SharedForwardTargets.java', 'SharedChatBindings.java', 'RuntimeFeatures.java')]
 
     kotlin = [p for folder in ('chatrecord', 'inputhint', 'editmsg', 'floating') for p in (P / 'host' / folder).glob('*.kt')]

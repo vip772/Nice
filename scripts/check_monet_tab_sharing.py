@@ -40,6 +40,8 @@ with tempfile.TemporaryDirectory(prefix='nice-monet-tab-sharing-') as temporary:
     dependencies = [output, work / 'platform', work / 'tests', work / 'native', work / 'sdk', *required[2:]]
     classpath = ':'.join(map(str, dependencies))
     sources = sorted((ROOT / 'core/src/main/java').rglob('*.java'))
+    sources += [ROOT / 'runtime/src/main/java/com/nice/mm/runtime' / name
+                for name in ('SharedChatBindings.java', 'SharedFloatingTargets.java', 'SharedEntryLifecycleTargets.java')]
     sources += [ROOT / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java',
                 ROOT / 'scripts/fixtures/monet-sharing/MonetTabSharingChecks.java']
     subprocess.run(['javac', '--release', '17', '-encoding', 'UTF-8', '-cp', classpath,

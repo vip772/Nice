@@ -33,14 +33,18 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         final com.nice.mm.core.host.CapabilityLease<T> lease;
         try { lease = capability(key); }
         catch (Exception | Error failure) { permit.close(); throw failure; }
-        return new com.nice.mm.core.host.CapabilityLease<>() {
+        class BudgetedLease implements com.nice.mm.core.host.CapabilityLease<T>, DeferredCleanup {
             private boolean closed;
             public T get() { return lease.get(); }
             public synchronized void close() throws Exception {
                 if (closed) return;
-                lease.close(); permit.close(); closed = true;
+                lease.close();
+                if (lease instanceof DeferredCleanup deferred && !deferred.cleanupComplete()) return;
+                permit.close(); closed = true;
             }
-        };
+            public synchronized boolean cleanupComplete() { return closed; }
+        }
+        return new BudgetedLease();
     }
     @Override public void validateDefinition(com.nice.mm.core.feature.FeatureDefinition definition) {
         if (!plan.budget(definition.id()).equals(definition.budget()))
@@ -129,6 +133,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings homeSurfaceTargets;
     private final SharedChatBindings viewGroupTouchTargets;
     private final SharedChatBindings floatingTargets;
+    private final SharedChatBindings entryLifecycleTargets;
     private final SharedChatBindings homeBarTargets;
     private final SharedChatBindings eventDispatch;
     private final SharedSnsTargets snsTargets;
@@ -176,7 +181,11 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 handles, errors, SharedViewGroupTouchTargets::accepts, 3);
         floatingTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "floating_surface_sharing", callback),
-                handles, errors, SharedFloatingTargets::accepts, 3);
+                handles, errors, SharedFloatingTargets::accepts, 3, SharedFloatingTargets::order);
+        entryLifecycleTargets = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "entry_lifecycle_sharing", callback),
+                handles, errors, SharedEntryLifecycleTargets::acceptsAfter,
+                SharedEntryLifecycleTargets.CAPACITY, SharedEntryLifecycleTargets::order);
         homeBarTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "home_bar_sharing", callback),
                 handles, errors, SharedHomeBarTargets::accepts, SharedHomeBarTargets.CAPACITY);
@@ -262,6 +271,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
         if (SharedHomeBarTargets.accepts(method, feature)) return homeBarTargets.subscribe(method, feature, callback);
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
+        if (SharedEntryLifecycleTargets.accepts(method, feature)) return entryLifecycleTargets.subscribe(method, feature, callback);
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedGameEmojiTargets.accepts(method, feature)) return gameEmojiTargets.subscribe(method, feature, callback);
@@ -280,6 +290,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         if (SharedHomeBarTargets.accepts(method, feature)) return homeBarTargets.subscribe(method, feature, callback);
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
+        if (SharedEntryLifecycleTargets.accepts(method, feature)) return entryLifecycleTargets.subscribe(method, feature, callback);
         if (SharedViewGroupTouchTargets.accepts(method, feature)) return viewGroupTouchTargets.subscribe(method, feature, callback);
         if (SharedHomeSurfaceTargets.accepts(method, feature)) return homeSurfaceTargets.subscribe(method, feature, callback);
         if (SharedAvatarTargets.accepts(method, feature)) return avatarTargets.subscribe(method, feature, callback);
@@ -382,6 +393,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         }
         SharedChatBindings registry = SharedHomeBarTargets.accepts(method, feature) ? homeBarTargets
                 : SharedFloatingTargets.accepts(method, feature) ? floatingTargets
+                : SharedEntryLifecycleTargets.acceptsAfter(method, feature) ? entryLifecycleTargets
                 : SharedEventDispatch.acceptsAfter(method, feature) ? eventDispatch
                 : SharedHomeSurfaceTargets.acceptsAfter(method, feature) ? homeSurfaceTargets
                 : SharedForwardTargets.accepts(method, feature) ? forwardTargets

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.MemberTitleSettings
+import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.QuickReadSettings
 import com.nice.mm.core.feature.RemoveRestrictionsSettings
 
@@ -44,7 +45,8 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             SnsFakeNavigation.owns(featureRoute) -> Categories.MOMENTS.route
             featureRoute == com.nice.mm.core.feature.SnsAntiRecallSettings.ROUTE -> Categories.MOMENTS.route
             featureRoute in listOf("home-extension", "home-side-panel", "four-page-immersive",
-                FLOATING_EXTENSION_ROUTE, com.nice.mm.core.feature.MonetSettings.ROUTE) -> Categories.APPEARANCE.route
+                FLOATING_EXTENSION_ROUTE, com.nice.mm.core.feature.MonetSettings.ROUTE,
+                MeEntryVisibilitySettings.ROUTE) -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
                 featureRoute == "custom-balance" -> Categories.TRANSFER.route
             featureRoute == com.nice.mm.core.feature.MessageTextColorSettings.GROUP_ROUTE -> Categories.CHAT.route

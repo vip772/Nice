@@ -1,0 +1,23 @@
+{
+  "sdk": {
+    "input_count": 860,
+    "changed_inputs": []
+  },
+  "homebar": {
+    "input_count": 141,
+    "changed_inputs": []
+  },
+  "post_log_fix_sources": [
+    "core/src/main/java/com/nice/mm/core/host/HostCapabilities.java",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarRenderResources.java"
+  ],
+  "version": {
+    "name": "1.0.135",
+    "code": 144
+  },
+  "baseline": "700a5022cb3c8d8bd446487a2f47efd1955abc8d",
+  "source_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_status": "",
+  "delivery_input_count": 880
+}

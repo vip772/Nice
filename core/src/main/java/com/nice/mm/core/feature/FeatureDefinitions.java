@@ -11,6 +11,13 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(
+            MeEntryVisibilitySettings.ID, MeEntryVisibilitySettings.TITLE,
+            "美化功能 隐藏条目 我页面 收藏 朋友圈 作品 小店与卡包 表情 主页电脑登录 电脑登录状态 输入框语音图标 麦克风",
+            MeEntryVisibilitySettings.ROUTE, MeEntryVisibilitySettings.FAVORITE, MeEntryVisibilitySettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 12, MeEntryVisibilitySettings.SWITCHES,
+            // Ten modifying subscriptions: six exclusive, three shared lifecycle targets and one shared footer attach.
+            // One deferred owner and one 128 KiB reservation cover bounded weak state through cleanup.
+            new FeatureBudget(6, 11, 1, 0, 0, 1, MeEntryVisibilitySettings.STATE_BYTES, 0, 0, 0)), new FeatureDefinition(
             CustomNotificationSettings.ID, CustomNotificationSettings.TITLE,
             "聊天功能 自定义通知 会话规则 默认规则 公众号 铃声 震动 静默 免打扰 已读 快捷回复 群成员过滤",
             CustomNotificationSettings.ROUTE, CustomNotificationSettings.ENABLED, CustomNotificationSettings.ALL_SETTINGS,

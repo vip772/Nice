@@ -109,6 +109,8 @@ public final class FeatureRegistry implements AutoCloseable {
     private static boolean sameInstallation(FeatureDefinition definition, Map<String,Object> next,
                                             Map<String,Object> previous) {
         if (previous == null) return false;
+        // The runtime refreshes its existing native owners; all-off still closes above in apply().
+        if (MeEntryVisibilitySettings.ID.equals(definition.id())) return true;
         if (MonetSettings.ID.equals(definition.id())) {
             for (SettingKey<?> key : definition.settings()) {
                 if (key == MonetSettings.SEED || key == MonetSettings.SOURCE || key == MonetSettings.MODE) continue;

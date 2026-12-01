@@ -33,7 +33,7 @@ def main():
     assert not any(name.startswith('com/nice/') for name in fixtures), 'No production Nice class may be substituted'
     libs,deps=ns['libs'],ns['deps']
     java=list((ROOT/'core/src/main/java').rglob('*.java'))
-    java += [P/name for name in ('RuntimeServices.java','SharedChatBindings.java','SharedFloatingTargets.java',
+    java += [P/name for name in ('RuntimeServices.java','SharedChatBindings.java','SharedFloatingTargets.java','SharedEntryLifecycleTargets.java',
         'host/monet/MonetSurfaceHandoff.java','host/monet/MonetUiTheme.java','host/monet/MonetColorPolicy.java',
         'host/WindowStatusBarHandoff.java','host/WindowLayoutHandoff.java','host/HostDirectory.java','host/HostEnvironment.java',
         'host/groupstatistics/GroupStatisticsQuery.java','host/groupstatistics/GroupStatisticsStore.java',

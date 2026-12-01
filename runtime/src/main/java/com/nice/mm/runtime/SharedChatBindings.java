@@ -85,7 +85,7 @@ final class SharedChatBindings {
                 || feature.equals("swipe_quote") && full;
     }
 
-    private static int order(String feature) {
+    static int order(String feature) {
         return switch (feature) {
             case "game_emoji_result", "message_details", "message_forward", "conversation_analysis" -> 0;
             case "home_side_panel", "home_extension", "floating_chat_header", "floating_home_bar" -> 0;

@@ -1,0 +1,6 @@
+PASS entry lifecycle + all six attached consumers: 320 cycles, both enable/close orders, owner reinstall, one native execution, exact exception identity, read-only observations, final hidden after, independent charged cleanup
+PASS install rollback, every direct consumer last-unhook charged retry, poisoned-target refusal, retired callback suppression, duplicate/unknown/interface exclusions and after/handle quota refusal
+PASS three entry targets plus attached concurrent, physical/subscriber quotas separate, physical capacity refusal rollback and retry
+PASS 33410 manager assertions; current RuntimeServices/FeatureRegistry and audited exact predicates.
+Boundary: explicit JVM native/API102 bodies, not business renderer behavior, ART, pixels, R8 or device performance acceptance.
+Evidence directory: /tmp/nice-entry-sharing-20261201-final

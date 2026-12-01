@@ -1,0 +1,20 @@
+{
+  "features": 43,
+  "modifyingTargets": 438,
+  "physicalTargetPartitions": 511,
+  "handles": 1146,
+  "generatedHandlePartitions": 1484,
+  "ownedHandles": 452,
+  "observations": 32,
+  "afterTargets": 233,
+  "scopedTargets": 4,
+  "taskSlots": 75,
+  "cacheEntries": 21866,
+  "cacheBytes": 553353216,
+  "cacheByteCeiling": 553648128,
+  "cacheByteRemaining": 294912,
+  "capabilityLeases": 53,
+  "entryLifecyclePhysical": 3,
+  "floatingPhysical": 3,
+  "featureResourceLimit": 12
+}

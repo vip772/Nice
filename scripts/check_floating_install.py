@@ -36,7 +36,7 @@ ns = {'__file__': str(source)}
 exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), ns)
 fixtures, libs, deps = extend(ns['fixtures']), ns['libs'], ns['deps']
 java = list((ROOT / 'core/src/main/java').rglob('*.java'))
-java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java',
+java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java', 'SharedEntryLifecycleTargets.java',
                              'host/monet/MonetSurfaceHandoff.java', 'host/monet/MonetUiTheme.java', 'host/monet/MonetColorPolicy.java',
                              'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java',
                              'platform/HostRecoverySignals.java', 'features/floating/FloatingExtensionFeature.java')]

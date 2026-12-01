@@ -1,6 +1,9 @@
 package com.nice.mm.runtime;
 
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.core.lifecycle.ResourceScope;
+import java.util.ArrayList;
 import com.nice.mm.runtime.host.homebar.HomeBarRenderResources;
 import java.util.Map;
 import java.util.concurrent.RejectedExecutionException;
@@ -15,6 +18,7 @@ public final class HomeBarRenderResourceChecks {
         exactBytesAndRefusedAllocation();
         exactEntriesAndOtherOwner();
         pendingDisposalAndRetry();
+        actualCloseFailureReported();
         invalidWeightsAndIdempotentRelease();
         for (int round = 0; round < 20; round++) repeatedReservation(round);
         System.out.println("PASS real HomeBarRenderResources/ResourceBudget: exact byte/entry limits, byte-refusal entry rollback, "
@@ -58,19 +62,43 @@ public final class HomeBarRenderResourceChecks {
         ResourceBudget entries = new ResourceBudget(Map.of(OWNER, 2L));
         var resources = new HomeBarRenderResources(bytes, entries);
         AutoCloseable graphics = resources.reserve(64);
-        try {
-            resources.close();
-            throw new AssertionError("pending renderer disposal reported as complete");
-        } catch (IllegalStateException expected) { }
-        check(resources.outstanding() == 1 && bytes.used() == 64 && entries.used() == 1,
-                "failed disposal retains byte and entry reservations");
+        var errors = new ArrayList<Throwable>();
+        ResourceScope scope = new ResourceScope(1, errors::add, true);
+        check(scope.own(resources), "renderer owned before closing admission");
+        scope.close();
+        check(errors.isEmpty(), "normal pending renderer cleanup must not be reported as an error");
+        DeferredCleanup deferred = (DeferredCleanup) (Object) resources;
+        check(!deferred.cleanupComplete() && scope.size() == 1 && resources.outstanding() == 1
+                        && bytes.used() == 64 && entries.used() == 1,
+                "deferred renderer disposal retains scope, byte and entry reservations");
         rejected(() -> resources.reserve(1));
+        scope.close();
+        check(errors.isEmpty() && scope.size() == 1 && !deferred.cleanupComplete(), "retrying normal pending cleanup remains silent and owned");
         graphics.close();
-        resources.close();
-        resources.close();
-        check(resources.outstanding() == 0 && bytes.used() == 0 && entries.used() == 0,
-                "same outstanding graphics can release after admission closes and cleanup can retry");
+        scope.close(); scope.close();
+        check(deferred.cleanupComplete() && scope.size() == 0 && errors.isEmpty()
+                        && resources.outstanding() == 0 && bytes.used() == 0 && entries.used() == 0,
+                "graphics release completes deferred cleanup without error or residual charge");
         rejected(() -> resources.reserve(1));
+    }
+
+    private static void actualCloseFailureReported() {
+        var errors = new ArrayList<Throwable>();
+        var failure = new IllegalStateException("actual renderer disposal failure");
+        final class Disposal implements DeferredCleanup {
+            boolean broken = true, complete;
+            @Override public void close() { if (broken) throw failure; complete = true; }
+            @Override public boolean cleanupComplete() { return complete; }
+        }
+        Disposal disposal = new Disposal();
+        ResourceScope scope = new ResourceScope(1, errors::add, true);
+        check(scope.own(disposal), "disposal owned before real failure");
+        scope.close();
+        check(scope.size() == 1 && !disposal.cleanupComplete() && errors.equals(java.util.List.of(failure)),
+                "real disposal exception is reported and retained for retry");
+        disposal.broken = false; scope.close();
+        check(scope.size() == 0 && disposal.cleanupComplete() && errors.equals(java.util.List.of(failure)),
+                "successful retry releases retained failure without suppressing its original report");
     }
 
     private static void invalidWeightsAndIdempotentRelease() throws Exception {

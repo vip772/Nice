@@ -1,10 +1,11 @@
 package com.nice.mm.runtime.host.homebar;
 
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import java.util.concurrent.RejectedExecutionException;
 
 /** Explicit accounting for graphics layers, native icon snapshots and their temporary overlap. */
-public final class HomeBarRenderResources implements AutoCloseable {
+public final class HomeBarRenderResources implements DeferredCleanup {
     private static final String OWNER = "floating_home_bar";
     private final ResourceBudget bytes;
     private final ResourceBudget entries;
@@ -38,11 +39,10 @@ public final class HomeBarRenderResources implements AutoCloseable {
         };
     }
 
-    /** A failed renderer disposal retains both its reservations and its owning session. */
-    @Override public synchronized void close() {
-        closed = true;
-        if (outstanding != 0) throw new IllegalStateException("Home bar graphics cleanup pending");
-    }
+    /** Deferred renderer disposal retains both its reservations and its owning session. */
+    @Override public synchronized void close() { closed = true; }
+
+    @Override public synchronized boolean cleanupComplete() { return closed && outstanding == 0; }
 
     public synchronized int outstanding() { return outstanding; }
 }

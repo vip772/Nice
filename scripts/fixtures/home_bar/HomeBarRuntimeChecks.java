@@ -928,6 +928,49 @@ public final class HomeBarRuntimeChecks {
         System.out.println("PASS production bootstrap/resume with null pager, create-after-host mount, exact pre-suppression mount failure snapshot and partial-parent-write rollback");
     }
 
+    private static void workerDeferredCleanupWindow() throws Throwable {
+        HOOKS.clear();
+        installDispatcher();
+        try (Fixture fixture = new Fixture()) {
+            fixture.enableOnWorker();
+            MainTabUI mainTab = createHome(fixture);
+            var retiring = renderer();
+            int created = com.nice.mm.host.homebar.ComposeHomeBar.created.size();
+            fixture.configuration.put(FloatingHomeBarSettings.ENABLED.id(), false);
+            fixture.applyOnWorker();
+            check("FAILED".equals(fixture.registry.states().get(OWNER))
+                            && Handler.pending() == 1 && !retiring.cleanupComplete() && !retiring.callbacks.active()
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L
+                            && used(fixture.services, "cacheEntries", OWNER) == 1L
+                            && used(fixture.services, "capabilityLeases", OWNER) == 1L
+                            && used(fixture.services, "ownedHandles", OWNER) > 0L,
+                    "Worker close retains the generation, renderer and all graphics/lease charges until queued main cleanup");
+            check(fixture.errors.isEmpty(), "The worker-to-main cleanup window is pending without an error: " + fixture.errors);
+            fixture.configuration.put(FloatingHomeBarSettings.ENABLED.id(), true);
+            fixture.applyOnWorker();
+            check("FAILED".equals(fixture.registry.states().get(OWNER))
+                            && com.nice.mm.host.homebar.ComposeHomeBar.created.size() == created
+                            && Handler.pending() == 1 && !retiring.cleanupComplete()
+                            && used(fixture.services, "cacheBytes", OWNER) == 256L
+                            && used(fixture.services, "capabilityLeases", OWNER) == 1L && fixture.errors.isEmpty(),
+                    "Reopening before main cleanup stays blocked, owned and silent without a second renderer or cleanup task");
+            fixture.configuration.put(FloatingHomeBarSettings.ENABLED.id(), false);
+            Handler.drain();
+            check(retiring.cleanupComplete() && retiring.view().getParent() == null
+                            && Handler.pending() == 0 && used(fixture.services, "cacheBytes", OWNER) == 0L
+                            && used(fixture.services, "cacheEntries", OWNER) == 0L && fixture.errors.isEmpty(),
+                    "Actual queued main disposal releases graphics without fabricating a cleanup error");
+            fixture.applyOnWorker();
+            check("DISABLED".equals(fixture.registry.states().get(OWNER)) && fixture.errors.isEmpty()
+                            && bottom(mainTab).getChildCount() == 4
+                            && bottom(mainTab).getVisibility() == android.view.View.VISIBLE,
+                    "The control-worker retry completes the same generation and restores native navigation");
+            assertZero(fixture);
+            com.nice.mm.host.homebar.ComposeHomeBar.reset();
+        }
+        System.out.println("PASS production worker-to-main cleanup window: silent pending, retained generation/graphics/lease, blocked reopen and final zero");
+    }
+
     private static void deferredCleanupSignal() throws Throwable {
         HOOKS.clear();
         installDispatcher();
@@ -942,6 +985,7 @@ public final class HomeBarRuntimeChecks {
                             && used(fixture.services, "cacheBytes", OWNER) == 256L
                             && used(fixture.services, "ownedHandles", OWNER) > 0L,
                     "Cancelling a live renderer retains its graphics and owner charge until actual completion");
+            check(fixture.errors.isEmpty(), "Signalled renderer disposal remains pending without an error: " + fixture.errors);
             check(Handler.pending() == 0, "Incomplete disposal does not arm polling or cleanup retries");
             retiring.finishClose();
             retiring.finishClose();
@@ -957,6 +1001,7 @@ public final class HomeBarRuntimeChecks {
                             && bottom(mainTab).getChildCount() == 4
                             && bottom(mainTab).getVisibility() == android.view.View.VISIBLE,
                     "The existing control retry reconciles the completed owner with native navigation restored");
+            check(fixture.errors.isEmpty(), "Pending disposal completion and reconciliation emit no error");
             assertZero(fixture);
             com.nice.mm.host.homebar.ComposeHomeBar.reset();
         }
@@ -1898,6 +1943,7 @@ public final class HomeBarRuntimeChecks {
         renderingFailureRetiresOnlyItsWindow(false);
         renderingFailureRetiresOnlyItsWindow(true);
         recoveryAndMountFailures();
+        workerDeferredCleanupWindow();
         deferredCleanupSignal();
         windowScopedAuxiliaryEvents();
         twoWindowMountFailureIsolation();

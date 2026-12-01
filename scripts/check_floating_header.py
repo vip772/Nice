@@ -82,7 +82,7 @@ fixtures['android/graphics/Paint.java'] = fixtures['android/graphics/Paint.java'
 fixtures['androidx/appcompat/widget/Toolbar.java'] = '''package androidx.appcompat.widget;public class Toolbar extends android.view.ViewGroup {public Toolbar(android.content.Context c){super(c);}}'''
 fixtures['com/tencent/mm/ui/widget/WXActionMenuView.java'] = '''package com.tencent.mm.ui.widget;public class WXActionMenuView extends android.widget.LinearLayout {public WXActionMenuView(android.content.Context c){super(c);}}'''
 java = list((ROOT / 'core/src/main/java').rglob('*.java'))
-java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java',
+java += [P / name for name in ('RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java', 'SharedEntryLifecycleTargets.java',
     'host/monet/MonetSurfaceHandoff.java', 'host/monet/MonetUiTheme.java', 'host/monet/MonetColorPolicy.java',
     'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java',
     'platform/HostRecoverySignals.java', 'features/floating/FloatingExtensionFeature.java')]
