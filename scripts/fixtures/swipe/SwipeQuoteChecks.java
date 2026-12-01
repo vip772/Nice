@@ -131,12 +131,41 @@ public final class SwipeQuoteChecks {
         });return hook.intercept(chain);
     }
     private static void mainThread(Native work){android.os.Looper.onMain(()->{try{work.run();}catch(Throwable error){throw new AssertionError(error);}});}
+    public static final class QuoteMetadata {
+        int reads;
+        public long getMsgId() { reads++; return 91L; }
+    }
+    public static final class QuoteMessage extends com.tencent.mm.storage.e9 {
+        public final QuoteMetadata metadata = new QuoteMetadata();
+        @Override public long getMsgId() { return field_msgId; }
+    }
+    public static final class QuoteWrapper {
+        public final com.tencent.mm.storage.e9 wrong = new com.tencent.mm.storage.e9();
+        public final com.tencent.mm.storage.e9 message = new com.tencent.mm.storage.e9();
+        public long getMsgId() { return 91L; }
+        QuoteWrapper() { wrong.field_msgId = 92; message.field_msgId = 91; }
+    }
+    public static final class QuoteAlternative extends com.tencent.mm.storage.e9 {
+        public final com.tencent.mm.storage.e9 message = new com.tencent.mm.storage.e9();
+        QuoteAlternative() { field_msgId = 91; message.field_msgId = 91; }
+    }
+    public static final class LegacyQuoteFooter extends com.tencent.mm.pluginsdk.ui.chat.ChatFooter {
+        int calls;
+        Object received;
+        LegacyQuoteFooter(android.content.Context context) { super(context); }
+        public void setLastQuoteMsgInfo(com.tencent.mm.storage.e9 message) {
+            check(android.os.Looper.myLooper() == android.os.Looper.getMainLooper(), "Native quote stays on main");
+            calls++;
+            if (message instanceof QuoteAlternative) throw new IllegalStateException("Legacy source needs wrapped record");
+            received = message; quote = message.field_msgId;
+        }
+    }
     private static void gestures() throws Exception {
         try(var s=new Session()) {
             s.captureRuntime=true;s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.apply();s.healthy();
             var activity=new android.app.Activity();activity.setIntent(new android.content.Intent().putExtra("Chat_User","room@chatroom"));
             var row=new android.view.View(activity);var holder=new vv5.s0();holder.itemView=row;
-            var message=new com.tencent.mm.storage.e9();message.field_msgId=91;message.field_talker="room@chatroom";message.field_type=1;message.field_content="hello";
+            var message=new QuoteMessage();message.field_msgId=91;message.field_talker="room@chatroom";message.field_type=1;message.field_content="hello";
             var item=new am5.d();item.d=new hn5.a();item.d.b=message;
             var adapter=new com.tencent.mm.ui.chatting.adapter.k();adapter.data.add(item);
             Method bind=adapter.getClass().getMethod("E0",vv5.s0.class,int.class);
@@ -153,6 +182,7 @@ public final class SwipeQuoteChecks {
             mainThread(()->{check((boolean)invoke(touch,recycler,new Object[]{move},()->false),"Duplicate entry preserves gesture");return null;});
             mainThread(()->invoke(intercept,recycler,new Object[]{up},()->false));
             mainThread(()->invoke(touch,recycler,new Object[]{up},()->false));check(footer.quote==91,"52dp left swipe invokes native quote");s.healthy();
+            check(message.metadata.reads == 0, "3180 V1 quote must not inspect unrelated message metadata for an absent legacy setter");
             check(row.getTranslationX()==0&&row.getAlpha()==1,"Original 96ms reset endpoint");
             footer.quote=0;var verticalDown=new android.view.MotionEvent(0,4,200,10);var verticalMove=new android.view.MotionEvent(2,5,190,55);
             mainThread(()->invoke(intercept,recycler,new Object[]{verticalDown},()->false));
@@ -167,6 +197,40 @@ public final class SwipeQuoteChecks {
             check(!(boolean)show.invoke(s.runtime,row,ctor.newInstance("room@chatroom",91L,message)),"Late quote after host close is inert");
         }
         System.out.println("PASS production bound-row touch flow: left threshold, visual reset, vertical escape, below threshold, intercept/touch dedup, terminal ownership and closed-host rejection; Android geometry/animation explicit fixtures");
+    }
+    private static void quoteCompatibility() throws Exception {
+        try (var s = new Session()) {
+            s.captureRuntime = true; s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(), true); s.apply(); s.healthy();
+            var footer = new LegacyQuoteFooter(new android.app.Activity());
+            var direct = new QuoteMessage(); direct.field_msgId = 91;
+            mainThread(() -> {
+                check((boolean) call(s.runtime, "invokeQuoteInfoMethod", new Class<?>[] {Object.class, Object.class}, footer, direct), "Legacy direct setter retained");
+                return null;
+            });
+            check(footer.received == direct && direct.metadata.reads == 0 && footer.calls == 1, "Compatible source is passed once before inspecting nested metadata");
+            var wrapper = new QuoteWrapper();
+            mainThread(() -> {
+                check((boolean) call(s.runtime, "invokeQuoteInfoMethod", new Class<?>[] {Object.class, Object.class}, footer, wrapper), "Wrapped native record remains supported");
+                return null;
+            });
+            check(footer.received == wrapper.message && footer.quote == 91, "Fallback keeps the source message ID and excludes other records");
+            int previous = footer.calls;
+            var alternative = new QuoteAlternative();
+            mainThread(() -> {
+                check((boolean) call(s.runtime, "invokeQuoteInfoMethod", new Class<?>[] {Object.class, Object.class}, footer, alternative), "Failed direct setter still tries matching wrapped record");
+                return null;
+            });
+            check(footer.received == alternative.message && footer.calls == previous + 2, "Failed source is not invoked twice and compatible fallback remains active");
+            for (int i = 0; i < 20; i++) {
+                mainThread(() -> {
+                    check((boolean) call(s.runtime, "invokeQuoteInfoMethod", new Class<?>[] {Object.class, Object.class}, footer, direct), "Repeated direct quote");
+                    return null;
+                });
+            }
+            check(direct.metadata.reads == 0, "Repeated quote keeps the fast direct path");
+            s.healthy();
+        }
+        System.out.println("PASS production quote direct path, 20 repeated calls, ID-checked wrapped fallback and failed-direct fallback; native invocation remains on main");
     }
     private static Object call(Object target,String name,Class<?>[] types,Object... args) throws Exception {
         var method=target.getClass().getDeclaredMethod(name,types);method.setAccessible(true);return method.invoke(target,args);
@@ -514,9 +578,9 @@ public final class SwipeQuoteChecks {
     }
     public static void main(String[] args) throws Throwable {
         if (args.length == 1) {
-            switch (args[0]) { case "video" -> mediaPayloads(); case "voice-path" -> voiceOriginalPath(); case "voice-looper" -> confirmationAndVoice(); default -> throw new AssertionError(args[0]); }
+            switch (args[0]) { case "quote-latency" -> { gestures(); quoteCompatibility(); } case "video" -> mediaPayloads(); case "voice-path" -> voiceOriginalPath(); case "voice-looper" -> confirmationAndVoice(); default -> throw new AssertionError(args[0]); }
             return;
         }
-        lifecycle(); rollback(); gestures(); messagesAndFiles(); mediaPayloads(); confirmationAndVoice(); voiceOriginalPath(); voiceCancellation(); boundaries(); deferredResourceFailures();
+        lifecycle(); rollback(); gestures(); quoteCompatibility(); messagesAndFiles(); mediaPayloads(); confirmationAndVoice(); voiceOriginalPath(); voiceCancellation(); boundaries(); deferredResourceFailures();
     }
 }

@@ -1,0 +1,845 @@
+[
+  {
+    "label": "core-compile",
+    "command": [
+      "javac",
+      "-J-Xmx256m",
+      "--release",
+      "17",
+      "-Xlint:all",
+      "-Werror",
+      "-d",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/config/BackupPolicy.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/config/ConfigCodec.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/config/ConfigSchema.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/config/RetiredHomeBarSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/config/RetiredPaymentSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/config/SettingKey.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallPolicy.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AntiRecallSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AutoCacheSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AutoMergeSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AutoOriginalImageSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AutoRedPacketSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AutoTransferSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/AutoViewOriginalSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/ChatTimeStyleSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/ConversationAnalysisSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/CustomBalanceSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/CustomFriendAvatarSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/CustomNotificationSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/EditMessageSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureCatalog.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureContext.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureController.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinition.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInterceptor.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureRegistry.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FeatureResources.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingChatFooterSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingChatHeaderSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingGroupStatisticsSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/FloatingHomeBarSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/GameEmojiSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/GroupMemberHistorySettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/HomeExtensionSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/HomeSidePanelSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/HomeTextColorSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/ImmersiveSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/InputHintSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MeEntryVisibilitySettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MemberTitleSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MentionExtensionSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MessageBubbleSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MessageDetailsSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MessageForwardSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MessageMenuGridSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MessageTextColorSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MonetPalette.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/MonetSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/NoticeTemplate.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfigMutation.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentConfiguration.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentDailyStatistics.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentHookRegistry.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentNoticeDelivery.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentReplyCapacity.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentSettingSnapshot.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatRecovery.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentStatistics.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentTransactions.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PaymentVibrationPattern.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/PinnedGroupSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/ProfileExtensionSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/QuickReadSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/QuickTerminateSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/RemoveRestrictionsSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/RoundAvatarSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/ScopedHook.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/ScriptPluginSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/SnsAntiRecallSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/SnsFakeSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/SnsRecallSql.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/SnsWire.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/feature/SwipeQuoteSettings.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/grouphistory/GroupMemberHistoryTarget.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityKey.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/CapabilityLease.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/DexLocator.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/DexQuery.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/HostCapabilities.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/HostEvents.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/HostIdentity.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/HostNotReadyException.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/HostReflection.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/host/MethodDescriptor.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/BudgetCache.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ControlScheduler.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ErrorBudget.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/KeyedCallbacks.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/RecentEventWindow.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/ResourceScope.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedHooks.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/membertitle/MemberTitleEntries.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/membertitle/MemberTitleModel.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/plugin/PluginArchive.java",
+      "/root/workspace/Nice/core/src/main/java/com/nice/mm/core/plugin/PluginCatalog.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/AntiRecallChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/BoundedStateChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/ChatTimeStyleSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/ChatUtilitySettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/ControlChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/ConversationAnalysisSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/CoreChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/CustomBalanceSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/CustomFriendAvatarSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/CustomNotificationSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FeatureContextChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FeatureFoundationChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FeatureSelectionChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FloatingExtensionSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FloatingGroupStatisticsSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FloatingHomeBarSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FrameworkChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/FriendDirectSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/GameEmojiSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/GroupMemberHistoryChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/HomeExtensionSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/HomeSideSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/HomeTextColorSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/HostFoundationChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/KeyedCallbackChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MeEntryVisibilitySettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MediaSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MentionChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MessageBubbleSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MessageDetailsSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MessageMenuGridSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MessageTextColorSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/MonetSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PaymentHookChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PaymentNoticeChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PaymentSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PaymentStatRecoveryChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PaymentStatisticsChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PaymentTransactionChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PinnedGroupSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PluginCatalogChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/PluginManagementChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/ProfileExtensionSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/QuickTerminateSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/RecentEventChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/RoundAvatarSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/SharedChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/SnsFakeSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/SnsRecallChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/SwipeQuoteSettingChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/TaskOwnerChecks.java",
+      "/root/workspace/Nice/core/src/test/java/com/nice/mm/core/UiFoundationChecks.java"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/core-compile.log"
+  },
+  {
+    "label": "FriendDirectSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FriendDirectSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FriendDirectSettingChecks.log"
+  },
+  {
+    "label": "GroupMemberHistoryChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.GroupMemberHistoryChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/GroupMemberHistoryChecks.log"
+  },
+  {
+    "label": "MessageMenuGridSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MessageMenuGridSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MessageMenuGridSettingChecks.log"
+  },
+  {
+    "label": "MeEntryVisibilitySettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MeEntryVisibilitySettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MeEntryVisibilitySettingChecks.log"
+  },
+  {
+    "label": "CustomNotificationSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.CustomNotificationSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/CustomNotificationSettingChecks.log"
+  },
+  {
+    "label": "RoundAvatarSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.RoundAvatarSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/RoundAvatarSettingChecks.log"
+  },
+  {
+    "label": "CustomFriendAvatarSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.CustomFriendAvatarSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/CustomFriendAvatarSettingChecks.log"
+  },
+  {
+    "label": "MessageBubbleSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MessageBubbleSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MessageBubbleSettingChecks.log"
+  },
+  {
+    "label": "HomeTextColorSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.HomeTextColorSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/HomeTextColorSettingChecks.log"
+  },
+  {
+    "label": "ChatTimeStyleSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.ChatTimeStyleSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/ChatTimeStyleSettingChecks.log"
+  },
+  {
+    "label": "FloatingHomeBarSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FloatingHomeBarSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FloatingHomeBarSettingChecks.log"
+  },
+  {
+    "label": "FloatingExtensionSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FloatingExtensionSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FloatingExtensionSettingChecks.log"
+  },
+  {
+    "label": "FloatingGroupStatisticsSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FloatingGroupStatisticsSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FloatingGroupStatisticsSettingChecks.log"
+  },
+  {
+    "label": "MonetSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MonetSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MonetSettingChecks.log"
+  },
+  {
+    "label": "ChatUtilitySettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.ChatUtilitySettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/ChatUtilitySettingChecks.log"
+  },
+  {
+    "label": "ConversationAnalysisSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.ConversationAnalysisSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/ConversationAnalysisSettingChecks.log"
+  },
+  {
+    "label": "SnsRecallChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.SnsRecallChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/SnsRecallChecks.log"
+  },
+  {
+    "label": "TaskOwnerChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.TaskOwnerChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/TaskOwnerChecks.log"
+  },
+  {
+    "label": "PinnedGroupSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PinnedGroupSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PinnedGroupSettingChecks.log"
+  },
+  {
+    "label": "SnsFakeSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.SnsFakeSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/SnsFakeSettingChecks.log"
+  },
+  {
+    "label": "HomeSideSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.HomeSideSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/HomeSideSettingChecks.log"
+  },
+  {
+    "label": "HomeExtensionSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.HomeExtensionSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/HomeExtensionSettingChecks.log"
+  },
+  {
+    "label": "QuickTerminateSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.QuickTerminateSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/QuickTerminateSettingChecks.log"
+  },
+  {
+    "label": "GameEmojiSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.GameEmojiSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/GameEmojiSettingChecks.log"
+  },
+  {
+    "label": "CoreChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.CoreChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/CoreChecks.log"
+  },
+  {
+    "label": "FrameworkChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FrameworkChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FrameworkChecks.log"
+  },
+  {
+    "label": "UiFoundationChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.UiFoundationChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/UiFoundationChecks.log"
+  },
+  {
+    "label": "ControlChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.ControlChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/ControlChecks.log"
+  },
+  {
+    "label": "SharedChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.SharedChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/SharedChecks.log"
+  },
+  {
+    "label": "FeatureFoundationChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FeatureFoundationChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FeatureFoundationChecks.log"
+  },
+  {
+    "label": "FeatureSelectionChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FeatureSelectionChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FeatureSelectionChecks.log"
+  },
+  {
+    "label": "CustomBalanceSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.CustomBalanceSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/CustomBalanceSettingChecks.log"
+  },
+  {
+    "label": "ProfileExtensionSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.ProfileExtensionSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/ProfileExtensionSettingChecks.log"
+  },
+  {
+    "label": "MessageDetailsSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MessageDetailsSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MessageDetailsSettingChecks.log"
+  },
+  {
+    "label": "MessageTextColorSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MessageTextColorSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MessageTextColorSettingChecks.log"
+  },
+  {
+    "label": "MediaSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MediaSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MediaSettingChecks.log"
+  },
+  {
+    "label": "SwipeQuoteSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.SwipeQuoteSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/SwipeQuoteSettingChecks.log"
+  },
+  {
+    "label": "FeatureContextChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.FeatureContextChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/FeatureContextChecks.log"
+  },
+  {
+    "label": "MentionChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.MentionChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/MentionChecks.log"
+  },
+  {
+    "label": "AntiRecallChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.AntiRecallChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/AntiRecallChecks.log"
+  },
+  {
+    "label": "HostFoundationChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.HostFoundationChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/HostFoundationChecks.log"
+  },
+  {
+    "label": "KeyedCallbackChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.KeyedCallbackChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/KeyedCallbackChecks.log"
+  },
+  {
+    "label": "PaymentSettingChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PaymentSettingChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PaymentSettingChecks.log"
+  },
+  {
+    "label": "PaymentTransactionChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PaymentTransactionChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PaymentTransactionChecks.log"
+  },
+  {
+    "label": "PaymentStatisticsChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PaymentStatisticsChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PaymentStatisticsChecks.log"
+  },
+  {
+    "label": "PaymentStatRecoveryChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PaymentStatRecoveryChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PaymentStatRecoveryChecks.log"
+  },
+  {
+    "label": "BoundedStateChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.BoundedStateChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/BoundedStateChecks.log"
+  },
+  {
+    "label": "PluginCatalogChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PluginCatalogChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PluginCatalogChecks.log"
+  },
+  {
+    "label": "PluginManagementChecks",
+    "command": [
+      "java",
+      "-Xmx256m",
+      "-ea",
+      "-cp",
+      "/tmp/nice-friend-direct-core-nsfaprw8/classes",
+      "com.nice.mm.core.PluginManagementChecks"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/PluginManagementChecks.log"
+  },
+  {
+    "label": "feature-guardrails",
+    "command": [
+      "python3",
+      "scripts/feature_guardrails.py"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/feature-guardrails.log"
+  },
+  {
+    "label": "feature-bindings",
+    "command": [
+      "python3",
+      "scripts/check_feature_bindings.py"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/feature-bindings.log"
+  },
+  {
+    "label": "notification-budget",
+    "command": [
+      "python3",
+      "scripts/check_custom_notification_resources.py",
+      "--work",
+      "/root/workspace/Nice/docs/evidence/friend-direct/core-jdk-20261201/notification",
+      "--suite",
+      "budget"
+    ],
+    "exitCode": 0,
+    "log": "docs/evidence/friend-direct/core-jdk-20261201/notification-budget.log"
+  }
+]

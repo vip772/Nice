@@ -96,6 +96,10 @@ internal object FeatureScreens {
             HomeExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.FloatingGroupStatisticsSettings.FRIEND_DIRECT_ROUTE) {
+            FloatingExtensionPage(model, "group-statistics", navigate)
+            return
+        }
         if (route == FLOATING_EXTENSION_ROUTE || route.startsWith("$FLOATING_EXTENSION_ROUTE/")) {
             FloatingExtensionPage(model, route.substringAfter('/', ""), navigate)
             return

@@ -150,6 +150,11 @@ internal class FloatingGroupStatisticsSurface(
         if (!floating && header.getChildAt(header.childCount - 1) !== label) label.bringToFront()
     }
 
+    fun label(header: ViewGroup): TextView? = states[header]?.label?.get()
+    fun displayHost(header: ViewGroup): ViewGroup? = states[header]?.let {
+        if (it.floating) it.overlayHost.get() else header
+    }
+
     fun requestedHeight(header: View): Int = (header as? ViewGroup)?.let { states[it]?.requestedHeight } ?: 0
 
     /** Compare before restoring. An exception leaves this exact record available for retry. */
@@ -161,6 +166,7 @@ internal class FloatingGroupStatisticsSurface(
     private fun restoreState(state: State, header: ViewGroup? = state.header.get()) {
         val label = state.label.get()
         if (label != null) {
+            FloatingStatisticsInteraction.withdraw(label)
             if (state.floating) state.overlayHost.get()?.overlay?.remove(label)
             else if (header != null && label.parent === header) header.removeView(label)
             label.text = null

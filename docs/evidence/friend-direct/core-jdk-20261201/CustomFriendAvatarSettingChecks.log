@@ -1,0 +1,1 @@
+PASS avatar settings: 12 INCLUDE fields, source defaults, canonical mappings, identity validation, no-truncation 128/129 boundary, replace/remove, and config/backup round-trips

@@ -360,7 +360,64 @@ internal class FloatingChatHeader(
     /** 已报过“找不到标题栏三段结构”的会话布局。 */
     private val separatedHeaderWarned = FloatingHeaderWeakState<View, Boolean>()
 
-    private data class HeaderStyle(val cornerRadiusDp: Int, val elevationDp: Int)
+    private data class HeaderStyle(val cornerRadiusDp: Int, val elevationDp: Int, val exteriorShadow: Boolean = false)
+
+    /** One visual slot per layout, shared by integrated and separated chrome, including retirement debt. */
+    private class HeaderVisualSlot(layout: View, header: View, val shadow: FloatingFooterShadow?) {
+        val layout = WeakReference(layout)
+        val header = WeakReference(header)
+        var host = WeakReference<ViewGroup>(null)
+        var split = WeakReference<SeparatedHeaderState>(null)
+        var retiringSplit: SeparatedHeaderState? = null
+        var layer = WeakReference<View>(null)
+        var retiring = false
+    }
+    private val headerVisualSlots = ArrayList<HeaderVisualSlot>(32)
+
+    private fun retireHeaderVisual(slot: HeaderVisualSlot, restoreVisuals: Boolean = true) {
+        slot.retiring = true
+        val shadow = slot.shadow
+        if (shadow != null) {
+            try { shadow.hide() } finally { shadow.close() }
+            check(shadow.cleanupComplete()) { "Floating header shadow retirement incomplete" }
+        } else {
+            val state = slot.retiringSplit ?: slot.split.get()
+            slot.layer.get()?.visibility = View.INVISIBLE
+            if (state != null) disposeSeparatedHeader(state, restoreVisuals)
+            val layer = slot.layer.get()
+            val parent = layer?.parent
+            if (parent != null) {
+                val container = parent as? ViewGroup
+                    ?: error("Floating header decoration has a non-container parent")
+                container.removeView(layer)
+            }
+            check(layer?.parent == null) { "Floating header decoration removal incomplete" }
+        }
+        headerVisualSlots.remove(slot)
+    }
+
+    private fun retireHeaderVisual(layout: View) {
+        headerVisualSlots.filter { it.layout.get() === layout }.forEach { retireHeaderVisual(it) }
+    }
+
+    private fun reserveHeaderVisual(layout: View, header: View, host: ViewGroup?, integrated: Boolean): HeaderVisualSlot {
+        headerVisualSlots.toList().forEach { slot ->
+            if (slot.retiring || slot.layout.get() == null || slot.header.get() == null ||
+                slot.layout.get()?.isAttachedToWindow == false || slot.header.get()?.isAttachedToWindow == false) {
+                retireHeaderVisual(slot)
+            }
+        }
+        headerVisualSlots.firstOrNull { it.layout.get() === layout }?.let { slot ->
+            if (slot.header.get() === header && (slot.shadow != null) == integrated &&
+                (!integrated || slot.host.get() === host)) return slot
+            retireHeaderVisual(slot)
+        }
+        check(headerVisualSlots.size < 32) { "Floating header visual capacity exceeded" }
+        return HeaderVisualSlot(layout, header, if (integrated) FloatingFooterShadow() else null).also {
+            it.host = WeakReference(host)
+            headerVisualSlots.add(it) // Account before any native overlay/add can partially apply.
+        }
+    }
 
     private data class HeaderVisualState(
         val view: View,
@@ -767,6 +824,8 @@ internal class FloatingChatHeader(
             }
 
             override fun onViewDetachedFromWindow(v: View) {
+                headerVisualSlots.firstOrNull { it.layout.get() === tracker.layout &&
+                    (it.header.get() === v || it.host.get() === v) }?.let { retireHeaderVisual(it) }
                 unobserveTrackedView(tracker, v)
                 if (v === tracker.layout) {
                     disposeTracker(tracker.layout)
@@ -1040,10 +1099,12 @@ internal class FloatingChatHeader(
     }
 
     /** 圆角 / 裁剪 / 阴影 / 暗色浮层, 与悬浮输入框同一套绘制属性; 标题栏和标题区挂件共用。 */
-    private fun applyCardStyle(view: View) {
-        val style = HeaderStyle(cornerRadiusDp, elevationDp)
+    private fun applyCardStyle(view: View, exteriorShadow: Boolean = false, headerSurface: Boolean = false) {
+        val style = HeaderStyle(cornerRadiusDp, elevationDp, exteriorShadow)
         val expectedElevation = elevationDp * view.resources.displayMetrics.density
-        visuals.applyIntegratedSurface(view, cornerRadiusDp,
+        if (headerSurface) visuals.applyIntegratedHeaderSurface(view, cornerRadiusDp,
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(view))
+        else visuals.applyIntegratedSurface(view, cornerRadiusDp,
             com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(view))
         var provider = cardOutlines[view]
         if (provider == null || headerStyles[view] != style) {
@@ -1052,6 +1113,7 @@ internal class FloatingChatHeader(
                 override fun getOutline(view: View, outline: Outline) {
                     outline.setRoundRect(0, 0, view.width, view.height.coerceAtLeast(1),
                         view.resources.displayMetrics.density * radius)
+                    if (exteriorShadow) outline.alpha = 0f
                 }
             }
             cardOutlines[view] = provider
@@ -1069,9 +1131,23 @@ internal class FloatingChatHeader(
     private fun applyHeaderStyle(layout: View, header: View) {
         if (headerLayoutStyle == HeaderLayoutStyle.INTEGRATED) {
             removeSeparatedHeader(layout)
-            applyCardStyle(header)
+            val exterior = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(header)
+            val host = header.parent as? ViewGroup
+            val slot = if (exterior && host != null) reserveHeaderVisual(layout, header, host, true)
+                else { retireHeaderVisual(layout); null }
+            applyCardStyle(header, exterior, headerSurface = true)
+            if (slot != null && host != null) try {
+                val density = header.resources.displayMetrics.density
+                slot.shadow!!.update(header, host, cornerRadiusDp * density, elevationDp * density)
+            } catch (failure: Throwable) {
+                slot.retiring = true
+                slot.shadow!!.hide()
+                throw failure
+            }
             FloatingChromeFill.publish(fillOwner, layout, visuals.displayedFill(header))
         } else {
+            headerVisualSlots.firstOrNull { it.layout.get() === layout && it.shadow != null }
+                ?.let { retireHeaderVisual(it) }
             applySeparatedHeaderStyle(layout, header)
         }
     }
@@ -1095,9 +1171,16 @@ internal class FloatingChatHeader(
             current
         } else {
             if (current != null) disposeSeparatedHeader(current, restoreVisuals = true)
-            createSeparatedHeaderState(layout, header)?.also {
-                separatedHeaderStates[layout] = it
-                separatedHeaderWarned.remove(layout)
+            val slot = reserveHeaderVisual(layout, header, null, false)
+            try {
+                createSeparatedHeaderState(layout, header, slot)?.also {
+                    separatedHeaderStates[layout] = it
+                    separatedHeaderWarned.remove(layout)
+                } ?: run { retireHeaderVisual(slot); null }
+            } catch (failure: Throwable) {
+                slot.retiring = true
+                slot.layer.get()?.visibility = View.INVISIBLE
+                throw failure
             }
         }
         if (state == null) {
@@ -1111,7 +1194,7 @@ internal class FloatingChatHeader(
         refreshSeparatedHeader(state)
     }
 
-    private fun createSeparatedHeaderState(layout: View, header: View): SeparatedHeaderState? {
+    private fun createSeparatedHeaderState(layout: View, header: View, slot: HeaderVisualSlot): SeparatedHeaderState? {
         val toolbar = header.allViews.firstOrNull { it.javaClass.name == TOOLBAR_CLASS } as? ViewGroup
             ?: return null
         val parts = (0 until toolbar.childCount)
@@ -1146,18 +1229,11 @@ internal class FloatingChatHeader(
             isClickable = false
             isFocusable = false
         }
+        slot.layer = WeakReference(decorationLayer)
         val decoration = SeparatedHeaderDecorationView(header.context)
         decorationLayer.addView(
             decoration,
             FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT,
-            ),
-        )
-        parts.root.addView(
-            decorationLayer,
-            0,
-            RelativeLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
             ),
@@ -1216,6 +1292,10 @@ internal class FloatingChatHeader(
                 postSeparatedHeaderUpdate(state)
             }
         }
+        slot.retiringSplit = state
+        slot.split = WeakReference(state)
+        parts.root.addView(decorationLayer, 0, RelativeLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         if (menuHost != null) {
             menuHost.addOnAttachStateChangeListener(state.menuAttachListener)
         } else {
@@ -1224,6 +1304,7 @@ internal class FloatingChatHeader(
         neutralizeSeparatedHeader(state)
         syncSeparatedHeaderObservers(state)
         headerStyles.remove(header)
+        slot.retiringSplit = null
         return state
     }
 
@@ -1539,6 +1620,12 @@ internal class FloatingChatHeader(
     }
 
     private fun disposeSeparatedHeader(state: SeparatedHeaderState, restoreVisuals: Boolean) {
+        val slot = headerVisualSlots.firstOrNull {
+            it.retiringSplit === state || it.split.get() === state
+        }
+        slot?.retiring = true
+        if (slot != null) slot.retiringSplit = state
+        state.decorationLayer.visibility = View.INVISIBLE
         FloatingChromeFill.remove(fillOwner, state.layout)
         state.layoutListeners.forEach { (view, listener) ->
             view.removeOnLayoutChangeListener(listener)
@@ -1550,9 +1637,13 @@ internal class FloatingChatHeader(
         state.attachedPartViews.clear()
         state.menuHost?.removeOnAttachStateChangeListener(state.menuAttachListener)
         stopMenuHostRetry(state)
-        if (state.decorationLayer.parent === state.root) {
-            state.root.removeView(state.decorationLayer)
+        val layerParent = state.decorationLayer.parent
+        if (layerParent != null) {
+            val parent = layerParent as? ViewGroup
+                ?: error("Floating header decoration has a non-container parent")
+            parent.removeView(state.decorationLayer)
         }
+        check(state.decorationLayer.parent == null) { "Floating header decoration removal incomplete" }
         state.updateRunnable?.let(state.root::removeCallbacks)
         state.updateRunnable = null
         state.updatePosted = false
@@ -1584,6 +1675,11 @@ internal class FloatingChatHeader(
         }
         state.root.removeOnAttachStateChangeListener(state.attachListener)
         if (separatedHeaderStates[state.layout] === state) separatedHeaderStates.remove(state.layout)
+        if (slot != null) {
+            slot.split.clear()
+            slot.retiringSplit = null
+            headerVisualSlots.remove(slot)
+        }
     }
 
     /**
@@ -2743,6 +2839,7 @@ internal class FloatingChatHeader(
     private fun disposeTracker(layout: View) {
         FloatingGroupStatisticsBridge.beforeHeaderChange(layout)
         FloatingChromeFill.remove(fillOwner, layout)
+        retireHeaderVisual(layout)
         removeSeparatedHeader(layout)
         statusBarPreDraws[layout]?.let { listener ->
             val observer = statusBarObservers[layout]?.get()
@@ -2868,6 +2965,7 @@ internal class FloatingChatHeader(
         fun release(action: () -> Unit) { try { action() } catch (_: Throwable) { failed = true } }
         if (!cleanupFinished) {
             main.removeCallbacksAndMessages(null)
+            headerVisualSlots.toList().forEach { slot -> release { retireHeaderVisual(slot, false) } }
             layoutTrackers.keys.toList().forEach { layout -> release { disposeTracker(layout) } }
             separatedHeaderStates.values.toList().forEach { state -> release { disposeSeparatedHeader(state, false) } }
             convBoxPreDraws.keys.toList().forEach { root -> release { removeConvBoxPreDraw(root) } }
@@ -2939,7 +3037,7 @@ internal class FloatingChatHeader(
     }
 
     override fun cleanupComplete(): Boolean {
-        if (!cleanupFinished || !mutations.cleanupComplete()) return false
+        if (!cleanupFinished || headerVisualSlots.isNotEmpty() || !mutations.cleanupComplete()) return false
         // Keep geometry retired until the last asynchronous property restore actually exits.
         statisticsGeometry?.close()
         statisticsGeometry = null

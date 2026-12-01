@@ -1,0 +1,48 @@
+{
+  "friend": {
+    "argv": [
+      "java",
+      "-ea",
+      "-Djava.awt.headless=true",
+      "-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py",
+      "-Dnice.install.files=/root/workspace/Nice/docs/evidence/friend-direct/final/runtime-final/friend-files",
+      "-cp",
+      "/tmp/nice-friend-direct-runtime-136-after-cleanup/platform:/tmp/nice-friend-direct-runtime-136-after-cleanup/tests:/tmp/nice-friend-direct-136-final-sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+      "com.nice.mm.runtime.FriendDirectRuntimeChecks"
+    ],
+    "classpath": [
+      "/tmp/nice-friend-direct-runtime-136-after-cleanup/platform",
+      "/tmp/nice-friend-direct-runtime-136-after-cleanup/tests",
+      "/tmp/nice-friend-direct-136-final-sdk",
+      "/tmp/join-json-20240303.jar",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar",
+      "/tmp/nice-stage2/api102.jar",
+      "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+      "/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar",
+      "/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar"
+    ]
+  },
+  "statistics": {
+    "argv": [
+      "java",
+      "-ea",
+      "-Djava.awt.headless=true",
+      "-Dnice.install.source=/root/workspace/Nice/scripts/check_custom_balance.py",
+      "-Dnice.install.files=/root/workspace/Nice/docs/evidence/friend-direct/final/runtime-final/statistics-files",
+      "-cp",
+      "/tmp/nice-friend-direct-statistics-runtime-136/platform:/tmp/nice-friend-direct-statistics-runtime-136/tests:/tmp/nice-friend-direct-136-final-sdk:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+      "com.nice.mm.runtime.GroupStatisticsRuntimeChecks"
+    ],
+    "classpath": [
+      "/tmp/nice-friend-direct-statistics-runtime-136/platform",
+      "/tmp/nice-friend-direct-statistics-runtime-136/tests",
+      "/tmp/nice-friend-direct-136-final-sdk",
+      "/tmp/join-json-20240303.jar",
+      "/usr/lib/android-sdk/platforms/android-36/android.jar",
+      "/tmp/nice-stage2/api102.jar",
+      "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+      "/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar",
+      "/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar"
+    ]
+  }
+}

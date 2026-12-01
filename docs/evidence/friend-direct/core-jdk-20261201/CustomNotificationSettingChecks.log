@@ -1,0 +1,3 @@
+notification_member_fixture_count=1000 member_chars=29999 dual_list_json_bytes=60425 max_rules=1024 compact_rule_limit=1024
+notification_cache_before_bytes=537952256 after_bytes=571506688 ceiling_bytes=571539456 remaining_bytes=32768
+PASS notification settings: 390 assertions; 23-field source fixtures/defaults, exact-disabled precedence, 3 templates, legacy fallback, strict bounded JSON/UTF-8, first-rule precedence, 1024/1025 rule and 1000/1001 member capacity, dual full-group lists/member text limits, member/time semantics; INCLUDE backup and corrupt-input refusal, catalog/resource metadata

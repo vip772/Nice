@@ -1,0 +1,5 @@
+PASS exact notification chain budget: exclusive=5, shared subscriptions=5, after=2, handles=21, owners/leases=9, sessions=24, jobs=8
+PASS conservative module state/scratch model: rules=6291456,pending=524288,work=524288,delivery=2097152,replies=3145728,decode=1310720,metadata=2097152,total=15990784,reservation=16777216
+PASS actual aggregate declarations before=537952256,after=571506688,delta=33554432,admissionCeiling=571539456; not process RAM, decoder/Binder/OS payload or GC evidence
+Resource evidence: /root/workspace/Nice/docs/evidence/friend-direct/core-jdk-20261201/notification/resources-a3b1cf5738/result.json
+PASS frozen local resource/shared-adapter checks; no full SDK compilation

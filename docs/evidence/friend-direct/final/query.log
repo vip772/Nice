@@ -1,0 +1,6 @@
+$ javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d /tmp/nice-friend-direct-z99owe7f/classes /tmp/nice-friend-direct-z99owe7f/android/database/Cursor.java /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/groupstatistics/GroupStatisticsQuery.java /root/workspace/Nice/runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectQuery.java /root/workspace/Nice/scripts/fixtures/friend-direct/FriendDirectQueryChecks.java
+[exit code: 0]
+$ java -Dfriend.bridge=/root/workspace/Nice/scripts/fixtures/groupstatistics/data/query.py -Dfriend.database=/tmp/nice-friend-direct-z99owe7f/friends.sqlite -cp /tmp/nice-friend-direct-z99owe7f/classes com.nice.mm.runtime.host.frienddirect.FriendDirectQueryChecks
+PASS friend direct production query: 33 assertions; SQLite reads=22; cursors=22/22; identity barriers=44
+[exit code: 0]
+PASS targeted friend-direct query compilation and real SQLite/JVM regression.

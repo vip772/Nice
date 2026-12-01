@@ -1,4 +1,8 @@
 """Production SDK/API102 compile and swipe/related-feature JVM regressions.
+NICE_SWIPE_SDK + NICE_SWIPE_INPUTS reuse a completed same-source check_home_bar_ui.py
+SDK and its inputs.json/result.json receipts; only extra Kotlin/Java fixtures compile
+into a fresh overlay. Without both variables the full production compile stays enabled.
+NICE_SWIPE_WORK retains output outside the reused SDK.
 Android scheduling/views, host records and native hooks are explicit fixtures. No APK/ART acceptance.
 """
 from pathlib import Path
@@ -47,21 +51,79 @@ for owner, signatures in expected.items():
         assert signature in contracts[owner], (owner, signature)
 print('PASS retained 3180 DEX digests and exact gesture/chat/message/media declarations', flush=True)
 
+def production_hashes():
+    paths = [path for module in ('core', 'runtime', 'script-engine', 'app')
+             for suffix in ('*.java', '*.kt')
+             for path in (root / module / 'src/main/java').rglob(suffix)]
+    return {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(paths)}
+
+
+def verified_sdk_inputs(sdk, inputs):
+    if not (sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file():
+        raise ValueError('NICE_SWIPE_SDK is missing compiled RuntimeServices: ' + str(sdk))
+    saved = json.loads(inputs.read_text())
+    result = json.loads(inputs.with_name('result.json').read_text())
+    if (result.get('returncode') != 0 or result.get('kotlin_returncode') != 0 or
+            result.get('java_returncode') != 0 or result.get('changed_inputs') != [] or
+            result.get('input_count') != len(saved)):
+        raise ValueError('NICE_SWIPE_INPUTS requires a completed passing SDK compile/result.json')
+    current = production_hashes()
+    changed = sorted(name for name in set(saved) | set(current) if saved.get(name) != current.get(name))
+    if changed:
+        raise ValueError('SDK production inputs changed; compile current sources: ' + ', '.join(changed))
+    return current
+
+
 def run(work):
-    sdk = work / 'sdk'
-    if sdk.exists(): shutil.rmtree(sdk)
-    sdk.mkdir()
-    cp = ':'.join(map(str, [sdk, *deps]))
-    extra = list((root / 'scripts/fixtures/swipe').glob('*.kt'))
-    subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
-                    'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
-                    '-jvm-target', '17', '-classpath', cp, '-d', str(sdk),
-                    *map(str, kotlin), *map(str, extra), *map(str, java)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
-    cp = ':'.join(map(str, [work, sdk, *deps]))
+    extra = sorted((root / 'scripts/fixtures/swipe').glob('*.kt'))
+    required = [root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
+        'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java')]
+    required.extend(root / 'scripts/fixtures/balance' / name for name in (
+        'CustomBalanceRuntimeChecks.java', 'ModificationBudgetChecks.java'))
+    required.extend(root / 'scripts/fixtures/message' / name for name in (
+        'ChatBindingChecks.java', 'MessageDetailsChecks.java'))
+    required.append(root / 'scripts/fixtures/swipe/SwipeQuoteChecks.java')
+    missing = [str(path.relative_to(root)) for path in required if not path.is_file()]
+    if missing:
+        raise ValueError('Required swipe extra/check sources missing: ' + ', '.join(missing))
+    print(f'PASS required swipe/check sources present; {len(extra)} extra Kotlin sources', flush=True)
+    sdk_env, inputs_env = os.environ.get('NICE_SWIPE_SDK'), os.environ.get('NICE_SWIPE_INPUTS')
+    if bool(sdk_env) != bool(inputs_env):
+        raise ValueError('Set NICE_SWIPE_SDK and its matching NICE_SWIPE_INPUTS together')
+    if sdk_env:
+        sdk, inputs = Path(sdk_env).resolve(), Path(inputs_env).resolve()
+        if work.resolve().is_relative_to(sdk):
+            raise ValueError('NICE_SWIPE_WORK must be outside the read-only NICE_SWIPE_SDK')
+        before = verified_sdk_inputs(sdk, inputs)
+        work.mkdir(parents=True, exist_ok=True)
+        output = Path(tempfile.mkdtemp(prefix='overlay-', dir=work))
+        cp = ':'.join(map(str, [output, sdk, *deps]))
+        if extra:
+            subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+                            'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
+                            '-jvm-target', '17', '-Xfriend-paths=' + str(sdk), '-classpath', cp,
+                            '-d', str(output), *map(str, extra)], check=True)
+        print(f'PASS reused completed SDK with {len(before)} matching production inputs; '
+              f'no production recompilation; independent fixture output: {output}', flush=True)
+    else:
+        work.mkdir(parents=True, exist_ok=True)
+        sdk = work / 'sdk'
+        if sdk.resolve() != work.resolve() / 'sdk':
+            raise ValueError('Refusing to replace an SDK path outside the work directory')
+        if sdk.exists(): shutil.rmtree(sdk)
+        sdk.mkdir()
+        cp = ':'.join(map(str, [sdk, *deps]))
+        subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+                        'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
+                        '-jvm-target', '17', '-classpath', cp, '-d', str(sdk),
+                        *map(str, kotlin), *map(str, extra), *map(str, java)], check=True)
+        subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
+        output = work
+        cp = ':'.join(map(str, [output, sdk, *deps]))
     paths = []
     for name, text in fixtures.items():
-        path = work / 'fixtures' / name
+        path = output / 'fixtures' / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         paths.append(path)
@@ -70,19 +132,28 @@ def run(work):
     paths.extend(root / 'scripts/fixtures/balance' / name for name in ('CustomBalanceRuntimeChecks.java', 'ModificationBudgetChecks.java'))
     paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/swipe').glob('*.java'))
-    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
-    alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(output), *map(str, paths)], check=True)
+    alias = output / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
     for suite in ('ModificationBudgetChecks', 'ChatBindingChecks', 'MessageDetailsChecks', 'SwipeQuoteChecks'):
-        subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work),
-                        '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
+        subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(output),
+                        '-Dnice.profile.files=' + str(output / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)
+    if sdk_env:
+        if before != production_hashes():
+            raise ValueError('Production sources changed during SDK-reuse checks; rerun against current sources')
+        (output / 'sdk-reuse.json').write_text(json.dumps({
+            'sdk': str(sdk), 'production_inputs': str(inputs), 'input_count': len(before),
+            'extra_kotlin': [str(path.relative_to(root)) for path in extra],
+            'overlay': str(output), 'production_recompiled': False, 'sdk_written': False,
+            'changed_inputs': [], 'scope': 'Same-source completed SDK; only extra checks/fixtures compiled; JVM host/platform boundaries'
+        }, indent=2) + '\n')
+
 
 if os.environ.get('NICE_SWIPE_WORK'):
     work = Path(os.environ['NICE_SWIPE_WORK'])
-    work.mkdir(parents=True, exist_ok=True)
     run(work)
 else:
     with tempfile.TemporaryDirectory(prefix='nice-swipe-quote-') as temporary:

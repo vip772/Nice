@@ -1,0 +1,19 @@
+PASS exact3180 base/edge status fields, both draw modes, native inset replay x20 without mode toggling, native color rebase and scoped restore; Android bodies JVM doubles, not ART/pixels; sporadic device flicker not uniquely attributed
+PASS actual header default/integrated/separated/invalid style transitions
+PASS60 actual registered native left/title/right detach replacements without reapply or outer geometry change; three-card geometry, retired callbacks and close restoration
+PASS actual unsupported split fallback then native structure recovery
+PASS separated-header close preserves native later background writes
+PASS40 first-themed/native-restored split re-entries in light/dark, production draw inputs, surface gate, independent disabled fallback and native restore; no device pixel claim
+PASS default light/dark split-header surface matches composer with surfaces on/off and restores native background
+PASS20 exact native unread-count split/integrated/re-entry/close cycles, late visibility, native text and alpha preservation; return target untouched
+PASS managed immersive/header chrome: both orders x20, transparent split draw input, native fill on release, bounded observer refusal/idempotence/close; peer marker and Android bodies are JVM doubles, not ART/pixels
+PASS actual immersive SurfaceSnapshot with split header: both enable orders x20, logical native baseline, physical marker retention and live disposal restore; Android drawing bodies remain JVM doubles
+PASS20 native logical-fill captures through marker without live View.draw or sampling bitmap; supported production call path, not device flicker attribution
+PASS header exterior-only shadow: light/dark, 3x8 cached edge layers, rounded interior exclusion, stable 80 frames and Canvas failure unwind; JVM drawing commands, not hardware pixels or search-entry flicker proof
+PASS20 production pre-draw admission: queued reparent/new decoration withheld, settled frame admitted and one-shot cleanup; Android layout-flag doubles, not search-device root-cause evidence
+PASS integrated transparent/opaque outline-cache modes, preserved clip/elevation/Z, widget native shadow and rounded-interior external shadow
+PASS integrated neutral #EEEEEE surface mapping on/off, repeated theme cache reuse, changed-theme source-role remap and custom fill preservation
+PASS split parent migration removal debt before/after native mutation; strong slot retention, hidden failure state, cleanup gate, retry and native visual restore
+PASS integrated header host migration, exact-old-overlay retirement and detach cleanup
+PASS shared 32-slot visual admission
+PASS integrated shadow removal failure: hidden debt retains slot, blocks cleanupComplete, explicit retry clears exact overlay

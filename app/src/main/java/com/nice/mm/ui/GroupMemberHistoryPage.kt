@@ -23,10 +23,5 @@ internal fun GroupMemberHistoryPage(model: SettingsModel) {
         PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
             model.update(S.ENABLED, it)
         }
-        Text(
-            "在群成员资料页打开微信原生历史发言记录页面，不由 Nice 读取或保存聊天记录。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

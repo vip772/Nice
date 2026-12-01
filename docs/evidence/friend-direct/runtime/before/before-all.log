@@ -1,0 +1,5 @@
+Exception in thread "main" java.lang.AssertionError: Cleanup did not settle {floating_group_statistics=DISABLED, friend_direct=FAILED}[]
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks$Session.settle(FriendDirectRuntimeChecks.java:115)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks$Session.close(FriendDirectRuntimeChecks.java:130)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.standaloneAndNavigation(FriendDirectRuntimeChecks.java:231)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.main(FriendDirectRuntimeChecks.java:426)

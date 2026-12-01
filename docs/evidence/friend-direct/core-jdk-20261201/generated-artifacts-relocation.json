@@ -1,0 +1,25 @@
+{
+  "source": "/root/workspace/Nice/docs/evidence/friend-direct/core-jdk-20261201/notification/resources-a3b1cf5738",
+  "temporaryDestination": "/tmp/nice-friend-direct-notification-resources-a3b1cf5738",
+  "movedDirectories": [
+    {
+      "name": "src",
+      "files": 25,
+      "path": "/tmp/nice-friend-direct-notification-resources-a3b1cf5738/src"
+    },
+    {
+      "name": "classes",
+      "files": 226,
+      "path": "/tmp/nice-friend-direct-notification-resources-a3b1cf5738/classes"
+    }
+  ],
+  "retainedEvidenceFiles": [
+    "budget.log",
+    "commands.json",
+    "compile.log",
+    "result.json"
+  ],
+  "retainedEvidenceUnchanged": true,
+  "sourceNowContainsOnlyLogsAndJson": true,
+  "temporaryArtifactsExcludedFromGit": true
+}

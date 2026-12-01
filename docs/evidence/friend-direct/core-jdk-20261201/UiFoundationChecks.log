@@ -1,0 +1,1 @@
+PASS: removed features/toggles absent, explicit legacy migration, corrupted/unknown backup rejection, search catalog, logging and SNS defaults/persistence/backup/migration

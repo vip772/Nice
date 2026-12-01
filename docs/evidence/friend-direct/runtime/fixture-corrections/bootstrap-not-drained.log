@@ -1,0 +1,11 @@
+PASS default-off/friend-alone, exact label target, no new hooks, real cache rejection, five-row Nice list, background avatar misses and private navigation
+PASS20 touch cycles: ordinary tap, radial slop, bounds, cancel, additional pointer and outside target
+PASS80 actual installer cycles: both enable orders, both independent close orders, 20 repetitions each
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "android.view.View.performClick()" because the return value of "com.nice.mm.runtime.FriendDirectRuntimeChecks.hit(com.nice.mm.runtime.FriendDirectRuntimeChecks$Session)" is null
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.lambda$shownDialog$10(FriendDirectRuntimeChecks.java:198)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.lambda$mainThread$0(FriendDirectRuntimeChecks.java:40)
+	at android.os.Looper.onMain(Looper.java:7)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.mainThread(FriendDirectRuntimeChecks.java:40)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.shownDialog(FriendDirectRuntimeChecks.java:198)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.lateAndAccount(FriendDirectRuntimeChecks.java:286)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.main(FriendDirectRuntimeChecks.java:431)

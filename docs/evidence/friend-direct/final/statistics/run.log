@@ -1,0 +1,6 @@
+PASS compile-kotlin; log=/tmp/nice-friend-direct-136-statistics-r1/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-friend-direct-136-statistics-r1/compile-java.log
+PASS compile-platform; log=/tmp/nice-friend-direct-136-statistics-r1/compile-platform.log
+PASS compile-tests; log=/tmp/nice-friend-direct-136-statistics-r1/compile-tests.log
+PASS runtime; log=/tmp/nice-friend-direct-136-statistics-r1/runtime.log
+PASS actual statistics + floating installers, current query/store/managers and lifecycle; platform doubles, not ART/pixels/performance

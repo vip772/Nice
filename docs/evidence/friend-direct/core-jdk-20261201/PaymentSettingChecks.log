@@ -1,0 +1,3 @@
+PASS: retired wish local/backup decode preserves other settings, rejects retired writes and invalid data
+PASS: production reply capacity two-owner 64-chain/4MiB bounds, independent 32-chain/2MiB quotas, both release orders and byte-rejection count rollback
+PASS: payment absence/empty semantics, backup presence isolation and conflict-safe merge

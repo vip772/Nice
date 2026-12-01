@@ -38,6 +38,9 @@ internal fun FloatingExtensionPage(model: SettingsModel, section: String, naviga
             PaymentSwitchRow("启用" + Statistics.TITLE, model.value(Statistics.ENABLED), !model.busy) {
                 model.update(Statistics.ENABLED, it)
             }
+            PaymentSwitchRow(Statistics.FRIEND_DIRECT_TITLE, model.value(Statistics.FRIEND_DIRECT_ENABLED), !model.busy) {
+                model.update(Statistics.FRIEND_DIRECT_ENABLED, it)
+            }
         }
         else -> {
             Text(FLOATING_EXTENSION_TITLE, style = MaterialTheme.typography.headlineSmall)

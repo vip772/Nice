@@ -1,0 +1,1 @@
+PASS: payment serial commits, bounded admission, conflict rederive, rejection, post-commit refresh and close/in-flight isolation

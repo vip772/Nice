@@ -1,0 +1,2 @@
+PASS history default-off, persistence/backup round trips, old backup migration, corrupt/oversize/type rejection and real catalogs
+PASS group history identity ordering, invalid profiles, and native row anchors

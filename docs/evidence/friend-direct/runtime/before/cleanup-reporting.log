@@ -1,0 +1,8 @@
+PASS default-off/friend-alone, exact label target, no new hooks, real cache rejection, five-row Nice list, background avatar misses and private navigation
+PASS20 touch cycles: ordinary tap, radial slop, bounds, cancel, additional pointer and outside target
+PASS80 actual installer cycles: both enable orders, both independent close orders, 20 repetitions each
+PASS actual unexited-worker debt, blocked reenable, late result, switched group, account change and paused stale click isolation
+Exception in thread "main" java.lang.AssertionError: Cleanup failure reported without disrupting statistics
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.check(FriendDirectRuntimeChecks.java:37)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.unavailableAndCleanupFailure(FriendDirectRuntimeChecks.java:321)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.main(FriendDirectRuntimeChecks.java:432)

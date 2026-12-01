@@ -1,0 +1,2 @@
+PASS: context work remains generation-guarded while admitted queued/running exit notifications survive close exactly once
+PASS: unified definition/context, config restart, generation isolation, owned resources, rollback, backup restore

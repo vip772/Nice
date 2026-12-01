@@ -1,0 +1,11 @@
+PASS standalone/default-off, actual a1/layout/footer/c1, 100 same-page deduplicated bursts, private/enterprise chat, exact UI restore
+PASS switched group with blocked SQL: stale snapshot discarded, latest replacement serialized, every cursor closes
+PASS240 actual statistics/header/footer coexistence cycles: each peer/pair, both enable orders, both close orders, 20 repetitions
+PASS normal/window integrated/separated title + statistics: unchanged actual card/outline +2dp, translated overlay, 20 layout reentries, both activation/close orders
+PASS actual resumed-activity bootstrap; account and database replacement retire old store and reinstall with current identity
+PASS native install failure/rollback positions=29; partial Android registration and queue rejection; healthy peer isolation
+PASS native unhook, actual UI row removal and view-listener restore failures retain ownership/charges; reopen blocked until explicit retry
+PASS overlay removal failure/weak-header retirement retain cleanup ledger and budget; explicit retry clears debt and blocks stale generation replacement
+PASS cache admission and exact task-slot refusal; noncooperative native SQL remains charged before exit, blocks reopen, then releases and isolates late callbacks
+PASS actual statistics runtime: assertions=20685 coexistenceCycles=240 installFailurePositions=29
+BOUNDARY Android/3180/API102 entry bodies are doubles; production RuntimeServices/FeatureRegistry/installers/query/store/surfaces/header/footer are real; no ART, R8, device pixels or long-term performance claim

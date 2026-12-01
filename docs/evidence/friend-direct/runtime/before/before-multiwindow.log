@@ -1,0 +1,9 @@
+Exception in thread "main" java.lang.AssertionError: Newer visible source in another window cannot hide resumed window's existing carrier
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.check(FriendDirectRuntimeChecks.java:37)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.multipleWindows(FriendDirectRuntimeChecks.java:413)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.main(FriendDirectRuntimeChecks.java:424)
+	Suppressed: java.lang.AssertionError: Cleanup did not settle {friend_direct=FAILED, floating_group_statistics=DISABLED}[]
+		at com.nice.mm.runtime.FriendDirectRuntimeChecks$Session.settle(FriendDirectRuntimeChecks.java:115)
+		at com.nice.mm.runtime.FriendDirectRuntimeChecks$Session.close(FriendDirectRuntimeChecks.java:130)
+		at com.nice.mm.runtime.FriendDirectRuntimeChecks.multipleWindows(FriendDirectRuntimeChecks.java:405)
+		... 1 more

@@ -1,0 +1,1 @@
+PASS SNS wire malformed/duplicate/UTF8/unknown field preservation; timeline/profile literal-safe and idempotent SQL transformations, disjoint-table pass-through

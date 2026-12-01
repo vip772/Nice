@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -575,13 +576,317 @@ public final class FloatingHeaderSeparatedChecks {
         }
         System.out.println("PASS20 production pre-draw admission: queued reparent/new decoration withheld, settled frame admitted and one-shot cleanup; Android layout-flag doubles, not search-device root-cause evidence");
     }
+    private static int backgroundColor(View view) {
+        if (view.getBackground() instanceof ColorDrawable color) return color.getColor();
+        if (view.getBackground() instanceof android.graphics.drawable.GradientDrawable gradient)
+            return gradient.getColor().getDefaultColor();
+        throw new AssertionError("Expected inspectable header fill: " + view.getBackground());
+    }
+
+    private static Map<String, Object> customSurfaceConfig(boolean surfaces, String seed) {
+        Map<String, Object> config = new HashMap<>();
+        for (var key : MonetSettings.ALL_SETTINGS) config.put(key.id(), key.defaultValue());
+        config.put(MonetSettings.ENABLED.id(), true);
+        config.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
+        config.put(MonetSettings.SEED.id(), seed);
+        config.put(MonetSettings.SURFACES.id(), surfaces);
+        return config;
+    }
+
+    private static void integratedHeaderNeutralSurface() throws Exception {
+        final int nativeNeutral = 0xffeeeeee;
+        Tree tree = new Tree(nativeNeutral);
+        try (Session session = new Session("INTEGRATED")) {
+            for (boolean surfaces : new boolean[]{true, false}) {
+                Map<String, Object> config = customSurfaceConfig(surfaces, "#007F6E");
+                MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), config);
+                int expected = surfaces
+                    ? MonetUiTheme.current(tree.activity).nativeBackgroundColor(nativeNeutral)
+                    : 0xfff7f7f7;
+                session.apply(tree);
+                check(backgroundColor(tree.header) == expected,
+                    "Integrated neutral #EEEEEE header uses Monet mapped native BACKGROUND/SURFACE when enabled and light Nice fallback when disabled");
+                var cached = tree.header.getBackground();
+                for (int cycle = 0; cycle < 10; cycle++) {
+                    MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), config);
+                    session.apply(tree);
+                    check(tree.header.getBackground() == cached && backgroundColor(tree.header) == expected,
+                        "Repeated equal theme publication reuses the cached fill and retains original source-role mapping");
+                }
+            }
+            Map<String, Object> changed = customSurfaceConfig(true, "#9C4141");
+            MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), changed);
+            int expectedChanged = MonetUiTheme.current(tree.activity).nativeBackgroundColor(nativeNeutral);
+            session.apply(tree);
+            check(backgroundColor(tree.header) == expectedChanged,
+                "Theme change remaps the saved #EEEEEE native source instead of recoloring the prior generated fill");
+            for (int cycle = 0; cycle < 10; cycle++) {
+                session.apply(tree);
+                check(backgroundColor(tree.header) == expectedChanged,
+                    "Theme reapply remains stable after source-role capture");
+            }
+
+            tree.activity.getResources().getConfiguration().uiMode = Configuration.UI_MODE_NIGHT_YES;
+            session.apply(tree);
+            tree.activity.getResources().getConfiguration().uiMode = Configuration.UI_MODE_NIGHT_NO;
+            session.apply(tree);
+            check(backgroundColor(tree.header) == expectedChanged,
+                "Light-to-dark-to-light retains the original neutral source for theme mapping");
+
+            Tree custom = new Tree(0xffc04010);
+            var customBackground = custom.header.getBackground();
+            session.apply(custom);
+            check(custom.header.getBackground() == customBackground && backgroundColor(custom.header) == 0xffc04010,
+                "Non-neutral native ColorDrawable remains untouched");
+            Tree drawable = new Tree();
+            var supplied = new android.graphics.drawable.GradientDrawable();
+            supplied.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+            supplied.setColor(0xffefcdab);
+            drawable.header.setBackground(supplied);
+            session.apply(drawable);
+            check(drawable.header.getBackground() == supplied,
+                "Caller-supplied non-ColorDrawable background remains untouched");
+        } finally { MonetUiTheme.clear(); }
+        tree.restore();
+        System.out.println("PASS integrated neutral #EEEEEE surface mapping on/off, repeated theme cache reuse, changed-theme source-role remap and custom fill preservation");
+    }
+
+    private static void integratedTransparentHeaderShadow() throws Exception {
+        Tree tree = new Tree();
+        tree.header.setTranslationZ(3.5f);
+        MonetSurfaceHandoff.BackgroundRestore restore = new MonetSurfaceHandoff.BackgroundRestore() {
+            public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+            public boolean transparentChrome() { return true; }
+        };
+        main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+        try (Session session = new Session("INTEGRATED")) {
+            session.apply(tree);
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 1, "Integrated transparent header reserves one shared visual slot");
+            ViewOutlineProvider provider = tree.header.getOutlineProvider();
+            android.graphics.Outline outline = new android.graphics.Outline();
+            provider.getOutline(tree.header, outline);
+            check(outline.getAlpha() == 0f, "Transparent integrated header suppresses platform shadow via outline alpha");
+            check(tree.header.getClipToOutline() && tree.header.getElevation() == 4f && tree.header.getTranslationZ() == 3.5f,
+                "Transparent header preserves rounded clipping, configured elevation and native translationZ");
+            check(tree.container.getOverlay().drawables.size() == 1, "One external shadow is owned by the existing header parent overlay");
+            android.graphics.drawable.Drawable drawable = tree.container.getOverlay().drawables.iterator().next();
+            Canvas canvas = new Canvas(); drawable.draw(canvas);
+            check(canvas.draws.size() == 8 && canvas.clips == 0, "External rounded shadow renders eight clipped exterior layers and restores Canvas state");
+            check(canvas.draws.stream().allMatch(row -> row[2] == 1), "Every shadow edge excludes only the card's rounded interior");
+            View widget = tree.left;
+            main(() -> call(session.owner, "applyCardStyle", widget, false, false));
+            android.graphics.Outline widgetOutline = new android.graphics.Outline();
+            widget.getOutlineProvider().getOutline(widget, widgetOutline);
+            check(widgetOutline.getAlpha() == 1f && tree.container.getOverlay().drawables.size() == 1,
+                "Widget/native shadow remains platform-owned; no exterior overlay is added");
+            main(() -> {
+                MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, restore);
+                call(session.owner, "applyHeaderStyle", tree.layout, tree.header);
+            });
+            android.graphics.Outline opaqueOutline = new android.graphics.Outline();
+            tree.header.getOutlineProvider().getOutline(tree.header, opaqueOutline);
+            check(opaqueOutline.getAlpha() == 1f && tree.container.getOverlay().drawables.isEmpty(),
+                "Transparent-to-opaque cache mode transition restores platform shadow and releases overlay");
+            check(((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(), "Successful mode transition releases its shared slot");
+            main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+            main(() -> call(session.owner, "applyHeaderStyle", tree.layout, tree.header));
+            check(tree.header.getOutlineProvider() != provider && tree.container.getOverlay().drawables.size() == 1,
+                "Opaque-to-transparent mode transition rebuilds the cached outline provider");
+        }
+        main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, restore));
+        tree.restore();
+        System.out.println("PASS integrated transparent/opaque outline-cache modes, preserved clip/elevation/Z, widget native shadow and rounded-interior external shadow");
+    }
+
+    private static void integratedHeaderMigrationAndDetach() throws Exception {
+        Tree tree = new Tree();
+        RelativeLayout nextHost = new RelativeLayout(tree.activity);
+        // Keep the header independently parented, as for a window-level ActionBarContainer.
+        MonetSurfaceHandoff.BackgroundRestore restore = new MonetSurfaceHandoff.BackgroundRestore() {
+            public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+            public boolean transparentChrome() { return true; }
+        };
+        main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+        try (Session session = new Session("INTEGRATED")) {
+            main(() -> {
+                call(session.owner, "trackLayout", tree.layout);
+                Object tracker = ((Map<?, ?>) field(session.owner, "layoutTrackers")).get(tree.layout);
+                call(session.owner, "observeTrackedView", tracker, tree.header, 1, true);
+            });
+            session.apply(tree);
+            android.view.ViewGroupOverlay oldOverlay = tree.container.getOverlay();
+            tree.container.removeView(tree.header);
+            nextHost.addView(tree.header, new RelativeLayout.LayoutParams(400, 48));
+            main(() -> call(session.owner, "applyHeaderStyle", tree.layout, tree.header));
+            check(oldOverlay.drawables.isEmpty() && nextHost.getOverlay().drawables.size() == 1,
+                "Host migration retires exact prior overlay before installing the new host shadow");
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+                "Host migration replaces rather than duplicates the shared layout slot");
+            main(() -> detached(tree.header));
+            check(nextHost.getOverlay().drawables.isEmpty() && ((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(),
+                "Header detach hides/removes its shadow and releases the slot");
+        }
+        main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, restore));
+        System.out.println("PASS integrated header host migration, exact-old-overlay retirement and detach cleanup");
+    }
+
+    private static void integratedHeaderCapacityAndRemovalDebt() throws Exception {
+        try (Session session = new Session("INTEGRATED")) {
+            List<Tree> trees = new ArrayList<>();
+            List<MonetSurfaceHandoff.BackgroundRestore> restores = new ArrayList<>();
+            for (int i = 0; i < 16; i++) {
+                Tree tree = new Tree(); trees.add(tree);
+                var restore = new MonetSurfaceHandoff.BackgroundRestore() {
+                    public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+                    public boolean transparentChrome() { return true; }
+                };
+                restores.add(restore); main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+                session.apply(tree);
+            }
+            session.style("SEPARATED");
+            for (int i = 16; i < 32; i++) {
+                Tree tree = new Tree(); trees.add(tree);
+                var restore = new MonetSurfaceHandoff.BackgroundRestore() {
+                    public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+                    public boolean transparentChrome() { return true; }
+                };
+                restores.add(restore); main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+                session.apply(tree);
+            }
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 32,
+                "Integrated and separated visuals share exactly 32 slots");
+            session.style("INTEGRATED");
+            session.apply(trees.get(16));
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 32 &&
+                trees.get(16).container.getOverlay().drawables.size() == 1,
+                "Split-to-integrated transition retires before reserving, preserving the shared cap");
+            session.style("SEPARATED");
+            Tree overflow = new Tree();
+            var overflowRestore = new MonetSurfaceHandoff.BackgroundRestore() {
+                public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+                public boolean transparentChrome() { return true; }
+            };
+            main(() -> MonetSurfaceHandoff.bindBackgroundRestore(overflow.header, overflowRestore));
+            try { session.apply(overflow); throw new AssertionError("33rd integrated/separated visual must be refused"); }
+            catch (IllegalStateException expected) {
+                check(expected.getMessage().contains("capacity"), "Only a real shared-capacity refusal is accepted");
+            }
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 32,
+                "Rejected 33rd visual never acquires a slot");
+            main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(overflow.header, overflowRestore));
+            for (int i = 0; i < trees.size(); i++)
+                MonetSurfaceHandoff.unbindBackgroundRestore(trees.get(i).header, restores.get(i));
+        }
+        System.out.println("PASS shared 32-slot visual admission");
+    }
+
+    private static void splitHeaderParentRemovalDebt() throws Exception {
+        for (int failMode : new int[]{1, 2}) {
+            Tree tree = new Tree();
+            FrameLayout migratedParent = new FrameLayout(tree.activity);
+            Session session = new Session("SEPARATED");
+            session.apply(tree);
+            Object state = session.state(tree);
+            View layer = (View) field(state, "decorationLayer");
+            Object slot = ((List<?>) field(session.owner, "headerVisualSlots")).get(0);
+            check(((java.lang.ref.WeakReference<?>) field(slot, "split")).get() == state,
+                "Live split slot weakly references its active state");
+            main(() -> {
+                tree.root.removeView(layer);
+                migratedParent.addView(layer, 0, new FrameLayout.LayoutParams(-1, -1));
+            });
+            check(layer.getParent() == migratedParent, "Split decoration is deliberately migrated to a different actual parent");
+            migratedParent.fixtureFailRemove = failMode;
+            try {
+                main(() -> call(session.owner, "removeSeparatedHeader", tree.layout));
+                throw new AssertionError("migrated layer native removal must throw in the configured mode");
+            } catch (IllegalStateException expected) {
+                check(((List<?>) field(session.owner, "headerVisualSlots")).contains(slot) && field(slot, "retiringSplit") == state,
+                    "Before/after-mutation removal throw retains exact strong retiring split state and shared slot");
+                check(!(boolean) call(session.owner, "cleanupComplete"),
+                    "Failed split parent removal cannot report cleanup complete");
+                check(layer.getVisibility() == View.INVISIBLE, "Split layer is hidden before parent removal retry");
+            }
+            if (failMode == 1) {
+                main(() -> call(session.owner, "close"));
+                check(!(boolean) call(session.owner, "cleanupComplete") &&
+                    ((List<?>) field(session.owner, "headerVisualSlots")).contains(slot),
+                    "Persistent pre-remove failure remains accounted through close");
+            }
+            migratedParent.fixtureFailRemove = 0;
+            if (failMode == 2) main(() -> call(session.owner, "removeSeparatedHeader", tree.layout));
+            else main(() -> call(session.owner, "close"));
+            if (failMode == 2) main(() -> call(session.owner, "close"));
+            check((boolean) call(session.owner, "cleanupComplete") && layer.getParent() == null &&
+                !((List<?>) field(session.owner, "headerVisualSlots")).contains(slot),
+                "Retry removes from the actual migrated parent and releases state only after completion");
+            check(tree.header.getBackground() == tree.headerBackground &&
+                tree.toolbar.getBackground() == tree.toolbarBackground && tree.root.getBackground() == tree.rootBackground,
+                "Successful retry restores exact native header, toolbar and root visual baselines");
+            session.close();
+        }
+        System.out.println("PASS split parent migration removal debt before/after native mutation; strong slot retention, hidden failure state, cleanup gate, retry and native visual restore");
+    }
+
+    private static void integratedHeaderRemovalFailureDebt() throws Exception {
+        Tree tree = new Tree();
+        MonetSurfaceHandoff.BackgroundRestore restore = new MonetSurfaceHandoff.BackgroundRestore() {
+            public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+            public boolean transparentChrome() { return true; }
+        };
+        main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+        Session session = new Session("INTEGRATED");
+        session.apply(tree);
+        android.view.ViewOverlay overlay = tree.container.getOverlay();
+        overlay.failRemove = true;
+        main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, restore));
+        try {
+            main(() -> call(session.owner, "applyHeaderStyle", tree.layout, tree.header));
+            throw new AssertionError("failed native overlay removal must propagate");
+        } catch (IllegalStateException expected) {
+            check(overlay.drawables.size() == 1, "Failed removal leaves exact native overlay owned");
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+                "Failed removal remains charged to shared capacity");
+            Canvas hidden = new Canvas(); overlay.drawables.iterator().next().draw(hidden);
+            check(hidden.draws.isEmpty(), "Retirement debt is hidden before removal retry");
+        }
+        overlay.failRemove = false;
+        main(() -> call(session.owner, "applyHeaderStyle", tree.layout, tree.header));
+        check(overlay.drawables.isEmpty() && ((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(),
+            "Successful retry removes old overlay and releases its slot");
+        main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, restore));
+        session.apply(tree);
+        overlay.failRemove = true;
+        main(() -> call(session.owner, "close"));
+        check(!(boolean) call(session.owner, "cleanupComplete"), "Cleanup reports incomplete while exact overlay removal is indebted");
+        check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+            "Close retains failed shadow slot rather than releasing capacity early");
+        overlay.failRemove = false;
+        main(() -> call(session.owner, "close"));
+        check((boolean) call(session.owner, "cleanupComplete") && overlay.drawables.isEmpty() &&
+            ((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(), "Close retry clears debt before reporting completion");
+        session.close();
+        System.out.println("PASS integrated shadow removal failure: hidden debt retains slot, blocks cleanupComplete, explicit retry clears exact overlay");
+    }
+
     public static void main(String[] args) throws Exception {
+        if (args.length != 0 && args[0].equals("header-shadow")) {
+            integratedTransparentHeaderShadow();
+            integratedHeaderNeutralSurface();
+            splitHeaderParentRemovalDebt();
+            integratedHeaderMigrationAndDetach();
+            integratedHeaderCapacityAndRemovalDebt();
+            integratedHeaderRemovalFailureDebt();
+            return;
+        }
         if (args.length != 0 && args[0].equals("frame")) { firstFrameAdmission(); return; }
         if (args.length != 0 && args[0].equals("native-fill")) { nativeFillWithoutDrawing(); return; }
         if (args.length != 0 && args[0].equals("shadow")) { outerShadowContract(); return; }
         if (args.length != 0 && args[0].equals("theme")) { themedReentry(); defaultChromeSurface(); return; }
         if (args.length != 0 && args[0].equals("unread")) { unreadCountPresentation(); return; }
         nativeStatusChrome(); defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose();
-        themedReentry(); defaultChromeSurface(); unreadCountPresentation(); immersiveChrome(); logicalImmersiveChrome(); nativeFillWithoutDrawing(); outerShadowContract(); firstFrameAdmission(); Handler.drain();
+        themedReentry(); defaultChromeSurface(); unreadCountPresentation(); immersiveChrome(); logicalImmersiveChrome(); nativeFillWithoutDrawing(); outerShadowContract(); firstFrameAdmission();
+        integratedTransparentHeaderShadow(); integratedHeaderNeutralSurface(); splitHeaderParentRemovalDebt();
+        integratedHeaderMigrationAndDetach(); integratedHeaderCapacityAndRemovalDebt(); integratedHeaderRemovalFailureDebt(); Handler.drain();
     }
 }

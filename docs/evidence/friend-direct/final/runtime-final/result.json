@@ -1,0 +1,37 @@
+{
+  "returncode": 0,
+  "sdk": "/tmp/nice-friend-direct-136-final-sdk",
+  "sdk_receipt": "/root/workspace/Nice/docs/evidence/friend-direct/final/sdk-final/result.json",
+  "production_input_count": 880,
+  "production_changed_inputs": [],
+  "fixture_changed_inputs": {
+    "friend": [],
+    "statistics": []
+  },
+  "suites": {
+    "friend": {
+      "returncode": 0,
+      "log": "docs/evidence/friend-direct/final/runtime-final/friend.log",
+      "duration_seconds": 5.9,
+      "reused_platform_tests": "/tmp/nice-friend-direct-runtime-136-after-cleanup",
+      "fixture_recompiled": false,
+      "production_recompiled": false
+    },
+    "statistics": {
+      "returncode": 0,
+      "log": "docs/evidence/friend-direct/final/runtime-final/statistics.log",
+      "duration_seconds": 5.64,
+      "reused_platform_tests": "/tmp/nice-friend-direct-statistics-runtime-136",
+      "fixture_recompiled": false,
+      "production_recompiled": false
+    }
+  },
+  "old_current_overlay_used": false,
+  "old_sdk_used": false,
+  "production_recompiled": false,
+  "fixture_recompiled": false,
+  "gradle": false,
+  "apk": false,
+  "device": false,
+  "boundary": "Final full Android SDK/API102/Compose-compiled Nice production with retained Android/3180/API102 JVM boundary doubles; not ART/R8/pixels/real decode/navigation/performance acceptance"
+}

@@ -1,0 +1,1 @@
+PASS 128 feature declarations/registry generations and independent partitions; undeclared/duplicate/envelope refusal; 1024-setting persistence/backup round-trips; cross-cache entry quotas; capability final/orphan cleanup retry; unsupported state; lock-free native install/close race and failed unhook retry. No native Hook/performance acceptance

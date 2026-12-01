@@ -1,0 +1,17 @@
+{
+  "command": "python3 scripts/check_friend_direct_runtime.py --sdk /tmp/nice-friend-direct-136-sdk --work /tmp/nice-friend-direct-runtime-136-after-cleanup",
+  "returncode": 0,
+  "input_count": 158,
+  "changed_inputs": [],
+  "runtime_assertions": 11355,
+  "real_installer_coexistence_cycles": 240,
+  "baseline_per_case_returncodes": {
+    "multiwindow": 1,
+    "avatar": 1,
+    "all": 1
+  },
+  "baseline_helper_returncode": 0,
+  "baseline_note": "Helper overall zero did not mean cases passed. Per-case outcomes and raw logs are retained. Baseline platform required fixture-only corrections before these cases could run.",
+  "source_freeze": "After FriendDirectRuntime cleanupFailure forwarding and before parent final SDK/header changes",
+  "head": "d8b8def94397cf693d521b52c7bcaff3864f949b"
+}

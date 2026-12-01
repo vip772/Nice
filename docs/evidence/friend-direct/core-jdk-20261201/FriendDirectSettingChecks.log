@@ -1,0 +1,2 @@
+friend_direct_cache_bytes=17825792 declared_cache_bytes=571506688 ceiling_bytes=571539456 remaining_bytes=32768
+PASS friend direct: default-off INCLUDE key, independent activation/catalog, persistence/backup/old migration and exact resource partition with one-byte overflow refusal

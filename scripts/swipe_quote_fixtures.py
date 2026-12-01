@@ -24,10 +24,11 @@ def extend(fixtures):
  public class RecyclerView extends android.view.ViewGroup {public RecyclerView(android.content.Context c){super(c);}
  public boolean onInterceptTouchEvent(android.view.MotionEvent e){return false;}public boolean onTouchEvent(android.view.MotionEvent e){return false;}}'''
     result['p95/i.java'] = 'package p95;public class i {}'
+    # Retained 3180 declares V1 but neither legacy setLastQuoteMsgInfo nor setLastQuoteMsgId.
+    # Legacy setters are isolated in SwipeQuoteChecks.LegacyQuoteFooter instead.
     result['com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;
  public class ChatFooter extends android.view.View {public ChatFooter(android.content.Context c){super(c);}
  public long quote;public void onAttachedToWindow(){}public void onDetachedFromWindow(){}public void V1(String talker,long id,p95.i info){quote=id;}
- public void setLastQuoteMsgId(long id){quote=id;}public void setLastQuoteMsgInfo(com.tencent.mm.storage.e9 message){quote=message.field_msgId;}
  public void setMsgQuoteRlVisibility(int value){}public void setMode(int value){}public void U0(boolean value){}public void setToSendTextColor(boolean value){}
  }'''
     result['com/tencent/mm/ui/transmit/MsgRetransmitUI.java'] = 'package com.tencent.mm.ui.transmit;public class MsgRetransmitUI extends android.app.Activity {public void i7(String value){}}'

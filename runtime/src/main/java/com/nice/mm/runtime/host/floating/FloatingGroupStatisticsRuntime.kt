@@ -242,6 +242,9 @@ internal class FloatingGroupStatisticsRuntime(
             pendingRead = true
         }
         surfaces.apply(header, anchor, text, floating, visibleBottomPx)
+        surfaces.label(header)?.let { label -> surfaces.displayHost(header)?.let { host ->
+            FloatingStatisticsInteraction.publish(label, layout, host, boundRoom)
+        } }
         completeRead()
     }
 

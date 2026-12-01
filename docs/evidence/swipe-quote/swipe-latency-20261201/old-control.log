@@ -1,0 +1,14 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+Traceback (most recent call last):
+  File "/root/workspace/Nice/scripts/check_swipe_latency.py", line 29, in <module>
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
+  File "/root/workspace/Nice/scripts/check_swipe_quote.py", line 30, in <module>
+    assert hashlib.sha256(Path(dex).read_bytes()).hexdigest() == digest
+                          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/wechat8078_dex/classes7.dex'

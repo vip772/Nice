@@ -1,0 +1,9 @@
+Exception in thread "main" java.lang.AssertionError: Recycled pending avatar can be requested when row becomes visible again
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.check(FriendDirectRuntimeChecks.java:37)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.cancelledAvatarRetry(FriendDirectRuntimeChecks.java:389)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.main(FriendDirectRuntimeChecks.java:425)
+	Suppressed: java.lang.AssertionError: Cleanup did not settle {friend_direct=FAILED, floating_group_statistics=DISABLED}[]
+		at com.nice.mm.runtime.FriendDirectRuntimeChecks$Session.settle(FriendDirectRuntimeChecks.java:115)
+		at com.nice.mm.runtime.FriendDirectRuntimeChecks$Session.close(FriendDirectRuntimeChecks.java:130)
+		at com.nice.mm.runtime.FriendDirectRuntimeChecks.cancelledAvatarRetry(FriendDirectRuntimeChecks.java:380)
+		... 1 more

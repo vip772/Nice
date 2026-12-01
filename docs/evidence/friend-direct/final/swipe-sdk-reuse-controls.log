@@ -1,0 +1,8 @@
+SDK reuse light controls: expected refusals, no compiler or suite execution
+PASS SDK without input receipt: Set NICE_SWIPE_SDK and its matching NICE_SWIPE_INPUTS together
+PASS receipt without SDK: Set NICE_SWIPE_SDK and its matching NICE_SWIPE_INPUTS together
+PASS output within read-only SDK: NICE_SWIPE_WORK must be outside the read-only NICE_SWIPE_SDK
+PASS missing mandatory check source: Required swipe extra/check sources missing: scripts/fixtures/swipe/SwipeQuoteChecks.java
+PASS real previous SDK with changed production input: SDK production inputs changed; compile current sources: core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java, runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+PASS failed or unfinished compiler receipt: NICE_SWIPE_INPUTS requires a completed passing SDK compile/result.json
+PASS AST syntax; all six refusals occurred before compiler/test subprocess and without output creation

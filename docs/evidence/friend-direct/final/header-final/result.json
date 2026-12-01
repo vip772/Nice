@@ -1,0 +1,13 @@
+{
+  "returncode": 0,
+  "sdk": "/tmp/nice-friend-direct-136-final-sdk",
+  "production_input_count": 880,
+  "production_recompiled": false,
+  "stages": {
+    "compile-platform": 0,
+    "compile-tests": 0,
+    "runtime": 0
+  },
+  "boundary": "Final SDK production; Android/3180/API102 JVM doubles, not ART/R8/device pixels or long-term performance",
+  "changed_inputs": []
+}

@@ -32,6 +32,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.textcolor.MessageTextColorFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.FloatingHomeBarSettings.ID,
                         context -> com.nice.mm.runtime.features.floating.FloatingHomeBarFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.FloatingGroupStatisticsSettings.FRIEND_DIRECT_ID,
+                        context -> com.nice.mm.runtime.features.frienddirect.FriendDirectFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.FloatingGroupStatisticsSettings.ID,
                         context -> com.nice.mm.runtime.features.floating.FloatingGroupStatisticsFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.FloatingChatHeaderSettings.ID,

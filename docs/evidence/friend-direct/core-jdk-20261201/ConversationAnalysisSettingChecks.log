@@ -1,0 +1,1 @@
+PASS analysis default-off/catalog, 14 settings local/backup round-trip, two secret exclusions, prior-schema migration, capacities and settings-only no-hook-reinstall

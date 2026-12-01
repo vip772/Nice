@@ -1,0 +1,1 @@
+PASS: state capacity/no eviction, atomic admission, immutable snapshot and late-write rejection after close

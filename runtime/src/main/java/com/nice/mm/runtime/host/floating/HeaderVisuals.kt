@@ -4,6 +4,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.runtime.host.monet.MonetColorPolicy
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import kotlin.math.roundToInt
 
@@ -51,7 +52,7 @@ internal object FloatingChromeFill {
 /** The mutation ledger owns restoration and Monet handoff; this is only a style cache. */
 internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLedger) {
     private val applied = FloatingHeaderWeakState<View, GradientDrawable>(weakValues = true)
-    private data class Style(val radius: Int, val stroke: Int, val color: Int)
+    private data class Style(val radius: Int, val stroke: Int, val color: Int, val nativeSurfaceColor: Int? = null)
     private val styles = FloatingHeaderWeakState<View, Style>()
 
     fun applyIntegratedSurface(view: View, cornerRadiusDp: Int, transparent: Boolean = false) {
@@ -73,6 +74,47 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
         applySurface(view, cornerRadiusDp, floatingChromeColor(base, MonetUiTheme.current(view.context)), dark)
     }
 
+    private fun nativeHeaderSurfaceColor(view: View): Int? {
+        if (view.background === applied[view]) return styles[view]?.nativeSurfaceColor
+        val background = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view)
+        if (background?.javaClass != ColorDrawable::class.java || background.colorFilter != null ||
+            view.backgroundTintList != null) return null
+        return (background as ColorDrawable).color
+    }
+
+    /**
+     * The integrated chat title is module-owned chrome, unlike arbitrary message/widget cards.
+     * Map only native ColorDrawable neutrals through the shared surface policy; retain the
+     * source color while transparent immersive chrome is temporarily displayed.
+     */
+    fun applyIntegratedHeaderSurface(view: View, cornerRadiusDp: Int, transparent: Boolean = false) {
+        if (transparent) {
+            applySurface(view, cornerRadiusDp, android.graphics.Color.TRANSPARENT, false,
+                nativeHeaderSurfaceColor(view))
+            return
+        }
+        val nativeColor = nativeHeaderSurfaceColor(view)
+        if (view.context.isDarkMode) {
+            applySurface(view, cornerRadiusDp,
+                floatingChromeColor(FLOATING_CHROME_DARK, MonetUiTheme.current(view.context)),
+                true, nativeColor)
+            return
+        }
+        if (nativeColor != null) {
+            val role = MonetColorPolicy.role(nativeColor, MonetColorPolicy.Use.BACKGROUND,
+                true, false, false, false)
+            if (role == Role.SURFACE || role == Role.BACKGROUND || role == Role.SURFACE_VARIANT) {
+                val colors = MonetUiTheme.current(view.context)
+                val fallback = (nativeColor and 0xff000000.toInt()) or
+                    (FLOATING_CHROME_LIGHT and 0x00ffffff)
+                val color = colors?.takeIf { it.surfaces() }?.nativeBackgroundColor(nativeColor) ?: fallback
+                applySurface(view, cornerRadiusDp, color, false, nativeColor)
+                return
+            }
+        }
+        applyIntegratedSurface(view, cornerRadiusDp)
+    }
+
     fun displayedFill(view: View): Int? {
         if (view.backgroundTintList != null) return null
         val background = view.background ?: return null
@@ -85,9 +127,10 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
         if (view.context.isDarkMode) applySurface(view, cornerRadiusDp, LEGACY_HEADER_DARK, true)
     }
 
-    private fun applySurface(view: View, cornerRadiusDp: Int, color: Int, stroke: Boolean) {
+    private fun applySurface(view: View, cornerRadiusDp: Int, color: Int, stroke: Boolean,
+                             nativeSurfaceColor: Int? = null) {
         val width = if (stroke) view.resources.displayMetrics.density.roundToInt().coerceAtLeast(1) else 0
-        val style = Style(cornerRadiusDp, width, color)
+        val style = Style(cornerRadiusDp, width, color, nativeSurfaceColor)
         var background = applied[view]
         if (styles[view] != style || background == null) {
             background = GradientDrawable().apply {

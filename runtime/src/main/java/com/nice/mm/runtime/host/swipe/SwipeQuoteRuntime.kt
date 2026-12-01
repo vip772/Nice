@@ -62,7 +62,7 @@ internal class SwipeQuoteRuntime(
     private val itemListFieldCache = SwipeMemberMap<Class<*>, Field>()
     private val holderRootFieldCache = SwipeMemberMap<Class<*>, Field>()
     private val newQuoteMethodCache = SwipeMemberMap<Class<*>, Method>()
-    private val quoteInfoMethodCache = SwipeMemberMap<Class<*>, Method>()
+    private val quoteInfoMethodCache = SwipeMemberMap<Class<*>, List<Method>>()
     private val quoteIdMethodCache = SwipeMemberMap<Class<*>, Method>()
     private val quoteVisibilityMethodCache = SwipeMemberMap<Class<*>, Method>()
     private val footerRefreshMethodCache = SwipeMemberMap<Class<*>, List<Method>>()
@@ -75,6 +75,9 @@ internal class SwipeQuoteRuntime(
     @Synchronized
     fun install(): Boolean {
         if (resources.isClosed()) return true
+        // 3180 uses V1 and has no legacy info setter. Resolve that absence on the
+        // installation worker instead of rediscovering it for every quoted message.
+        findQuoteInfoMethods(host.targets.quoteMethod.declaringClass)
         val adapterOk = installAdapterBindHook()
         val touchOk = installRecyclerDispatchHook()
         val footerOk = installFooterLifecycleHook()
@@ -1086,17 +1089,23 @@ internal class SwipeQuoteRuntime(
 
     private fun invokeQuoteInfoMethod(footer: Any, nativeMessage: Any?): Boolean {
         if (nativeMessage == null) return false
+        val methods = findQuoteInfoMethods(footer.javaClass)
+        if (methods.isEmpty()) return false
+        fun invoke(message: Any): Boolean {
+            val method = methods.firstOrNull { isAssignable(it.parameterTypes[0], message) } ?: return false
+            return KavaReflector.invokeSuccessfully(method, footer, message)
+        }
+        // Bound rows already carry the native record. Only expand compatibility
+        // wrappers when the direct object cannot be accepted by a real setter.
+        if (invoke(nativeMessage)) return true
         for (message in nativeMessageCandidates(nativeMessage)) {
-            val method = findQuoteInfoMethod(footer.javaClass, message) ?: continue
-            if (KavaReflector.invokeSuccessfully(method, footer, message)) return true
-            quoteInfoMethodCache.remove(footer.javaClass)
+            if (invoke(message)) return true
         }
         return false
     }
 
     private fun nativeMessageCandidates(source: Any): List<Any> {
         val result = ArrayList<Any>()
-        result.add(source)
         val sourceMsgId = messageId(source)
         var current: Class<*>? = source.javaClass
         while (current != null && current != Any::class.java) {
@@ -1113,8 +1122,9 @@ internal class SwipeQuoteRuntime(
         return result
     }
 
-    private fun findQuoteInfoMethod(clazz: Class<*>, nativeMessage: Any): Method? {
-        quoteInfoMethodCache[clazz]?.takeIf { isAssignable(it.parameterTypes.firstOrNull(), nativeMessage) }?.let { return it }
+    private fun findQuoteInfoMethods(clazz: Class<*>): List<Method> {
+        quoteInfoMethodCache[clazz]?.let { return it }
+        val result = ArrayList<Method>()
         var current: Class<*>? = clazz
         while (current != null && current != Any::class.java) {
             for (method in KavaReflector.declaredMethods(current)) {
@@ -1122,17 +1132,16 @@ internal class SwipeQuoteRuntime(
                 if (method.returnType == Void.TYPE &&
                     !Modifier.isStatic(method.modifiers) &&
                     method.name == "setLastQuoteMsgInfo" &&
-                    types.size == 1 &&
-                    isAssignable(types[0], nativeMessage)
+                    types.size == 1 && !types[0].isPrimitive
                 ) {
-                    val accessible = KavaReflector.accessible(method)
-                    if (accessible != null) quoteInfoMethodCache[clazz] = accessible
-                    return accessible
+                    result.add(KavaReflector.accessible(method))
                 }
             }
             current = current.superclass
         }
-        return null
+        // An empty result is stable metadata too; do not retry missing members on touch UP.
+        quoteInfoMethodCache[clazz] = result
+        return result
     }
 
     private fun invokeQuoteIdMethod(footer: Any, msgId: Long): Boolean {

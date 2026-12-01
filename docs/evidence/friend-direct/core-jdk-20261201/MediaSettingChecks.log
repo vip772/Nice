@@ -1,0 +1,1 @@
+PASS all six media settings: default-off, searchable routes, INCLUDE, full codec backup/persistence roundtrip, four enabled catalog entries, prior-schema migration and corrupt/capacity validation

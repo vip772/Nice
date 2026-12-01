@@ -1,0 +1,11 @@
+{
+  "sdk": "/tmp/nice-friend-direct-136-final-sdk",
+  "production_inputs": "/root/workspace/Nice/docs/evidence/friend-direct/final/sdk-final/inputs.json",
+  "input_count": 880,
+  "extra_kotlin": [],
+  "overlay": "/tmp/nice-friend-direct-136-final-swipe/overlay-1ndbub93",
+  "production_recompiled": false,
+  "sdk_written": false,
+  "changed_inputs": [],
+  "scope": "Same-source completed SDK; only extra checks/fixtures compiled; JVM host/platform boundaries"
+}
