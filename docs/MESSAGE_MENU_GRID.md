@@ -65,7 +65,7 @@ python3 scripts/check_message_menu_grid.py --suite runtime
 python3 scripts/check_message_menu_grid.py --suite static
 ```
 
-[最终本地结果](evidence/message-menu-grid/final-local-01/results.json)及[最终运行时结果](evidence/message-menu-grid/final-runtime-04/results.json)全部退出 0：core 342、geometry 2007、sharing 356、runtime 1377 个断言，另有统一目录及静态入口检查。core 使用真实配置／备份／Registry／Scope／预算；geometry 编译生产算法；sharing 使用生产允许表、顺序和共享管理器；runtime 编译实际 Targets、Geometry 和四个生产回调，不复制重排算法。
+[最终 core 结果](evidence/message-menu-grid/final-core-02/results.json)、[geometry／sharing／static 结果](evidence/message-menu-grid/final-local-01/results.json)及[最终运行时结果](evidence/message-menu-grid/final-runtime-04/results.json)均退出 0：core 342、geometry 2007、sharing 356、runtime 1377 个断言，另有统一目录及静态入口检查。core 使用真实配置／备份／Registry／Scope／预算；geometry 编译生产算法；sharing 使用生产允许表、顺序和共享管理器；runtime 编译实际 Targets、Geometry 和四个生产回调，不复制重排算法。
 
 runtime 的 Android 声明、测量、菜单模型及物理 Hook 分发是明确替身。它验证状态／原生 View 身份／布局请求及恢复责任，不模拟真实窗口绘制、触摸、ART 或 R8。首次 Kotlin 依赖选择失败与既有 AutoCloseable lint 诊断保留在审查目录，没有改写成生产故障或通过。
 
