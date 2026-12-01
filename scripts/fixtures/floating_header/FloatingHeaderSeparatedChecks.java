@@ -678,6 +678,139 @@ public final class FloatingHeaderSeparatedChecks {
         };
     }
 
+    // Native3180 s3 -> hyi(afn/a07) -> m98 -> xr(bce) and xq's independent b75 line.
+    private static LinearLayout nativeAnnouncement(Activity activity, boolean legacy) {
+        LinearLayout root = new LinearLayout(activity);
+        root.setId(0x7f0a0f6a); root.setOrientation(LinearLayout.VERTICAL); root.width = 360; root.height = 56;
+        root.setBackground(legacy ? new ColorDrawable(0xffededed) : nativeShape(0xffffffff));
+        LinearLayout line = new LinearLayout(activity); line.setOrientation(LinearLayout.HORIZONTAL);
+        line.width = 360; line.height = 56;
+        if (legacy) line.setBackground(nativeShape(0xfff7f7f7));
+        LinearLayout content = new LinearLayout(activity); content.setOrientation(LinearLayout.HORIZONTAL);
+        ImageView icon = new ImageView(activity); icon.setId(0x7f0a021c);
+        TextView text = new TextView(activity); text.setId(0x7f0a021a); text.setText("fixture notice");
+        content.addView(icon, new LinearLayout.LayoutParams(24, 24));
+        content.addView(text, new LinearLayout.LayoutParams(240, 48));
+        line.addView(content, new LinearLayout.LayoutParams(300, 56));
+        ImageView arrow = new ImageView(activity); arrow.setId(0x7f0a5ac8);
+        line.addView(arrow, new LinearLayout.LayoutParams(10, 20));
+        root.addView(line, new LinearLayout.LayoutParams(360, 56));
+        if (legacy) {
+            View divider = new View(activity); divider.setBackground(new ColorDrawable(0x1a000000));
+            root.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        }
+        return root;
+    }
+
+    private static android.graphics.drawable.GradientDrawable nativeShape(int color) {
+        var drawable = new android.graphics.drawable.GradientDrawable(); drawable.setColor(color); return drawable;
+    }
+
+    private static void announcementNativeLayers() throws Exception {
+        for (boolean surfaces : new boolean[]{false, true}) for (int night : new int[]{Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES}) {
+            Tree tree = new Tree(); tree.activity.getResources().getConfiguration().uiMode = night;
+            var group = new com.tencent.mm.ui.tipsbar.ChatTipsBarGroup(tree.activity, null);
+            group.width = 360; group.height = 80;
+            FrameLayout shell = new FrameLayout(tree.activity);
+            RelativeLayout body = new RelativeLayout(tree.activity); body.setId(0x7f0a3ee3); body.width = 360; body.height = 80;
+            body.setBackground(nativeShape(0xffededed));
+            var recycler = new com.tencent.mm.view.recyclerview.MaxHeightWxRecyclerView(tree.activity);
+            recycler.setId(0x7f0a5c00); recycler.width = 360; recycler.height = 56;
+            LinearLayout row = nativeAnnouncement(tree.activity, false);
+            LinearLayout warning = new LinearLayout(tree.activity); var semantic = nativeShape(0xffffdddd); warning.setBackground(semantic);
+            recycler.addView(row, new ViewGroup.LayoutParams(360, 56));
+            recycler.addView(warning, new ViewGroup.LayoutParams(360, 56));
+            body.addView(recycler, new RelativeLayout.LayoutParams(360, 56));
+            shell.addView(body, new FrameLayout.LayoutParams(360, 80));
+            group.addView(shell, new FrameLayout.LayoutParams(360, 80));
+            tree.layout.addView(group, new RelativeLayout.LayoutParams(360, 80));
+            android.graphics.drawable.Drawable lastNative = body.getBackground();
+            try (Session session = new Session("INTEGRATED")) {
+                MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), customSurfaceConfig(surfaces, "#007F6E"));
+                callOnMain(session.owner, "trackLayout", tree.layout);
+                callOnMain(session.owner, "registerTipsGroupOwnership", tree.layout, group);
+                callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                callOnMain(session.owner, "applyPinnedTipsBarLayout", group);
+                int expected = surfaces ? MonetUiTheme.current(tree.activity).nativeBackgroundColor(0xffededed)
+                    : night == Configuration.UI_MODE_NIGHT_YES ? 0xff1e1e1e : 0xfff7f7f7;
+                check(backgroundColor(body) == expected,
+                    "Native s3 hyi gray fill is normalized behind the verified xr announcement row");
+                check(warning.getBackground() == semantic, "Other Tips retain their independent semantic fill");
+                for (int cycle = 0; cycle < 20; cycle++) {
+                    // Native c() writes afn; native d() writes a07 before the already-installed g/j callbacks.
+                    lastNative = cycle % 2 == 0 ? nativeShape(0xffededed) : new ColorDrawable(0xffededed);
+                    body.setBackground(lastNative);
+                    callOnMain(session.owner, "onTipsAnimationFrame", group);
+                    check(backgroundColor(body) == expected, "Existing animation callback repairs the native c/d late fill");
+                    var stable = body.getBackground();
+                    callOnMain(session.owner, "onTipsAnimationFrame", group);
+                    check(body.getBackground() == stable, "Unchanged animation frame keeps the same generated background");
+                }
+                MonetSurfaceHandoff.BackgroundRestore transparent = transparentChrome();
+                main(() -> MonetSurfaceHandoff.bindBackgroundRestore(group, transparent));
+                callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                callOnMain(session.owner, "applyPinnedTipsBarLayout", group);
+                check(backgroundColor(body) == 0 && backgroundColor(row) == 0,
+                    "Exact hyi and xr layers both preserve managed transparency");
+                main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(group, transparent));
+                callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                callOnMain(session.owner, "applyPinnedTipsBarLayout", group);
+                check(backgroundColor(body) == expected, "Ending managed transparency remaps the saved native hyi fill");
+                recycler.removeView(row);
+                var nativeAfterReplacement = new ColorDrawable(0xffededed); body.setBackground(nativeAfterReplacement);
+                callOnMain(session.owner, "onTipsAnimationFrame", group);
+                check(body.getBackground() == nativeAfterReplacement,
+                    "A cached announcement moved out of its recycler cannot authorize later background writes");
+                lastNative = nativeAfterReplacement;
+                check(warning.getBackground() == semantic, "Native mode changes and transparency preserve warning color");
+            } finally { MonetUiTheme.clear(); }
+            check(body.getBackground() == lastNative, "Closing preserves the latest native hyi background identity");
+            tree.restore();
+        }
+        System.out.println("PASS native3180 s3/hyi/xr layered fills, light/dark Monet, 80 native mode overwrites, stable frames, row replacement and close restoration");
+    }
+
+    private static void announcementLegacyLayers() throws Exception {
+        Tree tree = new Tree(); LinearLayout card = nativeAnnouncement(tree.activity, true);
+        LinearLayout line = (LinearLayout) card.getChildAt(0); View divider = card.getChildAt(1);
+        var originalRoot = card.getBackground(); var originalLine = line.getBackground(); var originalDivider = divider.getBackground();
+        View icon = card.findViewById(0x7f0a021c), text = card.findViewById(0x7f0a021a), arrow = card.findViewById(0x7f0a5ac8);
+        tree.container.addView(card, new RelativeLayout.LayoutParams(360, 57));
+        try (Session session = new Session("INTEGRATED")) {
+            for (boolean surfaces : new boolean[]{false, true}) {
+                MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), customSurfaceConfig(surfaces, "#007F6E"));
+                callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+                int expected = surfaces ? MonetUiTheme.current(tree.activity).nativeBackgroundColor(0xfff7f7f7) : 0xfff7f7f7;
+                check(backgroundColor(line) == expected, "Verified xq b75 inner line follows its native neutral surface role");
+                check(divider.getBackground() == originalDivider, "Opaque xq retains its native separator");
+                MonetSurfaceHandoff.BackgroundRestore transparent = transparentChrome();
+                main(() -> MonetSurfaceHandoff.bindBackgroundRestore(card, transparent));
+                callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+                check(backgroundColor(card) == 0 && backgroundColor(line) == 0 && divider.getBackground() == null,
+                    "Transparent xq clears both independent fill layers and the exact neutral separator");
+                main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(card, transparent));
+                callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+                check(backgroundColor(line) == expected && divider.getBackground() == originalDivider,
+                    "Ending xq transparency restores the native separator and maps the saved line fill");
+            }
+            var semantic = nativeShape(0xffffbb00); line.setBackground(semantic);
+            callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+            check(line.getBackground() == semantic, "An explicit non-neutral line is preserved");
+            line.setBackground(originalLine);
+            arrow.setId(0x7f0a0002);
+            callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+            check(line.getBackground() == originalLine, "Unknown inner hierarchy cannot authorize descendant styling");
+            arrow.setId(0x7f0a5ac8);
+            check(card.findViewById(0x7f0a021c) == icon && card.findViewById(0x7f0a021a) == text &&
+                    card.findViewById(0x7f0a5ac8) == arrow,
+                "Native icon, text and arrow identities survive every layer change");
+        } finally { MonetUiTheme.clear(); }
+        check(card.getBackground() == originalRoot && line.getBackground() == originalLine && divider.getBackground() == originalDivider,
+            "Closing restores both original xq fills and separator identities");
+        tree.restore();
+        System.out.println("PASS native3180 xq/b75/neutral-divider transparency, theme pairing, exact hierarchy gate, semantic preservation and close restoration");
+    }
+
     private static void announcementSurfaceAndShadow() throws Exception {
         Tree tree = new Tree();
         LinearLayout card = announcementCard(tree, 0xffededed);
@@ -1157,6 +1290,8 @@ public final class FloatingHeaderSeparatedChecks {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 0 && args[0].equals("announcement")) {
+            announcementNativeLayers();
+            announcementLegacyLayers();
             announcementTipGroupAndCapacity();
             announcementSurfaceAndShadow();
             announcementShellMigrationAndPartialAdd();
@@ -1180,6 +1315,7 @@ public final class FloatingHeaderSeparatedChecks {
         themedReentry(); defaultChromeSurface(); unreadCountPresentation(); immersiveChrome(); logicalImmersiveChrome(); nativeFillWithoutDrawing(); outerShadowContract(); firstFrameAdmission();
         integratedTransparentHeaderShadow(); integratedHeaderNeutralSurface(); splitHeaderParentRemovalDebt();
         integratedHeaderMigrationAndDetach(); integratedHeaderCapacityAndRemovalDebt(); integratedHeaderRemovalFailureDebt();
+        announcementNativeLayers(); announcementLegacyLayers();
         announcementTipGroupAndCapacity(); announcementSurfaceAndShadow(); announcementShellMigrationAndPartialAdd(); Handler.drain();
     }
 }

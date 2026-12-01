@@ -1,0 +1,7 @@
+Production sources: working tree
+Exception in thread "main" java.lang.AssertionError: hostDark=false,mode=AUTO: selected text operation has readable paired foreground 0
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.check(MonetEditMenuChecks.java:45)
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.paired(MonetEditMenuChecks.java:103)
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.pairModes(MonetEditMenuChecks.java:126)
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.main(MonetEditMenuChecks.java:275)

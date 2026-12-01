@@ -1,0 +1,10 @@
+{
+  "entry": "classes14.dex",
+  "apk": "/sdcard/Download/微信8078.apk",
+  "extracted": "/tmp/wechat8078_dex/classes14.dex",
+  "apk_entry_bytes": 14338836,
+  "extracted_bytes": 14338836,
+  "byte_equal": true,
+  "apk_entry_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+  "extracted_sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225"
+}

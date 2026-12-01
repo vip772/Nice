@@ -1,0 +1,19 @@
+Production sources: working tree
+PASS edit menu: verified bon/boo/fh/na with host light/dark and AUTO/LIGHT/DARK palettes, contrast, native row/tag/label/ripple identity and dismiss restoration
+PASS edit menu: safe static content, native state-list/pressed/disabled alpha, exactly-once setter and click, semantic host writes and background replacement survive close
+FAIL edit menu native leaf tint: ColorDrawable: ColorDrawable: opaque black native leaf tint cannot be mistaken for its white base fill
+FAIL edit menu native leaf tint: GradientDrawable: GradientDrawable: opaque black native leaf tint cannot be mistaken for its white base fill
+Exception in thread "main" java.lang.AssertionError: Edit-menu native leaf tint boundaries
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.leafTintBoundaries(MonetEditMenuChecks.java:183)
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.boundaries(MonetEditMenuChecks.java:215)
+	at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.main(MonetEditMenuChecks.java:275)
+	Suppressed: java.lang.AssertionError: ColorDrawable: opaque black native leaf tint cannot be mistaken for its white base fill
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+		at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.check(MonetEditMenuChecks.java:45)
+		at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.leafTintBoundaries(MonetEditMenuChecks.java:201)
+		... 2 more
+	Suppressed: java.lang.AssertionError: GradientDrawable: opaque black native leaf tint cannot be mistaken for its white base fill
+		at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+		at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.check(MonetEditMenuChecks.java:45)
+		at com.nice.mm.runtime.host.monet.MonetEditMenuChecks.leafTintBoundaries(MonetEditMenuChecks.java:201)
+		... 2 more

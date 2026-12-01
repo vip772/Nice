@@ -1,0 +1,135 @@
+{
+  "scope": "read-only native input text-selection edit-menu investigation",
+  "status": "complete_with_device_identity_boundary",
+  "output_directory": "/tmp/nice-edit-menu-native-20261201",
+  "summary": "summary.md",
+  "host": {
+    "apk": "/sdcard/Download/微信8078.apk",
+    "version_name": "8.0.78",
+    "version_code": 3180,
+    "version_source": "provided by delegation; independent manifest verification owned by parallel investigator",
+    "dex_entries_confirmed": ["classes3.dex", "classes14.dex"]
+  },
+  "classes14_origin": {
+    "entry": "classes14.dex",
+    "byte_equal": true,
+    "apk_entry_bytes": 14338836,
+    "extracted_bytes": 14338836,
+    "sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "verification_exit_code": 0,
+    "evidence": "classes14-origin.json"
+  },
+  "verified_paths": [
+    {
+      "owner": "Lcom/tencent/mm/ui/widget/cedit/api/MMFlexEditText;",
+      "dex": "classes3.dex",
+      "superclass": "Landroid/widget/FrameLayout;",
+      "default_backends": ["com.tencent.mm.ui.widget.MMEditText", "com.tencent.mm.ui.widget.cedit.api.MMCustomEditText"],
+      "menu_configuration_method": "h(Ljava/lang/String;Ljava/lang/String;Lau5/a0;Lau5/w;)V",
+      "delegate": "Lst5/i;->h(Ljava/lang/String;Ljava/lang/String;Lau5/a0;Lau5/w;)V"
+    },
+    {
+      "owner": "Lau5/s0;",
+      "dex": "classes14.dex",
+      "input_view": "Landroid/widget/TextView;",
+      "creation": "g()Lau5/s; invokes Lau5/s;-><init>(Lau5/s0;Landroid/content/Context;)V",
+      "presentation": "p(Lau5/s;)V invokes Lau5/s;->b()V",
+      "menu_owner": "Lau5/s;",
+      "adapter": "Lau5/o;",
+      "view_holder": "Lau5/n;",
+      "click_path": "Lau5/m;->onClick(Landroid/view/View;)V -> Lau5/q;->a(Landroid/view/View;Lau5/z;Ljava/lang/String;)V",
+      "business": ["native selectAll selection", "ClipboardManager cut/copy", "TextView.onTextContextMenuItem(paste)", "forward registered native menu callback"]
+    },
+    {
+      "owner": "Lut5/g;",
+      "dex": "classes14.dex",
+      "input_view": "Lcom/tencent/mm/ui/widget/cedit/edit/CustomTextView;",
+      "creation": "<init>(Lcom/tencent/mm/ui/widget/cedit/edit/CustomTextView;)V",
+      "presentation": "a(Z)V",
+      "adapter": "Lut5/f;",
+      "shared_layouts": ["0x7f0e136b", "0x7f0e136c"]
+    }
+  ],
+  "resources": {
+    "verified_in_dexsql_jadx_smali": {
+      "menu_root_layout": "0x7f0e136b",
+      "menu_item_layout": "0x7f0e136c",
+      "recycler_view": "0x7f0a5bec",
+      "item_text_view": "0x7f0a48cc",
+      "indicator_image": "0x7f0a17f8",
+      "divider_color_resource": "0x7f060787",
+      "text_size_sp": 14,
+      "action_ids": {"selectAll": "0x0102001f", "cut": "0x01020020", "copy": "0x01020021", "paste": "0x01020022"}
+    },
+    "parallel_parent_resource_read": {
+      "root_layout_name": "bon",
+      "item_layout_name": "boo",
+      "root_background": "Backgroundless LinearLayout containing the menu RecyclerView",
+      "recycler_background_drawable_name": "fh",
+      "recycler_background": "8dp rounded GradientDrawable, @android:color/black fill",
+      "item_background": "?android:selectableItemBackground",
+      "item_foreground": "#ffffffff"
+    }
+  },
+  "window_semantics": {
+    "construction": "PopupWindow(content,-2,-2,false); clipping disabled",
+    "data_refresh_before_show": true,
+    "remeasure_before_show": true,
+    "existing_window": "PopupWindow.update(x,y,w,h)",
+    "first_show": "PopupWindow.showAtLocation(anchor,gravity,x,y)",
+    "foreground_write_in_adapter": false,
+    "selection_business_change_required": false
+  },
+  "tools": [
+    {
+      "name": "DexSQL",
+      "command": "dexsql query -i /sdcard/Download/微信8078.apk -s SELECT...classes -s SELECT...method_calls",
+      "final_exit_code": 0,
+      "outputs": ["dexsql-classes.txt", "dexsql-files.txt", "dexsql-targeted.txt", "dexsql-calls.txt"],
+      "queries": [
+        "SELECT file_id, descriptor, superclass_descriptor FROM classes WHERE descriptor IN ('Lcom/tencent/mm/ui/widget/cedit/api/MMFlexEditText;','Lau5/s0;','Lau5/s;','Lau5/o;','Lau5/n;','Lau5/q;','Lut5/g;','Lut5/f;') ORDER BY file_id, descriptor",
+        "SELECT method, callee FROM method_calls WHERE method IN ('Lau5/s0;->g()Lau5/s;','Lau5/s0;->p(Lau5/s;)V','Lau5/s;-><init>(Lau5/s0;Landroid/content/Context;)V','Lau5/s;->b()V','Lut5/g;-><init>(Lcom/tencent/mm/ui/widget/cedit/edit/CustomTextView;)V','Lut5/g;->a(Z)V') AND callee_class IN ('Lau5/s;','Lut5/g;','Landroid/view/LayoutInflater;','Landroid/widget/PopupWindow;','Landroid/view/View;','Landroid/content/res/Resources;','Landroid/widget/TextView;') ORDER BY method",
+        "SELECT method, callee FROM method_calls WHERE method_class='Lcom/tencent/mm/ui/widget/cedit/api/MMFlexEditText;' AND callee_class='Lst5/i;' AND callee_name='h' ORDER BY method"
+      ]
+    },
+    {
+      "name": "JADX selected decompiler",
+      "helper_source": "/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/WechatSelectedDecompiler.java",
+      "library": "/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar",
+      "classes14_exit_code": 2,
+      "classes14_reason": "9 selected classes successfully exported; an extra MMFlexEditText target belongs to classes3.dex and was reported missing",
+      "classes3_exit_code": 0,
+      "classes3_result": "MMFlexEditText exported successfully from correct dex",
+      "outputs": ["jadx14/au5/s.java", "jadx14/au5/o.java", "jadx14/au5/n.java", "jadx14/au5/m.java", "jadx14/au5/q.java", "jadx14/au5/s0.java", "jadx14/ut5/g.java", "jadx14/ut5/f.java", "jadx3/com/tencent/mm/ui/widget/cedit/api/MMFlexEditText.java"]
+    },
+    {
+      "name": "Smali read cross-check",
+      "status": "successful direct file reads",
+      "method_ranges": [
+        "smali_classes3/com/tencent/mm/ui/widget/cedit/api/MMFlexEditText.smali:1835-1865",
+        "smali_classes14/au5/s.smali:25 constructor and b()",
+        "smali_classes14/au5/o.smali:onCreateViewHolder/onBindViewHolder",
+        "smali_classes14/au5/n.smali:constructor",
+        "smali_classes14/au5/q.smali:a(View,z,String)",
+        "smali_classes14/au5/s0.smali:g()/p(s)",
+        "smali_classes14/ut5/g.smali:constructor/a(boolean)",
+        "smali_classes14/ut5/f.smali:onCreateViewHolder/onBindViewHolder"
+      ]
+    }
+  ],
+  "investigation_failures": [
+    "Initial broad decoded-path globs timed out; replaced by exact package paths and direct reads.",
+    "Initial DexSQL query referenced nonexistent java_name/method_name columns; corrected using schema fields descriptor/name.",
+    "Initial shell command had a quotation syntax error and did not execute queries; corrected in later successful invocations.",
+    "Initial JADX helper invocation omitted one required argument; corrected.",
+    "First classes14 selection contained MMFlexEditText, which is declared in classes3; 9 relevant classes were exported, and MMFlexEditText was then exported separately from classes3."
+  ],
+  "boundaries": [
+    "No phone operation, no Gradle/APK build, no SDK/project compilation, no Git synchronization or mutation.",
+    "Only temporary investigation files were created; no production, tests or repository documents modified by this agent.",
+    "No screenshot, chat text or clipboard content copied into evidence.",
+    "Default declarations and reachable native paths do not prove which runtime backend produced the screenshot.",
+    "Native resource declarations do not establish the unique device-level color-write sequence; real pixels, ART and framework ripple behavior remain device acceptance items.",
+    "Full host decompilation remains under /tmp; repository deliverables should use this summary and result only."
+  ]
+}

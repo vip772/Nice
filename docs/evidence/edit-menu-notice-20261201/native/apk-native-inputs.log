@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/nice-notice-gray-20261201b/verify_apk_inputs.py", line 76, in <module>
+    resources[name] = nodes(archive.read(name))
+                            ^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/zipfile/__init__.py", line 1610, in read
+    with self.open(name, "r", pwd) as fp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/zipfile/__init__.py", line 1647, in open
+    zinfo = self.getinfo(name)
+            ^^^^^^^^^^^^^^^^^^
+  File "/opt/python/lib/python3.12/zipfile/__init__.py", line 1575, in getinfo
+    raise KeyError(
+KeyError: "There is no item named 'res/layout/s3.xml' in the archive"

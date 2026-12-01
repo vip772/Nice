@@ -1,0 +1,63 @@
+{
+  "mode": "compile",
+  "android_api": 37,
+  "xposed_api": 102,
+  "kotlin_version": "2.4.20",
+  "artifact_preflight": "pass",
+  "source_manifest_count": 880,
+  "source_manifest": "/tmp/nice-notice-friend-final-sdk-20261201/before.json",
+  "full_sdk": "/tmp/nice-friend-direct-136-final-sdk",
+  "previous_overlay": "/tmp/nice-notice-friend-final-sdk-20261201/current",
+  "compiled_kotlin_sources": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt"
+  ],
+  "compiled_java_sources": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+  ],
+  "classpath_precedence": [
+    "current/classes",
+    "/tmp/nice-notice-friend-final-sdk-20261201/current",
+    "/tmp/nice-friend-direct-136-final-sdk"
+  ],
+  "commands": {
+    "kotlin": [
+      "java",
+      "-Xmx512m",
+      "-cp",
+      "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.20/kotlin-compiler-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-script-runtime/2.4.20/kotlin-script-runtime-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.4.20/kotlin-daemon-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.20/kotlin-build-tools-api-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-reflect/2.4.20/kotlin-reflect-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar",
+      "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+      "-no-stdlib",
+      "-no-reflect",
+      "-jvm-target",
+      "17",
+      "-module-name",
+      "nice_edit_announcement_validation",
+      "-Xfriend-paths=/tmp/nice-notice-friend-final-sdk-20261201/current,/tmp/nice-friend-direct-136-final-sdk",
+      "-classpath",
+      "/tmp/nice-notice-friend-final-sdk-20261201/current:/tmp/nice-friend-direct-136-final-sdk:/tmp/nice-android37-sdk/android.jar:/tmp/nice-stage2/api102.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+      "-d",
+      "/tmp/nice-edit-announcement-validation/final-sdk/classes",
+      "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+      "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt",
+      "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+    ],
+    "java": [
+      "javac",
+      "--release",
+      "17",
+      "-proc:none",
+      "-implicit:none",
+      "-sourcepath",
+      "",
+      "-classpath",
+      "/tmp/nice-edit-announcement-validation/final-sdk/classes:/tmp/nice-notice-friend-final-sdk-20261201/current:/tmp/nice-friend-direct-136-final-sdk:/tmp/nice-android37-sdk/android.jar:/tmp/nice-stage2/api102.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+      "-d",
+      "/tmp/nice-edit-announcement-validation/final-sdk/classes",
+      "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+    ]
+  },
+  "gradle": false,
+  "apk": false,
+  "boundary": "Real Android SDK/API102 type compilation; ART/R8, pixels, touch and long-run performance require device acceptance"
+}

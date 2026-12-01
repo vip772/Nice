@@ -1,0 +1,32 @@
++----------------------------------------------+-------------+-------------------------------------------------------------------------------------------------------------+
+| class_descriptor                             | method_name | method_descriptor                                                                                           |
++----------------------------------------------+-------------+-------------------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup; | <init>      | Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup; | c           | Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V                                                          |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup; | d           | Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->d()V                                                          |
++----------------------------------------------+-------------+-------------------------------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------+------------+
+| method                                                                                                      | field                                                                                      | using_type |
++-------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->b()V                                                          | Lcom/tencent/mm/ui/tipsbar/c;->e:Lcom/tencent/mm/ui/tipsbar/c;                             | get        |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V                                                          | Lcom/tencent/mm/ui/tipsbar/c;->e:Lcom/tencent/mm/ui/tipsbar/c;                             | get        |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V                                                          | Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->e:Landroid/widget/RelativeLayout;            | get        |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V                                                          | Lcom/tencent/mm/ui/chatting/component/xc;->e:Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter; | get        |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->d()V                                                          | Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->e:Landroid/widget/RelativeLayout;            | get        |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->e()V                                                          | Lcom/tencent/mm/ui/tipsbar/c;->e:Lcom/tencent/mm/ui/tipsbar/c;                             | get        |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V | Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->e:Landroid/widget/RelativeLayout;            | put        |
++-------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------+------------+
++----------------------------------------------------+------------------------------------------------+
+| method                                             | callee                                         |
++----------------------------------------------------+------------------------------------------------+
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V | Landroid/view/View;->setBackgroundColor(I)V    |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V | Landroid/view/View;->setBackgroundResource(I)V |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->d()V | Landroid/view/View;->setBackgroundColor(I)V    |
++----------------------------------------------------+------------------------------------------------+
++----------------------------------------------------+------------+
+| method                                             | long_value |
++----------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V | 2131101972 |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V | 2131234219 |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->d()V | 2131101972 |
++----------------------------------------------------+------------+

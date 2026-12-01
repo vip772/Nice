@@ -3768,6 +3768,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (state != null && state.background != null && state.background.applied.get() == current.getBackground()
                     && state.background.surfaceRole != null && state.background.surfaceRole != Role.BACKGROUND)
                 color = palette.color(state.background.surfaceRole);
+            else if (current == view && editMenuLabel(view)
+                    && current.getBackground() != null
+                    && current.getBackground().getClass() == android.graphics.drawable.RippleDrawable.class)
+                color = editMenuRippleSurface(current);
             else color = surfaceColor(current.getBackground(), current.getDrawableState(), 0);
             ColorStateList tint = current.getBackgroundTintList();
             if (tint != null) {
@@ -3787,6 +3791,37 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             current = current.getParent() instanceof View parent ? parent : null;
         }
         return 0;
+    }
+
+    /** 3180 bon/boo: both au5.s and ut5.g put jh0 menu labels directly in m8z. */
+    private static boolean editMenuLabel(View view) {
+        return view instanceof TextView && view.getId() == 0x7f0a48cc
+                && view.getParent() instanceof ViewGroup parent && parent.getId() == 0x7f0a5bec
+                && RECYCLER_VIEW_TYPES.get(parent.getClass());
+    }
+
+    private Integer editMenuRippleSurface(View view) {
+        // boo uses selectableItemBackground over fh's opaque black shape; na supplies white
+        // text. After fh follows a light palette, the label must see that new surface through
+        // its feedback drawable. Ripple ink and its mask are not a static background fill.
+        var ripple = (android.graphics.drawable.RippleDrawable) view.getBackground();
+        if (ripple.getColorFilter() != null || view.getBackgroundTintList() != null
+                || ripple.getNumberOfLayers() > 16) return null;
+        int color = 0;
+        Drawable mask = ripple.findDrawableByLayerId(android.R.id.mask);
+        for (int index = ripple.getNumberOfLayers() - 1; index >= 0; index--) {
+            Drawable child = ripple.getDrawable(index);
+            if (child == null || ripple.getId(index) == android.R.id.mask || child == mask) continue;
+            // Only exact static fills whose native tint/filter can be proved absent.
+            // Wrapper/selector descendants cannot borrow their leaf's base-fill colour.
+            if (child.getClass() != ColorDrawable.class && child.getClass() != GradientDrawable.class
+                    || backgroundColors.nativeColors(child)) return null;
+            Integer fill = surfaceColor(child, view.getDrawableState(), 1);
+            if (fill == null) return null;
+            color = compositeAlpha(color, fill);
+            if ((color >>> 24) == 255) return color;
+        }
+        return color;
     }
 
     private Integer surfaceColor(Drawable drawable, int[] state, int depth) {

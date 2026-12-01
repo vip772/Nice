@@ -115,8 +115,9 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
         applyIntegratedSurface(view, cornerRadiusDp)
     }
 
-    /** Only the verified bkd announcement shell may normalize a solid native shape. */
-    fun applyAnnouncementSurface(view: View, cornerRadiusDp: Int, transparent: Boolean) {
+    /** Only verified announcement shells/content may normalize a solid native shape. */
+    fun applyAnnouncementSurface(view: View, cornerRadiusDp: Int, transparent: Boolean,
+                                 neutralOnly: Boolean = false) {
         val background = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view)
         val nativeColor = if (background === applied[view]) styles[view]?.nativeSurfaceColor
             else if (view.backgroundTintList != null || background?.colorFilter != null) null
@@ -125,20 +126,41 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
                 GradientDrawable::class.java -> (background as GradientDrawable).color?.defaultColor
                 else -> null
             }
+        val role = nativeColor?.let { MonetColorPolicy.role(it, MonetColorPolicy.Use.BACKGROUND,
+            true, false, false, false) }
+        val neutral = role == Role.SURFACE || role == Role.BACKGROUND || role == Role.SURFACE_VARIANT
+        if (neutralOnly && !neutral) return
         if (transparent) {
             applySurface(view, cornerRadiusDp, android.graphics.Color.TRANSPARENT, false, nativeColor)
             return
         }
-        if (nativeColor == null) return
-        val role = MonetColorPolicy.role(nativeColor, MonetColorPolicy.Use.BACKGROUND,
-            true, false, false, false)
-        if (role != Role.SURFACE && role != Role.BACKGROUND && role != Role.SURFACE_VARIANT) return
+        if (!neutral || nativeColor == null) return
         val dark = view.context.isDarkMode
         val fallback = (nativeColor and 0xff000000.toInt()) or
             ((if (dark) FLOATING_CHROME_DARK else FLOATING_CHROME_LIGHT) and 0x00ffffff)
         val colors = MonetUiTheme.current(view.context)
         val color = colors?.takeIf { it.surfaces() }?.nativeBackgroundColor(nativeColor) ?: fallback
         applySurface(view, cornerRadiusDp, color, dark, nativeColor)
+    }
+
+    /** Native c/d replace hyi's background before g/j animate its outline. Stable frames do no write. */
+    fun refreshAnnouncementSurface(view: View, cornerRadiusDp: Int, transparent: Boolean) {
+        if (com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view) !== applied[view])
+            applyAnnouncementSurface(view, cornerRadiusDp, transparent, neutralOnly = true)
+    }
+
+    /** xq's one-pixel neutral separator must not cover an explicitly transparent card. */
+    fun applyAnnouncementDivider(view: View, transparent: Boolean) {
+        if (!transparent) {
+            mutations.release(view)
+            return
+        }
+        val background = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view)
+        if (view.backgroundTintList != null || background?.javaClass != ColorDrawable::class.java ||
+            background.colorFilter != null) return
+        val role = MonetColorPolicy.role((background as ColorDrawable).color, MonetColorPolicy.Use.OUTLINE,
+            true, false, false, false)
+        if (role == Role.OUTLINE) mutations.setBackground(view, null)
     }
 
     fun displayedFill(view: View): Int? {

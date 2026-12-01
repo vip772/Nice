@@ -108,6 +108,8 @@ internal class FloatingChatHeader(
         private const val ANNOUNCEMENT_CARD_ID = 0x7f0a0f6a
         private const val ANNOUNCEMENT_ICON_ID = 0x7f0a021c
         private const val ANNOUNCEMENT_TEXT_ID = 0x7f0a021a
+        private const val ANNOUNCEMENT_ARROW_ID = 0x7f0a5ac8
+        private const val TIPS_CARD_BODY_ID = 0x7f0a3ee3
         // 3180 ba.xml: unread-count TextView inside actionbar_up_indicator, beside a4p.
         private const val BACK_UNREAD_COUNT_ID = 0x7f0a6ec8
     }
@@ -273,6 +275,7 @@ internal class FloatingChatHeader(
     private inner class TipsBarCardOutline : ViewOutlineProvider() {
         var height: Int = 0
         var exteriorShadow = false
+        var announcementRow: WeakReference<View>? = null
 
         override fun getOutline(view: View, outline: Outline) {
             val r = view.resources.displayMetrics.density * cornerRadiusDp
@@ -1745,6 +1748,29 @@ internal class FloatingChatHeader(
         return reserveHeaderVisual(layout, card, host, true, notice = true)
     }
 
+    /** xq/xr have one fixed horizontal line; do not traverse unrelated widget descendants. */
+    private fun applyAnnouncementContent(body: View, transparent: Boolean) {
+        visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent)
+        val root = body as? LinearLayout ?: return
+        val line = root.getChildAt(0) as? LinearLayout ?: return
+        if (line.orientation != LinearLayout.HORIZONTAL || line.childCount != 2) return
+        val content = line.getChildAt(0) as? LinearLayout ?: return
+        val arrow = line.getChildAt(1) as? ImageView ?: return
+        if (content.orientation != LinearLayout.HORIZONTAL || content.childCount != 2 ||
+            arrow.id != ANNOUNCEMENT_ARROW_ID ||
+            content.getChildAt(0)?.id != ANNOUNCEMENT_ICON_ID || content.getChildAt(0) !is ImageView ||
+            content.getChildAt(1)?.id != ANNOUNCEMENT_TEXT_ID || content.getChildAt(1) !is TextView) return
+        // xr has no line fill. xq carries b75 here, independently of bkd's a07 fill.
+        visuals.applyAnnouncementSurface(line, cornerRadiusDp, transparent, neutralOnly = true)
+        if (root.childCount == 2) {
+            val divider = root.getChildAt(1)
+            val params = divider.layoutParams
+            if (divider.javaClass == View::class.java &&
+                params?.width == ViewGroup.LayoutParams.MATCH_PARENT && params.height == 1)
+                visuals.applyAnnouncementDivider(divider, transparent)
+        }
+    }
+
     private fun applyAnnouncementCardStyle(layout: View, card: View): Boolean {
         val body = announcementBody(card)
         if (body == null) { applyCardStyle(card); return false }
@@ -1755,7 +1781,7 @@ internal class FloatingChatHeader(
             if (body !== card) visuals.applyAnnouncementSurface(card, cornerRadiusDp, true)
             applyCardOutline(card, transparent)
         }
-        visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent)
+        applyAnnouncementContent(body, transparent)
         layoutTrackers[layout]?.let { tracker ->
             observeTrackedView(tracker, card, RECONCILE_LAYOUT, background = true)
             if (body !== card) observeTrackedView(tracker, body, RECONCILE_LAYOUT, background = true)
@@ -1789,7 +1815,7 @@ internal class FloatingChatHeader(
         val layout = ownerLayoutForTipsGroup(group)
         if (transparent && layout != null) reserveAnnouncementVisual(layout, group)
         if (body != null) {
-            visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent)
+            applyAnnouncementContent(body, transparent)
             ownerLayoutForTipsGroup(group)?.let { layout -> layoutTrackers[layout]?.let { tracker ->
                 observeTrackedView(tracker, group, RECONCILE_TIPS, background = true)
                 observeTrackedView(tracker, body, RECONCILE_TIPS, background = true)
@@ -1812,6 +1838,9 @@ internal class FloatingChatHeader(
             }
             tipsBarStyles[group] = style
         }
+        val outline = group.outlineProvider as? TipsBarCardOutline
+        if (outline != null && outline.announcementRow?.get() !== body)
+            outline.announcementRow = body?.let(::WeakReference)
     }
 
     private fun setMargins(view: View, left: Int? = null, top: Int? = null, right: Int? = null, bottom: Int? = null) {
@@ -2123,7 +2152,15 @@ internal class FloatingChatHeader(
             }
             return false
         }
-        if (announcementTransparent(group)) visuals.applyAnnouncementSurface(body, cornerRadiusDp, true)
+        val announcement = announcementBody(group)
+        val transparent = announcementTransparent(group)
+        if (announcement != null && body.id == TIPS_CARD_BODY_ID) {
+            // 3180 c()/d() write a07/afn to this exact hyi, independently of xr's row fill.
+            visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent, neutralOnly = true)
+            ownerLayoutForTipsGroup(group)?.let { layout -> layoutTrackers[layout]?.let { tracker ->
+                observeTrackedView(tracker, body, RECONCILE_TIPS, background = true)
+            } }
+        } else if (transparent) visuals.applyAnnouncementSurface(body, cornerRadiusDp, true)
         else visuals.applyDarkSurface(body, cornerRadiusDp)
         // 早退 2: 找不到内容列表 (MaxHeightWxRecyclerView), 保留原生布局。
         val recycler = tipsBarRecycler(group) ?: return false
@@ -2205,6 +2242,14 @@ internal class FloatingChatHeader(
         val tracker = layoutTrackers[layout] ?: return
         if (!tracker.active || tipsBarGroups[layout] !== group || !group.isAttachedToWindow) return
         val body = tipsBarCardBodies[group]?.takeIf { it.parent != null } ?: return
+        val outline = group.outlineProvider as? TipsBarCardOutline
+        val announcement = outline?.announcementRow?.get()
+        if (body.id == TIPS_CARD_BODY_ID && announcement?.id == ANNOUNCEMENT_CARD_ID &&
+            announcement.parent === tipsBarRecyclers[group]) {
+            // c/d write the fill before g/j animate. Identity checks avoid tree scans and
+            // repeated writes; non-animated refreshes still use the existing layout events.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+        }
         val handle = tipsBarHandles[group]?.takeIf { it.parent != null } ?: return
         val placeholder = tipsBarPlaceholders[group]?.takeIf { it.parent != null } ?: return
         val header = headerViews[layout]?.takeIf { it.isAttachedToWindow } ?: return

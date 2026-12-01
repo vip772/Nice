@@ -1,0 +1,64 @@
+{
+  "scope": "Announcement continuation only; production and fixture frozen after current all case passed",
+  "baseline": "3329e8c97ac96d6ac83ff3ef1d4c1f3751bd2131",
+  "production_files": [
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt"
+  ],
+  "fixture": "/root/Nice/scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java",
+  "runs": [
+    {
+      "case": "initial wrapper setup failure, not behavior evidence",
+      "argv": ["python3", "/tmp/nice-notice-gray-20261201b/run_header.py", "--sdk", "/tmp/nice-friend-direct-136-final-sdk", "--work", "/tmp/nice-notice-gray-20261201b/old-control", "--case", "announcement", "--header-source", "/tmp/nice-notice-gray-20261201b/before-FloatingChatHeader.kt"],
+      "exit": 1,
+      "log": "/tmp/nice-notice-gray-20261201b/old-control.log",
+      "result": "Wrapper selected command.json[4] instead of compiler classpath [3]; fixed before actual compilation"
+    },
+    {
+      "case": "old FloatingChatHeader from baseline + CURRENT HeaderVisuals and current fixture",
+      "argv": ["python3", "/tmp/nice-notice-gray-20261201b/run_header.py", "--sdk", "/tmp/nice-friend-direct-136-final-sdk", "--work", "/tmp/nice-notice-gray-20261201b/old-control", "--case", "announcement", "--header-source", "/tmp/nice-notice-gray-20261201b/before-FloatingChatHeader.kt"],
+      "exit": 1,
+      "log": "/tmp/nice-notice-gray-20261201b/old-control-v2.log",
+      "result": "Compiled; expected failure at Native s3 hyi gray fill is normalized behind the verified xr announcement row, fixture line 736. Not a complete old-commit artifact control."
+    },
+    {
+      "case": "current production full header suite",
+      "argv": ["python3", "/tmp/nice-notice-gray-20261201b/run_header.py", "--sdk", "/tmp/nice-friend-direct-136-final-sdk", "--work", "/tmp/nice-notice-gray-20261201b/header-all", "--case", "all"],
+      "exit": 0,
+      "log": "/tmp/nice-notice-gray-20261201b/header-all.log",
+      "pass_lines": 25,
+      "input_manifest": "/tmp/nice-notice-gray-20261201b/header-all/input-sha256.json",
+      "result": "Original header cases and new s3/hyi/xr, xq/b75/divider cases passed"
+    },
+    {
+      "case": "APK native inputs before mapping resource paths",
+      "argv": ["python3", "/tmp/nice-notice-gray-20261201b/verify_apk_inputs.py"],
+      "exit": 1,
+      "log": "/tmp/nice-notice-gray-20261201b/apk-native-inputs.log",
+      "result": "Incorrect assumed zip path res/layout/s3.xml; analysis script path failure, not production behavior failure"
+    },
+    {
+      "case": "APK direct resource table mapping",
+      "argv": ["java", "-cp", "/root/workspace/.apk-tools/jadx-1.5.6-o61rrh02/lib/jadx-1.5.6-all.jar", "/tmp/nice-notice-gray-20261201b/ResourceMap.java", "/sdcard/Download/微信8078.apk", "/tmp/nice-notice-gray-20261201b/resource-map.tsv"],
+      "exit": 0,
+      "log": "/tmp/nice-notice-gray-20261201b/resource-map.log",
+      "result": "JADX ResTableBinaryParser read actual resources.arsc: r/p/s3.xml, r/p/xq.xml, r/p/xr.xml and r/z/afn.xml, r/z/b75.xml, r/z/bce.xml"
+    },
+    {
+      "case": "APK native inputs with mapped resource paths",
+      "argv": ["python3", "/tmp/nice-notice-gray-20261201b/verify_apk_inputs.py"],
+      "exit": 0,
+      "log": "/tmp/nice-notice-gray-20261201b/apk-native-inputs-v2.log",
+      "result_json": "/tmp/nice-notice-gray-20261201b/apk-native-inputs.json",
+      "result": "Manifest com.tencent.mm/8.0.78/3180; classes.dex, classes3.dex, classes8.dex, classes12.dex byte-equal retained DEX; six binary XML contracts and selected resource table colors verified"
+    }
+  ],
+  "compiler_wrapper": {
+    "file": "/tmp/nice-notice-gray-20261201b/run_header.py",
+    "change": "Only replace script compiler library glob with 8 explicit Kotlin 2.4.20 jars from existing verified command.json[3] and replace dependency stdlib 2.4.0 with 2.4.20; original production, fixture and assertions unchanged by wrapper",
+    "compiler_input": "/root/Nice/docs/evidence/notice-friend-style-20261201/validation/sdk-final-20261201a/command.json"
+  },
+  "production_boundary": "Existing background/layout observation and g/j animation callbacks reused; no Hook, configuration, thread, task or budget changes; shared 32 visual slots retained",
+  "evidence_boundary": "Direct method invocation JVM fixtures do not verify actual ART hook timing, hardware pixel composition, Android/R8, touch behavior or long-term performance. Existing immersive source39 already clears notice surfaces; gray screenshot with immersive enabled is not uniquely attributed. xq runtime creation path remains unlocated. Does not assert entire decoded tree byte identity.",
+  "git_boundary": "No stage, commit or push by announcement subagent; parent performs unified documentation, real SDK/project verification and Chinese Git delivery without version bump."
+}

@@ -1,0 +1,6 @@
+Production sources: working tree
+PASS edit menu: verified bon/boo/fh/na with host light/dark and AUTO/LIGHT/DARK palettes, contrast, native row/tag/label/ripple identity and dismiss restoration
+PASS edit menu: safe static content, native state-list/pressed/disabled alpha, exactly-once setter and click, semantic host writes and background replacement survive close
+PASS edit menu: unknown content, native tint/filter, exact ID/type boundaries and text/surface scope-off readability
+PASS edit menu: 20 enable/open/dismiss-or-disable cycles, mask/no-mask feedback, native tree and exact close restoration, journal charge release
+PASS edit-menu production-owner JVM regressions; assertions=881; Android/ART, actual clipboard/menu actions, HWUI pixels and long-running performance remain unverified

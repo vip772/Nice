@@ -583,6 +583,30 @@ _attach_platform = _importlib.module_from_spec(_attach_spec)
 _attach_spec.loader.exec_module(_attach_platform)
 _attach_platform.upgrade(SOURCES)
 
+# Minimal native View/TextView APIs for edit-menu identity, feedback and click regressions.
+# These operate only in the JVM doubles; no Android menu or text-editing implementation is simulated.
+_view = "android/view/View.java"
+_view_api = "public interface OnLayoutChangeListener"
+assert _view_api in SOURCES[_view]
+SOURCES[_view] = SOURCES[_view].replace(_view_api, """private Object unkeyedTag;
+ public Object getTag(){return unkeyedTag;} public void setTag(Object value){unkeyedTag=value;}
+ public interface OnClickListener {void onClick(View view);}
+ private OnClickListener click; private boolean pressed;
+ public void setOnClickListener(OnClickListener value){click=value;}
+ public boolean performClick(){if(click==null)return false;click.onClick(this);return true;}
+ public boolean isPressed(){return pressed;}
+ public void setPressed(boolean value){pressed=value;if(background!=null)background.setState(getDrawableState());invalidate();}
+ public interface OnLayoutChangeListener""")
+_state_api = "public int[] getDrawableState(){return new int[]{enabled?16842910:-16842910};}"
+assert _state_api in SOURCES[_view]
+SOURCES[_view] = SOURCES[_view].replace(_state_api,
+    "public int[] getDrawableState(){return pressed?new int[]{enabled?16842910:-16842910,16842919}:new int[]{enabled?16842910:-16842910};}")
+_textview = "android/widget/TextView.java"
+_text_api = "public TextView(Context c){super(c);}"
+assert _text_api in SOURCES[_textview]
+SOURCES[_textview] = SOURCES[_textview].replace(_text_api,
+    "private CharSequence content=\"\";public void setText(CharSequence value){content=value;}public CharSequence getText(){return content;}" + _text_api)
+
 # Exact 3180 XML-constructor declaration. Attribute resolution and ART remain explicit doubles.
 SOURCES["android/util/AttributeSet.java"] = """package android.util;public interface AttributeSet {int getAttributeResourceValue(String namespace,String name,int fallback);}"""
 SOURCES["fixture/XmlBubbleAttributes.java"] = """package fixture;

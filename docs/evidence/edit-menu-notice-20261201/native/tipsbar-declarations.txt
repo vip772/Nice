@@ -1,0 +1,43 @@
++--------------------------------------------------------------------------+---------------+
+| descriptor                                                               | entry_name    |
++--------------------------------------------------------------------------+---------------+
+| Lcom/tencent/mm/ui/tipsbar/m;                                            | classes.dex   |
+| Lcom/tencent/mm/ui/tipsbar/o;                                            | classes.dex   |
+| Lcom/tencent/mm/autogen/mmdata/rpt/GroupLiveTipsBarUserActionStruct;     | classes11.dex |
+| Lcom/tencent/mm/autogen/events/FinderLiveTipsBarEvent;                   | classes11.dex |
+| Lcom/tencent/mm/ui/LiveTalkRoomTipsBar;                                  | classes12.dex |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup$buildItemConverts$1;         | classes12.dex |
+| Lcom/tencent/mm/ui/tipsbar/n;                                            | classes12.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/background_tipsbar;               | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/background_tipsbar_dark;          | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/icons_tipsbar_close;              | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/icons_tipsbar_unfold;             | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_arrow_dark;          | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_arrow_light;         | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_close_dark;          | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_close_dark_pressed;  | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_close_light;         | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_close_light_pressed; | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_default;             | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_location;            | classes14.dex |
+| Lcom/tencent/mm/boot/svg/code/drawable/tipsbar_icon_warning;             | classes14.dex |
+| Lcom/tencent/mm/ui/tipsbar/a;                                            | classes2.dex  |
+| Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;                             | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/b;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/c;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/d;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/e;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/f;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/g;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/h;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/i;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/j;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/k;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/l;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/p;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/q;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/r;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/s;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/tipsbar/t;                                            | classes3.dex  |
+| Lcom/tencent/mm/ui/LiveBizSessionTipsBar;                                | classes8.dex  |
++--------------------------------------------------------------------------+---------------+

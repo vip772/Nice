@@ -1,0 +1,15 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:639:30: warning: cast is redundant.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:642:30: warning: cast is redundant.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2251:77: warning: unnecessary safe call on a non-null receiver of type 'FloatingChatHeader.TipsBarCardOutline'.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+                                                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2688:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Field'.
+        if (policyChanged) writeField(wrapper, field!!, hidden, setter)
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:137:25: warning: condition is always 'false'.
+        if (!neutral || nativeColor == null) return
+                        ^^^^^^^^^^^^^^^^^^^

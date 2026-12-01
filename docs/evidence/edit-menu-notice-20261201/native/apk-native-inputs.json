@@ -1,0 +1,1051 @@
+{
+  "status": "PASS",
+  "apk": "/sdcard/Download/微信8078.apk",
+  "version": {
+    "package": "com.tencent.mm",
+    "name": "8.0.78",
+    "code": 3180
+  },
+  "dex": {
+    "classes.dex": {
+      "bytes": 8908972,
+      "sha256": "f7794d11eddc225135544e0963e0ae385ba52d8e0e77bd9851ea9b142d50a269",
+      "retained_bytes_equal_apk": true
+    },
+    "classes3.dex": {
+      "bytes": 11059772,
+      "sha256": "92889d755d8ec75da27657ade50bf0a7bd9dc75e10e5786c6b9f799de7aeb7ea",
+      "retained_bytes_equal_apk": true
+    },
+    "classes8.dex": {
+      "bytes": 11449548,
+      "sha256": "3cac020aa6023c113acc6c0b8d6b916e1b2773534696228d7b9a9a9a657d74f4",
+      "retained_bytes_equal_apk": true
+    },
+    "classes12.dex": {
+      "bytes": 12657288,
+      "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb",
+      "retained_bytes_equal_apk": true
+    }
+  },
+  "binary_xml": {
+    "res/layout/s3.xml": [
+      {
+        "depth": 0,
+        "tag": "FrameLayout",
+        "attrs": {
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "View",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131390342
+          },
+          "background": {
+            "type": 1,
+            "value": 2131101731
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967295
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "View",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131390335
+          },
+          "background": {
+            "type": 1,
+            "value": 2131101972
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 5,
+            "value": 1
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "RelativeLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 1
+          },
+          "orientation": {
+            "type": 16,
+            "value": 1
+          },
+          "id": {
+            "type": 1,
+            "value": 2131377891
+          },
+          "background": {
+            "type": 1,
+            "value": 2131234219
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "View",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131390331
+          },
+          "background": {
+            "type": 1,
+            "value": 2131237268
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_marginLeft": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_marginTop": {
+            "type": 5,
+            "value": 4294962689
+          },
+          "layout_marginRight": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_below": {
+            "type": 1,
+            "value": 2131385344
+          },
+          "alpha": {
+            "type": 4,
+            "value": 1056964608
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "com.tencent.mm.view.recyclerview.MaxHeightWxRecyclerView",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131385344
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "layout_marginLeft": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "layout_marginRight": {
+            "type": 1,
+            "value": 2131165539
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "View",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131390332
+          },
+          "background": {
+            "type": 1,
+            "value": 2131099875
+          },
+          "visibility": {
+            "type": 16,
+            "value": 2
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 5,
+            "value": 256
+          },
+          "layout_marginTop": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "layout_below": {
+            "type": 1,
+            "value": 2131385344
+          },
+          "layout_centerHorizontal": {
+            "type": 18,
+            "value": 4294967295
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "FrameLayout",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131364865
+          },
+          "background": {
+            "type": 1,
+            "value": 2131234243
+          },
+          "layout_width": {
+            "type": 1,
+            "value": 2131165511
+          },
+          "layout_height": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_marginTop": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "layout_marginBottom": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_below": {
+            "type": 1,
+            "value": 2131385344
+          },
+          "layout_centerHorizontal": {
+            "type": 18,
+            "value": 4294967295
+          }
+        }
+      },
+      {
+        "depth": 3,
+        "tag": "com.tencent.mm.ui.widget.imageview.WeImageView",
+        "attrs": {
+          "layout_gravity": {
+            "type": 17,
+            "value": 17
+          },
+          "layout_width": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_height": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "src": {
+            "type": 1,
+            "value": 2131821893
+          },
+          "rotation": {
+            "type": 4,
+            "value": 1132920832
+          },
+          "iconColor": {
+            "type": 1,
+            "value": 2131099867
+          }
+        }
+      }
+    ],
+    "res/layout/xq.xml": [
+      {
+        "depth": 0,
+        "tag": "LinearLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 16
+          },
+          "orientation": {
+            "type": 16,
+            "value": 1
+          },
+          "id": {
+            "type": 1,
+            "value": 2131365738
+          },
+          "background": {
+            "type": 1,
+            "value": 2131101972
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "LinearLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 16
+          },
+          "orientation": {
+            "type": 16,
+            "value": 0
+          },
+          "background": {
+            "type": 1,
+            "value": 2131236759
+          },
+          "paddingTop": {
+            "type": 1,
+            "value": 2131165438
+          },
+          "paddingBottom": {
+            "type": 1,
+            "value": 2131165438
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "layout_marginLeft": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "layout_marginTop": {
+            "type": 1,
+            "value": 2131165393
+          },
+          "layout_marginRight": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "layout_marginBottom": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "minHeight": {
+            "type": 1,
+            "value": 2131168194
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "LinearLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 16
+          },
+          "orientation": {
+            "type": 16,
+            "value": 0
+          },
+          "layout_width": {
+            "type": 5,
+            "value": 1
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "layout_weight": {
+            "type": 4,
+            "value": 1065353216
+          }
+        }
+      },
+      {
+        "depth": 3,
+        "tag": "com.tencent.mm.ui.widget.imageview.WeImageView",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131362332
+          },
+          "layout_width": {
+            "type": 1,
+            "value": 2131165491
+          },
+          "layout_height": {
+            "type": 1,
+            "value": 2131165491
+          },
+          "layout_marginLeft": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "layout_marginRight": {
+            "type": 1,
+            "value": 2131165438
+          },
+          "src": {
+            "type": 1,
+            "value": 2131822097
+          },
+          "iconColor": {
+            "type": 1,
+            "value": 2131100290
+          }
+        }
+      },
+      {
+        "depth": 3,
+        "tag": "TextView",
+        "attrs": {
+          "textSize": {
+            "type": 1,
+            "value": 2131165365
+          },
+          "textColor": {
+            "type": 1,
+            "value": 2131100817
+          },
+          "ellipsize": {
+            "type": 16,
+            "value": 3
+          },
+          "id": {
+            "type": 1,
+            "value": 2131362330
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "maxLines": {
+            "type": 16,
+            "value": 2
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "com.tencent.mm.ui.widget.imageview.WeImageView",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131385032
+          },
+          "layout_width": {
+            "type": 5,
+            "value": 2561
+          },
+          "layout_height": {
+            "type": 5,
+            "value": 5121
+          },
+          "layout_marginLeft": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "layout_marginRight": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "src": {
+            "type": 1,
+            "value": 2131822264
+          },
+          "layout_alignParentRight": {
+            "type": 18,
+            "value": 4294967295
+          },
+          "layout_centerVertical": {
+            "type": 18,
+            "value": 4294967295
+          },
+          "importantForAccessibility": {
+            "type": 16,
+            "value": 2
+          },
+          "iconColor": {
+            "type": 1,
+            "value": 2131099871
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "View",
+        "attrs": {
+          "layout_gravity": {
+            "type": 17,
+            "value": 80
+          },
+          "background": {
+            "type": 1,
+            "value": 2131099875
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 5,
+            "value": 256
+          }
+        }
+      }
+    ],
+    "res/layout/xr.xml": [
+      {
+        "depth": 0,
+        "tag": "LinearLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 16
+          },
+          "orientation": {
+            "type": 16,
+            "value": 1
+          },
+          "id": {
+            "type": 1,
+            "value": 2131365738
+          },
+          "background": {
+            "type": 1,
+            "value": 2131237268
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "LinearLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 16
+          },
+          "orientation": {
+            "type": 16,
+            "value": 0
+          },
+          "paddingLeft": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "paddingTop": {
+            "type": 1,
+            "value": 2131168199
+          },
+          "paddingRight": {
+            "type": 1,
+            "value": 2131165468
+          },
+          "paddingBottom": {
+            "type": 1,
+            "value": 2131168199
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967295
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "LinearLayout",
+        "attrs": {
+          "gravity": {
+            "type": 17,
+            "value": 16
+          },
+          "orientation": {
+            "type": 16,
+            "value": 0
+          },
+          "layout_width": {
+            "type": 5,
+            "value": 1
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "layout_weight": {
+            "type": 4,
+            "value": 1065353216
+          }
+        }
+      },
+      {
+        "depth": 3,
+        "tag": "com.tencent.mm.ui.widget.imageview.WeImageView",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131362332
+          },
+          "layout_width": {
+            "type": 1,
+            "value": 2131168197
+          },
+          "layout_height": {
+            "type": 1,
+            "value": 2131168197
+          },
+          "layout_marginRight": {
+            "type": 1,
+            "value": 2131165438
+          },
+          "src": {
+            "type": 1,
+            "value": 2131822097
+          },
+          "iconColor": {
+            "type": 1,
+            "value": 2131100290
+          }
+        }
+      },
+      {
+        "depth": 3,
+        "tag": "TextView",
+        "attrs": {
+          "textSize": {
+            "type": 1,
+            "value": 2131165365
+          },
+          "textColor": {
+            "type": 1,
+            "value": 2131101978
+          },
+          "ellipsize": {
+            "type": 16,
+            "value": 3
+          },
+          "id": {
+            "type": 1,
+            "value": 2131362330
+          },
+          "layout_width": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "layout_height": {
+            "type": 16,
+            "value": 4294967294
+          },
+          "maxLines": {
+            "type": 16,
+            "value": 1
+          }
+        }
+      },
+      {
+        "depth": 2,
+        "tag": "com.tencent.mm.ui.widget.imageview.WeImageView",
+        "attrs": {
+          "id": {
+            "type": 1,
+            "value": 2131385032
+          },
+          "layout_width": {
+            "type": 5,
+            "value": 2561
+          },
+          "layout_height": {
+            "type": 5,
+            "value": 5121
+          },
+          "layout_marginLeft": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "src": {
+            "type": 1,
+            "value": 2131822264
+          },
+          "layout_alignParentRight": {
+            "type": 18,
+            "value": 4294967295
+          },
+          "layout_centerVertical": {
+            "type": 18,
+            "value": 4294967295
+          },
+          "importantForAccessibility": {
+            "type": 16,
+            "value": 2
+          },
+          "iconColor": {
+            "type": 1,
+            "value": 2131102527
+          }
+        }
+      }
+    ],
+    "res/drawable/afn.xml": [
+      {
+        "depth": 0,
+        "tag": "shape",
+        "attrs": {
+          "shape": {
+            "type": 16,
+            "value": 0
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "solid",
+        "attrs": {
+          "color": {
+            "type": 1,
+            "value": 2131101972
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "corners",
+        "attrs": {
+          "bottomLeftRadius": {
+            "type": 1,
+            "value": 2131165539
+          },
+          "bottomRightRadius": {
+            "type": 1,
+            "value": 2131165539
+          }
+        }
+      }
+    ],
+    "res/drawable/b75.xml": [
+      {
+        "depth": 0,
+        "tag": "shape",
+        "attrs": {}
+      },
+      {
+        "depth": 1,
+        "tag": "corners",
+        "attrs": {
+          "radius": {
+            "type": 1,
+            "value": 2131165539
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "solid",
+        "attrs": {
+          "color": {
+            "type": 1,
+            "value": 2131099658
+          }
+        }
+      }
+    ],
+    "res/drawable/bce.xml": [
+      {
+        "depth": 0,
+        "tag": "shape",
+        "attrs": {
+          "shape": {
+            "type": 16,
+            "value": 0
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "solid",
+        "attrs": {
+          "color": {
+            "type": 1,
+            "value": 2131099667
+          }
+        }
+      },
+      {
+        "depth": 1,
+        "tag": "corners",
+        "attrs": {
+          "radius": {
+            "type": 1,
+            "value": 2131165539
+          }
+        }
+      }
+    ]
+  },
+  "resource_paths": {
+    "res/layout/s3.xml": {
+      "id": "0x7f0e02f4",
+      "apk_zip_path": "r/p/s3.xml",
+      "sha256": "0aa08c24d2d800ceff0be3ef36a8ef90b436a10e8efdbb6a040f1615f69c820d"
+    },
+    "res/layout/xq.xml": {
+      "id": "0x7f0e0426",
+      "apk_zip_path": "r/p/xq.xml",
+      "sha256": "bf5c252d0e287534cb2732cbf82a98bd4f1cdf66bf289e09a325e006bdd7f642"
+    },
+    "res/layout/xr.xml": {
+      "id": "0x7f0e0427",
+      "apk_zip_path": "r/p/xr.xml",
+      "sha256": "103ee8291810ca8ed83443851845406c938fb9ee3102cdcd82b6d5f1d6ef9878"
+    },
+    "res/drawable/afn.xml": {
+      "id": "0x7f080dab",
+      "apk_zip_path": "r/z/afn.xml",
+      "sha256": "63ec1c2c7dc13ccf92ee14f8850040dc223a939e1dec4ac1f5e57531b2fb42be"
+    },
+    "res/drawable/b75.xml": {
+      "id": "0x7f081797",
+      "apk_zip_path": "r/z/b75.xml",
+      "sha256": "4830ab93fd8ad3a6575777ec70c6f58556a5cb92c34085fa674bcca1d58d695d"
+    },
+    "res/drawable/bce.xml": {
+      "id": "0x7f081994",
+      "apk_zip_path": "r/z/bce.xml",
+      "sha256": "03cc07041d0bb0bd8f42f4018d8be3c3050a192c5db3acd66a04b1f3eafbe7e5"
+    }
+  },
+  "resource_table": {
+    "sha256": "77df5a62c87714aa3b24d41270208fa5cddee91215c018dce8bd538709901ad6",
+    "selected_values": [
+      {
+        "id": "0x7f06000a",
+        "type": "color",
+        "name": "b",
+        "config": "",
+        "data_type": "28",
+        "data": "0xfff7f7f7",
+        "string": ""
+      },
+      {
+        "id": "0x7f06000a",
+        "type": "color",
+        "name": "b",
+        "config": "-night",
+        "data_type": "28",
+        "data": "0xff1e1e1e",
+        "string": ""
+      },
+      {
+        "id": "0x7f060013",
+        "type": "color",
+        "name": "f",
+        "config": "",
+        "data_type": "28",
+        "data": "0xffffffff",
+        "string": ""
+      },
+      {
+        "id": "0x7f060013",
+        "type": "color",
+        "name": "f",
+        "config": "-night",
+        "data_type": "28",
+        "data": "0xff2c2c2c",
+        "string": ""
+      },
+      {
+        "id": "0x7f060031",
+        "type": "color",
+        "name": "BW_100",
+        "config": "",
+        "data_type": "29",
+        "data": "0xffffffff",
+        "string": ""
+      },
+      {
+        "id": "0x7f060031",
+        "type": "color",
+        "name": "BW_100",
+        "config": "-night",
+        "data_type": "1",
+        "data": "0x7f0600c9",
+        "string": ""
+      },
+      {
+        "id": "0x7f060055",
+        "type": "color",
+        "name": "BW_93",
+        "config": "",
+        "data_type": "29",
+        "data": "0xffededed",
+        "string": ""
+      },
+      {
+        "id": "0x7f060055",
+        "type": "color",
+        "name": "BW_93",
+        "config": "-night",
+        "data_type": "1",
+        "data": "0x7f0600c7",
+        "string": ""
+      },
+      {
+        "id": "0x7f060059",
+        "type": "color",
+        "name": "BW_97",
+        "config": "",
+        "data_type": "29",
+        "data": "0xfff7f7f7",
+        "string": ""
+      },
+      {
+        "id": "0x7f060059",
+        "type": "color",
+        "name": "BW_97",
+        "config": "-night",
+        "data_type": "1",
+        "data": "0x7f0600ca",
+        "string": ""
+      },
+      {
+        "id": "0x7f0600e3",
+        "type": "color",
+        "name": "FG_3",
+        "config": "",
+        "data_type": "28",
+        "data": "0x1a000000",
+        "string": ""
+      },
+      {
+        "id": "0x7f0600e3",
+        "type": "color",
+        "name": "FG_3",
+        "config": "-night",
+        "data_type": "28",
+        "data": "0x0dffffff",
+        "string": ""
+      },
+      {
+        "id": "0x7f060914",
+        "type": "color",
+        "name": "a07",
+        "config": "",
+        "data_type": "1",
+        "data": "0x7f060055",
+        "string": ""
+      },
+      {
+        "id": "0x7f080dab",
+        "type": "drawable",
+        "name": "afn",
+        "config": "",
+        "data_type": "3",
+        "data": "0x00000a42",
+        "string": "r/z/afn.xml"
+      },
+      {
+        "id": "0x7f081797",
+        "type": "drawable",
+        "name": "b75",
+        "config": "",
+        "data_type": "3",
+        "data": "0x00000f98",
+        "string": "r/z/b75.xml"
+      },
+      {
+        "id": "0x7f081994",
+        "type": "drawable",
+        "name": "bce",
+        "config": "",
+        "data_type": "3",
+        "data": "0x000010a6",
+        "string": "r/z/bce.xml"
+      },
+      {
+        "id": "0x7f0e02f4",
+        "type": "layout",
+        "name": "s3",
+        "config": "",
+        "data_type": "3",
+        "data": "0x00001395",
+        "string": "r/p/s3.xml"
+      },
+      {
+        "id": "0x7f0e0426",
+        "type": "layout",
+        "name": "xq",
+        "config": "",
+        "data_type": "3",
+        "data": "0x0000149f",
+        "string": "r/p/xq.xml"
+      },
+      {
+        "id": "0x7f0e0427",
+        "type": "layout",
+        "name": "xr",
+        "config": "",
+        "data_type": "3",
+        "data": "0x000014a0",
+        "string": "r/p/xr.xml"
+      }
+    ]
+  },
+  "boundary": "Reads supplied APK only. Binary XML and its resource table verify exact IDs, layers, refs and selected color values; only four retained DEX are byte-equal. Does not assert the entire decoded tree has the same origin. No ART, actual frame composition, device root-cause claim or phone operation."
+}

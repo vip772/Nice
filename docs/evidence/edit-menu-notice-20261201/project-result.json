@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 104.746,
+  "gradle": false,
+  "apk": false
+}

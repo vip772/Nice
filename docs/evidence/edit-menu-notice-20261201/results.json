@@ -1,0 +1,49 @@
+{
+  "baseline": "3329e8c97ac96d6ac83ff3ef1d4c1f3751bd2131",
+  "version": {"name": "1.0.136", "code": 145, "unchanged": true},
+  "menu": {
+    "final_returncode": 0,
+    "assertions": 911,
+    "final_log": "menu/final-current-v2.log",
+    "old_production_control_returncode": 1,
+    "old_control_reason": "Compiled old production fails the light/AUTO foreground-pair assertion",
+    "leaf_tint_before_returncode": 1,
+    "intermediate_null_layer_returncode": 1,
+    "boundary": "JVM Android and host doubles; no actual clipboard, ART or rendered-pixel acceptance"
+  },
+  "announcement": {
+    "final_returncode": 0,
+    "pass_lines": 25,
+    "final_log": "header/current.log",
+    "old_header_control_returncode": 1,
+    "old_control_scope": "Old FloatingChatHeader plus current HeaderVisuals and current fixtures, not complete old commit artifacts",
+    "old_control_reason": "Compiled control fails native s3/hyi gray-fill assertion",
+    "boundary": "JVM callbacks and logical surface handoff; immersive-enabled device gray root cause remains not uniquely proved; xq runtime creation path unlocated"
+  },
+  "sdk": {
+    "returncode": 0,
+    "android_api": 37,
+    "xposed_api": 102,
+    "kotlin_version": "2.4.20",
+    "compiled_current_files": 3,
+    "reused_unchanged_source_count": 877,
+    "input_drift": [],
+    "result": "sdk/result.json"
+  },
+  "project": {"returncode": 0, "result": "project-result.json", "log": "project.log"},
+  "independent_review": {"remaining_confirmed_blockers": 0, "leaf_tint_issue_fixed_and_retested": true},
+  "resource_change": {"hooks": 0, "configuration_fields": 0, "threads": 0, "tasks": 0, "cache_budget_bytes": 0, "shared_visual_slots": 32},
+  "not_run": ["Gradle", "APK build", "phone operations", "CI tracking", "ART/R8 acceptance", "real display and touch acceptance", "60-minute device performance acceptance"],
+  "native_menu_input": {
+    "apk_version": "8.0.78/3180",
+    "entry": "classes14.dex",
+    "byte_equal_to_extracted_copy": true,
+    "bytes": 14338836,
+    "sha256": "7493167456db8f4560724fe7f8d9050d019d53b6cb105cfb6839e8e27088e225",
+    "evidence": "native/menu/classes14-origin.json",
+    "path_summary": "native/menu/summary.md",
+    "path_result": "native/menu/result.json",
+    "runtime_backend_identity_proven": false
+  },
+  "git_delivery": "Commit and remote verification were completed under the user's authorization; the resulting SHA and clean-worktree check are reported in the completion message."
+}

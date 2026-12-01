@@ -1,0 +1,50 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:944:53: warning: cast is redundant.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:639:30: warning: cast is redundant.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:642:30: warning: cast is redundant.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2251:77: warning: unnecessary safe call on a non-null receiver of type 'FloatingChatHeader.TipsBarCardOutline'.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+                                                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2688:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Field'.
+        if (policyChanged) writeField(wrapper, field!!, hidden, setter)
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:137:25: warning: condition is always 'false'.
+        if (!neutral || nativeColor == null) return
+                        ^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS exact3180 base/edge status fields, both draw modes, native inset replay x20 without mode toggling, native color rebase and scoped restore; Android bodies JVM doubles, not ART/pixels; sporadic device flicker not uniquely attributed
+PASS actual header default/integrated/separated/invalid style transitions
+PASS60 actual registered native left/title/right detach replacements without reapply or outer geometry change; three-card geometry, retired callbacks and close restoration
+PASS actual unsupported split fallback then native structure recovery
+PASS separated-header close preserves native later background writes
+PASS40 first-themed/native-restored split re-entries in light/dark, production draw inputs, surface gate, independent disabled fallback and native restore; no device pixel claim
+PASS default light/dark split-header surface matches composer with surfaces on/off and restores native background
+PASS20 exact native unread-count split/integrated/re-entry/close cycles, late visibility, native text and alpha preservation; return target untouched
+PASS managed immersive/header chrome: both orders x20, transparent split draw input, native fill on release, bounded observer refusal/idempotence/close; peer marker and Android bodies are JVM doubles, not ART/pixels
+PASS actual immersive SurfaceSnapshot with split header: both enable orders x20, logical native baseline, physical marker retention and live disposal restore; Android drawing bodies remain JVM doubles
+PASS20 native logical-fill captures through marker without live View.draw or sampling bitmap; supported production call path, not device flicker attribution
+PASS header exterior-only shadow: light/dark, 3x8 cached edge layers, rounded interior exclusion, stable 80 frames and Canvas failure unwind; JVM drawing commands, not hardware pixels or search-entry flicker proof
+PASS20 production pre-draw admission: queued reparent/new decoration withheld, settled frame admitted and one-shot cleanup; Android layout-flag doubles, not search-device root-cause evidence
+PASS integrated transparent/opaque outline-cache modes, preserved clip/elevation/Z, widget native shadow and rounded-interior external shadow
+PASS integrated neutral #EEEEEE surface mapping on/off, repeated theme cache reuse, changed-theme source-role remap and custom fill preservation
+PASS split parent migration removal debt before/after native mutation; strong slot retention, hidden failure state, cleanup gate, retry and native visual restore
+PASS integrated header host migration, exact-old-overlay retirement and detach cleanup
+PASS shared 32-slot visual admission
+PASS integrated shadow removal failure: hidden debt retains slot, blocks cleanupComplete, explicit retry clears exact overlay
+PASS native3180 s3/hyi/xr layered fills, light/dark Monet, 80 native mode overwrites, stable frames, row replacement and close restoration
+PASS native3180 xq/b75/neutral-divider transparency, theme pairing, exact hierarchy gate, semantic preservation and close restoration
+PASS ChatTipsBarGroup folded-height/announcement retirement and shared 32-slot overflow/failed-remove retry
+PASS announcement xq/xr surface map, transparent exterior shadow, title coexistence, handoff restore and cleanup
+PASS verified announcement shell-only handoff, partial overlay add/retry, migration and registered detach cleanup
+PASS current production floating header: native3180 structure, separated cards, replacement, fallback and restore; JVM bodies only

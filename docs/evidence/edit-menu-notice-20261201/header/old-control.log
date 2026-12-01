@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/nice-notice-gray-20261201b/run_header.py", line 9, in <module>
+    assert len(compiler) == 8 and all(Path(path).is_file() for path in compiler)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
