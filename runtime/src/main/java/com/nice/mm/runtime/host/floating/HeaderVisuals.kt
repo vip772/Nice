@@ -115,6 +115,32 @@ internal class FloatingChatCardVisuals(private val mutations: FloatingMutationLe
         applyIntegratedSurface(view, cornerRadiusDp)
     }
 
+    /** Only the verified bkd announcement shell may normalize a solid native shape. */
+    fun applyAnnouncementSurface(view: View, cornerRadiusDp: Int, transparent: Boolean) {
+        val background = com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.logicalBackground(view)
+        val nativeColor = if (background === applied[view]) styles[view]?.nativeSurfaceColor
+            else if (view.backgroundTintList != null || background?.colorFilter != null) null
+            else when (background?.javaClass) {
+                ColorDrawable::class.java -> (background as ColorDrawable).color
+                GradientDrawable::class.java -> (background as GradientDrawable).color?.defaultColor
+                else -> null
+            }
+        if (transparent) {
+            applySurface(view, cornerRadiusDp, android.graphics.Color.TRANSPARENT, false, nativeColor)
+            return
+        }
+        if (nativeColor == null) return
+        val role = MonetColorPolicy.role(nativeColor, MonetColorPolicy.Use.BACKGROUND,
+            true, false, false, false)
+        if (role != Role.SURFACE && role != Role.BACKGROUND && role != Role.SURFACE_VARIANT) return
+        val dark = view.context.isDarkMode
+        val fallback = (nativeColor and 0xff000000.toInt()) or
+            ((if (dark) FLOATING_CHROME_DARK else FLOATING_CHROME_LIGHT) and 0x00ffffff)
+        val colors = MonetUiTheme.current(view.context)
+        val color = colors?.takeIf { it.surfaces() }?.nativeBackgroundColor(nativeColor) ?: fallback
+        applySurface(view, cornerRadiusDp, color, dark, nativeColor)
+    }
+
     fun displayedFill(view: View): Int? {
         if (view.backgroundTintList != null) return null
         val background = view.background ?: return null

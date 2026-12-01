@@ -17,7 +17,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import com.nice.mm.core.feature.MonetPalette.Role
 import com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisReportDialog as Theme
+import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.util.LinkedHashMap
 import java.util.WeakHashMap
 
@@ -57,6 +59,10 @@ internal class FriendDirectDialog(
             holder.id = entry?.id().orEmpty()
             val page = position / PAGE_SIZE
             holder.name.text = entry?.name() ?: if (page in failedPages) "加载失败，请重新打开" else "正在加载…"
+            val listWidth = parent.width.takeIf { it > 0 } ?:
+                (minOf(activity.resources.displayMetrics.widthPixels, dp(560)) - dp(40))
+            holder.name.maxWidth = (listWidth -
+                (dp(ROW_HORIZONTAL_PADDING) * 2 + dp(AVATAR_SIZE) + dp(AVATAR_GAP))).coerceAtLeast(0)
             holder.row.contentDescription = entry?.name()
             holder.avatar.setImageDrawable(null)
             targets.remove(holder.avatar)
@@ -72,7 +78,6 @@ internal class FriendDirectDialog(
                 val bitmap = images[entry.id()]
                 if (bitmap != null) holder.avatar.setImageBitmap(bitmap)
                 else {
-                    holder.avatar.setImageDrawable(Theme.rounded(Theme.panelColor(activity), dp(20)))
                     if (attempted.add(entry.id())) requestAvatar(entry.id())
                 }
             }
@@ -93,8 +98,8 @@ internal class FriendDirectDialog(
             LinearLayout.LayoutParams(-1, dp(40)))
         val body = FrameLayout(activity)
         val list = ListView(activity).apply {
-            divider = null
-            dividerHeight = 0
+            divider = ColorDrawable(Color.TRANSPARENT)
+            dividerHeight = dp(ROW_GAP)
             setPadding(0, 0, 0, 0)
             clipToPadding = true
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
@@ -170,19 +175,26 @@ internal class FriendDirectDialog(
     private fun holder(): Holder {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(ROW_HEIGHT))
+            gravity = Gravity.CENTER
+            setPadding(dp(ROW_HORIZONTAL_PADDING), 0, dp(ROW_HORIZONTAL_PADDING), 0)
+            layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(ROW_HEIGHT - ROW_GAP))
+            val outline = MonetUiTheme.color(activity, Role.OUTLINE, Theme.mutedColor(activity))
             background = RippleDrawable(ColorStateList.valueOf((Theme.foreground(activity) and 0x00ffffff) or 0x1a000000),
-                ColorDrawable(Color.TRANSPARENT), Theme.rounded(Color.WHITE, dp(12)))
+                Theme.stroke(Theme.cardColor(activity), outline, dp(12), dp(1)), Theme.rounded(Color.WHITE, dp(12)))
         }
-        val image = ImageView(activity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        row.addView(image, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
+        val image = ImageView(activity).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = Theme.rounded(Theme.panelColor(activity), dp(AVATAR_SIZE / 2))
+            clipToOutline = true
+        }
+        row.addView(image, LinearLayout.LayoutParams(dp(AVATAR_SIZE), dp(AVATAR_SIZE)).apply {
+            marginEnd = dp(AVATAR_GAP)
+        })
         val name = Theme.text(activity, "", 16f, Theme.foreground(activity), false).apply {
             setSingleLine(true)
             ellipsize = TextUtils.TruncateAt.END
         }
-        row.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(name, LinearLayout.LayoutParams(-2, -2))
         return Holder(row, image, name).also { row.tag = it }
     }
     private fun canUse() = !closed && !activity.isFinishing && !activity.isDestroyed && usable()
@@ -209,6 +221,10 @@ internal class FriendDirectDialog(
     private fun dp(value: Int) = Theme.dp(activity, value)
     companion object {
         private const val ROW_HEIGHT = 64
+        private const val ROW_GAP = 6
+        private const val ROW_HORIZONTAL_PADDING = 8
+        private const val AVATAR_SIZE = 40
+        private const val AVATAR_GAP = 12
         private const val VISIBLE_ROWS = 5
         private const val MAX_PAGES = 3
         private const val MAX_IMAGES = 8

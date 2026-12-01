@@ -1,0 +1,9 @@
+/tmp/nice-friend-direct-136-friend-style-20261201/platform/sources/android/widget/TextView.java:86: error: method setMaxWidth(int) is already defined in class TextView
+private int fixtureMaxWidth=Integer.MAX_VALUE;public void setMaxWidth(int value){fixtureMaxWidth=value;}public int getMaxWidth(){return fixtureMaxWidth;}}
+                                                          ^
+/tmp/nice-friend-direct-136-friend-style-20261201/platform/sources/android/widget/TextView.java:86: error: method getMaxWidth() is already defined in class TextView
+private int fixtureMaxWidth=Integer.MAX_VALUE;public void setMaxWidth(int value){fixtureMaxWidth=value;}public int getMaxWidth(){return fixtureMaxWidth;}}
+                                                                                                                   ^
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+2 errors

@@ -1,0 +1,22 @@
+{
+  "returncode": 0,
+  "compiled_files": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectDialog.kt"
+  ],
+  "sdk": "/tmp/nice-friend-direct-136-final-sdk",
+  "android_api": 37,
+  "reused_source_count": 877,
+  "reused_source_verification": "Final 136 SDK manifest; only listed UI source hashes differ",
+  "changed_from_historical_sdk": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectDialog.kt"
+  ],
+  "input_drift": [],
+  "sdk_inputs_manifest": "docs/evidence/friend-direct/final/sdk-final/inputs.json",
+  "gradle": false,
+  "apk": false,
+  "boundary": "Real Android/API102 type compilation only; no ART/R8/pixels/performance"
+}

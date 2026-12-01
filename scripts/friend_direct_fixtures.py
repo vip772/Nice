@@ -66,7 +66,7 @@ def extend(fixtures):
  private OnItemClickListener click;public void setOnItemClickListener(OnItemClickListener value){click=value;}
  public boolean performItemClick(android.view.View row,int position,long id){if(click==null)return false;click.onItemClick(this,row,position,id);return true;}
 ''')
-    add('android/widget/ListView.java', 'public void setDivider(android.graphics.drawable.Drawable value){}public void setDividerHeight(int height){}')
+    add('android/widget/ListView.java', 'public android.graphics.drawable.Drawable divider;public int dividerHeight;public void setDivider(android.graphics.drawable.Drawable value){divider=value;}public void setDividerHeight(int height){dividerHeight=height;}')
     add('android/widget/ImageView.java', '''
  public boolean failImageWrite;public android.graphics.Bitmap bitmap;
 ''')
@@ -84,7 +84,14 @@ def extend(fixtures):
  public static Bitmap decodeByteArray(byte[] data,int start,int length,Options options){if(options.inJustDecodeBounds){options.outWidth=width;options.outHeight=height;return null;}decodes++;last=new Bitmap((width+options.inSampleSize-1)/options.inSampleSize,(height+options.inSampleSize-1)/options.inSampleSize,0);last.allocation=allocation;return last;}
  public static Bitmap decodeFile(String path){return null;}
 }'''
-    f['android/graphics/drawable/RippleDrawable.java'] = '''package android.graphics.drawable;public class RippleDrawable extends Drawable {public RippleDrawable(android.content.res.ColorStateList color,Drawable content,Drawable mask){}}'''
+    f['android/graphics/drawable/RippleDrawable.java'] = '''package android.graphics.drawable;public class RippleDrawable extends Drawable {public final android.content.res.ColorStateList color;public final Drawable content,mask;public RippleDrawable(android.content.res.ColorStateList color,Drawable content,Drawable mask){this.color=color;this.content=content;this.mask=mask;}}'''
+    f['android/graphics/drawable/GradientDrawable.java'] = '''package android.graphics.drawable;
+public class GradientDrawable extends Drawable {
+ public static final int RECTANGLE=0,OVAL=1;public int shape=RECTANGLE,strokeWidth,strokeColor,color;public float cornerRadius;
+ public void setShape(int value){shape=value;}public void setStroke(int width,int value){strokeWidth=width;strokeColor=value;}
+ public void setCornerRadius(float value){cornerRadius=value;}public void setColor(int value){color=value;}
+ public android.content.res.ColorStateList getColor(){return android.content.res.ColorStateList.valueOf(color);}
+}'''
     f['android/content/ComponentName.java'] = '''package android.content;public class ComponentName {private final String pkg,name;public ComponentName(String pkg,String name){this.pkg=pkg;this.name=name;}public String getClassName(){return name;}public String getPackageName(){return pkg;}}'''
     add('android/content/Intent.java', 'public Intent setComponent(ComponentName value){className=value.getClassName();return this;}')
     add('android/app/Activity.java', '''

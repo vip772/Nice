@@ -651,6 +651,292 @@ public final class FloatingHeaderSeparatedChecks {
         System.out.println("PASS integrated neutral #EEEEEE surface mapping on/off, repeated theme cache reuse, changed-theme source-role remap and custom fill preservation");
     }
 
+    private static Object callOnMain(Object owner, String name, Object... args) throws Exception {
+        Object[] result = {null};
+        main(() -> result[0] = call(owner, name, args));
+        return result[0];
+    }
+
+    private static LinearLayout announcementCard(Tree tree, int background) {
+        LinearLayout card = new LinearLayout(tree.activity);
+        card.setId(0x7f0a0f6a); card.width = 360; card.height = 56;
+        card.setBackground(new ColorDrawable(background));
+        LinearLayout row = new LinearLayout(tree.activity);
+        ImageView icon = new ImageView(tree.activity); icon.setId(0x7f0a021c);
+        TextView text = new TextView(tree.activity); text.setId(0x7f0a021a); text.setText("group announcement");
+        row.addView(icon, new LinearLayout.LayoutParams(24, 24));
+        row.addView(text, new LinearLayout.LayoutParams(240, 48));
+        card.addView(row, new LinearLayout.LayoutParams(360, 56));
+        tree.container.addView(card, new RelativeLayout.LayoutParams(360, 56));
+        return card;
+    }
+
+    private static MonetSurfaceHandoff.BackgroundRestore transparentChrome() {
+        return new MonetSurfaceHandoff.BackgroundRestore() {
+            public boolean rebase(View v, android.graphics.drawable.Drawable before, android.graphics.drawable.Drawable next) { return false; }
+            public boolean transparentChrome() { return true; }
+        };
+    }
+
+    private static void announcementSurfaceAndShadow() throws Exception {
+        Tree tree = new Tree();
+        LinearLayout card = announcementCard(tree, 0xffededed);
+        ColorDrawable original = (ColorDrawable) card.getBackground();
+        View.OnClickListener click = ignored -> { };
+        card.setOnClickListener(click);
+        ImageView nativeIcon = card.findViewById(0x7f0a021c);
+        TextView nativeText = card.findViewById(0x7f0a021a);
+        try (Session session = new Session("INTEGRATED")) {
+            Map<String, Object> config = customSurfaceConfig(true, "#007F6E");
+            MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"), config);
+            boolean transparent = (Boolean) callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+            int expected = MonetUiTheme.current(tree.activity).nativeBackgroundColor(0xffededed);
+            check(!transparent && backgroundColor(card) == expected,
+                "Only verified bkd announcement neutral maps from #EDEDED through the enabled Monet surface role");
+            check(tree.header.getBackground() == tree.headerBackground,
+                "Announcement surface mapping does not recolor unrelated native header chrome");
+
+            for (boolean surfaces : new boolean[]{false, true}) {
+                MonetUiTheme.configure((android.app.Application) field(session.delegate, "app"),
+                    customSurfaceConfig(surfaces, "#007F6E"));
+                for (int night : new int[]{Configuration.UI_MODE_NIGHT_YES, Configuration.UI_MODE_NIGHT_NO}) {
+                    tree.activity.getResources().getConfiguration().uiMode = night;
+                    callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+                    int mapped = surfaces ? MonetUiTheme.current(tree.activity).nativeBackgroundColor(0xffededed)
+                        : night == Configuration.UI_MODE_NIGHT_YES ? 0xff1e1e1e : 0xfff7f7f7;
+                    check(backgroundColor(card) == mapped, "Announcement maps its saved neutral source across light/dark and surface settings");
+                    var fill = card.getBackground();
+                    callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+                    check(card.getBackground() == fill, "Equal announcement reapplication reuses the generated fill");
+                }
+            }
+            LinearLayout ordinary = new LinearLayout(tree.activity);
+            ColorDrawable ordinaryFill = new ColorDrawable(0xffededed); ordinary.setBackground(ordinaryFill);
+            callOnMain(session.owner, "applyCardStyle", ordinary, false, false);
+            check(ordinary.getBackground() == ordinaryFill, "Ordinary neutral widgets retain the existing native fill rule");
+            LinearLayout semantic = announcementCard(tree, 0xffffbb00);
+            var semanticFill = semantic.getBackground();
+            callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, semantic);
+            check(semantic.getBackground() == semanticFill, "Announcement semantic yellow is not normalized as a neutral surface");
+            check(card.findViewById(0x7f0a021c) == nativeIcon && card.findViewById(0x7f0a021a) == nativeText &&
+                    nativeText.getText().toString().equals("group announcement") && card.mListenerInfo.mOnClickListener == click,
+                "Announcement styling preserves native icon/text identities and click listener");
+            MonetSurfaceHandoff.BackgroundRestore noticeRestore = transparentChrome();
+            main(() -> MonetSurfaceHandoff.bindBackgroundRestore(card, noticeRestore));
+            check((Boolean) callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card),
+                "Transparent announcement handoff is read from the exact native card");
+            callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, card, true, 56);
+            List<?> slots = (List<?>) field(session.owner, "headerVisualSlots");
+            check(slots.size() == 1 && tree.container.getOverlay().drawables.size() == 1,
+                "A transparent announcement owns one exterior-only visual slot");
+            ViewOutlineProvider outline = card.getOutlineProvider();
+            android.graphics.Outline nativeOutline = new android.graphics.Outline();
+            outline.getOutline(card, nativeOutline);
+            check(nativeOutline.getAlpha() == 0f && card.getClipToOutline() && card.getElevation() == 4f,
+                "Externalized announcement shadow suppresses platform projection while preserving rounded clipping/elevation");
+
+            MonetSurfaceHandoff.BackgroundRestore headerRestore = transparentChrome();
+            main(() -> MonetSurfaceHandoff.bindBackgroundRestore(tree.header, headerRestore));
+            session.apply(tree);
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 2,
+                "A transparent title and announcement coexist within the same shared visual-slot budget");
+            session.style("SEPARATED"); session.apply(tree);
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 2 &&
+                    tree.container.getOverlay().drawables.size() == 1,
+                "Switching title to separated mode retires only its own shadow and preserves the announcement owner");
+            session.style("INTEGRATED"); session.apply(tree);
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 2 &&
+                    tree.container.getOverlay().drawables.size() == 2,
+                "Switching title back restores its shadow without replacing the announcement slot");
+
+            main(() -> {
+                MonetSurfaceHandoff.unbindBackgroundRestore(card, noticeRestore);
+                callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, card);
+                callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, card, false, 56);
+            });
+            android.graphics.Outline restoredOutline = new android.graphics.Outline();
+            card.getOutlineProvider().getOutline(card, restoredOutline);
+            check(restoredOutline.getAlpha() == 1f && tree.container.getOverlay().drawables.size() == 1 &&
+                    ((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+                "Ending the transparent announcement handoff restores native platform shadow and releases only its slot");
+            main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(tree.header, headerRestore));
+        } finally { MonetUiTheme.clear(); }
+        check(card.getBackground() == original && tree.container.getOverlay().drawables.isEmpty(),
+            "Closing the floating owner restores native announcement fill and removes all owned shadows");
+        tree.restore();
+        System.out.println("PASS announcement xq/xr surface map, transparent exterior shadow, title coexistence, handoff restore and cleanup");
+    }
+
+    private static void announcementTipGroupAndCapacity() throws Exception {
+        Tree tree = new Tree();
+        com.tencent.mm.ui.tipsbar.ChatTipsBarGroup group =
+            new com.tencent.mm.ui.tipsbar.ChatTipsBarGroup(tree.activity, null);
+        group.width = 360; group.height = 220; group.setBackground(new ColorDrawable(0x00000000));
+        RelativeLayout body = new RelativeLayout(tree.activity); body.width = 360; body.height = 220;
+        com.tencent.mm.view.recyclerview.MaxHeightWxRecyclerView recycler =
+            new com.tencent.mm.view.recyclerview.MaxHeightWxRecyclerView(tree.activity);
+        recycler.setId(0x7f0a0001); recycler.width = 360; recycler.height = 80;
+        LinearLayout row = announcementCardDetached(tree.activity, 0xffededed);
+        recycler.addView(row, new ViewGroup.LayoutParams(360, 56));
+        body.addView(recycler, new RelativeLayout.LayoutParams(360, 80));
+        group.addView(body, new FrameLayout.LayoutParams(360, 220));
+        tree.layout.addView(group, new RelativeLayout.LayoutParams(360, 220));
+        MonetSurfaceHandoff.BackgroundRestore groupRestore = transparentChrome();
+        main(() -> MonetSurfaceHandoff.bindBackgroundRestore(group, groupRestore));
+        try (Session session = new Session("INTEGRATED")) {
+            main(() -> callOnMain(session.owner, "applyTipsBarCardStyle", group));
+            ViewOutlineProvider outline = group.getOutlineProvider();
+            android.graphics.Outline value = new android.graphics.Outline();
+            outline.getOutline(group, value);
+            check(value.getAlpha() == 0f,
+                "Transparent verified announcement suppresses the native Tips-group platform shadow");
+            main(() -> callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, group, true, 72));
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+                "ChatTipsBarGroup containing the verified announcement uses an exterior shadow slot");
+            tree.activity.getResources().getConfiguration().uiMode = Configuration.UI_MODE_NIGHT_YES;
+            callOnMain(session.owner, "applyTipsBarCardStyle", group);
+            callOnMain(session.owner, "applyPinnedTipsBarLayout", group);
+            check(backgroundColor(group) == 0 && backgroundColor(body) == 0 && backgroundColor(row) == 0,
+                "Dark-mode Tips group, hyi shell and announcement row retain the transparent handoff");
+            tree.activity.getResources().getConfiguration().uiMode = Configuration.UI_MODE_NIGHT_NO;
+            callOnMain(session.owner, "setTipsBarCardOutline", group, 18);
+            Object drawable = tree.layout.getOverlay().drawables.iterator().next();
+            RectF rect = (RectF) field(drawable, "cardRect");
+            check(rect.height() == 18f,
+                "Announcement shadow follows the group's live folded outline height");
+            recycler.removeView(row);
+            callOnMain(session.owner, "runReconciliation", tree.layout, 0);
+            check(tree.layout.getOverlay().drawables.isEmpty() &&
+                    ((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(),
+                "Removing the actual verified row retires the announcement shadow in the existing reconciliation event");
+            android.graphics.Outline withoutRow = new android.graphics.Outline();
+            group.getOutlineProvider().getOutline(group, withoutRow);
+            check(withoutRow.getAlpha() == 1f, "Removing the announcement row restores platform projection");
+            recycler.addView(row, new ViewGroup.LayoutParams(360, 56));
+            callOnMain(session.owner, "applyTipsBarCardStyle", group);
+            callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, group, true, 72);
+            main(() -> {
+                MonetSurfaceHandoff.unbindBackgroundRestore(group, groupRestore);
+                callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, group, false, 72);
+            });
+            android.graphics.Outline restored = new android.graphics.Outline();
+            group.getOutlineProvider().getOutline(group, restored);
+            check(restored.getAlpha() == 1f && tree.layout.getOverlay().drawables.isEmpty() &&
+                    ((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(),
+                "Ending the transparent Tips-group handoff restores platform outline and releases its shadow");
+        }
+
+        Tree capacityTree = new Tree();
+        try (Session session = new Session("INTEGRATED")) {
+            MonetSurfaceHandoff.BackgroundRestore headerRestore = transparentChrome();
+            main(() -> MonetSurfaceHandoff.bindBackgroundRestore(capacityTree.header, headerRestore));
+            session.apply(capacityTree);
+            List<LinearLayout> cards = new ArrayList<>();
+            List<MonetSurfaceHandoff.BackgroundRestore> restores = new ArrayList<>();
+            for (int index = 0; index < 31; index++) {
+                LinearLayout notice = announcementCard(capacityTree, 0xffededed); cards.add(notice);
+                MonetSurfaceHandoff.BackgroundRestore restore = transparentChrome(); restores.add(restore);
+                main(() -> MonetSurfaceHandoff.bindBackgroundRestore(notice, restore));
+                callOnMain(session.owner, "applyAnnouncementCardStyle", capacityTree.layout, notice);
+                callOnMain(session.owner, "updateAnnouncementShadow", capacityTree.layout, notice, true, 56);
+            }
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 32,
+                "Announcement claims share the existing integrated/separated 32-slot cap");
+            LinearLayout overflow = announcementCard(capacityTree, 0xffededed);
+            ColorDrawable nativeFill = (ColorDrawable) overflow.getBackground();
+            MonetSurfaceHandoff.BackgroundRestore overflowRestore = transparentChrome();
+            main(() -> MonetSurfaceHandoff.bindBackgroundRestore(overflow, overflowRestore));
+            try {
+                callOnMain(session.owner, "applyAnnouncementCardStyle", capacityTree.layout, overflow);
+                throw new AssertionError("33rd shared visual slot must be rejected");
+            } catch (IllegalStateException failure) {
+                check(overflow.getBackground() == nativeFill && !overflow.getClipToOutline(),
+                    "Capacity rejection occurs before announcement fill/outline mutations and restores no partial visual");
+            }
+            Object noticeSlot = ((List<?>) field(session.owner, "headerVisualSlots")).get(1);
+            cards.get(0).setVisibility(View.GONE);
+            capacityTree.container.getOverlay().failRemove = true;
+            try { callOnMain(session.owner, "runReconciliation", capacityTree.layout, 0); throw new AssertionError("remove debt must be retained"); }
+            catch (IllegalStateException expected) {
+                check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 32 && (Boolean) field(noticeSlot, "retiring"),
+                    "Failed announcement shadow removal stays charged in the shared slot budget");
+            }
+            capacityTree.container.getOverlay().failRemove = false;
+            callOnMain(session.owner, "runReconciliation", capacityTree.layout, 0);
+            check(((List<?>) field(session.owner, "headerVisualSlots")).size() == 31,
+                "Successful retirement retry returns exactly the announcement-owned slot");
+            main(() -> {
+                MonetSurfaceHandoff.unbindBackgroundRestore(capacityTree.header, headerRestore);
+                MonetSurfaceHandoff.unbindBackgroundRestore(overflow, overflowRestore);
+                for (int index = 0; index < cards.size(); index++)
+                    MonetSurfaceHandoff.unbindBackgroundRestore(cards.get(index), restores.get(index));
+            });
+        }
+        check(capacityTree.container.getOverlay().drawables.isEmpty(), "Capacity fixture cleanup retires every accepted shadow");
+        capacityTree.restore();
+        System.out.println("PASS ChatTipsBarGroup folded-height/announcement retirement and shared 32-slot overflow/failed-remove retry");
+    }
+
+    private static void announcementShellMigrationAndPartialAdd() throws Exception {
+        Tree tree = new Tree();
+        LinearLayout shell = new LinearLayout(tree.activity); shell.width = 360; shell.height = 56;
+        shell.setBackground(new ColorDrawable(0xffededed));
+        LinearLayout body = announcementCardDetached(tree.activity, 0xffededed);
+        shell.addView(body, new LinearLayout.LayoutParams(360, 56));
+        tree.layout.addView(shell, new RelativeLayout.LayoutParams(360, 56));
+        MonetSurfaceHandoff.BackgroundRestore restore = transparentChrome();
+        main(() -> MonetSurfaceHandoff.bindBackgroundRestore(body, restore));
+        try (Session session = new Session("INTEGRATED")) {
+            callOnMain(session.owner, "trackLayout", tree.layout);
+            tree.activity.getResources().getConfiguration().uiMode = Configuration.UI_MODE_NIGHT_YES;
+            check((Boolean) callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, shell) &&
+                    backgroundColor(shell) == 0 && backgroundColor(body) == 0,
+                "Verified linear shell remains transparent when only its announcement body holds the handoff");
+            tree.layout.getOverlay().failAddAfterAdd = true;
+            try {
+                callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, shell, true, 56);
+                throw new AssertionError("partial overlay add must propagate");
+            } catch (IllegalStateException expected) {
+                check(tree.layout.getOverlay().drawables.size() == 1 &&
+                        ((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+                    "Partially added announcement shadow retains its charged ownership slot");
+                Canvas hidden = new Canvas(); tree.layout.getOverlay().drawables.iterator().next().draw(hidden);
+                check(hidden.draws.isEmpty(), "Partially added announcement shadow is hidden pending retirement");
+            }
+            tree.layout.getOverlay().failAddAfterAdd = false;
+            callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, shell);
+            callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, shell, true, 56);
+            check(tree.layout.getOverlay().drawables.size() == 1 &&
+                    ((List<?>) field(session.owner, "headerVisualSlots")).size() == 1,
+                "Retry retires the exact partial add before recreating one announcement shadow");
+            RelativeLayout nextHost = new RelativeLayout(tree.activity);
+            tree.layout.removeView(shell); nextHost.addView(shell, new RelativeLayout.LayoutParams(360, 56));
+            callOnMain(session.owner, "applyAnnouncementCardStyle", tree.layout, shell);
+            callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, shell, true, 56);
+            check(tree.layout.getOverlay().drawables.isEmpty() && nextHost.getOverlay().drawables.size() == 1,
+                "Announcement migration retires its old host overlay before moving the shadow");
+            main(() -> detached(shell));
+            check(nextHost.getOverlay().drawables.isEmpty() &&
+                    ((List<?>) field(session.owner, "headerVisualSlots")).isEmpty(),
+                "Registered native detach listener retires the migrated announcement shadow");
+        } finally { main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(body, restore)); }
+        System.out.println("PASS verified announcement shell-only handoff, partial overlay add/retry, migration and registered detach cleanup");
+    }
+
+    private static LinearLayout announcementCardDetached(Activity activity, int background) {
+        LinearLayout card = new LinearLayout(activity);
+        card.setId(0x7f0a0f6a); card.width = 360; card.height = 56;
+        card.setBackground(new ColorDrawable(background));
+        LinearLayout row = new LinearLayout(activity);
+        ImageView icon = new ImageView(activity); icon.setId(0x7f0a021c);
+        TextView text = new TextView(activity); text.setId(0x7f0a021a); text.setText("group announcement");
+        row.addView(icon, new LinearLayout.LayoutParams(24, 24));
+        row.addView(text, new LinearLayout.LayoutParams(240, 48));
+        card.addView(row, new LinearLayout.LayoutParams(360, 56));
+        return card;
+    }
+
     private static void integratedTransparentHeaderShadow() throws Exception {
         Tree tree = new Tree();
         tree.header.setTranslationZ(3.5f);
@@ -870,6 +1156,12 @@ public final class FloatingHeaderSeparatedChecks {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args.length != 0 && args[0].equals("announcement")) {
+            announcementTipGroupAndCapacity();
+            announcementSurfaceAndShadow();
+            announcementShellMigrationAndPartialAdd();
+            return;
+        }
         if (args.length != 0 && args[0].equals("header-shadow")) {
             integratedTransparentHeaderShadow();
             integratedHeaderNeutralSurface();
@@ -887,6 +1179,7 @@ public final class FloatingHeaderSeparatedChecks {
         nativeStatusChrome(); defaultsAndTransitions(); replacements(); unsupportedRecovery(); nativeWritesSurviveClose();
         themedReentry(); defaultChromeSurface(); unreadCountPresentation(); immersiveChrome(); logicalImmersiveChrome(); nativeFillWithoutDrawing(); outerShadowContract(); firstFrameAdmission();
         integratedTransparentHeaderShadow(); integratedHeaderNeutralSurface(); splitHeaderParentRemovalDebt();
-        integratedHeaderMigrationAndDetach(); integratedHeaderCapacityAndRemovalDebt(); integratedHeaderRemovalFailureDebt(); Handler.drain();
+        integratedHeaderMigrationAndDetach(); integratedHeaderCapacityAndRemovalDebt(); integratedHeaderRemovalFailureDebt();
+        announcementTipGroupAndCapacity(); announcementSurfaceAndShadow(); announcementShellMigrationAndPartialAdd(); Handler.drain();
     }
 }

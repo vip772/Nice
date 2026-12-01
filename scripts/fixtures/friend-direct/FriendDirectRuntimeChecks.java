@@ -256,6 +256,39 @@ public final class FriendDirectRuntimeChecks {
             int rowHeight = (int) (64 * tree.activity.getResources().getDisplayMetrics().density);
             ViewGroup body = (ViewGroup) ((ViewGroup) nativeDialog.content).getChildAt(1);
             check(body.getLayoutParams().height == rowHeight * 5, "Viewport shows at most five full rows");
+            list.layout(0, 0, 220, rowHeight * 5);
+            View styledRow = adapter.getView(0, null, list);
+            LinearLayout row = (LinearLayout) styledRow;
+            check(row.getGravity() == Gravity.CENTER, "Avatar and short name are centered together in each row");
+            check(((android.widget.AbsListView.LayoutParams) row.getLayoutParams()).height == rowHeight - 6 &&
+                    list.dividerHeight == 6 && 5 * (rowHeight - 6) + 4 * list.dividerHeight <= body.getLayoutParams().height,
+                    "Card spacing preserves five complete visible row slots");
+            android.graphics.drawable.RippleDrawable rowRipple = (android.graphics.drawable.RippleDrawable) row.getBackground();
+            android.graphics.drawable.GradientDrawable card = (android.graphics.drawable.GradientDrawable) rowRipple.content;
+            check(card.strokeWidth == 1 && card.cornerRadius == 12f && card.color != 0 && card.strokeColor != 0,
+                    "Each row has its own themed rounded outline and ripple");
+            ImageView avatar = (ImageView) row.getChildAt(0);
+            android.graphics.drawable.GradientDrawable avatarShape = (android.graphics.drawable.GradientDrawable) avatar.getBackground();
+            check(avatar.getClipToOutline() && avatarShape.cornerRadius == 20f &&
+                    ((LinearLayout.LayoutParams) avatar.getLayoutParams()).width == 40 &&
+                    avatar.getScaleType() == ImageView.ScaleType.CENTER_CROP,
+                    "40dp avatar clips to the circular drawable outline");
+            TextView name = (TextView) row.getChildAt(1);
+            check(((LinearLayout.LayoutParams) name.getLayoutParams()).width == -2 && name.getMaxWidth() == 152,
+                    "Short names wrap for group centering while long names use available width");
+            String longName = "好友".repeat(80);
+            FriendDirectDialog constrained = new FriendDirectDialog(tree.activity, 32,
+                    List.of(new FriendDirectQuery.Entry("friend-long", longName)), () -> true, () -> Unit.INSTANCE,
+                    ignored -> Unit.INSTANCE, ignored -> Unit.INSTANCE, ignored -> Unit.INSTANCE);
+            ListView constrainedList = list(constrained);
+            constrainedList.layout(0, 0, 220, rowHeight * 5);
+            BaseAdapter constrainedAdapter = (BaseAdapter) constrainedList.getAdapter();
+            LinearLayout longRow = (LinearLayout) constrainedAdapter.getView(0, null, constrainedList);
+            TextView longLabel = (TextView) longRow.getChildAt(1);
+            check(longLabel.getText().toString().equals(longName) && longLabel.getMaxWidth() == 152 &&
+                    ((LinearLayout.LayoutParams) longLabel.getLayoutParams()).width == -2,
+                    "Long nickname keeps its value but is bounded and ellipsized by Android layout");
+            mainThread(constrained::close);
             mainThread(() -> { for (int i = 0; i < 5; i++) adapter.getView(i, null, list); });
             await(tree, () -> field(session.owner(), "work") == null, "Avatar misses finish on managed worker");
             mainThread(() -> list.performItemClick(null, 0, 0));
@@ -392,7 +425,15 @@ public final class FriendDirectRuntimeChecks {
         mainThread(() -> {
             View recycled = null;
             for (int i = 0; i < 9; i++) {
-                recycled = imageAdapter.getView(i, recycled, list(images)); Bitmap image = new Bitmap(96, 96, 0); produced.add(image); images.avatar("friend" + i, image);
+                View previous = recycled;
+                recycled = imageAdapter.getView(i, recycled, list(images));
+                if (previous != null) check(recycled == previous, "ListView reuses the full outlined member row");
+                LinearLayout boundRow = (LinearLayout) recycled;
+                check(boundRow.getGravity() == Gravity.CENTER && boundRow.getBackground() instanceof android.graphics.drawable.RippleDrawable &&
+                        ((ImageView) boundRow.getChildAt(0)).getClipToOutline() &&
+                        ("昵称" + i).equals(boundRow.getContentDescription()),
+                        "Rebinding preserves centered row/card/circular avatar and updates the tapped member identity");
+                Bitmap image = new Bitmap(96, 96, 0); produced.add(image); images.avatar("friend" + i, image);
             }
         });
         check(((Map<?, ?>) field(images, "images")).size() == 8 && produced.get(0).isRecycled(), "Ninth avatar evicts and recycles oldest within eight-image cap");

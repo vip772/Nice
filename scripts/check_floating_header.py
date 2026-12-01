@@ -22,13 +22,14 @@ parser.add_argument('--sdk', type=Path, required=True)
 parser.add_argument('--work', type=Path)
 parser.add_argument('--decoded', type=Path, default=Path('/sdcard/Download/wechat8078_decoded'))
 parser.add_argument('--header-source', type=Path, help='Explicit old production source for a negative control')
-parser.add_argument('--case', choices=('all', 'theme', 'unread', 'shadow', 'native-fill', 'frame', 'header-shadow'), default='all')
+parser.add_argument('--case', choices=('all', 'theme', 'unread', 'shadow', 'native-fill', 'frame', 'header-shadow', 'announcement'), default='all')
 args = parser.parse_args()
 assert (args.sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file()
 
 # Independently verify the retained native layout contract used by this behavior fixture.
 android = '{http://schemas.android.com/apk/res/android}'
 resource_hashes = {}
+announcement_resources = {}
 for name in ('ss', 'bb', 'ba', 'bl'):
     path = args.decoded / 'res/layout' / (name + '.xml')
     node = ET.fromstring(path.read_bytes())
@@ -49,9 +50,22 @@ for name in ('ss', 'bb', 'ba', 'bl'):
             assert any(v.get(android + 'id') == '@id/a4p' for v in up)
             count = next(v for v in up if v.get(android + 'id') == '@id/osp')
             assert count.tag == 'TextView' and count.get(android + 'visibility') == 'gone'
+for name in ('xq', 'xr'):
+    path = args.decoded / 'res/layout' / (name + '.xml')
+    node = ET.fromstring(path.read_bytes())
+    announcement_resources[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert node.tag == 'LinearLayout' and node.get(android + 'id') == '@id/bkd'
+    assert node.get(android + 'background') == ('@color/a07' if name == 'xq' else '@drawable/bce')
+    icon = next((view for view in node.iter() if view.get(android + 'id') == '@id/ln'), None)
+    text = next((view for view in node.iter() if view.get(android + 'id') == '@id/ll'), None)
+    assert icon is not None and icon.get(android + 'src') == '@raw/icons_filled_notify'
+    assert text is not None and text.tag == 'TextView'
+    assert icon is not node and text is not node
+resource_hashes.update({'announcement_' + name: value for name, value in announcement_resources.items()})
 public_path = args.decoded / 'res/values/public.xml'
 public = ET.fromstring(public_path.read_bytes())
-for name, value in (('osp', 0x7f0a6ec8), ('actionbar_up_indicator', 0x7f0a0158), ('a4p', 0x7f0a05f7)):
+for name, value in (('osp', 0x7f0a6ec8), ('actionbar_up_indicator', 0x7f0a0158), ('a4p', 0x7f0a05f7),
+                    ('bkd', 0x7f0a0f6a), ('ln', 0x7f0a021c), ('ll', 0x7f0a021a)):
     assert int(next(v for v in public if v.get('type') == 'id' and v.get('name') == name).get('id'), 16) == value
 resource_hashes['public'] = hashlib.sha256(public_path.read_bytes()).hexdigest()
 
@@ -64,6 +78,9 @@ for node in ast.parse(source.read_text()).body:
 ns = {'__file__': str(source)}
 exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), ns)
 fixtures, libs, deps = extend(ns['fixtures']), ns['libs'], ns['deps']
+# Recycler ancestry uses this real Android interface method; the shared double is minimal.
+fixtures['android/view/ViewParent.java'] = fixtures['android/view/ViewParent.java'].replace(
+    'public interface ViewParent {', 'public interface ViewParent {ViewParent getParent();')
 # The shared installer suite never executes the separated renderer; provide its
 # Android value-object/drawing boundaries locally, without faking production logic.
 fixtures['android/graphics/RectF.java'] = '''package android.graphics;public class RectF {public float left,top,right,bottom;public RectF(){}public RectF(float l,float t,float r,float b){set(l,t,r,b);}public boolean isEmpty(){return left>=right||top>=bottom;}public void set(float l,float t,float r,float b){left=l;top=t;right=r;bottom=b;}public void set(RectF r){set(r.left,r.top,r.right,r.bottom);}public void setEmpty(){set(0,0,0,0);}public void offset(float x,float y){left+=x;right+=x;top+=y;bottom+=y;}public float width(){return right-left;}public float height(){return bottom-top;}public float centerX(){return (left+right)/2;}public void union(RectF r){if(r.isEmpty())return;if(isEmpty()){set(r);return;}left=Math.min(left,r.left);top=Math.min(top,r.top);right=Math.max(right,r.right);bottom=Math.max(bottom,r.bottom);}}'''

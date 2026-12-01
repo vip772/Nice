@@ -104,6 +104,10 @@ internal class FloatingChatHeader(
         private const val TALK_ROOM_POPUP_NAV_CLASS = "com.tencent.mm.ui.base.TalkRoomPopupNav"
         private const val TIPS_BAR_GROUP_CLASS = "com.tencent.mm.ui.tipsbar.ChatTipsBarGroup"
         private const val MAX_DYNAMIC_ADAPTER_TARGETS = 32
+        // 3180 xq/xr: announcement shell, yellow notify icon and its native text.
+        private const val ANNOUNCEMENT_CARD_ID = 0x7f0a0f6a
+        private const val ANNOUNCEMENT_ICON_ID = 0x7f0a021c
+        private const val ANNOUNCEMENT_TEXT_ID = 0x7f0a021a
         // 3180 ba.xml: unread-count TextView inside actionbar_up_indicator, beside a4p.
         private const val BACK_UNREAD_COUNT_ID = 0x7f0a6ec8
     }
@@ -268,10 +272,12 @@ internal class FloatingChatHeader(
     /** 提示条组的动画轮廓: 高度跟随展开/折叠进度, 阴影和行裁剪共用。 */
     private inner class TipsBarCardOutline : ViewOutlineProvider() {
         var height: Int = 0
+        var exteriorShadow = false
 
         override fun getOutline(view: View, outline: Outline) {
             val r = view.resources.displayMetrics.density * cornerRadiusDp
             outline.setRoundRect(0, 0, view.width, height.coerceAtLeast(1), r)
+            if (exteriorShadow) outline.alpha = 0f
         }
     }
 
@@ -362,8 +368,8 @@ internal class FloatingChatHeader(
 
     private data class HeaderStyle(val cornerRadiusDp: Int, val elevationDp: Int, val exteriorShadow: Boolean = false)
 
-    /** One visual slot per layout, shared by integrated and separated chrome, including retirement debt. */
-    private class HeaderVisualSlot(layout: View, header: View, val shadow: FloatingFooterShadow?) {
+    /** Header and transparent announcement visuals share 32 slots, including retirement debt. */
+    private class HeaderVisualSlot(layout: View, header: View, val shadow: FloatingFooterShadow?, val notice: Boolean) {
         val layout = WeakReference(layout)
         val header = WeakReference(header)
         var host = WeakReference<ViewGroup>(null)
@@ -393,27 +399,38 @@ internal class FloatingChatHeader(
             }
             check(layer?.parent == null) { "Floating header decoration removal incomplete" }
         }
+        if (slot.notice && restoreVisuals && activeOnMain()) slot.header.get()?.let { card ->
+            val provider = card.outlineProvider
+            if (provider is TipsBarCardOutline) {
+                provider.exteriorShadow = false
+                tipsBarStyles.remove(card)
+                card.invalidateOutline()
+            } else if (provider === cardOutlines[card]) applyCardOutline(card, false)
+        }
         headerVisualSlots.remove(slot)
     }
 
-    private fun retireHeaderVisual(layout: View) {
-        headerVisualSlots.filter { it.layout.get() === layout }.forEach { retireHeaderVisual(it) }
+    private fun retireHeaderVisual(layout: View, includeNotices: Boolean = false) {
+        headerVisualSlots.filter { it.layout.get() === layout && (includeNotices || !it.notice) }
+            .forEach { retireHeaderVisual(it) }
     }
 
-    private fun reserveHeaderVisual(layout: View, header: View, host: ViewGroup?, integrated: Boolean): HeaderVisualSlot {
+    private fun reserveHeaderVisual(layout: View, header: View, host: ViewGroup?, integrated: Boolean,
+                                    notice: Boolean = false): HeaderVisualSlot {
         headerVisualSlots.toList().forEach { slot ->
             if (slot.retiring || slot.layout.get() == null || slot.header.get() == null ||
                 slot.layout.get()?.isAttachedToWindow == false || slot.header.get()?.isAttachedToWindow == false) {
                 retireHeaderVisual(slot)
             }
         }
-        headerVisualSlots.firstOrNull { it.layout.get() === layout }?.let { slot ->
-            if (slot.header.get() === header && (slot.shadow != null) == integrated &&
+        headerVisualSlots.firstOrNull { it.notice == notice &&
+            (if (notice) it.header.get() === header else it.layout.get() === layout) }?.let { slot ->
+            if (slot.header.get() === header && slot.layout.get() === layout && (slot.shadow != null) == integrated &&
                 (!integrated || slot.host.get() === host)) return slot
             retireHeaderVisual(slot)
         }
         check(headerVisualSlots.size < 32) { "Floating header visual capacity exceeded" }
-        return HeaderVisualSlot(layout, header, if (integrated) FloatingFooterShadow() else null).also {
+        return HeaderVisualSlot(layout, header, if (integrated) FloatingFooterShadow() else null, notice).also {
             it.host = WeakReference(host)
             headerVisualSlots.add(it) // Account before any native overlay/add can partially apply.
         }
@@ -824,8 +841,8 @@ internal class FloatingChatHeader(
             }
 
             override fun onViewDetachedFromWindow(v: View) {
-                headerVisualSlots.firstOrNull { it.layout.get() === tracker.layout &&
-                    (it.header.get() === v || it.host.get() === v) }?.let { retireHeaderVisual(it) }
+                headerVisualSlots.filter { it.layout.get() === tracker.layout &&
+                    (it.header.get() === v || it.host.get() === v) }.forEach { retireHeaderVisual(it) }
                 unobserveTrackedView(tracker, v)
                 if (v === tracker.layout) {
                     disposeTracker(tracker.layout)
@@ -894,6 +911,14 @@ internal class FloatingChatHeader(
     }
 
     private fun runReconciliation(layout: View, flags: Int) {
+        // Existing layout/Tips events also retire a hidden or replaced announcement.
+        headerVisualSlots.filter { slot ->
+            if (!slot.notice || slot.layout.get() !== layout) false else {
+                val card = slot.header.get()
+                slot.retiring || card == null || !card.isAttachedToWindow || !card.isShown ||
+                    card.parent !== slot.host.get() || !announcementTransparent(card)
+            }
+        }.forEach { retireHeaderVisual(it) }
         val covered = if (flags and RECONCILE_LAYOUT != 0) applyIfReady(layout) else 0
         if (flags and RECONCILE_TIPS != 0 && covered and RECONCILE_TIPS == 0) reconcileTips(layout)
         if (flags and RECONCILE_QUICK_SELECT != 0 && covered and RECONCILE_QUICK_SELECT == 0) {
@@ -1100,12 +1125,16 @@ internal class FloatingChatHeader(
 
     /** 圆角 / 裁剪 / 阴影 / 暗色浮层, 与悬浮输入框同一套绘制属性; 标题栏和标题区挂件共用。 */
     private fun applyCardStyle(view: View, exteriorShadow: Boolean = false, headerSurface: Boolean = false) {
-        val style = HeaderStyle(cornerRadiusDp, elevationDp, exteriorShadow)
-        val expectedElevation = elevationDp * view.resources.displayMetrics.density
         if (headerSurface) visuals.applyIntegratedHeaderSurface(view, cornerRadiusDp,
             com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(view))
         else visuals.applyIntegratedSurface(view, cornerRadiusDp,
             com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(view))
+        applyCardOutline(view, exteriorShadow)
+    }
+
+    private fun applyCardOutline(view: View, exteriorShadow: Boolean) {
+        val style = HeaderStyle(cornerRadiusDp, elevationDp, exteriorShadow)
+        val expectedElevation = elevationDp * view.resources.displayMetrics.density
         var provider = cardOutlines[view]
         if (provider == null || headerStyles[view] != style) {
             val radius = cornerRadiusDp
@@ -1146,7 +1175,7 @@ internal class FloatingChatHeader(
             }
             FloatingChromeFill.publish(fillOwner, layout, visuals.displayedFill(header))
         } else {
-            headerVisualSlots.firstOrNull { it.layout.get() === layout && it.shadow != null }
+            headerVisualSlots.firstOrNull { !it.notice && it.layout.get() === layout && it.shadow != null }
                 ?.let { retireHeaderVisual(it) }
             applySeparatedHeaderStyle(layout, header)
         }
@@ -1689,18 +1718,97 @@ internal class FloatingChatHeader(
      * 展开时镜像 hyi 的 outline、折叠时由动画驱动, 阴影实时跟随卡片而不是框住整张
      * 全高卡; 稳态时高度 = 组高 (真实卡片高)。elevation 用用户设置的固定值。
      */
+    private fun View.isGroupAnnouncement(): Boolean = id == ANNOUNCEMENT_CARD_ID && this is LinearLayout &&
+        findViewById<View>(ANNOUNCEMENT_ICON_ID) is ImageView &&
+        findViewById<View>(ANNOUNCEMENT_TEXT_ID) is TextView
+
+    /** Verified xq/xr shell, either a direct widget or one native Tips recycler row. */
+    private fun announcementBody(card: View): View? {
+        if (card.isGroupAnnouncement()) return card
+        val children = if (card.javaClass.name == TIPS_BAR_GROUP_CLASS) tipsBarRecycler(card) as? ViewGroup
+            else card as? LinearLayout
+        if (children != null) for (index in 0 until children.childCount) {
+            val row = children.getChildAt(index)
+            if (row.isGroupAnnouncement()) return row
+        }
+        return null
+    }
+
+    private fun announcementTransparent(card: View): Boolean = announcementBody(card)?.let { body ->
+        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(card) ||
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(body)
+    } == true
+
+    private fun reserveAnnouncementVisual(layout: View, card: View): HeaderVisualSlot? {
+        val host = card.parent as? ViewGroup ?: return null
+        if (!card.isAttachedToWindow || !card.isShown) return null
+        return reserveHeaderVisual(layout, card, host, true, notice = true)
+    }
+
+    private fun applyAnnouncementCardStyle(layout: View, card: View): Boolean {
+        val body = announcementBody(card)
+        if (body == null) { applyCardStyle(card); return false }
+        val transparent = announcementTransparent(card)
+        if (transparent) reserveAnnouncementVisual(layout, card)
+        if (body !== card && !transparent) applyCardStyle(card)
+        else {
+            if (body !== card) visuals.applyAnnouncementSurface(card, cornerRadiusDp, true)
+            applyCardOutline(card, transparent)
+        }
+        visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent)
+        layoutTrackers[layout]?.let { tracker ->
+            observeTrackedView(tracker, card, RECONCILE_LAYOUT, background = true)
+            if (body !== card) observeTrackedView(tracker, body, RECONCILE_LAYOUT, background = true)
+        }
+        return transparent
+    }
+
+    private fun updateAnnouncementShadow(layout: View, card: View, transparent: Boolean, height: Int) {
+        val previous = headerVisualSlots.firstOrNull { it.notice && it.header.get() === card }
+        val host = card.parent as? ViewGroup
+        if (!transparent || host == null || !card.isAttachedToWindow || !card.isShown) {
+            if (previous != null) retireHeaderVisual(previous)
+            return
+        }
+        val slot = previous?.takeIf { !it.retiring && it.layout.get() === layout && it.host.get() === host }
+            ?: reserveHeaderVisual(layout, card, host, true, notice = true)
+        try {
+            val density = card.resources.displayMetrics.density
+            slot.shadow!!.update(card, host, cornerRadiusDp * density, elevationDp * density, height)
+        } catch (failure: Throwable) {
+            slot.retiring = true
+            slot.shadow!!.hide()
+            throw failure
+        }
+    }
+
     private fun applyTipsBarCardStyle(group: View) {
-        val style = HeaderStyle(cornerRadiusDp, elevationDp)
-        visuals.applyDarkSurface(group, cornerRadiusDp)
+        val transparent = announcementTransparent(group)
+        val style = HeaderStyle(cornerRadiusDp, elevationDp, transparent)
+        val body = announcementBody(group)
+        val layout = ownerLayoutForTipsGroup(group)
+        if (transparent && layout != null) reserveAnnouncementVisual(layout, group)
+        if (body != null) {
+            visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent)
+            ownerLayoutForTipsGroup(group)?.let { layout -> layoutTrackers[layout]?.let { tracker ->
+                observeTrackedView(tracker, group, RECONCILE_TIPS, background = true)
+                observeTrackedView(tracker, body, RECONCILE_TIPS, background = true)
+            } }
+        }
+        if (transparent) visuals.applyAnnouncementSurface(group, cornerRadiusDp, true)
+        else visuals.applyDarkSurface(group, cornerRadiusDp)
         val provider = group.outlineProvider as? TipsBarCardOutline
         val elevation = elevationDp * group.resources.displayMetrics.density
         if (tipsBarStyles[group] != style || provider == null || !group.clipToOutline || group.elevation != elevation) {
             mutations.mutate(group) {
-                if (provider == null) group.outlineProvider = TipsBarCardOutline().also {
+                val outline = provider ?: TipsBarCardOutline().also {
                     it.height = tipsBarCardOutlineHeights[group] ?: group.height
+                    group.outlineProvider = it
                 }
+                outline.exteriorShadow = transparent
                 group.clipToOutline = true
                 group.elevation = elevation
+                group.invalidateOutline()
             }
             tipsBarStyles[group] = style
         }
@@ -1779,11 +1887,12 @@ internal class FloatingChatHeader(
             val child = group.getChildAt(i)
             if (child === host || child.isGone) continue
             if (child is ViewStub) continue
-            applyCardStyle(child)
+            val transparent = applyAnnouncementCardStyle(layout, child)
             val lp = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
             val topPx = if (firstVisible) baseOffsetPx else gapPx
             firstVisible = false
             setMargins(child, sidePx, topPx, sidePx)
+            updateAnnouncementShadow(layout, child, transparent, child.height)
         }
     }
 
@@ -1841,11 +1950,13 @@ internal class FloatingChatHeader(
                 pinnedTipsApplied = applyPinnedTipsBarLayout(child) || pinnedTipsApplied
             }
             if (!isHeaderZoneOverlay(child, hostGroup)) continue
-            if (!isTipsGroup) applyCardStyle(child)
+            val transparent = if (isTipsGroup) announcementTransparent(child)
+                else applyAnnouncementCardStyle(layout, child)
             val lp = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
             val topPx = (nextTopPx - hostTopPx).coerceAtLeast(0)
             setMargins(child, sidePx, topPx, sidePx)
             val cardHeight = if (isTipsGroup) effectiveTipsBarHeight(child) else child.height
+            updateAnnouncementShadow(layout, child, transparent, cardHeight)
             if (isTipsGroup) tipsBarEffectiveHeights[child] = cardHeight
             nextTopPx += cardHeight + gapPx
             bottomPx = nextTopPx - gapPx
@@ -1862,6 +1973,7 @@ internal class FloatingChatHeader(
             val topPx = (nextTopPx - parentTopPx).coerceAtLeast(0)
             setMargins(tracked, sidePx, topPx, sidePx)
             val cardHeight = effectiveTipsBarHeight(tracked)
+            updateAnnouncementShadow(layout, tracked, announcementTransparent(tracked), cardHeight)
             tipsBarEffectiveHeights[tracked] = cardHeight
             nextTopPx += cardHeight + gapPx
             bottomPx = nextTopPx - gapPx
@@ -2011,7 +2123,8 @@ internal class FloatingChatHeader(
             }
             return false
         }
-        visuals.applyDarkSurface(body, cornerRadiusDp)
+        if (announcementTransparent(group)) visuals.applyAnnouncementSurface(body, cornerRadiusDp, true)
+        else visuals.applyDarkSurface(body, cornerRadiusDp)
         // 早退 2: 找不到内容列表 (MaxHeightWxRecyclerView), 保留原生布局。
         val recycler = tipsBarRecycler(group) ?: return false
         val expanded = tipsBarHandle(group)?.isVisible == true
@@ -2148,6 +2261,10 @@ internal class FloatingChatHeader(
         }
         provider.height = height
         group.invalidateOutline()
+        headerVisualSlots.firstOrNull { it.notice && it.header.get() === group }?.let { slot ->
+            val layout = slot.layout.get() ?: return@let
+            updateAnnouncementShadow(layout, group, provider.exteriorShadow, height)
+        }
     }
 
     private fun installPinnedAdapterHook(recycler: View) {
@@ -2839,7 +2956,7 @@ internal class FloatingChatHeader(
     private fun disposeTracker(layout: View) {
         FloatingGroupStatisticsBridge.beforeHeaderChange(layout)
         FloatingChromeFill.remove(fillOwner, layout)
-        retireHeaderVisual(layout)
+        retireHeaderVisual(layout, includeNotices = true)
         removeSeparatedHeader(layout)
         statusBarPreDraws[layout]?.let { listener ->
             val observer = statusBarObservers[layout]?.get()

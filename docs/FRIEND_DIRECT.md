@@ -10,7 +10,7 @@
 
 独立功能 ID 为 `friend_direct`，配置键 `friend_direct.enabled` 为默认 false 的 Boolean，使用 `INCLUDE` 备份。旧配置恢复时补默认关闭。搜索及已开启目录使用独立路由 `floating-extension/group-statistics/friend-direct`，映射到原统计设置页；好友身份、名单、头像、账号及数据库引用不写入配置或备份。
 
-设置使用现有 Nice Material3 开关。微信内列表沿用 Nice 原生主题桥、语义配色与 Ripple，显示前设置居中和窗口尺寸；runtime 不引入 Compose。ListView 回收行，保留最多三个 32 行文本页及八张 96×96 头像。头像仅按可见行在受管理工作线程读取、下载和采样，失败显示占位，重新打开可重试。没有定时刷新或预先读取全部好友。
+设置使用现有 Nice Material3 开关。微信内列表沿用 Nice 原生主题桥、语义配色与 Ripple，显示前设置居中和窗口尺寸；runtime 不引入 Compose。每位好友使用独立圆角描边条目，条目之间留有间距；头像圆形裁剪，与昵称横向排列并在条目内整体居中，长昵称单行省略，整行保留私聊点击。ListView 回收行，保留最多三个 32 行文本页及八张 96×96 头像。头像仅按可见行在受管理工作线程读取、下载和采样，失败显示占位，重新打开可重试。没有定时刷新或预先读取全部好友。
 
 统计的悬浮行在 ViewOverlay，好友直达通过自己持有的 decor 子 View 接收精确统计矩形内触摸。它不替换微信标题、消息行或统计的原生 listener；移出矩形、超过系统 touch slop、多指、CANCEL 均取消本次点击。矩形外继续交给原有触摸分发。
 

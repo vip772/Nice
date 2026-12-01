@@ -1,0 +1,1 @@
+python3 scripts/check_friend_direct_runtime.py --sdk /tmp/nice-friend-direct-136-final-sdk --work /tmp/nice-friend-direct-136-friend-style-20261201-r2

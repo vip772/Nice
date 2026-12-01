@@ -1,0 +1,12 @@
+{
+  "sdk": "/tmp/nice-friend-direct-136-final-sdk",
+  "android_jar": "/usr/lib/android-sdk/platforms/android-36/android.jar",
+  "api102_jar": "/tmp/nice-stage2/api102.jar",
+  "kotlin_lib_directory": "/tmp/pl-kotlin-libs/*.jar (Python glob iteration order; no sorting)",
+  "kotlin_compiler_embeddable": "/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar",
+  "kotlin_stdlib_compile_dependency": "/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+  "dexmaker": "/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar",
+  "dexkit": "/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar",
+  "test_json_jar": "/tmp/join-json-20240303.jar",
+  "final_stage": "Kotlin and Java selected floating/frienddirect production compile; generated Android/3180 doubles; test compile; FriendDirectRuntimeChecks run. No full four-module SDK build, Gradle, APK, device, or CI."
+}

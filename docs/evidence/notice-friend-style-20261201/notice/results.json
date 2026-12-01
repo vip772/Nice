@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01",
+  "scope": "Announcement-only implementation and full floating-header behavioral regression",
+  "baseline_commit": "8c155223580112c1f6e41b4ad9673e21436e9885",
+  "production_sha256": {
+    "FloatingChatHeader.kt": "810a3eb778bd001c372413679e271a0af2ec556450749229dac4ca5a2902abb7",
+    "HeaderVisuals.kt": "f5744cf2a562f7544935ad7df6a373ee6000bc4afdb4de7224011ca755c18c63"
+  },
+  "final_all": {
+    "command": [
+      "python3",
+      "scripts/check_floating_header.py",
+      "--sdk",
+      "/tmp/nice-friend-direct-136-final-sdk",
+      "--work",
+      "/tmp/nice-notice-header-all-final-20261201a",
+      "--case",
+      "all"
+    ],
+    "exit": 0,
+    "behavioral_pass_lines": 22,
+    "total_pass_lines_including_summary": 23,
+    "source_inputs": 145,
+    "native_resource_inputs": 7,
+    "sources_unchanged_during_test": true,
+    "sources_still_match_at_evidence_capture": true,
+    "manifest": "final-input-sha256.json",
+    "log": "final-all.log"
+  },
+  "old_behavior_control": {
+    "command": [
+      "python3",
+      "scripts/check_floating_header.py",
+      "--sdk",
+      "/tmp/nice-friend-direct-136-final-sdk",
+      "--work",
+      "/tmp/nice-notice-header-original-20261201a",
+      "--case",
+      "announcement",
+      "--header-source",
+      "/tmp/nice-notice-header-control-8c155223.kt"
+    ],
+    "exit": 1,
+    "expected": true,
+    "old_header_sha256": "570169bb566be8497c14ffc6389fda6d37f4fa1a08d7dd655b44f2396893eaa6",
+    "assertion": "Transparent verified announcement suppresses the native Tips-group platform shadow",
+    "assertion_precedes_new_helper_or_field_access": true,
+    "no_missing_method_failure": true,
+    "log": "old-control.log"
+  },
+  "initial_fixture_failure": {
+    "exit": 1,
+    "cause": "JVM ViewParent double omitted real Android getParent() signature; production K2/javac had passed",
+    "log": "initial-fixture-failure.log",
+    "interface_repair_same_compiled_production_replay_exit": 0,
+    "replay_log": "interface-repair-replay.log",
+    "final_all_uses_fresh_platform_and_production_output": true
+  },
+  "environment_boundary": "Focused script uses real Android 36/API102 signatures plus the supplied final SDK production output; host drawing bodies are JVM doubles. Parent-owned SDK37 compilation is separate evidence.",
+  "not_run": [
+    "Gradle/APK",
+    "phone operations",
+    "CI queries",
+    "ART/R8",
+    "device pixel/touch/navigation acceptance",
+    "long-duration performance"
+  ],
+  "git_delivery": "Parent-owned; no staging, commit, push or remote access performed by this agent"
+}
