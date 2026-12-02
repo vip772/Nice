@@ -94,9 +94,9 @@ public final class FriendDirectSettingChecks {
                         + FloatingGroupStatisticsSettings.FRIEND_DIRECT_UI_BYTES,
                 "The serial SQL/avatar worker and bounded UI have distinct accounted claims");
         check(budget.cacheEntries() == 2 && budget.taskSlots() == 1 && budget.capabilityLeases() == 1
-                && budget.handles() == 2 && budget.ownedHandles() == 2
+                && budget.handles() == 5 && budget.ownedHandles() == 5 && definition.resourceLimit() == 7
                 && budget.modifyingTargets() == 0 && budget.afterTargets() == 0,
-                "The independent owner, directory lease and serial worker fit the declared budget");
+                "Directory, runtime, reply/video senders and video main queue share one serial worker and seven scope slots");
         var previousPlan = new FeatureResourcePlan(FeatureDefinitions.all().stream()
                 .filter(item -> !item.id().equals(definition.id())).toList());
         check(plan.total(FeatureBudget::cacheBytes) - previousPlan.total(FeatureBudget::cacheBytes)

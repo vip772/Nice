@@ -24,7 +24,7 @@ import java.util.LinkedHashMap
 import java.util.WeakHashMap
 
 /** A recycled five-row viewport. At most three 32-row text pages and eight 96px avatars are retained. */
-internal class FriendDirectDialog(
+internal class FriendDirectDialog @JvmOverloads constructor(
     private val activity: Activity,
     total: Int,
     first: List<FriendDirectQuery.Entry>,
@@ -33,9 +33,10 @@ internal class FriendDirectDialog(
     private val requestPage: (Int) -> Unit,
     private val requestAvatar: (String) -> Unit,
     private val selected: (String) -> Unit,
+    private val quickReply: (FriendDirectQuery.Entry) -> Unit = {},
 ) : AutoCloseable {
-    private class Holder(val row: LinearLayout, val avatar: ImageView, val name: TextView) {
-        var id = ""
+    private class Holder(val row: LinearLayout, val avatar: ImageView, val name: TextView, val reply: TextView) {
+        var entry: FriendDirectQuery.Entry? = null
     }
     private val pages = LinkedHashMap<Int, List<FriendDirectQuery.Entry>>(4, .75f, true)
     private val images = LinkedHashMap<String, Bitmap>(9, .75f, true)
@@ -56,14 +57,13 @@ internal class FriendDirectDialog(
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val holder = convertView?.tag as? Holder ?: holder()
             val entry = getItem(position)
-            holder.id = entry?.id().orEmpty()
+            holder.entry = entry
             val page = position / PAGE_SIZE
             holder.name.text = entry?.name() ?: if (page in failedPages) "加载失败，请重新打开" else "正在加载…"
-            val listWidth = parent.width.takeIf { it > 0 } ?:
-                (minOf(activity.resources.displayMetrics.widthPixels, dp(560)) - dp(40))
-            holder.name.maxWidth = (listWidth -
-                (dp(ROW_HORIZONTAL_PADDING) * 2 + dp(AVATAR_SIZE) + dp(AVATAR_GAP))).coerceAtLeast(0)
             holder.row.contentDescription = entry?.name()
+            holder.reply.isEnabled = entry != null
+            holder.reply.visibility = if (entry != null) View.VISIBLE else View.INVISIBLE
+            holder.reply.contentDescription = entry?.let { "快捷回复 ${it.name()}" }
             holder.avatar.setImageDrawable(null)
             targets.remove(holder.avatar)
             if (entry == null) {
@@ -175,7 +175,7 @@ internal class FriendDirectDialog(
     private fun holder(): Holder {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
             setPadding(dp(ROW_HORIZONTAL_PADDING), 0, dp(ROW_HORIZONTAL_PADDING), 0)
             layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(ROW_HEIGHT - ROW_GAP))
             val outline = MonetUiTheme.color(activity, Role.OUTLINE, Theme.mutedColor(activity))
@@ -193,9 +193,21 @@ internal class FriendDirectDialog(
         val name = Theme.text(activity, "", 16f, Theme.foreground(activity), false).apply {
             setSingleLine(true)
             ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
         }
-        row.addView(name, LinearLayout.LayoutParams(-2, -2))
-        return Holder(row, image, name).also { row.tag = it }
+        row.addView(name, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(ROW_HORIZONTAL_PADDING) })
+        val reply = Theme.pill(activity, "快捷回复", Theme.accent(activity)).apply {
+            isFocusable = false
+            setSingleLine(true)
+        }
+        row.addView(reply, LinearLayout.LayoutParams(-2, dp(48)))
+        return Holder(row, image, name, reply).also { holder ->
+            row.tag = holder
+            reply.setOnClickListener {
+                val entry = holder.entry
+                if (entry != null && canUse()) quickReply(entry)
+            }
+        }
     }
     private fun canUse() = !closed && !activity.isFinishing && !activity.isDestroyed && usable()
     private fun clearImages() {

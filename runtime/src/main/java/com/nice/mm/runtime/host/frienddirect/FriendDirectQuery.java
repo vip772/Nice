@@ -31,8 +31,8 @@ public final class FriendDirectQuery {
             + "(SELECT COUNT(*) FROM rcontact r WHERE " + FRIEND + ") END FROM target g";
     private static final String PAGE = TARGET
             + "SELECT id,name FROM (SELECT substr(r.username,1,513) AS id,"
-            + "substr(CASE WHEN COALESCE(r.nickname,'')<>'' THEN r.nickname "
-            + "WHEN COALESCE(r.conRemark,'')<>'' THEN r.conRemark ELSE r.username END,1,257) AS name "
+            + "substr(CASE WHEN COALESCE(r.conRemark,'')<>'' THEN r.conRemark "
+            + "WHEN COALESCE(r.nickname,'')<>'' THEN r.nickname ELSE r.username END,1,257) AS name "
             + "FROM target g CROSS JOIN rcontact r WHERE g.members IS NOT NULL AND " + FRIEND
             + " ORDER BY r.username LIMIT " + (PAGE_SIZE + 1) + " OFFSET ?) "
             + "UNION ALL SELECT NULL,NULL WHERE NOT EXISTS (SELECT 1 FROM target WHERE members IS NOT NULL)";

@@ -11,6 +11,11 @@ import java.io.FileOutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /** 3180 video preparation on the shared worker and owned main completion. */
 public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.DeferredCleanup {
@@ -20,20 +25,40 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
     private final String cleanupId = "video:" + IDS.incrementAndGet();
     private final java.util.Set<Record> records = new java.util.HashSet<>();
     private boolean closed, cleanupQueued;
+    private int activeCalls, activeCallbacks;
     private com.nice.mm.core.lifecycle.TaskOwner cleanupOwner;
+
     private static final class Record {
         final AutoCloseable permit;
+        final BooleanSupplier currentOperation;
+        final boolean checked;
+        final CountDownLatch nativeFinished = new CountDownLatch(1);
+        final AtomicBoolean settled = new AtomicBoolean();
+        volatile boolean nativeAttempted;
         String name;
         boolean busy = true;
         boolean failed;
-        Record(AutoCloseable permit) { this.permit = permit; }
+        Record(AutoCloseable permit, BooleanSupplier currentOperation, boolean checked) {
+            this.permit = permit;
+            this.currentOperation = currentOperation;
+            this.checked = checked;
+        }
+        void settle(boolean attempted) {
+            if (settled.compareAndSet(false, true)) {
+                nativeAttempted = attempted;
+                nativeFinished.countDown();
+            }
+        }
     }
+
     private final FeatureContext owner;
     private final Context application;
     private final PaymentComponentQueue main;
     private final Constructor<?> constructor;
-    private final Method prepare, complete, remove, clearHandler;
+    private final Method prepare, complete, remove, clearHandler, lookup, recordTalker;
     private final Field context, duration, source, thumbnail, talker, scene, compress, remux, handler;
+    private final Field recordFileName, recordMessageId;
+
     public PaymentVideoSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
         if (version != 3180L) throw new IllegalArgumentException("Payment video version unsupported");
@@ -44,8 +69,17 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
         constructor = type.getDeclaredConstructor();
         prepare = type.getDeclaredMethod("doInBackground", Object[].class);
         complete = type.getDeclaredMethod("onPostExecute", Object.class);
-        remove = Class.forName("s61.d3", false, loader).getDeclaredMethod("e", String.class);
-        remove.setAccessible(true);
+        Class<?> videoStore = Class.forName("s61.d3", false, loader);
+        Class<?> videoInfo = Class.forName("s61.v2", false, loader);
+        remove = videoStore.getDeclaredMethod("e", String.class);
+        lookup = videoStore.getDeclaredMethod("h", String.class);
+        recordTalker = videoInfo.getDeclaredMethod("i");
+        recordFileName = field(videoInfo, "a", String.class);
+        recordMessageId = field(videoInfo, "n", long.class);
+        if (!Modifier.isStatic(lookup.getModifiers()) || lookup.getReturnType() != videoInfo ||
+                Modifier.isStatic(recordTalker.getModifiers()) || recordTalker.getReturnType() != String.class)
+            throw new NoSuchMethodException("Payment video record signature");
+        remove.setAccessible(true); lookup.setAccessible(true); recordTalker.setAccessible(true);
         this.context = field(type, "b", Context.class);
         duration = field(type, "e", int.class);
         source = field(type, "f", String.class);
@@ -61,16 +95,54 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
         main = new PaymentComponentQueue(owner);
         owner.own(this);
     }
+
     private static Field field(Class<?> type, String name, Class<?> expected) throws Exception {
         Field field = type.getDeclaredField(name);
-        if (field.getType() != expected) throw new NoSuchFieldException("Payment video field signature");
+        if (field.getType() != expected || Modifier.isStatic(field.getModifiers()))
+            throw new NoSuchFieldException("Payment video field signature");
         field.setAccessible(true);
         return field;
     }
+
+    /** Existing payment consumers retain the asynchronous queue-acceptance contract. */
     public boolean send(String recipient, String path) throws Exception {
         HostEnvironment.requireWorker();
-        if (!owner.isActive() || recipient == null || recipient.isEmpty() || recipient.length() > 512
-                || path == null || path.isEmpty() || path.length() > 4096) return false;
+        synchronized (this) { activeCalls++; }
+        try { return sendCurrent(recipient, path, () -> true, false, ignored -> { }); }
+        finally { synchronized (this) { activeCalls--; } }
+    }
+
+    /**
+     * Checked reply path: keep the calling worker until the single managed native completion exits,
+     * then verify its new local video record on that same worker. True still denotes queue admission;
+     * only completion(true) proves a new local message row for this recipient, never server delivery.
+     */
+    public boolean send(String recipient, String path, BooleanSupplier currentOperation,
+                        Consumer<Boolean> completion) throws Exception {
+        if (completion == null) throw new IllegalArgumentException("Payment video completion");
+        AtomicBoolean delivered = new AtomicBoolean();
+        Consumer<Boolean> once = success -> {
+            if (delivered.compareAndSet(false, true)) {
+                try { completion.accept(success); }
+                catch (Throwable failure) { owner.reportCleanup(failure); }
+            }
+        };
+        synchronized (this) { activeCalls++; }
+        try {
+            HostEnvironment.requireWorker();
+            if (currentOperation == null) throw new IllegalArgumentException("Payment video operation guard");
+            return sendCurrent(recipient, path, currentOperation, true, once);
+        } finally {
+            // Every synchronous validation/prepare/queue failure and native decline has exited here.
+            once.accept(false);
+            synchronized (this) { activeCalls--; }
+        }
+    }
+
+    private boolean sendCurrent(String recipient, String path, BooleanSupplier currentOperation,
+                                boolean checked, Consumer<Boolean> completion) throws Exception {
+        if (!current(currentOperation) || recipient == null || recipient.isEmpty() || recipient.length() > 512 ||
+                path == null || path.isEmpty() || path.length() > 4096) return false;
         File file = new File(path);
         if (!file.isFile() || !file.canRead() || file.length() <= 0 || file.length() > 100L * 1024 * 1024) return false;
         File thumb = File.createTempFile("nice_payment_video_", ".jpg", application.getCacheDir());
@@ -92,103 +164,177 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
                 if (bitmap != null) bitmap.recycle();
                 retriever.release();
             }
-            if (!owner.isActive()) return false;
+            if (!current(currentOperation)) return false;
             Object task = constructor.newInstance();
             context.set(task, application); duration.setInt(task, seconds);
             source.set(task, file.getAbsolutePath()); thumbnail.set(task, thumb.getAbsolutePath());
             talker.set(task, recipient); scene.setInt(task, 0);
             compress.setBoolean(task, false); remux.setBoolean(task, false);
             // m/p/s are object fields in 3180: retain their native null defaults.
-            Record record = new Record(BUDGET.reserve(owner.id(), 1));
+            Record record = new Record(BUDGET.reserve(owner.id(), 1), currentOperation, checked);
             synchronized (this) {
                 if (closed || !owner.isActive()) { record.permit.close(); return false; }
                 records.add(record);
             }
-            boolean handedOff = false;
+            boolean queued = false;
             try {
                 Object result = HostReflection.invoke(prepare, task, (Object)new Object[0]);
                 if (!(result instanceof String name) || name.isEmpty()) return false;
+                // Native prepare returns a filename but does not insert that row. A collision must
+                // never count as our send or become an e(name) rollback target.
+                if (checked && HostReflection.invoke(lookup, null, name) != null) return false;
                 record.name = name;
+                if (!current(currentOperation)) return false;
                 synchronized (this) {
                     if (closed || !owner.isActive()) return false;
                     record.busy = false;
-                    boolean queued = main.post(() -> finish(record, task, result));
-                    handedOff = queued;
+                    queued = main.post(() -> finish(record, task, result));
                     if (!queued) record.busy = true;
-                    return queued;
                 }
+                if (queued && checked) awaitAndVerify(record, recipient, currentOperation, completion);
+                return queued;
             } finally {
-                if (!handedOff) {
+                if (!queued) {
                     rollback(record);
-                    synchronized (this) { record.busy = false; record.failed = true; }
-                    scheduleCleanup();
+                    synchronized (this) { record.busy = false; record.failed = records.contains(record); }
+                    if (record.failed) scheduleCleanup();
                 }
             }
         } finally {
-            if (thumb.exists() && !thumb.delete()) owner.report(new IllegalStateException("Payment video thumbnail cleanup failed"));
+            if (thumb.exists() && !thumb.delete())
+                owner.reportCleanup(new IllegalStateException("Payment video thumbnail cleanup failed"));
         }
     }
+
+    private boolean current(BooleanSupplier guard) {
+        synchronized (this) { if (closed) return false; }
+        return owner.isActive() && guard.getAsBoolean();
+    }
+
+    private void awaitAndVerify(Record record, String recipient, BooleanSupplier currentOperation,
+                                Consumer<Boolean> completion) {
+        boolean interrupted = false;
+        for (;;) {
+            try { record.nativeFinished.await(); break; }
+            catch (InterruptedException cancelled) { interrupted = true; }
+        }
+        boolean submitted = false;
+        try {
+            if (record.nativeAttempted) {
+                // All database work stays on the admitted caller's worker, after onPostExecute
+                // has actually left. Native d3.p's boolean is discarded by that void method.
+                Object info = HostReflection.invoke(lookup, null, record.name);
+                submitted = info != null && record.name.equals(recordFileName.get(info)) &&
+                        recipient.equals(HostReflection.invoke(recordTalker, info)) && recordMessageId.getLong(info) > 0;
+                // Native may have persisted the task even if its later UI/archive code threw.
+                // A mismatched or unreadable row must not become our e(name) rollback target.
+                release(record);
+            }
+            completion.accept(submitted && !interrupted && current(currentOperation));
+        } catch (Throwable failure) {
+            owner.reportCleanup(failure);
+            if (record.nativeAttempted) release(record);
+            completion.accept(false);
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
+    }
+
     private void finish(Record record, Object task, Object result) {
         synchronized (this) {
-            if (closed || !owner.isActive() || !records.contains(record)) return;
+            if (!records.contains(record) || record.settled.get()) return;
             record.busy = true;
+            activeCallbacks++;
         }
-        boolean sent = false;
-        try { HostReflection.invoke(complete, task, result); sent = true; }
-        catch (Exception failure) { owner.report(failure); }
+        boolean attempted = false, returned = false;
+        try {
+            // A dismissed/replaced operation can never cross the actual native send entry.
+            if (current(record.currentOperation)) {
+                attempted = true;
+                HostReflection.invoke(complete, task, result);
+                returned = true;
+            }
+        } catch (Throwable failure) { owner.reportCleanup(failure); }
         finally {
-            // Native c2 only finishes an Activity after 2s. This task uses application context.
             try { HostReflection.invoke(clearHandler, handler.get(task), (Object) null); }
-            catch (Exception failure) { owner.report(failure); }
-            if (sent) release(record);
-            synchronized (this) { record.busy = false; record.failed = !sent; }
-            if (!sent) scheduleCleanup();
+            catch (Throwable failure) { owner.reportCleanup(failure); }
+            if (record.checked && attempted) {
+                // The caller's worker owns verification and final release from this point onward.
+                record.settle(true);
+            } else if (returned) {
+                release(record);
+                record.settle(true);
+            } else {
+                synchronized (this) { record.busy = false; record.failed = true; }
+                scheduleCleanup();
+            }
+            synchronized (this) { activeCallbacks--; }
         }
     }
+
     private void release(Record record) {
-        synchronized (this) { records.remove(record); }
-        try { record.permit.close(); } catch (Exception failure) { owner.report(failure); }
+        boolean removed;
+        synchronized (this) { removed = records.remove(record); }
+        if (removed) try { record.permit.close(); }
+        catch (Exception failure) { owner.reportCleanup(failure); }
     }
+
     private void rollback(Record record) {
         try {
             if (record.name != null) HostReflection.invoke(remove, null, record.name);
             release(record);
-        } catch (Exception failure) { owner.report(failure); }
+        } catch (Exception failure) { owner.reportCleanup(failure); }
     }
+
     private void scheduleCleanup() {
+        java.util.List<Record> rejected = java.util.List.of();
+        RuntimeException enqueueFailure = null;
         synchronized (this) {
             if (cleanupQueued || records.stream().noneMatch(record -> !record.busy && (closed || record.failed))) return;
             cleanupQueued = true;
             try {
-                cleanupOwner = CLEANUP.open(cleanupId, 1, owner::report);
-                cleanupOwner.submit(() -> {
+                com.nice.mm.core.lifecycle.TaskOwner next = CLEANUP.open(cleanupId, 1, owner::reportCleanup);
+                cleanupOwner = next;
+                next.submit(() -> {
                     java.util.List<Record> snapshot = new java.util.ArrayList<>();
                     synchronized (this) {
                         for (Record record : records) if (!record.busy && (closed || record.failed)) {
-                            record.busy = true; snapshot.add(record);
+                            record.busy = true;
+                            snapshot.add(record);
                         }
                     }
-                    try {
-                        for (Record record : snapshot) {
-                            rollback(record);
-                            synchronized (this) { record.busy = false; }
-                        }
-                    } finally {
-                        synchronized (this) { cleanupQueued = false; cleanupOwner.close(); }
+                    for (Record record : snapshot) {
+                        rollback(record);
+                        synchronized (this) { record.busy = false; record.failed = records.contains(record); }
+                        // Main close can remove its queued callback. The native phase is declined
+                        // only after this preparation/rollback attempt has actually exited.
+                        record.settle(false);
                     }
+                }, () -> {
+                    next.close();
+                    synchronized (this) { cleanupQueued = false; }
                 });
             } catch (RuntimeException failure) {
                 cleanupQueued = false;
                 if (cleanupOwner != null) cleanupOwner.close();
-                owner.report(failure);
+                enqueueFailure = failure;
+                rejected = records.stream().filter(record -> !record.busy && (closed || record.failed)).toList();
             }
         }
+        if (enqueueFailure != null) {
+            owner.reportCleanup(enqueueFailure);
+            rejected.forEach(record -> record.settle(false));
+        }
     }
-    @Override public synchronized boolean cleanupComplete() { return records.isEmpty(); }
+
+    @Override public synchronized boolean cleanupComplete() {
+        return records.isEmpty() && activeCalls == 0 && activeCallbacks == 0 && !cleanupQueued &&
+                (cleanupOwner == null || cleanupOwner.size() == 0);
+    }
+
     @Override public void close() {
         synchronized (this) { closed = true; }
         main.close();
         scheduleCleanup();
     }
-
 }

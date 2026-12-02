@@ -15,6 +15,20 @@ def fixtures(root: Path):
                    if name.startswith(('qs5/', 's61/'))})
     # check_transfer_api extends another suite's fixture map; use explicit declarations here.
     result.update({
+        's61/d3.java': '''package s61;public class d3 {
+ public static final java.util.Map<String,v2> records=new java.util.concurrent.ConcurrentHashMap<>();
+ public static volatile boolean fail;
+ public static void e(String name){if(fail)throw new IllegalStateException("rollback");records.remove(name);}
+ // Installer resolves this strict 3180 lookup contract; legacy two-argument installation stays inert.
+ public static v2 h(String name){return null;}
+ }''',
+        's61/v2.java': '''package s61;public class v2 {
+ public String a;
+ public long n;
+ private final String talker;
+ public v2(String fileName,String recipient,long messageId){a=fileName;talker=recipient;n=messageId;}
+ public String i(){return talker;}
+ }''',
         'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static final int SDK_INT=36;}}',
         'android/content/pm/PackageInfo.java': 'package android.content.pm;public class PackageInfo {public long lastUpdateTime;public int versionCode=3180;public long getLongVersionCode(){return versionCode;}}',
         'android/content/pm/ApplicationInfo.java': 'package android.content.pm;public class ApplicationInfo {public String sourceDir=System.getProperty("nice.install.source");public String[] splitSourceDirs;}',

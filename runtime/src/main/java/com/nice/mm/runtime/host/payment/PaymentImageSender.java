@@ -7,6 +7,7 @@ import com.nice.mm.runtime.host.HostEnvironment;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.function.BooleanSupplier;
 
 /** 3180 SendMsgMgr short image entry. Uses the current host service for each send. */
 public final class PaymentImageSender {
@@ -30,14 +31,19 @@ public final class PaymentImageSender {
         service.setAccessible(true); send.setAccessible(true);
     }
     public boolean send(String talker, String path) throws Exception {
+        return send(talker, path, () -> true);
+    }
+    /** Operation ownership is checked again after service resolution, immediately before native dispatch. */
+    public boolean send(String talker, String path, BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
-        if (!owner.isActive()) return false;
+        if (currentOperation == null) throw new IllegalArgumentException("Payment image operation guard");
+        if (!owner.isActive() || !currentOperation.getAsBoolean()) return false;
         if (talker == null || talker.isEmpty() || talker.length() > 512
                 || path == null || path.length() > 4096) throw new IllegalArgumentException("Payment image capacity");
         File file = new File(path);
         if (!file.isFile() || !file.canRead() || file.length() <= 0 || file.length() > 32L * 1024 * 1024) return false;
         Object current = HostReflection.invoke(service, null, serviceType);
-        if (!send.getDeclaringClass().isInstance(current) || !owner.isActive()) return false;
+        if (!send.getDeclaringClass().isInstance(current) || !owner.isActive() || !currentOperation.getAsBoolean()) return false;
         HostReflection.invoke(send, current, application, talker, file.getAbsolutePath(), 0, "", "", null);
         return true;
     }

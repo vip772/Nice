@@ -90,10 +90,11 @@ public final class FeatureDefinitions {
             // Two shared mutations, two success subscriptions, owner/directory and one read plus exit tail.
             new FeatureBudget(0, 10, 4, 0, 2, 2, FloatingGroupStatisticsSettings.STATE_BYTES, 1, 2, 0)), new FeatureDefinition(
             FloatingGroupStatisticsSettings.FRIEND_DIRECT_ID, FloatingGroupStatisticsSettings.FRIEND_DIRECT_TITLE,
-            "好友直达 群内好友 群聊好友 私聊 头像 昵称",
+            "好友直达 群内好友 群聊好友 私聊 头像 昵称 备注 快捷回复 文字 表情 图片 视频",
             FloatingGroupStatisticsSettings.FRIEND_DIRECT_ROUTE, FloatingGroupStatisticsSettings.FRIEND_DIRECT_ENABLED,
-            FloatingGroupStatisticsSettings.FRIEND_DIRECT_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 4,
-            new FeatureBudget(0, 2, 2, 0, 1, 2, FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES, 1, 0, 0)), new FeatureDefinition(
+            FloatingGroupStatisticsSettings.FRIEND_DIRECT_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 7,
+            // Directory/runtime plus reply sender, video owner and its managed main queue; one worker/cache.
+            new FeatureBudget(0, 5, 5, 0, 1, 2, FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES, 1, 0, 0)), new FeatureDefinition(
             FloatingChatHeaderSettings.ID, FloatingChatHeaderSettings.TITLE,
             "美化功能 悬浮扩展 悬浮标题栏 聊天 标题栏 置顶消息 卡片 圆角 阴影 一体式 分体式",
             FloatingChatHeaderSettings.ROUTE, FloatingChatHeaderSettings.ENABLED,

@@ -70,8 +70,8 @@ public final class FriendDirectQueryChecks {
         var first = FriendDirectQuery.page(database, ROOM, SELF, 0, () -> true);
         check(first != null && first.entries().size() == 32 && first.more(), "first page 32 with more");
         check(first.entries().get(0).id().equals("friend000") && first.entries().get(31).id().equals("friend031"), "stable username order");
-        check(first.entries().get(0).name().equals("昵称零"), "nickname takes precedence over remark");
-        check(first.entries().get(1).name().equals("备注一"), "blank nickname uses remark");
+        check(first.entries().get(0).name().equals("备注零"), "friend remark takes precedence over nickname");
+        check(first.entries().get(1).name().equals("备注一"), "remark remains available without a nickname");
         check(first.entries().get(2).name().equals("friend002"), "missing name uses username");
         var middle = FriendDirectQuery.page(database, ROOM, SELF, 32, () -> true);
         var last = FriendDirectQuery.page(database, ROOM, SELF, 64, () -> true);
@@ -81,6 +81,7 @@ public final class FriendDirectQueryChecks {
         check(FriendDirectQuery.count(database, "large@chatroom", SELF, () -> true) == 257, "large group not truncated by legacy 200-contact picker");
         var largeTail = FriendDirectQuery.page(database, "large@chatroom", SELF, 256, () -> true);
         check(largeTail != null && largeTail.entries().size() == 1 && largeTail.entries().get(0).id().equals("large256") && !largeTail.more(), "random access reaches all large-group friends");
+        check(largeTail.entries().get(0).name().equals("大群好友256"), "missing remark falls back to original nickname");
         check(FriendDirectQuery.page(database, ROOM, SELF, 32, () -> true).equals(middle), "random backwards page stable");
         check(FriendDirectQuery.page(database, ROOM, SELF, 75, () -> true).entries().isEmpty(), "past final page valid empty");
         check(FriendDirectQuery.page(database, ROOM, SELF, 32768, () -> true).entries().isEmpty(), "maximum offset boundary");

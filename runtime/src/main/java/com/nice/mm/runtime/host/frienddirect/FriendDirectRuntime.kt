@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -17,11 +18,14 @@ import com.nice.mm.core.feature.FloatingGroupStatisticsSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.KeyedCallbacks
 import com.nice.mm.core.lifecycle.ResourceBudget
+import com.nice.mm.runtime.config.FriendDirectMediaProtocol as MediaProtocol
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.floating.FloatingStatisticsInteraction
 import com.nice.mm.runtime.platform.HostRecoverySignals
 import java.lang.ref.WeakReference
 import java.util.concurrent.Future
+import java.util.function.BooleanSupplier
+import java.util.function.Consumer
 
 /** Independent owner for click interception, one serial worker, recycled list and account-bound navigation. */
 internal class FriendDirectRuntime(
@@ -29,14 +33,34 @@ internal class FriendDirectRuntime(
     private val application: Application,
     private val store: FriendDirectStore,
 ) : DeferredCleanup, FloatingStatisticsInteraction.Observer, Application.ActivityLifecycleCallbacks {
-    private enum class Kind { FIRST, PAGE, AVATAR }
+    private enum class Kind { FIRST, PAGE, AVATAR, PREPARE, SEND, DISCARD }
     private class Loaded(val total: Int, val entries: List<FriendDirectQuery.Entry>)
-    private class Work(val ticket: Long, val room: String, val kind: Kind, val page: Int = 0, val id: String = "") {
+    private class Incoming(val kind: FriendDirectReplySender.Kind, val file: ParcelFileDescriptor, val mime: String)
+    private class Reply(val ticket: Long, val recipient: String) {
+        @Volatile var ended = false
+        @Volatile var operation = 0L
+        @Volatile var sentText: String? = null
+        var ui: FriendDirectReplyDialog? = null
+        var attachment: FriendDirectReplySender.Attachment? = null
+        var incoming: Incoming? = null
+        var pendingText: String? = null
+        var sending = false
+        var pickerAway = false
+        var pickerReturning = false
+        var pickerWaiting = false
+    }
+    private class Work(val ticket: Long, val room: String, val kind: Kind, val page: Int = 0, val id: String = "",
+        val reply: Reply? = null, val operation: Long = 0, val incoming: Incoming? = null,
+        val attachment: FriendDirectReplySender.Attachment? = null, val text: String = "") {
         @Volatile var exited = false
         @Volatile var future: Future<*>? = null
         @Volatile var result: Any? = null
         @Volatile var failure: Throwable? = null
-        fun finished() = exited
+        @Volatile var descriptorTaken = false
+        @Volatile var videoPending = false
+        @Volatile var videoDone = false
+        @Volatile var videoSucceeded = false
+        fun finished() = exited && (!videoPending || videoDone)
     }
     private val token = HostRecoverySignals.uiCleanupToken()
     private val handler = Handler(Looper.getMainLooper())
@@ -53,6 +77,10 @@ internal class FriendDirectRuntime(
     private var hit: View? = null
     private var hitRoot = WeakReference<FrameLayout>(null)
     private var dialog: FriendDirectDialog? = null
+    @Volatile private var reply: Reply? = null
+    private lateinit var sender: FriendDirectReplySender
+    private val picker = FriendDirectMediaPicker(handler)
+    private val discarded = LinkedHashSet<FriendDirectReplySender.Attachment>()
     private val pendingPages = LinkedHashSet<Int>()
     private val pendingAvatars = LinkedHashSet<String>()
     private var first = false
@@ -79,6 +107,7 @@ internal class FriendDirectRuntime(
             it.put("work", this, S.FRIEND_DIRECT_WORK_BYTES)
             it.put("ui", this, S.FRIEND_DIRECT_UI_BYTES)
         }
+        sender = FriendDirectReplySender(feature, application, application.classLoader, store.account())
         callbacks = true
         application.registerActivityLifecycleCallbacks(this)
         check(queue.post("result", 0) {
@@ -93,6 +122,14 @@ internal class FriendDirectRuntime(
     }
     private fun updateCarrier() {
         val resumed = HostRecoverySignals.resumedActivity()
+        val replying = reply
+        val previousHost = activity.get()
+        val selecting = replying != null && (replying.pickerAway || replying.pickerReturning)
+        if (selecting && previousHost != null && (resumed == null || resumed === previousHost) &&
+            !previousHost.isFinishing && !previousHost.isDestroyed && store.currentIdentity()) {
+            // Opening the external system picker pauses the host without ending this list or its draft.
+            if (resumed == null) { removeHit(); return }
+        }
         val next = FloatingStatisticsInteraction.current(resumed?.window?.decorView)
         val label = next?.label?.get()
         val layout = next?.layout?.get()
@@ -101,18 +138,31 @@ internal class FriendDirectRuntime(
         if (next == null || label == null || layout == null || displayHost == null || root == null || resumed == null ||
             resumed.isFinishing || resumed.isDestroyed || resumed.window?.decorView !== root ||
             layout.rootView !== root || !store.currentIdentity()) {
+            if (selecting && resumed === previousHost && previousHost != null &&
+                !previousHost.isFinishing && !previousHost.isDestroyed && store.currentIdentity()) {
+                removeHit()
+                return // The statistics publisher may restore its carrier after this resume callback.
+            }
             retireSession()
             removeHit()
             source = null
             activity.clear()
             return
         }
-        if (source?.label?.get() !== label || source?.room != next.room || activity.get() !== resumed) {
+        if (source?.room != next.room || activity.get() !== resumed ||
+            source?.label?.get() !== label && !selecting) {
             retireSession()
             removeHit()
         }
         source = next
         activity = WeakReference(resumed)
+        if (replying?.pickerReturning == true && reply === replying && selectedRoom == next.room) {
+            replying?.pickerAway = false
+            replying?.pickerReturning = false
+            replying?.ui?.show()
+            complete()
+            pump()
+        }
         // Overlay labels have no ordinary parent chain. Their explicitly published drawing host
         // supplies the origin; normal labels use the same parent-relative calculation.
         displayHost.getLocationInWindow(labelPosition)
@@ -202,9 +252,111 @@ internal class FriendDirectRuntime(
             pump()
         }
     }
+    private fun replyCurrent(value: Reply, operation: Long = value.operation, foreground: Boolean = true): Boolean {
+        val host = activity.get() ?: return false
+        return reply === value && !value.ended && value.operation == operation && current(value.ticket) &&
+            selectedRoom == source?.room && !host.isFinishing && !host.isDestroyed && store.currentIdentity() &&
+            (!foreground || !value.pickerAway && !value.pickerReturning &&
+                HostRecoverySignals.resumedActivity() === host && source?.visible() == true)
+    }
+    private fun quickReply(entry: FriendDirectQuery.Entry) {
+        if (!usable(ticket) || reply != null || discarded.isNotEmpty() || entry.id().isBlank() ||
+            entry.id().length > 512 || entry.id() == store.account() || entry.id().endsWith("chatroom")) return
+        val host = activity.get() ?: return
+        val value = Reply(ticket, entry.id())
+        reply = value
+        value.ui = FriendDirectReplyDialog(host, entry.name(), { text -> safely { submitReply(value, text) } },
+            { safely { chooseMedia(value, FriendDirectReplySender.Kind.IMAGE) } },
+            { safely { chooseMedia(value, FriendDirectReplySender.Kind.VIDEO) } },
+            { safely { endReply(value); pump() } }, { safely { clearAttachment(value) } })
+        value.ui?.show()
+    }
+    private fun submitReply(value: Reply, text: String) {
+        if (!replyCurrent(value) || value.sending || value.pickerWaiting) {
+            value.ui?.failure("当前会话已失效，请重新打开回复")
+            return
+        }
+        if (text.length > FriendDirectReplySender.MAX_TEXT_CHARS || text.isBlank() && value.attachment == null) {
+            value.ui?.failure("请输入文字或选择图片、视频")
+            return
+        }
+        value.operation++
+        picker.close()
+        value.pendingText = text
+        value.sending = true
+        value.ui?.busy(true)
+        pump()
+    }
+    private fun chooseMedia(value: Reply, kind: FriendDirectReplySender.Kind) {
+        if (!replyCurrent(value) || value.sending || value.pickerWaiting) return
+        val host = activity.get() ?: return
+        val operation = ++value.operation
+        value.pickerWaiting = true
+        value.pickerAway = true
+        value.ui?.failure(null)
+        value.ui?.picking(true)
+        try {
+            picker.close()
+            picker.open(host, if (kind == FriendDirectReplySender.Kind.IMAGE) MediaProtocol.IMAGE else MediaProtocol.VIDEO) { file, mime, failed ->
+                if (!replyCurrent(value, operation, false)) { file?.close(); return@open }
+                value.pickerWaiting = false
+                if (file == null) {
+                    value.ui?.picking(false)
+                    if (failed) value.ui?.failure("暂时无法读取所选媒体，请重新选择")
+                } else {
+                    value.ui?.picking(true)
+                    value.incoming = Incoming(kind, file, mime)
+                    // The system picker only chooses. Copying and the explicit send happen separately.
+                    if (usable(value.ticket)) pump()
+                }
+            }
+        } catch (failure: Throwable) {
+            value.pickerWaiting = false
+            value.pickerAway = false
+            value.ui?.picking(false)
+            value.ui?.failure("无法打开媒体选择器，请确认 Nice 已安装")
+            report(failure)
+        }
+    }
+    private fun clearAttachment(value: Reply) {
+        if (!replyCurrent(value) || value.sending || value.pickerWaiting || value.incoming != null) return
+        value.operation++
+        picker.close()
+        value.attachment?.let { discarded.add(it) }
+        value.attachment = null
+        value.ui?.attachment(null)
+        value.ui?.failure(null)
+        pump()
+    }
+    private fun endReply(value: Reply) {
+        if (!value.ended) {
+            value.ended = true
+            value.operation++
+            value.pendingText = null
+        }
+        value.incoming?.file?.close()
+        value.incoming = null
+        value.attachment?.let { discarded.add(it) }
+        value.attachment = null
+        picker.close()
+        value.ui?.close()
+        if (value.ui?.cleanupComplete() != false) {
+            value.ui = null
+            if (reply === value) reply = null
+        }
+    }
     private fun pump() {
-        if (!main() || !active() || work != null || selectedRoom.isEmpty()) return
+        if (!main() || !active() || work != null) return
+        val replying = reply
         val next = when {
+            discarded.isNotEmpty() -> Work(ticket, selectedRoom, Kind.DISCARD, attachment = discarded.first()).also { discarded.remove(it.attachment) }
+            replying != null && replyCurrent(replying) && replying.incoming != null ->
+                Work(ticket, selectedRoom, Kind.PREPARE, reply = replying, operation = replying.operation,
+                    incoming = replying.incoming).also { replying.incoming = null }
+            replying != null && replyCurrent(replying) && replying.pendingText != null ->
+                Work(ticket, selectedRoom, Kind.SEND, reply = replying, operation = replying.operation,
+                    attachment = replying.attachment, text = replying.pendingText.orEmpty()).also { replying.pendingText = null }
+            selectedRoom.isEmpty() || !usable(ticket) || replying?.let { it.pickerAway || it.pickerReturning } == true -> return
             first -> Work(ticket, selectedRoom, Kind.FIRST).also { first = false }
             pendingPages.isNotEmpty() -> Work(ticket, selectedRoom, Kind.PAGE, pendingPages.first()).also { pendingPages.remove(it.page) }
             else -> {
@@ -217,7 +369,9 @@ internal class FriendDirectRuntime(
         try {
             next.future = feature.submit({
                 try {
-                    if (current(next.ticket)) {
+                    if (next.kind == Kind.DISCARD) {
+                        sender.discard(checkNotNull(next.attachment))
+                    } else if (current(next.ticket)) {
                         next.result = when (next.kind) {
                             Kind.FIRST -> {
                                 val total = FriendDirectQuery.count(store.reads(), next.room, store.account()) { current(next.ticket) }
@@ -229,6 +383,16 @@ internal class FriendDirectRuntime(
                                 current(next.ticket)
                             }?.entries()
                             Kind.AVATAR -> FriendDirectAvatar.load(store, next.id) { current(next.ticket) }
+                            Kind.PREPARE -> {
+                                val state = checkNotNull(next.reply)
+                                val input = checkNotNull(next.incoming)
+                                next.descriptorTaken = true
+                                sender.prepare(input.kind, input.file,
+                                    if (input.kind == FriendDirectReplySender.Kind.IMAGE) "已选图片" else "已选视频", input.mime,
+                                    BooleanSupplier { replyCurrent(state, next.operation) })
+                            }
+                            Kind.SEND -> send(next)
+                            Kind.DISCARD -> null
                         }
                     }
                 } catch (failure: Throwable) { next.failure = failure }
@@ -245,16 +409,56 @@ internal class FriendDirectRuntime(
             complete()
         }
     }
+    private fun send(next: Work): Boolean {
+        val state = checkNotNull(next.reply)
+        val guard = BooleanSupplier { replyCurrent(state, next.operation) }
+        if (!guard.asBoolean) return false
+        if (next.text.isNotBlank() && next.text != state.sentText) {
+            if (!sender.sendText(state.recipient, next.text, guard)) return false
+            state.sentText = next.text
+        }
+        val attachment = next.attachment ?: return true
+        if (!guard.asBoolean) return false
+        return if (attachment.kind == FriendDirectReplySender.Kind.IMAGE) {
+            sender.sendImage(state.recipient, attachment, guard)
+        } else {
+            next.videoPending = true
+            try {
+                val accepted = sender.sendVideo(state.recipient, attachment, guard, Consumer { success ->
+                    next.videoSucceeded = success
+                    next.videoDone = true
+                    if (active()) {
+                        if (!queue.post("result", 0) { safely { complete() } })
+                            feature.report(IllegalStateException("Friend video completion rejected"))
+                    } else HostRecoverySignals.uiCleanupCompleted(token)
+                })
+                if (!accepted) next.videoDone = true
+                accepted
+            } catch (failure: Throwable) {
+                next.videoDone = true
+                throw failure
+            }
+        }
+    }
     @Suppress("UNCHECKED_CAST")
     private fun complete() {
         if (!main()) return
         val finished = work ?: return
         if (!finished.finished()) return
+        if (current(finished.ticket) && reply?.let { it.pickerAway || it.pickerReturning } == true &&
+            finished.kind != Kind.DISCARD) return
         work = null
+        if (!finished.descriptorTaken) finished.incoming?.file?.close()
         val result = finished.result
         finished.result = null
-        if (!usable(finished.ticket)) {
+        if (finished.kind == Kind.DISCARD) {
+            finished.failure?.let(::report)
+            if (active()) pump()
+            return
+        }
+        if (!usable(finished.ticket) || finished.reply?.let { !replyCurrent(it, finished.operation) } == true) {
             (result as? Bitmap)?.recycle()
+            (result as? FriendDirectReplySender.Attachment)?.let { discarded.add(it) }
             if (active()) pump()
             return
         }
@@ -269,7 +473,8 @@ internal class FriendDirectRuntime(
                     val expected = finished.ticket
                     val host = activity.get() ?: return
                     val next = FriendDirectDialog(host, loaded.total, loaded.entries, { usable(expected) },
-                        { if (ticket == expected) safely { retireSession() } }, ::page, ::avatar, ::navigate)
+                        { if (ticket == expected) safely { retireSession() } }, ::page, ::avatar, ::navigate,
+                        { entry -> safely { quickReply(entry) } })
                     dialog = next
                     next.show()
                 }
@@ -280,6 +485,34 @@ internal class FriendDirectRuntime(
                 else { dialog?.pageFailed(finished.page); finished.failure?.let(::report) }
             }
             Kind.AVATAR -> dialog?.avatar(finished.id, result as? Bitmap)
+            Kind.PREPARE -> {
+                val state = checkNotNull(finished.reply)
+                state.ui?.picking(false)
+                val attachment = result as? FriendDirectReplySender.Attachment
+                if (attachment != null && finished.failure == null) {
+                    state.attachment?.let { discarded.add(it) }
+                    state.attachment = attachment
+                    state.ui?.attachment(attachment.displayName)
+                    state.ui?.failure(null)
+                } else {
+                    state.ui?.failure("媒体读取失败或暂存空间不足，请重新选择")
+                    finished.failure?.let(::report)
+                }
+            }
+            Kind.SEND -> {
+                val state = checkNotNull(finished.reply)
+                val success = finished.failure == null && result == true &&
+                    (!finished.videoPending || finished.videoSucceeded)
+                state.sending = false
+                if (success) endReply(state)
+                else {
+                    state.ui?.busy(false)
+                    state.ui?.failure(if (state.sentText == finished.text && finished.text.isNotBlank() && state.attachment != null)
+                        "文字已提交，附件未发送。重试将只发送附件" else "发送失败，草稿和附件已保留，请重试")
+                    finished.failure?.let(::report)
+                }
+            }
+            Kind.DISCARD -> Unit
         }
         pump()
     }
@@ -294,13 +527,14 @@ internal class FriendDirectRuntime(
         if (active() && store.currentIdentity() && !host.isFinishing && !host.isDestroyed) host.startActivity(intent)
     }
     private fun retireSession() {
-        if (selectedRoom.isEmpty() && dialog == null && !first) return
+        if (selectedRoom.isEmpty() && dialog == null && reply == null && !first) return
         ticket++
         selectedRoom = ""
         first = false
         pendingPages.clear()
         pendingAvatars.clear()
         work?.future?.cancel(true)
+        reply?.let(::endReply)
         dialog?.let { old ->
             old.close()
             if (old.cleanupComplete()) dialog = null
@@ -333,7 +567,8 @@ internal class FriendDirectRuntime(
         release { removeHit() }
         release { bridge?.close(); bridge = null }
         release { if (callbacks) { application.unregisterActivityLifecycleCallbacks(this); callbacks = false } }
-        if (failure == null && dialog == null && hit == null && bridge == null && !callbacks) {
+        if (failure == null && dialog == null && reply == null && hit == null && bridge == null && !callbacks) {
+            discarded.clear() // The sender retains every unpublished file until its worker cleanup succeeds.
             source = null
             activity.clear()
             uiCleaned = true
@@ -345,7 +580,10 @@ internal class FriendDirectRuntime(
         val current = work
         if (closed && uiCleaned && current?.finished() != false && cleanupQueue.outstandingCount() == 0) {
             (current?.result as? Bitmap)?.takeIf { !it.isRecycled }?.recycle()
-            if (current != null) current.result = null
+            if (current != null) {
+                current.result = null
+                if (!current.descriptorTaken) current.incoming?.file?.close()
+            }
             work = null
             store.close()
             return true
@@ -353,9 +591,28 @@ internal class FriendDirectRuntime(
         return false
     }
     override fun onActivityPaused(value: Activity) {
-        if (activity.get() === value) safely { retireSession(); removeHit() }
+        if (activity.get() === value) safely {
+            if (reply?.pickerAway != true) retireSession()
+            removeHit()
+        }
     }
-    override fun onActivityResumed(value: Activity) { if (active()) changed() }
+    override fun onActivityResumed(value: Activity) {
+        if (!active()) return
+        if (activity.get() === value) safely {
+            reply?.takeIf { it.pickerAway }?.let { state ->
+                state.pickerAway = false
+                state.pickerReturning = true
+                // Resume and the cross-process receiver are separate main-loop messages. Keep the
+                // receiver alive so a selected descriptor arriving after resume still reaches this operation.
+                // A dead picker must also leave the draft editable; the next user action retires its request.
+                if (state.pickerWaiting) {
+                    state.pickerWaiting = false
+                    state.ui?.picking(false)
+                }
+            }
+        }
+        changed()
+    }
     override fun onActivityDestroyed(value: Activity) {
         if (activity.get() === value) safely { retireSession(); removeHit(); source = null; activity.clear() }
     }
