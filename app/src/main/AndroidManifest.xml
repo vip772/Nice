@@ -21,8 +21,5 @@
             android:theme="@style/Theme.Nice.Choice" />
         <activity android:name=".EmojiChoiceActivity" android:exported="true"
             android:excludeFromRecents="true" android:theme="@style/Theme.Nice.Choice" />
-        <activity android:name=".FriendDirectMediaActivity" android:exported="true"
-            android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
-            android:theme="@style/Theme.Nice.Choice" />
     </application>
 </manifest>

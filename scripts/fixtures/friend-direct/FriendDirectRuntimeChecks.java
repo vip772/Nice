@@ -16,7 +16,6 @@ import com.nice.mm.runtime.features.floating.FloatingExtensionFeature;
 import com.nice.mm.runtime.features.frienddirect.FriendDirectFeature;
 import com.nice.mm.runtime.host.*;
 import com.nice.mm.runtime.host.frienddirect.*;
-import com.nice.mm.runtime.config.FriendDirectMediaProtocol;
 import com.nice.mm.runtime.platform.HostRecoverySignals;
 import com.tencent.mm.pluginsdk.ui.chat.*;
 import com.tencent.mm.ui.chatting.*;
@@ -172,6 +171,10 @@ public final class FriendDirectRuntimeChecks {
             app.failUnregister = false; app.failUnregisterOnce = false; app.failRegisterAfterAdd = false;
             if (Db.release != null) Db.release.countDown();
             if (Db.avatarRelease != null) Db.avatarRelease.countDown();
+            for (String type : List.of("android.os.ParcelFileDescriptor", "com.tencent.mm.modelbase.r1", "qs5.d2")) {
+                String gateField = type.equals("android.os.ParcelFileDescriptor") ? "readRelease" : "release";
+                Object gate = nativeField(type, gateField); if (gate instanceof CountDownLatch latch) latch.countDown();
+            }
             values.put(definition(ID).enabled().id(), false); values.put(definition(STATS).enabled().id(), false); values.put(definition(HEADER).enabled().id(), false);
             settle(); signals.close(); registry.close(); Handler.drain(); services.close();
             check(((SharedTasks) field(services, "tasks")).awaitTermination(5, TimeUnit.SECONDS), "Managed workers terminated");
@@ -492,6 +495,36 @@ public final class FriendDirectRuntimeChecks {
         });
         System.out.println("PASS actual roster reply target, recycled placeholder/current recipient, stale/closed gates and ordinary navigation separation");
     }
+    private static final class NativePeers {
+        final com.tencent.mm.ui.MMFragmentActivity host;
+        final AtomicInteger slotCalls = new AtomicInteger(), listenerCalls = new AtomicInteger();
+        final com.tencent.mm.ui.yc slot = (request, result, data) -> slotCalls.incrementAndGet();
+        final com.tencent.mm.ui.yc listener = (request, result, data) -> listenerCalls.incrementAndGet();
+        NativePeers(com.tencent.mm.ui.MMFragmentActivity host) { this.host = host; host.resultSlot = slot; host.addResultListener(listener); }
+        void preserved(int owned, int dispatches) {
+            check(host.resultSlot == slot && host.resultListeners.contains(listener) && host.resultListeners.size() == owned + 1,
+                    "Native single-slot and foreign ArrayList listener preserve identity; only own listener is added/removed");
+            check(slotCalls.get() == dispatches && listenerCalls.get() == dispatches,
+                    "Native slot and foreign listener each receive every actual host result exactly once");
+        }
+    }
+    private static int albumCode(Tree tree) { return tree.activity.resultRequestCodes.get(tree.activity.resultRequestCodes.size() - 1); }
+    private static android.content.Intent albumLaunch(Tree tree) { return tree.activity.startedForResult.get(tree.activity.startedForResult.size() - 1); }
+    private static android.content.Intent imageResult(String path) {
+        return new android.content.Intent().putStringArrayListExtra("CropImage_OutputPath_List", new ArrayList<>(List.of(path)));
+    }
+    private static android.content.Intent videoResult(String path) {
+        return new android.content.Intent().putExtra("is_video", true).putExtra("video_full_path", path)
+                .putStringArrayListExtra("key_select_video_list", new ArrayList<>(List.of(path)));
+    }
+    private static void galleryAway(Session session, Tree tree, Object reply, Object roster) throws Exception {
+        android.content.Intent intent = albumLaunch(tree);
+        com.tencent.mm.plugin.gallery.ui.GalleryEntryUI gallery = new com.tencent.mm.plugin.gallery.ui.GalleryEntryUI(); gallery.setIntent(intent);
+        com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI preview = new com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI(); preview.setIntent(intent);
+        mainThread(() -> { session.app.pause(tree.activity); session.app.resume(gallery); session.app.pause(gallery); session.app.resume(preview); });
+        check(field(session.owner(), "reply") == reply && field(session.owner(), "dialog") == roster && field(session.owner(), "hit") == null,
+                "Nonce-owned GalleryEntryUI and AlbumPreviewUI resumes retain the fixed draft/roster and withdraw only the chat hit carrier");
+    }
     private static void pickerReplyCycle(boolean queuedBeforeResume) throws Exception {
         try (Session session = new Session()) {
             session.set(STATS, true); session.set(ID, true); Tree tree = showing(session);
@@ -501,28 +534,26 @@ public final class FriendDirectRuntimeChecks {
             Object reply = field(session.owner(), "reply"), ui = field(reply, "ui");
             check("friend000".equals(field(reply, "recipient")) && ((Dialog) field(ui, "dialog")).isShowing(),
                     "Reply operation fixes recipient from the current roster entry");
-            mainThread(() -> ((TextView) field(ui, "imageButton")).performClick());
-            check(tree.activity.startedActivities.size() == 1, "Image selection opens the separate media Activity without closing roster");
-            android.content.Intent pickerIntent = tree.activity.startedActivities.get(0);
-            check("com.nice.mm.FriendDirectMediaActivity".equals(pickerIntent.className), "Picker uses the production app Activity contract");
-            ResultReceiver receiver = pickerIntent.getParcelableExtra(FriendDirectMediaProtocol.EXTRA_REPLY);
-            check(receiver != null, "Picker carries the one-shot result receiver");
-            Bundle ready = new Bundle(); ready.putParcelable("remote", new ResultReceiver(null));
-            receiver.send(FriendDirectMediaProtocol.READY, ready); Handler.drain();
+            NativePeers peers = new NativePeers(tree.activity);
+            mainThread(() -> ((TextView) field(ui, "albumButton")).performClick());
+            check(tree.activity.startedForResult.size() == 1 && tree.activity.startedActivities.isEmpty(), "Album opens native GalleryEntryUI through the existing host result channel");
+            android.content.Intent pickerIntent = albumLaunch(tree); int requestCode = albumCode(tree);
+            check("com.tencent.mm.plugin.gallery.ui.GalleryEntryUI".equals(pickerIntent.className) &&
+                            pickerIntent.getIntExtra("query_source_type", -1) == 7 && pickerIntent.getIntExtra("query_media_type", -1) == 3 &&
+                            pickerIntent.getIntExtra("max_select_count", -1) == 1 && pickerIntent.getBooleanExtra("key_can_select_video_and_pic", false) &&
+                            "tap".equals(pickerIntent.getStringExtra("selection_confirm_mode")), "Native source-7 mixed single-selection extras match the reviewed contract");
+            peers.preserved(1, 0); galleryAway(session, tree, reply, roster);
             session.app.getFilesDir().mkdirs();
             File source = File.createTempFile("friend-picker-", ".jpg", session.app.getFilesDir());
             java.nio.file.Files.write(source.toPath(), new byte[]{11, 22, 33, 44, 55, 66});
-            ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY);
-            Bundle selected = new Bundle(); selected.putParcelable("fd", descriptor); selected.putInt("kind", FriendDirectMediaProtocol.IMAGE);
-            selected.putString("mime", "image/jpeg");
+            android.content.Intent selected = imageResult(source.getAbsolutePath());
             CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
             nativeSet("android.os.ParcelFileDescriptor", "readEntered", entered);
             nativeSet("android.os.ParcelFileDescriptor", "readRelease", release);
-            mainThread(() -> session.app.pause(tree.activity));
-            if (queuedBeforeResume) mainThread(() -> receiver.send(FriendDirectMediaProtocol.SELECTED, selected));
+            if (queuedBeforeResume) { mainThread(() -> tree.activity.dispatchResult(requestCode, Activity.RESULT_OK, selected)); Handler.drain(); }
             mainThread(() -> session.app.resume(tree.activity));
-            if (!queuedBeforeResume) mainThread(() -> receiver.send(FriendDirectMediaProtocol.SELECTED, selected));
-            Handler.drain();
+            if (!queuedBeforeResume) mainThread(() -> tree.activity.dispatchResult(requestCode, Activity.RESULT_OK, selected));
+            Handler.drain(); peers.preserved(0, 1);
             EditText editor = (EditText) field(ui, "editor"); TextView send = (TextView) field(ui, "sendButton");
             try {
                 boolean copiedStarted = entered.await(5, TimeUnit.SECONDS);
@@ -637,21 +668,15 @@ public final class FriendDirectRuntimeChecks {
             mainThread(() -> ((TextView) row.getChildAt(2)).performClick());
             Object reply = field(session.owner(), "reply"), ui = field(reply, "ui");
             FriendDirectReplySender sender = (FriendDirectReplySender) field(session.owner(), "sender");
-            mainThread(() -> ((TextView) field(ui, "videoButton")).performClick());
-            android.content.Intent pickerIntent = tree.activity.startedActivities.get(0);
-            ResultReceiver receiver = pickerIntent.getParcelableExtra(FriendDirectMediaProtocol.EXTRA_REPLY);
-            check(receiver != null, "Video picker carries a one-shot receiver");
-            Bundle ready = new Bundle(); ready.putParcelable("remote", new ResultReceiver(null));
-            receiver.send(FriendDirectMediaProtocol.READY, ready); Handler.drain();
+            NativePeers peers = new NativePeers(tree.activity);
+            mainThread(() -> ((TextView) field(ui, "albumButton")).performClick()); int requestCode = albumCode(tree);
+            galleryAway(session, tree, reply, roster);
             session.app.getFilesDir().mkdirs();
             File source = File.createTempFile("friend-video-", ".mp4", session.app.getFilesDir());
             java.nio.file.Files.write(source.toPath(), new byte[]{71, 72, 73, 74, 75});
-            ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY);
-            Bundle selected = new Bundle(); selected.putParcelable("fd", descriptor);
-            selected.putInt("kind", FriendDirectMediaProtocol.VIDEO); selected.putString("mime", "video/mp4");
-            mainThread(() -> session.app.pause(tree.activity));
-            mainThread(() -> receiver.send(FriendDirectMediaProtocol.SELECTED, selected));
-            mainThread(() -> session.app.resume(tree.activity)); Handler.drain();
+            android.content.Intent selected = videoResult(source.getAbsolutePath());
+            mainThread(() -> tree.activity.dispatchResult(requestCode, Activity.RESULT_OK, selected)); Handler.drain();
+            mainThread(() -> session.app.resume(tree.activity)); Handler.drain(); peers.preserved(0, 1);
             await(tree, () -> field(reply, "attachment") != null && field(session.owner(), "work") == null,
                     "Production video selection copy and attachment publication finish");
             FriendDirectReplySender.Attachment attachment = (FriendDirectReplySender.Attachment) field(reply, "attachment");
@@ -707,70 +732,219 @@ public final class FriendDirectRuntimeChecks {
         }
         resetReplyNative();
     }
+    private static Object albumOwner(List<Runnable> deferred, boolean[] accept) throws Exception {
+        return worker(() -> Class.forName("com.nice.mm.runtime.host.frienddirect.FriendDirectNativeAlbum")
+                .getConstructor(ClassLoader.class, kotlin.jvm.functions.Function1.class)
+                .newInstance(FriendDirectRuntimeChecks.class.getClassLoader(),
+                        (kotlin.jvm.functions.Function1<Runnable, Boolean>) runnable -> { if (!accept[0]) return false; deferred.add(runnable); return true; }));
+    }
+    private static void albumOpen(Object album, Activity host, List<Object> selections, List<Boolean> failed) throws Exception {
+        mainThread(() -> call(album, "open", host, (kotlin.jvm.functions.Function2<Object, Boolean, Unit>) (selected, failure) -> {
+            selections.add(selected); failed.add(failure); return Unit.INSTANCE;
+        }));
+    }
+    private static void runDeferred(List<Runnable> deferred) throws Exception {
+        while (!deferred.isEmpty()) { Runnable next = deferred.remove(0); mainThread(next::run); }
+    }
+    private static void nativeAlbumContracts() throws Exception {
+        List<Runnable> deferred = new ArrayList<>(); boolean[] accept = {true};
+        Object album = albumOwner(deferred, accept); com.tencent.mm.ui.MMFragmentActivity host = new com.tencent.mm.ui.MMFragmentActivity();
+        NativePeers peers = new NativePeers(host); List<Object> selected = new ArrayList<>(); List<Boolean> failed = new ArrayList<>();
+        albumOpen(album, host, selected, failed); int oldCode = host.resultRequestCodes.get(0); android.content.Intent oldLaunch = host.startedForResult.get(0);
+        peers.preserved(1, 0); mainThread(() -> call(album, "cancel")); peers.preserved(0, 0);
+        albumOpen(album, host, selected, failed); int newCode = host.resultRequestCodes.get(1); android.content.Intent newLaunch = host.startedForResult.get(1);
+        check(oldCode != newCode && oldCode >= 0 && newCode <= 0xffff, "Each native request captures a distinct Android 16-bit request code");
+        com.tencent.mm.plugin.gallery.ui.GalleryEntryUI oldGallery = new com.tencent.mm.plugin.gallery.ui.GalleryEntryUI(); oldGallery.setIntent(oldLaunch);
+        com.tencent.mm.plugin.gallery.ui.GalleryEntryUI gallery = new com.tencent.mm.plugin.gallery.ui.GalleryEntryUI(); gallery.setIntent(newLaunch);
+        com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI preview = new com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI(); preview.setIntent(newLaunch);
+        com.tencent.mm.plugin.gallery.ui.GalleryEntryUI unrelated = new com.tencent.mm.plugin.gallery.ui.GalleryEntryUI();
+        check(!(Boolean) call(album, "ownsActivity", oldGallery) && (Boolean) call(album, "ownsActivity", gallery) &&
+                        (Boolean) call(album, "ownsActivity", preview) && !(Boolean) call(album, "ownsActivity", unrelated),
+                "Native activity ownership requires the exact current request nonce and Gallery/Preview class");
+        mainThread(() -> host.dispatchResult(oldCode, Activity.RESULT_OK, imageResult("/old.jpg")));
+        check(deferred.isEmpty() && selected.isEmpty(), "Late result dispatched by real host with cancelled A code cannot satisfy active B"); peers.preserved(1, 1);
+        mainThread(() -> { host.dispatchResult(newCode, Activity.RESULT_OK, imageResult("/chosen.JPG")); host.dispatchResult(newCode, Activity.RESULT_OK, videoResult("/duplicate.mp4")); });
+        check(deferred.size() == 1 && selected.isEmpty(), "Duplicate callbacks capture only the first result and defer outside native ArrayList iteration"); peers.preserved(1, 3);
+        runDeferred(deferred); peers.preserved(0, 3);
+        check(selected.size() == 1 && call(selected.get(0), "getKind") == FriendDirectReplySender.Kind.IMAGE &&
+                        "/chosen.JPG".equals(call(selected.get(0), "getPath")) && "image/jpeg".equals(call(selected.get(0), "getMime")) && !failed.get(0),
+                "Native single-image result preserves its exact absolute local path and derives kind-compatible MIME");
+        for (android.content.Intent invalid : Arrays.asList(
+                imageResult("relative.jpg"), imageResult("content://provider/photo"), imageResult("file:///tmp/photo.jpg"), imageResult("/bad\u0000.jpg"),
+                new android.content.Intent().putStringArrayListExtra("CropImage_OutputPath_List", new ArrayList<>(List.of("/one.jpg", "/two.jpg"))),
+                videoResult("/one.mp4").putStringArrayListExtra("CropImage_OutputPath_List", new ArrayList<>(List.of("/one.jpg"))),
+                videoResult("/one.mp4").putExtra("video_full_path", "/other.mp4"), new android.content.Intent())) {
+            albumOpen(album, host, selected, failed); int code = host.resultRequestCodes.get(host.resultRequestCodes.size() - 1);
+            int before = selected.size(); mainThread(() -> host.dispatchResult(code, Activity.RESULT_OK, invalid)); runDeferred(deferred);
+            check(selected.size() == before + 1 && selected.get(before) == null && failed.get(before), "Malformed/mixed/multiple native selection is a failure, never a fallback send");
+        }
+        albumOpen(album, host, selected, failed); int videoCode = host.resultRequestCodes.get(host.resultRequestCodes.size() - 1);
+        mainThread(() -> host.dispatchResult(videoCode, Activity.RESULT_OK, videoResult("/chosen.mp4"))); runDeferred(deferred);
+        check(call(selected.get(selected.size() - 1), "getKind") == FriendDirectReplySender.Kind.VIDEO && !failed.get(failed.size() - 1), "One consistent native video result is accepted");
+        albumOpen(album, host, selected, failed); int cancelCode = host.resultRequestCodes.get(host.resultRequestCodes.size() - 1);
+        mainThread(() -> host.dispatchResult(cancelCode, 0, null)); runDeferred(deferred);
+        check(selected.get(selected.size() - 1) == null && !failed.get(failed.size() - 1), "Native cancellation restores draft without reporting malformed input");
+        albumOpen(album, host, selected, failed); int rejectedCode = host.resultRequestCodes.get(host.resultRequestCodes.size() - 1); accept[0] = false;
+        mainThread(() -> host.dispatchResult(rejectedCode, Activity.RESULT_OK, imageResult("/retry.png")));
+        check(deferred.isEmpty() && !(Boolean) worker(() -> { try { call(album, "retryPending"); return true; } catch (IllegalStateException expected) { return false; } }), "Queue-rejected native result remains captured; retry is main-thread-only");
+        accept[0] = true; mainThread(() -> check((Boolean) call(album, "retryPending"), "Managed queue can retry its retained native result")); runDeferred(deferred);
+        check("/retry.png".equals(call(selected.get(selected.size() - 1), "getPath")), "Queue refusal does not lose or replay selected native data");
+        albumOpen(album, host, selected, failed); int closingCode = host.resultRequestCodes.get(host.resultRequestCodes.size() - 1);
+        mainThread(() -> host.dispatchResult(closingCode, Activity.RESULT_OK, imageResult("/closed.jpg"))); int callbacks = selected.size(); host.failUnregisterCount = 1;
+        mainThread(() -> { try { call(album, "close"); throw new AssertionError("Expected native unregister failure"); } catch (IllegalStateException expected) { checks++; } });
+        check(!(Boolean) call(album, "cleanupComplete") && host.resultListeners.size() == 2, "Failed close retains native listener cleanup debt");
+        runDeferred(deferred);
+        check((Boolean) call(album, "cleanupComplete") && selected.size() == callbacks, "Queued completion after failed close clears only cleanup debt and never delivers a closed selection");
+        peers.preserved(0, host.dispatched);
+        check(descriptorOpenedCount() == 0, "Native result parsing performs no file-descriptor I/O");
+        System.out.println("PASS native Album exact host list dispatch, foreign slot/listener preservation, per-request code/nonce isolation, first-result wins, mixed decode rejection, queue retry and closed cleanup-only debt");
+    }
+    private static void albumLateRuntime() throws Exception {
+        try (Session session = new Session()) {
+            session.set(STATS, true); session.set(ID, true); Tree tree = showing(session); Object roster = shownDialog(session, tree);
+            LinearLayout row = (LinearLayout) ((BaseAdapter) list(roster).getAdapter()).getView(0, null, list(roster));
+            mainThread(() -> ((TextView) row.getChildAt(2)).performClick()); Object reply = field(session.owner(), "reply"), ui = field(reply, "ui");
+            EditText editor = (EditText) field(ui, "editor"); NativePeers peers = new NativePeers(tree.activity);
+            mainThread(() -> { editor.setText("原草稿🙂"); ((TextView) field(ui, "albumButton")).performClick(); }); int oldCode = albumCode(tree);
+            galleryAway(session, tree, reply, roster); mainThread(() -> session.app.resume(tree.activity));
+            check(editor.isEnabled() && editor.getText().toString().equals("原草稿🙂") && field(session.owner(), "reply") == reply,
+                    "Host resume before deferred result unlocks the same draft without replacing its recipient");
+            int oldOperation = ((Number) field(reply, "operation")).intValue(); tree.activity.failUnregisterCount = 1;
+            mainThread(() -> ((TextView) field(ui, "emojiButton")).performClick());
+            check(field(reply, "emojiPanel") == null && tree.activity.resultListeners.size() == 2 &&
+                            ((Number) field(reply, "operation")).intValue() == oldOperation + 1,
+                    "Failed native cancel retains the old listener, creates no emoji panel, and invalidates the old operation first");
+            mainThread(() -> tree.activity.dispatchResult(oldCode, Activity.RESULT_OK, imageResult("/late-ignored.jpg"))); Handler.drain();
+            check(field(reply, "incoming") == null && field(reply, "attachment") == null && editor.getText().toString().equals("原草稿🙂") &&
+                            ((Number) field(reply, "operation")).intValue() == oldOperation + 1 && tree.activity.resultListeners.size() == 1,
+                    "Late A result after failed cancel is cleanup-only: retry unregister succeeds without delivering or changing draft"); peers.preserved(0, 1);
+            mainThread(() -> ((TextView) field(ui, "emojiButton")).performClick());
+            check(field(reply, "emojiPanel") != null && tree.activity.resultListeners.size() == 1,
+                    "Emoji tool can open after deferred cleanup releases the failed-cancel album listener");
+            mainThread(() -> ((TextView) field(ui, "albumButton")).performClick()); int nextCode = albumCode(tree);
+            check(nextCode != oldCode, "New runtime album operation uses a new captured native request code");
+            mainThread(() -> tree.activity.dispatchResult(oldCode, Activity.RESULT_OK, imageResult("/old-again.jpg"))); Handler.drain();
+            check(field(reply, "incoming") == null && tree.activity.resultListeners.size() == 2, "Actual host-dispatched old A code cannot populate newly registered B operation");
+            mainThread(() -> { session.app.pause(tree.activity); tree.activity.dispatchResult(nextCode, 0, null); session.app.resume(tree.activity); }); Handler.drain();
+            check(editor.isEnabled() && field(session.owner(), "reply") == reply && field(session.owner(), "dialog") == roster,
+                    "Cancelled B selection restores same draft and roster"); peers.preserved(0, 3);
+            mainThread(() -> ((TextView) field(ui, "albumButton")).performClick()); int accountCode = albumCode(tree);
+            b41.y1.account = "replacement";
+            mainThread(() -> tree.activity.dispatchResult(accountCode, Activity.RESULT_OK, imageResult("/other-account.jpg"))); Handler.drain();
+            check(field(reply, "incoming") == null && field(reply, "attachment") == null && descriptorOpenedCount() == 0,
+                    "Account/database identity guard rejects native result before worker file I/O");
+            check(nativeList("com.tencent.mm.modelbase.r1", "sent").isEmpty() && nativeList("qs5.v5", "recipients").isEmpty(),
+                    "Selection/cancellation/late results never automatically send to friend or group");
+        }
+        System.out.println("PASS runtime host-first/new-tool/late-result/new-operation/account isolation and zero automatic send");
+    }
     private static void replyRuntime() throws Exception {
         resetReplyNative();
+        nativeAlbumContracts();
         senderCapacity();
+        albumLateRuntime();
         pickerReplyCycle(true);
         pickerReplyCycle(false);
         videoReplyCycle();
         System.out.println("PASS actual reply Runtime: selected callback queued before-resume vs received after-resume; gated prepare disables editor/send; text failure retains draft/media; image validation retry deduplicates accepted text; checked video mismatch refuses without deleting native row; matching filename/recipient/messageId success retry; only reply closes; roster remains");
     }
     @SuppressWarnings("unchecked") private static void replyUi() throws Exception {
-        String[] tokens = {"[微笑]", "[呲牙]", "[偷笑]", "[憨笑]", "[调皮]", "[流泪]", "[捂脸]", "[拥抱]", "[强]", "[握手]", "[抱拳]", "[爱心]"};
         for (int cycle = 0; cycle < 20; cycle++) mainThread(() -> {
-            Activity activity = new Activity(); List<String> sent = new ArrayList<>(); int[] picks = {0, 0}, dismisses = {0}, clears = {0};
+            Activity activity = new Activity(); List<String> sent = new ArrayList<>(); int[] opens = {0, 0}, dismisses = {0}, clears = {0};
             FriendDirectReplyDialog reply = new FriendDirectReplyDialog(activity, "当前好友",
-                    text -> { sent.add(text); return Unit.INSTANCE; }, () -> { picks[0]++; return Unit.INSTANCE; },
-                    () -> { picks[1]++; return Unit.INSTANCE; }, () -> { dismisses[0]++; return Unit.INSTANCE; },
+                    text -> { sent.add(text); return Unit.INSTANCE; }, () -> { opens[0]++; return Unit.INSTANCE; },
+                    () -> { opens[1]++; return Unit.INSTANCE; }, () -> { dismisses[0]++; return Unit.INSTANCE; },
                     () -> { clears[0]++; return Unit.INSTANCE; });
             reply.show(); Dialog nativeDialog = (Dialog) field(reply, "dialog"); EditText editor = (EditText) field(reply, "editor");
-            TextView send = (TextView) field(reply, "sendButton"), image = (TextView) field(reply, "imageButton"), video = (TextView) field(reply, "videoButton");
-            TextView emoji = (TextView) field(reply, "emojiButton"), remove = (TextView) field(reply, "removeButton"), status = (TextView) field(reply, "status");
-            List<TextView> buttons = (List<TextView>) field(reply, "emojiButtons"); LinearLayout panel = (LinearLayout) field(reply, "emojiPanel");
+            TextView send = (TextView) field(reply, "sendButton"), emoji = (TextView) field(reply, "emojiButton"),
+                    album = (TextView) field(reply, "albumButton"), remove = (TextView) field(reply, "removeButton"),
+                    status = (TextView) field(reply, "status");
+            android.widget.ScrollView scroll = (android.widget.ScrollView) field(reply, "scroll");
+            LinearLayout root = (LinearLayout) nativeDialog.content, column = (LinearLayout) scroll.getChildAt(0),
+                    tools = (LinearLayout) column.getChildAt(3), actions = (LinearLayout) root.getChildAt(1);
+            ViewGroup slot = (ViewGroup) field(reply, "emojiPanelSlot");
             check(nativeDialog.isShowing() && !send.isEnabled() && !editor.isSaveEnabled() && editor.getFilters().length == 1 &&
                             ((android.text.InputFilter.LengthFilter) editor.getFilters()[0]).max == 4096,
                     "Reply starts with a local bounded draft and cannot send empty content");
+            check(tools.getChildCount() == 2 && "表情".contentEquals(((TextView) tools.getChildAt(0)).getText()) &&
+                            "相册".contentEquals(((TextView) tools.getChildAt(1)).getText()),
+                    "Reply exposes exactly the independent emoji and album actions");
+            check(!scroll.getLayoutParams().getClass().getName().contains("weight") &&
+                            ((LinearLayout.LayoutParams) scroll.getLayoutParams()).height == -2 &&
+                            ((LinearLayout.LayoutParams) scroll.getLayoutParams()).weight == 0f &&
+                            ((LinearLayout.LayoutParams) actions.getLayoutParams()).height == -2 &&
+                            ((LinearLayout.LayoutParams) actions.getLayoutParams()).weight == 0f &&
+                            ((LinearLayout.LayoutParams) slot.getLayoutParams()).height == -2 &&
+                            ((LinearLayout.LayoutParams) slot.getLayoutParams()).weight == 0f,
+                    "Adaptive reply uses wrap-content scroll/slot/footer without a weighted spacer");
             send.performClick(); editor.setText("   "); send.performClick();
             check(sent.isEmpty(), "Blank draft does not submit through a direct or repeated click");
-            editor.setText("文字🙂"); image.performClick(); video.performClick();
-            check(Arrays.equals(picks, new int[]{1, 1}) && sent.isEmpty() && editor.getText().toString().equals("文字🙂"),
-                    "Image/video actions only request selection and keep the typed draft");
-            reply.picking(true); image.performClick(); video.performClick(); send.performClick(); emoji.performClick();
-            check(!editor.isEnabled() && !send.isEnabled() && !image.isEnabled() && !video.isEnabled() && sent.isEmpty() &&
-                            Arrays.equals(picks, new int[]{1, 1}) && panel.getVisibility() == View.GONE,
-                    "Picker state rejects edits, duplicate selection and sends");
-            reply.picking(false); check(editor.isEnabled() && send.isEnabled() && sent.isEmpty(), "Cancelled picker restores same draft without sending");
-            emoji.performClick(); check(panel.getVisibility() == View.VISIBLE && emoji.isSelected() && buttons.size() == tokens.length,
-                    "Common emoji panel contains the twelve production insertion actions");
-            for (int index = 0; index < tokens.length; index++) {
-                editor.setText("左右"); editor.setSelection(1); buttons.get(index).performClick();
-                check(editor.getText().toString().equals("左" + tokens[index] + "右") && editor.getSelectionStart() == 1 + tokens[index].length(),
-                        "Emoji token inserts at the draft cursor without replacing other text");
-            }
-            editor.setText("左右中"); editor.setSelection(1, 2); buttons.get(0).performClick();
-            check(editor.getText().toString().equals("左[微笑]中"), "Emoji replaces only the selected draft span");
-            editor.setText("字".repeat(4095)); buttons.get(0).performClick();
-            check(editor.getText().length() == 4095 && status.getVisibility() == View.VISIBLE, "Emoji overflow preserves the bounded existing draft");
-            String draft = "中文🙂[微笑]\n原样发送"; editor.setText(draft); reply.attachment("图片：" + "名".repeat(100));
-            check(((TextView) field(reply, "attachmentName")).getText().length() == 80, "Attachment UI retains only its bounded display label");
-            send.performClick(); send.performClick(); image.performClick(); video.performClick(); buttons.get(0).performClick(); remove.performClick();
+            editor.setText("文字🙂"); emoji.performClick(); album.performClick();
+            check(Arrays.equals(opens, new int[]{1, 1}) && sent.isEmpty() && editor.getText().toString().equals("文字🙂"),
+                    "Emoji/album actions only request their native flows and keep the typed draft");
+
+            View nativePanel = new View(activity); reply.emojiPanel(nativePanel);
+            check(slot.getVisibility() == View.VISIBLE && slot.getChildCount() == 1 && slot.getChildAt(0) == nativePanel &&
+                            nativePanel.getParent() == slot && emoji.isSelected(),
+                    "Native emoji panel attaches below tools and marks only its own button selected");
+            ViewGroup.LayoutParams panelParams = nativePanel.getLayoutParams();
+            check(panelParams.width == -1 && panelParams.height == -1,
+                    "Native emoji panel child occupies the explicit bounded slot with MATCH_PARENT dimensions");
+            int measureWidth = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY);
+            android.view.WindowMetrics.height = 1920;
+            slot.measure(measureWidth, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            check(slot.getMeasuredHeight() == 260, "Production slot onMeasure gives normal native panel exactly 260dp");
+            android.view.WindowMetrics.height = 210;
+            slot.measure(measureWidth, View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.AT_MOST));
+            check(slot.getMeasuredHeight() > 0 && slot.getMeasuredHeight() <= 120, "Production slot onMeasure remains positive and within short usable viewport");
+            int precedingHeight = column.getChildAt(0).getLayoutParams().height; column.getChildAt(0).getLayoutParams().height = 2000;
+            slot.measure(measureWidth, View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.AT_MOST));
+            check(slot.getMeasuredHeight() > 0 && slot.getMeasuredHeight() <= 120, "Very tall preceding content cannot subtract the short native slot to zero");
+            scroll.measure(measureWidth, View.MeasureSpec.makeMeasureSpec(140, View.MeasureSpec.EXACTLY));
+            check(scroll.getMeasuredHeight() == 82, "Production scroll onMeasure reserves fixed footer and caps to the finite parent");
+            column.getChildAt(0).getLayoutParams().height = precedingHeight; android.view.WindowMetrics.height = 1920;
+            column.measure(measureWidth, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)); int withPanelHeight = column.getMeasuredHeight();
+            reply.emojiPanel(null); column.measure(measureWidth, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            check(column.getMeasuredHeight() < withPanelHeight && slot.getVisibility() == View.GONE, "Parent measurement omits GONE native slot and reclaims its height");
+            reply.emojiPanel(nativePanel);
+            editor.setText("左右"); editor.setSelection(1); check(reply.insertTextAtSelection("贴纸"), "Native text callback inserts at the caret");
+            check(editor.getText().toString().equals("左贴纸右") && editor.getSelectionStart() == 3, "Native text insertion preserves caret and surrounding draft");
+            editor.setText("左旧右"); editor.setSelection(1, 2); check(reply.insertTextAtSelection("新"), "Native text callback replaces the selected span");
+            check(editor.getText().toString().equals("左新右"), "Native text replacement is limited to the selected range");
+            editor.setText("A🙂B"); editor.setSelection(3); check(reply.deleteSelection(), "Native delete callback removes the preceding Unicode code point");
+            check(editor.getText().toString().equals("AB"), "Collapsed delete never leaves a half-surrogate");
+            editor.setText("A🙂B"); editor.setSelection(2, 2); check(reply.deleteSelection(), "Delete inside a surrogate pair expands to the complete code point");
+            check(editor.getText().toString().equals("AB"), "Empty selection backspace is Unicode-safe");
+            editor.setText("字".repeat(4095)); check(!reply.insertTextAtSelection("🙂") && editor.getText().length() == 4095 && status.getVisibility() == View.VISIBLE,
+                    "Native text callback cannot exceed the 4096 UTF-16 bound");
+            reply.emojiPanel(null);
+            check(slot.getVisibility() == View.GONE && slot.getChildCount() == 0 && nativePanel.getParent() == null && !emoji.isSelected(),
+                    "Closing native emoji panel immediately reclaims its view slot");
+
+            editor.setText("保持草稿🙂"); reply.picking(true); emoji.performClick(); album.performClick(); send.performClick();
+            check(!editor.isEnabled() && !send.isEnabled() && !emoji.isEnabled() && !album.isEnabled() && sent.isEmpty() && opens[0] == 1 && opens[1] == 1,
+                    "Busy media selection blocks both native actions and sending");
+            reply.picking(false); check(editor.isEnabled() && send.isEnabled() && editor.getText().toString().equals("保持草稿🙂"), "Cancelled selection restores the same draft and send availability without sending");
+            String draft = "中文🙂贴纸\\n原样发送"; editor.setText(draft); reply.attachment("相册：" + "名".repeat(100));
+            check(((TextView) field(reply, "attachmentName")).getText().length() == 80, "Album UI retains only its bounded display label");
+            send.performClick(); send.performClick(); emoji.performClick(); album.performClick(); remove.performClick();
             check(sent.equals(List.of(draft)) && !editor.isEnabled() && !send.isEnabled() && clears[0] == 0 &&
-                            editor.getText().toString().equals(draft) && Arrays.equals(picks, new int[]{1, 1}),
-                    "Busy state blocks duplicate submit, mutation, attachment removal and picker reentry");
+                            editor.getText().toString().equals(draft) && Arrays.equals(opens, new int[]{1, 1}),
+                    "Busy send blocks duplicate submit, native mutation, attachment removal and picker reentry");
             reply.failure("发送失败");
             check(editor.isEnabled() && send.isEnabled() && editor.getText().toString().equals(draft) &&
                             ((LinearLayout) field(reply, "attachmentRow")).getVisibility() == View.VISIBLE && nativeDialog.isShowing(),
                     "Failure restores controls while preserving draft, attachment and reply window");
             remove.performClick(); check(clears[0] == 1, "Attachment removal is delegated once when editable"); reply.attachment(null);
             editor.setText(""); check(!send.isEnabled(), "Removing attachment from an empty draft disables send");
-            reply.attachment("视频：测试"); send.performClick();
-            check(sent.equals(List.of(draft, "")), "A selected attachment can submit with an empty text draft");
-            reply.close(); reply.close();
+            reply.attachment("相册：测试"); send.performClick();
+            check(sent.equals(List.of(draft, "")), "A selected album attachment can submit with an empty text draft");
+            reply.emojiPanel(nativePanel); reply.close(); reply.close();
             check(reply.cleanupComplete() && !nativeDialog.isShowing() && editor.getText().length() == 0 &&
-                            ((TextView) field(reply, "attachmentName")).getText().length() == 0 && dismisses[0] == 1,
-                    "Successful close clears local draft/label and notifies dismissal once");
-            send.performClick(); image.performClick(); video.performClick(); reply.attachment("迟到"); reply.show();
-            check(sent.size() == 2 && Arrays.equals(picks, new int[]{1, 1}) && !nativeDialog.isShowing() && reply.cleanupComplete(),
+                            ((TextView) field(reply, "attachmentName")).getText().length() == 0 && nativePanel.getParent() == null && dismisses[0] == 1,
+                    "Successful close clears draft/attachment/native panel and notifies dismissal once");
+            send.performClick(); emoji.performClick(); album.performClick(); reply.attachment("迟到"); reply.show();
+            check(sent.size() == 2 && Arrays.equals(opens, new int[]{1, 1}) && !nativeDialog.isShowing() && reply.cleanupComplete(),
                     "Closed reply cannot reopen or execute replayed actions");
         });
         mainThread(() -> {
@@ -784,7 +958,7 @@ public final class FriendDirectRuntimeChecks {
             reply.close(); check(reply.cleanupComplete() && editor.getText().length() == 0 && dismissed[0] == 1,
                     "Retry after native dismiss recovery clears local state and completes cleanup");
         });
-        System.out.println("PASS20 actual reply UI cycles: Unicode/12 emoji tokens, selection, bounded draft, picker cancellation, busy gating, failure retention and native close debt/retry");
+        System.out.println("PASS20 actual reply UI cycles: native emoji/album two-button contract, callback insertion/deletion, Unicode bounds, adaptive wrap-height slot shrink, picker/busy gating, failure retention and native close debt/retry");
     }
     @SuppressWarnings("unchecked") private static void pagingAndImages() throws Exception {
         Activity activity = new Activity(); List<Integer> requested = new ArrayList<>(); List<String> avatars = new ArrayList<>();
@@ -944,6 +1118,8 @@ public final class FriendDirectRuntimeChecks {
     }
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("ui")) { replyRowBindings(); replyUi(); pagingAndImages(); return; }
+        if (args.length > 0 && args[0].equals("reply")) { replyUi(); replyRuntime(); return; }
+        if (args.length > 0 && args[0].equals("album")) { nativeAlbumContracts(); return; }
         if (args.length > 0 && args[0].equals("multiwindow")) { multipleWindows(); return; }
         if (args.length > 0 && args[0].equals("avatar")) { cancelledAvatarRetry(); return; }
         if (args.length > 0 && args[0].equals("header")) { headerCoexistence(); return; }

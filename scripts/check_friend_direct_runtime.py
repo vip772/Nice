@@ -14,6 +14,7 @@ import tempfile
 from floating_install_fixtures import extend as floating
 from group_statistics_fixtures import extend as statistics
 from friend_direct_fixtures import extend as friends
+from check_friend_direct_native_emoji import extend as emoji_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
@@ -49,7 +50,7 @@ def reply_ui_fixtures(fixtures):
  public void addTextChangedListener(android.text.TextWatcher watcher){}
  ''')
     f['android/text/Editable.java'] = '''package android.text;
-public interface Editable extends CharSequence {Editable replace(int start,int end,CharSequence text);void clear();}
+public interface Editable extends CharSequence {Editable replace(int start,int end,CharSequence text);Editable delete(int start,int end);void clear();}
 '''
     f['android/text/TextWatcher.java'] = '''package android.text;
 public interface TextWatcher {void beforeTextChanged(CharSequence value,int start,int count,int after);void onTextChanged(CharSequence value,int start,int before,int count);void afterTextChanged(Editable value);}
@@ -74,7 +75,7 @@ public class EditText extends TextView {
  @Override public void addTextChangedListener(android.text.TextWatcher watcher){watchers.add(watcher);}
  @Override public void setText(CharSequence text){String next=text==null?"":text.toString();for(var filter:getFilters())if(filter instanceof android.text.InputFilter.LengthFilter limit&&next.length()>limit.max)next=next.substring(0,limit.max);String previous=value;for(var watcher:watchers)watcher.beforeTextChanged(previous,0,previous.length(),next.length());value=next;start=end=value.length();for(var watcher:watchers)watcher.onTextChanged(value,0,previous.length(),value.length());for(var watcher:watchers)watcher.afterTextChanged(getText());}
  @Override public android.text.Editable getText(){return new android.text.Editable(){public int length(){return value.length();}public char charAt(int index){return value.charAt(index);}public CharSequence subSequence(int a,int b){return value.subSequence(a,b);}public String toString(){return value;}
-  public android.text.Editable replace(int a,int b,CharSequence text){EditText.this.setText(value.substring(0,a)+text+value.substring(b));return this;}public void clear(){EditText.this.setText("");}};}
+  public android.text.Editable replace(int a,int b,CharSequence text){EditText.this.setText(value.substring(0,a)+text+value.substring(b));return this;}public android.text.Editable delete(int a,int b){EditText.this.setText(value.substring(0,a)+value.substring(b));return this;}public void clear(){EditText.this.setText("");}};}
  public int getSelectionStart(){return start;}public int getSelectionEnd(){return end;}public void setSelection(int position){setSelection(position,position);}public void setSelection(int first,int last){start=Math.max(0,Math.min(value.length(),first));end=Math.max(0,Math.min(value.length(),last));}
 }
 '''
@@ -82,6 +83,32 @@ public class EditText extends TextView {
 public class ScrollView extends android.view.ViewGroup {private boolean fillViewport;public ScrollView(android.content.Context context){super(context);}public void setFillViewport(boolean value){fillViewport=value;}public boolean isFillViewport(){return fillViewport;}}
 '''
     add('android/app/Dialog.java', 'public void setCanceledOnTouchOutside(boolean value){}')
+    f['android/graphics/Rect.java'] = '''package android.graphics; public class Rect {public int top,bottom,left,right;public Rect(){}public Rect(int l,int t,int r,int b){left=l;top=t;right=r;bottom=b;}public int height(){return bottom-top;}}'''
+    f['android/os/Build.java'] = '''package android.os; public final class Build {public static final class VERSION {public static int SDK_INT=35;}public static final class VERSION_CODES {public static final int R=30;}}'''
+    f['android/graphics/Insets.java'] = '''package android.graphics;public final class Insets {public final int left,top,right,bottom;public Insets(int l,int t,int r,int b){left=l;top=t;right=r;bottom=b;}}'''
+    f['android/view/WindowInsets.java'] = '''package android.view; public class WindowInsets {public int left,top,right;public WindowInsets(){}public WindowInsets(int l,int t,int r){left=l;top=t;right=r;}public android.graphics.Insets getInsets(int type){return new android.graphics.Insets(0,WindowMetrics.topInset,0,WindowMetrics.bottomInset);}public static final class Type {public static int systemBars(){return 1;}public static int displayCutout(){return 2;}}}'''
+    f['android/view/WindowMetrics.java'] = '''package android.view; public class WindowMetrics {public static int height=1920,topInset,bottomInset;public android.graphics.Rect getBounds(){return new android.graphics.Rect(0,0,1080,height);}public WindowInsets getWindowInsets(){return new WindowInsets();}}'''
+    f['android/view/WindowManager.java'] = '''package android.view; public interface WindowManager {public static class LayoutParams {public static final int WRAP_CONTENT=-2,SOFT_INPUT_ADJUST_RESIZE=16,SOFT_INPUT_STATE_ALWAYS_HIDDEN=3;public int height,width,x,y,gravity,windowAnimations,softInputMode;}default WindowMetrics getCurrentWindowMetrics(){return new WindowMetrics();}}'''
+    f['android/widget/ScrollView.java'] = '''package android.widget; public class ScrollView extends android.view.ViewGroup {private boolean fillViewport;public ScrollView(android.content.Context context){super(context);}public void setFillViewport(boolean value){fillViewport=value;}public boolean isFillViewport(){return fillViewport;}@Override protected void onMeasure(int width,int height){setMeasuredDimension(android.view.View.MeasureSpec.getSize(width),android.view.View.MeasureSpec.getSize(height));}}'''
+    f['android/view/View.java'] = f['android/view/View.java'].replace(
+        'public static class MeasureSpec {public static final int UNSPECIFIED=0,AT_MOST=-2147483648;public static int makeMeasureSpec(int size,int mode){return size;}}',
+        'public static class MeasureSpec {public static final int UNSPECIFIED=0,EXACTLY=0x40000000,AT_MOST=0x80000000;public static int makeMeasureSpec(int size,int mode){return (size&0x3fffffff)|(mode&0xc0000000);}public static int getMode(int spec){return spec&0xc0000000;}public static int getSize(int spec){return spec&0x3fffffff;}}')
+    f['android/view/View.java'] = f['android/view/View.java'].replace(
+        'public int getMeasuredWidth(){return width;}public int getMeasuredHeight(){return height;}public void measure(int a,int b){}',
+        'private int measuredWidth=-1,measuredHeight=-1;public int getMeasuredWidth(){return measuredWidth<0?width:measuredWidth;}public int getMeasuredHeight(){return measuredHeight<0?height:measuredHeight;}public void measure(int a,int b){onMeasure(a,b);}public void setMeasuredDimension(int w,int h){measuredWidth=w;measuredHeight=h;}')
+    add('android/widget/LinearLayout.java', '''
+  @Override protected void onMeasure(int widthSpec,int heightSpec){int total=getPaddingTop()+getPaddingBottom();for(int i=0;i<getChildCount();i++){android.view.View child=getChildAt(i);if(child.getVisibility()==android.view.View.GONE)continue;android.view.ViewGroup.LayoutParams params=child.getLayoutParams();int size=params!=null&&params.height>=0?params.height:0;child.measure(widthSpec,android.view.View.MeasureSpec.makeMeasureSpec(size,size>0?android.view.View.MeasureSpec.EXACTLY:android.view.View.MeasureSpec.UNSPECIFIED));total+=child.getMeasuredHeight();if(params instanceof android.view.ViewGroup.MarginLayoutParams margin)total+=margin.topMargin+margin.bottomMargin;}int mode=android.view.View.MeasureSpec.getMode(heightSpec),bound=android.view.View.MeasureSpec.getSize(heightSpec);setMeasuredDimension(android.view.View.MeasureSpec.getSize(widthSpec),mode==android.view.View.MeasureSpec.EXACTLY?bound:mode==android.view.View.MeasureSpec.AT_MOST?Math.min(total,bound):total);}
+  ''')
+    f['android/view/View.java'] = f['android/view/View.java'].replace(
+        'protected void onLayout(boolean changed,int l,int t,int r,int b){}protected void onMeasure(int w,int h){}',
+        'protected void onLayout(boolean changed,int l,int t,int r,int b){}protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),MeasureSpec.getSize(h));}')
+    add('android/content/Context.java', 'public static final String INPUT_METHOD_SERVICE="input_method";')
+    add('android/app/Activity.java', '''
+  public final java.util.List<android.content.Intent> startedForResult=new java.util.ArrayList<>();public final java.util.List<Integer> resultRequestCodes=new java.util.ArrayList<>();
+  public void startActivityForResult(android.content.Intent intent,int requestCode){startedForResult.add(intent);resultRequestCodes.add(requestCode);}
+  public void onActivityResult(int requestCode,int resultCode,android.content.Intent data){}
+  ''')
+    add('android/app/Activity.java', 'private final android.view.WindowManager windowManager=new android.view.WindowManager(){};public android.view.WindowManager getWindowManager(){return windowManager;}')
     return f
 
 
@@ -176,6 +203,23 @@ public class MediaMetadataRetriever {public static final int METADATA_KEY_DURATI
   if(!new java.io.File(path).isFile())throw new AssertionError("Missing native image source");if(fail)throw new IllegalStateException("Native image refusal");
   recipients.add(recipient);paths.add(path);}}
 '''
+    f['com/tencent/mm/ui/yc.java'] = '''package com.tencent.mm.ui;public interface yc {void mmOnActivityResult(int requestCode,int resultCode,android.content.Intent data);}'''
+    f['com/tencent/mm/ui/MMFragmentActivity.java'] = '''package com.tencent.mm.ui;
+public class MMFragmentActivity extends android.app.Activity {
+ public yc resultSlot;public final java.util.ArrayList<yc> resultListeners=new java.util.ArrayList<>();public int registrations,unregistrations,dispatched,failUnregisterCount;public boolean dispatching,failRegisterAfterAdd,failLaunch;
+ public void registerMMOnFragmentActivityResult(yc listener){if(listener==null)throw new NullPointerException("listener");resultListeners.add(listener);registrations++;if(failRegisterAfterAdd)throw new IllegalStateException("native register after add");}
+ public void unregisterMMOnFragmentActivityResult(yc listener){if(dispatching)throw new AssertionError("Listener must defer unregister outside native ArrayList iteration");unregistrations++;if(failUnregisterCount>0){failUnregisterCount--;throw new IllegalStateException("native unregister fixture");}resultListeners.remove(listener);}
+ public void addResultListener(yc listener){resultListeners.add(listener);}
+ @Override public void startActivityForResult(android.content.Intent intent,int requestCode){if(failLaunch)throw new IllegalStateException("native gallery launch fixture");super.startActivityForResult(intent,requestCode);}
+ public void dispatchResult(int requestCode,int resultCode,android.content.Intent data){
+  super.onActivityResult(requestCode,resultCode,data);dispatched++;yc slot=resultSlot;if(slot!=null)slot.mmOnActivityResult(requestCode,resultCode,data);
+  dispatching=true;try{for(yc listener:resultListeners)listener.mmOnActivityResult(requestCode,resultCode,data);}finally{dispatching=false;}
+ }
+}'''
+    f['com/tencent/mm/plugin/gallery/ui/GalleryEntryUI.java'] = 'package com.tencent.mm.plugin.gallery.ui;public class GalleryEntryUI extends com.tencent.mm.ui.MMFragmentActivity {}'
+    f['com/tencent/mm/plugin/gallery/ui/AlbumPreviewUI.java'] = 'package com.tencent.mm.plugin.gallery.ui;public class AlbumPreviewUI extends com.tencent.mm.ui.MMFragmentActivity {}'
+    f['com/tencent/mm/ui/chatting/ChattingUI.java'] = f['com/tencent/mm/ui/chatting/ChattingUI.java'].replace('extends android.app.Activity', 'extends com.tencent.mm.ui.MMFragmentActivity')
+    f['android/webkit/MimeTypeMap.java'] = '''package android.webkit;public class MimeTypeMap {public static MimeTypeMap getSingleton(){return new MimeTypeMap();}public String getMimeTypeFromExtension(String extension){return switch(extension.toLowerCase()){case "jpg","jpeg"->"image/jpeg";case "png"->"image/png";case "mp4"->"video/mp4";default->null;};}}'''
     return f
 
 
@@ -195,8 +239,7 @@ def main():
     ns = {'__file__': str(source)}
     exec(compile(ast.Module(prefix, type_ignores=[]), str(source), 'exec'), ns)
     fixtures = reply_ui_fixtures(friends(statistics(floating(ns['fixtures']))))
-    if not args.ui_only:
-        fixtures = reply_native_fixtures(fixtures)
+    fixtures = emoji_fixtures(reply_native_fixtures(fixtures))
     assert not any(name.startswith('com/nice/') for name in fixtures), 'No Nice production substitutions'
     libs, deps = ns['libs'], ns['deps']
     java = list((ROOT / 'core/src/main/java').rglob('*.java'))
@@ -205,7 +248,7 @@ def main():
         'host/monet/MonetSurfaceHandoff.java', 'host/monet/MonetUiTheme.java', 'host/monet/MonetColorPolicy.java',
         'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java', 'host/HostDirectory.java', 'host/HostEnvironment.java',
         'host/groupstatistics/GroupStatisticsQuery.java', 'host/groupstatistics/GroupStatisticsStore.java',
-        'platform/HostRecoverySignals.java', 'config/FriendDirectMediaProtocol.java',
+        'platform/HostRecoverySignals.java', 'platform/MessageStorage.java',
         'host/payment/PaymentImageSender.java', 'host/payment/PaymentVideoSender.java',
         'features/floating/FloatingExtensionFeature.java',
         'features/floating/FloatingGroupStatisticsFeature.java', 'features/frienddirect/FriendDirectFeature.java')]
@@ -220,7 +263,8 @@ def main():
     inputs = [*java, *kotlin, *drivers, Path(__file__), ROOT / 'scripts/friend_direct_fixtures.py',
               ROOT / 'scripts/group_statistics_fixtures.py', ROOT / 'scripts/floating_install_fixtures.py', source]
     if not args.ui_only:
-        inputs.append(ROOT / 'scripts/check_payment_video_runtime.py')
+        inputs += [ROOT / 'scripts/check_payment_video_runtime.py', ROOT / 'scripts/check_friend_direct_native_emoji.py',
+                   *sorted((ROOT / 'scripts/fixtures/friend-direct-native-emoji').glob('*.py'))]
 
     def hashes():
         return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
@@ -237,7 +281,7 @@ def main():
                   'production_substitutions': False, 'ui_only': args.ui_only, 'gradle': False, 'apk': False, 'device': False,
                   'boundary': 'Current SDK-compiled Nice production; Android/3180 doubles; not ART/R8/pixels/real decode/performance'}
 
-        def execute(stage, command, timeout=120):
+        def execute(stage, command, timeout=300):
             log = work / (stage + '.log')
             try:
                 with log.open('w') as output:

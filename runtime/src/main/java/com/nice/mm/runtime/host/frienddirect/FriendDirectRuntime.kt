@@ -18,10 +18,10 @@ import com.nice.mm.core.feature.FloatingGroupStatisticsSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.KeyedCallbacks
 import com.nice.mm.core.lifecycle.ResourceBudget
-import com.nice.mm.runtime.config.FriendDirectMediaProtocol as MediaProtocol
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.floating.FloatingStatisticsInteraction
 import com.nice.mm.runtime.platform.HostRecoverySignals
+import java.io.File
 import java.lang.ref.WeakReference
 import java.util.concurrent.Future
 import java.util.function.BooleanSupplier
@@ -35,13 +35,16 @@ internal class FriendDirectRuntime(
 ) : DeferredCleanup, FloatingStatisticsInteraction.Observer, Application.ActivityLifecycleCallbacks {
     private enum class Kind { FIRST, PAGE, AVATAR, PREPARE, SEND, DISCARD }
     private class Loaded(val total: Int, val entries: List<FriendDirectQuery.Entry>)
-    private class Incoming(val kind: FriendDirectReplySender.Kind, val file: ParcelFileDescriptor, val mime: String)
+    private class Incoming(val kind: FriendDirectReplySender.Kind, val path: String, val mime: String)
     private class Reply(val ticket: Long, val recipient: String) {
         @Volatile var ended = false
         @Volatile var operation = 0L
         @Volatile var sentText: String? = null
         var ui: FriendDirectReplyDialog? = null
         var attachment: FriendDirectReplySender.Attachment? = null
+        var emoji: FriendDirectNativeEmoji.Selection? = null
+        var emojiPanel: FriendDirectNativeEmoji.Panel? = null
+        var emojiVisible = false
         var incoming: Incoming? = null
         var pendingText: String? = null
         var sending = false
@@ -51,12 +54,12 @@ internal class FriendDirectRuntime(
     }
     private class Work(val ticket: Long, val room: String, val kind: Kind, val page: Int = 0, val id: String = "",
         val reply: Reply? = null, val operation: Long = 0, val incoming: Incoming? = null,
-        val attachment: FriendDirectReplySender.Attachment? = null, val text: String = "") {
+        val attachment: FriendDirectReplySender.Attachment? = null,
+        val emoji: FriendDirectNativeEmoji.Selection? = null, val text: String = "") {
         @Volatile var exited = false
         @Volatile var future: Future<*>? = null
         @Volatile var result: Any? = null
         @Volatile var failure: Throwable? = null
-        @Volatile var descriptorTaken = false
         @Volatile var videoPending = false
         @Volatile var videoDone = false
         @Volatile var videoSucceeded = false
@@ -68,7 +71,7 @@ internal class FriendDirectRuntime(
         override fun enqueue(callback: Runnable, delayMillis: Long) = handler.postDelayed(callback, delayMillis)
         override fun remove(callback: Runnable) = handler.removeCallbacks(callback)
     }
-    private val queue = KeyedCallbacks(dispatcher, MAIN_BUDGET, ID, 1, ::active, feature::report)
+    private val queue = KeyedCallbacks(dispatcher, MAIN_BUDGET, ID, 2, ::active, feature::report)
     private val cleanupQueue = KeyedCallbacks(dispatcher, MAIN_BUDGET, ID, 1, { true }, feature::report)
     private var bridge: AutoCloseable? = null
     private var callbacks = false
@@ -79,7 +82,8 @@ internal class FriendDirectRuntime(
     private var dialog: FriendDirectDialog? = null
     @Volatile private var reply: Reply? = null
     private lateinit var sender: FriendDirectReplySender
-    private val picker = FriendDirectMediaPicker(handler)
+    private lateinit var emoji: FriendDirectNativeEmoji
+    private lateinit var album: FriendDirectNativeAlbum
     private val discarded = LinkedHashSet<FriendDirectReplySender.Attachment>()
     private val pendingPages = LinkedHashSet<Int>()
     private val pendingAvatars = LinkedHashSet<String>()
@@ -108,6 +112,10 @@ internal class FriendDirectRuntime(
             it.put("ui", this, S.FRIEND_DIRECT_UI_BYTES)
         }
         sender = FriendDirectReplySender(feature, application, application.classLoader, store.account())
+        emoji = FriendDirectNativeEmoji(feature, 3180L, application.classLoader, store)
+        album = FriendDirectNativeAlbum(application.classLoader) { callback ->
+            queue.post("album", 0) { safely { callback.run() } }
+        }
         callbacks = true
         application.registerActivityLifecycleCallbacks(this)
         check(queue.post("result", 0) {
@@ -121,14 +129,17 @@ internal class FriendDirectRuntime(
         safely { updateCarrier() }
     }
     private fun updateCarrier() {
+        if (::album.isInitialized) album.retryPending()
         val resumed = HostRecoverySignals.resumedActivity()
         val replying = reply
         val previousHost = activity.get()
         val selecting = replying != null && (replying.pickerAway || replying.pickerReturning)
-        if (selecting && previousHost != null && (resumed == null || resumed === previousHost) &&
+        if (selecting && previousHost != null &&
+            (resumed == null || resumed === previousHost || album.ownsActivity(resumed)) &&
             !previousHost.isFinishing && !previousHost.isDestroyed && store.currentIdentity()) {
-            // Opening the external system picker pauses the host without ending this list or its draft.
-            if (resumed == null) { removeHit(); return }
+            // The nonce-bound native gallery may resume in this process. Keep its original host,
+            // roster and draft; only the statistics hit carrier leaves the paused chat window.
+            if (resumed !== previousHost) { removeHit(); return }
         }
         val next = FloatingStatisticsInteraction.current(resumed?.window?.decorView)
         val label = next?.label?.get()
@@ -266,64 +277,123 @@ internal class FriendDirectRuntime(
         val value = Reply(ticket, entry.id())
         reply = value
         value.ui = FriendDirectReplyDialog(host, entry.name(), { text -> safely { submitReply(value, text) } },
-            { safely { chooseMedia(value, FriendDirectReplySender.Kind.IMAGE) } },
-            { safely { chooseMedia(value, FriendDirectReplySender.Kind.VIDEO) } },
+            { safely { chooseEmoji(value) } }, { safely { chooseAlbum(value) } },
             { safely { endReply(value); pump() } }, { safely { clearAttachment(value) } })
         value.ui?.show()
+    }
+    private fun chooseEmoji(value: Reply) {
+        if (!replyCurrent(value) || value.sending || value.pickerWaiting || value.incoming != null) return
+        if (value.emojiVisible) { hideEmoji(value); return }
+        val host = activity.get() ?: return
+        // Invalidate any returning gallery result before unregister can fail, so its callback cannot
+        // replace the tool/draft the user just chose while the old native listener is still owned.
+        value.operation++
+        try {
+            // Returning to chat may precede deferred gallery delivery. A new tool choice
+            // retires that request before any late result can replace this selection.
+            album.cancel()
+            val panel = value.emojiPanel ?: emoji.open(host, value.recipient,
+                BooleanSupplier { replyCurrent(value) && !value.sending && !value.pickerWaiting },
+                object : FriendDirectNativeEmoji.Callbacks {
+                    override fun text(valueText: String) { safely {
+                        if (value.emojiVisible && replyCurrent(value) && !value.sending && !value.pickerWaiting)
+                            value.ui?.insertTextAtSelection(valueText)
+                    } }
+                    override fun delete() { safely {
+                        if (value.emojiVisible && replyCurrent(value) && !value.sending && !value.pickerWaiting) value.ui?.deleteSelection()
+                    } }
+                    override fun selected(selection: FriendDirectNativeEmoji.Selection) { safely {
+                        if (!value.emojiVisible || !replyCurrent(value) || value.sending || value.pickerWaiting || value.incoming != null) {
+                            emoji.discard(selection)
+                            return@safely
+                        }
+                        value.operation++
+                        value.attachment?.let { discarded.add(it) }
+                        value.attachment = null
+                        value.emoji?.let(emoji::discard)
+                        value.emoji = selection
+                        value.ui?.attachment(selection.label)
+                        value.ui?.failure(null)
+                        pump()
+                    } }
+                    override fun closed() { safely {
+                        if (reply === value && !value.ended && value.emojiVisible) hideEmoji(value)
+                    } }
+                }).also { value.emojiPanel = it }
+            value.ui?.failure(null)
+            value.ui?.emojiPanel(panel.view)
+            panel.setVisible(true)
+            value.emojiVisible = true
+        } catch (failure: Throwable) {
+            value.ui?.failure("暂时无法打开微信表情，请稍后重试")
+            report(failure)
+        }
+    }
+    private fun hideEmoji(value: Reply) {
+        value.emojiVisible = false
+        value.emojiPanel?.setVisible(false)
+        value.ui?.emojiPanel(null)
     }
     private fun submitReply(value: Reply, text: String) {
         if (!replyCurrent(value) || value.sending || value.pickerWaiting) {
             value.ui?.failure("当前会话已失效，请重新打开回复")
             return
         }
-        if (text.length > FriendDirectReplySender.MAX_TEXT_CHARS || text.isBlank() && value.attachment == null) {
-            value.ui?.failure("请输入文字或选择图片、视频")
+        if (text.length > FriendDirectReplySender.MAX_TEXT_CHARS ||
+            text.isBlank() && value.attachment == null && value.emoji == null) {
+            value.ui?.failure("请输入文字或选择表情、相册")
             return
         }
+        hideEmoji(value)
         value.operation++
-        picker.close()
+        album.cancel()
         value.pendingText = text
         value.sending = true
         value.ui?.busy(true)
         pump()
     }
-    private fun chooseMedia(value: Reply, kind: FriendDirectReplySender.Kind) {
-        if (!replyCurrent(value) || value.sending || value.pickerWaiting) return
+    private fun chooseAlbum(value: Reply) {
+        if (!replyCurrent(value) || value.sending || value.pickerWaiting || value.incoming != null) return
         val host = activity.get() ?: return
+        hideEmoji(value)
         val operation = ++value.operation
         value.pickerWaiting = true
         value.pickerAway = true
         value.ui?.failure(null)
         value.ui?.picking(true)
         try {
-            picker.close()
-            picker.open(host, if (kind == FriendDirectReplySender.Kind.IMAGE) MediaProtocol.IMAGE else MediaProtocol.VIDEO) { file, mime, failed ->
-                if (!replyCurrent(value, operation, false)) { file?.close(); return@open }
+            album.cancel()
+            album.open(host) { selected, failed ->
+                if (!replyCurrent(value, operation, false)) return@open
                 value.pickerWaiting = false
-                if (file == null) {
+                if (selected == null) {
                     value.ui?.picking(false)
                     if (failed) value.ui?.failure("暂时无法读取所选媒体，请重新选择")
                 } else {
                     value.ui?.picking(true)
-                    value.incoming = Incoming(kind, file, mime)
-                    // The system picker only chooses. Copying and the explicit send happen separately.
+                    value.incoming = Incoming(selected.kind, selected.path, selected.mime)
+                    // Native selection only supplies a path. The existing worker opens and copies it;
+                    // submitting remains a separate, explicit action in this fixed-recipient reply.
                     if (usable(value.ticket)) pump()
                 }
             }
         } catch (failure: Throwable) {
             value.pickerWaiting = false
             value.pickerAway = false
+            value.pickerReturning = false
             value.ui?.picking(false)
-            value.ui?.failure("无法打开媒体选择器，请确认 Nice 已安装")
+            value.ui?.failure("暂时无法打开微信相册，请稍后重试")
             report(failure)
         }
     }
     private fun clearAttachment(value: Reply) {
         if (!replyCurrent(value) || value.sending || value.pickerWaiting || value.incoming != null) return
         value.operation++
-        picker.close()
+        album.cancel()
         value.attachment?.let { discarded.add(it) }
         value.attachment = null
+        value.emoji?.let(emoji::discard)
+        value.emoji = null
         value.ui?.attachment(null)
         value.ui?.failure(null)
         pump()
@@ -334,16 +404,26 @@ internal class FriendDirectRuntime(
             value.operation++
             value.pendingText = null
         }
-        value.incoming?.file?.close()
+        var failure: Throwable? = null
+        fun release(action: () -> Unit) { try { action() } catch (next: Throwable) { if (failure == null) failure = next } }
         value.incoming = null
         value.attachment?.let { discarded.add(it) }
         value.attachment = null
-        picker.close()
-        value.ui?.close()
-        if (value.ui?.cleanupComplete() != false) {
+        release { value.emoji?.let(emoji::discard); value.emoji = null }
+        release { album.cancel() }
+        release { hideEmoji(value) }
+        release {
+            value.emojiPanel?.let { panel ->
+                panel.close()
+                if (panel.cleanupComplete()) value.emojiPanel = null
+            }
+        }
+        release { value.ui?.close() }
+        if (value.emojiPanel == null && value.ui?.cleanupComplete() != false) {
             value.ui = null
             if (reply === value) reply = null
         }
+        failure?.let { throw it }
     }
     private fun pump() {
         if (!main() || !active() || work != null) return
@@ -355,7 +435,8 @@ internal class FriendDirectRuntime(
                     incoming = replying.incoming).also { replying.incoming = null }
             replying != null && replyCurrent(replying) && replying.pendingText != null ->
                 Work(ticket, selectedRoom, Kind.SEND, reply = replying, operation = replying.operation,
-                    attachment = replying.attachment, text = replying.pendingText.orEmpty()).also { replying.pendingText = null }
+                    attachment = replying.attachment, emoji = replying.emoji,
+                    text = replying.pendingText.orEmpty()).also { replying.pendingText = null }
             selectedRoom.isEmpty() || !usable(ticket) || replying?.let { it.pickerAway || it.pickerReturning } == true -> return
             first -> Work(ticket, selectedRoom, Kind.FIRST).also { first = false }
             pendingPages.isNotEmpty() -> Work(ticket, selectedRoom, Kind.PAGE, pendingPages.first()).also { pendingPages.remove(it.page) }
@@ -386,10 +467,13 @@ internal class FriendDirectRuntime(
                             Kind.PREPARE -> {
                                 val state = checkNotNull(next.reply)
                                 val input = checkNotNull(next.incoming)
-                                next.descriptorTaken = true
-                                sender.prepare(input.kind, input.file,
-                                    if (input.kind == FriendDirectReplySender.Kind.IMAGE) "已选图片" else "已选视频", input.mime,
-                                    BooleanSupplier { replyCurrent(state, next.operation) })
+                                val guard = BooleanSupplier { replyCurrent(state, next.operation) }
+                                check(guard.asBoolean) { "Friend direct media operation expired" }
+                                // Gallery source 7 returns an absolute local path. No file is opened
+                                // on main, and prepare consumes/closes this descriptor on every path.
+                                val descriptor = ParcelFileDescriptor.open(File(input.path), ParcelFileDescriptor.MODE_READ_ONLY)
+                                sender.prepare(input.kind, descriptor,
+                                    if (input.kind == FriendDirectReplySender.Kind.IMAGE) "已选图片" else "已选视频", input.mime, guard)
                             }
                             Kind.SEND -> send(next)
                             Kind.DISCARD -> null
@@ -417,6 +501,7 @@ internal class FriendDirectRuntime(
             if (!sender.sendText(state.recipient, next.text, guard)) return false
             state.sentText = next.text
         }
+        next.emoji?.let { return emoji.send(state.recipient, it, guard) }
         val attachment = next.attachment ?: return true
         if (!guard.asBoolean) return false
         return if (attachment.kind == FriendDirectReplySender.Kind.IMAGE) {
@@ -448,7 +533,6 @@ internal class FriendDirectRuntime(
         if (current(finished.ticket) && reply?.let { it.pickerAway || it.pickerReturning } == true &&
             finished.kind != Kind.DISCARD) return
         work = null
-        if (!finished.descriptorTaken) finished.incoming?.file?.close()
         val result = finished.result
         finished.result = null
         if (finished.kind == Kind.DISCARD) {
@@ -491,6 +575,8 @@ internal class FriendDirectRuntime(
                 val attachment = result as? FriendDirectReplySender.Attachment
                 if (attachment != null && finished.failure == null) {
                     state.attachment?.let { discarded.add(it) }
+                    state.emoji?.let(emoji::discard)
+                    state.emoji = null
                     state.attachment = attachment
                     state.ui?.attachment(attachment.displayName)
                     state.ui?.failure(null)
@@ -507,8 +593,13 @@ internal class FriendDirectRuntime(
                 if (success) endReply(state)
                 else {
                     state.ui?.busy(false)
-                    state.ui?.failure(if (state.sentText == finished.text && finished.text.isNotBlank() && state.attachment != null)
-                        "文字已提交，附件未发送。重试将只发送附件" else "发送失败，草稿和附件已保留，请重试")
+                    state.ui?.failure(when {
+                        finished.emoji?.attempted == true ->
+                            "表情提交未确认，草稿和选择已保留。重试只核验提交；再次发送请重选表情"
+                        state.sentText == finished.text && finished.text.isNotBlank() &&
+                            (state.attachment != null || state.emoji != null) -> "文字已提交，附件未发送。重试将只发送附件"
+                        else -> "发送失败，草稿和附件已保留，请重试"
+                    })
                     finished.failure?.let(::report)
                 }
             }
@@ -564,10 +655,14 @@ internal class FriendDirectRuntime(
         var failure: Throwable? = null
         fun release(action: () -> Unit) { try { action() } catch (next: Throwable) { if (failure == null) failure = next } }
         release { retireSession() }
+        release { if (::emoji.isInitialized) emoji.close() }
+        release { if (::album.isInitialized) album.close() }
         release { removeHit() }
         release { bridge?.close(); bridge = null }
         release { if (callbacks) { application.unregisterActivityLifecycleCallbacks(this); callbacks = false } }
-        if (failure == null && dialog == null && reply == null && hit == null && bridge == null && !callbacks) {
+        if (failure == null && dialog == null && reply == null && hit == null && bridge == null && !callbacks &&
+            (!::emoji.isInitialized || emoji.cleanupComplete()) &&
+            (!::album.isInitialized || album.cleanupComplete())) {
             discarded.clear() // The sender retains every unpublished file until its worker cleanup succeeds.
             source = null
             activity.clear()
@@ -582,7 +677,6 @@ internal class FriendDirectRuntime(
             (current?.result as? Bitmap)?.takeIf { !it.isRecycled }?.recycle()
             if (current != null) {
                 current.result = null
-                if (!current.descriptorTaken) current.incoming?.file?.close()
             }
             work = null
             store.close()
@@ -602,9 +696,9 @@ internal class FriendDirectRuntime(
             reply?.takeIf { it.pickerAway }?.let { state ->
                 state.pickerAway = false
                 state.pickerReturning = true
-                // Resume and the cross-process receiver are separate main-loop messages. Keep the
-                // receiver alive so a selected descriptor arriving after resume still reaches this operation.
-                // A dead picker must also leave the draft editable; the next user action retires its request.
+                // Native result dispatch is deferred outside WeChat's listener iteration. Keep
+                // this request alive when host resume arrives first; a later user action cancels it.
+                // Cancellation must still restore the draft even if the gallery returns no result.
                 if (state.pickerWaiting) {
                     state.pickerWaiting = false
                     state.ui?.picking(false)
@@ -624,7 +718,7 @@ internal class FriendDirectRuntime(
         private const val ID = "friend_direct"
         private const val PAGE_SIZE = 32
         private const val MAX_MEMBERS = 32768
-        private val MAIN_BUDGET = ResourceBudget(mapOf(ID to 2L))
+        private val MAIN_BUDGET = ResourceBudget(mapOf(ID to 3L))
     }
 }
 

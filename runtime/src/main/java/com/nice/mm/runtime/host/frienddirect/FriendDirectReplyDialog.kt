@@ -5,14 +5,20 @@ import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextUtils
 import android.text.TextWatcher
+import android.widget.FrameLayout
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -28,24 +34,30 @@ internal class FriendDirectReplyDialog(
     private val activity: Activity,
     recipientName: String,
     private val submitted: (String) -> Unit,
-    private val pickImage: () -> Unit,
-    private val pickVideo: () -> Unit,
+    private val openEmoji: () -> Unit,
+    private val openAlbum: () -> Unit,
     private val dismissed: () -> Unit,
     private val clearAttachment: () -> Unit = {},
 ) : AutoCloseable {
     private val dialog = Dialog(activity)
     private val editor = EditText(activity)
-    private val emojiPanel = LinearLayout(activity)
+    private val rootVerticalPadding = dp(32)
+    private val footerHeight = dp(58)
+    private val emojiPanelSlot = AdaptiveEmojiPanelSlot(activity, dp(260), rootVerticalPadding, footerHeight) {
+        maxUsableScreenHeight()
+    }
     private val attachmentRow = LinearLayout(activity)
     private val attachmentName = Theme.text(activity, "", 13f, Theme.foreground(activity), false)
     private val status = Theme.text(activity, "", 13f, Theme.mutedColor(activity), false)
     private val emojiButton = action("表情")
-    private val imageButton = action("图片")
-    private val videoButton = action("视频")
+    private val albumButton = action("相册")
     private val removeButton = action("移除")
     private val sendButton = action("发送", primary = true)
     private val cancelButton = action("取消")
-    private val emojiButtons = ArrayList<TextView>(TEXT_EMOJI.size)
+    private val scroll = AdaptiveReplyScrollView(activity, rootVerticalPadding, footerHeight) {
+        maxUsableScreenHeight()
+    }
+    private var emojiContent: View? = null
     private var attachmentLabel: String? = null
     private var busyState = false
     private var pickingState = false
@@ -59,11 +71,11 @@ internal class FriendDirectReplyDialog(
             background = Theme.rounded(Theme.pageColor(activity), dp(28))
         }
         val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-        val scroll = ScrollView(activity).apply {
-            isFillViewport = true
+        scroll.apply {
+            isFillViewport = false
             addView(column, LinearLayout.LayoutParams(-1, -2))
         }
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(scroll, LinearLayout.LayoutParams(-1, -2))
         column.addView(Theme.text(activity, "快捷回复", 22f, Theme.foreground(activity), false),
             LinearLayout.LayoutParams(-1, dp(40)))
         column.addView(Theme.text(activity, "发送给：$recipientName", 15f, Theme.foreground(activity), false).apply {
@@ -95,51 +107,23 @@ internal class FriendDirectReplyDialog(
         column.addView(editor, spacing(-1, -2, bottom = 10))
 
         val tools = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf(emojiButton, imageButton, videoButton).forEachIndexed { index, button ->
+        listOf(emojiButton, albumButton).forEachIndexed { index, button ->
             tools.addView(button, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
                 if (index > 0) marginStart = dp(8)
             })
         }
         column.addView(tools, spacing(-1, -2, bottom = 8))
         emojiButton.setOnClickListener {
-            if (!canEdit()) return@setOnClickListener
-            if (emojiPanel.visibility == View.VISIBLE) {
-                emojiPanel.visibility = View.GONE
-                editor.requestFocus()
-                inputMethod()?.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
-            } else {
+            if (canEdit()) {
                 hideKeyboard()
-                emojiPanel.visibility = View.VISIBLE
+                openEmoji()
             }
-            emojiButton.isSelected = emojiPanel.visibility == View.VISIBLE
         }
-        imageButton.setOnClickListener { if (canEdit()) pickImage() }
-        videoButton.setOnClickListener { if (canEdit()) pickVideo() }
+        albumButton.setOnClickListener { if (canEdit()) openAlbum() }
 
-        emojiPanel.apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-            background = Theme.rounded(Theme.panelColor(activity), dp(14))
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-        }
-        TEXT_EMOJI.toList().chunked(3).forEachIndexed { rowIndex, values ->
-            val row = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-            values.forEachIndexed { index, value ->
-                val button = action(value).apply {
-                    textSize = 13f
-                    contentDescription = "插入$value"
-                    setOnClickListener { if (canEdit()) insertEmoji(value) }
-                }
-                emojiButtons.add(button)
-                row.addView(button, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    if (index > 0) marginStart = dp(8)
-                })
-            }
-            emojiPanel.addView(row, spacing(-1, -2, top = if (rowIndex == 0) 0 else 8))
-        }
-        column.addView(emojiPanel, spacing(-1, -2, bottom = 8))
-        column.addView(Theme.text(activity, "常用文字表情；更多表情可用输入法输入", 12f,
-            Theme.mutedColor(activity), false), spacing(-1, -2, bottom = 8))
+        emojiPanelSlot.visibility = View.GONE
+        column.addView(emojiPanelSlot, spacing(-1, -2, bottom = 8))
+
 
         attachmentRow.apply {
             orientation = LinearLayout.HORIZONTAL
@@ -176,9 +160,15 @@ internal class FriendDirectReplyDialog(
         dialog.setCanceledOnTouchOutside(false)
         dialog.setOnDismissListener { finishDismiss() }
         val screen = activity.resources.displayMetrics
-        val height = minOf(dp(560), (screen.heightPixels * .80f).toInt())
-        Theme.prepareWindow(activity, dialog, height.toFloat() / screen.heightPixels,
+        Theme.prepareWindow(activity, dialog, 1f,
             minOf(.92f, dp(560).toFloat() / screen.widthPixels))
+        dialog.window?.let { window ->
+            val layout = window.attributes
+            layout.height = WindowManager.LayoutParams.WRAP_CONTENT
+            layout.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+            window.attributes = layout
+        }
         refreshControls()
     }
 
@@ -187,10 +177,77 @@ internal class FriendDirectReplyDialog(
         if (!closed && !activity.isFinishing && !activity.isDestroyed && !dialog.isShowing) dialog.show()
     }
 
+    /** Installs the adapter's native emoji view below the tools; null removes it and reclaims its height. */
+    fun emojiPanel(view: View?) {
+        if (closed) return
+        if (view != null && emojiContent === view) return
+        val newParent = view?.parent
+        if (newParent != null && newParent !is ViewGroup) return
+        emojiContent?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
+        emojiPanelSlot.removeAllViews()
+        emojiContent = null
+        if (view != null) {
+            (view.parent as? ViewGroup)?.removeView(view)
+            emojiPanelSlot.addView(view, FrameLayout.LayoutParams(-1, -1))
+            emojiContent = view
+            emojiPanelSlot.visibility = View.VISIBLE
+        } else {
+            emojiPanelSlot.visibility = View.GONE
+        }
+        emojiButton.isSelected = view != null
+        emojiPanelSlot.requestLayout()
+        scroll.requestLayout()
+    }
+
+    /** Inserts the given Unicode text at the current selection, or at the end if selection is unavailable. */
+    fun insertTextAtSelection(text: String): Boolean {
+        if (!canEdit() || text.isEmpty()) return false
+        val draft = editor.text ?: return false
+        val range = selectionRange(draft, allowCaretFallback = true) ?: return false
+        val (first, last) = range
+        if (draft.length - (last - first) + text.length > MAX_TEXT_CHARS) {
+            failure("回复内容不能超过${MAX_TEXT_CHARS}个UTF-16字符")
+            return false
+        }
+        draft.replace(first, last, text)
+        editor.setSelection(first + text.length)
+        return true
+    }
+
+    /** Deletes the selected range, or the complete Unicode code point before a collapsed caret. */
+    fun deleteSelection(): Boolean {
+        if (!canEdit()) return false
+        val draft = editor.text ?: return false
+        val range = selectionRange(draft, allowCaretFallback = false) ?: return false
+        val (first, last) = range
+        if (first != last) {
+            draft.delete(first, last)
+            editor.setSelection(first)
+            return true
+        }
+        if (first <= 0) return false
+        var deleteStart = first - 1
+        var deleteEnd = first
+        if (first < draft.length && Character.isHighSurrogate(draft[first - 1]) &&
+            Character.isLowSurrogate(draft[first])) {
+            deleteEnd++
+        } else if (first >= 2 && Character.isHighSurrogate(draft[first - 2]) &&
+            Character.isLowSurrogate(draft[first - 1])) {
+            deleteStart--
+        }
+        draft.delete(deleteStart, deleteEnd)
+        editor.setSelection(deleteStart)
+        return true
+    }
+
     fun busy(value: Boolean) {
         if (closed) return
         busyState = value
-        if (value) { status.text = ""; status.visibility = View.GONE }
+        if (value) {
+            status.text = ""
+            status.visibility = View.GONE
+            emojiPanel(null)
+        }
         refreshControls()
     }
 
@@ -218,34 +275,31 @@ internal class FriendDirectReplyDialog(
         pickingState = value
         if (value) {
             hideKeyboard()
-            emojiPanel.visibility = View.GONE
-            emojiButton.isSelected = false
+            emojiPanel(null)
         }
         refreshControls()
     }
 
-    private fun insertEmoji(value: String) {
-        val draft = editor.text ?: return
-        val start = editor.selectionStart.coerceIn(0, draft.length)
-        val end = editor.selectionEnd.coerceIn(0, draft.length)
-        val first = minOf(start, end)
-        val last = maxOf(start, end)
-        if (draft.length - (last - first) + value.length > MAX_TEXT_CHARS) {
-            failure("文字已达到长度上限")
-            return
-        }
-        draft.replace(first, last, value)
-        editor.setSelection(first + value.length)
+    private fun selectionRange(text: Editable, allowCaretFallback: Boolean): Pair<Int, Int>? {
+        val start = editor.selectionStart
+        val end = editor.selectionEnd
+        if (start < 0 || end < 0) return if (allowCaretFallback) text.length to text.length else null
+        var first = minOf(start, end).coerceIn(0, text.length)
+        var last = maxOf(start, end).coerceIn(0, text.length)
+        if (first > 0 && first < text.length && Character.isHighSurrogate(text[first - 1]) &&
+            Character.isLowSurrogate(text[first])) first--
+        if (last > 0 && last < text.length && Character.isHighSurrogate(text[last - 1]) &&
+            Character.isLowSurrogate(text[last])) last++
+        return first to last
     }
 
     private fun refreshControls() {
         val enabled = canEdit()
         editor.isEnabled = enabled
-        listOf(emojiButton, imageButton, videoButton, removeButton).forEach {
+        listOf(emojiButton, albumButton, removeButton).forEach {
             it.isEnabled = enabled
             it.alpha = if (enabled) 1f else .5f
         }
-        emojiButtons.forEach { it.isEnabled = enabled; it.alpha = if (enabled) 1f else .5f }
         sendButton.text = when { busyState -> "发送中…"; pickingState -> "选择中…"; else -> "发送" }
         sendButton.isEnabled = enabled && (attachmentLabel != null || !editor.text.isNullOrBlank())
         sendButton.alpha = if (sendButton.isEnabled) 1f else .5f
@@ -266,12 +320,32 @@ internal class FriendDirectReplyDialog(
 
     private fun outline() = MonetUiTheme.color(activity, Role.OUTLINE, Theme.mutedColor(activity))
     private fun dp(value: Int) = Theme.dp(activity, value)
+    private fun maxUsableScreenHeight(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = activity.windowManager.currentWindowMetrics
+            val insets = metrics.windowInsets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            return (metrics.bounds.height() - insets.top - insets.bottom).coerceAtLeast(0)
+        }
+        val visible = Rect()
+        activity.window.decorView.getWindowVisibleDisplayFrame(visible)
+        return visible.height().takeIf { it > 0 } ?: activity.resources.displayMetrics.heightPixels
+    }
     private fun inputMethod() = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
     private fun hideKeyboard() { inputMethod()?.hideSoftInputFromWindow(editor.windowToken, 0) }
     private fun canEdit() = !closed && !busyState && !pickingState && !activity.isFinishing && !activity.isDestroyed
 
+    private fun clearEmojiPanel() {
+        emojiContent?.let { content -> (content.parent as? ViewGroup)?.removeView(content) }
+        emojiContent = null
+        emojiPanelSlot.removeAllViews()
+        emojiPanelSlot.visibility = View.GONE
+        emojiButton.isSelected = false
+    }
+
     private fun finishDismiss() {
         closed = true
+        clearEmojiPanel()
         editor.text?.clear()
         attachmentLabel = null
         attachmentName.text = ""
@@ -288,9 +362,41 @@ internal class FriendDirectReplyDialog(
 
     companion object {
         const val MAX_TEXT_CHARS = 4096
-        private val TEXT_EMOJI = arrayOf(
-            "[微笑]", "[呲牙]", "[偷笑]", "[憨笑]", "[调皮]", "[流泪]",
-            "[捂脸]", "[拥抱]", "[强]", "[握手]", "[抱拳]", "[爱心]",
-        )
+    }
+}
+
+private class AdaptiveReplyScrollView(
+    context: Context,
+    private val rootPaddingVertical: Int,
+    private val footerHeight: Int,
+    private val maxScreenHeight: () -> Int,
+) : ScrollView(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val mode = View.MeasureSpec.getMode(heightMeasureSpec)
+        val parentHeight = if (mode == View.MeasureSpec.UNSPECIFIED) Int.MAX_VALUE
+            else View.MeasureSpec.getSize(heightMeasureSpec)
+        val parentLimit = (parentHeight - footerHeight).coerceAtLeast(0)
+        val screenLimit = (maxScreenHeight() - rootPaddingVertical - footerHeight).coerceAtLeast(0)
+        val heightLimit = minOf(parentLimit, screenLimit)
+        super.onMeasure(widthMeasureSpec,
+            View.MeasureSpec.makeMeasureSpec(heightLimit, View.MeasureSpec.AT_MOST))
+    }
+}
+
+private class AdaptiveEmojiPanelSlot(
+    context: Context,
+    private val targetHeight: Int,
+    private val rootPaddingVertical: Int,
+    private val footerHeight: Int,
+    private val maxScreenHeight: () -> Int,
+) : FrameLayout(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val mode = View.MeasureSpec.getMode(heightMeasureSpec)
+        val parentLimit = if (mode == View.MeasureSpec.UNSPECIFIED) Int.MAX_VALUE
+            else View.MeasureSpec.getSize(heightMeasureSpec)
+        val windowLimit = (maxScreenHeight() - rootPaddingVertical - footerHeight).coerceAtLeast(0)
+        val height = minOf(targetHeight, parentLimit, windowLimit)
+        super.onMeasure(widthMeasureSpec,
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
     }
 }

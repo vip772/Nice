@@ -1,61 +1,67 @@
 # 好友直达快捷回复窗口：UI 实施记录
 
-本记录仅覆盖新 `FriendDirectReplyDialog` 和本功能说明的改动。Runtime 的发送、媒体选择、代际校验与资源结算由主代理整合，不能从本 UI 的类型检查推导整体功能已通过。
+本记录仅覆盖当前 `FriendDirectReplyDialog` 的原生 UI 与它向 Runtime／原生表情适配器提供的接口。好友会话、附件处理、原生表情面板生命周期及整体 Runtime 验证由相关代理分别负责；不能从本 UI 单文件编译推导端到端功能通过。
 
-## 窗口与交互
+## 当前窗口与交互
 
 - 复用 `ConversationAnalysisReportDialog` 的原生 Nice `pageColor/cardColor/panelColor/foreground/accent/stroke/rounded/prepareWindow`，保留 Monet 语义配色；不在 runtime 引入 Compose。
-- 标题“快捷回复”，收件人直接使用 Runtime 传入的 `Entry.name`，不在 UI 查询备注或联系人。
-- 编辑区最多 4096 个 UTF-16 单位，支持多行文字及输入法的 Unicode 表情。
-- 提供“表情”“图片”“视频”“发送”“取消”，没有语音或文件入口。
-- 图片／视频按钮只通知 Runtime 选择附件。Runtime 返回附件标签后，窗口显示可移除的选择项；选择本身不发送，用户仍须点击“发送”。窗口不接收 URI、路径、位图，不读盘、不解码、不新建线程或 Handler。
-- 空白文字且没有附件时禁止发送；有附件时允许空文字。发送中禁用编辑、附件和发送按钮，取消仍能交给 Runtime 清理。
-- `failure` 只更新状态并恢复可编辑状态，不改写输入草稿或附件标签。成功由 Runtime 调用回复窗的 `close()`；UI 不持有好友名单窗口，因此不会顺带关闭名单。
-- `close`／系统返回的 `dismissed` 回调至多通知一次；`cleanupComplete` 只有窗口实际关闭后才成立。`show()` 重用当前草稿，供附件 picker 返回后恢复，不重建草稿。
+- 标题为“快捷回复”，收件人使用 Runtime 传入的 `Entry.name`，UI 不查询联系人或备注。
+- 多行输入最多 4096 个 UTF-16 单位；保留 Unicode 文本及输入法表情。
+- 工具区当前仅有“表情”“相册”两个入口。“表情”调用 `openEmoji`，“相册”调用 `openAlbum`；UI 不直接选择图片或视频，具体原生媒体选择由外部 adapter／Runtime 管理。
+- 原生表情 View 由父／adapter 通过 `emojiPanel(View?)` 注入或移除。UI 可将已有 View 从旧 `ViewGroup` 移到自己的槽位；传 `null` 时只摘除 View 并回缩，不负责关闭原生 Panel。父负责同步原生可见状态及 Panel 的关闭／清理生命周期。进入 busy、picking 或窗口关闭会移除嵌入 View。
+- 图片／视频等实际附件和发送状态由 Runtime 持有。UI 只显示短附件标签、提供移除入口；选择本身不发送，仍须显式点击“发送”。UI 不接收 URI、路径、位图，不读盘、不解码、不创建线程或 Handler。
+- 空白文字且没有附件时禁止发送；有附件时允许空文字。忙碌／选择状态更新按钮与状态文案，取消仍可交给 Runtime 清理。失败提示恢复可编辑状态，不改写草稿或附件。
+- 成功由 Runtime 关闭回复窗；不关闭好友名单窗口。关闭／dismissed 通知至多一次；`cleanupComplete` 仅在窗口确实关闭后成立。`show()` 可恢复同一窗口和草稿。
 
-## 表情范围
+## 自适应布局
 
-当前代码库未发现可直接复用的微信文字表情选择器。`gameemoji` 是骰子／猜拳发送选择，不能用作聊天表情面板。本窗口采用 12 项常用微信文字表情按钮，将下列文本插入光标／当前选区：
+- 回复窗高度为 `WRAP_CONTENT`，宽度沿用 Nice 样式的窗口比例与上限。标题、收件人、编辑框、工具行及表情槽位位于可滚动内容区；底部“取消”“发送”操作栏在滚动区外固定显示。
+- 内容短时窗口随内容包裹；内容超出可用高度时仅内容区滚动。窗口使用 `SOFT_INPUT_ADJUST_RESIZE`；IME 避让通过系统调整后的父测量约束完成，不对整个回复窗设固定高度。
+- 微信原生面板槽的常规目标高度为 260dp，原生 child 使用 `MATCH_PARENT × MATCH_PARENT`。槽高按 `min(260dp, 父有限高度约束, 可用窗口内容高度)` 限制；可用窗口内容高度为扣除系统栏／刘海后的高度再减去根容器上下留白和固定操作栏。槽位不扣除前序标题或编辑区高度，以免短横屏／大字体下前序内容把原生槽压成 0；由外层滚动区容纳完整标题至面板内容，滚动可到达完整槽位。只有整个内容 viewport 为 0 时槽位才为 0。移除／隐藏表情 View 后槽位 `GONE`，回复窗随剩余内容回缩。
+- Android R 及以上以 `WindowMetrics` 和 system bars／display cutout insets 计算可用屏幕高度；较早版本使用可见显示区域。以上是测量实现说明，不是实机尺寸或像素验收。
 
-`[微笑]`、`[呲牙]`、`[偷笑]`、`[憨笑]`、`[调皮]`、`[流泪]`、`[捂脸]`、`[拥抱]`、`[强]`、`[握手]`、`[抱拳]`、`[爱心]`。
-
-这是一组文字插入按钮，不是微信原生完整表情面板，不提供收藏表情、表情商店、动图或图片表情资源。输入法表情入口继续可用。上述文字在真实微信中的图形化呈现、输入法行为和触摸布局均待实机验收。
-
-## 与 Runtime 约定的 API
+## 与 Runtime／原生表情适配器约定的 API
 
 ```kotlin
 FriendDirectReplyDialog(
     activity: Activity,
     recipientName: String,
     submitted: (String) -> Unit,
-    pickImage: () -> Unit,
-    pickVideo: () -> Unit,
+    openEmoji: () -> Unit,
+    openAlbum: () -> Unit,
     dismissed: () -> Unit,
     clearAttachment: () -> Unit = {},
 )
 ```
 
-所有方法在主线程调用：
+所有 UI 方法由主线程调用：
 
 | 方法 | 作用 |
 | --- | --- |
 | `show()` | 显示或恢复同一个尚未关闭的回复窗口 |
-| `busy(Boolean)` | 更新发送中状态；不会清除草稿 |
-| `picking(Boolean)` | 更新选择中状态；进入选择时隐藏键盘和文字表情区，不 dismiss |
-| `attachment(String?)` | 仅更新短显示标签；null 表示没有附件 |
-| `failure(String?)` | 展示经过 Runtime 归一化的用户提示，不接收任意异常或文件路径 |
-| `close()` | 关闭回复窗；触发一次 dismissed 通知 |
-| `cleanupComplete()` | 返回已结束且原生窗口不再 showing 的状态 |
+| `busy(Boolean)` | 更新发送状态；进入 busy 时移除表情 View，不清除草稿 |
+| `picking(Boolean)` | 更新选择状态；进入选择时隐藏键盘并移除表情 View，不 dismiss |
+| `attachment(String?)` | 只更新短显示标签；null 表示没有附件 |
+| `failure(String?)` | 展示 Runtime 归一化的用户提示，不接收任意异常或路径 |
+| `emojiPanel(View?)` | 注入／移除父提供的原生 View；传 null 只移除 View，不关闭 Panel |
+| `insertTextAtSelection(String): Boolean` | 在选区插入原生回调提供的 Unicode 文本；选区边界不会切断代理对，插入后总长度不得超过 4096 UTF-16 单位；无有效选区时插入末尾 |
+| `deleteSelection(): Boolean` | 有选区时删除整个选区；光标折叠时删除前一个完整 Unicode 码点／代理对；没有可删除内容时返回 false |
+| `close()` | 关闭回复窗并最多一次触发 dismissed 通知 |
+| `cleanupComplete()` | 返回已结束且窗口不再 showing 的状态 |
 
-`submitted` 仅回传当前文字；真实附件始终由 Runtime 的当前有效 session 持有。Runtime 在 picker 返回后先更新附件及 `picking(false)`，再 `show()`；移除附件回调应同步清理自己的附件并调用 `attachment(null)`，避免显示与实际发送状态不一致。
+`submitted` 仅回传当前文字；附件实物及其生命周期仍由 Runtime 持有。`openEmoji`／`openAlbum` 仅是 UI 回调，不代表已打开面板或已完成选择。原生 Panel 的 `setVisible`、关闭与清理由父／adapter 执行；它可用 `emojiPanel(view)` 更新槽位，native text/delete 回调分别使用 `insertTextAtSelection`／`deleteSelection`。
+
+## 上一版窗口（历史，仅描述已验收版本）
+
+上一版已验收 UI 使用了 12 个常用微信文字表情按钮：`[微笑]`、`[呲牙]`、`[偷笑]`、`[憨笑]`、`[调皮]`、`[流泪]`、`[捂脸]`、`[拥抱]`、`[强]`、`[握手]`、`[抱拳]`、`[爱心]`；图片和视频分别有旧入口并走旧媒体 Activity。以上属于前一版历史，不是当前窗口实现。当前版本已移除这 12 个文字按钮、旧媒体 Activity 入口及其说明，以“表情”“相册”两个按钮和原生表情 View 注入接口替代。
 
 ## 验证状态
 
-新 `FriendDirectReplyDialog.kt` 已通过 Android SDK37 定向 Kotlin 编译，job `bash-dc49513afcfe4791` 返回 0。编译使用 Kotlin 2.4.0、真实 Android SDK37，以及前一轮 final3 的生产 SDK 依赖和 friend-paths；此次只重编该新 UI 文件，未用 Nice 生产替身，也不是完整当前工作树 SDK 编译。结果见[编译结果](</tmp/nice-friend-reply-dialog-sdk-20261202-l9x8pgv7/result.json>)，日志见[编译日志](</tmp/nice-friend-reply-dialog-sdk-20261202-l9x8pgv7/compile.log>)；仅有 Android `SHOW_IMPLICIT` 弃用警告。
+最新 `FriendDirectReplyDialog.kt` 已通过 Android SDK37 单文件 Kotlin 定向编译（K2JVMCompiler、JVM target 17，生产 SDK classes、SDK 依赖 jars、API102 jar 与真实 `android.jar`）；编译退出码 **0**。命令对唯一 UI Kotlin 源文件执行编译，未运行完整工作树 SDK、Runtime 集成测试、Gradle 或 APK。日志仅有 `SOFT_INPUT_ADJUST_RESIZE` 弃用警告，见[单文件编译日志](</tmp/nice-friend-direct-quick-reply-final-20261202/replydialog-short-slot-final-sdk37.log>)。
 
-限定范围的三文件检查已通过：无尾空格，6 个文档链接目标存在，约定 API 均在源码中，源码不含直接发送、磁盘访问或线程／Handler 创建；`git diff --check -- docs/FRIEND_DIRECT.md` 返回 0。这是源码与文档核验，不是 Android 交互行为执行。
+短窗槽位策略已改为不扣前序兄弟高度，短屏可由外层滚动到达正高原生槽。此处没有声称 D 的测试或整合审查已通过；若需短高测量断言，应在其 UI 专项回归中验证：前序内容较高但 viewport 仍大于 0 时槽位仍为正高且不超过 260dp／父／窗口约束，移除槽位后内容高度回缩。
 
-完整当前工作树 SDK/API102、真实 Runtime 发送／picker／清理回归及资源结算由主代理统一记录；本记录不预填其通过状态。新窗口真实绘制、横竖屏／大字体、键盘遮挡、选择后返回、发送后的收件人及消息内容均待实机验收。本子任务没有执行 Gradle／APK、手机操作、CI、暂存、提交或推送。
+真实设备像素、横竖屏／大字体、IME 避让、原生面板触摸和选表情后回填仍待实机验收。本子任务不运行 Gradle／APK，不操作手机，不追踪 CI，也不暂存、提交或推送。
 
 ## 3180 媒体边界审查（只读）
 
@@ -86,7 +92,7 @@ FriendDirectReplyDialog(
 
 prepare 本身没有对返回 name 调用 `d3.h` 或 `d3.p`。预检若命中已有记录，不得对该 name 执行回滚；[删除入口](</storage/emulated/0/Download/wechat8078_decoded/smali_classes12/s61/d3.smali#L3065>) `d3.e(name):void` 会查找现有记录并处理其关联消息／视频条目。预检发生在 prepare 之后，也不反向证明同名 VFS 产物从未被触及。
 
-Picker 只读复核曾发现：`onActivityResumed` 若先于已投递但尚未在主线程处理的 SELECTED 消息运行，并立即 `picker.close()`，后到的 receive 会关闭合法 FD。已向主代理报告恢复时保留 receiver、在明确取消／替换时失效旧 operation 后取消旧请求的方向；同 host 同 room carrier 恢复前保留 Returning。父 Runtime 的最终实现与 SELECTED／resume／迟到 FD 回归由主代理记录。
+上一轮独立媒体 Activity／ResultReceiver 的只读复核曾发现：`onActivityResumed` 若先于已投递但尚未在主线程处理的 SELECTED 消息运行，并立即 `picker.close()`，后到的 receive 会关闭合法 FD。该旧协议已在本轮移除；当前原生相册以本地路径回传，继续保留“host resume 先到不能取消合法迟到结果”的时序要求。当前两种返回顺序、原生列表订阅及旧请求隔离，以[本轮整合审查](../native-panels-20261202/REVIEW.md)为准。
 
 已交给 Native 的图片／视频源继续保留，不以 UI 关闭、选择返回、原生 void 返回或进程重启作为删除依据；64 文件／256 MiB inbox 是明确的磁盘容量限制，和内存准入权重分开记录。当前读取的方法链未提供可靠的源文件释放回调，不能由本地视频记录出现推导所有媒体源均可删除。
 
