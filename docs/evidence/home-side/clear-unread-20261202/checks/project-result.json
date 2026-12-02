@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returncode": 0,
+  "log": "/tmp/nice-side-unread-project-20261202/project.log",
+  "gradle": false,
+  "apk": false,
+  "device": false
+}

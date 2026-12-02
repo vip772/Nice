@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.IllegalStateException: Native unread storage unavailable
+	at com.nice.mm.runtime.host.sidepanel.PanelMarkRead.nativeStorage(PanelMarkRead.kt:123)
+	at com.nice.mm.runtime.host.sidepanel.PanelMarkRead.clear(PanelMarkRead.kt:170)
+	at com.nice.mm.runtime.host.sidepanel.PanelMarkReadChecksKt.main(PanelMarkReadChecks.kt:25)

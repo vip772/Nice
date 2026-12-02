@@ -2,31 +2,29 @@ package com.nice.mm.runtime.host.sidepanel
 
 import android.content.ContentValues
 import android.database.Cursor
-import com.nice.mm.core.host.DexQuery
+import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
-import com.nice.mm.runtime.host.HostDomains
+import com.nice.mm.core.host.MethodDescriptor
 import java.lang.reflect.Modifier
-import java.util.ArrayDeque
-import java.util.IdentityHashMap
 
-/** Source shortcut's native unread operation, with bounded storage discovery on its worker. */
+/** Source shortcut's native unread operation, using the registered conversation service. */
 internal class PanelMarkRead(private val owner: PanelServices) {
+    private val contract = Class.forName("tn3.c4", false, owner.application.classLoader)
+    private val service =
+        MethodDescriptor.resolve(
+            "Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;",
+            owner.application.classLoader,
+        )
+    private val conversationStore =
+        MethodDescriptor.resolve(
+            "Lcom/tencent/mm/plugin/messenger/foundation/h2;->ej()Lcom/tencent/mm/storage/l4;",
+            owner.application.classLoader,
+        )
     private val method =
-        owner.feature
-            .capability(HostDomains.DEX)
-            .get()
-            .locate(
-                DexQuery(
-                    "side.native.mark_read",
-                    1,
-                    listOf("updateUnreadByTalker %s", "unReadMuteCount", "atCount"),
-                    "",
-                    "boolean",
-                    listOf("java.lang.String"),
-                    0,
-                ),
-                null,
-            )
+        MethodDescriptor.resolve(
+            "Lcom/tencent/mm/storage/l4;->b0(Ljava/lang/String;)Z",
+            owner.application.classLoader,
+        )
     private val messages =
         com.nice.mm.runtime.platform.MessageStorage(owner.application.classLoader)
     private val partition =
@@ -35,12 +33,6 @@ internal class PanelMarkRead(private val owner: PanelServices) {
             "Za",
             String::class.java,
         )
-    private val root =
-        HostReflection.findMethod(
-            Class.forName("gp0.j1", false, owner.application.classLoader),
-            "x",
-        )
-    private var storage: java.lang.ref.WeakReference<Any>? = null
 
     private fun rows(sql: String, args: Array<String> = emptyArray()): List<Map<String, String>> {
         val database = owner.directory.databaseIdentity()
@@ -86,41 +78,12 @@ internal class PanelMarkRead(private val owner: PanelServices) {
     }
 
     private fun nativeStorage(): Any {
-        storage?.get()?.takeIf(method.declaringClass::isInstance)?.let {
-            return it
-        }
-        val queue = ArrayDeque<Any>()
-        queue.add(requireNotNull(HostReflection.invoke(root, null)))
-        val visited = java.util.Collections.newSetFromMap(IdentityHashMap<Any, Boolean>())
-        while (queue.isNotEmpty() && visited.size < 2048) {
-            val current = queue.removeFirst()
-            if (!visited.add(current)) continue
-            if (method.declaringClass.isInstance(current)) {
-                storage = java.lang.ref.WeakReference(current)
-                return current
-            }
-            var type: Class<*>? = current.javaClass
-            while (type != null && type != Any::class.java) {
-                type.declaredFields.forEach { field ->
-                    if (
-                        !Modifier.isStatic(field.modifiers) &&
-                            !field.type.isPrimitive &&
-                            field.type != String::class.java &&
-                            queue.size < 2048
-                    ) {
-                        runCatching {
-                                field.isAccessible = true
-                                field.get(current)
-                            }
-                            .getOrNull()
-                            ?.takeUnless(visited::contains)
-                            ?.let(queue::addLast)
-                    }
-                }
-                type = type.superclass
-            }
-        }
-        error("Native unread storage unavailable")
+        check(owner.isActive())
+        // The conversation store belongs to the registered messenger service, not the
+        // account-storage field graph. Resolve the current service on every operation.
+        val receiver =
+            HostReflection.invoke(service, null, contract) ?: throw HostNotReadyException()
+        return HostReflection.invoke(conversationStore, receiver) ?: throw HostNotReadyException()
     }
 
     private fun messageTable(talker: String): String {

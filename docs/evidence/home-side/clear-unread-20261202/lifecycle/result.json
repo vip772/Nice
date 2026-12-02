@@ -1,0 +1,122 @@
+{
+  "status": "PASS",
+  "oldRef": "8dc1f368a8f4fc7896da162e46fd59a9a7df79e1",
+  "scope": "Extracted current requestClearUnread and entire PanelExecutor class; real DeferredCleanup/SharedTasks/TaskOwner. Owner/FeatureContext/clearUnread are minimal doubles. Old complete PanelExecutor plus exact CLEAR_UNREAD branch and global gate are extracted from fixed production commit. No Android/ART/real UI or performance claim.",
+  "commands": [
+    {
+      "label": "current-kotlin",
+      "command": [
+        "java",
+        "-Xmx256m",
+        "-cp",
+        "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.20/kotlin-compiler-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-script-runtime/2.4.20/kotlin-script-runtime-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-jvm-target",
+        "17",
+        "-classpath",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/current:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "-d",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/current",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/current/Lifecycle.kt",
+        "/root/Nice/scripts/fixtures/side-panel-mark-read/UnreadLifecycleChecks.kt",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "current-java",
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/current:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "-d",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/current",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "current-behavior",
+      "command": [
+        "java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/current:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "old-kotlin",
+      "command": [
+        "java",
+        "-Xmx256m",
+        "-cp",
+        "/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.20/kotlin-compiler-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-script-runtime/2.4.20/kotlin-script-runtime-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-jvm-target",
+        "17",
+        "-classpath",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "-d",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old/Lifecycle.kt",
+        "/root/Nice/scripts/fixtures/side-panel-mark-read/UnreadLifecycleChecks.kt",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "old-java",
+      "command": [
+        "javac",
+        "--release",
+        "17",
+        "-cp",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "-d",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/DeferredCleanup.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+        "/root/Nice/core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "old-rejection",
+      "command": [
+        "java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt",
+        "old-rejection"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "old-cancel",
+      "command": [
+        "java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-side-panel-unread-lifecycle-20261202/run-70856be48f/old:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar",
+        "com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt",
+        "old-cancel"
+      ],
+      "exitCode": 1
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.IllegalStateException: new generation must not inherit old global clearing flag
+	at com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt.verify(UnreadLifecycleChecks.kt:9)
+	at com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt.cancellation(UnreadLifecycleChecks.kt:60)
+	at com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt.main(UnreadLifecycleChecks.kt:106)

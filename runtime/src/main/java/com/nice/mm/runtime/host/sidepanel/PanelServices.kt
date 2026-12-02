@@ -250,6 +250,23 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     }
 
     private val markRead by lazy { PanelMarkRead(this) }
+    private val clearingUnread = AtomicBoolean()
+
+    internal fun requestClearUnread(): Boolean {
+        if (!isActive()) return false
+        if (!clearingUnread.compareAndSet(false, true)) return true
+        val accepted = worker.tryExecute {
+            try {
+                clearUnread()
+            } catch (failure: Throwable) {
+                feature.report(failure)
+            } finally {
+                clearingUnread.set(false)
+            }
+        }
+        if (!accepted) clearingUnread.set(false)
+        return accepted
+    }
 
     internal fun clearUnread() {
         // Same native unread, alert and voice-content sequence as the source shortcut.
@@ -440,8 +457,12 @@ internal class PanelExecutor(private val owner: PanelServices) : DeferredCleanup
     }
 
     fun execute(action: () -> Unit) {
-        if (!owner.isActive()) return
-        try {
+        tryExecute(action)
+    }
+
+    fun tryExecute(action: () -> Unit): Boolean {
+        if (!owner.isActive()) return false
+        return try {
             tasks.submit {
                 PanelServices.currentWork.set(owner)
                 try {
@@ -450,8 +471,10 @@ internal class PanelExecutor(private val owner: PanelServices) : DeferredCleanup
                     PanelServices.currentWork.remove()
                 }
             }
+            true
         } catch (failure: java.util.concurrent.RejectedExecutionException) {
             if (owner.isActive()) owner.feature.report(failure)
+            false
         }
     }
 

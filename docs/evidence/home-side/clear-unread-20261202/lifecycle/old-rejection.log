@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.IllegalStateException: saturated request must return false (old execute silently swallows rejection)
+	at com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt.verify(UnreadLifecycleChecks.kt:9)
+	at com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt.rejection(UnreadLifecycleChecks.kt:35)
+	at com.nice.mm.runtime.host.sidepanel.UnreadLifecycleChecksKt.main(UnreadLifecycleChecks.kt:105)

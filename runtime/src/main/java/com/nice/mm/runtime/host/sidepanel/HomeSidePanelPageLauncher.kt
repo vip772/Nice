@@ -6,32 +6,14 @@ import android.net.Uri
 
 /** Stable WeChat page routes used by the Native drawer. */
 internal object HomeSidePanelPageLauncher {
-    private val clearing = java.util.concurrent.atomic.AtomicBoolean(false)
-
     fun openShortcut(
         activity: Activity,
         shortcut: HomeSidePanelSettings.Shortcut,
         owner: PanelServices,
     ): Boolean {
         if (!owner.isActive()) return false
-        if (shortcut == HomeSidePanelSettings.Shortcut.CLEAR_UNREAD) {
-            if (!clearing.compareAndSet(false, true)) return true
-            try {
-                owner.worker.execute {
-                    try {
-                        owner.clearUnread()
-                    } catch (failure: Throwable) {
-                        owner.feature.report(failure)
-                    } finally {
-                        clearing.set(false)
-                    }
-                }
-            } catch (failure: java.util.concurrent.RejectedExecutionException) {
-                clearing.set(false)
-                return false
-            }
-            return true
-        }
+        if (shortcut == HomeSidePanelSettings.Shortcut.CLEAR_UNREAD)
+            return owner.requestClearUnread()
         val candidates =
             when (shortcut) {
                 HomeSidePanelSettings.Shortcut.CLEAR_UNREAD -> emptyList()

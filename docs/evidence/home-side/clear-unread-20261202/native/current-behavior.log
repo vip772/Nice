@@ -1,0 +1,2 @@
+PASS actual PanelMarkRead: off-graph registered service, exact key, native once, receiver refresh, missing/failing service no success, alert bits, native/fallback voice CAS, cursors and closed owner
+PASS extracted current requestClearUnread/PanelExecutor.tryExecute bodies: coalescing, failure finally reset, queue rejection false, generation isolation and currentWork cleanup
