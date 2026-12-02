@@ -16,6 +16,7 @@ compiler = os.pathsep.join(map(str, (stdlib, *(libs / name for name in (
 source = root / 'runtime/src/main/java/com/nice/mm/runtime'
 host = source / 'host/membertitle'
 kt_sources = [host / f'MemberTitle{name}.kt' for name in ('Services', 'Contract', 'Rows', 'BadgeSpan', 'Directory')]
+kt_sources.append(source / 'host/chatname/ChatNameSurface.kt')
 fixtures = root / 'scripts/fixtures/membertitle'
 installation = fixtures / 'installation'
 row_doubles = fixtures / 'rows'

@@ -9,7 +9,7 @@ import java.util.concurrent.*;
 /** Actual production adapters; exact signature and callback bodies below are explicit JVM doubles. */
 public final class NotificationSharingResourceChecks {
     static final String N="custom_notification", A="custom_friend_avatar", R="round_avatar";
-    static final List<String> PAYMENT=List.of("auto_redpacket","auto_transfer","script_plugins","auto_cache",N);
+    static final List<String> PAYMENT=List.of("auto_redpacket","auto_transfer","script_plugins","auto_cache",N,"real_name_tail");
     static int checks, cycles;
     static void check(boolean value,String label){checks++;if(!value)throw new AssertionError(label);}
     interface Open {AutoCloseable run(Executable target,String owner,FeatureInterceptor callback)throws Exception;}
@@ -122,11 +122,11 @@ public final class NotificationSharingResourceChecks {
         }
         for(Executable target:paymentTargets()){
             List<String> owners=PAYMENT.stream().filter(o->SharedPaymentMessages.accepts(target,o)).toList();
-            check(owners.size()==(target.getName().equals("b")?5:3),"all exact AddMsg direct owners and delegate exclusion");
+            check(owners.size()==(target.getName().equals("b")?6:4),"all exact AddMsg direct owners and delegate exclusion");
             check(!SharedPaymentMessages.accepts(target,"other"),"unknown payment owner refused");
             basic(target,owners,false);failureEdges(target,owners,false);
         }
-        System.out.println("PASS actual SharedAvatarTargets/SharedChatBindings all seven targets and three consumer IDs; SharedPaymentMessages both targets and all five consumer IDs; two enable/two close orders x20, cycles="+cycles+", checks="+checks);
+        System.out.println("PASS actual SharedAvatarTargets/SharedChatBindings all seven targets and three consumer IDs; SharedPaymentMessages both targets and six exact consumer IDs; two enable/two close orders x20, cycles="+cycles+", checks="+checks);
         System.out.println("PASS install rollback, weighted/duplicate refusal, unaccepted permits, short-circuit, original host failure despite consumer catch, module failure isolation, late callbacks, failed-unhook holding and retry; callback/host ABI doubles, not consumer business/ART evidence");
     }
 }

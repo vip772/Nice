@@ -192,6 +192,14 @@ public final class FeatureDefinitions {
             MemberTitleSettings.ROUTE, MemberTitleSettings.ENABLED, MemberTitleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 20,
             new FeatureBudget(2, 20, 3, 0, 3, 5, 4 * 1024 * 1024, 1, 9, 0)), new FeatureDefinition(
+            GroupRealNameTailSettings.ID, GroupRealNameTailSettings.TITLE,
+            "群聊功能 实名尾字 实名后缀 群成员实名 前缀 性别 地区 尾字颜色 粗细",
+            GroupRealNameTailSettings.ROUTE, GroupRealNameTailSettings.ENABLED, GroupRealNameTailSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 12, GroupRealNameTailSettings.ACTIVATION_SWITCHES,
+            // Four shared-adapter subscriptions (chat-name x2, before-transfer, AddMsg); Pat is an independent modification.
+            // The separate Pat target is exclusive. Dedicated serial work and
+            // bounded callbacks use their own ledgers; they do not consume RuntimeServices taskSlots.
+            new FeatureBudget(5, 9, 4, 0, 0, 1, 6 * 1024 * 1024, 2, 0, 0)), new FeatureDefinition(
             ConversationAnalysisSettings.ID, ConversationAnalysisSettings.TITLE,
             "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
             ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,

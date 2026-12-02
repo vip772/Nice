@@ -131,7 +131,11 @@ public final class FeatureContext {
         if (session.abortInstallation()) resources.requestReinstallation(id());
     }
     public void report(Throwable failure) {
-        if (isActive()) try { errors.accept(failure); } catch (Throwable ignored) { /* Reporting cannot interrupt resource release. */ }
+        if (isActive()) reportCleanup(failure);
+    }
+    /** Admitted cleanup remains observable after invalidation, without reviving business callbacks. */
+    public void reportCleanup(Throwable failure) {
+        try { errors.accept(failure); } catch (Throwable ignored) { /* Reporting cannot interrupt resource release. */ }
     }
     @FunctionalInterface public interface Registration { AutoCloseable register() throws Exception; }
     /** Register platform listeners with guarded callbacks and a matching unregister handle. */

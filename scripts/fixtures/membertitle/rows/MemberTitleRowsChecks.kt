@@ -23,11 +23,12 @@ private val component = Any()
 
 fun main() {
     lifecycle()
+    nativeVisibilityGate()
     recycleAndVisibility()
     setterFailures()
     weakLedger()
     paintIntegrity()
-    println("PASS production member-title rows and badge: 20 cycles, native visibility, retry, stale click, weak view and Paint restoration")
+    println("PASS production member-title rows and badge: 20 cycles, native gate GONE retention, native visibility, retry, stale click, weak view and Paint restoration")
 }
 
 private fun row(name: String, visible: Int = View.VISIBLE) = TextView().apply {
@@ -75,6 +76,35 @@ private fun lifecycle() {
         restored(view, "  Native\n  Name  ")
     }
     Build.VERSION.SDK_INT = 36
+}
+
+private fun nativeVisibilityGate() {
+    for (close in listOf(false, true)) {
+        var nativeAllowed = true
+        val rows = MemberTitleRows(nativeAllowed = { nativeAllowed }) { _, _ -> error("unexpected click") }
+        val view = row("Native")
+        val binding = checkNotNull(rows.bind(view, "1@chatroom", "wxid_a", chat, component))
+        rows.render(view, binding, ownerBadge, "", true)
+        check(view.visibility == View.VISIBLE &&
+            (view.text as Spanned).getSpans(0, view.text.length, MemberTitleBadgeSpan::class.java).size == 1) {
+            "title decoration did not become visible"
+        }
+        nativeAllowed = false
+        view.visibility = View.GONE
+        if (close) rows.close() else rows.remove(view, binding)
+        check(view.visibility == View.GONE && view.text.toString() == "Native") {
+            "native gate removal changed the host GONE state"
+        }
+        check((view.text as? Spanned)?.getSpans(0, view.text.length, MemberTitleBadgeSpan::class.java).isNullOrEmpty()) {
+            "title span was not released"
+        }
+        check(rows.snapshot().isEmpty() && rows.binding(view) == null) { "title binding/token was not released" }
+        check(rows.bind(view, "1@chatroom", "wxid_a", chat, component) != null) {
+            "released title token blocked rebinding"
+        }
+        rows.close()
+        check(view.visibility == View.GONE) { "close restored host visibility despite native gate" }
+    }
 }
 
 private fun recycleAndVisibility() {

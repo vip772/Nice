@@ -124,6 +124,10 @@ public final class FeatureContextChecks {
                     } finally { queuedExited.countDown(); }
                 });
                 registry.close();
+                context.report(new IllegalStateException("inactive operation report"));
+                check(failures.isEmpty());
+                context.reportCleanup(new IllegalStateException("admitted cleanup failure"));
+                check(failures.size() == 1 && failures.peek().getMessage().equals("admitted cleanup failure"));
                 check(queuedExited.await(5, TimeUnit.SECONDS));
                 check(running.isCancelled() && queued.isCancelled() && bodies.get() == 0);
                 check(queuedExits.get() == 1 && runningExits.get() == 0);
@@ -131,7 +135,8 @@ public final class FeatureContextChecks {
                 check(queuedExits.get() == 1);
                 release.countDown();
                 check(runningExited.await(5, TimeUnit.SECONDS));
-                check(runningExits.get() == 1 && failures.isEmpty());
+                check(runningExits.get() == 1 && failures.size() == 1
+                        && failures.peek().getMessage().equals("admitted cleanup failure"));
                 registry.close();
                 check(runningExits.get() == 1 && queuedExits.get() == 1);
             } finally {

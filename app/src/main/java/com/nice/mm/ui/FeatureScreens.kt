@@ -12,6 +12,7 @@ import com.nice.mm.core.feature.MessageMenuGridSettings
 import com.nice.mm.core.feature.ChatTimeStyleSettings
 import com.nice.mm.core.feature.AntiRecallSettings
 import com.nice.mm.core.feature.GroupMemberHistorySettings
+import com.nice.mm.core.feature.GroupRealNameTailSettings
 import com.nice.mm.core.feature.MemberTitleSettings
 import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.MentionExtensionSettings
@@ -144,6 +145,10 @@ internal object FeatureScreens {
             GroupMemberHistoryPage(model)
             return
         }
+        if (route == GroupRealNameTailSettings.ROUTE) {
+            GroupRealNameTailPage(model)
+            return
+        }
         if (route == MemberTitleSettings.ROUTE) {
             MemberTitlePage(model)
             return
@@ -234,6 +239,11 @@ internal object FeatureScreens {
                 OutlinedCard(onClick = { navigate(MemberTitleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(MemberTitleSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                OutlinedCard(onClick = { navigate(GroupRealNameTailSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(GroupRealNameTailSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {

@@ -11,6 +11,7 @@ stdlib = libs / 'kotlin-stdlib-2.4.0.jar'
 core_sources = sorted((root / 'core/src/main/java').rglob('*.java'))
 production_dir = root / 'runtime/src/main/java/com/nice/mm/runtime/host/membertitle'
 production = [production_dir / name for name in ('MemberTitleRows.kt', 'MemberTitleBadgeSpan.kt')]
+production.append(production_dir.parent / 'chatname/ChatNameSurface.kt')
 fixtures = sorted((root / 'scripts/fixtures/membertitle/rows').glob('*.kt'))
 
 with tempfile.TemporaryDirectory(prefix='nice-member-title-rows-') as work:

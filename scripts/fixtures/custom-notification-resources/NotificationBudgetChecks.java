@@ -46,9 +46,13 @@ public final class NotificationBudgetChecks {
         long before=new FeatureResourcePlan(prior).total(FeatureBudget::cacheBytes),after=plan.total(FeatureBudget::cacheBytes);
         check(after-before==budget.cacheBytes(),"new owner alone contributes declared cache increase");
         check(FeatureResourcePlan.MAX_CACHE_BYTES==528*M+GroupMemberHistorySettings.STATE_BYTES
-            +FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,
-            "audited aggregate admission includes history and independent friend-direct state");
-        check(plan.modifyingPartitions().get("avatar_shape_sharing")==7&&plan.modifyingPartitions().get("payment_message_sharing")==2,"reviewed physical partitions 7/2");
+            +FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES+6*M&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,
+            "audited aggregate admission includes history, independent friend-direct and real-tail state");
+        check(plan.modifyingPartitions().get("avatar_shape_sharing")==7
+            && plan.modifyingPartitions().get("payment_message_sharing")==2
+            && plan.modifyingPartitions().get("chat_name_sharing")==2
+            && plan.modifyingPartitions().get("before_transfer_sharing")==1,
+            "reviewed physical partitions 7/2/2/1");
         System.out.println("PASS exact notification chain budget: exclusive=5, shared subscriptions=5, after=2, handles=21, owners/leases=9, sessions=24, jobs=8");
         System.out.println("PASS conservative module state/scratch model: rules="+rules+",pending="+pending+",work="+work+",delivery="+delivery+",replies="+replies+",decode="+decode+",metadata="+metadata+",total="+state+",reservation="+CustomNotificationSettings.STATE_BYTES);
         System.out.println("PASS actual aggregate declarations before="+before+",after="+after+",delta="+(after-before)+",admissionCeiling="+FeatureResourcePlan.MAX_CACHE_BYTES+"; not process RAM, decoder/Binder/OS payload or GC evidence");

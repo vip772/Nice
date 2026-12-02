@@ -256,6 +256,35 @@ public final class HostDirectory implements AutoCloseable {
         String value = scalar("SELECT substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,4097) FROM rcontact WHERE username=? LIMIT 1", id, 4096);
         return value.isBlank() || value.equals("null") ? id : value;
     }
+    public record RealTailContact(String displayName, int gender, String region) { }
+
+    /** Worker-only bounded source contact profile; no retained row, cursor or LV blob. */
+    public RealTailContact realTailContact(String member) throws Exception {
+        HostEnvironment.requireWorker();
+        if (member == null || member.isBlank() || member.length() > 512)
+            throw new IllegalArgumentException("Real-name contact identity budget");
+        Object db = databaseIdentity();
+        String sql = "SELECT substr(conRemark,1,1025),substr(nickname,1,1025),substr(lvbuff,1,262145) "
+                + "FROM rcontact WHERE username=? LIMIT 1";
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{member})) {
+            if (cursor == null) throw new IllegalStateException("Real-name contact cursor unavailable");
+            if (!cursor.moveToFirst()) {
+                if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+                return new RealTailContact(member, 0, "");
+            }
+            String remark = cursor.isNull(0) ? "" : cursor.getString(0);
+            String nickname = cursor.isNull(1) ? "" : cursor.getString(1);
+            byte[] lvbuff = cursor.isNull(2) ? null : cursor.getBlob(2);
+            if (remark.length() > 1024 || nickname.length() > 1024
+                    || lvbuff != null && lvbuff.length > com.nice.mm.core.realtail.GroupRealNameTailContactProfile.MAX_LV_BYTES)
+                throw new IllegalStateException("Real-name contact result budget");
+            var profile = com.nice.mm.core.realtail.GroupRealNameTailContactProfile.parse(lvbuff);
+            String name = !remark.isEmpty() && !nickname.isEmpty() ? remark + " (" + nickname + ")"
+                    : !remark.isEmpty() ? remark : !nickname.isEmpty() ? nickname : member;
+            if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+            return new RealTailContact(name, profile.gender(), profile.region());
+        }
+    }
     /** Notification picker only: one parameterized read for the current <=128-member page window. */
     public java.util.Map<String, java.util.ArrayList<String>> contactSearchAliases(List<String> ids) throws Exception {
         HostEnvironment.requireWorker();

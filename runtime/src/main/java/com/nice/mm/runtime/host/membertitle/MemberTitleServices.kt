@@ -41,7 +41,7 @@ class MemberTitleServices private constructor(
     private val directory = MemberTitleDirectory(feature.capability(HostDomains.DIRECTORY).get())
     private val cache = feature.cache<String, Any>()
     @Volatile private var settings = MemberTitleModel.read { key -> feature.setting(key) }
-    private val rows = MemberTitleRows { view, binding ->
+    private val rows = MemberTitleRows(contract::allows) { view, binding ->
         try { edit(view, binding) } catch (failure: Exception) { feature.report(failure) }
     }
     private val pending = LinkedHashMap<String, MutableSet<String>>()

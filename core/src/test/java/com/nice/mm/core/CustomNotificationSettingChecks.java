@@ -340,7 +340,8 @@ public final class CustomNotificationSettingChecks {
         long remaining = FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes);
         check(remaining > 0 && FeatureResourcePlan.MAX_CACHE_BYTES == 528L * 1024 * 1024
                 + com.nice.mm.core.feature.GroupMemberHistorySettings.STATE_BYTES
-                + com.nice.mm.core.feature.FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES);
+                + com.nice.mm.core.feature.FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
+                + 6L * 1024 * 1024);
         String id = "notification_capacity_probe";
         var key = new SettingKey<>(id + ".enabled", id, Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);
         var definitions = new ArrayList<>(FeatureDefinitions.all());

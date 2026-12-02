@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.GroupRealNameTailSettings
 import com.nice.mm.core.feature.MemberTitleSettings
 import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.QuickReadSettings
@@ -55,6 +56,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute == com.nice.mm.core.feature.InputHintSettings.ROUTE || featureRoute == com.nice.mm.core.feature.EditMessageSettings.ROUTE || featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.GroupMemberHistorySettings.ROUTE ||
+                featureRoute == GroupRealNameTailSettings.ROUTE ||
                 featureRoute == MemberTitleSettings.ROUTE ||
                 featureRoute == com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE ||
                 featureRoute?.startsWith(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE + "/") == true -> Categories.GROUP.route

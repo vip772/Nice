@@ -41,8 +41,9 @@ public final class FloatingGroupStatisticsSettingChecks {
         check(plan.budget(definition.id()).taskSlots() == 2 && plan.budget(definition.id()).cacheEntries() == 2, "One serial query plus task exit tail, two weighted claims");
         check(FeatureResourcePlan.MAX_CACHE_BYTES == 528L * 1024 * 1024
                 + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
+                + 6L * 1024 * 1024
                 && plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES,
-                "Audited whole directory admission includes independent friend-direct claims");
+                "Audited whole directory admission includes independent friend-direct and real-tail claims");
         check(plan.partitions(FeatureBudget::cacheBytes).get(definition.id()) == FloatingGroupStatisticsSettings.STATE_BYTES, "Generated owner partition matches definition");
         System.out.println("PASS floating group statistics: source single switch, 16 independent floating states, persistence/backup/old migration, catalog and declared resource partition");
     }

@@ -8,18 +8,18 @@ import java.util.function.ToLongFunction;
 /** A checked capacity plan, built once before native installation. Declarations do not allocate payloads or threads. */
 public final class FeatureResourcePlan {
     public static final int MAX_FEATURES = 256;
-    // Audited declarations: 528 MiB feature claims + 64 KiB history + 17 MiB friend-direct claims.
-    // Keep the existing menu-frame reservations and 32 KiB envelope headroom intact.
+    // Audited declarations: existing claims plus the bounded group-chat name/query ledgers.
     // These are admission weights, not measured process RAM; owner partitions remain independent.
     public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L + 32L + 17L) * 1024 * 1024
-            + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES;
+            + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
+            + 6L * 1024 * 1024;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
             throw new IllegalArgumentException("Feature declaration capacity exceeded");
         Map<String, FeatureBudget> next = new HashMap<>();
         for (FeatureDefinition definition : definitions) {
-            if (java.util.Set.of("database_write_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing", "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing", "entry_lifecycle_sharing")
+            if (java.util.Set.of("database_write_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "chat_name_sharing", "before_transfer_sharing", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing", "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing", "entry_lifecycle_sharing")
                     .contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
                 throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
@@ -62,6 +62,8 @@ public final class FeatureResourcePlan {
         addAdapter(result, "database_write_sharing", 9);
         addAdapter(result, "database_query_sharing", 12);
         addAdapter(result, "payment_message_sharing", 2);
+        addAdapter(result, "chat_name_sharing", 2);
+        addAdapter(result, "before_transfer_sharing", 1);
         addAdapter(result, "chat_message_binding", 3);
         addAdapter(result, "forward_menu_sharing", 8);
         addAdapter(result, "sns_fake_shared", 7);

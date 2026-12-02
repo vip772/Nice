@@ -126,6 +126,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedDatabaseWrites databaseWrites;
     private final SharedChatBindings databaseQueries;
     private final SharedPaymentMessages paymentMessages;
+    private final SharedChatNameBindings chatNameBindings;
+    private final SharedBeforeTransferQueries beforeTransferQueries;
     private final SharedChatBindings chatBindings;
     private final SharedChatBindings forwardTargets;
     private final SharedAvatarTargets avatarTargets;
@@ -196,6 +198,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
+        chatNameBindings = new SharedChatNameBindings(
+                (method, callback) -> modifyExclusive(method, "chat_name_sharing", callback), handles, errors);
+        beforeTransferQueries = new SharedBeforeTransferQueries(
+                (method, callback) -> modifyExclusive(method, "before_transfer_sharing", callback), handles, errors);
         snsTargets = new SharedSnsTargets(
                 (method, callback) -> modifyExclusive(method, "sns_fake_shared", callback), handles, errors);
         var observerPartitions = plan.partitions(budget -> (long) budget.observations() + budget.afterTargets());
@@ -278,6 +284,9 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedAvatarTargets.accepts(method, feature)) return avatarTargets.subscribe(method, feature, callback);
         if (SharedForwardTargets.accepts(method, feature)) return forwardTargets.subscribe(method, feature, callback);
         if (SharedSnsTargets.accepts(method, feature)) return snsTargets.subscribe(method, feature, callback);
+        if (SharedChatNameBindings.accepts(method, feature)) return chatNameBindings.subscribe(method, feature, callback);
+        if (SharedBeforeTransferQueries.accepts(method, feature))
+            return beforeTransferQueries.subscribe(method, feature, callback);
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))

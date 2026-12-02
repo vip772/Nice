@@ -82,6 +82,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.restrictions.RemoveRestrictionsFeature.install(context, application.getClassLoader())),
                 Map.entry(com.nice.mm.core.feature.MemberTitleSettings.ID,
                         context -> com.nice.mm.runtime.features.membertitle.MemberTitleFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.GroupRealNameTailSettings.ID,
+                        context -> com.nice.mm.runtime.features.realtail.GroupRealNameTailFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ConversationAnalysisSettings.ID,
                         context -> com.nice.mm.runtime.features.conversationanalysis.ConversationAnalysisFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ScriptPluginSettings.ID,
