@@ -124,6 +124,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     private static final ResourceBudget paymentTargets = new ResourceBudget(64, 32, 8);
     private final SharedDatabaseWrites databaseWrites;
+    private final SharedChatBindings groupTransactions;
     private final SharedChatBindings databaseQueries;
     private final SharedPaymentMessages paymentMessages;
     private final SharedChatNameBindings chatNameBindings;
@@ -162,6 +163,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         databaseWrites = new SharedDatabaseWrites(
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
                 handles, paymentTargets, errors);
+        groupTransactions = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "database_transaction_sharing", callback),
+                handles, errors, SharedGroupTransactionTargets::accepts,
+                SharedGroupTransactionTargets.CAPACITY, SharedGroupTransactionTargets::order);
         databaseQueries = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "database_query_sharing", callback),
                 handles, errors, SharedDatabaseQueries::accepts, 12);
@@ -275,6 +280,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
+        if (SharedGroupTransactionTargets.accepts(method, feature))
+            return groupTransactions.subscribe(method, feature, callback);
         if (SharedHomeBarTargets.accepts(method, feature)) return homeBarTargets.subscribe(method, feature, callback);
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
         if (SharedEntryLifecycleTargets.accepts(method, feature)) return entryLifecycleTargets.subscribe(method, feature, callback);
@@ -297,6 +304,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedGroupTransactionTargets.accepts(method, feature))
+            return groupTransactions.subscribe(method, feature, callback);
         if (SharedHomeBarTargets.accepts(method, feature)) return homeBarTargets.subscribe(method, feature, callback);
         if (SharedFloatingTargets.accepts(method, feature)) return floatingTargets.subscribe(method, feature, callback);
         if (SharedEntryLifecycleTargets.accepts(method, feature)) return entryLifecycleTargets.subscribe(method, feature, callback);

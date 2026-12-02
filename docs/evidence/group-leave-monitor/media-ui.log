@@ -1,0 +1,10 @@
+PASS actual GroupLeaveFavoriteMedia.kt SDK37/Compose compilation; actual SharedTasks, TaskOwner, ResourceBudget and favorites protocol
+PASS 20 thumbnails / 8MiB admission and independent 16MiB preview partition, exact overflow rejection and reopen isolation
+PASS video preview capacity, independent video thumbnails and retriever cleanup on success/failure
+PASS descriptor status/version/account/id/type identity, duplicate response and late-cancellation FD closure
+PASS pending-main publication cancellation, cleanup isolation, retained failed asset/metadata and factory retry/reopen
+PASS 24-task cap, queue rejection, interrupt-ignoring decode, actual-exit resource retention and reopen
+PASS Asset.hold pin lifetime and actual VideoView player-release failure/retry before descriptor/budget release
+PASS favorite-media loader 248 assertions; all actual executor exits and main publications settled
+PASS frozen media UI inputs unchanged; SHA256 0f3a4d259ea75da010fc5bec9285f1b6e160aa043694e4194065b763beda88c8
+BOUNDARY explicit JVM platform/transport doubles; no Android rendering, native decode/player, Binder, ART/R8 or measured RAM evidence

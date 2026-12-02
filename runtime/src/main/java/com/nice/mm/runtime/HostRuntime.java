@@ -157,8 +157,14 @@ public final class HostRuntime implements AutoCloseable {
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
+            boolean groupLeaveCleanupPending = reply.getBoolean("groupLeaveCleanupPending", false);
             if (closed.get()) return false;
-            var configuration = ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true);
+            var configuration = new java.util.TreeMap<String, Object>(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true));
+            // Bind callbacks to this exact snapshot; never fetch a fresh epoch inside a late callback.
+            var inviteEpoch = com.nice.mm.core.feature.GroupLeaveMonitorSettings.COUNT_EPOCH;
+            String nextInviteEpoch = reply.getString("groupLeaveEpoch", inviteEpoch.defaultValue());
+            if (!inviteEpoch.accepts(nextInviteEpoch)) throw new IllegalStateException("Invalid invitation epoch");
+            configuration.put(inviteEpoch.id(), nextInviteEpoch);
             configMillis = elapsedMillis(configStart);
             long featureStart = System.nanoTime();
             String nextPaymentEpoch = reply.getString("paymentEpoch", "");
@@ -189,6 +195,8 @@ public final class HostRuntime implements AutoCloseable {
             paymentEpoch = nextPaymentEpoch;
             configurationUnavailable = false;
             featureMillis = elapsedMillis(featureStart);
+            if (groupLeaveCleanupPending)
+                reportError("group_leave_monitor.cleanup", new java.io.IOException("Invitation count cleanup pending"));
             if (!closed.get()) publishStatus();
             return !configurationUnavailable;
         } catch (Exception failure) {

@@ -1,0 +1,31 @@
+{
+  "source": {
+    "dex_entry": "classes12.dex",
+    "sha256": "718d9c9bba0ed0fad76ae8bcc35e4fd283c39a5dd7de4f3b5610e4306a8e3fcb"
+  },
+  "methods": {
+    "tc2.s2.w": {
+      "signature": "(android.content.Context, java.lang.String) -> java.lang.String",
+      "verified_behavior": "Delegates to xt.i0.jj(context, value); not a direct favorite rq0 path resolver."
+    },
+    "tc2.s2.x": {
+      "signature": "(java.lang.String) -> java.lang.String",
+      "verified_behavior": "Looks up a regular message-store contact/message row through tn3.c4.cj().n(value, true), then selects row path/name fallbacks; it does not resolve a selected favorite rq0."
+    },
+    "tc2.s2.y": {
+      "signature": "(pc5.rq0) -> java.lang.String",
+      "verified_behavior": "Favorite-local VFS path resolver. Reads rq0.T, I, d, K, M; derives the hashed base directory from T, checks the T[.K] candidate, has the I=8/10130 plus d branch, then may try md5(M+T)[.K], and returns a local VFS path. No download/network call in this method."
+    },
+    "tc2.s2.s": {
+      "signature": "(java.lang.String) -> com.tencent.mm.vfs.u6",
+      "verified_behavior": "Builds/creates the favorite-local hashed directory derived from the supplied data id."
+    }
+  },
+  "rq0_wire_fields_used_by_y": {
+    "T": {"tag": 20, "wire_type": "length-delimited string"},
+    "I": {"tag": 15, "wire_type": "varint int32"},
+    "d": {"tag": 1, "wire_type": "length-delimited string"},
+    "K": {"tag": 16, "wire_type": "length-delimited string"},
+    "M": {"tag": 17, "wire_type": "length-delimited string"}
+  }
+}

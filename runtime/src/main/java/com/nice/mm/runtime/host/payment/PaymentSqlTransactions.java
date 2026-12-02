@@ -13,12 +13,19 @@ import java.util.concurrent.RejectedExecutionException;
  * All callers must observe successful control statements on that same thread.
  */
 public final class PaymentSqlTransactions implements AutoCloseable {
-    private static final StateCapacity GLOBAL_EVENTS = new StateCapacity(512);
-    private static final StateCapacity GLOBAL_BYTES = new StateCapacity(4L * 1024 * 1024);
-    private static final StateCapacity GLOBAL_TRANSACTIONS = new StateCapacity(32);
-    private final StateCapacity events = new StateCapacity(256, GLOBAL_EVENTS);
-    private final StateCapacity bytes = new StateCapacity(2L * 1024 * 1024, GLOBAL_BYTES);
-    private final StateCapacity transactions = new StateCapacity(16, GLOBAL_TRANSACTIONS);
+    private final StateCapacity events;
+    private final StateCapacity bytes;
+    private final StateCapacity transactions;
+    public PaymentSqlTransactions() { this(PaymentTransactionCapacity.redPacketSql()); }
+    /** A dedicated adapter supplies independent cross-generation reservations. */
+    public PaymentSqlTransactions(PaymentTransactionCapacity.Domain domain) {
+        this(java.util.Objects.requireNonNull(domain).events(), domain.bytes(), domain.transactions());
+    }
+    public PaymentSqlTransactions(StateCapacity eventDomain, StateCapacity byteDomain, StateCapacity transactionDomain) {
+        events = new StateCapacity(256, java.util.Objects.requireNonNull(eventDomain));
+        bytes = new StateCapacity(2L * 1024 * 1024, java.util.Objects.requireNonNull(byteDomain));
+        transactions = new StateCapacity(16, java.util.Objects.requireNonNull(transactionDomain));
+    }
     private record Event(long bytes, Runnable action) { }
     private record Savepoint(String name, int offset) { }
     private static final class Journal {

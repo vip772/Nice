@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.platform;public final class LocalSystemMessages {public static int inserts;public LocalSystemMessages(com.nice.mm.core.feature.FeatureContext feature,ClassLoader loader){}public long insert(String room,String content,long time,String identifier){return ++inserts;}}

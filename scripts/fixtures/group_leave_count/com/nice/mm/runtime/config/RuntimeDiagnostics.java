@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.config;public class RuntimeDiagnostics {public RuntimeDiagnostics(android.content.Context c){}public boolean report(android.os.Bundle b,boolean enabled){return true;}public android.os.Bundle snapshot(){return new android.os.Bundle();}public void clearEvents(){}}

@@ -39,7 +39,7 @@ public final class PaymentTextSender {
         return sendTextWithAtList(talker, text, members, () -> true);
     }
 
-    private boolean sendTextWithAtList(String talker, String text, List<String> members,
+    public boolean sendTextWithAtList(String talker, String text, List<String> members,
                                      java.util.function.BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
         if (!context.isActive() || !currentOperation.getAsBoolean()) return false;

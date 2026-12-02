@@ -1,0 +1,1 @@
+package android.app;public class Application extends android.content.Context {public Application(){super();}public Application(java.io.File root){super(root);}public ClassLoader getClassLoader(){return getClass().getClassLoader();}}

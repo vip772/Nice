@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.host;import com.nice.mm.core.feature.FeatureContext;public final class HostDomains {public static final FeatureContext.Capability<HostDirectory> DIRECTORY=new FeatureContext.Capability<>(new HostDirectory());}

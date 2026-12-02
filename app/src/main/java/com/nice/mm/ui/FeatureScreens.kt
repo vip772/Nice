@@ -141,6 +141,11 @@ internal object FeatureScreens {
             MessageForwardPage(model)
             return
         }
+        if (route == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE ||
+            route.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/")) {
+            GroupLeaveMonitorPage(model, route, navigate)
+            return
+        }
         if (route == GroupMemberHistorySettings.ROUTE) {
             GroupMemberHistoryPage(model)
             return
@@ -248,6 +253,11 @@ internal object FeatureScreens {
                 }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
+                }
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(com.nice.mm.core.feature.GroupLeaveMonitorSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
                 }
                 OutlinedCard(onClick = { navigate(GroupMemberHistorySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {

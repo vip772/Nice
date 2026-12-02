@@ -92,6 +92,8 @@ public final class PaymentMediaStore {
                 if (result.size() > PaymentBackupArchive.MAX_ATTACHMENTS) throw new IOException("Media reference capacity");
             }
         }
+        result.addAll(GroupLeaveMonitorMedia.referenceIds(configuration));
+        if (result.size() > PaymentBackupArchive.MAX_ATTACHMENTS) throw new IOException("Media reference capacity");
         for (com.nice.mm.core.feature.FloatingHomeBarSettings.Slot slot
                 : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS) {
             Object value = configuration.get(slot.icon().id());

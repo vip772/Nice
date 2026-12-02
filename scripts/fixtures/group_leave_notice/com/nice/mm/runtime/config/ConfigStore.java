@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.config;public final class ConfigStore {public static final android.net.Uri URI=android.net.Uri.parse("content://nice/config");}

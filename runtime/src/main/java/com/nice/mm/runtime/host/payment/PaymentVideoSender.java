@@ -21,6 +21,8 @@ import java.util.function.Consumer;
 public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.DeferredCleanup {
     private static final com.nice.mm.core.lifecycle.SharedTasks CLEANUP = new com.nice.mm.core.lifecycle.SharedTasks(1, 8, 8);
     private static final com.nice.mm.core.lifecycle.ResourceBudget BUDGET = new com.nice.mm.core.lifecycle.ResourceBudget(32, 16, 8);
+    private static final com.nice.mm.core.lifecycle.ResourceBudget GROUP_MONITOR_BUDGET =
+            new com.nice.mm.core.lifecycle.ResourceBudget(java.util.Map.of("group_leave_monitor", 16L));
     private static final java.util.concurrent.atomic.AtomicLong IDS = new java.util.concurrent.atomic.AtomicLong();
     private final String cleanupId = "video:" + IDS.incrementAndGet();
     private final java.util.Set<Record> records = new java.util.HashSet<>();
@@ -171,7 +173,8 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
             talker.set(task, recipient); scene.setInt(task, 0);
             compress.setBoolean(task, false); remux.setBoolean(task, false);
             // m/p/s are object fields in 3180: retain their native null defaults.
-            Record record = new Record(BUDGET.reserve(owner.id(), 1), currentOperation, checked);
+            var budget = owner.id().equals("group_leave_monitor") ? GROUP_MONITOR_BUDGET : BUDGET;
+            Record record = new Record(budget.reserve(owner.id(), 1), currentOperation, checked);
             synchronized (this) {
                 if (closed || !owner.isActive()) { record.permit.close(); return false; }
                 records.add(record);

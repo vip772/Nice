@@ -1,0 +1,3 @@
+PASS installer: 145 assertions; 8 activation combinations, process/version gates, partial rollback, 24 enable/disable cycles, bidirectional physical-sharing fixture, independent close, capacity rejection, late callback guard, and actual-exit deferred accounting
+CAPTURED peak fixture budgets: handles=9, owned=9, cacheBytes=18481152, cacheEntries=3, physicalModifications=4, taskOwnerSize=1; sample=physical-modify handles=7,owned=7,bytes=18481152,entries=2,physical=4,tasks=0
+LIMITATION child doubles: HostDirectory/Notice/Observer/Reply/PaymentMessagePayload/RealTailPersistence; production RuntimeServices shared adapters, WCDB/SQLite, Android ART/R8, UI/message delivery and measured RAM are not established

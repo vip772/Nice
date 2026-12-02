@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.os.Looper;
 import android.util.AtomicFile;
 import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.GroupLeaveMonitorSettings;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.RejectedExecutionException;
@@ -148,6 +149,32 @@ public final class ConfigStore {
             return ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false);
         }
     }
+    /** Persist every real invitation, independently of reply lists and notice switches. */
+    public android.os.Bundle recordGroupInvite(String account, String room, String inviter, int delta, String epoch)
+            throws IOException {
+        requireWorker();
+        if (!GroupLeaveMonitorSettings.COUNT_EPOCH.accepts(epoch))
+            throw new IllegalArgumentException("Invalid invitation epoch");
+        // The ordering also covers configuration commits; no old cleanup can erase new totals.
+        synchronized (GroupLeaveInviteCountStore.SERIAL) {
+            synchronized (LOCK) {
+                Map<String, Object> values = readLocked();
+                android.os.Bundle result = new android.os.Bundle();
+                if (!epoch.equals(values.get(GroupLeaveMonitorSettings.COUNT_EPOCH.id()))) {
+                    result.putBoolean("ok", true);
+                    result.putBoolean("tracked", false);
+                    return result;
+                }
+                try (GroupLeaveInviteCountStore counts = new GroupLeaveInviteCountStore(context)) {
+                    counts.applyReset(epoch, monitorGroups(values.get(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id())));
+                    result.putInt("count", counts.add(account, room, inviter, delta));
+                }
+                result.putBoolean("ok", true);
+                result.putBoolean("tracked", true);
+                return result;
+            }
+        }
+    }
     /** Serialize only reports that may append history with setting updates. */
     public void report(android.os.Bundle report) throws IOException {
         requireWorker();
@@ -181,16 +208,42 @@ public final class ConfigStore {
             validateAvatarConfiguration(updates);
         boolean notification = notificationTextUpdated(updates);
         boolean homeBarIcons = homeBarIconUpdated(updates);
-        if (notification || homeBarIcons) {
-            // Media is validated before the configuration lock is committed. A refusal leaves
-            // the previous settings and every already-published attachment untouched.
-            synchronized (PaymentMediaStore.LOCK) {
-                if (notification) validateNotificationConfiguration(updates);
-                if (homeBarIcons) validateHomeBarIconConfiguration(updates);
-                updateAllValidated(updates);
-            }
-        } else updateAllValidated(updates);
+        boolean groupMonitor = groupMonitorUpdated(updates);
+        IOException cleanupFailure;
+        synchronized (GroupLeaveInviteCountStore.SERIAL) {
+            ConfigurationCommit commit;
+            if (notification || homeBarIcons || groupMonitor) {
+                synchronized (PaymentMediaStore.LOCK) {
+                    if (notification) validateNotificationConfiguration(updates);
+                    if (homeBarIcons) validateHomeBarIconConfiguration(updates);
+                    if (groupMonitor) validateGroupMonitorConfiguration(updates);
+                    commit = updateAllValidated(updates);
+                }
+            } else commit = updateAllValidated(updates);
+            cleanupFailure = commit.invitationReset() ? completeInvitationCleanup(commit.values()) : null;
+        }
         notifyCommitted();
+        if (cleanupFailure != null) throw cleanupFailure;
+    }
+    private static boolean groupMonitorUpdated(Map<String, ?> updates) {
+        return updates.keySet().stream().anyMatch(key -> key.startsWith(
+                com.nice.mm.core.feature.GroupLeaveMonitorSettings.ID + "."));
+    }
+    private void validateGroupMonitorConfiguration(Map<String, ?> updates) throws IOException {
+        Map<String, Object> selected = new TreeMap<>();
+        read().forEach((key, value) -> {
+            if (key.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ID + "."))
+                selected.put(key, value);
+        });
+        updates.forEach((key, value) -> {
+            if (key.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ID + "."))
+                selected.put(key, value);
+        });
+        GroupLeaveMonitorMedia.validateConfiguration(selected);
+        PaymentMediaStore media = new PaymentMediaStore(context);
+        Map<String, File> attachments = media.referenced(selected);
+        for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
+        GroupLeaveMonitorMedia.validateReferences(selected, attachments);
     }
     private static boolean homeBarIconUpdated(Map<String, ?> updates) {
         for (var slot : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS)
@@ -208,9 +261,11 @@ public final class ConfigStore {
             if (key.type() == String.class && updates.containsKey(key.id())) return true;
         return false;
     }
-    private void updateAllValidated(Map<String, ?> updates) throws IOException {
+    private record ConfigurationCommit(Map<String, Object> values, boolean invitationReset) { }
+    private ConfigurationCommit updateAllValidated(Map<String, ?> updates) throws IOException {
         synchronized (LOCK) {
-            Map<String,Object> values = new TreeMap<>(readLocked());
+            Map<String,Object> current = readLocked();
+            Map<String,Object> values = new TreeMap<>(current);
             Map<String,Object> payment = new LinkedHashMap<>();
             Map<String,Object> transfer = new LinkedHashMap<>();
             for (var entry : updates.entrySet()) {
@@ -218,6 +273,10 @@ public final class ConfigStore {
                     payment.put(entry.getKey().substring("auto_redpacket.".length()), entry.getValue());
                 else if (entry.getKey().startsWith("auto_transfer.transfer_"))
                     transfer.put(entry.getKey().substring("auto_transfer.".length()), entry.getValue());
+                else if (entry.getKey().equals(GroupLeaveMonitorSettings.COUNT_EPOCH.id())
+                        || entry.getKey().equals(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id())) {
+                    // Local operational generations are owned here, including during settings resets.
+                }
                 else if (!entry.getKey().equals("auto_transfer.present") && !entry.getKey().equals("auto_transfer.runtime_present")
                         && !entry.getKey().equals("auto_redpacket.present") && !entry.getKey().equals("auto_redpacket.runtime_present"))
                     values.put(entry.getKey(), entry.getValue());
@@ -225,8 +284,59 @@ public final class ConfigStore {
             if (!payment.isEmpty()) values.putAll(com.nice.mm.core.feature.AutoRedPacketSettings.patch(values, payment));
             if (!transfer.isEmpty()) values.putAll(com.nice.mm.core.feature.AutoTransferSettings.patch(values, transfer));
             validatePaymentCollections(values);
+            if (!removedInvitationRooms(current, values).isEmpty()) retryInvitationCleanupLocked(current);
+            boolean invitationReset = stageInvitationReset(current, values);
             writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+            return new ConfigurationCommit(values, invitationReset);
         }
+    }
+    private static Set<String> removedInvitationRooms(Map<String, ?> current, Map<String, ?> next) {
+        Set<String> removed = monitorGroups(current.get(GroupLeaveMonitorSettings.LISTEN_GROUPS.id()));
+        removed.removeAll(monitorGroups(next.get(GroupLeaveMonitorSettings.LISTEN_GROUPS.id())));
+        return removed;
+    }
+    private static Set<String> monitorGroups(Object value) {
+        Set<String> rooms = new LinkedHashSet<>();
+        if (!(value instanceof String text) || text.isBlank()) return rooms;
+        for (String token : text.split("[|,]", -1)) {
+            String room = token.trim();
+            if (room.endsWith("@chatroom") || room.endsWith("@im.chatroom")) rooms.add(room);
+        }
+        return rooms;
+    }
+    /** Preserve the local journal on import; a removal commits its epoch and rooms with the list. */
+    private static boolean stageInvitationReset(Map<String, ?> current, Map<String, Object> next) {
+        Set<String> removed = removedInvitationRooms(current, next);
+        next.put(GroupLeaveMonitorSettings.COUNT_EPOCH.id(), current.get(GroupLeaveMonitorSettings.COUNT_EPOCH.id()));
+        next.put(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id(), current.get(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id()));
+        if (!removed.isEmpty()) {
+            next.put(GroupLeaveMonitorSettings.COUNT_EPOCH.id(), UUID.randomUUID().toString());
+            next.put(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id(), String.join("|", removed));
+        }
+        return !removed.isEmpty();
+    }
+    /** Caller holds SERIAL then LOCK. Never replace the journal until its previous batch applied. */
+    private void retryInvitationCleanupLocked(Map<String, ?> values) throws IOException {
+        String epoch = (String) values.get(GroupLeaveMonitorSettings.COUNT_EPOCH.id());
+        if (epoch.equals(GroupLeaveMonitorSettings.COUNT_EPOCH.defaultValue())
+                || !context.getDatabasePath(GroupLeaveInviteCountStore.NAME).exists()) return;
+        try (GroupLeaveInviteCountStore counts = new GroupLeaveInviteCountStore(context)) {
+            counts.applyReset(epoch, monitorGroups(values.get(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id())));
+        } catch (RuntimeException failure) {
+            throw new IOException("Invitation count cleanup pending", failure);
+        }
+    }
+    /** The journal is already durable; this exception must not roll back committed attachments. */
+    public static final class PostCommitCleanupException extends IOException {
+        private PostCommitCleanupException(IOException cause) {
+            super("Configuration committed; invitation count cleanup pending", cause);
+        }
+    }
+    private IOException completeInvitationCleanup(Map<String, ?> committed) {
+        try {
+            synchronized (LOCK) { retryInvitationCleanupLocked(committed); }
+            return null;
+        } catch (IOException failure) { return new PostCommitCleanupException(failure); }
     }
     /** Settings worker only. Merge presence under the same lock as host transactions. */
     public void updatePaymentSettings(Map<String, ?> changes) throws IOException {
@@ -262,6 +372,31 @@ public final class ConfigStore {
         notifyCommitted();
         return true;
     }
+    /** Read only the group real-name-tail text fields while holding the configuration lock. */
+    public android.os.Bundle groupLeaveRealNameTailText() throws IOException {
+        requireWorker();
+        android.os.Bundle result = new android.os.Bundle();
+        synchronized (LOCK) {
+            Map<String, Object> values = readLocked();
+            result.putBoolean("prefixEnabled", Boolean.TRUE.equals(values.get(
+                    com.nice.mm.core.feature.GroupRealNameTailSettings.GLOBAL_PREFIX_ENABLED.id())));
+            result.putString("prefix", com.nice.mm.core.feature.GroupRealNameTailSettings.cleanText(
+                    settingString(values, com.nice.mm.core.feature.GroupRealNameTailSettings.GLOBAL_PREFIX), 8));
+            result.putString("male", com.nice.mm.core.feature.GroupRealNameTailSettings.cleanText(
+                    settingString(values, com.nice.mm.core.feature.GroupRealNameTailSettings.GENDER_MALE_TEXT), 12));
+            result.putString("female", com.nice.mm.core.feature.GroupRealNameTailSettings.cleanText(
+                    settingString(values, com.nice.mm.core.feature.GroupRealNameTailSettings.GENDER_FEMALE_TEXT), 12));
+            result.putString("unknown", com.nice.mm.core.feature.GroupRealNameTailSettings.cleanText(
+                    settingString(values, com.nice.mm.core.feature.GroupRealNameTailSettings.GENDER_UNKNOWN_TEXT), 12));
+            result.putBoolean("ok", true);
+        }
+        return result;
+    }
+    private static String settingString(Map<String, Object> values,
+            com.nice.mm.core.config.SettingKey<String> key) {
+        Object value = values.get(key.id());
+        return value instanceof String text ? text : key.defaultValue();
+    }
     /** Caller holds LOCK; never calls observers while the disk lock is held. */
     private void writeLocked(byte[] bytes) throws IOException {
         if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
@@ -295,6 +430,7 @@ public final class ConfigStore {
         PaymentMediaStore.validateNotificationReferences(values, attachments);
         CustomAvatarMedia.validateReferences(values, attachments);
         HomeBarIconMedia.validateReferences(values, attachments);
+        GroupLeaveMonitorMedia.validateReferences(values, attachments);
         PaymentBackupArchive.write(SCHEMA, values, attachments, output);
     }
     android.os.ParcelFileDescriptor openPaymentMedia(String id) throws IOException {
@@ -355,12 +491,18 @@ public final class ConfigStore {
         if (inserted) notifyCommitted();
         return true; // Duplicate means already committed, not refused.
     }
-    /** Public settings snapshot plus reset generation, captured under the storage lock. */
+    /** Public settings plus local callback generation; cleanup is recovered before installation. */
     public android.os.Bundle hostSnapshot() throws IOException {
         requireWorker();
-        synchronized (LOCK) {
+        synchronized (GroupLeaveInviteCountStore.SERIAL) {
+          synchronized (LOCK) {
             android.os.Bundle result = new android.os.Bundle();
             Map<String,Object> values = readLocked();
+            boolean cleanupPending = false;
+            try { retryInvitationCleanupLocked(values); }
+            catch (IOException failure) { cleanupPending = true; }
+            result.putBoolean("groupLeaveCleanupPending", cleanupPending);
+            result.putString("groupLeaveEpoch", (String) values.get(GroupLeaveMonitorSettings.COUNT_EPOCH.id()));
             result.putByteArray("config", ConfigCodec.encode(SCHEMA, values, true));
             var enabled = com.nice.mm.core.feature.ConversationAnalysisSettings.ENABLED;
             if (Boolean.TRUE.equals(values.get(enabled.id()))) {
@@ -380,6 +522,7 @@ public final class ConfigStore {
             result.putString("paymentEpoch", epoch);
             result.putBoolean("ok", true);
             return result;
+          }
         }
     }
     /** Snapshot and reset token must be observed under the same storage lock. */
@@ -434,6 +577,7 @@ public final class ConfigStore {
         }
     }
     private static void validatePaymentCollections(Map<String, ?> values) throws IOException {
+        GroupLeaveMonitorMedia.validateConfiguration(values);
         validatePinnedGroups(values);
         for (String name : List.of("hb_rule_templates_v1", "hb_rule_bindings_v1",
                 "hb_reply_items_v1", "hb_reply_group_items_v1", "transfer_rule_templates_v1",
@@ -514,19 +658,33 @@ public final class ConfigStore {
         requireWorker();
         validatePaymentCollections(values);
         validatePaymentPresence(values);
-        byte[] bytes = ConfigCodec.encode(SCHEMA, values, false);
-        synchronized (LOCK) {
-            if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
-                try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
-                    amounts.replace(bytes, true);
-                }
-            } else writeLocked(bytes);
-            legacy.delete();
+        IOException cleanupFailure;
+        synchronized (GroupLeaveInviteCountStore.SERIAL) {
+            Map<String, Object> committed = new TreeMap<>(values);
+            boolean invitationReset;
+            synchronized (LOCK) {
+                Map<String, Object> current = readLocked();
+                if (!removedInvitationRooms(current, committed).isEmpty()) retryInvitationCleanupLocked(current);
+                invitationReset = stageInvitationReset(current, committed);
+                byte[] bytes = ConfigCodec.encode(SCHEMA, committed, false);
+                if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
+                    try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
+                        amounts.replace(bytes, true);
+                    }
+                } else writeLocked(bytes);
+                legacy.delete();
+            }
+            cleanupFailure = invitationReset ? completeInvitationCleanup(committed) : null;
         }
         notifyCommitted();
+        if (cleanupFailure != null) throw cleanupFailure;
     }
     public void restore(InputStream input) throws IOException {
         requireWorker();
+        // Take SERIAL before restore can acquire media, including both archive formats.
+        synchronized (GroupLeaveInviteCountStore.SERIAL) { restoreSerialized(input); }
+    }
+    private void restoreSerialized(InputStream input) throws IOException {
         BufferedInputStream buffered = new BufferedInputStream(input);
         buffered.mark(4); int first = buffered.read(); int second = buffered.read(); buffered.reset();
         if (first != 0x50 || second != 0x4b) {
@@ -537,7 +695,8 @@ public final class ConfigStore {
                 if (key.startsWith("message_bubble.")
                         || key.startsWith(com.nice.mm.core.feature.CustomNotificationSettings.ID + ".")
                         || key.equals(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id())
-                        || isHomeBarIconKey(key))
+                        || key.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ID + ".")
+                         || isHomeBarIconKey(key))
                     bubbleConfiguration.put(key, value);
             });
             synchronized (PaymentMediaStore.LOCK) {
@@ -547,6 +706,7 @@ public final class ConfigStore {
                 PaymentMediaStore.validateNotificationReferences(restored, bubbleAttachments);
                 CustomAvatarMedia.validateReferences(restored, bubbleAttachments);
                 HomeBarIconMedia.validateReferences(restored, bubbleAttachments);
+                GroupLeaveMonitorMedia.validateReferences(restored, bubbleAttachments);
                 replaceConfiguration(restored);
             }
             return;
@@ -566,6 +726,7 @@ public final class ConfigStore {
             PaymentMediaStore.validateNotificationReferences(restored.configuration(), restored.attachments());
             CustomAvatarMedia.validateReferences(restored.configuration(), restored.attachments());
             HomeBarIconMedia.validateReferences(restored.configuration(), restored.attachments());
+            GroupLeaveMonitorMedia.validateReferences(restored.configuration(), restored.attachments());
             synchronized (PaymentMediaStore.LOCK) {
                 List<String> published = new ArrayList<>();
                 try {
@@ -577,6 +738,9 @@ public final class ConfigStore {
                     }
                     media.referenced(restored.configuration());
                     replaceConfiguration(restored.configuration());
+                } catch (PostCommitCleanupException committed) {
+                    // Configuration and its durable cleanup journal already reference these files.
+                    throw committed;
                 } catch (IOException | RuntimeException failure) {
                     for (String id : published) {
                         try { media.removePublished(id); }

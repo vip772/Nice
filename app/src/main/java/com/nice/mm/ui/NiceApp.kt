@@ -44,6 +44,14 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             pinnedParent != null -> pinnedParent
             mediaParent != null -> mediaParent
             featureRoute?.startsWith(com.nice.mm.core.feature.InputHintSettings.ROUTE + "/") == true -> com.nice.mm.core.feature.InputHintSettings.ROUTE
+            featureRoute?.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/group/") == true ->
+                com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/groups"
+            featureRoute?.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/template/") == true ->
+                com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/templates"
+            featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/groups" ||
+                featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/templates" ->
+                com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE
+            featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE -> Categories.GROUP.route
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')
             SnsFakeNavigation.owns(featureRoute) -> Categories.MOMENTS.route
             featureRoute == com.nice.mm.core.feature.SnsAntiRecallSettings.ROUTE -> Categories.MOMENTS.route

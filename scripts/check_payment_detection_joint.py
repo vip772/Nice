@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix='nice-detection-joint-') as tmp:
  pre=[p for p in sources if p.name in ('FeatureContext.java','TextUtils.java','RedPacketEffectiveRule.java')]
  subprocess.run(['javac','--release','17','-cp',tmp,'-d',tmp,*map(str,pre)],check=True)
  subprocess.run(['java','-Xmx384m','-cp',compiler,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17','-classpath',tmp+':'+str(stdlib),'-d',tmp,str(root/'runtime/src/main/java/com/nice/mm/runtime/features/redpacket/core/RedPacketState.kt')],check=True)
- sources += [root/'runtime/src/main/java/com/nice/mm/runtime/host/payment'/n for n in ['PaymentMessagePayload.java','RedPacketParser.java','PaymentReflection.java','PaymentGroups.java','PaymentWhereIdentity.java','PaymentCommitBuffer.java','PaymentSqlTransactions.java']]
+ sources += [root/'runtime/src/main/java/com/nice/mm/runtime/host/payment'/n for n in ['PaymentMessagePayload.java','RedPacketParser.java','PaymentReflection.java','PaymentGroups.java','PaymentWhereIdentity.java','PaymentCommitBuffer.java','PaymentSqlTransactions.java','PaymentTransactionCapacity.java']]
  sources += [root/'runtime/src/main/java/com/nice/mm/runtime/features/redpacket'/n for n in ['core/RedPacketHooker.java','detect/RedPacketMessageHook.java','detect/RedPacketDatabaseHook.java']]
  # Replace the lifecycle fixture reflector with production reflection for both real detectors.
  sources=[p for p in sources if not(p.is_relative_to(out) and p.name=='PaymentReflection.java')]

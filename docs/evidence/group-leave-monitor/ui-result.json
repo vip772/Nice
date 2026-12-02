@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "classesDir": "/tmp/nice-group-leave-sdk-final-20261203-r1/sdk",
+  "productionClassSha256": {
+    "com/nice/mm/ui/GroupLeaveMonitorPickersKt.class": "c282b9aaa2d200942e07516c5fd3db92376fc55888d7b0cfd174c290abbb9229",
+    "com/nice/mm/ui/GroupLeaveMonitorEditsKt.class": "0b6fca2800ee1b4f003bf6dd83c1f3d9977956f63e7e59f6a9ba7dc76aeb610d",
+    "com/nice/mm/ui/GroupLeaveMonitorScreensKt.class": "34077a426a954ab9e434f6a125db9a259620e5ca104549ad1b6e2080ee09cf70"
+  },
+  "fixtures": [
+    "GroupLeaveMonitorImportChecks",
+    "GroupLeaveMonitorFavoriteUiCodecChecks",
+    "GroupLeaveMonitorMediaChecks",
+    "GroupLeaveMonitorUiInputChecks",
+    "com.nice.mm.ui.GroupLeaveMonitorEditsChecks"
+  ],
+  "boundary": "Current compiled Kotlin UI/decoder/edits; explicit JVM Bundle and MediaStore doubles; no Android ART/layout acceptance."
+}

@@ -10,6 +10,9 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 public final class PaymentMainQueue implements AutoCloseable {
     // Shared across generations: a running old callback continues to occupy this budget.
     private static final ResourceBudget BUDGET = new ResourceBudget(256, 128, 8);
+    // At most 64 reply chains + 32 favorite polls + 16 native video completions.
+    private static final ResourceBudget GROUP_MONITOR_BUDGET = new ResourceBudget(
+            java.util.Map.of("group_leave_monitor", 128L));
     private final KeyedCallbacks callbacks;
     private PaymentMainQueue(FeatureContext context) {
         Handler handler = new Handler(Looper.getMainLooper());
@@ -18,7 +21,8 @@ public final class PaymentMainQueue implements AutoCloseable {
                 return handler.postDelayed(callback, delayMillis);
             }
             @Override public void remove(Runnable callback) { handler.removeCallbacks(callback); }
-        }, BUDGET, context.id(), 128, context::isActive, context::report);
+        }, context.id().equals("group_leave_monitor") ? GROUP_MONITOR_BUDGET : BUDGET,
+                context.id(), 128, context::isActive, context::report);
     }
     public static PaymentMainQueue open(FeatureContext context) throws Exception {
         PaymentMainQueue queue = new PaymentMainQueue(context);

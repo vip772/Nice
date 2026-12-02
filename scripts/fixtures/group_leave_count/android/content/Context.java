@@ -1,0 +1,3 @@
+package android.content;
+import java.io.File;
+public class Context {private final File root;private final ContentResolver resolver=new ContentResolver();public Context(File root){this.root=root;root.mkdirs();}public Context getApplicationContext(){return this;}public File getFilesDir(){File f=new File(root,"files");f.mkdirs();return f;}public File getCacheDir(){File f=new File(root,"cache");f.mkdirs();return f;}public File getDatabasePath(String name){File f=new File(root,"databases/"+name);f.getParentFile().mkdirs();return f;}public ContentResolver getContentResolver(){return resolver;}public android.content.pm.PackageManager getPackageManager(){return new android.content.pm.PackageManager();}}

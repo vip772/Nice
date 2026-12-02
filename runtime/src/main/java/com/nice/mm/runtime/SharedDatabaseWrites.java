@@ -65,7 +65,7 @@ final class SharedDatabaseWrites {
     /** Existing modifying owners only. Group observers receive a read-only invocation. */
     static boolean accepts(Executable method, String feature) {
         int operation = operation(method);
-        return operation != 0 && (feature.equals("auto_redpacket")
+        return operation != 0 && (feature.equals("auto_redpacket") || feature.equals("group_leave_monitor")
                 || operation == 2 && feature.equals("anti_recall")
                 || operation == 2 && feature.equals("sns_anti_recall"));
     }
@@ -128,6 +128,7 @@ final class SharedDatabaseWrites {
             case "pinned_groups" -> 4;
             // Observers unwind in reverse order; existing observers retain their relative order.
             case "input_hint" -> 5;
+            case "group_leave_monitor" -> 6;
             default -> throw new IllegalArgumentException("Unsupported database owner");
         };
     }

@@ -1,0 +1,3 @@
+package android.net;
+import java.util.*;
+public final class Uri {private final String value;private Uri(String v){value=v;}public static Uri parse(String v){return new Uri(v);}public Builder buildUpon(){return new Builder(value);}public List<String> getPathSegments(){String path=value.substring(value.indexOf('/',value.indexOf(':')+3));return Arrays.stream(path.split("/+")).filter(x->!x.isEmpty()).toList();}public String toString(){return value;}public static final class Builder {String v;Builder(String x){v=x;}public Builder path(String p){int i=v.indexOf('/',v.indexOf(':')+3);v=(i<0?v:v.substring(0,i))+p;return this;}public Builder appendPath(String p){if(!v.endsWith("/"))v+="/";v+=p;return this;}public Uri build(){return new Uri(v);}}}

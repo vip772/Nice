@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.host.groupleave;public final class GroupLeaveLinksRuntime {public GroupLeaveLinksRuntime(com.nice.mm.core.feature.FeatureContext feature,android.app.Application application){}public static String cleanColor(String value){return value;}}

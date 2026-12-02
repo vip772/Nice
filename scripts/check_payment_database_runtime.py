@@ -157,6 +157,6 @@ with tempfile.TemporaryDirectory(prefix='nice-db-observe-') as tmp:
     for name,content in fixtures.items():
         p=work/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);sources.append(p)
     sources += [root/'runtime/src/main/java/com/nice/mm/runtime/features/redpacket/detect/RedPacketDatabaseHook.java']
-    sources += [root/'runtime/src/main/java/com/nice/mm/runtime/host/payment'/name for name in ('PaymentGroups.java','PaymentReflection.java','RedPacketParser.java','PaymentCommitBuffer.java','PaymentSqlTransactions.java','PaymentWhereIdentity.java')]
+    sources += [root/'runtime/src/main/java/com/nice/mm/runtime/host/payment'/name for name in ('PaymentGroups.java','PaymentReflection.java','RedPacketParser.java','PaymentCommitBuffer.java','PaymentSqlTransactions.java','PaymentTransactionCapacity.java','PaymentWhereIdentity.java')]
     subprocess.run(['javac','--release','17','-cp',tmp,'-d',tmp,*map(str,sources)],check=True)
     subprocess.run(['java','-cp',tmp,'Checks'],check=True,timeout=30)

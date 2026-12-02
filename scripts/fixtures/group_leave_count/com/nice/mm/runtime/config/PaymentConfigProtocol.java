@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.config;public final class PaymentConfigProtocol {public static final String METHOD="payment-config";public record Request(java.util.Map<String,Object> expected,java.util.Map<String,Object> changes){}public static Request decode(android.os.Bundle b){return new Request(java.util.Map.of(),java.util.Map.of());}}

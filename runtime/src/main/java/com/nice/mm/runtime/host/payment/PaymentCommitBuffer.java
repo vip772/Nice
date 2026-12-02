@@ -7,14 +7,21 @@ import java.util.List;
 /** Owned, bounded transaction events. No host calls or callbacks while holding the lock. */
 public final class PaymentCommitBuffer implements AutoCloseable {
     private static final int MAX_TRANSACTIONS = 16, MAX_EVENTS = 256;
-    private static final com.nice.mm.core.lifecycle.StateCapacity GLOBAL_BYTES =
-            new com.nice.mm.core.lifecycle.StateCapacity(4L * 1024 * 1024);
-    private final com.nice.mm.core.lifecycle.StateCapacity bytes =
-            new com.nice.mm.core.lifecycle.StateCapacity(2L * 1024 * 1024, GLOBAL_BYTES);
-    private static final com.nice.mm.core.lifecycle.StateCapacity GLOBAL_EVENTS =
-            new com.nice.mm.core.lifecycle.StateCapacity(512);
-    private static final com.nice.mm.core.lifecycle.StateCapacity GLOBAL_TRANSACTIONS =
-            new com.nice.mm.core.lifecycle.StateCapacity(32);
+    private final com.nice.mm.core.lifecycle.StateCapacity bytes;
+    private final com.nice.mm.core.lifecycle.StateCapacity eventDomain, transactionDomain;
+    public PaymentCommitBuffer() { this(PaymentTransactionCapacity.redPacketWrapper()); }
+    /** A dedicated adapter supplies independent cross-generation reservations. */
+    public PaymentCommitBuffer(PaymentTransactionCapacity.Domain domain) {
+        this(java.util.Objects.requireNonNull(domain).events(), domain.bytes(), domain.transactions());
+    }
+    public PaymentCommitBuffer(com.nice.mm.core.lifecycle.StateCapacity events,
+            com.nice.mm.core.lifecycle.StateCapacity byteDomain,
+            com.nice.mm.core.lifecycle.StateCapacity transactions) {
+        eventDomain = new com.nice.mm.core.lifecycle.StateCapacity(MAX_EVENTS, java.util.Objects.requireNonNull(events));
+        transactionDomain = new com.nice.mm.core.lifecycle.StateCapacity(MAX_TRANSACTIONS, java.util.Objects.requireNonNull(transactions));
+        bytes = new com.nice.mm.core.lifecycle.StateCapacity(2L * 1024 * 1024,
+                java.util.Objects.requireNonNull(byteDomain));
+    }
     private int transactions;
     private long retainedBytes;
     private static final class Batch {
@@ -37,10 +44,10 @@ public final class PaymentCommitBuffer implements AutoCloseable {
         if (count >= MAX_EVENTS || (batch == null && transactions >= MAX_TRANSACTIONS))
             throw new java.util.concurrent.RejectedExecutionException("Payment commit buffer capacity exceeded");
         boolean newBatch = batch == null;
-        GLOBAL_EVENTS.replace(0, 1);
+        eventDomain.replace(0, 1);
         boolean transactionReserved = false, bytesReserved = false;
         try {
-            if (newBatch) { GLOBAL_TRANSACTIONS.replace(0, 1); transactionReserved = true; }
+            if (newBatch) { transactionDomain.replace(0, 1); transactionReserved = true; }
             bytes.replace(retainedBytes, retainedBytes + estimate);
             bytesReserved = true;
             if (newBatch) {
@@ -54,8 +61,8 @@ public final class PaymentCommitBuffer implements AutoCloseable {
             count++;
         } catch (RuntimeException | Error failure) {
             if (bytesReserved) bytes.replace(retainedBytes + estimate, retainedBytes);
-            if (transactionReserved) GLOBAL_TRANSACTIONS.replace(1, 0);
-            GLOBAL_EVENTS.replace(1, 0);
+            if (transactionReserved) transactionDomain.replace(1, 0);
+            eventDomain.replace(1, 0);
             throw failure;
         }
     }
@@ -125,8 +132,8 @@ public final class PaymentCommitBuffer implements AutoCloseable {
     private void release(Batch batch) {
         count -= batch.events.size();
         transactions--;
-        GLOBAL_EVENTS.replace(batch.events.size(), 0);
-        GLOBAL_TRANSACTIONS.replace(1, 0);
+        eventDomain.replace(batch.events.size(), 0);
+        transactionDomain.replace(1, 0);
         bytes.replace(retainedBytes, retainedBytes - batch.bytes);
         retainedBytes -= batch.bytes;
     }

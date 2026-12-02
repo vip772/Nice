@@ -1,0 +1,1 @@
+package android.net;public final class Uri {private final String value;private Uri(String v){value=v;}public static Uri parse(String v){return new Uri(v);}public static String encode(String v){return v;}public static String decode(String v){return v;}public String toString(){return value;}}

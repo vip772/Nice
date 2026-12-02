@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.host.groupbar;public final class GroupBarStore {public static void validate(String value){}}

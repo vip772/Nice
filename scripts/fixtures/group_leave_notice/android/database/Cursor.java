@@ -1,0 +1,1 @@
+package android.database;public interface Cursor extends AutoCloseable {boolean moveToFirst();boolean isNull(int i);int getType(int i);String getString(int i);int getInt(int i);long getLong(int i);byte[] getBlob(int i);void close();}

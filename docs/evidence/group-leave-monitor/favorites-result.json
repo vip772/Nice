@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "production": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/HostGroupLeaveFavoritesPage.java",
+    "runtime/src/main/java/com/nice/mm/runtime/config/GroupLeaveFavoritesProtocol.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/HostGroupLeaveFavoriteMetadata.java",
+    "core/src/main/java/com/nice/mm/core/lifecycle/SharedTasks.java",
+    "core/src/main/java/com/nice/mm/core/lifecycle/TaskOwner.java",
+    "core/src/main/java/com/nice/mm/core/lifecycle/ResourceBudget.java"
+  ],
+  "boundary": "Current production adapter and task lifecycle with Android/host doubles and actual SQLite; not WCDB/Android/ART/device acceptance."
+}

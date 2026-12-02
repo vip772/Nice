@@ -1,0 +1,7 @@
+PASS 31 actual import-helper checks with explicit staged-store/Android ABI: ordered duplicates; MIME batch preflight; distinct64/65; replacement; aggregate256MiB boundaries; file100MiB boundaries; empty/cancel/failure keeps refs atomic (unused prior bytes left for normal cleanup)
+PASS 28 current Kotlin favorite UI decoder checks with tags/size/time bounds, page/cursor/identity/text/type limits
+PASS 73 assertions: aggregate distinct groups 512/513 across four lists and override keys; trimmed positive long favorites 64/65 preserving order/duplicates; real favorite media sequence 575 characters and 64/65 tokens global+nested, 1024/1025 character bounds; IDs 128/129; global-only initial delay; nested shapes
+PASS 24 compiled UI input checks: real 64-task sequence accepted; 65th task/favorite and oversized whole paste rejected; global+nested paths
+PASS 70 actual UI edit checks: source template cloning; latest field patches by stable identity; replacement projection; atomic template/group cleanup and independent notice list; binding upsert; favorite order/duplicates; stale media removal
+PASS fresh-class UI/edit/import fixtures; compiled UI was not rebuilt; explicit JVM/Bundle/MediaStore doubles, no ART acceptance
+Fixture output: /tmp/nice-glm-favorites-ui-final-20261203-0325

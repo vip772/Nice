@@ -1,0 +1,1 @@
+package com.nice.mm.runtime.config;public final class SnsFakeConfigProtocol {public static final String METHOD="sns-fake-config";public record Request(boolean acknowledge){}public static java.util.Map<String,Object> apply(java.util.Map<String,Object> v,Request r){return v;}public static Request decode(android.os.Bundle b){return new Request(false);}}

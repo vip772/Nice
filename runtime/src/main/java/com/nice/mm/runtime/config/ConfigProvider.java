@@ -35,6 +35,21 @@ public final class ConfigProvider extends ContentProvider {
                     Bundle status = new RuntimeDiagnostics(context).snapshot();
                     status.putBundle("transferRecords", new ConfigStore(context).transferRecords());
                     status.putBoolean("ok", true); return status;
+                case "group-leave-real-tail-text":
+                    if (extras != null && extras.size() != 0)
+                        throw new IllegalArgumentException("Unexpected real-name text request data");
+                    return new ConfigStore(context).groupLeaveRealNameTailText();
+                case "group-leave-invite-count":
+                    if (extras == null || !(extras.size() == 4 || extras.size() == 5)
+                            || !(extras.get("account") instanceof String)
+                            || !(extras.get("room") instanceof String) || !(extras.get("inviter") instanceof String)
+                            || !(extras.get("delta") instanceof Integer)
+                            || (extras.size() == 5 && !(extras.get("epoch") instanceof String))
+                            || (extras.size() == 4 && extras.containsKey("epoch")))
+                        throw new IllegalArgumentException("Invalid invitation count request");
+                    return new ConfigStore(context).recordGroupInvite(extras.getString("account"),
+                            extras.getString("room"), extras.getString("inviter"), extras.getInt("delta"),
+                            extras.getString("epoch", com.nice.mm.core.feature.GroupLeaveMonitorSettings.COUNT_EPOCH.defaultValue()));
                 case "transfer-record-snapshot":
                     return new ConfigStore(context).transferRecords();
                 case "transfer-record":

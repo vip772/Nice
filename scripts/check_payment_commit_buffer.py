@@ -92,5 +92,5 @@ public class Checks {
 }'''
 with tempfile.TemporaryDirectory(prefix='nice-commit-') as tmp:
  p=Path(tmp)/'Checks.java';p.write_text(source)
- subprocess.run(['javac','--release','17','-d',tmp,*map(str,(root/'core/src/main/java').rglob('*.java')),str(root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentCommitBuffer.java'),str(p)],check=True)
+ subprocess.run(['javac','--release','17','-d',tmp,*map(str,(root/'core/src/main/java').rglob('*.java')),str(root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentCommitBuffer.java'),str(root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTransactionCapacity.java'),str(p)],check=True)
  subprocess.run(['java','-cp',tmp,'Checks'],check=True,timeout=20)

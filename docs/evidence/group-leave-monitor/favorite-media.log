@@ -1,0 +1,1 @@
+PASS favorite media FD: 34 assertions; canonical s2.y scalar view, direct/VFS read-only FD, unlink, 256 MiB cap, 8 KiB cancellable copy, failure cleanup, existing worker only; host doubles only

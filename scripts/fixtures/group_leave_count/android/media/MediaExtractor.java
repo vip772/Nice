@@ -1,0 +1,1 @@
+package android.media;public class MediaExtractor {public void setDataSource(String path){}public int getTrackCount(){return 0;}public MediaFormat getTrackFormat(int index){return new MediaFormat();}public void release(){}}

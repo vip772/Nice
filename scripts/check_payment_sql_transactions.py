@@ -56,7 +56,7 @@ public class SqlChecks {
 }'''
 with tempfile.TemporaryDirectory(prefix='nice-sql-journal-') as tmp:
  p=Path(tmp)/'SqlChecks.java';p.write_text(program)
- sources=[root/'core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java',root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSqlTransactions.java',p]
+ sources=[root/'core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java',root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSqlTransactions.java',root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTransactionCapacity.java',p]
  subprocess.run(['javac','--release','17','-d',tmp,*map(str,sources)],check=True)
  subprocess.run(['java','-cp',tmp,'SqlChecks'],check=True,timeout=20)
 connection=sqlite3.connect(':memory:',isolation_level=None)

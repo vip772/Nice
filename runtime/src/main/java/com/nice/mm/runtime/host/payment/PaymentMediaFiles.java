@@ -13,6 +13,7 @@ import java.security.MessageDigest;
  */
 public final class PaymentMediaFiles {
     private static final java.util.concurrent.atomic.AtomicBoolean COPYING = new java.util.concurrent.atomic.AtomicBoolean();
+    private static final java.util.concurrent.atomic.AtomicBoolean GROUP_MONITOR_COPYING = new java.util.concurrent.atomic.AtomicBoolean();
     private static final long LIMIT = 256L * 1024 * 1024;
     private final Context application;
     private final FeatureContext owner;
@@ -26,10 +27,17 @@ public final class PaymentMediaFiles {
         if (!owner.isActive()) throw new IOException("Inactive media owner");
         String id = reference.substring(PaymentMediaStore.PREFIX.length());
         if (!id.matches("[a-f0-9]{64}(\\.[a-z0-9]{1,10})?")) throw new IOException("Invalid media identity");
-        // Reject concurrent copies rather than holding a monitor during provider IO.
-        if (!COPYING.compareAndSet(false, true)) throw new IOException("Media publication busy");
+        // The group monitor owns an independent copy slot and inbox; it cannot crowd payment inputs.
+        java.util.concurrent.atomic.AtomicBoolean copying = owner.id().equals("group_leave_monitor")
+                ? GROUP_MONITOR_COPYING : COPYING;
+        if (!copying.compareAndSet(false, true)) throw new IOException("Media publication busy");
         try {
-            File directory = new File(application.getFilesDir(), owner.id().equals("auto_transfer") ? "nice-transfer-inputs" : "nice-payment-inputs");
+            String inbox = switch (owner.id()) {
+                case "auto_transfer" -> "nice-transfer-inputs";
+                case "group_leave_monitor" -> "nice-group-leave-inputs";
+                default -> "nice-payment-inputs";
+            };
+            File directory = new File(application.getFilesDir(), inbox);
             if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Media inbox unavailable");
             File target = new File(directory, id);
             if (target.isFile()) {
@@ -85,6 +93,6 @@ public final class PaymentMediaFiles {
             } finally {
                 if (temporary.exists() && !temporary.delete()) owner.report(new IOException("Media input cleanup failed"));
             }
-        } finally { COPYING.set(false); }
+        } finally { copying.set(false); }
     }
 }

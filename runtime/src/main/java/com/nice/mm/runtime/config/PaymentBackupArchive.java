@@ -9,15 +9,18 @@ import java.util.zip.*;
 /** Bounded archive transport. Validation finishes before callers publish restored configuration. */
 public final class PaymentBackupArchive {
     public static final int MAX_ATTACHMENTS = 64 + 14 + com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_AVATARS
-            + com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.size();
+            + com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.size()
+            + com.nice.mm.core.feature.GroupLeaveMonitorSettings.MAX_MEDIA_ATTACHMENTS;
     public static final long MAX_ATTACHMENT_BYTES = 100L * 1024 * 1024;
     // Preserve original 64/256MiB, 14*32MiB bubbles, and 128*5MiB avatars;
-    // add four independently owned home-bar PNG slots (4MiB max). These are streamed disk limits, not runtime heap.
+    // add four independently owned home-bar PNG slots (4MiB max) and 64 group-monitor inputs
+    // (256MiB aggregate). These are streamed disk limits, not runtime heap.
     public static final long MAX_TOTAL_BYTES = (256L + 14L * 32) * 1024 * 1024
             + com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_AVATARS
                     * com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_FILE_BYTES
             + com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.size()
-                    * com.nice.mm.core.feature.FloatingHomeBarSettings.MAX_ICON_BYTES;
+                    * com.nice.mm.core.feature.FloatingHomeBarSettings.MAX_ICON_BYTES
+            + com.nice.mm.core.feature.GroupLeaveMonitorSettings.MAX_MEDIA_TOTAL_BYTES;
     private PaymentBackupArchive() { }
     public record Restored(Map<String,Object> configuration, Map<String,File> attachments) { }
     public static void write(ConfigSchema schema, Map<String,?> configuration,

@@ -1,0 +1,3 @@
+package android.content;
+import android.database.Cursor;import android.net.Uri;import android.os.Bundle;
+public class ContentResolver {private android.content.ContentProvider provider;public void bind(android.content.ContentProvider p){provider=p;}public void notifyChange(Uri uri,Object observer){}public Bundle call(Uri uri,String method,String arg,Bundle extras){if(provider==null)throw new IllegalStateException("Provider unbound");return provider.call(method,arg,extras);}public java.io.InputStream openInputStream(Uri uri)throws java.io.IOException{return new java.io.FileInputStream(new java.io.File(uri.toString()));}public String getType(Uri uri){return "application/octet-stream";}}

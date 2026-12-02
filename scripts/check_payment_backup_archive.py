@@ -33,6 +33,33 @@ public class PaymentArchiveChecks {
    var homeRestored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(homeBytes.toByteArray()),Files.createTempDirectory(root,"home").toFile());
    if(!home.equals(homeRestored.configuration())||!Arrays.equals(Files.readAllBytes(homeRestored.attachments().get(id).toPath()),new byte[]{1,2,3,4}))throw new AssertionError("home settings/media archive lost");
    System.out.println("PASS homepage enabled/contact/effect/five attachment slots and binary media archive roundtrip");
+   var monitor = new TreeMap<String,Object>(schema.defaults());
+   monitor.put("group_leave_monitor.enable",true);
+   monitor.put("group_leave_monitor.invite_detail_enable",true);
+   monitor.put("group_leave_monitor.reply_enable",true);
+   monitor.put("group_leave_monitor.listen_groups","room@chatroom");
+   monitor.put("group_leave_monitor.join_images","[\"nice-media:"+id+"\",\"nice-media:"+id+"\"]");
+   monitor.put("group_leave_monitor.media_sequence",String.join(",",Collections.nCopies(64,"favorite")));
+   monitor.put("group_leave_monitor.join_favorites"," 1 | 2 , 1 ");
+   monitor.put("group_leave_monitor.group_overrides","{\"room@chatroom\":{\"mediaMode\":\"custom\",\"joinImages\":[\"nice-media:"+id+"\"],\"promptType\":\"both\"}}");
+   monitor.put("group_leave_monitor.reply_templates","[{\"id\":\"template\",\"name\":\"测试\",\"mediaMode\":\"custom\",\"leftFiles\":[\"nice-media:"+id+"\"],\"joinText\":\"欢迎：%userName%\"}]");
+   monitor.put("group_leave_monitor.reply_template_bindings","[{\"groupId\":\"room@chatroom\",\"label\":\"群\",\"templateId\":\"template\"}]");
+   var monitorBytes=new ByteArrayOutputStream();PaymentBackupArchive.write(schema,monitor,Map.of(id,media),monitorBytes);
+   var monitorRestored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(monitorBytes.toByteArray()),Files.createTempDirectory(root,"monitor").toFile());
+   if(!monitor.equals(monitorRestored.configuration())||!monitorRestored.attachments().keySet().equals(Set.of(id)))throw new AssertionError("monitor archive settings/media lost");
+   var oldKeys=new ArrayList<SettingKey<?>>(schema.keys());oldKeys.removeIf(k->k.featureId().equals("group_leave_monitor"));
+   var oldSchema=new ConfigSchema(oldKeys);var oldBytes=new ByteArrayOutputStream();
+   PaymentBackupArchive.write(oldSchema,oldSchema.defaults(),Map.of(),oldBytes);
+   var oldRestored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(oldBytes.toByteArray()),Files.createTempDirectory(root,"pre-monitor").toFile());
+   for(var key:com.nice.mm.core.feature.GroupLeaveMonitorSettings.ALL_SETTINGS)if(!Objects.equals(oldRestored.configuration().get(key.id()),key.defaultValue()))throw new AssertionError("monitor legacy default lost");
+   var allMedia=new LinkedHashMap<String,File>();
+   for(int i=0;i<PaymentBackupArchive.MAX_ATTACHMENTS;i++)allMedia.put(String.format("%064x",i)+".bin",media);
+   var atLimit=new ByteArrayOutputStream();PaymentBackupArchive.write(schema,monitor,allMedia,atLimit);
+   var atLimitRestored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(atLimit.toByteArray()),Files.createTempDirectory(root,"at-limit").toFile());
+   if(atLimitRestored.attachments().size()!=PaymentBackupArchive.MAX_ATTACHMENTS)throw new AssertionError("transport attachment limit reduced");
+   allMedia.put("f".repeat(64)+".bin",media);
+   try{PaymentBackupArchive.write(schema,monitor,allMedia,new ByteArrayOutputStream());throw new AssertionError("archive excess accepted");}catch(IOException expected){}
+   System.out.println("PASS monitor three-switch/settings/nested-media/repeated-sequence/favorite/bindings archive roundtrip, pre-monitor defaults and exact full transport attachment bound");
    for(String name:List.of("../escape","media/../../escape","unknown")){
     var bad=new ByteArrayOutputStream();
     try(var zip=new ZipOutputStream(bad)){zip.putNextEntry(new ZipEntry(name));zip.write(1);zip.closeEntry();}

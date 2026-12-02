@@ -1,0 +1,4 @@
+PASS: production favorite duplicate coalescing, elapsed deadline, account change, worker rejection, queued close, VFS success/oversize/read failure and permit release; host/Android/voice doubles
+GRAPH {"templates":10978,"bindings":2758,"overrideChars":262144,"templateChars":262141,"bindingChars":131053,"estimatedConfigBytes":11348904,"templateGraphBytes":5094136,"overrideGraphBytes":2493480,"bindingGraphBytes":485504,"chargedIdentities":72309}
+PASS: 181 reply capacity, cursor, afterExit, complete values, precedence, mentions and dense graph checks; explicit JVM doubles
+PASS: production monitor favorite32/33 boundary, afterExit, terminal retention, queued close, account/deadline/submit/callback rejection, simultaneously full independent partitions and unchanged legacy scheduling; explicit JVM doubles

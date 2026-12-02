@@ -201,6 +201,17 @@ public final class FeatureDefinitions {
             // The separate Pat target is exclusive. Dedicated serial work and
             // bounded callbacks use their own ledgers; they do not consume RuntimeServices taskSlots.
             new FeatureBudget(5, 9, 4, 0, 0, 1, 6 * 1024 * 1024, 2, 0, 0)), new FeatureDefinition(
+            GroupLeaveMonitorSettings.ID, GroupLeaveMonitorSettings.TITLE,
+            "群聊功能 进退群监控 进群 退群 邀请详情 自动回复 群成员 群聊提醒 语音 图片 表情 视频 文件 收藏",
+            GroupLeaveMonitorSettings.ROUTE, GroupLeaveMonitorSettings.ENABLED, GroupLeaveMonitorSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 34, GroupLeaveMonitorSettings.ACTIVATION_SWITCHES,
+            // Compat peak: 2 private link targets + 8 shared database + 1 shared AddMsg;
+            // 15 owned handles + 11 modifications + 2 scoped subscriptions = 28 handles.
+            // 33 scope slots also include four caches and one TaskOwner. 97 task slots cover
+            // coordinator(1), reply chains(64), and favorite jobs(32), handed off after actual exit.
+            // Entries: 512 snapshots + 64 chains + config(2) + notice(1) + coordinator(1).
+            // Byte components and parsing workspace are derived in GroupLeaveMonitorSettings.
+            new FeatureBudget(2, 28, 15, 0, 97, 580, GroupLeaveMonitorSettings.STATE_BYTES, 3, 0, 2)), new FeatureDefinition(
             ConversationAnalysisSettings.ID, ConversationAnalysisSettings.TITLE,
             "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
             ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,
