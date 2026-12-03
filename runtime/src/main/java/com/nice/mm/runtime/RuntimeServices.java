@@ -126,6 +126,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedDatabaseWrites databaseWrites;
     private final SharedChatBindings groupTransactions;
     private final SharedChatBindings groupNoticeTargets;
+    private final SharedChatBindings plusMenuTargets;
     private final SharedChatBindings databaseQueries;
     private final SharedPaymentMessages paymentMessages;
     private final SharedChatNameBindings chatNameBindings;
@@ -164,6 +165,9 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         databaseWrites = new SharedDatabaseWrites(
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
                 handles, paymentTargets, errors);
+        plusMenuTargets = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "plus_menu_sharing", callback),
+                handles, errors, SharedPlusMenuTargets::accepts, 2, SharedPlusMenuTargets::order);
         groupNoticeTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "group_notice_link_sharing", callback),
                 handles, errors, SharedGroupNoticeTargets::accepts, 1, SharedGroupNoticeTargets::order);
@@ -284,6 +288,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
+        if (SharedPlusMenuTargets.accepts(method, feature))
+            return plusMenuTargets.subscribe(method, feature, callback);
         if (SharedGroupNoticeTargets.accepts(method, feature))
             return groupNoticeTargets.subscribe(method, feature, callback);
         if (SharedGroupTransactionTargets.accepts(method, feature))
@@ -310,6 +316,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     }
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedPlusMenuTargets.accepts(method, feature))
+            return plusMenuTargets.subscribe(method, feature, callback);
         if (SharedGroupNoticeTargets.accepts(method, feature))
             return groupNoticeTargets.subscribe(method, feature, callback);
         if (SharedGroupTransactionTargets.accepts(method, feature))

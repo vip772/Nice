@@ -78,4 +78,28 @@ public class ImageView extends android.view.View {
  public void setColorFilter(int color,android.graphics.PorterDuff.Mode value){filter=color;filterMode=value;}
 }
 """
+    # Explicit platform doubles for the vector drawable and settings-launch boundary.
+    result['com/nice/mm/runtime/entry/SettingsEntry.java'] = """package com.nice.mm.runtime.entry;
+public final class SettingsEntry {public static int opens;public static boolean available=true;
+ public static boolean openSettings(){if(!available)return false;opens++;return true;}}"""
+    result['android/graphics/ColorFilter.java'] = 'package android.graphics;public class ColorFilter {}'
+    result['android/graphics/PixelFormat.java'] = 'package android.graphics;public class PixelFormat {public static final int TRANSLUCENT=-3;}'
+    result['android/graphics/Rect.java'] = result['android/graphics/Rect.java'].replace('public int width()',
+        'public float exactCenterX(){return (left+right)/2f;}public float exactCenterY(){return (top+bottom)/2f;}public int width()')
+    result['android/graphics/drawable/Drawable.java'] = result['android/graphics/drawable/Drawable.java'].replace(
+        'public void setBounds(int a,int b,int c,int d){}',
+        'private final android.graphics.Rect bounds=new android.graphics.Rect();public android.graphics.Rect getBounds(){return bounds;}public void setBounds(int a,int b,int c,int d){bounds.set(a,b,c,d);}')
+    result['android/graphics/drawable/Drawable.java'] = result['android/graphics/drawable/Drawable.java'].replace(
+        'public class Drawable {', 'public class Drawable {public void invalidateSelf(){}public void setAlpha(int a){}public void setColorFilter(android.graphics.ColorFilter f){}public int getOpacity(){return -3;}')
+    result['android/graphics/Paint.java'] = result['android/graphics/Paint.java'].replace(
+        'public class Paint {', 'public class Paint {public enum Join {ROUND}public void setStrokeJoin(Join j){}public void setAlpha(int a){}public android.graphics.ColorFilter setColorFilter(android.graphics.ColorFilter f){return f;}')
+    result['android/graphics/Path.java'] = result['android/graphics/Path.java'].replace(
+        'public void moveTo(float a,float b){}', 'public final java.util.List<float[]> points=new java.util.ArrayList<>();public void moveTo(float a,float b){points.add(new float[]{a,b});}public void lineTo(float a,float b){points.add(new float[]{a,b});}')
+    result['android/graphics/Canvas.java'] = """package android.graphics;public class Canvas {
+ public int saves,restores,circles,paths;public float x,y,radius,sx,sy;
+ public int save(){return ++saves;}public void restoreToCount(int value){restores++;}
+ public void translate(float a,float b){}public void scale(float a,float b){sx=a;sy=b;}
+ public void drawCircle(float a,float b,float c,Paint p){circles++;x=a;y=b;radius=c;}
+ public void drawPath(Path p,Paint paint){paths++;if(p.points.size()!=4)throw new AssertionError("N path");}}
+"""
     return result

@@ -181,6 +181,20 @@ public final class SettingsEntry implements AutoCloseable {
                 }));
         active = owner;
     }
+    public static boolean openSettings() {
+        SettingsEntry owner = active;
+        if (owner == null || owner.closed || owner.settingsTransport == null) return false;
+        try {
+            android.os.Bundle session = new android.os.Bundle();
+            session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
+            owner.application.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .putExtras(session)
+                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
+            return true;
+        } catch (RuntimeException failure) { return false; }
+    }
+
     public static boolean openRoute(String route) {
         SettingsEntry owner = active;
         if (owner == null || owner.closed || owner.settingsTransport == null || !allowedRoute(route)) return false;

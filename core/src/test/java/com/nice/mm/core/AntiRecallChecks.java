@@ -41,8 +41,8 @@ public final class AntiRecallChecks {
         config.put(AntiRecallSettings.NOTICE_MARKER.id(), true);
         config.put(AntiRecallSettings.NOTICE_TIME_FORMAT.id(), "HH:mm:ss");
         config.put(AntiRecallSettings.NOTICE_TEXT.id(), "消息已保留");
-        check(FeatureCatalog.enabled(schema, config).size() == 1);
-        check(FeatureCatalog.enabled(schema, config).get(0).id().equals(AntiRecallSettings.ID));
+        check(FeatureCatalog.enabled(schema, config).size() == 2);
+        check(FeatureCatalog.enabled(schema, config).stream().anyMatch(entry -> entry.id().equals(AntiRecallSettings.ID)));
         for (boolean backup : new boolean[]{true, false}) {
             check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, config, backup), backup).equals(config));
             List<SettingKey<?>> oldRecallKeys = new ArrayList<>(MentionExtensionSettings.ALL_SETTINGS);
@@ -71,7 +71,7 @@ public final class AntiRecallChecks {
                     if (context.id().equals(AntiRecallSettings.ID)) {
                         recallInstalls.incrementAndGet(); old[0] = context;
                         context.own(recallCloses::incrementAndGet);
-                    } else mentionInstalls.incrementAndGet();
+                    } else if (context.id().equals(MentionExtensionSettings.ID)) mentionInstalls.incrementAndGet();
                 });
             }
             registry.apply(config, 3180);

@@ -55,10 +55,18 @@ screens, app, page = ((ui / name).read_text() for name in ('FeatureScreens.kt', 
 advanced = screens.split('category == Categories.ADVANCED', 1)[1].split('category == Categories.CHAT', 1)[0]
 assert 'QuickTerminateSettings.ROUTE' in advanced and 'QuickTerminateSettings.TITLE' in advanced
 assert 'QuickTerminatePage(model)' in screens
-assert 'QuickTerminateSettings.ROUTE -> Categories.ADVANCED.route' in app
+assert 'QuickTerminateSettings.ROUTE ||' in app and 'QuickSettingsSettings.ROUTE -> Categories.ADVANCED.route' in app
 assert 'PaymentSwitchRow(S.TITLE, model.value(S.ENABLED)' in page and 'model.update(S.ENABLED, it)' in page
 assert 'QuickTerminateSettings.ID' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()
-print('PASS Nice advanced page, immediate switch, generated catalog/binding and category return wiring', flush=True)
+assert 'PaymentSwitchRow(Q.TITLE, model.value(Q.ENABLED)' in page and 'model.update(Q.ENABLED, it)' in page
+assert 'bodyMedium' not in page and 'navigate' not in page
+assert 'QuickSettingsSettings.ROUTE' in screens and 'QuickSettingsSettings.ROUTE' in app
+assert 'QuickSettingsFeature.install' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()
+entry = (root / 'runtime/src/main/java/com/nice/mm/runtime/entry/SettingsEntry.java').read_text()
+launcher = entry.split('public static boolean openSettings()', 1)[1].split('public static boolean openRoute', 1)[0]
+assert 'HOST_SESSION' in launcher and 'com.nice.mm.CONNECT' in launcher and 'ReceiverTransport.remote(owner.settingsTransport)' in launcher
+assert 'com.nice.mm.ROUTE' not in launcher and 'FLAG_ACTIVITY_NEW_TASK' in launcher
+print('PASS shared existing settings page with two direct switches/no descriptions and session/transport-preserving root settings launch', flush=True)
 
 
 
@@ -83,6 +91,7 @@ def run(work):
     paths.extend((root / 'scripts/fixtures/balance').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
+    paths.append(root / 'scripts/fixtures/forward/im/t6.java')
     paths.extend((root / 'scripts/fixtures/gameemoji').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/terminate').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
@@ -90,7 +99,7 @@ def run(work):
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
-    for suite in ('QuickTerminateChecks', 'QuickTerminateCombinationChecks', 'ModificationBudgetChecks'):
+    for suite in ('QuickTerminateChecks', 'QuickSettingsChecks', 'QuickTerminateCombinationChecks', 'ModificationBudgetChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
                         '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)

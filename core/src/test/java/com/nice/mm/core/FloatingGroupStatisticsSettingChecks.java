@@ -28,7 +28,7 @@ public final class FloatingGroupStatisticsSettingChecks {
                 var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, values, backup), backup);
                 check(restored.equals(values), "All independent floating switches survive persistence/backup");
                 check(definition.enabledIn(restored) == ((state & 1) != 0), "Statistics never depend on other floating settings");
-                check(FeatureCatalog.enabled(schema, restored).size() == Integer.bitCount(state), "Independent enabled directory");
+                check(FeatureCatalog.enabled(schema, restored).size() == 1 + Integer.bitCount(state), "Independent enabled directory");
             }
             var old = new HashMap<String, Object>(previous.defaults());
             old.put(FloatingChatHeaderSettings.ENABLED.id(), true);

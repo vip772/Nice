@@ -19,10 +19,13 @@ def literal(name):
 base = literal('check_logging.py')
 fixtures = {name: text for name, text in base.items() if name in ('android/os/Bundle.java', 'android/util/AtomicFile.java')}
 fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('    public void putBoolean', '''    public boolean getBoolean(String key) {return Boolean.TRUE.equals(values.get(key));}
+    public boolean getBoolean(String key, boolean fallback) {Object value=values.get(key);return value instanceof Boolean ? (Boolean)value : fallback;}
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
  # Feature configuration services are outside this HostRuntime/status fixture's behavior boundary.
+ 'com/nice/mm/runtime/host/menugrid/MessageMenuGridRuntime.java': 'package com.nice.mm.runtime.host.menugrid;public final class MessageMenuGridRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
+ 'com/nice/mm/runtime/host/entryvisibility/EntryVisibilityRuntime.java': 'package com.nice.mm.runtime.host.entryvisibility;public final class EntryVisibilityRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/homebar/HomeBarOwner.java': 'package com.nice.mm.runtime.host.homebar;public final class HomeBarOwner {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/monet/MonetServices.java': 'package com.nice.mm.runtime.host.monet;public final class MonetServices {public static void configurePalette(android.content.Context context,java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/inputhint/InputHintRuntime.java': 'package com.nice.mm.runtime.host.inputhint;public final class InputHintRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',

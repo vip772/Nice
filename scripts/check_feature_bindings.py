@@ -108,11 +108,14 @@ public final class FeatureBindingChecks {
             check(StubCalls.count() == 0, "register executed an installer");
 
             registry.apply(ConfigSchema.standard().defaults(), 3180L);
-            check(StubCalls.count() == 0, "default-off apply executed an installer");
-            check(registry.states().values().stream().allMatch("DISABLED"::equals),
+            List<String> defaultOn = FeatureDefinitions.all().stream()
+                    .filter(definition -> definition.enabledIn(ConfigSchema.standard().defaults()))
+                    .map(FeatureDefinition::id).toList();
+            check(StubCalls.count() == defaultOn.size(), "default-on installer count differs");
+            check(registry.states().entrySet().stream().allMatch(entry -> (defaultOn.contains(entry.getKey()) ? "ENABLED" : "DISABLED").equals(entry.getValue())),
                     "default-off state was not disabled");
             checkEnvelope();
-            System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, home-bar first, default-off execution empty");
+            System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, home-bar first, only declared default-on installers execute");
         } finally {
             registry.close();
         }

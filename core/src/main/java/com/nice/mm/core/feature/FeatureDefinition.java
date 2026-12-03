@@ -41,8 +41,9 @@ public record FeatureDefinition(String id, String title, String keywords, String
         settings = List.copyOf(settings);
         processes = Set.copyOf(processes);
         versions = Set.copyOf(versions);
+        // Only the user-requested settings shortcut is default-on; every other activation remains opt-in.
         if (!id.matches("[a-z][a-z0-9_.]{0,79}") || title.isBlank() || route.isBlank() ||
-                enabled.type() != Boolean.class || enabled.defaultValue() ||
+                enabled.type() != Boolean.class || (enabled.defaultValue() && enabled != QuickSettingsSettings.ENABLED) ||
                 enabled.backupPolicy() != BackupPolicy.INCLUDE || !settings.contains(enabled) ||
                 processes.isEmpty() || processes.stream().anyMatch(String::isBlank) ||
                 versions.isEmpty() || versions.stream().anyMatch(version -> version < 1) || resourceLimit < 1)
@@ -51,7 +52,7 @@ public record FeatureDefinition(String id, String title, String keywords, String
                 new HashSet<>(activationSwitches).size() != activationSwitches.size())
             throw new IllegalArgumentException("Invalid activation switches");
         for (SettingKey<Boolean> key : activationSwitches) {
-            if (!settings.contains(key) || key.type() != Boolean.class || key.defaultValue() ||
+            if (!settings.contains(key) || key.type() != Boolean.class || (key.defaultValue() && key != QuickSettingsSettings.ENABLED) ||
                     key.backupPolicy() != BackupPolicy.INCLUDE || !id.equals(key.featureId()))
                 throw new IllegalArgumentException("Foreign activation switch");
         }

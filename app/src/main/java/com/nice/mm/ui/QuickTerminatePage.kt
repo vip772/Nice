@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.feature.QuickTerminateSettings as S
+import com.nice.mm.core.feature.QuickSettingsSettings as Q
 
 @Composable
 internal fun QuickTerminatePage(model: SettingsModel) {
@@ -12,6 +13,7 @@ internal fun QuickTerminatePage(model: SettingsModel) {
     PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
         model.update(S.ENABLED, it)
     }
-    Text("在微信首页右上角「＋」菜单中添加一键强停，点击后结束当前微信进程。",
-        style = MaterialTheme.typography.bodyMedium)
+    PaymentSwitchRow(Q.TITLE, model.value(Q.ENABLED), !model.busy) {
+        model.update(Q.ENABLED, it)
+    }
 }

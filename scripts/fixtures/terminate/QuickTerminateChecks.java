@@ -78,7 +78,7 @@ public final class QuickTerminateChecks {
     static void behavior()throws Exception{
         try(var s=new Session()){
             s.apply();check(nativeHooks.isEmpty(),"Default disabled");s.enabled(true);check(s.errors.isEmpty()&&nativeHooks.size()==3,"Two modifying and one successful-render targets");
-            check(budget(s.services,RuntimeServices.class,"handles")==5&&budget(s.services,RuntimeServices.class,"ownedHandles")==1,"Four feature handles plus one shared native observation / one owned");
+            check(budget(s.services,RuntimeServices.class,"handles")==7&&budget(s.services,RuntimeServices.class,"ownedHandles")==1,"Four feature subscriptions/owner plus two shared modifying physical handles and one observation / one owned");
             var shared=original();var menu=new wg(shared);show(menu);
             check(menu.s!=shared&&shared.size()==2&&menu.s.size()==3,"Copy-on-write leaves dynamic host config unchanged");
             var row=menu.s.get(2);check(row.b.a.equals("一键强停")&&row.b.b==android.R.drawable.ic_lock_power_off,"Native title and power resource");
@@ -92,7 +92,7 @@ public final class QuickTerminateChecks {
             check(nativeHooks.isEmpty()&&s.errors.isEmpty(),"Independent close");
             s.enabled(true);show(menu);int attemptsBefore=attempts;s.values.put(ConfigSchema.LOGGING_ENABLED.id(),true);s.apply();check(attempts==attemptsBefore,"Unrelated config preserves hooks");
         }
-        System.out.println("PASS native menu copy/rebuild/idempotence, real identity click, ordinary passthrough, dismiss/current pid, independent close and measured 4 owner + 1 shared physical / 1 owned handles");
+        System.out.println("PASS native menu copy/rebuild/idempotence, real identity click, ordinary passthrough, dismiss/current pid, independent close and measured 4 owner + 3 shared physical / 1 owned handles");
     }
     static void rendering()throws Exception{
         try(var s=new Session()){

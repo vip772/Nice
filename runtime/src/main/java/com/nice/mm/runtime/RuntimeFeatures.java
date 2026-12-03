@@ -60,6 +60,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.home.HomeExtensionFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.QuickTerminateSettings.ID,
                         context -> com.nice.mm.runtime.features.terminate.QuickTerminateFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.QuickSettingsSettings.ID,
+                        context -> com.nice.mm.runtime.features.terminate.QuickSettingsFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.GameEmojiSettings.ID,
                         context -> com.nice.mm.runtime.features.gameemoji.GameEmojiFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageForwardSettings.ID,

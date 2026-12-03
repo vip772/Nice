@@ -109,7 +109,8 @@ internal object FeatureScreens {
             FloatingExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
-        if (route == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) {
+        if (route == com.nice.mm.core.feature.QuickTerminateSettings.ROUTE
+                || route == com.nice.mm.core.feature.QuickSettingsSettings.ROUTE) {
             QuickTerminatePage(model)
             return
         }

@@ -25,15 +25,16 @@ public final class FeatureCatalog {
             Objects.requireNonNull(keywords);
             Objects.requireNonNull(route);
             Objects.requireNonNull(enabled);
+            // Keep the default-on exception limited to the canonical shortcut setting.
             if (id.isBlank() || title.isBlank() || route.isBlank() ||
                     !id.equals(enabled.featureId()) || enabled.type() != Boolean.class ||
-                    enabled.defaultValue() || enabled.backupPolicy() != BackupPolicy.INCLUDE)
-                throw new IllegalArgumentException("Feature requires a restorable default-off switch");
+                    (enabled.defaultValue() && enabled != QuickSettingsSettings.ENABLED) || enabled.backupPolicy() != BackupPolicy.INCLUDE)
+                throw new IllegalArgumentException("Feature requires an approved restorable activation switch");
             if (activationSwitches.isEmpty() || !activationSwitches.contains(enabled) ||
                     new HashSet<>(activationSwitches).size() != activationSwitches.size())
                 throw new IllegalArgumentException("Invalid catalog activation switches");
             for (SettingKey<Boolean> key : activationSwitches)
-                if (!id.equals(key.featureId()) || key.type() != Boolean.class || key.defaultValue() ||
+                if (!id.equals(key.featureId()) || key.type() != Boolean.class || (key.defaultValue() && key != QuickSettingsSettings.ENABLED) ||
                         key.backupPolicy() != BackupPolicy.INCLUDE)
                     throw new IllegalArgumentException("Foreign catalog activation switch");
         }

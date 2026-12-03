@@ -40,8 +40,8 @@ public final class CustomBalanceSettingChecks {
                 values.put(CustomBalanceSettings.ACTIVATION_SWITCHES.get(bit).id(), (mask & (1 << bit)) != 0);
             check(definition.enabledIn(values) == (mask != 0));
             var enabled = FeatureCatalog.enabled(schema, values);
-            check(enabled.size() == (mask == 0 ? 0 : 1));
-            if (mask != 0) check(enabled.get(0).route().equals(CustomBalanceSettings.ROUTE));
+            check(enabled.size() == (mask == 0 ? 1 : 2));
+            if (mask != 0) check(enabled.stream().anyMatch(entry -> entry.route().equals(CustomBalanceSettings.ROUTE)));
             byte[] backup = ConfigCodec.encode(schema, values, true);
             var restored = ConfigCodec.decode(schema, backup, true);
             check(restored.equals(schema.validate(values)));

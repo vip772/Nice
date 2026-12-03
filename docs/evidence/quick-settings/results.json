@@ -1,0 +1,57 @@
+{
+  "base_head": "3da6db6e8d3e14a46b9d0b5a230f3d9a96ec34a1",
+  "branch": "dev",
+  "versionName": "1.0.137",
+  "versionCode": 146,
+  "checks": [
+    {
+      "name": "project-final",
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "/storage/emulated/0/1-Nice备份/quick-settings-20261203/logs/project-final.log",
+      "toolchain": "OpenJDK 17; SDK/API102/Compose where applicable"
+    },
+    {
+      "name": "menu-final",
+      "command": "python3 scripts/check_quick_terminate.py",
+      "returncode": 0,
+      "log": "/storage/emulated/0/1-Nice备份/quick-settings-20261203/logs/menu-final.log",
+      "toolchain": "OpenJDK 17; SDK/API102/Compose where applicable"
+    },
+    {
+      "name": "compose-final",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "/storage/emulated/0/1-Nice备份/quick-settings-20261203/logs/compose-final.log",
+      "toolchain": "OpenJDK 17; SDK/API102/Compose where applicable"
+    },
+    {
+      "name": "host-status-r2",
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "returncode": 0,
+      "log": "/storage/emulated/0/1-Nice备份/quick-settings-20261203/logs/host-status-r2.log",
+      "toolchain": "OpenJDK 17; SDK/API102/Compose where applicable"
+    },
+    {
+      "name": "connection-final",
+      "command": "python3 scripts/check_config_connection.py",
+      "returncode": 0,
+      "log": "/storage/emulated/0/1-Nice备份/quick-settings-20261203/logs/connection-final.log",
+      "toolchain": "OpenJDK 17; SDK/API102/Compose where applicable"
+    }
+  ],
+  "passed": 5,
+  "source_and_check_blobs": 30,
+  "resume_archive_unchanged_source_and_checks": 29,
+  "resume_only_code_change": "Three missing platform/service declarations added to check_host_runtime_status.py fixtures; existing assertions unchanged; latest run returned 0. No production source changed on resume.",
+  "resource_cache_bytes": 659587072,
+  "resource_cache_ceiling_bytes": 659619840,
+  "two_menu_owners_physical_hooks": 3,
+  "two_menu_owners_total_handles": 11,
+  "boundaries": [
+    "No Gradle, APK or R8 build",
+    "No phone/WeChat operation or CI tracking",
+    "Menu/painting/SettingsEntry click boundary and native interception use explicit doubles",
+    "True menu pixels, settings navigation, ART and long-run device performance remain pending"
+  ]
+}

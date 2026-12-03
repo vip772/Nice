@@ -144,7 +144,11 @@ public final class FeatureDefinitions {
             QuickTerminateSettings.ID, QuickTerminateSettings.TITLE, "黑科技 一键强停 快捷终止 结束微信 加号菜单",
             QuickTerminateSettings.ROUTE, QuickTerminateSettings.ENABLED, QuickTerminateSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 4,
-            new FeatureBudget(2, 4, 1, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(
+            new FeatureBudget(0, 4, 1, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(
+            QuickSettingsSettings.ID, QuickSettingsSettings.TITLE, "黑科技 快捷设置 Nice 设置入口 加号菜单",
+            QuickSettingsSettings.ROUTE, QuickSettingsSettings.ENABLED, QuickSettingsSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 4,
+            new FeatureBudget(0, 4, 1, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(
             GameEmojiSettings.ID, "筛子猜拳", "黑科技 筛子 骰子 猜拳 点数 剪刀 石头 布 固定结果 发送时选择",
             GameEmojiSettings.ROUTE, GameEmojiSettings.FIXED_RESULT, GameEmojiSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 8, GameEmojiSettings.ACTIVATION_SWITCHES,

@@ -87,7 +87,7 @@ public final class MentionChecks {
         configured.put(MentionExtensionSettings.AVATAR_COLOR.id(), "#ABCDEF,#012345,#6789AB");
         for (boolean backup : new boolean[]{true, false})
             check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, configured, backup), backup).equals(configured));
-        check(FeatureCatalog.enabled(schema, configured).size() == 1);
+        check(FeatureCatalog.enabled(schema, configured).size() == 2);
         ResourceBudget bytes = new ResourceBudget(32, 32, 1);
         try (BudgetCache<String, Integer> cache = new BudgetCache<>(bytes, "mention", 2)) {
             cache.put("expired", 1, 16); cache.put("live", 2, 16);

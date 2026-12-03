@@ -43,7 +43,8 @@ public final class FeatureSelectionChecks {
         try { FeatureCatalog.enabled(List.of(entries.get(0), entries.get(0)), schema, configured); }
         catch (IllegalArgumentException expected) { rejected = true; }
         check(rejected);
-        check(FeatureCatalog.enabled(ConfigSchema.standard(), Map.of(ConfigSchema.LOGGING_ENABLED.id(), true)).isEmpty());
+        check(FeatureCatalog.enabled(ConfigSchema.standard(), Map.of(ConfigSchema.LOGGING_ENABLED.id(), true)).stream()
+                .map(FeatureCatalog.Entry::id).toList().equals(List.of(com.nice.mm.core.feature.QuickSettingsSettings.ID)));
         System.out.println("PASS: enabled feature counts 0/5/4, logging exclusion, duplicate rejection, complete scalar configuration backup round-trip");
     }
 }
