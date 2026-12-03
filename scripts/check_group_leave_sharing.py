@@ -82,7 +82,7 @@ public class GroupLeaveSharingChecks {
                     Map<String,AutoCloseable> subscriptions=new HashMap<>();
                     for(String id:mods)subscriptions.put(id,sharing.subscribe(target,id,callback(id)));
                     List<AutoCloseable> readers=new ArrayList<>();
-                    for(String id:List.of("member_title","pinned_groups","input_hint"))readers.add(sharing.after(target,id,c->{trace.add(id);check(((Number)c.result()).intValue()==1);try{c.proceed();throw new AssertionError();}catch(UnsupportedOperationException expected){check(true);}catch(Throwable t){throw new AssertionError(t);}}));
+                    for(String id:(target.getName().equals("delete")?List.of("member_title","pinned_groups","input_hint"):List.of("member_title","pinned_groups","input_hint","group_rename_monitor")))readers.add(sharing.after(target,id,c->{trace.add(id);check(((Number)c.result()).intValue()==1);try{c.proceed();throw new AssertionError();}catch(UnsupportedOperationException expected){check(true);}catch(Throwable t){throw new AssertionError(t);}}));
                     trace.clear();int before=natives;Object value=physical.get(target).invoke(call(1,null));
                     check(value.equals(1)&&natives==before+1&&physical.size()==1&&errors.isEmpty());
                     check(trace.indexOf("auto_redpacket+")<trace.indexOf("group_leave_monitor+"));

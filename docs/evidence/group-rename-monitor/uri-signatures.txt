@@ -1,0 +1,1 @@
+Error: invalid_query at execute_sql: unknown column `method_class`

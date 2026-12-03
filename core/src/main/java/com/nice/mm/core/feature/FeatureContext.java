@@ -34,6 +34,28 @@ public final class FeatureContext {
         own(lease);
         return lease;
     }
+    /** Retain a borrowed service and its quota until this generation's entered work has actually exited. */
+    @SuppressWarnings("try")
+    public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+            com.nice.mm.core.host.CapabilityKey<T> key, com.nice.mm.core.lifecycle.DeferredCleanup owner) throws Exception {
+        Objects.requireNonNull(owner);
+        requireActive();
+        var lease = resources.capability(key, id());
+        try {
+            own(new com.nice.mm.core.lifecycle.DeferredCleanup() {
+                private boolean complete;
+                @Override public synchronized void close() throws Exception {
+                    if (!complete && owner.cleanupComplete()) { lease.close(); complete = true; }
+                }
+                @Override public synchronized boolean cleanupComplete() { return complete; }
+            });
+        } catch (Exception | Error failure) {
+            // The lease has not escaped to business code, so no work can yet depend on it.
+            try { lease.close(); } catch (Exception cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
+        }
+        return lease;
+    }
     public String moduleApkPath() { requireActive(); return resources.moduleApkPath(); }
     public String id() { return definition.id(); }
     public boolean isActive() { return session.isActive(); }
