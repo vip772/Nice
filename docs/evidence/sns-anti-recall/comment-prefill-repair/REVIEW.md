@@ -13,7 +13,7 @@
 - Smali `w5.a(SnsInfo,SnsObject)`：解析旧 `field_attrBuf`，筛当前账号、`s>0`、未过期且不在新列表的 `uf6`，追加并排序；没有写 `CommentCount` 或 `CommentUserListCount`。证据副本：`/tmp/nice-sns-comment-evidence-20261203/w5a.smali`；仓库已有对应方法体可与 [native-bodies.txt](../native-bodies.txt) 的字段／setter证据交叉核对。
 - JADX `w5.java`：`o` 在 `NoChange==0` 后执行 `a(snsInfo,snsObject)`，随后执行 `setAttrBuf(snsObject.toByteArray())`；`n` 是独立的 `removeComment`，直接改列表、setter、写库，不经 `o`。输出：`/tmp/nice-sns-comment-prefill-jadx-20261203/w5.java`。
 - Smali `w5.o` 关键顺序同上：`w5.a` → `w5.m` → `toByteArray` → `SnsInfo.setAttrBuf`。`SnsInfo.setAttrBuf` 只写 `field_attrBuf` 并重算 `contentByteMd5`，没有评论 UI 发布调用。
-- `f3.L` 动作9和 `r2.onGYNetEnd` 成功操作4仍是独立评论删除信号；普通 SNS 的 op4 原生路径按 `uf6.m` 删除普通评论并通过 `lk4.g.Z7` 发布 Improve UPDATE。广告分支使用不同对象和字段，未纳入本次普通 `SnsInfo` 修复。`f3.L` 本身完成存储写入后由其调用链继续发布，不把“方法体内没有发布调用”误读成全链路没有刷新。
+- `f3.L` 动作9和 `r2.onGYNetEnd` 成功操作4仍是独立评论删除信号；`f3.L` 只有在评论作者是当前账号、删除 actor 与该作者不同且匹配的同步记录存在时才写 `s=1`，其他命中节点从列表删除。普通 SNS 的 op4 原生路径按 `uf6.m` 删除普通评论并通过 `lk4.g.Z7` 发布 Improve UPDATE；op6 则处理 `AdSnsInfo` 并按广告评论字段删除，不在本次普通 `SnsInfo` 修复范围内。`f3.L` 本身完成存储写入后由其调用链继续发布，不把“方法体内没有发布调用”误读成全链路没有刷新。`Z7` 的模型取得路径涉及 `MvvmStorage.K7`，本轮没有证明它会重新读取数据库缓存，不据此声称 fresh DB 数据。
 - 评论正文的公共渲染器 `t2.f(...,uf6,...,SnsInfo)` 读取 `uf6.h`；已核实的详情 `CommentListAdapter`、新版 `ImproveInteractionLayout` 等调用者均走该 renderer。因此本修复写入的文案字段是实际正文字段；但本地夹具没有伪造完整评论页面、刷新总线或像素显示。
 
 ## Nice 修复
@@ -21,7 +21,7 @@
 1. 在进入静态 `w5.o(SnsInfo,SnsObject,String,int):long` 时，对未修改的响应对象捕获 `NoChange==0`、原始列表长度以及两个原始计数是否都等于该长度。
 2. 使用 `ReplacementScope(row, originalResponseCountConsistent)` 保存行身份和不可变标志；setter 只在 `scope.row()==call.receiver()` 时读取，嵌套调用和异常通过 `finally` 恢复前一 scope。
 3. `SnsSnapshotCodec.merge` 使用捕获的原始响应标志，不再用 `w5.a` 回填后的列表长度重新计算门控。保留已确认动作、墓碑、有效ID、NoChange、局部响应、非原生 setter、同ID不同对象和负／零本地ID边界。
-4. 未新增 Hook、配置、线程、任务、数据库查询、缓存或 FeatureBudget；anti_recall 预算仍为 `10/30/2/0/2/128/32768/0/3/0`，总资源计划不变。
+4. 未新增 Hook、配置、线程、任务、数据库查询、缓存或 FeatureBudget；anti_recall 资源预算仍为 `10/30/2/0/2/128/32768/0/3/0`。项目总资源计划在之后整合独立“改名监控”时按其自身声明增加，以合并后的 `scripts/check_project.py` 实际输出为准；这不属于 SNS 修复的资源变化。
 
 ## 旧失败与修复后验证
 
@@ -40,4 +40,4 @@
 
 版本保持 Nice `1.0.136`（145），生产资源声明和全局上限没有变化。未运行 Gradle、不构建 APK、不操作手机、不跟踪 CI。用户实机仍需验证：评论防撤回开启、真实好友删除评论、本人／他人评论、普通刷新与详情页、仅动态／仅评论／同开、配置自定义文案、重启／前后台，以及与相关 SNS 功能同开时页面实际显示和后续原生 UPDATE 是否覆盖结果。长期帧耗时、CPU、GC、内存趋势和 ART/R8 仍待设备验收。
 
-`w5.n`、真实评论列表消费者及当前设备运行时 Hook 命中尚未取得足够证据，本轮不通过新增通知 Hook 或 UI 缓存重置来猜测补丁。
+`w5.n` 的独立路径不属于本次修复。其余静态分析已定位公共 renderer 和详情／Improve 调用者，但本地夹具不驱动完整 UI 模型、K7 后续加载或像素绘制；当前设备的运行时 Hook 命中和响应仍需实机证据。本轮不通过新增通知 Hook 或 UI 缓存重置来猜测补丁。

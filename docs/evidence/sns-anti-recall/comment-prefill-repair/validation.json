@@ -1,6 +1,7 @@
 {
   "feature": "sns-comment-prefill-repair",
   "version": {"name": "1.0.136", "code": 145},
+  "validated_tree": "a82b1711965deb9cf4d1bb170731ee2188b0ae18 (after remote group-rename integration)",
   "native_input": {
     "apk": "/sdcard/Download/微信8078.apk",
     "apk_sha256": "41f7dc1f720767fa78fa20dd13ea034b817bbf6ebd23dfd1324c647499c9c1ba",
@@ -10,26 +11,25 @@
     "dex_bytes": 13786416,
     "apk_classes6_entry_matches_extracted": true
   },
-  "source_sha256": {
+  "implementation_sha256": {
     "runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsAntiRecallFeature.java": "166c9643cdc123ddffcbe3e5ef7b0e10e94456f6bb60eaacd4dd584a545c97f5",
     "runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsSnapshotCodec.java": "fc2f0bdd621435f10fa34072e97438ce8327cbb35d2614751f17fc19baf90cca",
     "scripts/fixtures/sns/SnsReplacementChecks.java": "a73445d423e8d722dc2fd7bb51cdf0bfb1b1cbe2d12046b8e8337aa99a55e314",
-    "scripts/fixtures/sns/install_fixtures.py": "4fa3d35e004677c1c8f085bf19f4a35f6ca45d47e6067ef837f93ac576f8493b",
-    "docs/SNS_ANTI_RECALL.md": "1415d2478721862a3a34575b322503f1b05c80a28d78ac94d45d4bacd28e7694",
-    "README.md": "7c749adcf011bd00c9d9b33aaf14fe98dd619206db726f73b165ab9bfd777cb2",
-    "AGENTS.md": "919b50032c0859e7ac384084f6a3ed8923573d4563cb518b30b3234dfac0c0a0"
+    "scripts/fixtures/sns/install_fixtures.py": "4fa3d35e004677c1c8f085bf19f4a35f6ca45d47e6067ef837f93ac576f8493b"
   },
   "checks": [
     {
-      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SNS_WORK=/tmp/nice-sns-comment-prefill-deliver-20261203 python3 scripts/check_sns_recall.py",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SNS_WORK=/tmp/nice-sns-comment-merged-20261203 python3 scripts/check_sns_recall.py",
       "exit": 0,
+      "elapsed_seconds": 339.1,
       "fresh_production_compile": true,
-      "result": "seven SNS suites passed"
+      "result": "all seven SNS suites passed"
     },
     {
       "command": "python3 scripts/check_project.py",
       "exit": 0,
-      "result": "project guardrails and required pure-Java regressions passed"
+      "elapsed_seconds": 364.3,
+      "result": "project guardrails and required regressions passed after remote integration"
     },
     {
       "command": "python3 -m py_compile scripts/fixtures/sns/install_fixtures.py scripts/check_sns_recall.py",
@@ -39,13 +39,18 @@
   ],
   "budget": {
     "anti_recall": "10/30/2/0/2/128/32768/0/3/0",
-    "global_cache_bytes": "617644032/617676800",
-    "changed": false
+    "anti_recall_changed": false,
+    "merged_project_cache_bytes": "659587072/659619840",
+    "merged_project_cache_remaining": 32768,
+    "merged_total_note": "Includes the independently merged group-rename feature; not a change from SNS repair"
   },
   "boundaries": [
-    "JVM native/protobuf/UI pieces are explicit doubles",
+    "JVM host/protobuf/UI paths use explicit doubles; these are not ART/real-device tests",
     "No Gradle, APK build, phone operation, or CI tracking",
-    "Android/R8, ART, real response/UI display, and long-run performance remain device acceptance items",
-    "w5.n and a live comment-list consumer were not generalized into this repair"
+    "APK classes6.dex and extracted DEX match byte-for-byte",
+    "w5.n and ad-comment op6 are separate paths outside this ordinary SnsInfo w5.o repair",
+    "Renderer and callers are statically verified, but the local fixture does not run the live UI model or pixels",
+    "No live response/Hook trace establishes this as the user's screenshot's unique cause",
+    "Android/R8, ART, live server response/UI and long-run performance remain device acceptance items"
   ]
 }
