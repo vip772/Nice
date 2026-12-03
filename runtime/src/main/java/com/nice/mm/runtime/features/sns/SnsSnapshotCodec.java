@@ -59,8 +59,18 @@ final class SnsSnapshotCodec {
         HostReflection.invoke(parse, result, bytes);
         return result;
     }
-    /** Preserve missing comments and show the configured hint in native count-consistent replacements. */
-    byte[] merge(byte[] before, byte[] incoming, String mark, Deletion deletion, boolean nativeReplacement) throws Exception {
+    /** Capture the response's two counters and raw list before native w5.a may prefill cached comments. */
+    boolean originalResponseCountConsistent(Object value) throws IllegalAccessException {
+        if (value == null || !id.getDeclaringClass().isInstance(value)) return false;
+        List<?> items = list(value);
+        if (items == null) return false;
+        int size = items.size();
+        return noChange.getInt(value) == 0 && count.getInt(value) == size && listCount.getInt(value) == size;
+    }
+
+    /** Preserve missing comments and show the configured hint in count-consistent native replacements. */
+    byte[] merge(byte[] before, byte[] incoming, String mark, Deletion deletion,
+                 boolean nativeReplacement, boolean originalResponseCountConsistent) throws Exception {
         if (!context.isActive() || before == null || incoming == null) return null;
         if (java.util.Arrays.equals(before, incoming) && !hasLegacyPrefix(incoming)) return null;
         Object oldObject = decode(before), nextObject = decode(incoming);
@@ -74,9 +84,8 @@ final class SnsSnapshotCodec {
         Set<String> keys = new HashSet<>(), semantic = new HashSet<>();
         for (Node node : nextNodes) { keys.add(node.key()); semantic.add(node.semantic()); }
         boolean action = deletion != null && deletion.snsId() == id.getLong(nextObject);
-        boolean countConsistent = nativeReplacement && noChange.getInt(nextObject) == 0
-                && count.getInt(nextObject) == nextList.size()
-                && listCount.getInt(nextObject) == nextList.size();
+        boolean countConsistent = nativeReplacement && originalResponseCountConsistent
+                && noChange.getInt(nextObject) == 0;
         List<Object> merged = new java.util.LinkedList<>();
         boolean changed = false;
         for (Node node : nextNodes) {

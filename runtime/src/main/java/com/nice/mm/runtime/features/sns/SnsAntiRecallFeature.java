@@ -24,7 +24,7 @@ public final class SnsAntiRecallFeature {
     private final String momentMark, commentMark;
     private final SnsSnapshotCodec codec;
     private final ThreadLocal<SnsSnapshotCodec.Deletion> deletion = new ThreadLocal<>();
-    private final ThreadLocal<Object> replacingRow = new ThreadLocal<>();
+    private final ThreadLocal<ReplacementScope> replacingRow = new ThreadLocal<>();
     private final ThreadLocal<RefreshScope> refreshingPosts = new ThreadLocal<>();
     private record RefreshScope(Set<Long> missing, Set<Long> retained) { }
     private final ThreadLocal<PostWrite> writingPost = new ThreadLocal<>();
@@ -33,6 +33,7 @@ public final class SnsAntiRecallFeature {
         boolean hinted;
         PostWrite(Object row) { this.row = row; }
     }
+    private record ReplacementScope(Object row, boolean originalResponseCountConsistent) { }
     private final Class<?> info;
     private final Field attrs, kind, snsId, sourceType;
     static boolean supported(int type) { return TYPES.contains(type); }
@@ -88,7 +89,11 @@ public final class SnsAntiRecallFeature {
             context.modify(setter, call -> {
                 if (info.isInstance(call.receiver()) && TYPES.contains(kind.getInt(call.receiver()))) {
                     byte[] old = (byte[]) attrs.get(call.receiver()), next = (byte[]) call.argument(0);
-                    byte[] merged = codec.merge(old, next, commentMark, deletion.get(), replacingRow.get() == call.receiver());
+                    ReplacementScope scope = replacingRow.get();
+                    boolean nativeReplacement = scope != null && scope.row() == call.receiver();
+                    boolean originalCounts = nativeReplacement && scope.originalResponseCountConsistent();
+                    byte[] merged = codec.merge(old, next, commentMark, deletion.get(),
+                            nativeReplacement, originalCounts);
                     if (merged != null && context.isActive()) call.argument(0, merged);
                 }
                 return call.proceed();
@@ -210,8 +215,11 @@ public final class SnsAntiRecallFeature {
         if (replace.getReturnType() != long.class || !Modifier.isStatic(replace.getModifiers()))
             throw new NoSuchMethodException("SNS object replacement contract");
         context.modify(replace, call -> {
-            Object previous = replacingRow.get();
-            replacingRow.set(call.argument(0));
+            ReplacementScope previous = replacingRow.get();
+            Object row = call.argument(0), response = call.argument(1);
+            ReplacementScope current = new ReplacementScope(row,
+                    info.isInstance(row) && codec.originalResponseCountConsistent(response));
+            replacingRow.set(current);
             try {
                 return call.proceed();
             } finally {

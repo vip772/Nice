@@ -19,8 +19,13 @@ public final class SnsReplacementChecks {
 
     static void replace(SnsInfo row, SnsObject incoming) throws Throwable {
         call(replacement(), null, new Object[]{row, incoming, "", 2}, args -> {
-            set(row, ((SnsObject) args[1]).toByteArray());
-            return incoming.Id;
+            var nativeRow = (SnsInfo) args[0];
+            var nativeObject = (SnsObject) args[1];
+            if (nativeObject.NoChange == 0) {
+                com.tencent.mm.plugin.sns.model.w5.a(nativeRow, nativeObject);
+                set(nativeRow, nativeObject.toByteArray());
+            }
+            return nativeObject.Id;
         });
     }
 
@@ -81,8 +86,8 @@ public final class SnsReplacementChecks {
             filtered.NoChange = 1;
             var unchanged = row(42, before);
             replace(unchanged, filtered);
-            check(!decode(unchanged.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
-                    "NoChange response marked comment");
+            check(Arrays.equals(unchanged.field_attrBuf, before),
+                    "native NoChange replacement should return before comment merge");
             var other = row(42, snapshot(42, 1, node(8, "other friend")).toByteArray());
             replace(other, snapshot(42, 0));
             check(decode(other.field_attrBuf).CommentUserList.get(0).h.equals(MARK + " other friend"),
@@ -100,13 +105,16 @@ public final class SnsReplacementChecks {
             innerAuthor.d = "fixture-author";
             var inner = row(43, snapshot(43, 1, innerAuthor).toByteArray());
             call(replacement(), null, new Object[]{outer, snapshot(42, 0), "", 2}, args -> {
-                replace(inner, snapshot(43, 0));
+                var innerPartial = snapshot(43, 0);
+                innerPartial.CommentCount = 1;
+                innerPartial.CommentUserListCount = 1;
+                replace(inner, innerPartial);
                 set(outer, snapshot(42, 0).toByteArray());
                 return 42L;
             });
             check(decode(outer.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK)
-                    && decode(inner.field_attrBuf).CommentUserList.get(0).h.startsWith(MARK),
-                    "nested replacement did not restore outer row identity");
+                    && decode(inner.field_attrBuf).CommentUserList.get(0).h.equals("inner"),
+                    "nested inconsistent response leaked into outer count scope");
             var unrelated = row(42, before);
             call(replacement(), null, new Object[]{row(42, before), snapshot(42, 0), "", 2}, args -> {
                 set(unrelated, snapshot(42, 0).toByteArray());
@@ -167,6 +175,37 @@ public final class SnsReplacementChecks {
             check(h.errors.isEmpty(), "migration errors " + h.errors);
         }
     }
+    private static void nativeLocalDeletedCommentPrefill() throws Throwable {
+        for (int rawCount : new int[]{0, 1}) try (var h = new Harness()) {
+            h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_ENABLED.id(), true);
+            h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_TEXT.id(), CUSTOM);
+            h.apply(false, true);
+            var self = node(41, "self deleted");
+            self.d = "fixture-self";
+            self.s = 1;
+            self.i = (int) (System.currentTimeMillis() / 1000L) - 5;
+            var friend = node(42, "friend cached");
+            friend.d = "friend-author";
+            byte[] before = snapshot(42, 2, self, friend).toByteArray();
+            var row = row(42, before);
+            var incoming = snapshot(42, rawCount);
+            incoming.CommentUserListCount = rawCount;
+            replace(row, incoming);
+            check(incoming.CommentUserList.size() == 1 && incoming.CommentCount == rawCount
+                            && incoming.CommentUserListCount == rawCount,
+                    "native w5.a prefill should leave server counters unchanged");
+            var merged = decode(row.field_attrBuf);
+            var visibleSelf = merged.CommentUserList.stream().filter(c -> c.m == 41).findFirst().orElseThrow();
+            var visibleFriend = merged.CommentUserList.stream().filter(c -> c.m == 42).findFirst().orElseThrow();
+            check(visibleSelf.h.equals(CUSTOM + " self deleted") && visibleSelf.s == 0,
+                    "native local-deleted comment must be marked and normalized");
+            String expectedFriend = rawCount == 0 ? CUSTOM + " friend cached" : "friend cached";
+            check(visibleFriend.h.equals(expectedFriend),
+                    "mark must use unmodified response counts, rawCount=" + rawCount + ", got=" + visibleFriend.h);
+            check(h.errors.isEmpty(), "native prefill errors " + h.errors);
+        }
+    }
+
     private static void lifecycle() throws Throwable {
         for (int cycle = 0; cycle < 20; cycle++) try (var h = new Harness()) {
             h.apply(false, true);
@@ -190,10 +229,11 @@ public final class SnsReplacementChecks {
     }
 
     public static void main(String[] args) throws Throwable {
+        nativeLocalDeletedCommentPrefill();
         completeRefresh();
         boundaries();
         legacyPrefixMigration();
         lifecycle();
-        System.out.println("PASS native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries");
+        System.out.println("PASS raw response count scope across native local-comment prefill; native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries");
     }
 }

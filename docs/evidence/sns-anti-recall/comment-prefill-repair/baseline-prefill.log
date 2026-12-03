@@ -1,0 +1,17 @@
+# 修复前失败记录
+
+命令（旧生产源码，SDK 仅按完全匹配 fingerprint 复用）：
+
+```sh
+PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH \
+NICE_SNS_WORK=/tmp/nice-sns-comment-prefill-baseline-20261203 \
+NICE_SNS_SKIP_SDK=1 python3 scripts/check_sns_recall.py
+```
+
+结果：exit 1。`SnsReplacementChecks.nativeLocalDeletedCommentPrefill` 失败：
+
+```text
+AssertionError: mark must use unmodified response counts, rawCount=0, got=friend cached
+```
+
+该日志对应当时未修改的生产代码；随后修正测试接线为显式执行 `w5.a` 后重新复核。它是 JVM 原生行为替身的确定性旧失败，不是设备回放。

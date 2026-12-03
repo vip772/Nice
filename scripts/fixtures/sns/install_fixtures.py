@@ -145,7 +145,28 @@ public class p4 {
     f['com/tencent/mm/modelbase/o.java'] = 'package com.tencent.mm.modelbase;public class o {public n b=new n();}'
     f['pc5/gh6.java'] = 'package pc5;public class gh6 {public com.tencent.mm.protocal.protobuf.SnsObject d;public int e;}'
     f['com/tencent/mm/plugin/sns/model/q2.java'] = 'package com.tencent.mm.plugin.sns.model;public class q2 extends com.tencent.mm.modelbase.m1 {public final long e;public final com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o();public q2(long id,boolean view,boolean increase){e=id;d.b.a=new pc5.gh6();}public boolean I(int type,int code){var data=(pc5.gh6)d.b.a;return !((type!=0||code!=0)&&data.e==0)&&(data.d==null||data.d.Id==0);}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
-    f['com/tencent/mm/plugin/sns/model/w5.java'] = 'package com.tencent.mm.plugin.sns.model;public class w5 {public static void h(String user,int source,java.util.LinkedList list,String seq){}public static long o(com.tencent.mm.plugin.sns.storage.SnsInfo row,com.tencent.mm.protocal.protobuf.SnsObject object,String seq,int source){return object.Id;}}'
+    f['com/tencent/mm/plugin/sns/model/w5.java'] = '''package com.tencent.mm.plugin.sns.model;
+public class w5 {
+ public static String currentUser="fixture-self";
+ public static void h(String user,int source,java.util.LinkedList list,String seq){}
+ // Model the verified 3180 w5.a behavior used by w5.o: reinsert recent self-authored s>0
+ // comments absent from the response, without changing either response count field.
+ public static void a(com.tencent.mm.plugin.sns.storage.SnsInfo row,com.tencent.mm.protocal.protobuf.SnsObject incoming)throws Exception {
+  if(row==null||row.field_attrBuf==null||incoming==null)return;
+  var cached=new com.tencent.mm.protocal.protobuf.SnsObject().parseFrom(row.field_attrBuf);
+  var present=new java.util.HashSet<Integer>();
+  for(var item:incoming.CommentUserList)present.add(item.m);
+  long now=System.currentTimeMillis()/1000L;
+  for(var item:cached.CommentUserList)if(currentUser.equals(item.d)&&item.s>0&&now-item.i<=0x15180L&&!present.contains(item.m))incoming.CommentUserList.add(item);
+  incoming.CommentUserList.sort(java.util.Comparator.comparingInt(item->item.i));
+ }
+ public static long o(com.tencent.mm.plugin.sns.storage.SnsInfo row,com.tencent.mm.protocal.protobuf.SnsObject object,String seq,int source)throws Exception {
+   // Verified w5.o returns on NoChange before w5.a and setAttrBuf.
+   if(object.NoChange==0){a(row,object);row.setAttrBuf(object.toByteArray());}
+   return object.Id;
+  }
+}'''
+
     f['pc5/ni6.java'] = 'package pc5;public class ni6 {public final java.util.LinkedList<com.tencent.mm.protocal.protobuf.SnsObject> f=new java.util.LinkedList<>();}'
     f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
     f['com/tencent/mm/modelbase/r1.java'] = 'package com.tencent.mm.modelbase;public class r1 {public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();public static boolean failSend,failCancel;public boolean h(m1 scene,int flags){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("SNS send must be main");if(failSend)return false;sent.add(scene);return true;}public void d(m1 scene){if(failCancel)throw new IllegalStateException("cancel fixture");sent.remove(scene);}}'
