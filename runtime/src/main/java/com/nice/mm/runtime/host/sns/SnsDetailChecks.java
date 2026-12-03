@@ -14,7 +14,7 @@ import java.util.function.LongConsumer;
 public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.DeferredCleanup {
     private static final int MAX_PENDING = 2, MAX_WAITING = 32, MAX_RECENT = 32;
     private final FeatureContext context;
-    private final LongConsumer deleted, unavailable, visible;
+    private final LongConsumer deleted, unavailable, visible, retained;
     private final Constructor<?> constructor;
     private final Method queue, send, cancel, account, forbidAccess;
     private final Field network, response, payload, object, objectId, deleteFlag;
@@ -33,8 +33,9 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
     private record Pending(long id, Runnable timeout) { }
 
     public SnsDetailChecks(FeatureContext context, ClassLoader loader, LongConsumer deleted,
-                           LongConsumer unavailable, LongConsumer visible) throws Exception {
-        this.context = context; this.deleted = deleted; this.unavailable = unavailable; this.visible = visible;
+                           LongConsumer unavailable, LongConsumer visible, LongConsumer retained) throws Exception {
+        this.context = context; this.deleted = deleted; this.unavailable = unavailable;
+        this.visible = visible; this.retained = retained;
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.q2", false, loader);
         Class<?> base = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
         Class<?> queues = Class.forName("com.tencent.mm.modelbase.r1", false, loader);
@@ -159,13 +160,28 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                 if (!(raw instanceof List<?> rows) || rows.size() > 1024) return;
                 Set<Long> present = new HashSet<>();
                 for (Object row : rows) if (objectId.getDeclaringClass().isInstance(row)) present.add(objectId.getLong(row));
-                long[] candidates;
-                synchronized (waiting) { candidates = viewedOrder.clone(); }
-                // The empty first-page response is meaningful too. Verify, never infer a deletion.
-                for (long id : candidates) if (id != 0 && !present.contains(id)) missing(id);
+                // Republish any configured hint already in storage before a detail request or its
+                // cooldown can leave the active Improve row stale. The worker only publishes when
+                // the reread body has the exact configured status prefix.
+                for (long id : recentViewedFirst()) if (id != 0 && !present.contains(id)) {
+                    try { retained.accept(id); }
+                    catch (RuntimeException failure) { context.report(failure); }
+                    missing(id);
+                }
             } catch (Exception failure) { context.report(failure); }
         });
     }
+    private long[] recentViewedFirst() {
+        synchronized (waiting) {
+            long[] ids = new long[viewedOrder.length];
+            // viewedNext always points at the oldest/next-to-evict slot; walk backward so
+            // capacity and recent-request limits favor the newest retained view registrations.
+            for (int index = 0; index < ids.length; index++)
+                ids[index] = viewedOrder[(viewedNext - 1 - index + viewedOrder.length * 2) % viewedOrder.length];
+            return ids;
+        }
+    }
+
     private void viewed(long id) throws Exception {
         if (id == 0) return;
         synchronized (waiting) {

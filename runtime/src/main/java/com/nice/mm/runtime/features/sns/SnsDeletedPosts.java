@@ -64,6 +64,12 @@ final class SnsDeletedPosts implements AutoCloseable {
                 if (previous.status() == 2 || previous.status() == status || status == 3) return;
                 pending.remove(previous);
             }
+            if (pending.size() >= 64 && status != 3) {
+                // Refresh publication is read-only and repeatable. It must not consume
+                // the last slot needed by a deletion or availability decision for another ID.
+                Update publication = pending.stream().filter(value -> value.status() == 3).findFirst().orElse(null);
+                if (publication != null) pending.remove(publication);
+            }
             if (pending.size() >= 64) { context.report(new java.util.concurrent.RejectedExecutionException("SNS deletion queue")); return; }
             pending.addLast(new Update(id, status));
             if (submitted) return;
@@ -100,7 +106,7 @@ final class SnsDeletedPosts implements AutoCloseable {
         if (status == 3) {
             // The native write already stored the hint. Publish only current marked content;
             // a rollback, account change or newer native replacement must win without a CAS.
-            if (text != null && text.startsWith(mark)) publish(id, db);
+            if (text != null && (text.startsWith(mark) || text.startsWith(UNAVAILABLE + " " + mark))) publish(id, db);
             return;
         }
         if (text == null) text = "";

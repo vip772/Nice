@@ -26,7 +26,7 @@ public final class SnsAntiRecallFeature {
     private final ThreadLocal<SnsSnapshotCodec.Deletion> deletion = new ThreadLocal<>();
     private final ThreadLocal<ReplacementScope> replacingRow = new ThreadLocal<>();
     private final ThreadLocal<RefreshScope> refreshingPosts = new ThreadLocal<>();
-    private record RefreshScope(Set<Long> missing, Set<Long> retained) { }
+    private record RefreshScope(int source, Set<Long> missing, Set<Long> retained) { }
     private final ThreadLocal<PostWrite> writingPost = new ThreadLocal<>();
     private static final class PostWrite {
         final Object row;
@@ -155,14 +155,16 @@ public final class SnsAntiRecallFeature {
         return posts;
     }
     private void installRefreshChecks(ClassLoader loader, SnsDeletedPosts posts) throws Exception {
-        var checks = new com.nice.mm.runtime.host.sns.SnsDetailChecks(context, loader, posts::enqueue, posts::unavailable, posts::visible);
+        var checks = new com.nice.mm.runtime.host.sns.SnsDetailChecks(context, loader, posts::enqueue,
+                posts::unavailable, posts::visible, posts::retained);
         Method insert = HostReflection.findMethod(Class.forName("com.tencent.mm.plugin.sns.model.w5", false, loader),
                 "h", String.class, int.class, java.util.LinkedList.class, String.class);
         if (insert.getReturnType() != void.class || !Modifier.isStatic(insert.getModifiers()))
             throw new NoSuchMethodException("SNS refresh contract");
         context.modify(insert, call -> {
             RefreshScope previous = refreshingPosts.get();
-            RefreshScope scope = new RefreshScope(new java.util.LinkedHashSet<>(), new java.util.LinkedHashSet<>());
+            int source = ((Number) call.argument(1)).intValue();
+            RefreshScope scope = new RefreshScope(source, new java.util.LinkedHashSet<>(), new java.util.LinkedHashSet<>());
             refreshingPosts.set(scope);
             boolean completed = false;
             try {
@@ -189,8 +191,12 @@ public final class SnsAntiRecallFeature {
         context.modify(persist, call -> {
             Object row = call.argument(1);
             long id = ((Number) call.argument(0)).longValue();
+            int rowSource = info.isInstance(row) ? sourceType.getInt(row) : -1;
+            RefreshScope activeScope = refreshingPosts.get();
+            boolean mainTimelineRemoval = activeScope != null && activeScope.source() == 2 &&
+                    rowSource >= 0 && (rowSource & 2) == 0;
             if (!info.isInstance(row) || id == 0 || snsId.getLong(row) != id ||
-                    !supported(kind.getInt(row)) || sourceType.getInt(row) != 0) return call.proceed();
+                    !supported(kind.getInt(row)) || (rowSource != 0 && !mainTimelineRemoval)) return call.proceed();
             PostWrite previous = writingPost.get(), write = new PostWrite(row);
             writingPost.set(write);
             boolean succeeded = false;

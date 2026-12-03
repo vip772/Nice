@@ -104,9 +104,14 @@ public final class SnsImproveChecks {
             android.os.SystemClock.offset += 61_000;
             SnsRefreshChecks.refresh(true, 0, 0);
             SnsRefreshChecks.response(SnsRefreshChecks.pending(902), 0, 0, 902, 0, 0);
-            await(() -> lk4.g.posted == 2, "availability restore not notified");
-            android.os.Handler.drain();
-            check(shown(store, 902).equals("visible Improve post"), "availability restored but Improve page stayed marked");
+            await(() -> store.writes.get() == 2, "availability restore did not persist its content CAS");
+            // Refresh may also republish the existing unavailable hint before the detail
+            // reply. Wait for the restored visible body, not an assumed event count of two.
+            await(() -> {
+                android.os.Handler.drain();
+                return shown(store, 902).equals("visible Improve post");
+            }, "availability restored but Improve page stayed marked");
+            check(store.d.attempts.get() == 2, "availability restore performed an extra CAS");
             check(h.errors.isEmpty(), "Improve unavailable errors " + h.errors);
         }
     }

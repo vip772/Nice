@@ -38,6 +38,127 @@ public final class SnsRefreshChecks {
         store.rows.put(id,row);store.d.contents.put(id,row.field_content.clone());view(row);return row;
     }
     static String text(com.tencent.mm.plugin.sns.storage.SnsInfo row){return SnsWire.parse(row.field_content).text(5);}
+    private static void staleImprove(com.tencent.mm.plugin.sns.storage.f2 store, long id, String body) {
+        var stale = new jk4.p();
+        stale.field_snsId = id;
+        stale.field_content = SnsPostChecks.timeline(body);
+        stale.i1();
+        store.visible.put(id, stale);
+    }
+    private static void republished(com.tencent.mm.plugin.sns.storage.f2 store, long id,
+                                    String expected, int publications, String why) throws Exception {
+        await(() -> lk4.g.posted == publications + 1, why);
+        android.os.Handler.drain();
+        check(SnsWire.parse(store.visible.get(id).i1().toByteArray()).text(5).equals(expected),
+                why + ": active Improve row still has stale text");
+        check(store.writes.get() == 1 && store.d.attempts.get() == 1,
+                why + ": read-only publication performed another CAS/write");
+    }
+    private static void republishMarkedDuringCooldown() throws Throwable {
+        // Keep each status on its own store/owner so publication counts cannot include
+        // unrelated earlier IDs or a previous worker's unfinished refresh.
+        for (boolean unavailable : new boolean[]{false, true}) {
+            var store = new com.tencent.mm.plugin.sns.storage.f2();
+            com.tencent.mm.plugin.sns.model.p4.store = store;
+            com.tencent.mm.modelbase.r1.sent.clear();
+            b41.y1.current = "fixture-account";
+            lk4.g.posted = 0; lk4.g.fail = false; jp0.i.override = null;
+            try (var h = new Harness()) {
+                h.config.put(com.nice.mm.core.feature.SnsAntiRecallSettings.CUSTOM_MARK_ENABLED.id(), true);
+                h.config.put(com.nice.mm.core.feature.SnsAntiRecallSettings.CUSTOM_MARK_TEXT.id(), "[动态撤回]");
+                h.apply(true, false);
+                long id = unavailable ? 991 : 990;
+                String body = unavailable ? "cached unavailable post" : "cached deleted post";
+                String expected = (unavailable ? UNAVAILABLE + " " : "") + "[动态撤回] " + body;
+                var row = cached(store, id, body);
+                refresh(true, 0, 0);
+                if (unavailable) response(pending(id), 4, -1, 0, 0, 1);
+                else response(pending(id), 0, 0, id, 1, 0);
+                await(() -> store.writes.get() == 1 && lk4.g.posted == 1,
+                        "initial detail status did not persist and publish marker");
+                android.os.Handler.drain();
+                check(text(row).equals(expected), "initial detail status lost custom wording");
+
+                staleImprove(store, id, body);
+                int publications = lk4.g.posted;
+                refresh(true, 0, 0);
+                republished(store, id, expected, publications,
+                        "successful empty first-page refresh failed to republish marked cached content during cooldown");
+                check(com.tencent.mm.modelbase.r1.sent.isEmpty(), "cooldown refresh dispatched another detail request");
+
+                // Expired recent admission must publish the existing hint before any new
+                // network result, including when the request subsequently fails transport.
+                android.os.SystemClock.offset += 61_000;
+                staleImprove(store, id, body);
+                publications = lk4.g.posted;
+                refresh(true, 0, 0);
+                q2 freshRequest = pending(id);
+                republished(store, id, expected, publications,
+                        "expired cooldown blocked already-marked database publication");
+
+                staleImprove(store, id, body);
+                publications = lk4.g.posted;
+                refresh(true, 0, 0);
+                republished(store, id, expected, publications,
+                        "pending detail request blocked already-marked database publication");
+                check(com.tencent.mm.modelbase.r1.sent.size() == 1 && pending(id) == freshRequest,
+                        "refresh duplicated or replaced the pending detail request");
+                response(freshRequest, 1, -1, 0, 0, 0);
+                check(text(row).equals(expected), "transport failure erased persisted status wording");
+
+                // A new installation has an empty recent table; publication must also be
+                // independent of newly admitted detail verification, rather than just cooldown.
+                h.apply(false, false);
+                h.apply(true, false);
+                view(row);
+                staleImprove(store, id, body);
+                publications = lk4.g.posted;
+                refresh(true, 0, 0);
+                q2 reinstalledRequest = pending(id);
+                republished(store, id, expected, publications,
+                        "newly admitted detail request blocked persisted status publication");
+                response(reinstalledRequest, 1, -1, 0, 0, 0);
+                check(h.errors.isEmpty(), "status republish errors " + h.errors);
+            }
+            check(RuntimeHookChecks.hooks.isEmpty(), "status republish leaked hooks");
+        }
+        System.out.println("PASS deleted and unavailable hints republish to the active Improve row during cooldown, expired/new admission and pending requests without another CAS");
+    }
+
+    private static void recentViewedPriority() throws Throwable {
+        var store = new com.tencent.mm.plugin.sns.storage.f2();
+        com.tencent.mm.plugin.sns.model.p4.store = store;
+        com.tencent.mm.modelbase.r1.sent.clear();
+        b41.y1.current = "fixture-account";
+        lk4.g.posted = 0; lk4.g.fail = false; jp0.i.override = null;
+        try (var h = new Harness()) {
+            h.apply(true, false);
+            // Wrap the existing 64-ID viewed ring; a 32-ID detail allowance must favor
+            // the newest registrations, even though physical array slot zero is older.
+            for (int index = 0; index < 80; index++) cached(store, 1000 + index, "priority " + index);
+            refresh(true, 0, 0);
+            var verified = new ArrayList<Long>();
+            while (!com.tencent.mm.modelbase.r1.sent.isEmpty()) {
+                check(com.tencent.mm.modelbase.r1.sent.size() <= 2, "viewed priority exceeded two in-flight details");
+                check(verified.size() < 32, "viewed priority exceeded the existing 32-ID detail allowance");
+                var scene = (q2) com.tencent.mm.modelbase.r1.sent.get(0);
+                long expected = 1079 - verified.size();
+                check(scene.e == expected, "detail allowance favored physical ring slots over newest view registrations: " +
+                        "expected " + expected + ", actual " + scene.e + ", completed " + verified);
+                verified.add(scene.e);
+                response(scene, 1, -1, 0, 0, 0);
+            }
+            check(verified.size() == 32, "newest viewed IDs did not use the bounded 32-ID detail allowance");
+            refresh(true, 0, 0);
+            check(com.tencent.mm.modelbase.r1.sent.isEmpty(), "repeat refresh bypassed the 60s/32-ID allowance");
+            check(h.errors.isEmpty(), "viewed-priority errors " + h.errors);
+        }
+        check(store.writes.get() == 0 && store.d.attempts.get() == 0 && lk4.g.posted == 0,
+                "missing-list admission or transport failure marked/published an unconfirmed post");
+        check(RuntimeHookChecks.hooks.isEmpty(), "viewed-priority leaked hooks");
+        System.out.println("PASS wrapped 64-ID viewed ring verifies newest 32 registrations first; two in flight, repeat-refresh 60s cap and unconfirmed content preserved");
+    }
+
     private static void accessMatrix() throws Throwable {
         // q2.I is copied from the verified smali truth table, not a guessed error-code list.
         int[][] cases = {
@@ -71,6 +192,15 @@ public final class SnsRefreshChecks {
     }
 
     public static void main(String[]args)throws Throwable {
+        if (args.length == 1 && args[0].equals("republish-cooldown")) {
+            republishMarkedDuringCooldown();
+            check(RuntimeHookChecks.hooks.isEmpty(), "cooldown republish final hooks");
+            return;
+        }
+        if (args.length == 1 && args[0].equals("recent-priority")) {
+            recentViewedPriority();
+            return;
+        }
         accessMatrix();
         var store=new com.tencent.mm.plugin.sns.storage.f2();com.tencent.mm.plugin.sns.model.p4.store=store;
         com.tencent.mm.modelbase.r1.sent.clear();b41.y1.current="fixture-account";
@@ -162,5 +292,7 @@ public final class SnsRefreshChecks {
             check(com.tencent.mm.modelbase.r1.sent.isEmpty()&&RuntimeHookChecks.hooks.isEmpty(),"request cycle leaked resources");
         }
         System.out.println("PASS real empty/nonempty first-page refresh-only path without action11; owned detail/custom cache hints, native access matrix, access restore/transport/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry");
+        republishMarkedDuringCooldown();
+        recentViewedPriority();
     }
 }

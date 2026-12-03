@@ -215,6 +215,99 @@ public final class SnsWriteChecks {
         }
         System.out.println("PASS 20 native refresh/removeSourceFlag/Y4/inherited-convertTo/p2/publisher cycles rotating three legacy backends and Y4-only backend double: caption reaches independent Improve page without action11/detail/CAS; comments both modes, owned close");
     }
+    private static void sourceMaskRefresh() throws Throwable {
+        var store = store();
+        try (var h = new Harness()) {
+            configure(h); h.apply(true, false);
+            var insert = com.tencent.mm.plugin.sns.model.w5.class.getMethod(
+                    "h", String.class, int.class, java.util.LinkedList.class, String.class);
+
+            var outside = cache(store, 780);
+            outside.field_sourceType = 3;
+            outside.removeSourceFlag(2);
+            check(outside.field_sourceType == 1, "outside-scope fixture did not clear bit 2");
+            persist(store, outside, null);
+            check(com.tencent.mm.modelbase.r1.sent.isEmpty(),
+                    "source-bit clearing outside the native refresh scope requested deletion verification");
+
+            var stillPresent = cache(store, 781);
+            stillPresent.field_sourceType = 2;
+            call(insert, null, new Object[]{"author", 2, new java.util.LinkedList<>(), ""}, args -> {
+                persist(store, stillPresent, null); // The source bit remains set; this is not a missing row.
+                return null;
+            });
+            android.os.Handler.drain();
+            check(stillPresent.field_sourceType == 2 && com.tencent.mm.modelbase.r1.sent.isEmpty(),
+                    "a successful in-scope write with sourceType=2 still set triggered deletion verification");
+
+            var failedRefresh = cache(store, 782);
+            failedRefresh.field_sourceType = 3;
+            var refreshFailure = new IllegalStateException("native main timeline refresh failed");
+            try {
+                call(insert, null, new Object[]{"author", 2, new java.util.LinkedList<>(), ""}, args -> {
+                    failedRefresh.removeSourceFlag(2);
+                    check(failedRefresh.field_sourceType == 1, "throwing refresh did not model source3->1");
+                    persist(store, failedRefresh, null);
+                    throw refreshFailure;
+                });
+                throw new AssertionError("native refresh exception was swallowed");
+            } catch (IllegalStateException actual) {
+                check(actual == refreshFailure, "native refresh exception identity changed");
+            }
+            android.os.Handler.drain();
+            check(com.tencent.mm.modelbase.r1.sent.isEmpty(),
+                    "failed w5.h scope submitted a missing-row detail request");
+
+            var returnedTimeline = SnsRefreshChecks.cached(store, 783, "returned source one");
+            returnedTimeline.field_sourceType = 1;
+            var returnedProfile = SnsRefreshChecks.cached(store, 784, "returned source 128");
+            returnedProfile.field_sourceType = 128;
+            int nativeWritesBeforeReturned = store.y4Calls.get();
+            call(insert, null, new Object[]{"author", 2, new java.util.LinkedList<>(), ""}, args -> {
+                // Native w5.h returned these rows; neither missing-row source clear calls Y4.
+                return null;
+            });
+            SnsRefreshChecks.refresh(true, 0, 0, 783, 784);
+            check(store.y4Calls.get() == nativeWritesBeforeReturned && com.tencent.mm.modelbase.r1.sent.isEmpty(),
+                    "returned sourceType=1/128 rows were treated as native missing-row writes");
+
+            var timeline = cache(store, 800);
+            timeline.field_sourceType = 3;
+            var profile = cache(store, 801);
+            profile.field_sourceType = 130;
+            call(insert, null, new Object[]{"author", 2, new java.util.LinkedList<>(), ""}, args -> {
+                timeline.removeSourceFlag(2);
+                check(timeline.field_sourceType == 1, "fixture did not preserve non-timeLine source bit");
+                check(persist(store, timeline, null), "main-timeline Y4 write failed");
+                profile.removeSourceFlag(2);
+                check(profile.field_sourceType == 128, "fixture did not preserve profile source bit");
+                check(persist(store, profile, null), "profile-source Y4 write failed");
+                return null;
+            });
+            android.os.Handler.drain();
+            check(com.tencent.mm.modelbase.r1.sent.size() == 2,
+                    "successful source=2 scope did not verify source3->1/source130->128 missing rows: " +
+                            com.tencent.mm.modelbase.r1.sent);
+            check(SnsWire.parse(store.d.contents.get(800L)).text(5).equals("测试") &&
+                            SnsWire.parse(store.d.contents.get(801L)).text(5).equals("测试"),
+                    "source-bit clearing alone marked a post before native detail confirmation");
+            SnsRefreshChecks.response(SnsRefreshChecks.pending(800), 0, 0, 800, 0, 0);
+            SnsRefreshChecks.response(SnsRefreshChecks.pending(801), 0, 0, 801, 1, 0);
+            await(() -> SnsWire.parse(store.d.contents.get(801L)).text(5).equals(CUSTOM + " 测试") &&
+                            lk4.g.posted == 1,
+                    "confirmed source-mask deletion did not retain content with configured wording and publish it");
+            check(SnsWire.parse(store.d.contents.get(800L)).text(5).equals("测试"),
+                    "accessible detail response was mislabeled as deletion");
+            android.os.Handler.drain();
+            check(shown(store, 800).equals("测试") && shown(store, 801).equals(CUSTOM + " 测试"),
+                    "detail outcomes were not reflected in the corresponding Improve rows");
+            check(store.writes.get() == 1, "only the confirmed source-mask deletion should CAS-mark its content");
+            check(h.errors.isEmpty(), "source-mask refresh errors " + h.errors);
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "source-mask refresh leaked hooks");
+        System.out.println("PASS w5.h source=2 success verifies source3->1/source130->128; no marking before owned tombstone; scope throw/outside scope/source2 remaining bit/source1+128 returned-row isolation");
+    }
+
     private static void scopes() throws Throwable {
         var insert = com.tencent.mm.plugin.sns.model.w5.class.getMethod("h", String.class, int.class, java.util.LinkedList.class, String.class);
         Object[] refresh = {"author", 2, new java.util.LinkedList<>(), ""};
@@ -353,6 +446,38 @@ public final class SnsWriteChecks {
         }
         System.out.println("PASS queued confirmed deletion/retained publication in both orders coalesces to one page update per ID without a second write");
     }
+    private static void queueDecisionPriority() throws Throwable {
+        var store = store();
+        try (var h = new Harness()) {
+            configure(h); h.apply(true, false);
+            cache(store, 2000); cache(store, 4000);
+            var entered = new CountDownLatch(1); var release = new CountDownLatch(1);
+            store.beforeRead = () -> {
+                entered.countDown();
+                try { check(release.await(2, TimeUnit.SECONDS), "priority queue blocker not released"); }
+                catch (InterruptedException interrupted) { throw new AssertionError(interrupted); }
+            };
+            call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, 2000), args -> true);
+            check(entered.await(2, TimeUnit.SECONDS), "priority queue worker did not enter read");
+            try {
+                // One active DB read plus the full existing 64-ID viewed ring. Even
+                // unmarked rows occupy read-only pending entries until that read finishes.
+                for (int index = 0; index < 64; index++)
+                    SnsRefreshChecks.cached(store, 3000 + index, "unconfirmed " + index);
+                SnsRefreshChecks.refresh(true, 0, 0);
+                call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, 4000), args -> true);
+            } finally { store.beforeRead = null; release.countDown(); }
+            idle(h); android.os.Handler.drain();
+            check(shown(store, 4000).equals(CUSTOM + " 测试"),
+                    "read-only retained publication queue displaced confirmed deletion");
+            check(store.writes.get() == 2 && store.d.attempts.get() == 2 && lk4.g.posted == 2,
+                    "queue priority inferred status for an unconfirmed post or added a write");
+            check(com.tencent.mm.modelbase.r1.sent.size() == 2 && h.errors.isEmpty(),
+                    "queue priority exceeded detail limit or rejected confirmed work " + h.errors);
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "priority queue leaked hooks");
+        System.out.println("PASS full 64-ID retained-publication queue admits another ID's confirmed deletion without expansion, unconfirmed marking or extra CAS");
+    }
     private static void installAndLate() throws Throwable {
         var target = com.tencent.mm.plugin.sns.storage.f2.class.getMethod("Y4", long.class, SnsInfo.class);
         XposedInterface base = RuntimeHookChecks.api();
@@ -394,12 +519,21 @@ public final class SnsWriteChecks {
         }
     }
     public static void main(String[] args) throws Throwable {
+        if (args.length == 1 && args[0].equals("source-mask")) {
+            sourceMaskRefresh();
+            check(RuntimeHookChecks.hooks.isEmpty(), "source-mask refresh final hooks");
+            return;
+        }
+        if (args.length == 1 && args[0].equals("queue-priority")) {
+            queueDecisionPriority();
+            return;
+        }
         if (args.length == 0 || args[0].equals("backend")) backend();
         if (args.length == 0 || args[0].equals("conversion")) conversion();
         if (args.length == 0) boundaries();
         if (args.length == 0 || args[0].equals("native")) nativeBoundary();
         if (args.length == 0 || args[0].equals("page")) page();
-        if (args.length == 0) { scopes(); dirtyAndConversionOnly(); publishBoundaries(); standaloneConvertedWrite(); queueCoalescing(); installAndLate(); counts(); }
+        if (args.length == 0) { sourceMaskRefresh(); scopes(); dirtyAndConversionOnly(); publishBoundaries(); standaloneConvertedWrite(); queueCoalescing(); queueDecisionPriority(); installAndLate(); counts(); }
         check(RuntimeHookChecks.hooks.isEmpty(), "write suite final hooks");
     }
 }
