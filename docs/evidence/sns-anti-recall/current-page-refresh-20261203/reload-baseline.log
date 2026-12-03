@@ -1,0 +1,7 @@
+# Old-production reload regression
+# Source: dd97c09615267bc2e747df6620a45fd1503bf64d
+# Command: PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SNS_WORK=/tmp/nice-dd97c09-reload-work python3 /tmp/nice-dd97c09-reload-baseline/scripts/check_sns_recall.py
+# The old production tree was compiled with the current opt-in reload fixture; no production files in /root/Nice were reset.
+# Expected old behavior: the pre-fix implementation has no h2.q post-commit replay.
+Exception in thread "main" java.lang.AssertionError: successful SNS reload commit did not republish the persisted caption to the classic row
+BASELINE_EXIT=1

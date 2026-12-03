@@ -9,7 +9,7 @@
 3. **环形记录物理顺序占用核验额度。** 原64ID环从数组0开始扫描，回绕后较早槽位先占每60秒32ID额度。现由 `viewedNext-1` 倒序读取现有环，优先最新登记ID，不新增常驻数组、缓存或额度。重复阅读已登记ID仍不改变次序，并非LRU或当前可见行优先。
 4. **满槽只读重发挤掉真实状态。** 独立审查发现，一次64ID重发可占满既有待办槽，另一ID的真实删除／可用性判定会被原拒绝分支丢弃。已用阻塞worker实际复现；现在仅当满64且新任务为真实状态更新时，退让一个待办只读发布。没有可退让项时仍按原上限拒绝，当前执行项、同ID合并和所有权规则保持。
 
-生产修改限于 [SnsAntiRecallFeature](../../../../runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsAntiRecallFeature.java)、[SnsDetailChecks](../../../../runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsDetailChecks.java) 与 [SnsDeletedPosts](../../../../runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsDeletedPosts.java)。评论生产处理、核心SQL改写、[SnsMomentHints](../../../../runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsMomentHints.java) 和 [SnsImproveUpdates](../../../../runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsImproveUpdates.java) 没有本轮改动。
+生产修改限于 [SnsAntiRecallFeature](../../../../runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsAntiRecallFeature.java)、[SnsDetailChecks](../../../../runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsDetailChecks.java)、[SnsDeletedPosts](../../../../runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsDeletedPosts.java) 与 [FeatureDefinitions](../../../../core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java)。评论生产处理、核心SQL改写、[SnsMomentHints](../../../../runtime/src/main/java/com/nice/mm/runtime/features/sns/SnsMomentHints.java) 和 [SnsImproveUpdates](../../../../runtime/src/main/java/com/nice/mm/runtime/host/sns/SnsImproveUpdates.java) 没有本轮改动。当前页交错窗口续修另见 [续修记录](RELOAD_CONTINUATION.md)。
 
 删除仍以自有详情请求成功、响应ID匹配且DeleteFlag=1判定；不可访问调用原生 `q2.I`，成功恢复可访问时撤销可逆状态。传输失败、外部／迟到／错误ID响应、列表缺项或来源位清除不推断删除。source0同步前缀仍是既有缓存显示偏好，不是服务端删除证明。
 
@@ -57,9 +57,9 @@
 
 沿用 `FeatureContext` 的安装、失效、任务提交及关闭清理。当前页面重发只携带ID，后台重读存储；账号／存储／MVVM数据库身份变化、关闭旧代、原生更新正文与CAS失败仍有原守卫。无新Hook、线程、轮询、设置、磁盘索引或持久缓存。四个原协作代理分别核查刷新／MVVM、原生证据、测试与SDK定向编译、资源／环境；另由独立只读复核发现并闭合请求门控、不可访问前缀及满队列问题。
 
-SNS声明保持 `FeatureBudget(10,30,2,0,2,128,32768,0,3,0)`。阅读64、详情recent32／60秒、waiting32、在途2、超时15秒、发布pending64、任务槽2、刷新两集合各32及session32保持；队列优先级复用同一64槽，当前执行项不被取消。环形倒序只分配原有一次64元素快照，无新增常驻数组。
+本轮续修新增一个受管理成功观察，因此 SNS 声明为 `FeatureBudget(10,31,2,0,2,128,32768,0,4,0)`；阅读64、详情recent32／60秒、waiting32、在途2、超时15秒、发布pending64、任务槽2、刷新两集合各32及session32保持。最坏动态、评论、旧版强制配置与worker在途组合按当前 ResourceScope 为23个modify＋4个after＋2个业务owned＋2个cache owner＋1个TaskOwner＝32个session slot，正好达到原resourceLimit=32，不增加全局容量。续修只取现有登记ID，不新增常驻数组、缓存或任务。
 
-最终项目命令为 `PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py`，退出0。当前50功能声明：修改447、通用句柄1211、owned481、观察32、任务174、缓存22455条／659587072 B、能力60、after242、scoped6、sessionObjects1490；全局字节上限659619840 B，余32768 B，与修复前相同。这些是准入声明，不是设备RAM实测。
+最终项目命令为 `PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py`，退出0。当前50功能声明：修改447、通用句柄1212、owned481、观察32、任务174、缓存22455条／659587072 B、能力60、after243、scoped6、sessionObjects1490；全局字节上限659619840 B，余32768 B，与续修前缓存上限相同。这些是准入声明，不是设备RAM实测。
 
 共享数据库适配器和消费者顺序未变；最终Sharing覆盖SNS与防撤回／自动红包／置顶分组的三后端写共享、十查询签名、两个安装及关闭顺序各20轮、单方关闭及失败清理；未扩大为全功能排列组合或实际微信业务验收。
 

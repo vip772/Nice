@@ -172,13 +172,183 @@ public final class SnsImproveChecks {
                     "lost CAS published stale Improve update");
         }
     }
+    private static java.lang.reflect.Method adapterCommit() throws Exception {
+        return com.tencent.mm.plugin.sns.ui.improve.component.h2.class.getMethod("q", zs3.s1.class);
+    }
+    private static com.tencent.mm.plugin.mvvmlist.MvvmList gatedList(f2 store, at3.f source) throws Exception {
+        var list = new com.tencent.mm.plugin.mvvmlist.MvvmList(source, store);
+        var callback = adapterCommit();
+        list.fixtureCallback = event -> call(callback, list.r, new Object[]{event}, args -> {
+            list.r.q((zs3.s1) args[0]);
+            return null;
+        });
+        store.fixtureList = list;
+        return list;
+    }
+    private static jk4.p reloadSeed(f2 store, com.tencent.mm.plugin.mvvmlist.MvvmList list,
+                                   long id, long rowid) throws Throwable {
+        var model = cache(store, id);
+        check(id != rowid, "reload input must distinguish SNS ID from the list's stable rowid");
+        store.fixtureRowids.put(id, rowid);
+        model.systemRowid = rowid;
+        model.field_attrBuf = store.rows.get(id).field_attrBuf.clone();
+        view(model);
+        model.Z0().getTimeLine();
+        list.fixtureSeed(model);
+        return model;
+    }
+    private static void commit(com.tencent.mm.plugin.mvvmlist.MvvmList list, zs3.s1 event) throws Throwable {
+        var method = list.getClass().getMethod("C", zs3.s1.class);
+        call(method, list, new Object[]{event}, args -> {
+            list.C((zs3.s1) args[0]);
+            return null;
+        });
+    }
+    private static String classicShown(f2 store, long id) {
+        return SnsWire.parse(store.visible.get(id).Z0().getTimeLine().toByteArray()).text(5);
+    }
+    private static void drain(com.tencent.mm.plugin.mvvmlist.MvvmList list) {
+        android.os.Handler.drain();
+        list.fixtureDrainUpdates();
+    }
+    private static void idle(Harness h) throws Exception {
+        var tasks = RuntimeServices.class.getDeclaredField("tasks"); tasks.setAccessible(true);
+        Object pool = tasks.get(h.services);
+        var owners = pool.getClass().getDeclaredField("owners"); owners.setAccessible(true);
+        com.nice.mm.core.lifecycle.TaskOwner owner;
+        synchronized (pool) {
+            owner = ((java.util.Map<String, com.nice.mm.core.lifecycle.TaskOwner>) owners.get(pool))
+                    .get(SnsAntiRecallSettings.ID);
+        }
+        if (owner != null) await(() -> owner.size() == 0, "reload publication worker did not finish");
+    }
+    private static void markWhileReloading(f2 store, com.tencent.mm.plugin.mvvmlist.MvvmList list,
+                                          long id) throws Throwable {
+        call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, id), args -> true);
+        await(() -> store.writes.get() == 1 && lk4.g.posted == 1,
+                "reload setup did not complete its real confirmed-deletion CAS and publication");
+        drain(list);
+        check(list.fixtureMissingDrops == 1 && list.fixtureApplied == 0,
+                "UPDATE must be rejected by the native non-inserting path while staging is empty");
+        check(SnsWire.parse(store.d.contents.get(id)).text(5).equals(CUSTOM + " visible Improve post"),
+                "reload setup did not persist the configured caption");
+        check(classicShown(store, id).equals("visible Improve post"),
+                "a rejected UPDATE changed the independent classic row before reload commit");
+    }
+    private static void reloadCommit() throws Throwable {
+        for (zs3.l0 type : new zs3.l0[]{zs3.l0.h, zs3.l0.m}) {
+            var store = store();
+            try (var h = new Harness()) {
+                h.config.put(SnsAntiRecallSettings.CUSTOM_MARK_ENABLED.id(), true);
+                h.config.put(SnsAntiRecallSettings.CUSTOM_MARK_TEXT.id(), CUSTOM);
+                h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_ENABLED.id(), true);
+                h.config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_TEXT.id(), "[评论已撤回]");
+                h.apply(true, true);
+                var source = new lk4.e();
+                var list = gatedList(store, source);
+                long id = type == zs3.l0.h ? 930 : 931;
+                long rowid = type == zs3.l0.h ? 41 : 42;
+                var original = reloadSeed(store, list, id, rowid);
+                var row = store.rows.get(id);
+                row.field_attrBuf = snapshot(id, 1, node(7, "cached comment")).toByteArray();
+                // The existing comment transform completes in native w5.o before T7 snapshots
+                // the row. The later post worker changes only content, after that DB read.
+                SnsReplacementChecks.replace(row, snapshot(id, 0));
+                check(decode(row.field_attrBuf).CommentUserList.get(0).h.equals("[评论已撤回] cached comment"),
+                        "comment control did not run the production replacement transform");
+                var snapshot = source.fixtureSnapshot(store);
+                check(snapshot.get(0).systemRowid == rowid && snapshot.get(0).field_snsId == id,
+                        "DB snapshot lost native rowid identity");
+                var event = list.fixtureReload(snapshot, type);
+                markWhileReloading(store, list, id);
+                commit(list, event);
+                check(decode(store.visible.get(id).Z0().field_attrBuf).CommentUserList.get(0).h
+                                .equals("[评论已撤回] cached comment"),
+                        "pre-snapshot comment hint did not bind at native reload commit");
+                await(() -> {
+                    drain(list);
+                    return classicShown(store, id).equals(CUSTOM + " visible Improve post");
+                }, "successful SNS reload commit did not republish the persisted caption to the classic row");
+                idle(h); drain(list);
+                check(store.visible.get(id) != original && store.visible.get(id).systemRowid == rowid,
+                        "reload replay did not bind a new model at the original stable rowid");
+                check(shown(store, id).equals(CUSTOM + " visible Improve post"),
+                        "Improve timeline lazy did not receive the same fresh body as the classic lazy");
+                check(store.writes.get() == 1 && store.d.attempts.get() == 1 && lk4.g.posted == 2,
+                        "reload repair added another CAS or an UPDATE feedback loop");
+                check(list.fixtureCommits == 2 && list.r.fixtureCalls == 2 && list.fixtureApplied == 1,
+                        "reload/replay did not cross the successful native commit and matched UPDATE once each");
+                check(com.tencent.mm.modelbase.r1.sent.isEmpty(), "reload repair added a detail request");
+                check(h.errors.isEmpty(), "reload errors " + h.errors);
+            }
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "reload commit leaked hooks");
+        System.out.println("PASS native-gated RefreshAll/FirstCreate: old DB snapshot, dropped non-inserting UPDATE, successful h2.q commit and fresh rowid-matched classic/Improve bodies; comments already in snapshot, one CAS, no feedback loop");
+    }
+    private static void reloadBoundaries() throws Throwable {
+        for (int mode = 0; mode < 7; mode++) {
+            var store = store();
+            try (var h = new Harness()) {
+                h.config.put(SnsAntiRecallSettings.CUSTOM_MARK_ENABLED.id(), true);
+                h.config.put(SnsAntiRecallSettings.CUSTOM_MARK_TEXT.id(), CUSTOM);
+                h.apply(true, false);
+                var source = new lk4.e();
+                var list = gatedList(store, mode == 0 ? new at3.f() { } : source);
+                long id = 940 + mode;
+                reloadSeed(store, list, id, 51 + mode);
+                var snapshot = source.fixtureSnapshot(store);
+                var event = list.fixtureReload(snapshot, mode == 1 ? zs3.l0.e : zs3.l0.h);
+                markWhileReloading(store, list, id);
+                var failure = new IllegalStateException("native reload boundary " + mode);
+                if (mode == 2) list.q = list.z.incrementAndGet();
+                if (mode == 3) event = new zs3.s1(snapshot, list.n - 1, java.util.List.of(),
+                        java.util.List.of(zs3.l0.h), 0, list.z.get());
+                if (mode == 4) list.fixtureFailure = failure;
+                if (mode == 5) list.r.fixtureFailure = failure;
+                if (mode == 6) {
+                    var method = adapterCommit();
+                    var saved = RuntimeHookChecks.hooks.get(method);
+                    check(saved != null, "reload adapter observation is absent");
+                    list.fixtureCallback = pending -> call(saved, method, list.r, new Object[]{pending}, args -> {
+                        list.r.q((zs3.s1) args[0]);
+                        return null;
+                    });
+                    h.apply(false, false);
+                }
+                try {
+                    commit(list, event);
+                    check(mode != 4 && mode != 5, "native reload exception was swallowed");
+                } catch (IllegalStateException actual) {
+                    check((mode == 4 || mode == 5) && actual == failure, "native reload exception identity changed");
+                }
+                idle(h); drain(list);
+                check(lk4.g.posted == 1 && store.writes.get() == 1 && store.d.attempts.get() == 1,
+                        "foreign/update/stale/failed/closed reload republished or rewrote in mode " + mode);
+                check(classicShown(store, id).equals("visible Improve post"),
+                        "excluded reload unexpectedly changed the classic post in mode " + mode);
+                check(list.r.fixtureCalls == (mode == 2 || mode == 3 || mode == 4 ? 0 : 1),
+                        "native C gate incorrectly called or skipped its success callback in mode " + mode);
+                check(h.errors.isEmpty(), "reload boundary errors " + mode + ": " + h.errors);
+            }
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "reload boundaries leaked hooks");
+        System.out.println("PASS reload isolation for foreign data source, ordinary UPDATE, stale load/version, native C/adapter exceptions and closed-generation callback");
+    }
+
     public static void main(String[] args) throws Throwable {
+        if (args.length == 1 && args[0].equals("reload")) {
+            reloadCommit();
+            reloadBoundaries();
+            return;
+        }
         if (args.length == 0 || args[0].equals("read")) pageRead();
         if (args.length == 0 || args[0].equals("notify")) detachedNotification();
         if (args.length == 0) {
             unavailablePage();
             publicationBoundaries();
             lostCas();
+            reloadCommit();
+            reloadBoundaries();
             for (int cycle = 0; cycle < 20; cycle++) pageRead();
         }
         check(RuntimeHookChecks.hooks.isEmpty(), "Improve owner leaked hooks");

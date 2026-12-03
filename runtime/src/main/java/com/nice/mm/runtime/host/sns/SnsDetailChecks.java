@@ -66,6 +66,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         viewed = context.cache();
         context.own(this);
         installTimeline(loader);
+        installListReloads(loader);
         Method completion = HostReflection.findMethod(scene, "onGYNetEnd", int.class, int.class, int.class,
                 String.class, Class.forName("com.tencent.mm.network.y0", false, loader), byte[].class);
         if (completion.getReturnType() != void.class || Modifier.isStatic(completion.getModifiers()))
@@ -171,6 +172,48 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
             } catch (Exception failure) { context.report(failure); }
         });
     }
+    private void installListReloads(ClassLoader loader) throws Exception {
+        Class<?> adapter = Class.forName("com.tencent.mm.plugin.sns.ui.improve.component.h2", false, loader);
+        Class<?> change = Class.forName("zs3.s1", false, loader);
+        Class<?> submitType = Class.forName("zs3.l0", false, loader);
+        Class<?> snsSource = Class.forName("lk4.e", false, loader);
+        Field liveList = field(adapter, "I", "com.tencent.mm.plugin.mvvmlist.MvvmList");
+        Class<?> list = liveList.getType();
+        Field source = field(list, "d", "at3.f");
+        Field currentLoad = field(list, "z", "java.util.concurrent.atomic.AtomicInteger");
+        Field snapshotLoad = field(list, "q", "int");
+        Field changeLoad = field(change, "f", "int");
+        Field submitTypes = field(change, "d", "java.util.List");
+        Field refreshAll = HostReflection.findField(submitType, "h");
+        Field firstCreate = HostReflection.findField(submitType, "m");
+        Method committed = HostReflection.findMethod(adapter, "q", change);
+        if (committed.getReturnType() != void.class || Modifier.isStatic(committed.getModifiers()) ||
+                !source.getType().isAssignableFrom(snsSource) || refreshAll.getType() != submitType ||
+                firstCreate.getType() != submitType || !Modifier.isStatic(refreshAll.getModifiers()) ||
+                !Modifier.isStatic(firstCreate.getModifiers()))
+            throw new NoSuchMethodException("SNS committed list reload contract");
+        Object refresh = refreshAll.get(null), initial = firstCreate.get(null);
+        // C can return without committing a stale load/version. The SNS adapter callback
+        // runs only after C has installed the snapshot and advanced its UI version.
+        context.after(committed, call -> {
+            try {
+                if (closed || !context.isActive()) return;
+                Object value = call.argument(0);
+                Object kinds = submitTypes.get(value);
+                if (!(kinds instanceof List<?> types) || (!types.contains(refresh) && !types.contains(initial))) return;
+                Object owner = liveList.get(call.receiver());
+                if (owner == null || !snsSource.isInstance(source.get(owner))) return;
+                int load = changeLoad.getInt(value);
+                if (load != ((java.util.concurrent.atomic.AtomicInteger) currentLoad.get(owner)).get() ||
+                        load != snapshotLoad.getInt(owner) || !sameAccount()) return;
+                // An UPDATE sent between T7's DB read and snapshot installation may have
+                // been discarded. Reread existing hints after the real reload; ordinary
+                // Update submissions never enter this path, so publication cannot loop.
+                for (long id : recentViewedFirst()) if (id != 0) retained.accept(id);
+            } catch (Exception failure) { context.report(failure); }
+        });
+    }
+
     private long[] recentViewedFirst() {
         synchronized (waiting) {
             long[] ids = new long[viewedOrder.length];

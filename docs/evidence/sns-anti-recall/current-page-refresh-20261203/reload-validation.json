@@ -1,0 +1,26 @@
+{
+  "scope": "Current dd97c09 follow-up: exact h2.q post-commit observation and opt-in native-gated SNS reload fixture",
+  "deviceAcceptance": false,
+  "fullSdkCompile": false,
+  "currentCommand": {
+    "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SNS_WORK=/tmp/nice-sns-current-reload-20261203 NICE_SNS_SKIP_SDK=1 python3 scripts/check_sns_recall.py",
+    "exitCode": 0,
+    "result": "PASS; native-gated RefreshAll/FirstCreate, reload isolation, all SNS suites, and physical target counts"
+  },
+  "projectCommand": {
+    "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+    "exitCode": 0,
+    "result": "PASS; declarations report handles=1212 and after=243"
+  },
+  "oldProductionComparison": {
+    "sourceHead": "dd97c09615267bc2e747df6620a45fd1503bf64d",
+    "fixture": "current opt-in reload fixture copied into detached old worktree",
+    "exitCode": 1,
+    "assertion": "successful SNS reload commit did not republish the persisted caption to the classic row"
+  },
+  "boundaries": [
+    "No Gradle/APK, Android/ART, real protobuf/database, device UI, or performance acceptance",
+    "The local fixture is not a complete ImproveDataUIC/MvvmList/RecyclerView implementation",
+    "No claim that the old device report had this sole root cause"
+  ]
+}

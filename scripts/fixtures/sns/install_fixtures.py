@@ -95,6 +95,7 @@ public class f2 {
 public final java.util.Map<Long,SnsInfo> rows=new java.util.concurrent.ConcurrentHashMap<>();
   public final java.util.concurrent.atomic.AtomicInteger writes=new java.util.concurrent.atomic.AtomicInteger(),notifications=new java.util.concurrent.atomic.AtomicInteger(),y4Calls=new java.util.concurrent.atomic.AtomicInteger();
   public final p2 d=new p2(this);public boolean detachedReads;public final java.util.Map<Long,jk4.p> visible=new java.util.concurrent.ConcurrentHashMap<>();public volatile String worker;public volatile Runnable beforeRead;
+ public volatile com.tencent.mm.plugin.mvvmlist.MvvmList fixtureList;public final java.util.Map<Long,Long> fixtureRowids=new java.util.concurrent.ConcurrentHashMap<>();
  public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();SnsInfo saved=rows.get(id);if(!detachedReads||saved==null)return saved;var fresh=new SnsInfo();fresh.field_snsId=saved.field_snsId;fresh.field_type=saved.field_type;fresh.field_sourceType=saved.field_sourceType;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();byte[] current=d.contents.get(id);fresh.field_content=current==null?null:current.clone();return fresh;}
   public boolean Y4(long id,SnsInfo row){return false;}
  public volatile boolean failLegacy;
@@ -171,14 +172,19 @@ public class w5 {
     f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
     f['com/tencent/mm/modelbase/r1.java'] = 'package com.tencent.mm.modelbase;public class r1 {public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();public static boolean failSend,failCancel;public boolean h(m1 scene,int flags){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("SNS send must be main");if(failSend)return false;sent.add(scene);return true;}public void d(m1 scene){if(failCancel)throw new IllegalStateException("cancel fixture");sent.remove(scene);}}'
     f['im/t6.java'] = """package im;
-public class t6 {public byte[] field_content;public long field_snsId;public int field_type=1;
+public class t6 {public byte[] field_content,field_attrBuf;public long field_snsId,systemRowid;public int field_type=1;
  public byte[] q0(){return field_content;}public long s0(){return field_snsId;}public int getType(){return field_type;}}"""
     f['jk4/p.java'] = """package jk4;
 public final class p extends im.t6 {
  private com.tencent.mm.protocal.protobuf.TimeLineObject cached;
+ private com.tencent.mm.plugin.sns.storage.SnsInfo legacy;
  public boolean ad;public boolean isAd(){return ad;}
  public final com.tencent.mm.protocal.protobuf.TimeLineObject i1(){if(cached==null)cached=new com.tencent.mm.protocal.protobuf.TimeLineObject().parseFrom(q0());return cached;}
+ // Native jk4.k creates one independent SnsInfo from l0(), also retained lazily.
+ public final com.tencent.mm.plugin.sns.storage.SnsInfo Z0(){if(legacy==null){legacy=new com.tencent.mm.plugin.sns.storage.SnsInfo();legacy.field_snsId=field_snsId;legacy.field_type=field_type;legacy.field_content=field_content.clone();legacy.field_attrBuf=field_attrBuf==null?null:field_attrBuf.clone();}return legacy;}
+ public p fixtureCopy(){var fresh=new p();fresh.field_snsId=field_snsId;fresh.systemRowid=systemRowid;fresh.field_type=field_type;fresh.field_content=field_content==null?null:field_content.clone();fresh.field_attrBuf=field_attrBuf==null?null:field_attrBuf.clone();fresh.ad=ad;return fresh;}
 }"""
+
     f['androidx/lifecycle/c1.java'] = 'package androidx.lifecycle;public class c1 {}'
     f['qf5/k0.java'] = 'package qf5;public interface k0 {}'
     f['sf5/b.java'] = 'package sf5;public interface b {qf5.k0 z5();}'
@@ -196,13 +202,79 @@ public class k extends androidx.lifecycle.c1 implements sf5.b {
     f['lk4/g.java'] = """package lk4;
 public final class g extends com.tencent.mm.sdk.storage.mvvm.MvvmStorage {
  public static volatile int posted;public static boolean fail;public g(sf5.b db){super(db);}
+ public static jk4.p fixtureRead(com.tencent.mm.plugin.sns.storage.f2 store,long id){
+  byte[] bytes=store.d.contents.get(id);if(bytes==null)return null;
+  var fresh=new jk4.p();fresh.field_snsId=id;fresh.systemRowid=store.fixtureRowids.getOrDefault(id,id);fresh.field_content=bytes.clone();
+  var saved=store.rows.get(id);if(saved!=null){fresh.field_type=saved.field_type;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();}return fresh;
+ }
  public final boolean Z7(long id,tf5.b event){
   if(fail)throw new IllegalStateException("native MVVM event");
-  var store=com.tencent.mm.plugin.sns.model.p4.store;
-  byte[] bytes=store.d.contents.get(id);if(bytes==null)return false;
-  var fresh=new jk4.p();fresh.field_snsId=id;fresh.field_content=bytes.clone();
-  // Native Z7/P7 rereads the current database, then posts to the observer/list pipeline.
-  new android.os.Handler(android.os.Looper.getMainLooper()).post(()->store.visible.put(id,fresh));posted++;return true;
+  var store=com.tencent.mm.plugin.sns.model.p4.store;var fresh=fixtureRead(store,id);if(fresh==null)return false;
+  // P7 snapshots the DB before the event/observer and list worker execute.
+  new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{if(store.fixtureList==null)store.visible.put(id,fresh);else store.fixtureList.fixtureSubmit(fresh);});posted++;return true;
  }
 }"""
+    # Opt-in native list boundary: actual model bytes and rowid identity, independent
+    # staging/UI lists, captured load ID, default non-inserting UPDATE, and h2.q only
+    # after C accepts its load/version and installs o/n. No Android view substitutes.
+    f['at3/f.java'] = 'package at3;public interface f {}'
+    f['lk4/e.java'] = '''package lk4;
+public class e implements at3.f {
+ public java.util.List<jk4.p> fixtureSnapshot(com.tencent.mm.plugin.sns.storage.f2 store){var rows=new java.util.ArrayList<jk4.p>();for(long id:store.rows.keySet()){var model=g.fixtureRead(store,id);if(model!=null)rows.add(model);}return rows;}
+}'''
+    f['zs3/l0.java'] = '''package zs3;
+public enum l0 {d,e,f,g,h,i,m}'''
+    f['zs3/s1.java'] = '''package zs3;
+public final class s1 {
+ public final java.util.List<jk4.p> a;public final int b;public final java.util.List<Object> c;public final java.util.List<l0> d;public final int e,f;
+ public s1(java.util.List<jk4.p> rows,int version,java.util.List<Object> diff,java.util.List<l0> types,int eventVersion,int load){a=rows;b=version;c=diff;d=types;e=eventVersion;f=load;}
+}'''
+    f['zs3/z1.java'] = '''package zs3;
+public class z1 {public final com.tencent.mm.plugin.mvvmlist.MvvmList I;public z1(com.tencent.mm.plugin.mvvmlist.MvvmList list){I=list;}public void q(s1 event){I.fixtureBind();}}'''
+    f['com/tencent/mm/plugin/sns/ui/improve/component/h2.java'] = '''package com.tencent.mm.plugin.sns.ui.improve.component;
+public final class h2 extends zs3.z1 {
+ public int fixtureCalls;public RuntimeException fixtureFailure;
+ public h2(com.tencent.mm.plugin.mvvmlist.MvvmList list){super(list);}
+ public void q(zs3.s1 event){fixtureCalls++;if(fixtureFailure!=null)throw fixtureFailure;super.q(event);}
+}'''
+    f['com/tencent/mm/plugin/mvvmlist/MvvmList.java'] = '''package com.tencent.mm.plugin.mvvmlist;
+public final class MvvmList {
+ public final at3.f d;public final java.util.ArrayList<jk4.p> o=new java.util.ArrayList<>(),p=new java.util.ArrayList<>();
+ public final java.util.concurrent.atomic.AtomicInteger z=new java.util.concurrent.atomic.AtomicInteger();public int q,n;
+ public final com.tencent.mm.plugin.sns.ui.improve.component.h2 r;
+ private final com.tencent.mm.plugin.sns.storage.f2 store;
+ private final java.util.ArrayDeque<Runnable> mutations=new java.util.ArrayDeque<>();
+ public int fixtureStaleDrops,fixtureMissingDrops,fixtureApplied,fixtureRebinds,fixtureCommits;public RuntimeException fixtureFailure;
+ @FunctionalInterface public interface CommitCallback {void call(zs3.s1 event)throws Throwable;}
+ public CommitCallback fixtureCallback;
+ public MvvmList(at3.f source,com.tencent.mm.plugin.sns.storage.f2 owner){d=source;store=owner;r=new com.tencent.mm.plugin.sns.ui.improve.component.h2(this);}
+ public void fixtureSeed(jk4.p model){p.add(model);o.add(model);store.visible.put(model.field_snsId,model);}
+ public zs3.s1 fixtureReload(java.util.List<jk4.p> snapshot,zs3.l0 type){int load=z.incrementAndGet();q=load;p.clear();return new zs3.s1(snapshot,n,java.util.List.of(),java.util.List.of(type),0,load);}
+ public void fixtureSubmit(jk4.p payload){
+  // L7 constructs a fresh model from its full CV snapshot before MvvmList.F.
+  var model=payload.fixtureCopy();int load=z.get();mutations.addLast(()->{
+   if(z.get()!=load||q!=load){fixtureStaleDrops++;return;}
+   int found=-1;for(int index=0;index<p.size();index++)if(p.get(index).systemRowid==model.systemRowid){found=index;break;}
+   if(found<0){fixtureMissingDrops++;return;}
+   p.remove(found);p.add(model);fixtureApplied++;
+   var event=new zs3.s1(new java.util.ArrayList<>(p),n,java.util.List.of(),java.util.List.of(zs3.l0.e),0,load);
+   try{C(event);}catch(Throwable failure){throw new AssertionError("native UPDATE commit",failure);}
+  });
+ }
+ public void fixtureDrainUpdates(){while(!mutations.isEmpty())mutations.removeFirst().run();}
+ public void C(zs3.s1 event)throws Throwable {
+  if(fixtureFailure!=null)throw fixtureFailure;
+  if((event.f!=-1&&event.f!=z.get())||n!=event.b)return;
+  p.clear();p.addAll(event.a);o.clear();o.addAll(event.a);n++;fixtureCommits++;
+  if(fixtureCallback==null)r.q(event);else fixtureCallback.call(event);
+ }
+ public void fixtureBind(){
+  // Rowid is the list identity; changed content/attrBuf requests a new model bind.
+  for(var model:o){jk4.p old=null;for(var item:store.visible.values())if(item.systemRowid==model.systemRowid){old=item;break;}
+   if(old==null||!java.util.Arrays.equals(old.field_content,model.field_content)||!java.util.Arrays.equals(old.field_attrBuf,model.field_attrBuf)){
+    store.visible.put(model.field_snsId,model);fixtureRebinds++;
+   }
+  }
+ }
+}'''
     return f

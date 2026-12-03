@@ -512,7 +512,7 @@ public final class SnsWriteChecks {
                 long sharedWrites = RuntimeHookChecks.hooks.keySet().stream().filter(method -> method.getName().equals("updateWithOnConflict")).count();
                 long queries = RuntimeHookChecks.hooks.keySet().stream().filter(method -> method.getName().startsWith("rawQuery")).count();
                 long physical = RuntimeHookChecks.hooks.size();
-                check(physical == (mode == 1 ? 22 : mode == 2 ? 4 : 26), "unexpected SNS physical targets " + mode + ":" + physical);
+                check(physical == (mode == 1 ? 23 : mode == 2 ? 4 : 27), "unexpected SNS physical targets " + mode + ":" + physical);
                 check(sharedWrites == (mode == 2 ? 0 : 3) && queries == (mode == 2 ? 0 : 10), "shared target counts");
                 System.out.println("PASS installed mode=" + mode + " physical=" + physical + " sharedWrites=" + sharedWrites + " sharedQueries=" + queries);
             }
