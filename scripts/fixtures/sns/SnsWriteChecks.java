@@ -2,19 +2,29 @@ package com.nice.mm.runtime;
 
 import static com.nice.mm.runtime.SnsTestSupport.*;
 import android.content.ContentValues;
+import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.feature.FeatureBudget;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.feature.SnsAntiRecallSettings;
 import com.nice.mm.core.feature.SnsWire;
+import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.core.lifecycle.ResourceScope;
+import com.nice.mm.core.lifecycle.TaskOwner;
 import com.tencent.mm.plugin.sns.storage.SnsInfo;
 import java.lang.reflect.Method;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import io.github.libxposed.api.XposedInterface;
 import java.util.Arrays;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import io.github.libxposed.api.XposedInterface;
 
 /** Real installer/write transforms/owned publisher; Android, storage and MVVM transport are doubles. */
 public final class SnsWriteChecks {
@@ -503,6 +513,127 @@ public final class SnsWriteChecks {
         }
         System.out.println("PASS exact Y4 install failure rolls back, old removeSourceFlag target removed, closed-generation native result/count preserved");
     }
+    private static ResourceScope sessionScope(FeatureContext context) throws Exception {
+        Field session = FeatureContext.class.getDeclaredField("session"); session.setAccessible(true);
+        Object owner = session.get(context);
+        Field resources = owner.getClass().getDeclaredField("resources"); resources.setAccessible(true);
+        return (ResourceScope) resources.get(owner);
+    }
+    private static int capacity(ResourceScope scope) throws Exception {
+        Field value = ResourceScope.class.getDeclaredField("capacity"); value.setAccessible(true);
+        return value.getInt(scope);
+    }
+    private static TaskOwner taskOwner(RuntimeServices services) throws Exception {
+        Field tasks = RuntimeServices.class.getDeclaredField("tasks"); tasks.setAccessible(true);
+        Object pool = tasks.get(services);
+        Field owners = pool.getClass().getDeclaredField("owners"); owners.setAccessible(true);
+        synchronized (pool) {
+            Object owner = ((Map<?, ?>) owners.get(pool)).get(SnsAntiRecallSettings.ID);
+            return owner instanceof TaskOwner task ? task : null;
+        }
+    }
+    private static ResourceBudget serviceBudget(RuntimeServices services, String name) throws Exception {
+        Field field = RuntimeServices.class.getDeclaredField(name); field.setAccessible(true);
+        return (ResourceBudget) field.get(services);
+    }
+    private static void checkServicesReleased(RuntimeServices services) throws Exception {
+        for (String name : List.of("handles", "ownedHandles", "cacheBytes", "cacheEntries", "afterSubscriptions"))
+            check(serviceBudget(services, name).used() == 0, "resource budget leaked after SNS close: " + name);
+        Field field = RuntimeServices.class.getDeclaredField("modifying"); field.setAccessible(true);
+        RuntimeServices.ModificationTargets targets = (RuntimeServices.ModificationTargets) field.get(services);
+        check(targets.size() == 0 && targets.observationSize() == 0, "SNS modification/observation targets leaked");
+    }
+    private static Map<String, Object> capacityConfig() {
+        Map<String, Object> config = new HashMap<>(ConfigSchema.standard().defaults());
+        config.put(SnsAntiRecallSettings.ENABLED.id(), true);
+        config.put(SnsAntiRecallSettings.COMMENT_ENABLED.id(), true);
+        config.put(SnsAntiRecallSettings.FORCE_LEGACY_PROFILE.id(), true);
+        config.put(SnsAntiRecallSettings.CUSTOM_MARK_ENABLED.id(), true);
+        config.put(SnsAntiRecallSettings.CUSTOM_MARK_TEXT.id(), CUSTOM);
+        config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_ENABLED.id(), true);
+        config.put(SnsAntiRecallSettings.COMMENT_CUSTOM_MARK_TEXT.id(), "[评论文案]");
+        return config;
+    }
+    private static void startCapacityWorker(com.tencent.mm.plugin.sns.storage.f2 store, long id,
+                                            RuntimeServices services) throws Exception {
+        try {
+            Object result = call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, id), args -> true);
+            check(Boolean.TRUE.equals(result), "capacity fixture did not accept native action 11");
+            await(() -> store.writes.get() == 1 && lk4.g.posted == 1,
+                    "first owned SNS worker did not persist/publish its confirmed post");
+            TaskOwner owner = taskOwner(services);
+            check(owner != null, "first worker did not create the real shared TaskOwner");
+            await(() -> owner.size() == 0, "capacity worker did not leave TaskOwner accounting");
+            android.os.Handler.drain();
+        } catch (Throwable failure) {
+            if (failure instanceof Exception exception) throw exception;
+            if (failure instanceof Error error) throw error;
+            throw new IllegalStateException(failure);
+        }
+    }
+    private static void capacityTrial(boolean rollback, long id) throws Throwable {
+        var data = store(); cache(data, id);
+        var errors = new CopyOnWriteArrayList<Throwable>();
+        var services = new RuntimeServices(RuntimeHookChecks.api(), errors::add);
+        var schema = ConfigSchema.standard();
+        var registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+        FeatureContext[] context = new FeatureContext[1];
+        ResourceScope[] scope = new ResourceScope[1];
+        AtomicInteger refusedClose = new AtomicInteger();
+        try {
+            registry.register(RuntimeHookChecks.definition(SnsAntiRecallSettings.ID), current -> {
+                com.nice.mm.runtime.features.sns.SnsAntiRecallFeature.install(current,
+                        SnsWriteChecks.class.getClassLoader());
+                context[0] = current; scope[0] = sessionScope(current);
+                check(capacity(scope[0]) == 32 && scope[0].size() == 31,
+                        "real SNS session must have 31 admitted handles before first worker");
+                check(RuntimeHookChecks.hooks.size() == 27,
+                        "dynamic + comments + forceLegacy must retain 27 physical hooks");
+                if (rollback) {
+                    startCapacityWorker(data, id, services);
+                    check(scope[0].size() == 32, "first worker did not reach the declared 32-slot peak");
+                    if (scope[0].own(refusedClose::incrementAndGet))
+                        throw new AssertionError("33rd ResourceScope object was admitted");
+                    throw new IllegalStateException("Resource ownership rejected"); // Mirror Session.own after direct capacity isolation.
+                }
+            });
+            FeatureBudget expected = new FeatureBudget(11, 31, 2, 0, 2, 128, 32768, 0, 3, 0);
+            check(RuntimeHookChecks.definition(SnsAntiRecallSettings.ID).resourceLimit() == 32 &&
+                            RuntimeHookChecks.definition(SnsAntiRecallSettings.ID).budget().equals(expected),
+                    "SNS capacity trial must match the planned 11/31/2/0/2/128/32768/0/3/0 declaration");
+            registry.apply(capacityConfig(), 3180);
+            if (rollback) {
+                check("FAILED".equals(registry.states().get(SnsAntiRecallSettings.ID)) &&
+                                refusedClose.get() == 1 && scope[0].size() == 0 && RuntimeHookChecks.hooks.isEmpty(),
+                        "33rd object must close once and roll back every accepted SNS resource");
+                TaskOwner owner = taskOwner(services);
+                check(owner != null && owner.isClosed() && owner.size() == 0,
+                        "installation rollback did not retire the worker owner");
+                registry.close(); android.os.Handler.drain();
+                check(scope[0].size() == 0 && RuntimeHookChecks.hooks.isEmpty(),
+                        "final rollback retry leaked an SNS slot or Hook");
+                check(errors.size() == 1 && errors.get(0) instanceof IllegalStateException,
+                        "rollback should report only the expected ownership rejection: " + errors);
+            } else {
+                check("ENABLED".equals(registry.states().get(SnsAntiRecallSettings.ID)) && scope[0].size() == 31,
+                        "real installer did not settle at 31 slots before worker start");
+                startCapacityWorker(data, id, services);
+                check(scope[0].size() == 32 && RuntimeHookChecks.hooks.size() == 27,
+                        "first worker must reach 32/32 without adding a physical Hook");
+                boolean accepted = scope[0].own(refusedClose::incrementAndGet); // Direct scope probe, not a production resource or Hook.
+                check(!accepted && refusedClose.get() == 1 && scope[0].size() == 32 &&
+                                "ENABLED".equals(registry.states().get(SnsAntiRecallSettings.ID)),
+                        "unaccepted 33rd scope object must close immediately without displacing the live 32");
+                registry.close(); android.os.Handler.drain();
+                check(scope[0].size() == 0 && RuntimeHookChecks.hooks.isEmpty() && errors.isEmpty(),
+                        "normal close leaked the full-capacity SNS generation");
+            }
+            checkServicesReleased(services);
+        } finally {
+            registry.close(); android.os.Handler.drain(); services.close();
+            check(RuntimeHookChecks.hooks.isEmpty(), "capacity trial final services close leaked hooks");
+        }
+    }
     private static void counts() throws Throwable {
         for (int mode = 1; mode <= 3; mode++) {
             store();
@@ -517,6 +648,9 @@ public final class SnsWriteChecks {
                 System.out.println("PASS installed mode=" + mode + " physical=" + physical + " sharedWrites=" + sharedWrites + " sharedQueries=" + queries);
             }
         }
+        capacityTrial(false, 9901);
+        capacityTrial(true, 9902);
+        System.out.println("PASS real SNS ResourceScope peak 32/32 with first worker; 33rd object closed/rejected; install rollback and normal close release all budgets/hooks; no capacity-test Hook injected");
     }
     public static void main(String[] args) throws Throwable {
         if (args.length == 1 && args[0].equals("source-mask")) {
@@ -526,6 +660,17 @@ public final class SnsWriteChecks {
         }
         if (args.length == 1 && args[0].equals("queue-priority")) {
             queueDecisionPriority();
+            return;
+        }
+        if (args.length == 1 && args[0].equals("counts")) {
+            counts();
+            check(RuntimeHookChecks.hooks.isEmpty(), "counts final hooks");
+            return;
+        }
+        if (args.length == 1 && args[0].equals("capacity")) {
+            capacityTrial(false, 9901);
+            capacityTrial(true, 9902);
+            check(RuntimeHookChecks.hooks.isEmpty(), "capacity final hooks");
             return;
         }
         if (args.length == 0 || args[0].equals("backend")) backend();

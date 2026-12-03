@@ -35,8 +35,20 @@ public final class SnsImproveChecks {
         return model;
     }
 
+    private static java.lang.reflect.Method changeCheck() throws Exception {
+        return fk4.m2.class.getMethod("p", lk4.b.class);
+    }
+    private static boolean changed(fk4.m2 measure, lk4.b item) throws Throwable {
+        return (Boolean) call(changeCheck(), measure, new Object[]{item}, args -> measure.p((lk4.b) args[0]));
+    }
+    private static fk4.m2 captionHolder() {
+        var measure = new fk4.m2();
+        // The real API102 production hook is dispatched before h replaces p0.
+        measure.fixtureChangeCheck = item -> changed(measure, item);
+        return measure;
+    }
     private static void view(jk4.p model) throws Throwable {
-        call(jk4.p.class.getMethod("i1"), model, new Object[0], args -> model.i1());
+        changed(new fk4.m2(), new lk4.b(model, false));
     }
 
     private static String shown(f2 store, long id) {
@@ -335,7 +347,164 @@ public final class SnsImproveChecks {
         System.out.println("PASS reload isolation for foreign data source, ordinary UPDATE, stale load/version, native C/adapter exceptions and closed-generation callback");
     }
 
+    /** Explicit m2/h/s/t and W0/View x/y contracts, independent of installed hooks. */
+    private static void captionContracts() throws Throwable {
+        var old = new jk4.p(); old.field_snsId = 960; old.systemRowid = 61; old.field_createTime = 1700000000;
+        old.field_content = SnsPostChecks.timeline("visible Improve post");
+        var measure = new fk4.m2(); var holder = new vv5.s0();
+        check(measure.h(holder, new lk4.b(old, false), 0), "first native caption bind must load text");
+        var fresh = old.fixtureCopy(); fresh.field_content = SnsPostChecks.timeline(CUSTOM + " visible Improve post");
+        check(!new lk4.b(old, false).g0(new lk4.b(fresh, false)), "native content comparison must request an update");
+        check(!measure.h(holder, new lk4.b(fresh, false), 0), "native m2.p must ignore same-identity body-only changes");
+        check(measure.p0.n() == fresh && measure.fixtureContent.w == old
+                        && measure.fixtureContent.fixtureCaption.equals("visible Improve post"),
+                "holder model replacement must not masquerade as a caption write");
+        check(fresh.W0().equals(CUSTOM + " visible Improve post") && old.W0().equals("visible Improve post"),
+                "new/old main-content lazy values must remain independent");
+        var forced = fresh.fixtureCopy(); forced.c2++;
+        check(!new lk4.b(fresh, false).g0(new lk4.b(forced, false))
+                        && !measure.h(holder, new lk4.b(forced, false), 0) && measure.fixtureLoads == 1,
+                "forceUpdateFlag may change diff equality but must not override native m2.p");
+        measure.fixtureRecycle();
+        check(measure.h(holder, new lk4.b(forced, false), 0)
+                        && measure.fixtureContent.fixtureCaption.equals(CUSTOM + " visible Improve post"),
+                "recycling and rebinding must pick up the current cached caption");
+        int writes = measure.fixtureContent.fixtureWrites;
+        measure.t();
+        check(measure.fixtureContent.fixtureSetTextCalls == 3 && measure.fixtureContent.fixtureWrites == writes,
+                "ImproveContentView must skip an equal x/y caption after t is reached");
+        System.out.println("PASS native caption contracts: content/force diff, same identity m2.p=false, model versus displayed text, independent W0, recycle control and equal-text view cache");
+    }
+    /** Current-page media regression; the 5504 production baseline reaches the final caption assertion. */
+    private static void captionReload(int type) throws Throwable {
+        var store = store(); long id = type == 1 ? 961 : 962; long rowid = type == 1 ? 62 : 63;
+        try (var h = new Harness()) {
+            h.config.put(SnsAntiRecallSettings.CUSTOM_MARK_ENABLED.id(), true);
+            h.config.put(SnsAntiRecallSettings.CUSTOM_MARK_TEXT.id(), CUSTOM);
+            h.apply(true, false);
+            var source = new lk4.e(); var list = gatedList(store, source);
+            var original = reloadSeed(store, list, id, rowid);
+            original.field_type = type; original.field_createTime = 1700000000;
+            store.rows.get(id).field_type = type; store.rows.get(id).field_createTime = original.field_createTime;
+            // Baseline registration must not depend on the new m2.p hook existing.
+            var classic = original.Z0();
+            call(SnsInfo.class.getMethod("getTimeLine"), classic, new Object[0], args -> classic.getTimeLine());
+            var measure = captionHolder(); var holder = new vv5.s0();
+            measure.h(holder, new lk4.b(original, false), 0); list.fixtureCaptionView = measure;
+            check(measure.fixtureContent.fixtureCaption.equals("visible Improve post"), "media caption was not initially displayed");
+            var event = list.fixtureReload(source.fixtureSnapshot(store), zs3.l0.h);
+            markWhileReloading(store, list, id);
+            commit(list, event);
+            await(() -> {
+                drain(list);
+                return classicShown(store, id).equals(CUSTOM + " visible Improve post");
+            }, "media setup failed before UI binding: reload did not republish a fresh model");
+            idle(h); drain(list);
+            var current = list.o.get(0);
+            check(current != original && current.field_snsId == id && current.systemRowid == rowid
+                            && current.field_createTime == original.field_createTime && current.field_type == type,
+                    "media replay lost identity, time or type before caption binding");
+            check(current.W0().equals(CUSTOM + " visible Improve post")
+                            && SnsWire.parse(store.d.contents.get(id)).text(5).equals(current.W0()),
+                    "media DB/list model is not fresh before the caption assertion");
+            check(list.fixtureCaptionNotifications == 1 && list.fixtureLastPayload == null
+                            && measure.fixtureMeasures == 2 && measure.p0.n() == current,
+                    "accepted content notification did not reach the same holder's m2.h with native null payload");
+            String withoutScrolling = measure.fixtureContent.fixtureCaption;
+            // Always run the observed scroll/recycle control before the final red/green assertion.
+            measure.fixtureRecycle(); measure.h(holder, new lk4.b(current, false), 0);
+            check(measure.fixtureContent.fixtureCaption.equals(CUSTOM + " visible Improve post"),
+                    "media recycle control failed to display the current model");
+            check(!changed(measure, new lk4.b(current, false)),
+                    "video's later same-model change check forced a redundant native reload");
+            check(store.writes.get() == 1 && store.d.attempts.get() == 1 && lk4.g.posted == 2
+                            && list.fixtureCommits == 2 && list.fixtureApplied == 1,
+                    "caption bind introduced an extra CAS, event or UPDATE loop");
+            check(h.errors.isEmpty(), "media caption errors " + h.errors);
+            check(withoutScrolling.equals(CUSTOM + " visible Improve post"),
+                    "same visible media holder kept the old caption after successful reload/UPDATE (type=" + type
+                            + "); DB/list model and m2.h are fresh, and recycle/rebind displays the hint");
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "media caption owner leaked hooks");
+        System.out.println("PASS visible media caption type=" + type + ": real CAS/Z7/reload continuation, native null notification, same-holder p/h/s/t and independent displayed text without scrolling");
+    }
+    private static void captionGateBoundaries() throws Throwable {
+        var store = store();
+        try (var h = new Harness()) {
+            h.apply(true, false);
+            var old = cache(store, 963); old.systemRowid = 64; old.field_createTime = 1700000000;
+            for (int mode = 0; mode < 14; mode++) {
+                var before = old.fixtureCopy(); var after = old.fixtureCopy();
+                after.field_content = SnsPostChecks.timeline("changed caption");
+                var measure = new fk4.m2(); measure.p0 = new lk4.b(before, false);
+                if (mode == 0) after.field_content = before.field_content.clone();
+                if (mode == 1) { after.field_content = before.field_content.clone(); after.field_attrBuf = snapshot(963, 1, node(1, "comment only")).toByteArray(); }
+                if (mode == 2) after.ad = true;
+                if (mode == 3) after.field_type = 0;
+                if (mode == 4) before.field_snsId = after.field_snsId = 0;
+                if (mode == 5) { after.field_snsId++; measure.fixturePResult = false; }
+                if (mode == 6) after.field_content = null;
+                if (mode == 7) before.field_content = null;
+                if (mode == 8) after.field_content = new byte[256 * 1024 + 1];
+                if (mode == 9) before.field_content = new byte[256 * 1024 + 1];
+                if (mode == 10) measure.p0 = null;
+                if (mode == 11) after.field_type = 999;
+                if (mode == 12) before.ad = true;
+                if (mode == 13) measure.fixturePResult = true;
+                check(changed(measure, new lk4.b(after, false)) == (mode == 10 || mode == 13),
+                        "caption gate forced unchanged/comment/ad/type/id/body boundary mode " + mode);
+                check(measure.fixturePCalls == 1, "caption gate called the native body more than once mode " + mode);
+            }
+            var measure = new fk4.m2(); measure.p0 = new lk4.b(old, false);
+            var failure = new IllegalStateException("native m2.p failure"); measure.fixturePFailure = failure;
+            try { changed(measure, new lk4.b(old.fixtureCopy(), false)); throw new AssertionError("native caption exception swallowed"); }
+            catch (IllegalStateException actual) { check(actual == failure && measure.fixturePCalls == 1, "caption gate changed native exception identity or call count"); }
+            var method = changeCheck(); var saved = RuntimeHookChecks.hooks.get(method);
+            check(saved != null, "current production caption gate was not installed");
+            var after = old.fixtureCopy(); after.field_content = SnsPostChecks.timeline("closed-generation caption");
+            var closed = new fk4.m2(); closed.p0 = new lk4.b(old, false);
+            h.apply(false, false);
+            check(Boolean.FALSE.equals(call(saved, method, closed, new Object[]{new lk4.b(after, false)}, args -> closed.p((lk4.b) args[0])))
+                            && closed.fixturePCalls == 1,
+                    "closed-generation caption callback forced a stale bind or repeated its native body");
+            check(h.errors.isEmpty(), "caption gate boundary errors " + h.errors);
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "caption gate boundaries leaked hooks");
+        System.out.println("PASS caption gate boundaries: unchanged/comment-only, ad/type/id0/cross-id, null/oversized bodies, original true/exception once and closed-generation callback");
+    }
+
+    private static void captionInstallFailure() throws Throwable {
+        var target = changeCheck();
+        var base = RuntimeHookChecks.api();
+        boolean[] fail = {true};
+        var api = (io.github.libxposed.api.XposedInterface) java.lang.reflect.Proxy.newProxyInstance(
+                SnsImproveChecks.class.getClassLoader(), new Class<?>[]{io.github.libxposed.api.XposedInterface.class},
+                (self, method, args) -> {
+                    if (fail[0] && method.getName().equals("hook") && args[0].equals(target))
+                        throw new IllegalStateException("m2.p installation");
+                    try { return method.invoke(base, args); }
+                    catch (java.lang.reflect.InvocationTargetException failure) { throw failure.getCause(); }
+                });
+        store();
+        try (var h = new Harness(api)) {
+            h.config.put(SnsAntiRecallSettings.ENABLED.id(), true);
+            h.registry.apply(h.config, 3180);
+            check("FAILED".equals(h.registry.states().get(SnsAntiRecallSettings.ID)) &&
+                            RuntimeHookChecks.hooks.isEmpty() && !h.errors.isEmpty(),
+                    "m2.p installation failure did not roll back its partial generation");
+            fail[0] = false;
+            h.apply(true, false);
+            check(RuntimeHookChecks.hooks.containsKey(target), "m2.p installation did not recover after rollback");
+        }
+        check(RuntimeHookChecks.hooks.isEmpty(), "recovered caption installation leaked hooks");
+        System.out.println("PASS exact m2.p installation failure rolls back the partial generation and recovers without leaked hooks");
+    }
+
     public static void main(String[] args) throws Throwable {
+        if (args.length == 1 && args[0].equals("caption-photo")) { captionReload(1); return; }
+        if (args.length == 1 && args[0].equals("caption-video")) { captionReload(15); return; }
+        if (args.length == 1 && args[0].equals("caption-contract")) { captionContracts(); captionGateBoundaries(); captionInstallFailure(); return; }
+        if (args.length == 1 && args[0].equals("caption")) { captionContracts(); captionGateBoundaries(); captionInstallFailure(); captionReload(1); captionReload(15); return; }
         if (args.length == 1 && args[0].equals("reload")) {
             reloadCommit();
             reloadBoundaries();
@@ -349,6 +518,10 @@ public final class SnsImproveChecks {
             lostCas();
             reloadCommit();
             reloadBoundaries();
+            captionContracts();
+            captionGateBoundaries(); captionInstallFailure();
+            captionReload(1);
+            captionReload(15);
             for (int cycle = 0; cycle < 20; cycle++) pageRead();
         }
         check(RuntimeHookChecks.hooks.isEmpty(), "Improve owner leaked hooks");

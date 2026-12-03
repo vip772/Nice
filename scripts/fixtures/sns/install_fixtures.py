@@ -66,11 +66,11 @@ public class SnsObject {
  }
 }'''
     f['com/tencent/mm/protocal/protobuf/TimeLineObject.java'] = '''package com.tencent.mm.protocal.protobuf;
-public class TimeLineObject {public byte[] bytes;public TimeLineObject parseFrom(byte[] b){bytes=b.clone();return this;}public byte[] toByteArray(){return bytes.clone();}}'''
+public class TimeLineObject {public byte[] bytes;public String ContentDesc;public TimeLineObject parseFrom(byte[] b){bytes=b.clone();var wire=com.nice.mm.core.feature.SnsWire.parse(b);ContentDesc=wire==null?null:wire.text(5);return this;}public byte[] toByteArray(){return bytes.clone();}}'''
     # convertTo is inherited from im.ua; dirty fields default true in the native constructor.
     f['im/ua.java'] = '''package im;
 public class ua {
- public volatile byte[] field_attrBuf,field_content;public volatile int field_type=1,field_sourceType=1;public long field_snsId;
+ public volatile byte[] field_attrBuf,field_content;public volatile int field_type=1,field_sourceType=1;public int field_createTime;public long field_snsId;
  public boolean __hadSettype=true,__hadSetsourceType=true,__hadSetcontent=true;
  public android.content.ContentValues convertTo(){var v=new android.content.ContentValues();v.put("snsId",field_snsId);if(__hadSetsourceType)v.put("sourceType",field_sourceType);if(__hadSettype)v.put("type",field_type);if(__hadSetcontent)v.put("content",field_content);return v;}
 }'''
@@ -96,7 +96,7 @@ public final java.util.Map<Long,SnsInfo> rows=new java.util.concurrent.Concurren
   public final java.util.concurrent.atomic.AtomicInteger writes=new java.util.concurrent.atomic.AtomicInteger(),notifications=new java.util.concurrent.atomic.AtomicInteger(),y4Calls=new java.util.concurrent.atomic.AtomicInteger();
   public final p2 d=new p2(this);public boolean detachedReads;public final java.util.Map<Long,jk4.p> visible=new java.util.concurrent.ConcurrentHashMap<>();public volatile String worker;public volatile Runnable beforeRead;
  public volatile com.tencent.mm.plugin.mvvmlist.MvvmList fixtureList;public final java.util.Map<Long,Long> fixtureRowids=new java.util.concurrent.ConcurrentHashMap<>();
- public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();SnsInfo saved=rows.get(id);if(!detachedReads||saved==null)return saved;var fresh=new SnsInfo();fresh.field_snsId=saved.field_snsId;fresh.field_type=saved.field_type;fresh.field_sourceType=saved.field_sourceType;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();byte[] current=d.contents.get(id);fresh.field_content=current==null?null:current.clone();return fresh;}
+ public SnsInfo L1(long id){worker=Thread.currentThread().getName();if(beforeRead!=null)beforeRead.run();SnsInfo saved=rows.get(id);if(!detachedReads||saved==null)return saved;var fresh=new SnsInfo();fresh.field_snsId=saved.field_snsId;fresh.field_type=saved.field_type;fresh.field_createTime=saved.field_createTime;fresh.field_sourceType=saved.field_sourceType;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();byte[] current=d.contents.get(id);fresh.field_content=current==null?null:current.clone();return fresh;}
   public boolean Y4(long id,SnsInfo row){return false;}
  public volatile boolean failLegacy;
  public void doNotify(){notifications.incrementAndGet();if(failLegacy)throw new IllegalStateException("native legacy notification");}
@@ -172,18 +172,54 @@ public class w5 {
     f['com/tencent/mm/plugin/sns/model/l3.java'] = 'package com.tencent.mm.plugin.sns.model;public class l3 extends com.tencent.mm.modelbase.m1 {public boolean e=true;public pc5.ni6 data=new pc5.ni6();public pc5.ni6 I(){return data;}public void onGYNetEnd(int a,int b,int c,String text,com.tencent.mm.network.y0 net,byte[] bytes){}}'
     f['com/tencent/mm/modelbase/r1.java'] = 'package com.tencent.mm.modelbase;public class r1 {public static final java.util.List<Object> sent=new java.util.concurrent.CopyOnWriteArrayList<>();public static boolean failSend,failCancel;public boolean h(m1 scene,int flags){if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())throw new AssertionError("SNS send must be main");if(failSend)return false;sent.add(scene);return true;}public void d(m1 scene){if(failCancel)throw new IllegalStateException("cancel fixture");sent.remove(scene);}}'
     f['im/t6.java'] = """package im;
-public class t6 {public byte[] field_content,field_attrBuf;public long field_snsId,systemRowid;public int field_type=1;
- public byte[] q0(){return field_content;}public long s0(){return field_snsId;}public int getType(){return field_type;}}"""
+public class t6 {public byte[] field_content,field_attrBuf;public long field_snsId,systemRowid;public int field_type=1,field_createTime;
+ public byte[] q0(){return field_content;}public long s0(){return field_snsId;}public int getType(){return field_type;}public int getCreateTime(){return field_createTime;}}"""
     f['jk4/p.java'] = """package jk4;
 public final class p extends im.t6 {
  private com.tencent.mm.protocal.protobuf.TimeLineObject cached;
  private com.tencent.mm.plugin.sns.storage.SnsInfo legacy;
- public boolean ad;public boolean isAd(){return ad;}
+ private String mainContent;
+ public long c2;public boolean ad;public boolean isAd(){return ad;}
+ public final String Y0(){return Long.toUnsignedString(field_snsId);}
+ public final String V0(){return Long.toString(systemRowid);}
  public final com.tencent.mm.protocal.protobuf.TimeLineObject i1(){if(cached==null)cached=new com.tencent.mm.protocal.protobuf.TimeLineObject().parseFrom(q0());return cached;}
- // Native jk4.k creates one independent SnsInfo from l0(), also retained lazily.
- public final com.tencent.mm.plugin.sns.storage.SnsInfo Z0(){if(legacy==null){legacy=new com.tencent.mm.plugin.sns.storage.SnsInfo();legacy.field_snsId=field_snsId;legacy.field_type=field_type;legacy.field_content=field_content.clone();legacy.field_attrBuf=field_attrBuf==null?null:field_attrBuf.clone();}return legacy;}
- public p fixtureCopy(){var fresh=new p();fresh.field_snsId=field_snsId;fresh.systemRowid=systemRowid;fresh.field_type=field_type;fresh.field_content=field_content==null?null:field_content.clone();fresh.field_attrBuf=field_attrBuf==null?null:field_attrBuf.clone();fresh.ad=ad;return fresh;}
+ // jk4.g -> i1().ContentDesc is independently lazy, alongside jk4.k -> Z0().
+ public final String W0(){if(mainContent==null){String text=i1().ContentDesc;mainContent=text==null?"":text;}return mainContent;}
+ public final com.tencent.mm.plugin.sns.storage.SnsInfo Z0(){if(legacy==null){legacy=new com.tencent.mm.plugin.sns.storage.SnsInfo();legacy.field_snsId=field_snsId;legacy.field_type=field_type;legacy.field_createTime=field_createTime;legacy.field_content=field_content.clone();legacy.field_attrBuf=field_attrBuf==null?null:field_attrBuf.clone();}return legacy;}
+ public p fixtureCopy(){var fresh=new p();fresh.field_snsId=field_snsId;fresh.systemRowid=systemRowid;fresh.field_type=field_type;fresh.field_createTime=field_createTime;fresh.c2=c2;fresh.field_content=field_content==null?null:field_content.clone();fresh.field_attrBuf=field_attrBuf==null?null:field_attrBuf.clone();fresh.ad=ad;return fresh;}
 }"""
+    # Relevant native contracts, not an Android/RecyclerView implementation:
+    # lk4.b.g0 compares content/attrBuf and force flag; ordinary zs3.i0.c payload is null.
+    # m2.p:4977-5096 compares only Y0/createTime. m2.h:817 saves its result before
+    # replacing p0; h:4587 gates s(), whose tail s:8859 calls caption loader t().
+    # t:9189-9197 reads W0; ImproveContentView x/y:9358-9388 skips equal text.
+    # OldVersionItemView.h:1089-1131 instead calls k() unconditionally; not this gate.
+    f['lk4/b.java'] = '''package lk4;
+public final class b {
+ public final jk4.p d;public final boolean e;
+ public b(jk4.p info,boolean fold){d=info;e=fold;}public jk4.p n(){return d;}
+ public boolean g0(Object other){if(!(other instanceof b item)||item.d.isAd())return false;var row=item.d;
+  return java.util.Arrays.equals(d.field_content,row.field_content)&&java.util.Arrays.equals(d.field_attrBuf,row.field_attrBuf)
+   &&d.field_type==row.field_type&&d.field_createTime==row.field_createTime&&d.Y0().equals(row.Y0())&&d.V0().equals(row.V0())&&d.c2==row.c2;}
+}'''
+    f['vv5/s0.java'] = 'package vv5;public class s0 {}'
+    f['com/tencent/mm/plugin/sns/ui/improve/view/ImproveContentView.java'] = '''package com.tencent.mm.plugin.sns.ui.improve.view;
+public final class ImproveContentView {
+ public jk4.p w;public String x,y,fixtureCaption="";public int fixtureSetTextCalls,fixtureWrites;
+ public void fixtureSetText(jk4.p row){fixtureSetTextCalls++;w=row;x=row.W0();if(x.equals(y))return;y=x;fixtureCaption=x;fixtureWrites++;}
+}'''
+    f['fk4/m2.java'] = '''package fk4;
+public class m2 {
+ public lk4.b p0;public final com.tencent.mm.plugin.sns.ui.improve.view.ImproveContentView fixtureContent=new com.tencent.mm.plugin.sns.ui.improve.view.ImproveContentView();
+ public int fixtureMeasures,fixtureLoads,fixturePCalls;public Boolean fixturePResult;public RuntimeException fixturePFailure;public ChangeCheck fixtureChangeCheck;
+ @FunctionalInterface public interface ChangeCheck {boolean check(lk4.b item)throws Throwable;}
+ public boolean p(lk4.b item){fixturePCalls++;if(fixturePFailure!=null)throw fixturePFailure;if(fixturePResult!=null)return fixturePResult;return p0==null||!item.n().Y0().equals(p0.n().Y0())||item.n().getCreateTime()!=p0.n().getCreateTime();}
+ public boolean h(vv5.s0 holder,lk4.b item,int position)throws Throwable {
+  boolean changed=fixtureChangeCheck==null?p(item):fixtureChangeCheck.check(item);fixtureMeasures++;p0=item;if(changed)s();return changed;
+ }
+ public void s(){t();}public void t(){fixtureLoads++;fixtureContent.fixtureSetText(p0.n());}
+ public void fixtureRecycle(){p0=null;}
+}'''
 
     f['androidx/lifecycle/c1.java'] = 'package androidx.lifecycle;public class c1 {}'
     f['qf5/k0.java'] = 'package qf5;public interface k0 {}'
@@ -205,7 +241,7 @@ public final class g extends com.tencent.mm.sdk.storage.mvvm.MvvmStorage {
  public static jk4.p fixtureRead(com.tencent.mm.plugin.sns.storage.f2 store,long id){
   byte[] bytes=store.d.contents.get(id);if(bytes==null)return null;
   var fresh=new jk4.p();fresh.field_snsId=id;fresh.systemRowid=store.fixtureRowids.getOrDefault(id,id);fresh.field_content=bytes.clone();
-  var saved=store.rows.get(id);if(saved!=null){fresh.field_type=saved.field_type;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();}return fresh;
+  var saved=store.rows.get(id);if(saved!=null){fresh.field_type=saved.field_type;fresh.field_createTime=saved.field_createTime;fresh.field_attrBuf=saved.field_attrBuf==null?null:saved.field_attrBuf.clone();}return fresh;
  }
  public final boolean Z7(long id,tf5.b event){
   if(fail)throw new IllegalStateException("native MVVM event");
@@ -216,7 +252,8 @@ public final class g extends com.tencent.mm.sdk.storage.mvvm.MvvmStorage {
 }"""
     # Opt-in native list boundary: actual model bytes and rowid identity, independent
     # staging/UI lists, captured load ID, default non-inserting UPDATE, and h2.q only
-    # after C accepts its load/version and installs o/n. No Android view substitutes.
+    # after C accepts its load/version and installs o/n. The opt-in caption sink below
+    # models only ordinary null-payload full binding, not unverified partial payloads.
     f['at3/f.java'] = 'package at3;public interface f {}'
     f['lk4/e.java'] = '''package lk4;
 public class e implements at3.f {
@@ -230,12 +267,12 @@ public final class s1 {
  public s1(java.util.List<jk4.p> rows,int version,java.util.List<Object> diff,java.util.List<l0> types,int eventVersion,int load){a=rows;b=version;c=diff;d=types;e=eventVersion;f=load;}
 }'''
     f['zs3/z1.java'] = '''package zs3;
-public class z1 {public final com.tencent.mm.plugin.mvvmlist.MvvmList I;public z1(com.tencent.mm.plugin.mvvmlist.MvvmList list){I=list;}public void q(s1 event){I.fixtureBind();}}'''
+public class z1 {public final com.tencent.mm.plugin.mvvmlist.MvvmList I;public z1(com.tencent.mm.plugin.mvvmlist.MvvmList list){I=list;}public void q(s1 event)throws Throwable {I.fixtureBind();}}'''
     f['com/tencent/mm/plugin/sns/ui/improve/component/h2.java'] = '''package com.tencent.mm.plugin.sns.ui.improve.component;
 public final class h2 extends zs3.z1 {
  public int fixtureCalls;public RuntimeException fixtureFailure;
  public h2(com.tencent.mm.plugin.mvvmlist.MvvmList list){super(list);}
- public void q(zs3.s1 event){fixtureCalls++;if(fixtureFailure!=null)throw fixtureFailure;super.q(event);}
+ public void q(zs3.s1 event)throws Throwable {fixtureCalls++;if(fixtureFailure!=null)throw fixtureFailure;super.q(event);}
 }'''
     f['com/tencent/mm/plugin/mvvmlist/MvvmList.java'] = '''package com.tencent.mm.plugin.mvvmlist;
 public final class MvvmList {
@@ -246,7 +283,7 @@ public final class MvvmList {
  private final java.util.ArrayDeque<Runnable> mutations=new java.util.ArrayDeque<>();
  public int fixtureStaleDrops,fixtureMissingDrops,fixtureApplied,fixtureRebinds,fixtureCommits;public RuntimeException fixtureFailure;
  @FunctionalInterface public interface CommitCallback {void call(zs3.s1 event)throws Throwable;}
- public CommitCallback fixtureCallback;
+ public CommitCallback fixtureCallback;public fk4.m2 fixtureCaptionView;public int fixtureCaptionNotifications;public Object fixtureLastPayload;
  public MvvmList(at3.f source,com.tencent.mm.plugin.sns.storage.f2 owner){d=source;store=owner;r=new com.tencent.mm.plugin.sns.ui.improve.component.h2(this);}
  public void fixtureSeed(jk4.p model){p.add(model);o.add(model);store.visible.put(model.field_snsId,model);}
  public zs3.s1 fixtureReload(java.util.List<jk4.p> snapshot,zs3.l0 type){int load=z.incrementAndGet();q=load;p.clear();return new zs3.s1(snapshot,n,java.util.List.of(),java.util.List.of(type),0,load);}
@@ -268,12 +305,14 @@ public final class MvvmList {
   p.clear();p.addAll(event.a);o.clear();o.addAll(event.a);n++;fixtureCommits++;
   if(fixtureCallback==null)r.q(event);else fixtureCallback.call(event);
  }
- public void fixtureBind(){
-  // Rowid is the list identity; changed content/attrBuf requests a new model bind.
-  for(var model:o){jk4.p old=null;for(var item:store.visible.values())if(item.systemRowid==model.systemRowid){old=item;break;}
-   if(old==null||!java.util.Arrays.equals(old.field_content,model.field_content)||!java.util.Arrays.equals(old.field_attrBuf,model.field_attrBuf)){
+ public void fixtureBind()throws Throwable {
+  // This is the accepted onChanged boundary. Native i0.c supplies null, so
+  // z1.notifyItemRangeChanged requests full binding through the existing holder.
+  int position=0;for(var model:o){jk4.p old=null;for(var item:store.visible.values())if(item.systemRowid==model.systemRowid){old=item;break;}
+   var item=new lk4.b(model,false);if(old==null||!new lk4.b(old,false).g0(item)){
     store.visible.put(model.field_snsId,model);fixtureRebinds++;
-   }
+    if(fixtureCaptionView!=null){fixtureCaptionNotifications++;fixtureLastPayload=null;fixtureCaptionView.h(new vv5.s0(),item,position);}
+   }position++;
   }
  }
 }'''

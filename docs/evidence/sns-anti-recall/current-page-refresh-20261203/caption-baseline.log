@@ -1,0 +1,21 @@
+Exact production baseline: 5504da7513a05a7452820f065bdf82cb0c964752
+Newly compiled old production overlay: /tmp/nice-caption-5504-baseline-s6ey5dqi/classes
+Overlay inputs: FeatureDefinitions.java, SnsAntiRecallFeature.java, SnsDetailChecks.java
+Other SDK dependencies reused; overlay first in classpath; same newly compiled current fixtures.
+
+SnsImproveChecks caption-photo
+[exit code: 1]
+Exception in thread "main" java.lang.AssertionError: same visible media holder kept the old caption after successful reload/UPDATE (type=1); DB/list model and m2.h are fresh, and recycle/rebind displays the hint
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsImproveChecks.captionReload(SnsImproveChecks.java:424)
+	at com.nice.mm.runtime.SnsImproveChecks.main(SnsImproveChecks.java:504)
+
+SnsImproveChecks caption-video
+[exit code: 1]
+Exception in thread "main" java.lang.AssertionError: same visible media holder kept the old caption after successful reload/UPDATE (type=15); DB/list model and m2.h are fresh, and recycle/rebind displays the hint
+	at com.nice.mm.runtime.SnsTestSupport.check(SnsTestSupport.java:15)
+	at com.nice.mm.runtime.SnsImproveChecks.captionReload(SnsImproveChecks.java:424)
+	at com.nice.mm.runtime.SnsImproveChecks.main(SnsImproveChecks.java:505)
+
+PASS both exact 5504da7 production comparisons reached only the independent visible-caption assertion; DB/model/notification and recycle control passed before the failure
+[comparison wrapper exit code: 0]

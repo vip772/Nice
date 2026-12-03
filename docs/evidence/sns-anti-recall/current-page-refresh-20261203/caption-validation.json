@@ -1,0 +1,63 @@
+{
+  "scope": "3180 Improve media caption binding after a successful current-page model update",
+  "baseline": "5504da7513a05a7452820f065bdf82cb0c964752",
+  "version": "1.0.137/146",
+  "deviceAcceptance": {
+    "currentAccepted": false,
+    "rejectedDeliveries": ["dd97c09", "5504da7"],
+    "confirmedInput": "5504da7 APK, full WeChat restart, media with caption; hint absent after refresh but appears after scrolling out/back or reopening timeline",
+    "limitations": ["No device DB/model/bind trace", "No ordinary-friend raw response captured", "No ART/R8/pixel/performance acceptance"]
+  },
+  "freshProductionCompilation": {
+    "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SNS_WORK=/tmp/nice-sns-caption-20261203 python3 scripts/check_sns_recall.py",
+    "productionCompilationPassed": true,
+    "scope": "All production core/runtime/script Java and runtime Kotlin with SDK/API102; no app/Compose/APK compilation",
+    "wholeCommandExitCode": 1,
+    "subsequentFailure": "Old fixture view helper still called i1, before helper migration to p: No owned detail request for 900; active=[]",
+    "classification": "Fixture transition failure after successful fresh production compilation; not a successful full test run or a production caption red comparison",
+    "rawOutput": "/tmp/dsh-spill-THQIMi/session-f6219f9c12c8/271a17d50b4f-job_output.txt"
+  },
+  "finalSns": {
+    "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SNS_WORK=/tmp/nice-sns-caption-20261203 NICE_SNS_SKIP_SDK=1 python3 scripts/check_sns_recall.py",
+    "exitCode": 0,
+    "suiteCount": 7,
+    "sdkReuse": "Same fresh compilation above, production/dependency stamp verified by script; fixtures/tests recompiled",
+    "coverage": ["photo type1 and video type15 independent visible caption", "native p/h/s/t and W0/View text state", "14 gate boundaries", "p installation failure rollback and recovery", "native exception identity/once", "closed generation passthrough", "existing comments, shared adapters, reload, CAS, lifecycle and physical hook counts"]
+  },
+  "oldProductionComparison": {
+    "compiledOverlay": "/tmp/nice-caption-5504-baseline-s6ey5dqi/classes",
+    "freshOldSources": ["FeatureDefinitions.java", "SnsAntiRecallFeature.java", "SnsDetailChecks.java"],
+    "dependencyScope": "Other production SDK types reused from current fresh build; exact old overlay is first in classpath, same current fixtures",
+    "photo": {"entry": "SnsImproveChecks caption-photo", "exitCode": 1},
+    "video": {"entry": "SnsImproveChecks caption-video", "exitCode": 1},
+    "assertion": "same visible media holder kept the old caption after successful reload/UPDATE",
+    "passedBeforeFailure": ["DB and live model contain hint", "accepted null-payload notification reached same holder h", "recycle/rebind displays hint"],
+    "comparisonWrapperExitCode": 0,
+    "notEvidence": ["Z0-only registration helper versus dd97c09", "incompatible fixture compilation failures", "model getter readable without caption sink"]
+  },
+  "project": {
+    "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+    "exitCode": 0,
+    "totals": {"features": 50, "modifyingTargets": 448, "handles": 1212, "ownedHandles": 481, "observations": 32, "taskSlots": 174, "cacheEntries": 22455, "cacheBytes": 659587072, "maxCacheBytes": 659619840, "remainingCacheBytes": 32768, "capabilityLeases": 60, "afterTargets": 242, "scopedTargets": 6, "sessionObjects": 1490},
+    "totalsAreAdmissionDeclarationsNotMeasuredRam": true
+  },
+  "budget": {
+    "before": [10, 31, 2, 0, 2, 128, 32768, 0, 4, 0],
+    "after": [11, 31, 2, 0, 2, 128, 32768, 0, 3, 0],
+    "physicalHookCounts": {"momentsAndLegacy": 23, "commentsOnly": 4, "bothAndLegacy": 27},
+    "sessionLimit": 32,
+    "actualSessionCapacity": {
+      "peak": 32,
+      "physicalHooksAtPeak": 27,
+      "producer": "Real Registry/SnsAntiRecallFeature/RuntimeServices after first worker starts",
+      "probe": "33rd object submitted directly to the actual ResourceScope; not a FeatureContext owned-quota rejection",
+      "refusedAndClosedExactlyOnce": true,
+      "normalCloseAndControllerInstallRollbackReleasedAllBudgetsAndHooks": true,
+      "noCapacityTestHookAdded": true,
+      "independentEntry": "SnsWriteChecks capacity",
+      "finalSuiteExitCode": 0
+    }
+  },
+  "fixtureBoundary": "Simplified synchronous list commit/diff with explicit accepted null-payload caption binding; not full RecyclerView scheduling, unverified partial payload, Android pixels or all list-version/detached windows",
+  "prohibitedActionsNotRun": ["Gradle/APK", "Phone or WeChat UI control", "CI polling", "PL source modification"]
+}

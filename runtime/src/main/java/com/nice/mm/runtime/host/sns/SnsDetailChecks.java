@@ -4,10 +4,12 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.feature.SnsWire;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import java.lang.reflect.*;
 import java.util.*;
+import java.util.function.IntPredicate;
 import java.util.function.LongConsumer;
 
 /** Bounded native object-detail verification; a missing timeline entry alone never proves deletion. */
@@ -15,6 +17,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
     private static final int MAX_PENDING = 2, MAX_WAITING = 32, MAX_RECENT = 32;
     private final FeatureContext context;
     private final LongConsumer deleted, unavailable, visible, retained;
+    private final IntPredicate supported;
     private final Constructor<?> constructor;
     private final Method queue, send, cancel, account, forbidAccess;
     private final Field network, response, payload, object, objectId, deleteFlag;
@@ -33,9 +36,10 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
     private record Pending(long id, Runnable timeout) { }
 
     public SnsDetailChecks(FeatureContext context, ClassLoader loader, LongConsumer deleted,
-                           LongConsumer unavailable, LongConsumer visible, LongConsumer retained) throws Exception {
+                           LongConsumer unavailable, LongConsumer visible, LongConsumer retained,
+                           IntPredicate supported) throws Exception {
         this.context = context; this.deleted = deleted; this.unavailable = unavailable;
-        this.visible = visible; this.retained = retained;
+        this.visible = visible; this.retained = retained; this.supported = supported;
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.q2", false, loader);
         Class<?> base = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
         Class<?> queues = Class.forName("com.tencent.mm.modelbase.r1", false, loader);
@@ -126,24 +130,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                 viewed(id);
             } catch (Exception failure) { context.report(failure); }
         });
-        // ImproveSnsInfo parses im.t6.q0() directly and caches its own timeline; it never
-        // calls the legacy SnsInfo.getTimeLine() reader used above.
-        Class<?> improved = Class.forName("jk4.p", false, loader);
-        Method improvedTimeline = HostReflection.findMethod(improved, "i1");
-        Method improvedId = HostReflection.findMethod(improved, "s0");
-        Method improvedType = HostReflection.findMethod(improved, "getType");
-        Method improvedAd = HostReflection.findMethod(improved, "isAd");
-        if (improvedTimeline.getReturnType() != timeline.getReturnType() ||
-                improvedId.getReturnType() != long.class || improvedType.getReturnType() != int.class ||
-                improvedAd.getReturnType() != boolean.class || Modifier.isStatic(improvedTimeline.getModifiers()))
-            throw new NoSuchMethodException("SNS Improve timeline reader");
-        context.after(improvedTimeline, call -> {
-            try {
-                if (call.result() == null || ((Number) HostReflection.invoke(improvedType, call.receiver())).intValue() <= 0 ||
-                        Boolean.TRUE.equals(HostReflection.invoke(improvedAd, call.receiver()))) return;
-                viewed(((Number) HostReflection.invoke(improvedId, call.receiver())).longValue());
-            } catch (Exception failure) { context.report(failure); }
-        });
+        installImproveBindings(loader);
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.l3", false, loader);
         Field firstPage = HostReflection.findField(scene, "e");
         Method list = HostReflection.findMethod(scene, "I");
@@ -172,6 +159,49 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
             } catch (Exception failure) { context.report(failure); }
         });
     }
+    private void installImproveBindings(ClassLoader loader) throws Exception {
+        Class<?> improved = Class.forName("jk4.p", false, loader);
+        Class<?> item = Class.forName("lk4.b", false, loader);
+        Class<?> measure = Class.forName("fk4.m2", false, loader);
+        Field model = field(item, "d", "jk4.p");
+        Field bound = field(measure, "p0", "lk4.b");
+        Field content = field(improved, "field_content", "[B");
+        Method id = HostReflection.findMethod(improved, "s0");
+        Method type = HostReflection.findMethod(improved, "getType");
+        Method ad = HostReflection.findMethod(improved, "isAd");
+        Method changed = HostReflection.findMethod(measure, "p", item);
+        if (id.getReturnType() != long.class || type.getReturnType() != int.class ||
+                ad.getReturnType() != boolean.class || changed.getReturnType() != boolean.class ||
+                Modifier.isStatic(id.getModifiers()) || Modifier.isStatic(type.getModifiers()) ||
+                Modifier.isStatic(ad.getModifiers()) || Modifier.isStatic(changed.getModifiers()))
+            throw new NoSuchMethodException("SNS Improve item change contract");
+        // Native h() asks p() before replacing p0. p() only compares identity/createTime;
+        // even a null-payload content notification can therefore leave s()->t() uncalled.
+        // Register the row at this bind boundary instead of the independent i1() lazy.
+        context.modify(changed, call -> {
+            Object result = call.proceed();
+            if (closed || !context.isActive()) return result;
+            try {
+                Object next = model.get(call.argument(0));
+                if (next == null) return result;
+                int nextType = ((Number) HostReflection.invoke(type, next)).intValue();
+                if (nextType <= 0 || Boolean.TRUE.equals(HostReflection.invoke(ad, next))) return result;
+                long nextId = ((Number) HostReflection.invoke(id, next)).longValue();
+                viewed(nextId);
+                if (!Boolean.FALSE.equals(result) || nextId == 0 || !supported.test(nextType)) return result;
+                Object previousItem = bound.get(call.receiver());
+                Object previous = previousItem == null ? null : model.get(previousItem);
+                if (previous == null || ((Number) HostReflection.invoke(id, previous)).longValue() != nextId ||
+                        Boolean.TRUE.equals(HostReflection.invoke(ad, previous))) return result;
+                byte[] before = (byte[]) content.get(previous), after = (byte[]) content.get(next);
+                if (before != null && after != null && before.length <= SnsWire.MAX_BYTES &&
+                        after.length <= SnsWire.MAX_BYTES && !Arrays.equals(before, after) && context.isActive())
+                    return true; // Let native h()->s()->t() rebuild the caption and its layout once.
+            } catch (Exception failure) { context.report(failure); }
+            return result;
+        });
+    }
+
     private void installListReloads(ClassLoader loader) throws Exception {
         Class<?> adapter = Class.forName("com.tencent.mm.plugin.sns.ui.improve.component.h2", false, loader);
         Class<?> change = Class.forName("zs3.s1", false, loader);

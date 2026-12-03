@@ -156,7 +156,7 @@ public final class SnsAntiRecallFeature {
     }
     private void installRefreshChecks(ClassLoader loader, SnsDeletedPosts posts) throws Exception {
         var checks = new com.nice.mm.runtime.host.sns.SnsDetailChecks(context, loader, posts::enqueue,
-                posts::unavailable, posts::visible, posts::retained);
+                posts::unavailable, posts::visible, posts::retained, SnsAntiRecallFeature::supported);
         Method insert = HostReflection.findMethod(Class.forName("com.tencent.mm.plugin.sns.model.w5", false, loader),
                 "h", String.class, int.class, java.util.LinkedList.class, String.class);
         if (insert.getReturnType() != void.class || !Modifier.isStatic(insert.getModifiers()))
