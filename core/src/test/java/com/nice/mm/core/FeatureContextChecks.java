@@ -146,7 +146,54 @@ public final class FeatureContextChecks {
         }
         System.out.println("PASS: context work remains generation-guarded while admitted queued/running exit notifications survive close exactly once");
     }
+    private static void deferredCapabilityExit() throws Exception {
+        var definition = definition(8);
+        var schema = FeatureDefinitions.schema(List.of(definition));
+        var on = new HashMap<String, Object>(schema.defaults());
+        on.put(ENABLED.id(), true);
+        var key = new com.nice.mm.core.host.CapabilityKey<>("test.deferred.context", HostFoundationChecks.Service.class);
+        final class Work implements DeferredCleanup {
+            boolean closed, exited;
+            public void close() { closed = true; }
+            public boolean cleanupComplete() { return closed && exited; }
+        }
+        try (Services services = new Services()) {
+            services.capabilities.register(key, HostFoundationChecks.Service::new);
+            var owners = new ArrayList<Work>();
+            var values = new ArrayList<HostFoundationChecks.Service>();
+            var errors = new ArrayList<Throwable>();
+            var registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+            registry.register(definition, context -> {
+                var owner = new Work(); owners.add(owner); context.own(owner);
+                values.add(context.capability(key, owner).get());
+            });
+            registry.apply(on, 3180L);
+            registry.close();
+            check(owners.get(0).closed && values.get(0).closed == 0 && services.handles.used() == 2);
+            registry.apply(on, 3180L);
+            check(owners.size() == 1 && values.get(0).closed == 0);
+            owners.get(0).exited = true;
+            registry.apply(on, 3180L);
+            check(owners.size() == 2 && values.get(0).closed == 1 && values.get(1).closed == 0);
+            owners.get(1).exited = true; registry.close(); registry.close();
+            check(values.get(1).closed == 1 && services.handles.used() == 0);
+        }
+        try (Services services = new Services()) {
+            var created = new ArrayList<HostFoundationChecks.Service>();
+            services.capabilities.register(key, () -> { var value = new HostFoundationChecks.Service(); created.add(value); return value; });
+            var errors = new ArrayList<Throwable>();
+            var registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+            registry.register(definition, context -> {
+                context.own(() -> { }); context.own(() -> { });
+                context.capability(key, new Work());
+            });
+            registry.apply(on, 3180L); registry.close();
+            check(created.size() == 1 && created.get(0).closed == 1 && services.handles.used() == 0 && !errors.isEmpty());
+        }
+        System.out.println("PASS deferred capability: entered-work exit, blocked reopen, close-once and unreceived lease rollback");
+    }
     public static void main(String[] args) throws Exception {
+        deferredCapabilityExit();
         FeatureDefinition definition = definition(8);
         ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));
         Map<String,Object> on = new HashMap<>(schema.defaults());

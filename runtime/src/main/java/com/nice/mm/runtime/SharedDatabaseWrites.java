@@ -71,6 +71,7 @@ final class SharedDatabaseWrites {
     }
 
     static boolean acceptsAfter(Executable method, String feature) {
+        if ("group_rename_monitor".equals(feature)) return operation(method) == 1 || operation(method) == 2;
         return ("pinned_groups".equals(feature) || "member_title".equals(feature) || "input_hint".equals(feature)) && operation(method) != 0;
     }
 
@@ -129,6 +130,7 @@ final class SharedDatabaseWrites {
             // Observers unwind in reverse order; existing observers retain their relative order.
             case "input_hint" -> 5;
             case "group_leave_monitor" -> 6;
+            case "group_rename_monitor" -> 7;
             default -> throw new IllegalArgumentException("Unsupported database owner");
         };
     }

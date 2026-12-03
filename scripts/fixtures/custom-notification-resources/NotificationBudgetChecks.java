@@ -46,7 +46,7 @@ public final class NotificationBudgetChecks {
         long before=new FeatureResourcePlan(prior).total(FeatureBudget::cacheBytes),after=plan.total(FeatureBudget::cacheBytes);
         check(after-before==budget.cacheBytes(),"new owner alone contributes declared cache increase");
         check(FeatureResourcePlan.MAX_CACHE_BYTES==528*M+GroupMemberHistorySettings.STATE_BYTES
-            +FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES+6*M&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,
+            +FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES+6*M+GroupRenameMonitorSettings.STATE_BYTES+GroupLeaveMonitorSettings.STATE_BYTES&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,
             "audited aggregate admission includes history, independent friend-direct and real-tail state");
         check(plan.modifyingPartitions().get("avatar_shape_sharing")==7
             && plan.modifyingPartitions().get("payment_message_sharing")==2

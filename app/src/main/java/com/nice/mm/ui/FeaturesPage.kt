@@ -32,6 +32,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    if (GroupRenameNavigation.picker(route)) {
+        GroupRenamePicker(model, requireNotNull(route), navigate, modifier)
+        return
+    }
     if (CustomNotificationNavigation.owns(route)) {
         CustomNotificationPage(model, requireNotNull(route), navigate, modifier)
         return

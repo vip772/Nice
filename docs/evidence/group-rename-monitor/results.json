@@ -1,0 +1,84 @@
+{
+  "base_head": "47799a7f3f414c76c0997a355c236454c4f5ff34",
+  "branch": "dev",
+  "version_name": "1.0.136",
+  "version_code": 145,
+  "checks": [
+    {
+      "suite": "project",
+      "command": "python3 scripts/check_project.py",
+      "exit_code": 0,
+      "last_line": "PASS: no launcher or LSP settings entry, retired sample feature",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-project.log"
+    },
+    {
+      "suite": "sdk",
+      "command": "python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "last_line": "PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-sdk.log"
+    },
+    {
+      "suite": "joint-sdk",
+      "command": "python3 scripts/check_payment_joint_sdk.py",
+      "exit_code": 0,
+      "last_line": "PASS: all 511 real core/runtime Java and 325 Kotlin sources SDK/API102 joint compilation; zero host/production substitutes; no Gradle/APK/R8 or device acceptance",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-joint-sdk.log"
+    },
+    {
+      "suite": "rename",
+      "command": "python3 scripts/check_group_rename.py",
+      "exit_code": 0,
+      "last_line": "PASS production rename resource/text checks; Android dispatch and native host remain explicit boundaries",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-rename.log"
+    },
+    {
+      "suite": "links",
+      "command": "python3 scripts/check_group_notice_links.py",
+      "exit_code": 0,
+      "last_line": "PASS real leave/rename URI handlers + SharedChatBindings: 2369 assertions, 80 two-enable/two-close rounds, exact owner/signature refusal, native once/exception, failed-install rollback, failed-unhook debt/retry, capacity and stale callback; explicit Android/3180 ABI doubles",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-links.log"
+    },
+    {
+      "suite": "database",
+      "command": "python3 scripts/check_member_title_database.py",
+      "exit_code": 0,
+      "last_line": "PASS production shared writes on nine targets and 720 title + 480 rename reopen sequences; pinned then title, native once, rejection, in-flight close and retry",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-database.log"
+    },
+    {
+      "suite": "leave-sharing",
+      "command": "python3 scripts/check_group_leave_sharing.py",
+      "exit_code": 0,
+      "last_line": "PASS group sharing: 14763 assertions; all nine DML targets/all direct owners, seven transaction targets, both AddMsg targets, 20 generations/two enable orders, independent close, native-once/failure, failed unhook debt/retry, group/legacy capacity isolation; explicit JVM host ABIs",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-leave-sharing.log"
+    },
+    {
+      "suite": "choice",
+      "command": "python3 scripts/check_choice_ui.py",
+      "exit_code": 0,
+      "last_line": "PASS choice Activity/model JVM checks; Android, Compose rendering, layout, Binder and task scheduling remain device boundaries",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-choice.log"
+    },
+    {
+      "suite": "budget-sharing",
+      "command": "python3 scripts/check_custom_notification_resources.py --work /tmp/nice-rename-final/post-notification-work --suite budget --suite sharing",
+      "exit_code": 0,
+      "last_line": "PASS frozen local resource/shared-adapter checks; no full SDK compilation",
+      "log": "/storage/emulated/0/1-Nice备份/group-rename-monitor-final-20261203/final-validation/logs/post-budget-sharing.log"
+    }
+  ],
+  "source_files_not_newer_than_runner": 1754,
+  "budget": {
+    "cache_bytes": 659587072,
+    "admission_ceiling_bytes": 659619840,
+    "headroom_bytes": 32768,
+    "not_measured_ram": true
+  },
+  "boundaries": [
+    "No Gradle/APK/R8 build",
+    "No phone or WeChat interaction",
+    "No CI polling",
+    "ART, real database, sending/UI and 60-minute performance remain unaccepted"
+  ]
+}

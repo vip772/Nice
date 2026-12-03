@@ -193,6 +193,14 @@ public final class FeatureDefinitions {
             MemberTitleSettings.ROUTE, MemberTitleSettings.ENABLED, MemberTitleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 20,
             new FeatureBudget(2, 20, 3, 0, 3, 5, 4 * 1024 * 1024, 1, 9, 0)), new FeatureDefinition(
+            GroupRenameMonitorSettings.ID, GroupRenameMonitorSettings.TITLE,
+            "群聊功能 改名监控 群昵称 群内昵称 改名提醒 改名卡片 改名模板 批量套用 改名系统消息",
+            GroupRenameMonitorSettings.ROUTE, GroupRenameMonitorSettings.NOTICE_ENABLE,
+            GroupRenameMonitorSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 16,
+            GroupRenameMonitorSettings.ACTIVATION_SWITCHES,
+            // Shared URI click + 6 DB success subscriptions; owner and directory lease. Native clock is untouched.
+            // A dedicated bounded serial lane and 256 delayed notices retain their quota until actual exit.
+            new FeatureBudget(0, 9, 2, 0, 0, 1, GroupRenameMonitorSettings.STATE_BYTES, 1, 6, 0)), new FeatureDefinition(
             GroupRealNameTailSettings.ID, GroupRealNameTailSettings.TITLE,
             "群聊功能 实名尾字 实名后缀 群成员实名 前缀 性别 地区 尾字颜色 粗细",
             GroupRealNameTailSettings.ROUTE, GroupRealNameTailSettings.ENABLED, GroupRealNameTailSettings.ALL_SETTINGS,
@@ -205,13 +213,13 @@ public final class FeatureDefinitions {
             "群聊功能 进退群监控 进群 退群 邀请详情 自动回复 群成员 群聊提醒 语音 图片 表情 视频 文件 收藏",
             GroupLeaveMonitorSettings.ROUTE, GroupLeaveMonitorSettings.ENABLED, GroupLeaveMonitorSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 34, GroupLeaveMonitorSettings.ACTIVATION_SWITCHES,
-            // Compat peak: 2 private link targets + 8 shared database + 1 shared AddMsg;
+            // Compat peak: 1 private text target + 1 shared URI + 8 shared database + 1 shared AddMsg;
             // 15 owned handles + 11 modifications + 2 scoped subscriptions = 28 handles.
             // 33 scope slots also include four caches and one TaskOwner. 97 task slots cover
             // coordinator(1), reply chains(64), and favorite jobs(32), handed off after actual exit.
             // Entries: 512 snapshots + 64 chains + config(2) + notice(1) + coordinator(1).
             // Byte components and parsing workspace are derived in GroupLeaveMonitorSettings.
-            new FeatureBudget(2, 28, 15, 0, 97, 580, GroupLeaveMonitorSettings.STATE_BYTES, 3, 0, 2)), new FeatureDefinition(
+            new FeatureBudget(1, 28, 15, 0, 97, 580, GroupLeaveMonitorSettings.STATE_BYTES, 3, 0, 2)), new FeatureDefinition(
             ConversationAnalysisSettings.ID, ConversationAnalysisSettings.TITLE,
             "群聊功能 群聊分析 活跃发言排行 群聊统计 AI总结 群聊日报",
             ConversationAnalysisSettings.ROUTE, ConversationAnalysisSettings.ENABLED,

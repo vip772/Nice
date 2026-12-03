@@ -25,6 +25,10 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings
 internal object FeatureScreens {
     @Composable
     fun Content(route: String, model: SettingsModel, navigate: (String) -> Unit) {
+        if (GroupRenameNavigation.owns(route)) {
+            GroupRenameMonitorPage(model, route, navigate)
+            return
+        }
         if (CustomNotificationNavigation.owns(route)) {
             CustomNotificationPage(model, route, navigate)
             return
@@ -245,6 +249,9 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text(MemberTitleSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
+                }
+                RenameEntry(com.nice.mm.core.feature.GroupRenameMonitorSettings.TITLE) {
+                    navigate(com.nice.mm.core.feature.GroupRenameMonitorSettings.ROUTE)
                 }
                 OutlinedCard(onClick = { navigate(GroupRealNameTailSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {

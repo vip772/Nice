@@ -1,0 +1,181 @@
+Source: WeChat 8.0.78 / 3180, classes11.dex; baksmali 2.5.2. Static declarations and direct delegation only.
+== kh5/z.smali ==
+.field public final a:Lcom/tencent/wcdb/compat/SQLiteDatabase;
+== b83/l.smali ==
+.field public final a:Lcom/tencent/wcdb/database/SQLiteDatabase;
+== com/tencent/wcdb/database/SQLiteDatabase.smali ==
+.method public insert(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+.method public insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J
+.method public replace(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+.method public update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+.method public updateWithOnConflict(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I
+.method public insert(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+    .registers 5
+
+    const/4 v0, 0x0
+
+    :try_start_1
+    invoke-virtual {p0, p1, p2, p3, v0}, Lcom/tencent/wcdb/database/SQLiteDatabase;->insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J
+
+    move-result-wide p1
+    :try_end_5
+    .catch Lcom/tencent/wcdb/database/SQLiteDatabaseCorruptException; {:try_start_1 .. :try_end_5} :catch_15
+    .catch Lcom/tencent/wcdb/SQLException; {:try_start_1 .. :try_end_5} :catch_6
+
+    return-wide p1
+
+    :catch_6
+    move-exception p1
+
+    const-string p2, "Error inserting %s: %s"
+
+    filled-new-array {p3, p1}, [Ljava/lang/Object;
+
+    move-result-object p1
+
+    const-string p3, "WCDB.SQLiteDatabase"
+
+    invoke-static {p3, p2, p1}, Lcom/tencent/wcdb/support/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+
+    const-wide/16 p1, -0x1
+
+    return-wide p1
+
+    :catch_15
+    move-exception p1
+
+    throw p1
+.end method
+.method public replace(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+    .registers 5
+
+    const/4 v0, 0x5
+
+    :try_start_1
+    invoke-virtual {p0, p1, p2, p3, v0}, Lcom/tencent/wcdb/database/SQLiteDatabase;->insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J
+
+    move-result-wide p1
+    :try_end_5
+    .catch Lcom/tencent/wcdb/database/SQLiteDatabaseCorruptException; {:try_start_1 .. :try_end_5} :catch_21
+    .catch Lcom/tencent/wcdb/SQLException; {:try_start_1 .. :try_end_5} :catch_6
+
+    return-wide p1
+
+    :catch_6
+    move-exception p1
+
+    new-instance p2, Ljava/lang/StringBuilder;
+
+    const-string v0, "Error inserting "
+
+    invoke-direct {p2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {p2, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p2
+
+    filled-new-array {p1}, [Ljava/lang/Object;
+
+    move-result-object p1
+
+    const-string p3, "WCDB.SQLiteDatabase"
+
+    invoke-static {p3, p2, p1}, Lcom/tencent/wcdb/support/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+
+    const-wide/16 p1, -0x1
+
+    return-wide p1
+
+    :catch_21
+    move-exception p1
+
+    throw p1
+.end method
+.method public update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+    .registers 11
+
+    const/4 v5, 0x0
+
+    move-object v0, p0
+
+    move-object v1, p1
+
+    move-object v2, p2
+
+    move-object v3, p3
+
+    move-object v4, p4
+
+    invoke-virtual/range {v0 .. v5}, Lcom/tencent/wcdb/database/SQLiteDatabase;->updateWithOnConflict(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I
+
+    move-result p1
+
+    return p1
+.end method
+== com/tencent/wcdb/compat/SQLiteDatabase.smali ==
+.method public insert(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+.method public insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J
+.method public replace(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+.method public update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+.method public updateWithOnConflict(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I
+.method public insert(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+    .registers 5
+
+    const/4 v0, 0x0
+
+    :try_start_1
+    invoke-virtual {p0, p1, p2, p3, v0}, Lcom/tencent/wcdb/compat/SQLiteDatabase;->insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J
+
+    move-result-wide p1
+    :try_end_5
+    .catch Lcom/tencent/wcdb/base/WCDBException; {:try_start_1 .. :try_end_5} :catch_6
+
+    return-wide p1
+
+    :catch_6
+    const-wide/16 p1, -0x1
+
+    return-wide p1
+.end method
+.method public replace(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+    .registers 5
+
+    const/4 v0, 0x5
+
+    :try_start_1
+    invoke-virtual {p0, p1, p2, p3, v0}, Lcom/tencent/wcdb/compat/SQLiteDatabase;->insertWithOnConflict(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;I)J
+
+    move-result-wide p1
+    :try_end_5
+    .catch Landroid/database/SQLException; {:try_start_1 .. :try_end_5} :catch_6
+
+    return-wide p1
+
+    :catch_6
+    const-wide/16 p1, -0x1
+
+    return-wide p1
+.end method
+.method public update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+    .registers 11
+
+    const/4 v5, 0x0
+
+    move-object v0, p0
+
+    move-object v1, p1
+
+    move-object v2, p2
+
+    move-object v3, p3
+
+    move-object v4, p4
+
+    invoke-virtual/range {v0 .. v5}, Lcom/tencent/wcdb/compat/SQLiteDatabase;->updateWithOnConflict(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;I)I
+
+    move-result p1
+
+    return p1
+.end method

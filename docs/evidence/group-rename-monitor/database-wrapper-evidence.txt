@@ -1,0 +1,158 @@
+WeChat 8.0.78 / 3180; classes11.dex; static evidence, not live account evidence.
+DexSQL was attempted first; query/decode returned output-schema errors. Single-DEX JADX succeeded after full-APK 768MiB run hit OOM; baksmali 2.5.2 verified the branches.
+== JADX b0.java ==
+365:     public SQLiteDatabase P() {
+366:         f fVar = this.b;
+367:         SQLiteDatabase sQLiteDatabase = fVar.a;
+368:         return sQLiteDatabase != null ? sQLiteDatabase : fVar.b;
+369:     }
+452:     public long T(final String str, final String str2, final ContentValues contentValues, final boolean z) {
+453:         if (isOpen()) {
+454:             return ((Long) new Object() { // from class: kh5.b0$$e
+455:                 public final Object a() {
+456:                     String str3 = str2;
+457:                     ContentValues contentValues2 = contentValues;
+458:                     b0 b0Var = b0.this;
+459:                     b0Var.getClass();
+460:                     try {
+461:                         f fVar = b0Var.b;
+462:                         SQLiteDatabase sQLiteDatabase = fVar.a;
+463:                         if (sQLiteDatabase == null) {
+464:                             sQLiteDatabase = fVar.b;
+465:                         }
+466:                         boolean r = f.r();
+467:                         String str4 = str;
+468:                         if (r) {
+469:                             f.n.c(sQLiteDatabase, 32769, str4);
+470:                         }
+471:                         return Long.valueOf(sQLiteDatabase.insert(str4, str3, contentValues2));
+472:                     } catch (Exception e) {
+473:                         u44.f.INSTANCE.idkeyStat(181L, 11L, 1L, false);
+474:                         Log.e(b0Var.a, "insert Error :" + e.getMessage());
+475:                         if (z) {
+476:                             throw e;
+477:                         }
+478:                         return -1L;
+479:                     }
+760:
+761:     /* JADX WARN: Type inference failed for: r6v0, types: [kh5.b0$$d] */
+762:     @Override // qf5.k0
+763:     public int q(final String str, final ContentValues contentValues, final String str2, final String[] strArr) {
+764:         if (isOpen()) {
+765:             return ((Integer) new Object() { // from class: kh5.b0$$d
+766:                 public final Object a() {
+767:                     ContentValues contentValues2 = contentValues;
+768:                     String str3 = str2;
+769:                     String[] strArr2 = strArr;
+770:                     b0 b0Var = b0.this;
+771:                     b0Var.getClass();
+772:                     try {
+773:                         f fVar = b0Var.b;
+774:                         SQLiteDatabase sQLiteDatabase = fVar.a;
+775:                         if (sQLiteDatabase == null) {
+776:                             sQLiteDatabase = fVar.b;
+777:                         }
+778:                         boolean r = f.r();
+779:                         String str4 = str;
+780:                         if (r) {
+781:                             f.n.c(sQLiteDatabase, 32769, str4);
+782:                         }
+783:                         return Integer.valueOf(sQLiteDatabase.update(str4, contentValues2, str3, strArr2));
+784:                     } catch (Exception e) {
+785:                         u44.f.INSTANCE.idkeyStat(181L, 11L, 1L, false);
+786:                         Log.e(b0Var.a, "update Error :" + e.getMessage());
+787:                         return -1;
+788:                     }
+== JADX f.java ==
+59: /* loaded from: /tmp/nice-rename-native/classes11.dex */
+60: public class f implements SQLiteTrace, DatabaseErrorHandler {
+61:     public static final SharedPreferences j;
+62:     public static final int k;
+63:     public static final SQLiteCheckpointListener m;
+64:     public static boolean o;
+65:     public static boolean p;
+66:     public static boolean q;
+67:     public static SQLiteTrace r;
+68:     public static SQLiteTrace s;
+69:     public static final u44.b t;
+70:     public static mh5.e u;
+71:     public static final int[] v;
+72:     public static final Pattern w;
+73:     public static final String[] x;
+74:     public SQLiteDatabase a = null;
+75:     public SQLiteDatabase b = null;
+76:
+== Smali b0$$e.smali ==
+49:
+50:     :try_start_9
+51:     iget-object v3, v2, Lkh5/b0;->b:Lkh5/f;
+52:
+53:     iget-object v4, v3, Lkh5/f;->a:Lcom/tencent/wcdb/database/SQLiteDatabase;
+54:
+55:     if-eqz v4, :cond_10
+56:
+57:     goto :goto_12
+58:
+59:     :cond_10
+60:     iget-object v4, v3, Lkh5/f;->b:Lcom/tencent/wcdb/database/SQLiteDatabase;
+61:
+62:     :goto_12
+63:     invoke-static {}, Lkh5/f;->r()Z
+64:
+65:     move-result v3
+66:     :try_end_16
+67:     .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_16} :catch_2b
+68:
+69:     iget-object v5, p0, Lkh5/b0$$e;->b:Ljava/lang/String;
+70:
+71:     if-eqz v3, :cond_22
+72:
+73:     :try_start_1a
+74:     sget-object v3, Lkh5/f;->n:Lqf5/e1;
+75:
+76:     const v6, 0x8001
+77:
+78:     invoke-virtual {v3, v4, v6, v5}, Lqf5/e1;->c(Lcom/tencent/wcdb/database/SQLiteDatabase;ILjava/lang/String;)V
+79:
+80:     :cond_22
+81:     invoke-virtual {v4, v5, v0, v1}, Lcom/tencent/wcdb/database/SQLiteDatabase;->insert(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J
+82:
+83:     move-result-wide v0
+84:
+== Smali b0$$d.smali ==
+51:
+52:     :try_start_b
+53:     iget-object v4, v3, Lkh5/b0;->b:Lkh5/f;
+54:
+55:     iget-object v5, v4, Lkh5/f;->a:Lcom/tencent/wcdb/database/SQLiteDatabase;
+56:
+57:     if-eqz v5, :cond_12
+58:
+59:     goto :goto_14
+60:
+61:     :cond_12
+62:     iget-object v5, v4, Lkh5/f;->b:Lcom/tencent/wcdb/database/SQLiteDatabase;
+63:
+64:     :goto_14
+65:     invoke-static {}, Lkh5/f;->r()Z
+66:
+67:     move-result v4
+68:     :try_end_18
+69:     .catch Ljava/lang/Exception; {:try_start_b .. :try_end_18} :catch_2d
+70:
+71:     iget-object v6, p0, Lkh5/b0$$d;->b:Ljava/lang/String;
+72:
+73:     if-eqz v4, :cond_24
+74:
+75:     :try_start_1c
+76:     sget-object v4, Lkh5/f;->n:Lqf5/e1;
+77:
+78:     const v7, 0x8001
+79:
+80:     invoke-virtual {v4, v5, v7, v6}, Lqf5/e1;->c(Lcom/tencent/wcdb/database/SQLiteDatabase;ILjava/lang/String;)V
+81:
+82:     :cond_24
+83:     invoke-virtual {v5, v6, v0, v1, v2}, Lcom/tencent/wcdb/database/SQLiteDatabase;->update(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
+84:
+85:     move-result v0
+86:
