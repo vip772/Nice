@@ -21,7 +21,7 @@
 1. 在进入静态 `w5.o(SnsInfo,SnsObject,String,int):long` 时，对未修改的响应对象捕获 `NoChange==0`、原始列表长度以及两个原始计数是否都等于该长度。
 2. 使用 `ReplacementScope(row, originalResponseCountConsistent)` 保存行身份和不可变标志；setter 只在 `scope.row()==call.receiver()` 时读取，嵌套调用和异常通过 `finally` 恢复前一 scope。
 3. `SnsSnapshotCodec.merge` 使用捕获的原始响应标志，不再用 `w5.a` 回填后的列表长度重新计算门控。保留已确认动作、墓碑、有效ID、NoChange、局部响应、非原生 setter、同ID不同对象和负／零本地ID边界。
-4. 未新增 Hook、配置、线程、任务、数据库查询、缓存或 FeatureBudget；anti_recall 资源预算仍为 `10/30/2/0/2/128/32768/0/3/0`。项目总资源计划在之后整合独立“改名监控”时按其自身声明增加，以合并后的 `scripts/check_project.py` 实际输出为准；这不属于 SNS 修复的资源变化。
+4. 未新增 Hook、配置、线程、任务、数据库查询、缓存或 FeatureBudget；SNS 功能 owner 为 `sns_anti_recall`，资源预算仍为 `10/30/2/0/2/128/32768/0/3/0`。项目总资源计划在之后整合独立“改名监控”时按其自身声明增加，以合并后的 `scripts/check_project.py` 实际输出为准；这不属于 SNS 修复的资源变化。
 
 ## 旧失败与修复后验证
 
@@ -34,10 +34,10 @@
 - `scripts/check_project.py` 退出码 0；项目架构、资源声明、配置／备份、共享适配器及既有纯 Java 回归通过。
 - `python3 -m py_compile scripts/fixtures/sns/install_fixtures.py scripts/check_sns_recall.py` 与 `git diff --check` 退出码 0。
 
-完整命令和摘要见 [validation.json](validation.json)、[sns.log](sns.log) 与 [project.log](project.log)。JVM 原生／protobuf／UI 部分是明确替身；这些结果不是 Android/R8、ART、真实微信回包或评论页面像素验收。
+完整命令和摘要见 [validation.json](validation.json)、[sns.log](sns.log) 与 [project.log](project.log)。SNS 修复先提交为 `dbfb334`；随后发现远端 `3d6785a`／`4469660`，通过 `a82b171` 合并，保留双方历史。以上全新 SNS 编译和项目检查均在 `a82b1711965deb9cf4d1bb170731ee2188b0ae18` 合并树完成，耗时分别约 339 秒和 364 秒。之后 `00cf2b9` 及本次补充只修订证据文档；`validated_tree` 保留实际运行检查的树，不冒记后续提交为已重跑对象。JVM 原生／protobuf／UI 部分是明确替身；这些结果不是 Android/R8、ART、真实微信回包或评论页面像素验收。
 
 ## 资源、版本与待验收
 
-版本保持 Nice `1.0.136`（145），生产资源声明和全局上限没有变化。未运行 Gradle、不构建 APK、不操作手机、不跟踪 CI。用户实机仍需验证：评论防撤回开启、真实好友删除评论、本人／他人评论、普通刷新与详情页、仅动态／仅评论／同开、配置自定义文案、重启／前后台，以及与相关 SNS 功能同开时页面实际显示和后续原生 UPDATE 是否覆盖结果。长期帧耗时、CPU、GC、内存趋势和 ART/R8 仍待设备验收。
+版本保持 Nice `1.0.136`（145）。SNS 修复自身未改生产资源声明或全局上限；整合独立改名监控后的项目缓存准入声明为 `659587072 / 659619840` 字节，余 `32768` 字节，属于准入权重而非设备 RAM 测量。未运行 Gradle、不构建 APK、不操作手机、不跟踪 CI。用户实机仍需验证：评论防撤回开启、真实好友删除评论、本人／他人评论、普通刷新与详情页、仅动态／仅评论／同开、配置自定义文案、重启／前后台，以及与相关 SNS 功能同开时页面实际显示和后续原生 UPDATE 是否覆盖结果。长期帧耗时、CPU、GC、内存趋势和 ART/R8 仍待设备验收。
 
 `w5.n` 的独立路径不属于本次修复。其余静态分析已定位公共 renderer 和详情／Improve 调用者，但本地夹具不驱动完整 UI 模型、K7 后续加载或像素绘制；当前设备的运行时 Hook 命中和响应仍需实机证据。本轮不通过新增通知 Hook 或 UI 缓存重置来猜测补丁。

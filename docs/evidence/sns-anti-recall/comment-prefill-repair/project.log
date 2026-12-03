@@ -21,4 +21,4 @@ cacheBytes=659587072/659619840
 remaining=32768
 ```
 
-其中新增的总量来自单独的群聊改名监控整合，不是朋友圈修复增加的资源；SNS `anti_recall` 声明仍为 `10/30/2/0/2/128/32768/0/3/0`。以上是准入权重，不是设备RAM测量。完整输出保留于 `/tmp/nice-sns-comment-merged-project-20261203.log`。
+其中新增的总量来自单独的群聊改名监控整合，不是朋友圈修复增加的资源；SNS owner `sns_anti_recall` 声明仍为 `10/30/2/0/2/128/32768/0/3/0`。以上是准入权重，不是设备RAM测量。完整输出保留于 `/tmp/nice-sns-comment-merged-project-20261203.log`。

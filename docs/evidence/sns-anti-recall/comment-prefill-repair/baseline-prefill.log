@@ -1,6 +1,8 @@
 # 修复前失败记录
 
-命令（旧生产源码，SDK 仅按完全匹配 fingerprint 复用）：
+先有一次夹具接线失败：`replace()` 仍直接调用 setter，没有执行新加入的 `w5.a` 替身，退出 1，断言为 `native w5.a prefill should leave server counters unchanged`。完整输出位于 `/tmp/nice-sns-comment-prefill-baseline-20261203.log`；这次结果不作为生产缺陷证据。
+
+修正接线、在 setter 前实际执行 `w5.a` 后，保持旧生产源码不变再运行以下命令。SDK 仅按完全匹配 fingerprint 复用：
 
 ```sh
 PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH \
@@ -14,4 +16,4 @@ NICE_SNS_SKIP_SDK=1 python3 scripts/check_sns_recall.py
 AssertionError: mark must use unmodified response counts, rawCount=0, got=friend cached
 ```
 
-该日志对应当时未修改的生产代码；随后修正测试接线为显式执行 `w5.a` 后重新复核。它是 JVM 原生行为替身的确定性旧失败，不是设备回放。
+该断言来自修正接线后的第二次运行，完整输出位于 `/tmp/nice-sns-comment-prefill-baseline-confirm-20261203.log`。运行时生产源码尚未修改，日志确认生产／依赖指纹匹配后复用 SDK。旧版在 `rawCount=0` 即终止，不能据此声称旧版 `rawCount=1` 也已执行；修复后两个分支均通过。它是 JVM 原生行为替身的确定性旧失败，不是设备回放。
