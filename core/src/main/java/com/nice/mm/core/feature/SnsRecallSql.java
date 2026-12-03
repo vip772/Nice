@@ -6,9 +6,12 @@ import java.util.regex.Pattern;
 public final class SnsRecallSql {
     private static final int MAX_SQL = 16 * 1024;
     private static final Pattern SELECT = Pattern.compile(
-            "^\\s*select\\s+\\*\\s*(?:,\\s*rowid\\s*)?from\\s+(?:main\\.)?SnsInfo\\b", Pattern.CASE_INSENSITIVE);
+            "^\\s*select\\s+(?:\\*\\s*(?:,\\s*rowid\\s*)?|rowid\\s*,\\s*\\*\\s*)from\\s+(?:main\\.)?SnsInfo\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern PROFILE = Pattern.compile("\\bWHERE\\b[\\s\\S]*?(?:SnsInfo\\.)?userName\\s*=", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIMELINE = Pattern.compile("\\(\\s*(?:SnsInfo\\.)?sourceType\\s*&\\s*2\\s*!=\\s*0\\s*\\)", Pattern.CASE_INSENSITIVE);
+    // 3180 Improve's builder emits the bit expression separately from its comparison.
+    private static final Pattern IMPROVE_TIMELINE = Pattern.compile(
+            "\\(\\s*SnsInfo\\.sourceType\\s*&\\s*2\\s*\\)\\s*<>\\s*0(?=\\s*(?:\\)|\\b(?:AND|OR|ORDER\\s+BY|LIMIT|OFFSET)\\b|$))", Pattern.CASE_INSENSITIVE);
     private static final Pattern USER = Pattern.compile("\\(\\s*(?:SnsInfo\\.)?sourceType\\s*&\\s*128\\s*!=\\s*0\\s*\\)", Pattern.CASE_INSENSITIVE);
     private static final Pattern LOWER = Pattern.compile("\\(\\s*snsId\\s*>=", Pattern.CASE_INSENSITIVE);
     private static final Pattern IN = Pattern.compile("\\(\\s*((?:SnsInfo\\.)?sourceType)\\s+in\\s*\\(([0-9,\\s]+)\\)\\s*\\)", Pattern.CASE_INSENSITIVE);
@@ -52,6 +55,7 @@ public final class SnsRecallSql {
             result = LOWER.matcher(result).replaceAll("(1=1 or snsId >=");
         }
         result = TIMELINE.matcher(result).replaceAll("(1=1)");
+        result = IMPROVE_TIMELINE.matcher(result).replaceAll("(1=1)");
         for (int i = 0; i < literals.size(); i++) result = result.replace("\u0001" + i + "\u0002", literals.get(i));
         return result;
     }

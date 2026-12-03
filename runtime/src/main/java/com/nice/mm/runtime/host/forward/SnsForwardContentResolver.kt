@@ -14,8 +14,11 @@ import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.os.Looper
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.OsConstants
 import android.view.View
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.lang.reflect.Modifier
@@ -650,7 +653,13 @@ internal class SnsForwardContentResolver(
         val file = File(path)
         if (file.isFile && file.canRead() && file.length() in 1..maxBytes) return file.absolutePath
         return host.disk.produce("sns_local", "$cacheKey:$path", maxBytes, ".$extension", { closed || canceled.get() }) { target ->
-            val input = KavaReflector.invokeOrThrow(openVfs, null, path) as? InputStream ?: return@produce false
+            val input = try {
+                KavaReflector.invokeOrThrow(openVfs, null, path) as? InputStream
+            } catch (failure: FileNotFoundException) {
+                val errno = (failure.cause as? ErrnoException)?.errno
+                if (errno == OsConstants.ENOENT || errno == OsConstants.ENOTDIR) return@produce false
+                throw failure
+            } ?: return@produce false
             input.use { source -> FileOutputStream(target).use { output -> copyLimited(source, output, maxBytes, canceled) } }
             true
         }

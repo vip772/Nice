@@ -2,6 +2,12 @@
 
 Nice 1.0.55（64），入口为「功能区 → 聊天功能 → N转发」。功能 ID `message_forward`，路由 `message-forward`。适配微信 8.0.78 / 3180 主进程，原生使用 libxposed API 102。参考 pl/dev `678d1bf887926c077eceacdd17f0989f3bd402dc`，来源仓库保持只读。
 
+## 1.0.137本地媒体缺缓存处理
+
+本轮在1.0.136开始，整合远端快捷设置后随1.0.137／146交付，保留远端版本。本轮新增日志截图显示 `FileNotFoundException ← ErrnoException`，入口为 `message_forward` 的反射调用，但没有文件路径、errno值和完整调用者，无法唯一确定现场具体原因。源码确认朋友圈原图读取的可达分支：普通文件不可读后尝试VFS，缺少本地缓存时会先记错误，再继续原有完整媒体URL下载／原生下载回退；有界等待还会重复读取。
+
+现在只在VFS打开入口，对 `FileNotFoundException` 的直接底层原因明确为 `ErrnoException(ENOENT/ENOTDIR)` 时按缓存未命中继续回退。权限拒绝、无errno的文件异常、普通I/O、反射异常和后续流读写错误仍保留原有上报；不在通用反射器吞错，不增加文件存在性探测、Hook、任务或预算。旧版对照及当前验证见[同轮修复审查](evidence/sns-forward-refresh-20261203/REVIEW.md)。本地行为回归不等于截图唯一归因或真实微信媒体准备已验收。
+
 ## 设置与使用范围
 
 四个开关独立设置、默认全部关闭，均经统一配置写入并 INCLUDE 备份：

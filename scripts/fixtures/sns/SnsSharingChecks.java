@@ -12,6 +12,9 @@ import java.util.concurrent.atomic.*;
 public final class SnsSharingChecks {
     private static final List<Class<?>> BACKENDS=List.of(com.tencent.wcdb.database.SQLiteDatabase.class,
             com.tencent.wcdb.compat.SQLiteDatabase.class,android.database.sqlite.SQLiteDatabase.class);
+    // 3180 lk4.g.T7 -> uf5 builder: real column order, qualifier and bit comparison.
+    private static final String TIMELINE_QUERY="SELECT rowid, * FROM SnsInfo WHERE (SnsInfo.sourceType & 2) <> 0 AND SnsInfo.stringSeq < ? ORDER BY SnsInfo.createTime DESC LIMIT 10 OFFSET 0";
+    private static final String RETAINED_QUERY="SELECT rowid, * FROM SnsInfo WHERE (1=1) AND SnsInfo.stringSeq < ? ORDER BY SnsInfo.createTime DESC LIMIT 10 OFFSET 0";
     private static Method update(Class<?> type)throws Exception {
         return type.getMethod("updateWithOnConflict",String.class,ContentValues.class,String.class,String[].class,int.class);
     }
@@ -74,13 +77,25 @@ public final class SnsSharingChecks {
                         pin=h.services.modify(target,"pinned_groups",call->{pinCalls.incrementAndGet();return call.proceed();});
                         if(!snsFirst)h.apply(true,false);
                         int index=target.getName().equals("rawQuery")?0:1;
-                        Object[] args=new Object[target.getParameterCount()];args[index]="SELECT * FROM SnsInfo WHERE sourceType=0";
-                        args[index+1]=platform?new String[0]:new Object[0];
+                        Object[] args=new Object[target.getParameterCount()];args[index]=TIMELINE_QUERY;
+                        Object selection=platform?new String[]{"sequence"}:new Object[]{"sequence"};
+                        args[index+1]=selection;
                         var nativeCalls=new AtomicInteger();
-                        call(target,type.getConstructor().newInstance(),args,actual->{nativeCalls.incrementAndGet();return null;});
+                        call(target,type.getConstructor().newInstance(),args,actual->{
+                            nativeCalls.incrementAndGet();
+                            check(RETAINED_QUERY.equals(actual[index]),"native T7 query missed SNS retention through shared target "+target);
+                            check(actual[index+1]==selection,"query selection/cancellation contract changed");return null;
+                        });
                         check(nativeCalls.get()==1&&pinCalls.get()==1,"shared query executed repeatedly");
-                        if(snsFirst){h.apply(false,false);call(target,null,args,actual->null);check(pinCalls.get()==2,"query sibling lost on SNS close");pin.close();}
-                        else {pin.close();h.apply(false,false);}
+                        if(snsFirst){
+                            h.apply(false,false);args[index]=TIMELINE_QUERY;
+                            call(target,null,args,actual->{check(TIMELINE_QUERY.equals(actual[index]),"SNS query transform survived its close");return null;});
+                            check(pinCalls.get()==2,"query sibling lost on SNS close");pin.close();
+                        } else {
+                            pin.close();args[index]=TIMELINE_QUERY;
+                            call(target,null,args,actual->{check(RETAINED_QUERY.equals(actual[index]),"SNS retention lost on pinned close");return null;});
+                            check(pinCalls.get()==1,"closed pinned subscriber ran");h.apply(false,false);
+                        }
                         check(RuntimeHookChecks.hooks.isEmpty(),"query cleanup");
                         check(h.errors.isEmpty(),"query errors "+h.errors);
                     }
@@ -88,7 +103,7 @@ public final class SnsSharingChecks {
             }
         }
         check(admitted==10,"official 4 WCDB +2 compat +4 platform query descriptors");
-        System.out.println("PASS ten official rawQuery/factory signatures: WCDB Object[] vs platform String[], cancellation types, wrong-array/owner refusal, both install orders x20 per signature");
+        System.out.println("PASS native T7 SQL retained through ten official rawQuery/factory signatures: selection identity, both install orders x20, independent SNS/pinned close, WCDB Object[] vs platform String[], cancellation types and wrong-array/owner refusal");
     }
     private static void failures()throws Throwable {
         for(boolean query:new boolean[]{false,true}) {

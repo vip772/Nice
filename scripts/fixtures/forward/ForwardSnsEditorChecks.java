@@ -8,7 +8,9 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.host.forward.*;
 import com.tencent.mm.plugin.sns.ui.SnsUploadUI;
 import com.tencent.mm.plugin.sns.ui.SnsUploadUI$10;
+import com.sun.net.httpserver.HttpServer;
 import java.lang.reflect.*;
+import java.net.InetSocketAddress;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -112,6 +114,63 @@ public final class ForwardSnsEditorChecks {
         }
         System.out.println("PASS 3180 jp4 g/i vs int n/string q, unsigned SNS ID to getLocalid and native image enqueue result");
     }
+    static void missingVfsImageFallback()throws Exception {
+        var requests=new AtomicInteger();
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        server.createContext("/image",exchange->{
+            byte[] bytes=new byte[]{(byte)0xff,(byte)0xd8,1,2};requests.incrementAndGet();
+            try{exchange.sendResponseHeaders(200,bytes.length);exchange.getResponseBody().write(bytes);}
+            finally{exchange.close();}
+        });
+        server.start();
+        try {
+            for(int mode=0;mode<5;mode++)try(var s=new Session(false)) {
+                s.enable();s.healthy();
+                var resolver=new SnsForwardContentResolver(s.host,logger(s));s.context.own(resolver);
+                var raw=new pc5.jp4();raw.d="fallback-"+mode;raw.e=2;
+                String source="vfs://sns/"+raw.d+"/big_"+raw.d;
+                com.tencent.mm.vfs.z6.missingPath=null;com.tencent.mm.vfs.z6.notDirectoryPath=null;
+                com.tencent.mm.vfs.z6.accessDeniedPath=null;com.tencent.mm.vfs.z6.ioFailurePath=null;
+                com.tencent.mm.vfs.z6.readFailurePath=null;com.tencent.mm.vfs.z6.lastFailure=null;
+                switch(mode) {
+                    case 0 -> com.tencent.mm.vfs.z6.missingPath=source;
+                    case 1 -> com.tencent.mm.vfs.z6.notDirectoryPath=source;
+                    case 2 -> com.tencent.mm.vfs.z6.accessDeniedPath=source;
+                    case 3 -> com.tencent.mm.vfs.z6.ioFailurePath=source;
+                    case 4 -> com.tencent.mm.vfs.z6.readFailurePath=source;
+                }
+                String url="http://127.0.0.1:"+server.getAddress().getPort()+"/image";
+                var media=new SnsForwardMedia(raw.d,2,url,"",raw,null);
+                var snapshot=new SnsForwardSnapshot("post-"+mode,"caption",1,List.of(media));
+                var task=new FutureTask<PreparedSnsForward>(()->resolver.prepare(snapshot,new AtomicBoolean()));
+                new Thread(task,"forward-vfs-fallback-test").start();
+                var prepared=task.get(8,TimeUnit.SECONDS);
+                check(prepared.getImages().size()==1,"Local VFS miss still prepares one image, mode="+mode);
+                String path=prepared.getImages().get(0);
+                check(new java.io.File(path).isFile()&&Files.size(Path.of(path))>0,"Loopback HTTP bytes materialized, mode="+mode);
+                check(requests.get()==mode+1,"HTTP fallback used exactly once, mode="+mode);
+                if(mode<2) check(s.errors.isEmpty(),"ENOENT/ENOTDIR cache miss is not logged as an error");
+                else check(s.errors.size()==1&&s.errors.get(0)==com.tencent.mm.vfs.z6.lastFailure,
+                    "EACCES/ordinary I/O keep the original throwable in the existing logger");
+                if(mode==2) check(com.tencent.mm.vfs.z6.lastFailure instanceof java.io.FileNotFoundException&&
+                    com.tencent.mm.vfs.z6.lastFailure.getCause() instanceof android.system.ErrnoException&&
+                    ((android.system.ErrnoException)com.tencent.mm.vfs.z6.lastFailure.getCause()).errno==android.system.OsConstants.EACCES,
+                    "Permission-denied FileNotFoundException remains reportable");
+                if(mode==3) check(com.tencent.mm.vfs.z6.lastFailure instanceof java.io.IOException&&
+                    !(com.tencent.mm.vfs.z6.lastFailure instanceof java.io.FileNotFoundException),"Ordinary I/O is not swallowed");
+                if(mode==4) check(com.tencent.mm.vfs.z6.lastFailure instanceof java.io.FileNotFoundException&&
+                    com.tencent.mm.vfs.z6.lastFailure.getCause() instanceof android.system.ErrnoException&&
+                    ((android.system.ErrnoException)com.tencent.mm.vfs.z6.lastFailure.getCause()).errno==android.system.OsConstants.ENOENT,
+                    "ENOENT from an already-open stream remains reportable");
+                s.host.getDisk().discard(path);s.await();s.errors.clear();
+            }
+        } finally {
+            com.tencent.mm.vfs.z6.missingPath=null;com.tencent.mm.vfs.z6.notDirectoryPath=null;
+            com.tencent.mm.vfs.z6.accessDeniedPath=null;com.tencent.mm.vfs.z6.ioFailurePath=null;
+            com.tencent.mm.vfs.z6.readFailurePath=null;com.tencent.mm.vfs.z6.lastFailure=null;server.stop(0);
+        }
+        System.out.println("PASS SNS image local VFS ENOENT/ENOTDIR fallback to loopback HTTP without error logging; EACCES, ordinary IOException and an already-open stream's ENOENT preserve logger throwable identity");
+    }
     static void videoAndRefreshFailure()throws Throwable {
         for(boolean fail:new boolean[]{false,true})try(var s=new Session(false)) {
             s.enable();s.healthy();var resolver=new SnsForwardContentResolver(s.host,logger(s));s.context.own(resolver);var editor=editor(s,resolver);
@@ -134,5 +193,5 @@ public final class ForwardSnsEditorChecks {
         }finally{reset();android.media.MediaMetadataRetriever.duration=null;}
         System.out.println("PASS video opens before local VFS wait, j7.p fallback and snsLocalId, same-page sight+thumb, partial native reset retains files until Activity destruction");
     }
-    public static void main(String[] args)throws Throwable {exactFieldsAndLocalId();immediateAndRefresh();cancelAndLate();videoAndRefreshFailure();}
+    public static void main(String[] args)throws Throwable {exactFieldsAndLocalId();immediateAndRefresh();cancelAndLate();missingVfsImageFallback();videoAndRefreshFailure();}
 }
