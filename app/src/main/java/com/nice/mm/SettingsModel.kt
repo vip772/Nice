@@ -325,11 +325,6 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         val receiver = host ?: return false
         return try { receiver.send(24, data); true } catch (_: RuntimeException) { false }
     }
-    fun requestGroupLeaveFavorites(data: Bundle): Boolean {
-        if (cleared) return false
-        val receiver = host ?: return false
-        return try { receiver.send(25, data); true } catch (_: RuntimeException) { false }
-    }
     fun preparePaymentContacts() { contactDirectory.prepare() }
     fun detachHost() { cancelPluginRequest(); host = null; clearPaymentContacts(); clearNotificationContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
     private val main = Handler(Looper.getMainLooper())
@@ -673,20 +668,6 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             val extension = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
                 ?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9]{1,10}")) } ?: "bin"
             reference = com.nice.mm.runtime.config.PaymentMediaStore(app).importDocument(app, uri, extension)
-        }
-    }
-    /** Imports a field replacement against the latest attachment graph on the settings worker. */
-    fun importGroupLeaveMedia(
-        uris: List<Uri>,
-        mode: Int,
-        project: (Map<String, Any>) -> Map<String, Any> = { it },
-        save: (List<String>) -> Unit,
-    ) {
-        var references = emptyList<String>()
-        operate("媒体已选择", status = false, completed = { save(references) }) {
-            val app = getApplication<Application>()
-            references = com.nice.mm.runtime.config.GroupLeaveMonitorMedia.importDocuments(
-                app, uris, mode, project(store.read()))
         }
     }
     fun selectPaymentRingtone(uri: Uri?, custom: Boolean) = operate("铃声已保存", status = false) {

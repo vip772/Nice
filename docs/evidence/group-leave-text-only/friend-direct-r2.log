@@ -1,0 +1,6 @@
+PASS compile-kotlin; log=/tmp/nice-group-text-only-friend-r2/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-group-text-only-friend-r2/compile-java.log
+PASS compile-platform; log=/tmp/nice-group-text-only-friend-r2/compile-platform.log
+PASS compile-tests; log=/tmp/nice-group-text-only-friend-r2/compile-tests.log
+PASS runtime; log=/tmp/nice-group-text-only-friend-r2/runtime.log
+PASS actual friend-direct/statistics owners, touch, paging and cleanup; JVM boundaries only

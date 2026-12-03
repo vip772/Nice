@@ -1,0 +1,1 @@
+PASS 46 real codec/JSON migration checks: disk and backup, preserved text/cards/bindings/flags, idempotent nonmutating cleanup, malformed/unknown/type/duplicate/512-513 bounds and retained budget headroom

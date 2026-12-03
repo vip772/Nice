@@ -1,0 +1,16 @@
+PASS default-off/friend-alone, exact label target, no new hooks, real cache rejection, five-row Nice list, background avatar misses and private navigation
+PASS actual roster reply target, recycled placeholder/current recipient, stale/closed gates and ordinary navigation separation
+PASS20 actual reply UI cycles: native emoji/album two-button contract, callback insertion/deletion, Unicode bounds, adaptive wrap-height slot shrink, picker/busy gating, failure retention and native close debt/retry
+PASS native Album exact host list dispatch, foreign slot/listener preservation, per-request code/nonce isolation, first-result wins, mixed decode rejection, queue retry and closed cleanup-only debt
+PASS production Sender.prepare/discard: 70 real copy/delete cycles; exactly-64 admission, 65th refusal, descriptor closure, and capacity reopens after cleanup
+PASS runtime host-first/new-tool/late-result/new-operation/account isolation and zero automatic send
+PASS actual reply Runtime: selected callback queued before-resume vs received after-resume; gated prepare disables editor/send; text failure retains draft/media; image validation retry deduplicates accepted text; checked video mismatch refuses without deleting native row; matching filename/recipient/messageId success retry; only reply closes; roster remains
+PASS20 touch cycles: ordinary tap, radial slop, bounds, cancel, additional pointer and outside target
+PASS80 actual installer cycles: both enable orders, both independent close orders, 20 repetitions each
+PASS actual unexited-worker debt, blocked reenable, late result, switched group, account change and paused stale click isolation
+PASS unavailable count/null page distinction, native dismiss debt/retry and partial lifecycle registration rollback
+PASS recycled scrolling beyond five rows, 3-page/8-image bounds, shrinking/failed page, avatar revisit, stale result and failed cleanup ownership
+PASS cancelled/offscreen avatar retry while true null failure remains suppressed
+PASS multiwindow source selection follows resumed decor regardless of publish order
+PASS160 actual friend/statistics/integrated-or-separated-header cycles: both activation/close orders, 20 repeats and translated label layouts
+PASS friend-direct runtime: 12380 assertions; 240 actual coexistence cycles; Android/3180 doubles, not ART/R8/pixels/performance

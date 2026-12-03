@@ -1,0 +1,22 @@
+PASS compile-kotlin; log=/tmp/nice-group-text-only-friend/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-group-text-only-friend/compile-java.log
+/tmp/nice-group-text-only-friend/platform/sources/android/graphics/drawable/Drawable.java:10: error: method getBounds() is already defined in class Drawable
+ public android.graphics.Rect getBounds(){return bounds;}
+                              ^
+/tmp/nice-group-text-only-friend/platform/sources/android/graphics/drawable/Drawable.java:11: error: method invalidateSelf() is already defined in class Drawable
+ public void invalidateSelf(){if(callback!=null)callback.invalidateDrawable(this);}
+             ^
+/tmp/nice-group-text-only-friend/platform/sources/android/graphics/drawable/Drawable.java:16: error: method setAlpha(int) is already defined in class Drawable
+ public int getAlpha(){return alpha;}public void setAlpha(int a){alpha=a;}
+                                                 ^
+/tmp/nice-group-text-only-friend/platform/sources/android/graphics/drawable/Drawable.java:21: error: method setColorFilter(ColorFilter) is already defined in class Drawable
+ public android.graphics.ColorFilter getColorFilter(){return filter;}public void setColorFilter(android.graphics.ColorFilter v){filter=v;}
+                                                                                 ^
+/tmp/nice-group-text-only-friend/platform/sources/android/graphics/drawable/Drawable.java:7: error: cannot find symbol
+private final android.graphics.Rect bounds=new android.graphics.Rect();public android.graphics.Rect getBounds(){return bounds;}public void setBounds(int a,int b,int c,int d){bounds.set(a,b,c,d);}public void draw(android.graphics.Canvas canvas){}public int getIntrinsicWidth(){return 0;}public int getIntrinsicHeight(){return 0;}
+                                                                                                                                                                                    ^
+  symbol:   method set(int,int,int,int)
+  location: variable bounds of type Rect
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+5 errors

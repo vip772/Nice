@@ -9,9 +9,7 @@ public final class GroupLeaveMonitorSettings {
     public static final String ID = "group_leave_monitor";
     public static final String TITLE = "进退群监控";
     public static final String ROUTE = "group-leave-monitor";
-    public static final long STATE_BYTES = 38L * 1024 * 1024;
-    public static final int MAX_MEDIA_ATTACHMENTS = 64;
-    public static final long MAX_MEDIA_TOTAL_BYTES = 256L * 1024 * 1024;
+    public static final long STATE_BYTES = 38L * 1024 * 1024 - 128L * 1024;
 
     /** Bounded feature-owned state allocations; not a process-RAM measurement. */
     public static final int MAX_MEMBERS_PER_SNAPSHOT = 5000;
@@ -23,7 +21,6 @@ public final class GroupLeaveMonitorSettings {
     public static final long NOTICE_STATE_BYTES = 384L * 1024;
     public static final long REPLY_CHAIN_STATE_BYTES = 512L * 1024;
     public static final long REPLY_CONFIGURATION_BYTES = 16L * 1024 * 1024;
-    public static final long FAVORITE_STATE_BYTES = 128L * 1024;
     public static final long FRAMEWORK_CONFIGURATION_BYTES = 4L * 1024 * 1024;
     public static final long COORDINATOR_QUEUE_BYTES = 256L * 1024;
     /** Lifetime reservation for serialized provider/config parsing plus a concurrent reply worker. */
@@ -34,7 +31,7 @@ public final class GroupLeaveMonitorSettings {
             + com.nice.mm.core.realtail.GroupRealNameTailStore.MAX_SERIALIZED_BYTES;
     public static final long STATE_HEADROOM_BYTES = STATE_BYTES - MEMBERSHIP_SNAPSHOT_BYTES - NOTICE_STATE_BYTES
             - REPLY_CHAIN_STATE_BYTES - COORDINATOR_QUEUE_BYTES - WORKSPACE_BYTES - ADAPTER_STATE_BYTES
-            - REAL_TAIL_READ_BYTES - REPLY_CONFIGURATION_BYTES - FAVORITE_STATE_BYTES;
+            - REAL_TAIL_READ_BYTES - REPLY_CONFIGURATION_BYTES;
 
     public static final String DEFAULT_JOIN_TEXT = String.join(String.valueOf((char) 10),
             "[AtWx=%userWxid%]", "欢迎进群", "时间：%time%", "群昵称：%groupName%",
@@ -72,30 +69,6 @@ public final class GroupLeaveMonitorSettings {
     public static final SettingKey<String> JOIN_CARD_DESC = text("join_card_desc", "ID：%userWxid%\n名片：%groupNickname%\n时间：%time%", 8192);
     public static final SettingKey<String> LEFT_CARD_TITLE = text("left_card_title", "离群：%userName%", 4096);
     public static final SettingKey<String> LEFT_CARD_DESC = text("left_card_desc", "ID：%userWxid%\n名片：%groupNickname%\n时间：%time%", 8192);
-    public static final SettingKey<String> MEDIA_ORDER = text("media_order", "none", 16);
-    public static final SettingKey<String> MEDIA_SEQUENCE = text("media_sequence", "image,voice,emoji,video,file,favorite", 1024);
-
-    public static final SettingKey<String> JOIN_IMAGES = text("join_images", "", 65536);
-    public static final SettingKey<String> LEFT_IMAGES = text("left_images", "", 65536);
-    public static final SettingKey<String> JOIN_VOICES = text("join_voices", "", 65536);
-    public static final SettingKey<String> LEFT_VOICES = text("left_voices", "", 65536);
-    public static final SettingKey<String> JOIN_EMOJIS = text("join_emojis", "", 65536);
-    public static final SettingKey<String> LEFT_EMOJIS = text("left_emojis", "", 65536);
-    public static final SettingKey<String> JOIN_VIDEOS = text("join_videos", "", 65536);
-    public static final SettingKey<String> LEFT_VIDEOS = text("left_videos", "", 65536);
-    public static final SettingKey<String> JOIN_FILES = text("join_files", "", 65536);
-    public static final SettingKey<String> LEFT_FILES = text("left_files", "", 65536);
-    public static final SettingKey<String> JOIN_FAVORITES = text("join_favorites", "", 65536);
-    public static final SettingKey<String> LEFT_FAVORITES = text("left_favorites", "", 65536);
-
-    public static final SettingKey<Integer> PROMPT_DELAY_MS = integer("prompt_delay_ms", 0, 0, 600000);
-    public static final SettingKey<Integer> IMAGE_DELAY_MS = integer("image_delay_ms", 100, 0, 600000);
-    public static final SettingKey<Integer> VOICE_DELAY_MS = integer("voice_delay_ms", 100, 0, 600000);
-    public static final SettingKey<Integer> EMOJI_DELAY_MS = integer("emoji_delay_ms", 100, 0, 600000);
-    public static final SettingKey<Integer> VIDEO_DELAY_MS = integer("video_delay_ms", 100, 0, 600000);
-    public static final SettingKey<Integer> FILE_DELAY_MS = integer("file_delay_ms", 100, 0, 600000);
-    public static final SettingKey<Integer> FAVORITE_DELAY_MS = integer("favorite_delay_ms", 100, 0, 600000);
-
     /** JSON for per-group overrides; it replaces the source's unbounded dynamic preference keys. */
     public static final SettingKey<String> GROUP_OVERRIDES = text("group_overrides", "{}", 262144);
     public static final SettingKey<String> REPLY_TEMPLATES = text("reply_templates", "[]", 262144);
@@ -108,10 +81,6 @@ public final class GroupLeaveMonitorSettings {
             JOIN_REPLY_ENABLE, LEFT_REPLY_ENABLE, JOIN_DISABLED_GROUPS, LEFT_DISABLED_GROUPS,
             DELAY_SECONDS, PROMPT_TYPE, BOTH_ORDER, JOIN_TEXT, LEFT_TEXT,
             JOIN_CARD_TITLE, JOIN_CARD_DESC, LEFT_CARD_TITLE, LEFT_CARD_DESC,
-            MEDIA_ORDER, MEDIA_SEQUENCE, JOIN_IMAGES, LEFT_IMAGES, JOIN_VOICES, LEFT_VOICES,
-            JOIN_EMOJIS, LEFT_EMOJIS, JOIN_VIDEOS, LEFT_VIDEOS, JOIN_FILES, LEFT_FILES,
-            JOIN_FAVORITES, LEFT_FAVORITES, PROMPT_DELAY_MS, IMAGE_DELAY_MS, VOICE_DELAY_MS,
-            EMOJI_DELAY_MS, VIDEO_DELAY_MS, FILE_DELAY_MS, FAVORITE_DELAY_MS,
             GROUP_OVERRIDES, REPLY_TEMPLATES, REPLY_TEMPLATE_BINDINGS, COUNT_EPOCH, COUNT_RESET_ROOMS);
 
     private static boolean validResetRooms(String value) {

@@ -24,25 +24,6 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
     private static final com.nice.mm.core.lifecycle.ResourceBudget ACTIVE_DOWNLOADS = new com.nice.mm.core.lifecycle.ResourceBudget(4, 4, 8);
     private static final com.nice.mm.core.lifecycle.ResourceBudget VFS_COPIES = new com.nice.mm.core.lifecycle.ResourceBudget(2, 2, 8);
     private final java.util.Map<String, AutoCloseable> pending = new java.util.HashMap<>();
-    // Monitor capacity is independent of the existing payment/friend consumers, across generations.
-    private static final com.nice.mm.core.lifecycle.ResourceBudget MONITOR_DOWNLOADS =
-            new com.nice.mm.core.lifecycle.ResourceBudget(java.util.Map.of("group_leave_monitor", 32L));
-    private static final com.nice.mm.core.lifecycle.ResourceBudget MONITOR_ACTIVE_DOWNLOADS =
-            new com.nice.mm.core.lifecycle.ResourceBudget(java.util.Map.of("group_leave_monitor", 4L));
-    private static final com.nice.mm.core.lifecycle.ResourceBudget MONITOR_VFS_COPIES =
-            new com.nice.mm.core.lifecycle.ResourceBudget(java.util.Map.of("group_leave_monitor", 2L));
-    private final java.util.Map<String, MonitorPending> monitorPending = new java.util.HashMap<>();
-    private boolean monitorClosed;
-    private static final class MonitorPending {
-        final String key, recipient;
-        final long id, deadline;
-        final AutoCloseable permit;
-        boolean inFlight, terminal, pollAfterExit;
-        MonitorPending(String key, String recipient, long id, long deadline, AutoCloseable permit) {
-            this.key = key; this.recipient = recipient; this.id = id; this.deadline = deadline; this.permit = permit;
-        }
-    }
-    private boolean monitor() { return "group_leave_monitor".equals(owner.id()); }
     private final PaymentVoiceSender voices;
     public PaymentFavoriteSender(FeatureContext owner, Context context, long version, ClassLoader loader, PaymentDirectory accountDirectory) throws Exception {
         HostEnvironment.requireWorker();
@@ -87,13 +68,9 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
             for (AutoCloseable permit : pending.values()) try { permit.close(); } catch (Exception failure) { owner.report(failure); }
             pending.clear();
         }
-        synchronized (monitorPending) {
-            monitorClosed = true;
-            for (MonitorPending item : java.util.List.copyOf(monitorPending.values())) finishMonitor(item);
-        }
     }
     @Override public boolean cleanupComplete() {
-        synchronized (monitorPending) { return monitorPending.isEmpty(); }
+        synchronized (pending) { return pending.isEmpty(); }
     }
     public boolean send(String talker, String content) throws Exception {
         HostEnvironment.requireWorker();
@@ -115,7 +92,6 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
             if (!(entries instanceof java.util.List<?> list) || list.isEmpty()) return false;
             String path = resolveVoicePath(favorite, list.get(0));
             if (available(path)) return sendVoice(talker, path);
-            if (monitor()) return startMonitorDownload(talker, id);
             String key = talker + ":" + id;
             synchronized (pending) {
                 if (pending.containsKey(key)) return true;
@@ -157,105 +133,6 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
         HostReflection.invoke(send, null, application, talker, "", false, favorite, null);
         return true;
     }
-    /** One admitted monitor task per pending favorite; only its afterExit may schedule another. */
-    private boolean startMonitorDownload(String recipient, long id) throws Exception {
-        String key = recipient + ":" + id;
-        MonitorPending item;
-        synchronized (monitorPending) {
-            if (monitorPending.containsKey(key)) return true;
-            if (monitorClosed || !owner.isActive() || monitorPending.size() >= 32) return false;
-            item = new MonitorPending(key, recipient, id, android.os.SystemClock.elapsedRealtime() + 60000L,
-                    MONITOR_DOWNLOADS.reserve(owner.id(), 1));
-            monitorPending.put(key, item);
-        }
-        submitMonitor(item, () -> {
-            accountDirectory.verifyAccount();
-            // Reacquire on entry: a queued monitor task retains identities, never a host favorite graph.
-            Object current = HostReflection.invoke(service, null, serviceType);
-            Object database = HostReflection.invoke(storage, current);
-            Object favorite = HostReflection.invoke(get, database, id);
-            if (favorite == null || localId.getLong(favorite) != id) { finishMonitor(item); return; }
-            try (AutoCloseable active = MONITOR_ACTIVE_DOWNLOADS.reserve(owner.id(), 1)) {
-                if (!monitorCurrent(item)) { finishMonitor(item); return; }
-                HostReflection.invoke(download, null, favorite, true);
-            }
-            synchronized (monitorPending) { if (monitorCurrent(item)) item.pollAfterExit = true; }
-        });
-        return true;
-    }
-
-    private boolean monitorCurrent(MonitorPending item) {
-        synchronized (monitorPending) {
-            return !monitorClosed && !item.terminal && owner.isActive()
-                    && monitorPending.get(item.key) == item
-                    && android.os.SystemClock.elapsedRealtime() < item.deadline;
-        }
-    }
-
-    @FunctionalInterface private interface MonitorAction { void run() throws Exception; }
-
-    private void submitMonitor(MonitorPending item, MonitorAction action) {
-        synchronized (monitorPending) {
-            if (!monitorCurrent(item)) { finishMonitor(item); return; }
-            if (item.inFlight) throw new IllegalStateException("Group leave favorite task overlap");
-            item.inFlight = true;
-        }
-        try {
-            owner.submit(() -> {
-                try {
-                    if (!monitorCurrent(item)) { finishMonitor(item); return; }
-                    action.run();
-                } catch (Throwable failure) { finishMonitor(item); owner.report(failure); }
-            }, () -> monitorExited(item));
-        } catch (RuntimeException | Error failure) {
-            finishMonitor(item);
-            monitorExited(item);
-            throw failure;
-        }
-    }
-
-    private void monitorExited(MonitorPending item) {
-        boolean poll;
-        synchronized (monitorPending) {
-            item.inFlight = false;
-            if (!monitorCurrent(item)) item.terminal = true;
-            poll = !item.terminal && item.pollAfterExit;
-            item.pollAfterExit = false;
-            if (item.terminal) finishMonitor(item);
-        }
-        if (poll && !main.postDelayed(() -> {
-            try { submitMonitor(item, () -> pollMonitor(item)); }
-            catch (RuntimeException | Error failure) { owner.report(failure); }
-        }, 500L)) finishMonitor(item);
-    }
-
-    private void pollMonitor(MonitorPending item) throws Exception {
-        accountDirectory.verifyAccount();
-        Object current = HostReflection.invoke(service, null, serviceType);
-        Object db = HostReflection.invoke(storage, current);
-        Object favorite = HostReflection.invoke(get, db, item.id);
-        if (favorite == null || localId.getLong(favorite) != item.id) { finishMonitor(item); return; }
-        Object protocol = proto.get(favorite);
-        Object entries = protocol == null ? null : data.get(protocol);
-        if (!(entries instanceof java.util.List<?> list) || list.isEmpty()) { finishMonitor(item); return; }
-        String path = resolveVoicePath(favorite, list.get(0));
-        if (available(path)) {
-            try {
-                if (monitorCurrent(item) && !sendVoice(item.recipient, path))
-                    owner.report(new IllegalStateException("Group leave favorite voice send failed"));
-            } finally { finishMonitor(item); }
-        } else synchronized (monitorPending) { if (monitorCurrent(item)) item.pollAfterExit = true; }
-    }
-
-    private void finishMonitor(MonitorPending item) {
-        synchronized (monitorPending) {
-            item.terminal = true;
-            item.pollAfterExit = false;
-            if (item.inFlight || !monitorPending.remove(item.key, item)) return;
-            try { item.permit.close(); } catch (Exception failure) { owner.reportCleanup(failure); }
-        }
-    }
-
     private void poll(String recipient, long id, String key, long deadline) {
         if (!owner.isActive() || android.os.SystemClock.elapsedRealtime() >= deadline) { releasePending(key); return; }
         if (!main.postDelayed(() -> {
@@ -351,7 +228,7 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
         if (!owner.isActive()) return false;
         accountDirectory.verifyAccount();
         if (new java.io.File(path).isFile()) return voices.send(recipient, path);
-        try (AutoCloseable copyPermit = (monitor() ? MONITOR_VFS_COPIES : VFS_COPIES).reserve(owner.id(), 1)) {
+        try (AutoCloseable copyPermit = VFS_COPIES.reserve(owner.id(), 1)) {
         if (!owner.isActive()) return false;
         java.io.File temporary = java.io.File.createTempFile("nice_favorite_voice_", ".silk", application.getCacheDir());
         try {

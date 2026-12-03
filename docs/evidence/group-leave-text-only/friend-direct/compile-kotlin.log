@@ -1,0 +1,51 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:944:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:639:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:642:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2251:77: warning: unnecessary safe call on a non-null receiver of type 'FloatingChatHeader.TipsBarCardOutline'.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+                                                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2688:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Field'.
+        if (policyChanged) writeField(wrapper, field!!, hidden, setter)
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:137:25: warning: condition is always 'false'.
+        if (!neutral || nativeColor == null) return
+                        ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplyDialog.kt:168:63: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            layout.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplySender.kt:169:39: warning: condition is always 'false'.
+        if (!validTarget(targetId) || current == null || !isCurrent(current)) return false
+                                      ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplySender.kt:177:39: warning: condition is always 'false'.
+        if (!validTarget(targetId) || current == null || !isCurrent(current)) return false
+                                      ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplySender.kt:208:39: warning: condition is always 'false'.
+        if (!validTarget(targetId) || current == null || !isCurrent(current)) {
+                                      ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:152:58: warning: condition is always 'true'.
+            if (selecting && resumed === previousHost && previousHost != null &&
+                                                         ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:171:21: warning: unnecessary safe call on a non-null receiver of type 'FriendDirectRuntime.Reply'.
+            replying?.pickerAway = false
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:172:21: warning: unnecessary safe call on a non-null receiver of type 'FriendDirectRuntime.Reply'.
+            replying?.pickerReturning = false
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:173:21: warning: unnecessary safe call on a non-null receiver of type 'FriendDirectRuntime.Reply'.
+            replying?.ui?.show()
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:298:39: warning: the corresponding parameter in the supertype 'Callbacks' is named 'value'. This may cause problems when calling this function with named arguments.
+                    override fun text(valueText: String) { safely {
+                                      ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:305:43: warning: the corresponding parameter in the supertype 'Callbacks' is named 'value'. This may cause problems when calling this function with named arguments.
+                    override fun selected(selection: FriendDirectNativeEmoji.Selection) { safely {
+                                          ^^^^^^^^^

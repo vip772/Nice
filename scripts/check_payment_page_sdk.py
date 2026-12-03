@@ -1,10 +1,12 @@
 """SDK/Compose compiler check of real payment page and SettingsModel, without Gradle/APK."""
 from pathlib import Path
-import subprocess, tempfile, zipfile, re
+import subprocess, tempfile, zipfile, re, os, contextlib, json
 root=Path(__file__).resolve().parents[1]
 cache=Path('/root/.gradle/caches')
 libs=Path('/tmp/pl-kotlin-libs')
-with tempfile.TemporaryDirectory(prefix='nice-payment-page-') as tmp:
+destination=os.environ.get('NICE_SDK_OUTPUT')
+if destination: Path(destination).mkdir(parents=True, exist_ok=False)
+with (contextlib.nullcontext(destination) if destination else tempfile.TemporaryDirectory(prefix='nice-payment-page-')) as tmp:
  out=Path(tmp); deps=[]
  for group in ['androidx.lifecycle','androidx.annotation','androidx.savedstate','org.jetbrains.kotlinx','androidx.collection','org.jetbrains']:
   deps.extend((cache/'modules-2/files-2.1'/group).glob('*/*/*/*.jar'))
@@ -26,6 +28,7 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-page-') as tmp:
  kotlin=list((root/'runtime/src/main/java').rglob('*.kt'))
  app=[*list((root/'app/src/main/java').rglob('*.kt'))]
  app_java=[generated,*list((root/'app/src/main/java').rglob('*.java'))]
+ inputs={p: p.read_bytes() for p in java+kotlin+app+app_java if p != generated}
  plugin=list(cache.glob('modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.0/*/*.jar'))[0]
  compiler=['java','-Xmx768m','-cp',':'.join(map(str,libs.glob('*.jar'))),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17']
  # Runtime has no Compose dependency. Compile each real module in dependency order so the
@@ -38,4 +41,7 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-page-') as tmp:
  app_cp=':'.join(map(str,[ui,runtime,*deps]))
  subprocess.run([*compiler,'-Xplugin='+str(plugin),'-classpath',app_cp,'-d',str(ui),*map(str,app+app_java)],check=True)
  subprocess.run(['javac','--release','17','-cp',app_cp,'-d',str(ui),*map(str,app_java)],check=True)
+ changed=[str(p.relative_to(root)) for p, data in inputs.items() if not p.exists() or p.read_bytes()!=data]
+ if changed: raise RuntimeError('Compilation inputs changed: '+str(changed))
+ (out/'validation.json').write_text(json.dumps({'inputs':sorted(str(p.relative_to(root)) for p in inputs),'dependencies':list(map(str,deps)),'changed_inputs':changed,'boundary':'SDK/API102/Compose compilation only, no Android/R8 or device acceptance'},indent=2)+'\n')
 print('PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8')

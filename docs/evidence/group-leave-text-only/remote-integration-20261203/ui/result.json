@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "compiled": "/tmp/nice-group-merged-10a05cc-sdk",
+  "result": "PASS 49 current compiled UI helper checks: draft/save/back separation, complete template cloning, atomic deletion/bindings, other-group isolation, all source variables and cursor ranges; no Android layout/ART acceptance\n",
+  "boundary": "Production compiled helper behavior and UI source guards only; no Compose rendering or Android/ART acceptance."
+}

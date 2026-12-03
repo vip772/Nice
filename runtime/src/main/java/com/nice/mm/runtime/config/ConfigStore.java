@@ -132,7 +132,7 @@ public final class ConfigStore {
         if (context.getDatabasePath(PaymentAmountStore.NAME).exists()) {
             try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
                 byte[] bytes = amounts.readConfiguration();
-                if (bytes != null) return ConfigCodec.decode(SCHEMA, bytes, false);
+                if (bytes != null) return GroupLeaveMonitorConfig.migrate(ConfigCodec.decode(SCHEMA, bytes, false));
             }
         }
         if (!exists(file)) {
@@ -146,7 +146,7 @@ public final class ConfigStore {
             return SCHEMA.defaults();
         }
         try (InputStream input = file.openRead()) {
-            return ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false);
+            return GroupLeaveMonitorConfig.migrate(ConfigCodec.decode(SCHEMA, ConfigCodec.readBounded(input), false));
         }
     }
     /** Persist every real invitation, independently of reply lists and notice switches. */
@@ -239,11 +239,8 @@ public final class ConfigStore {
             if (key.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ID + "."))
                 selected.put(key, value);
         });
-        GroupLeaveMonitorMedia.validateConfiguration(selected);
-        PaymentMediaStore media = new PaymentMediaStore(context);
-        Map<String, File> attachments = media.referenced(selected);
-        for (var attachment : attachments.entrySet()) media.verify(attachment.getKey(), attachment.getValue());
-        GroupLeaveMonitorMedia.validateReferences(selected, attachments);
+        GroupLeaveMonitorConfig.validateConfiguration(selected);
+
     }
     private static boolean homeBarIconUpdated(Map<String, ?> updates) {
         for (var slot : com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS)
@@ -430,7 +427,6 @@ public final class ConfigStore {
         PaymentMediaStore.validateNotificationReferences(values, attachments);
         CustomAvatarMedia.validateReferences(values, attachments);
         HomeBarIconMedia.validateReferences(values, attachments);
-        GroupLeaveMonitorMedia.validateReferences(values, attachments);
         PaymentBackupArchive.write(SCHEMA, values, attachments, output);
     }
     android.os.ParcelFileDescriptor openPaymentMedia(String id) throws IOException {
@@ -577,7 +573,7 @@ public final class ConfigStore {
         }
     }
     private static void validatePaymentCollections(Map<String, ?> values) throws IOException {
-        GroupLeaveMonitorMedia.validateConfiguration(values);
+        GroupLeaveMonitorConfig.validateConfiguration(values);
         validatePinnedGroups(values);
         for (String name : List.of("hb_rule_templates_v1", "hb_rule_bindings_v1",
                 "hb_reply_items_v1", "hb_reply_group_items_v1", "transfer_rule_templates_v1",
@@ -688,14 +684,13 @@ public final class ConfigStore {
         BufferedInputStream buffered = new BufferedInputStream(input);
         buffered.mark(4); int first = buffered.read(); int second = buffered.read(); buffered.reset();
         if (first != 0x50 || second != 0x4b) {
-            var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(buffered), true);
+            var restored = GroupLeaveMonitorConfig.migrate(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.readBounded(buffered), true));
             PaymentMediaStore media = new PaymentMediaStore(context);
             var bubbleConfiguration = new HashMap<String, Object>();
             restored.forEach((key, value) -> {
                 if (key.startsWith("message_bubble.")
                         || key.startsWith(com.nice.mm.core.feature.CustomNotificationSettings.ID + ".")
                         || key.equals(com.nice.mm.core.feature.CustomFriendAvatarSettings.ENTRIES.id())
-                        || key.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ID + ".")
                          || isHomeBarIconKey(key))
                     bubbleConfiguration.put(key, value);
             });
@@ -706,7 +701,6 @@ public final class ConfigStore {
                 PaymentMediaStore.validateNotificationReferences(restored, bubbleAttachments);
                 CustomAvatarMedia.validateReferences(restored, bubbleAttachments);
                 HomeBarIconMedia.validateReferences(restored, bubbleAttachments);
-                GroupLeaveMonitorMedia.validateReferences(restored, bubbleAttachments);
                 replaceConfiguration(restored);
             }
             return;
@@ -726,7 +720,6 @@ public final class ConfigStore {
             PaymentMediaStore.validateNotificationReferences(restored.configuration(), restored.attachments());
             CustomAvatarMedia.validateReferences(restored.configuration(), restored.attachments());
             HomeBarIconMedia.validateReferences(restored.configuration(), restored.attachments());
-            GroupLeaveMonitorMedia.validateReferences(restored.configuration(), restored.attachments());
             synchronized (PaymentMediaStore.LOCK) {
                 List<String> published = new ArrayList<>();
                 try {

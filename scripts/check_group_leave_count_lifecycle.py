@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(prefix="nice-group-count-lifecycle-") as temp:
     fixture_out = work / "fixture"
     core_out.mkdir()
     fixture_out.mkdir()
-    sdk_jars = list(SDK.glob("*.jar"))
+    sdk_jars = [Path("/tmp/join-json-20240303.jar"), *list(SDK.glob("*.jar"))]
     deps = ":".join(map(str, [ANDROID, SDK, API102, KOTLIN, DEXMAKER, *sdk_jars]))
     core_sources = sorted((ROOT / "core/src/main/java").rglob("*.java"))
     subprocess.run(
@@ -37,15 +37,16 @@ with tempfile.TemporaryDirectory(prefix="nice-group-count-lifecycle-") as temp:
         ROOT / "runtime/src/main/java/com/nice/mm/runtime/config/GroupLeaveInviteCountStore.java",
         ROOT / "runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java",
         ROOT / "runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java",
+        ROOT / "runtime/src/main/java/com/nice/mm/runtime/config/GroupLeaveMonitorConfig.java",
     ]
     fixture_sources = sorted(FIXTURE.rglob("*.java"))
-    cp = ":".join(map(str, [fixture_out, core_out, ANDROID, SDK, API102, KOTLIN, DEXMAKER, *sdk_jars]))
+    cp = ":".join(map(str, [fixture_out, core_out, *sdk_jars, ANDROID, SDK, API102, KOTLIN, DEXMAKER]))
     subprocess.run(
         ["javac", "--release", "17", "-sourcepath", "", "-cp", cp, "-d", str(fixture_out),
          *map(str, fixture_sources), *map(str, production)],
         cwd=ROOT, check=True,
     )
-    runtime_cp = ":".join(map(str, [fixture_out, core_out, ANDROID, SDK, API102, KOTLIN, DEXMAKER, *sdk_jars]))
+    runtime_cp = ":".join(map(str, [fixture_out, core_out, *sdk_jars, ANDROID, SDK, API102, KOTLIN, DEXMAKER]))
     subprocess.run(
         ["java", "-Xmx384m", f"-Dnice.sqlite.worker={FIXTURE / 'sqlite_worker.py'}",
          "-cp", runtime_cp, "com.nice.mm.runtime.config.GroupLeaveCountLifecycleChecks"],

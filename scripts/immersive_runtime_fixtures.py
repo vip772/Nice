@@ -25,7 +25,7 @@ public class BitmapFactory {
     f['android/graphics/RectF.java']='''package android.graphics;public class RectF {public float left,top,right,bottom;
  public RectF(){}public RectF(float a,float b,float c,float d){set(a,b,c,d);}public boolean isEmpty(){return right<=left||bottom<=top;}public void set(float a,float b,float c,float d){left=a;top=b;right=c;bottom=d;}}
 '''
-    f['android/graphics/Rect.java']='''package android.graphics;public class Rect {public int left,top,right,bottom;public Rect(){}public Rect(int a,int b,int c,int d){left=a;top=b;right=c;bottom=d;}public int width(){return right-left;}public int height(){return bottom-top;}}
+    f['android/graphics/Rect.java']='''package android.graphics;public class Rect {public int left,top,right,bottom;public Rect(){}public Rect(int a,int b,int c,int d){set(a,b,c,d);}public void set(int a,int b,int c,int d){left=a;top=b;right=c;bottom=d;}public int width(){return right-left;}public int height(){return bottom-top;}}
 '''
     f['android/graphics/Paint.java']='''package android.graphics;public class Paint {public static final int ANTI_ALIAS_FLAG=1,FILTER_BITMAP_FLAG=2,DITHER_FLAG=4;private int alpha;
  public Paint(){}public Paint(int flags){}public void setAlpha(int value){alpha=value;}public int getAlpha(){return alpha;}}
@@ -33,9 +33,13 @@ public class BitmapFactory {
     add('android/graphics/drawable/Drawable.java','''
  public interface Callback {}
  private Callback callback;public Callback getCallback(){return callback;}public void setCallback(Callback value){callback=value;}
- public android.graphics.Rect getBounds(){return new android.graphics.Rect();}
- public void invalidateSelf(){}
 ''')
+    # Earlier icon fixtures already own the bounds/invalidator declarations.
+    # Only supply the missing API; never shadow their existing stateful bounds.
+    if ' getBounds()' not in f['android/graphics/drawable/Drawable.java']:
+        add('android/graphics/drawable/Drawable.java', 'public android.graphics.Rect getBounds(){return new android.graphics.Rect();}')
+    if ' invalidateSelf()' not in f['android/graphics/drawable/Drawable.java']:
+        add('android/graphics/drawable/Drawable.java', 'public void invalidateSelf(){}')
     add('android/view/View.java','''
  private android.content.res.ColorStateList backgroundTintList;private android.graphics.PorterDuff.Mode backgroundTintMode;
  public android.content.res.ColorStateList getBackgroundTintList(){return backgroundTintList;}

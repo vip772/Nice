@@ -1,0 +1,14 @@
+Exception in thread "main" java.io.IOException: Invalid reply text field
+	at com.nice.mm.runtime.config.GroupLeaveMonitorConfig.validateField(GroupLeaveMonitorConfig.java:159)
+	at com.nice.mm.runtime.config.GroupLeaveMonitorConfig.validateOverride(GroupLeaveMonitorConfig.java:112)
+	at com.nice.mm.runtime.config.GroupLeaveMonitorConfig.validateOverrides(GroupLeaveMonitorConfig.java:103)
+	at com.nice.mm.runtime.config.GroupLeaveMonitorConfig.validateConfiguration(GroupLeaveMonitorConfig.java:31)
+	at ReplyChecks.graph(ReplyChecks.java:99)
+	at ReplyChecks.main(ReplyChecks.java:112)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_group_leave_reply_runtime.py", line 215, in <module>
+    run = subprocess.run(['java', '-cp', temp + ':' + str(json_jar), main],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-group-reply-jvm-6w5t13s2:/tmp/join-json-20240303.jar', 'ReplyChecks']' returned non-zero exit status 1.

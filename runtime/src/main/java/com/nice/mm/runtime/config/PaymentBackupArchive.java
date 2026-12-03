@@ -9,18 +9,15 @@ import java.util.zip.*;
 /** Bounded archive transport. Validation finishes before callers publish restored configuration. */
 public final class PaymentBackupArchive {
     public static final int MAX_ATTACHMENTS = 64 + 14 + com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_AVATARS
-            + com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.size()
-            + com.nice.mm.core.feature.GroupLeaveMonitorSettings.MAX_MEDIA_ATTACHMENTS;
+            + com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.size();
     public static final long MAX_ATTACHMENT_BYTES = 100L * 1024 * 1024;
     // Preserve original 64/256MiB, 14*32MiB bubbles, and 128*5MiB avatars;
-    // add four independently owned home-bar PNG slots (4MiB max) and 64 group-monitor inputs
-    // (256MiB aggregate). These are streamed disk limits, not runtime heap.
+    // add four independently owned home-bar PNG slots (4MiB max). These are streamed disk limits.
     public static final long MAX_TOTAL_BYTES = (256L + 14L * 32) * 1024 * 1024
             + com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_AVATARS
                     * com.nice.mm.core.feature.CustomFriendAvatarSettings.MAX_FILE_BYTES
             + com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.size()
-                    * com.nice.mm.core.feature.FloatingHomeBarSettings.MAX_ICON_BYTES
-            + com.nice.mm.core.feature.GroupLeaveMonitorSettings.MAX_MEDIA_TOTAL_BYTES;
+                    * com.nice.mm.core.feature.FloatingHomeBarSettings.MAX_ICON_BYTES;
     private PaymentBackupArchive() { }
     public record Restored(Map<String,Object> configuration, Map<String,File> attachments) { }
     public static void write(ConfigSchema schema, Map<String,?> configuration,
@@ -62,6 +59,8 @@ public final class PaymentBackupArchive {
         Map<String,File> attachments = new LinkedHashMap<>();
         long total = 0;
         Set<String> seen = new HashSet<>();
+        Set<String> retired = Set.of();
+        long readLimit = MAX_TOTAL_BYTES + 256L * 1024 * 1024;
         try (var zip = new ZipInputStream(new FilterInputStream(input) {
             @Override public void close() { }
         })) {
@@ -70,14 +69,17 @@ public final class PaymentBackupArchive {
                 String name = entry.getName();
                 if (entry.isDirectory() || !seen.add(name)) throw new IOException("Invalid archive entry");
                 if (name.equals("configuration.bin")) {
-                    configuration = ConfigCodec.decode(schema, ConfigCodec.readBounded(zip), true);
+                    byte[] bytes = ConfigCodec.readBounded(zip);
+                    var legacySchema = com.nice.mm.core.config.RetiredGroupLeaveSettings.archiveSchema(schema);
+                    retired = GroupLeaveMonitorConfig.retiredMediaReferences(ConfigCodec.decode(legacySchema, bytes, true));
+                    configuration = GroupLeaveMonitorConfig.migrate(ConfigCodec.decode(schema, bytes, true));
                 } else {
-                    if (!name.startsWith("media/") || attachments.size() >= MAX_ATTACHMENTS)
+                    if (!name.startsWith("media/") || attachments.size() >= MAX_ATTACHMENTS + 64)
                         throw new IOException("Unknown archive entry");
                     String id = name.substring(6); requireName(id);
                     File file = new File(staging, id);
                     try (var output = new FileOutputStream(file)) {
-                        total += copy(zip, output, Math.min(MAX_ATTACHMENT_BYTES, MAX_TOTAL_BYTES - total));
+                        total += copy(zip, output, Math.min(MAX_ATTACHMENT_BYTES, readLimit - total));
                         output.getFD().sync();
                     }
                     if (file.length() == 0) throw new IOException("Empty attachment");
@@ -87,6 +89,16 @@ public final class PaymentBackupArchive {
             }
         }
         if (configuration == null) throw new IOException("Missing configuration");
+        Set<String> retained = PaymentMediaStore.referenceIds(configuration);
+        for (String id : retired) {
+            if (retained.contains(id)) continue;
+            File obsolete = attachments.remove(id);
+            if (obsolete != null && !obsolete.delete()) throw new IOException("Retired attachment cleanup failed");
+        }
+        long retainedBytes = 0;
+        for (File file : attachments.values()) retainedBytes += file.length();
+        if (attachments.size() > MAX_ATTACHMENTS || retainedBytes > MAX_TOTAL_BYTES)
+            throw new IOException("Archive capacity");
         return new Restored(configuration, Map.copyOf(attachments));
     }
     private static void requireName(String name) throws IOException {

@@ -7,15 +7,7 @@ import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.runtime.host.HostEnvironment;
 import com.nice.mm.runtime.host.payment.PaymentComponentQueue;
-import com.nice.mm.runtime.host.payment.PaymentDirectory;
-import com.nice.mm.runtime.host.payment.PaymentEmojiSender;
-import com.nice.mm.runtime.host.payment.PaymentFavoriteSender;
-import com.nice.mm.runtime.host.payment.PaymentFileSender;
-import com.nice.mm.runtime.host.payment.PaymentImageSender;
-import com.nice.mm.runtime.host.payment.PaymentMediaFiles;
 import com.nice.mm.runtime.host.payment.PaymentTextSender;
-import com.nice.mm.runtime.host.payment.PaymentVideoSender;
-import com.nice.mm.runtime.host.payment.PaymentVoiceSender;
 import java.io.ByteArrayOutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -35,23 +27,19 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Automatic group join/leave replies. All host and file work runs on FeatureContext workers. */
+/** Automatic text/card membership replies, owned until every admitted worker actually exits. */
 public final class GroupLeaveReplyRuntime implements DeferredCleanup {
     private static final String PREFIX = "group_leave_monitor.";
     private static final int MAX_CHAINS = 64;
-    private static final int MAX_MEDIA_VALUES = 64;
-    private static final int MAX_MEDIA_SEQUENCE_TOKENS = 64;
     // 64 independent 8 KiB admissions. These are retained-state weights, not measured process RAM.
     private static final long MAX_CHAIN_WEIGHT = 8192;
     private static final long CHAIN_FIXED_WEIGHT = 1024;
-    private static final long FAVORITE_STATE_WEIGHT = GroupLeaveMonitorSettings.FAVORITE_STATE_BYTES;
     // Reserve a bounded construction envelope before JSON parsing. The value is an admission weight,
     // not a measurement of process RAM; after parsing the cache is reduced to the retained graph.
     private static final long CONFIGURATION_ENVELOPE_BYTES =
-            GroupLeaveMonitorSettings.REPLY_CONFIGURATION_BYTES + FAVORITE_STATE_WEIGHT;
+            GroupLeaveMonitorSettings.REPLY_CONFIGURATION_BYTES;
     private static final long CONFIGURATION_OVERFLOW_KEY = Long.MIN_VALUE;
     // Configuration is charged by its retained graph, independently from the 512 KiB chain pool.
     private static final int MAX_ID_CHARS = 512;
@@ -66,7 +54,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
     private static final String DEFAULT_LEFT_CARD_DESC = "ID：%userWxid%\n名片：%groupNickname%\n时间：%time%";
     private static final JSONObject EMPTY_OVERRIDE = new JSONObject();
     private static final Pattern AT_TOKEN = Pattern.compile("\\[AtWx=([^\\]]+)]");
-    private static final Pattern FAVORITE_ID = Pattern.compile("[0-9]+");
     private static final AtomicLong NEXT_CHAIN = new AtomicLong();
 
     /** Resolver result used by templates and profile cards. Text fields are already user-facing. */
@@ -99,21 +86,13 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
     private final Map<String, Template> templatesById;
     private final Map<String, String> bindingsByGroup;
     private final PaymentTextSender textSender;
-    private final PaymentImageSender imageSender;
-    private final PaymentVoiceSender voiceSender;
-    private final PaymentEmojiSender emojiSender;
-    private final PaymentFileSender fileSender;
-    private final PaymentVideoSender videoSender;
     private final GroupLeaveReplyCardSender cardSender;
     private final PaymentComponentQueue callbacks;
-    private final PaymentMediaFiles mediaFiles;
     private final BudgetCache<Long, Object> chains;
     private final Object lock = new Object();
     private final Set<Chain> activeChains = new HashSet<>();
     private volatile boolean closed;
     private boolean stateClosed;
-    private PaymentDirectory favoriteDirectory;
-    private volatile PaymentFavoriteSender favoriteSender;
 
     /** Capture reply scalars once and parse JSON once; discard the original JSON representations. */
     public GroupLeaveReplyRuntime(FeatureContext context, Context application, long version, ClassLoader loader,
@@ -147,7 +126,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         templatesById = new HashMap<>(parsedTemplates.size());
         for (Template template : parsedTemplates) templatesById.putIfAbsent(template.id, template);
         bindingsByGroup = parseBindings(configurationString(fullConfig, "reply_template_bindings", "[]"));
-        long configWeight = configurationWeight(fullConfig) + FAVORITE_STATE_WEIGHT;
+        long configWeight = configurationWeight(fullConfig);
         if (configWeight <= CONFIGURATION_ENVELOPE_BYTES) {
             chains.remove(0L);
             chains.put(0L, this, configWeight);
@@ -157,13 +136,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             chains.put(CONFIGURATION_OVERFLOW_KEY, this, configWeight - CONFIGURATION_ENVELOPE_BYTES);
         }
         callbacks = new PaymentComponentQueue(context);
-        mediaFiles = new PaymentMediaFiles(context, this.application);
         textSender = new PaymentTextSender(context, version, loader);
-        imageSender = new PaymentImageSender(context, this.application, version, loader);
-        voiceSender = new PaymentVoiceSender(context, this.application, version, loader);
-        emojiSender = new PaymentEmojiSender(context, version, loader);
-        fileSender = new PaymentFileSender(context, version, loader);
-        videoSender = new PaymentVideoSender(context, this.application, version, loader);
         cardSender = new GroupLeaveReplyCardSender(context, this.application, version, loader);
     }
 
@@ -273,7 +246,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
 
     private void runTask(Chain chain) {
         if (!chain.active()) { chain.finish(); return; }
-        ReplyTask task = nextTask(chain);
+        ReplyTask task = nextPromptTask(chain);
         if (task == null) { chain.finish(); return; }
         long delay = task.delayMs + (chain.completedStages == 0 ? 0L : 300L);
         Runnable send = () -> {
@@ -289,18 +262,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         chain.enqueue(delay, send);
     }
 
-    /** Computes only the next stage; chains never retain an unbounded list of per-media paths/tasks. */
-    private ReplyTask nextTask(Chain chain) {
-        String order = chain.settings.mediaOrder();
-        if ("before".equals(order)) {
-            ReplyTask media = nextMediaTask(chain);
-            if (media != null) return media;
-        }
-        ReplyTask prompt = nextPromptTask(chain);
-        if (prompt != null) return prompt;
-        return "after".equals(order) ? nextMediaTask(chain) : null;
-    }
-
     private ReplyTask nextPromptTask(Chain chain) {
         String promptType = chain.settings.promptType();
         if ("both".equals(promptType)) {
@@ -309,37 +270,14 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             boolean card = chain.settings.bothOrderCardFirst() ? index == 0 : index == 1;
             return card
                     ? new ReplyTask("card", 120L, () -> sendCard(chain))
-                    : new ReplyTask("text", chain.settings.delay("prompt_delay_ms", 0), () -> sendText(chain));
+                    : new ReplyTask("text", 0L, () -> sendText(chain));
         }
         if (chain.promptCursor != 0) return null;
         chain.promptCursor = 1;
-        long delay = chain.settings.delay("prompt_delay_ms", 0);
+        long delay = 0L;
         return "card".equals(promptType)
                 ? new ReplyTask("card", delay, () -> sendCard(chain))
                 : new ReplyTask("text", delay, () -> sendText(chain));
-    }
-
-    private ReplyTask nextMediaTask(Chain chain) {
-        if ("none".equals(chain.settings.mediaOrder())) return null;
-        String sequence = chain.settings.mediaSequence();
-        while (chain.mediaCursor <= sequence.length()) {
-            int start = chain.mediaCursor;
-            int comma = sequence.indexOf(',', start);
-            int end = comma < 0 ? sequence.length() : comma;
-            chain.mediaCursor = comma < 0 ? sequence.length() + 1 : comma + 1;
-            String type = sequence.substring(start, end).trim().toLowerCase(Locale.ROOT);
-            if (type.isEmpty() || !supportedMediaType(type)) continue;
-            if (chain.settings.mediaValues(type).isEmpty()) continue;
-            return new ReplyTask(type, chain.settings.mediaDelay(type), () -> sendMedia(chain, type));
-        }
-        return null;
-    }
-
-    private static boolean supportedMediaType(String type) {
-        return switch (type) {
-            case "image", "voice", "emoji", "video", "file", "favorite" -> true;
-            default -> false;
-        };
     }
 
     private void sendText(Chain chain) throws Exception {
@@ -412,38 +350,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             return value.isBlank() ? settingString(field, defaultValue) : value;
         }
         return settingString(field, defaultValue);
-    }
-
-    private void sendMedia(Chain chain, String type) throws Exception {
-        for (String value : chain.settings.mediaValues(type)) {
-            if (!chain.active()) return;
-            try {
-                String path = "favorite".equals(type) ? value : mediaFiles.resolve(value);
-                if (!chain.active()) return;
-                boolean accepted = switch (type) {
-                    case "image" -> imageSender.send(chain.groupId, path, chain::active);
-                    case "voice" -> voiceSender.send(chain.groupId, path);
-                    case "emoji" -> emojiSender.send(chain.groupId, path);
-                    case "video" -> videoSender.send(chain.groupId, path, chain::active,
-                            success -> { if (!success && context.isActive()) report(new IllegalStateException("Group leave video send failed")); });
-                    case "file" -> fileSender.send(chain.groupId, path);
-                    case "favorite" -> favoriteSender().send(chain.groupId, path);
-                    default -> false;
-                };
-                if (!accepted && context.isActive()) report(new IllegalStateException("Group leave " + type + " send was not accepted"));
-            } catch (Exception failure) {
-                if (context.isActive()) report(failure);
-            }
-        }
-    }
-
-    private synchronized PaymentFavoriteSender favoriteSender() throws Exception {
-        if (closed || !context.isActive()) throw new RejectedExecutionException("Group leave feature closed");
-        if (favoriteSender == null) {
-            favoriteDirectory = new PaymentDirectory(context);
-            favoriteSender = new PaymentFavoriteSender(context, application, version, loader, favoriteDirectory);
-        }
-        return favoriteSender;
     }
 
     private byte[] downloadThumbnail(String address, Chain chain) {
@@ -649,17 +555,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         return true;
     }
 
-    private static String validateMediaSequence(String value) {
-        if (value.length() > 1024 || value.indexOf('\u0000') >= 0)
-            throw new IllegalArgumentException("Invalid group leave media sequence");
-        int tokens = 1;
-        for (int i = 0; i < value.length(); i++) if (value.charAt(i) == ',') tokens++;
-        if (tokens > MAX_MEDIA_SEQUENCE_TOKENS)
-            throw new IllegalArgumentException("Group leave media sequence exceeds 64 tokens");
-        return value;
-    }
-
-    /** Retain no foreign settings or original JSON strings alongside the parsed reply graph. */
     private static Map<String, Object> replySettings(Map<String, Object> source) {
         Set<String> excluded = Set.of("enable", "leave_notice_text", "notice_scope", "notice_groups",
                 "wxid_color", "invite_detail_enable", "invite_notice_text", "count_epoch", "count_reset_rooms",
@@ -708,9 +603,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             for (int i = 0; i < array.length(); i++) bytes += graphWeight(array.opt(i), seen);
         } else if (value instanceof Template template) {
             bytes = 128L + graphWeight(template.raw, seen) + graphWeight(template.id, seen)
-                    + graphWeight(template.promptType, seen) + graphWeight(template.bothOrder, seen)
-                    + graphWeight(template.mediaMode, seen) + graphWeight(template.mediaOrder, seen)
-                    + graphWeight(template.delayMode, seen);
+                    + graphWeight(template.promptType, seen) + graphWeight(template.bothOrder, seen);
         } else bytes = 24L;
         return bytes;
     }
@@ -737,7 +630,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         final JSONObject group;
         final Template template;
         final long initialDelayMs;
-        final String mediaSequence;
         Settings(String groupId, String type) {
             this.groupId = groupId;
             this.type = type;
@@ -746,7 +638,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             String templateId = bindingsByGroup.get(groupId);
             template = templateId == null ? null : templatesById.get(templateId);
             initialDelayMs = clampDelay((long) settingInt("delay_seconds", 0) * 1000L);
-            mediaSequence = validateMediaSequence(resolveMediaSequence());
         }
         boolean enabled() {
             if (!settingBoolean("reply_enable", false) || !splitList(settingString("listen_groups", "")).contains(groupId)) return false;
@@ -765,92 +656,12 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
                 return "card_first".equals("both".equals(template.promptType) ? template.bothOrder : settingString("both_order", "text_first"));
             return "card_first".equals(first(group.optString("bothOrder", ""), settingString("both_order", "text_first")));
         }
-        String mediaOrder() {
-            if (template != null) {
-                if ("none".equals(template.mediaMode)) return "none";
-                return "custom".equals(template.mediaMode) ? normalizedMediaOrder(template.mediaOrder) : normalizedMediaOrder(settingString("media_order", "none"));
-            }
-            String mode = normalizedMediaMode(group.optString("mediaMode", "global"));
-            if ("none".equals(mode)) return "none";
-            return "custom".equals(mode) ? normalizedMediaOrder(group.optString("mediaOrder", settingString("media_order", "none")))
-                    : normalizedMediaOrder(settingString("media_order", "none"));
-        }
-        private String resolveMediaSequence() {
-            if (template != null && "custom".equals(template.mediaMode)) {
-                String value = template.string("mediaSequence", "image,voice,emoji,video,file,favorite");
-                if (!value.isBlank()) return value;
-            }
-            if (template == null && "custom".equals(normalizedMediaMode(group.optString("mediaMode", "global")))
-                    && group.has("mediaSequence")) return group.optString("mediaSequence", "");
-            return settingString("media_sequence", "image,voice,emoji,video,file,favorite");
-        }
-        String mediaSequence() { return mediaSequence; }
-        List<String> mediaValues(String mediaType) {
-            String prefix = "join".equals(type) ? "join_" : "left_";
-            String suffix = switch (mediaType) {
-                case "image" -> "images"; case "voice" -> "voices"; case "emoji" -> "emojis";
-                case "video" -> "videos"; case "file" -> "files"; default -> "favorites";
-            };
-            String field = prefix + suffix;
-            Object raw;
-            String nestedField = camel(field);
-            if (template != null && "custom".equals(template.mediaMode)) raw = template.raw.opt(nestedField);
-            else if (template == null && "custom".equals(normalizedMediaMode(group.optString("mediaMode", "global")))) raw = group.opt(nestedField);
-            else raw = settingString(field, "");
-            if (raw == null || raw == JSONObject.NULL) return List.of();
-            if ("favorite".equals(mediaType)) {
-                if (!(raw instanceof String text)) throw new IllegalArgumentException("Invalid group leave favorite list");
-                List<String> items = splitList(text);
-                if (items.size() > MAX_MEDIA_VALUES) throw new IllegalArgumentException("Group leave favorite capacity");
-                ArrayList<String> normalized = new ArrayList<>(items.size());
-                for (String item : items) {
-                    if (!FAVORITE_ID.matcher(item).matches()) throw new IllegalArgumentException("Invalid group leave favorite ID");
-                    try {
-                        long id = Long.parseLong(item);
-                        if (id <= 0L) throw new IllegalArgumentException("Invalid group leave favorite ID");
-                        normalized.add(Long.toString(id));
-                    } catch (NumberFormatException invalid) {
-                        throw new IllegalArgumentException("Invalid group leave favorite ID", invalid);
-                    }
-                }
-                return List.copyOf(normalized);
-            }
-            JSONArray array;
-            if (raw instanceof JSONArray json) array = json;
-            else if (raw instanceof String text && text.isBlank()) return List.of();
-            else if (raw instanceof String text) array = parseArray(text);
-            else throw new IllegalArgumentException("Invalid group leave media list");
-            if (array == null) throw new IllegalArgumentException("Invalid group leave media JSON");
-            if (array.length() > MAX_MEDIA_VALUES) throw new IllegalArgumentException("Group leave media capacity");
-            ArrayList<String> out = new ArrayList<>(array.length());
-            for (int i = 0; i < array.length(); i++) {
-                Object item = array.opt(i);
-                if (!(item instanceof String ref) || !ref.matches("nice-media:[a-f0-9]{64}(\\.[a-z0-9]{1,10})?"))
-                    throw new IllegalArgumentException("Invalid group leave media reference");
-                out.add(ref);
-            }
-            return List.copyOf(out);
-        }
-        long delay(String field, int fallback) {
-            int value;
-            if (template != null && "custom".equals(template.delayMode)) value = template.raw.optInt(camel(field), fallback);
-            else if (template == null && "custom".equals(group.optString("delayMode", "global"))) value = group.optInt(camel(field), settingInt(field, fallback));
-            else value = settingInt(field, fallback);
-            return clampDelay(value);
-        }
-        long mediaDelay(String mediaType) {
-            String field = switch (mediaType) {
-                case "image" -> "image_delay_ms"; case "voice" -> "voice_delay_ms"; case "emoji" -> "emoji_delay_ms";
-                case "video" -> "video_delay_ms"; case "file" -> "file_delay_ms"; default -> "favorite_delay_ms";
-            };
-            return delay(field, 100);
-        }
         String groupString(String field, String fallback) { return group.optString(camel(field), fallback); }
     }
 
     private static final class Template {
         final JSONObject raw;
-        final String id, promptType, bothOrder, mediaMode, mediaOrder, delayMode;
+        final String id, promptType, bothOrder;
         final boolean enabled, joinEnabled, leftEnabled;
         Template(JSONObject raw) {
             raw.remove("name"); // UI label is not used by replies.
@@ -858,9 +669,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             id = raw.optString("id", "");
             promptType = raw.optString("promptType", "text");
             bothOrder = raw.optString("bothOrder", "text_first");
-            mediaMode = normalizedMediaMode(raw.optString("mediaMode", "global"));
-            mediaOrder = raw.optString("mediaOrder", "none");
-            delayMode = "custom".equals(raw.optString("delayMode", "global")) ? "custom" : "global";
             enabled = raw.optBoolean("enabled", true);
             joinEnabled = raw.optBoolean("joinEnabled", true);
             leftEnabled = raw.optBoolean("leftEnabled", true);
@@ -912,9 +720,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         return Map.copyOf(result);
     }
 
-    private static JSONArray parseArray(String value) {
-        try { return new JSONArray(value); } catch (JSONException invalid) { return null; }
-    }
 
     private static List<String> splitList(String value) {
         if (value == null || value.isBlank()) return List.of();
@@ -928,12 +733,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
 
     private static String normalizedPrompt(String value) {
         return switch (value) { case "card", "both" -> value; default -> "text"; };
-    }
-    private static String normalizedMediaMode(String value) {
-        return switch (value) { case "custom", "none" -> value; default -> "global"; };
-    }
-    private static String normalizedMediaOrder(String value) {
-        return switch (value) { case "before", "after", "none" -> value; default -> "none"; };
     }
     private static String camel(String snake) {
         StringBuilder result = new StringBuilder(snake.length());
@@ -953,7 +752,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         final AtomicBoolean finished = new AtomicBoolean();
         Variables variables;
         String avatarUrl = "";
-        int promptCursor, mediaCursor, completedStages;
+        int promptCursor, completedStages;
         int workers, enteredCallbacks;
         Runnable continuation;
         long continuationDelay;
@@ -1048,9 +847,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
     }
 
     private void closeStateIfSettled() {
-        PaymentFavoriteSender favorite = favoriteSender;
-        if (closed && activeChains.isEmpty() && !stateClosed
-                && (favorite == null || favorite.cleanupComplete())) {
+        if (closed && activeChains.isEmpty() && !stateClosed) {
             if (chains != null) chains.close();
             stateClosed = true;
         }
@@ -1062,7 +859,6 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
             closed = true;
             pending = List.copyOf(activeChains);
         }
-        synchronized (this) { if (favoriteSender != null) favoriteSender.close(); }
         PaymentComponentQueue queue = callbacks;
         if (queue != null) queue.close();
         for (Chain chain : pending) chain.finish();

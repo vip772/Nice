@@ -112,7 +112,7 @@ internal fun GradientEditor(
 
 @Composable
 private fun GradientPreview(colors: List<Color>) {
-    Box(Modifier.fillMaxWidth().height(32.dp).background(Brush.horizontalGradient(colors), MaterialTheme.shapes.small))
+    Box(Modifier.fillMaxWidth().height(32.dp).background(Brush.horizontalGradient(if (colors.size == 1) colors + colors else colors), MaterialTheme.shapes.small))
 }
 
 /** All hues remain visible; gestures consume the palette drag, not the page scroll. */

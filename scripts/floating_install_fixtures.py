@@ -103,6 +103,11 @@ public class ColorDrawable extends Drawable {
   @Override public Drawable newDrawable(android.content.res.Resources r){return newDrawable();}
  };}
 }'''
+    # Replace inherited no-op setters with the stateful declarations below.
+    # Keep tint, callback and bounds ownership supplied by the preceding fixtures.
+    f['android/graphics/drawable/Drawable.java'] = f['android/graphics/drawable/Drawable.java'].replace(
+        'public void setAlpha(int a){}', '').replace(
+        'public void setColorFilter(android.graphics.ColorFilter f){}', '')
     add('android/graphics/drawable/Drawable.java', """
  public abstract static class ConstantState {public abstract Drawable newDrawable();public Drawable newDrawable(android.content.res.Resources r){return newDrawable();}}
  public ConstantState getConstantState(){return null;}

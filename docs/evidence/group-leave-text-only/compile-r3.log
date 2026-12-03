@@ -1,0 +1,698 @@
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarMenu.kt:200:44: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                if (!java.util.List::class.java.isAssignableFrom(field.type)) continue
+                                           ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarSurface.kt:25:50: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'ViewParent'.
+            if (parent != null) { names += parent!!.javaClass.name; parent = parent!!.parent }
+                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarSurface.kt:25:84: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'ViewParent'.
+            if (parent != null) { names += parent!!.javaClass.name; parent = parent!!.parent }
+                                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/CustomAvatarRuntime.kt:117:48: warning: 'static field EXTRA_SHORTCUT_ICON: String' is deprecated. Deprecated in Java.
+                        result.putExtra(Intent.EXTRA_SHORTCUT_ICON, it)
+                                               ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisSettingsDialog.kt:299:26: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+                    reply?.getBundle("settings")?.let(ConversationAnalysisRuntimeConfig::configure)
+                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisAiReportView.kt:375:20: warning: 'constructor(p0: CharSequence!, p1: TextPaint!, p2: Int, p3: Layout.Alignment!, p4: Float, p5: Float, p6: Boolean): StaticLayout' is deprecated. Deprecated in Java.
+            return StaticLayout(
+                   ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:464:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:470:13: warning: 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+            statusBarColor = status
+            ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:471:13: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            navigationBarColor = navigation
+            ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:473:40: warning: 'static field SYSTEM_UI_FLAG_LIGHT_STATUS_BAR: Int' is deprecated. Deprecated in Java.
+                val statusLight = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:474:44: warning: 'static field SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR: Int' is deprecated. Deprecated in Java.
+                val navigationLight = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:475:39: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+                var flags = decorView.systemUiVisibility and (statusLight or navigationLight).inv()
+                                      ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:478:27: warning: 'var systemUiVisibility: Int' is deprecated. Deprecated in Java.
+                decorView.systemUiVisibility = flags
+                          ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:108:57: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageRuntime.kt:209:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:944:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:639:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:642:30: warning: no cast needed.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2251:77: warning: unnecessary safe call on a non-null receiver of type 'FloatingChatHeader.TipsBarCardOutline'.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+                                                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2688:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Field'.
+        if (policyChanged) writeField(wrapper, field!!, hidden, setter)
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:137:25: warning: condition is always 'false'.
+        if (!neutral || nativeColor == null) return
+                        ^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt:42:31: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ChatLivePhotoMethods'.
+        val located = methods ?: return null
+                              ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt:54:45: warning: unnecessary safe call on a non-null receiver of type 'ForwardHost'.
+            ?: runCatching { host.database()?.nativeMessageById(snapshot.msgId) }
+                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/FavoriteMenuItemResolver.kt:52:53: warning: no cast needed.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:117:47: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.send(P.DISMISS, null)
+                                              ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:120:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                if (code == P.PAGE) data?.getParcelable<ResultReceiver>("dismiss")?.let { connection.remote = it }
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/ForwardUi.kt:129:37: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
+                                    ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:132:38: warning: elvis operator (?:) always returns the left operand of non-nullable type 'Array<Any?>'.
+        val args = param.arguments() ?: return
+                                     ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:147:37: warning: unnecessary safe call on a non-null receiver of type 'Array<Any?>'.
+        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:179:37: warning: unnecessary safe call on a non-null receiver of type 'Array<Any?>'.
+        val item = param.arguments()?.firstNotNullOfOrNull { it as? MenuItem } ?: return
+                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:487:47: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                val favoriteApi = host.media()?.favorites()
+                                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:840:41: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                val thumb = host.media()?.videos()?.ensureThumbPath(video, "").orEmpty()
+                                        ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1303:44: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                if (!java.util.List::class.java.isAssignableFrom(field.type)) continue
+                                           ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1399:111: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                (candidate.returnType == java.lang.Long.TYPE || candidate.returnType == java.lang.Long::class.java)
+                                                                                                              ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/MessageForwardRuntime.kt:1423:33: warning: no cast needed.
+        return (host.activity() as? Activity)
+                                ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:436:29: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                host.media()?.voices()?.canPrepareMassSend() == true
+                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:499:28: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        return host.media()?.emojis()?.prepareMassSendPayload(source)
+                           ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:504:34: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val voices = host.media()?.voices() ?: return null
+                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/OfficialMassSendSender.kt:534:34: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val videos = host.media()?.videos()
+                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageMediaFiles.kt:16:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val api = host.media()?.images() ?: return ""
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageMediaFiles.kt:25:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+        val api = host.media()?.videos() ?: return ""
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:236:40: warning: no cast needed.
+        val activity = host.activity() as? Activity
+                                       ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:286:26: warning: no cast needed.
+        (host.activity() as? Activity)
+                         ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:299:50: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ForwardMessageSender'.
+        val messageApi = host.message().sender() ?: host.messages()
+                                                 ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:310:26: warning: condition is always 'true'.
+            1, 42, 48 -> messageApi != null && !payload?.content.isNullOrBlank()
+                         ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:311:41: warning: condition is always 'true'.
+            49 -> !snapshot.isFile() && messageApi != null && !payload?.content.isNullOrBlank()
+                                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:312:26: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+            3 -> mediaApi?.images()?.canSendSilently() == true && source.isNotBlank() && File(source).isFile
+                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:313:31: warning: condition is always 'true'.
+            34, 43, 47, 62 -> mediaApi != null && source.isNotBlank() &&
+                              ^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:331:54: warning: elvis operator (?:) always returns the left operand of non-nullable type 'ForwardMessageSender'.
+            val messageApi = host.message().sender() ?: host.messages()
+                                                     ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:335:32: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                1 -> messageApi?.sendText(target, content) == true
+                               ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:336:30: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                3 -> mediaApi?.images()?.send(target, plan.source) == true
+                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:337:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                34 -> mediaApi?.voices()?.send(target, plan.source, snapshot.voiceDurationMillis) == true
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:338:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                42 -> messageApi?.sendRaw(target, content, 42) == true
+                                ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:339:35: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                43, 62 -> mediaApi?.videos()?.send(target, plan.source) == true
+                                  ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:340:31: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                47 -> mediaApi?.sendEmoji(target, plan.source) == true
+                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:341:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                48 -> messageApi?.sendRaw(target, content, 48) == true
+                                ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageModuleSender.kt:342:33: warning: unnecessary safe call on a non-null receiver of type 'ForwardMessageSender'.
+                49 -> messageApi?.sendXml(target, content) == true
+                                ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageSnapshot.kt:91:59: warning: unnecessary safe call on a non-null receiver of type 'ForwardHost'.
+            val stored = runCatching { host.messageStore()?.getMessageById(msgId) }.getOrNull()
+                                                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SelectedMessageSnapshot.kt:100:41: warning: unnecessary safe call on a non-null receiver of type 'ForwardMedia'.
+                    ?.let { host.media()?.voices()?.resolvePath(nativeMessage, it) }
+                                        ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsForwardContentResolver.kt:368:79: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+            fields.any { it.type == Integer.TYPE || it.type == Integer::class.java }
+                                                                              ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsForwardMenus.kt:123:29: warning: unnecessary safe call on a non-null receiver of type 'MenuItem'.
+                            ?.let { bindings[it] = snapshot }
+                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'ForwardVoices'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:81:21: warning: unnecessary safe call on a non-null receiver of type 'ForwardImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:87:21: warning: unnecessary safe call on a non-null receiver of type 'ForwardImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/forward/WeChatRetransmitPayload.kt:103:27: warning: unnecessary safe call on a non-null receiver of type 'ForwardVideos'.
+        return host.videos?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplyDialog.kt:168:63: warning: 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+            layout.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplySender.kt:169:39: warning: condition is always 'false'.
+        if (!validTarget(targetId) || current == null || !isCurrent(current)) return false
+                                      ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplySender.kt:177:39: warning: condition is always 'false'.
+        if (!validTarget(targetId) || current == null || !isCurrent(current)) return false
+                                      ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplySender.kt:208:39: warning: condition is always 'false'.
+        if (!validTarget(targetId) || current == null || !isCurrent(current)) {
+                                      ^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:152:58: warning: condition is always 'true'.
+            if (selecting && resumed === previousHost && previousHost != null &&
+                                                         ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:171:21: warning: unnecessary safe call on a non-null receiver of type 'FriendDirectRuntime.Reply'.
+            replying?.pickerAway = false
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:172:21: warning: unnecessary safe call on a non-null receiver of type 'FriendDirectRuntime.Reply'.
+            replying?.pickerReturning = false
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:173:21: warning: unnecessary safe call on a non-null receiver of type 'FriendDirectRuntime.Reply'.
+            replying?.ui?.show()
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:298:39: warning: the corresponding parameter in the supertype 'Callbacks' is named 'value'. This may cause problems when calling this function with named arguments.
+                    override fun text(valueText: String) { safely {
+                                      ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectRuntime.kt:305:43: warning: the corresponding parameter in the supertype 'Callbacks' is named 'value'. This may cause problems when calling this function with named arguments.
+                    override fun selected(selection: FriendDirectNativeEmoji.Selection) { safely {
+                                          ^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/grouprename/GroupRenameVariables.kt:31:92: warning: unnecessary safe call on a non-null receiver of type 'Bundle'.
+            val configuration = ConfigCodec.decode(ConfigStore.SCHEMA, requireNotNull(reply?.getByteArray("config")), true)
+                                                                                           ^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:569:71: warning: no cast needed.
+                            val activity = services.currentActivity() as? Activity
+                                                                      ^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:659:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'HomeContacts.Contact'.
+                            Contact(id, item!!.displayName().ifBlank { id },
+                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:94:24: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+            var movie: Movie? = null
+                       ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:107:27: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+                    movie=Movie.decodeFile(file.path)
+                          ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:107:33: warning: 'static fun decodeFile(p0: String!): Movie!' is deprecated. Deprecated in Java.
+                    movie=Movie.decodeFile(file.path)
+                                ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:123:52: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Movie'.
+                    movieView=GifView(context,movie!!).also { addView(it,LayoutParams(-1,-1)) }
+                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:127:35: warning: no cast needed.
+                        (drawable as android.graphics.drawable.AnimatedImageDrawable).repeatCount=android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:202:61: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+    private class GifView(context:Context,private val movie:Movie):View(context) {
+                                                            ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:210:22: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            if(movie.width()<=0 || movie.height()<=0) return
+                     ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:210:42: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            if(movie.width()<=0 || movie.height()<=0) return
+                                         ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:213:19: warning: 'fun setTime(p0: Int): Boolean' is deprecated. Deprecated in Java.
+            movie.setTime(((now-start)%movie.duration().coerceAtLeast(100)).toInt())
+                  ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:213:46: warning: 'fun duration(): Int' is deprecated. Deprecated in Java.
+            movie.setTime(((now-start)%movie.duration().coerceAtLeast(100)).toInt())
+                                             ^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:214:51: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            val scale=maxOf(width.toFloat()/movie.width(),height.toFloat()/movie.height())
+                                                  ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:214:82: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            val scale=maxOf(width.toFloat()/movie.width(),height.toFloat()/movie.height())
+                                                                                 ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:216:43: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            canvas.translate((width-movie.width()*scale)/2f,(height-movie.height()*scale)/2f)
+                                          ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:216:75: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            canvas.translate((width-movie.width()*scale)/2f,(height-movie.height()*scale)/2f)
+                                                                          ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMediaView.kt:217:45: warning: 'fun draw(p0: Canvas!, p1: Float, p2: Float): Unit' is deprecated. Deprecated in Java.
+            canvas.scale(scale,scale);movie.draw(canvas,0f,0f);canvas.restoreToCount(save)
+                                            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:372:54: warning: 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+        val display=android.graphics.Point().also{wm.defaultDisplay.getSize(it)}
+                                                     ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:372:69: warning: 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+        val display=android.graphics.Point().also{wm.defaultDisplay.getSize(it)}
+                                                                    ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:381:16: warning: 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+            wm.defaultDisplay.getSize(display)
+               ^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:381:31: warning: 'fun getSize(p0: Point!): Unit' is deprecated. Deprecated in Java.
+            wm.defaultDisplay.getSize(display)
+                              ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeWeather.kt:413:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+                    check(previous==null || date==previous!!.plusDays(1)); previous=date
+                                                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt:524:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                    if (first == null) first = failure else first!!.addSuppressed(failure)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/homebar/HomeBarOwner.kt:602:68: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = problem else failure?.addSuppressed(problem)
+                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:286:18: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:287:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:288:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:372:58: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+        var originalNavigationBarColor = activity.window.navigationBarColor
+                                                         ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:375:33: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                activity.window.navigationBarDividerColor
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:558:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:613:19: warning: expression is unused.
+        release { Unit }
+                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:1792:68: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = problem else failure!!.addSuppressed(problem)
+                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3094:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3899:24: warning: unnecessary safe call on a non-null receiver of type 'String'.
+        return "8.0.78"?.takeIf { it.isNotBlank() }?.also { chatChromeVersionName = it }
+                       ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4203:13: warning: 'when' is exhaustive so 'else' is redundant here.
+            else -> false
+            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4757:59: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                state.originalNavigationBarColor = window.navigationBarColor
+                                                          ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4759:70: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    state.originalNavigationBarDividerColor = window.navigationBarDividerColor
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4776:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor != Color.TRANSPARENT)
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4777:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = Color.TRANSPARENT
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4779:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                if (window.navigationBarDividerColor != Color.TRANSPARENT)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4780:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor = Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4803:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor == Color.TRANSPARENT) {
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4804:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = state.originalNavigationBarColor
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4809:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor == Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4811:71: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                state.originalNavigationBarDividerColor?.let { window.navigationBarDividerColor = it }
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/membertitle/MemberTitleServices.kt:378:53: warning: no cast needed.
+                if (value is Activity) return value as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/ForwardedRecordTypeLabels.kt:108:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:83:27: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                    data?.getParcelable<ResultReceiver>("reply")?.send(-1, null)
+                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:92:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:93:30: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        data.getParcelable<ResultReceiver>("dismiss")?.let { bridge.dismiss = it }
+                             ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageContentBridge.kt:115:43: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+                        val reply = data?.getParcelable<ResultReceiver>("reply") ?: return
+                                          ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsLayoutObserver.kt:35:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPendingLayoutObserver.kt:31:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure!!.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:62:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:114:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsPreDrawQueue.kt:118:62: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+            if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                             ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:773:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:784:77: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+                                                                            ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1009:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1032:66: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                 ^^
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:1491:115: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+                (method.parameterTypes[0] == Integer.TYPE || method.parameterTypes[0] == java.lang.Integer::class.java)
+                                                                                                                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadDrag.kt:528:81: warning: 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+                        textSize = target.textSizePx / resources.displayMetrics.scaledDensity
+                                                                                ^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/realtail/GroupRealNameTailServices.kt:102:37: warning: unchecked cast of 'AutoCloseable?' to 'CapabilityLease<HostDirectory>'.
+        directory = (directoryLease as com.nice.mm.core.host.CapabilityLease<HostDirectory>).get()
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/realtail/GroupRealNameTailServices.kt:127:33: warning: unchecked cast of 'AutoCloseable?' to 'CapabilityLease<DexLocator>'.
+            val dex = (dexLease as com.nice.mm.core.host.CapabilityLease<com.nice.mm.core.host.DexLocator>).get()
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:150:24: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+            var movie: Movie? = null
+                       ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:181:29: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+                    movie = Movie.decodeFile(file.path)
+                            ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:181:35: warning: 'static fun decodeFile(p0: String!): Movie!' is deprecated. Deprecated in Java.
+                    movie = Movie.decodeFile(file.path)
+                                  ^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:210:55: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Movie'.
+                    movieView = GifView(context, movie!!).also { addView(it, LayoutParams(-1, -1)) }
+                                                      ^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:217:35: warning: no cast needed.
+                        (drawable as android.graphics.drawable.AnimatedImageDrawable).repeatCount =
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:353:64: warning: 'class Movie : Any' is deprecated. Deprecated in Java.
+    private class GifView(context: Context, private val movie: Movie) : View(context) {
+                                                               ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:372:23: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            if (movie.width() <= 0 || movie.height() <= 0) return
+                      ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:372:45: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            if (movie.width() <= 0 || movie.height() <= 0) return
+                                            ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:375:19: warning: 'fun setTime(p0: Int): Boolean' is deprecated. Deprecated in Java.
+            movie.setTime(((now - start) % movie.duration().coerceAtLeast(100)).toInt())
+                  ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:375:50: warning: 'fun duration(): Int' is deprecated. Deprecated in Java.
+            movie.setTime(((now - start) % movie.duration().coerceAtLeast(100)).toInt())
+                                                 ^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:376:55: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+            val scale = maxOf(width.toFloat() / movie.width(), height.toFloat() / movie.height())
+                                                      ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:376:89: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+            val scale = maxOf(width.toFloat() / movie.width(), height.toFloat() / movie.height())
+                                                                                        ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:379:32: warning: 'fun width(): Int' is deprecated. Deprecated in Java.
+                (width - movie.width() * scale) / 2f,
+                               ^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:380:33: warning: 'fun height(): Int' is deprecated. Deprecated in Java.
+                (height - movie.height() * scale) / 2f,
+                                ^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelMediaView.kt:383:19: warning: 'fun draw(p0: Canvas!, p1: Float, p2: Float): Unit' is deprecated. Deprecated in Java.
+            movie.draw(canvas, 0f, 0f)
+                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelWeather.kt:715:63: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+                    check(previous == null || date == previous!!.plusDays(1))
+                                                              ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:42:74: warning: unnecessary safe call on a non-null receiver of type 'Throwable'.
+                        if (failure == null) failure = error else failure?.addSuppressed(error)
+                                                                         ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:759:39: warning: this class is not recommended for use in Kotlin. Use 'kotlin.collections.List' instead.
+                java.util.List::class.java.isAssignableFrom(it.type) &&
+                                      ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:828:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:927:97: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+            (quoteField.type == java.lang.Long.TYPE || quoteField.type == java.lang.Long::class.java)
+                                                                                                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:947:53: warning: unnecessary safe call on a non-null receiver of type 'Method'.
+                    KavaReflector.accessible(method)?.let { result.add(it) }
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1021:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteVisibilityMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1069:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[1] == java.lang.Long.TYPE || types[1] == java.lang.Long::class.java) &&
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1075:25: warning: condition is always 'true'.
+                    if (accessible != null) newQuoteMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1164:91: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (types[0] == java.lang.Long.TYPE || types[0] == java.lang.Long::class.java)
+                                                                                          ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1167:25: warning: condition is always 'true'.
+                    if (accessible != null) quoteIdMethodCache[clazz] = accessible
+                        ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/VoiceMessageDurationResolver.kt:23:27: warning: unnecessary safe call on a non-null receiver of type 'SwipeVoice'.
+            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+                          ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:82:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolveBestAvailablePath(candidate)
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/WeChatRetransmitPayload.kt:88:21: warning: unnecessary safe call on a non-null receiver of type 'SwipeImages'.
+            imageApi?.resolvePathToken(token)?.takeIf { it.isNotBlank() }
+                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt:976:109: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+                                                                                                            ^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:113:45: error: unresolved reference 'Bundle'.
+private fun decodeMonitorFavoritePage(data: Bundle, requestedCursor: String): MonitorFavoritePage {
+                                            ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:114:16: error: unresolved reference 'getInt'.
+    check(data.getInt("version") == F.VERSION)
+               ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:114:37: error: unresolved reference 'F'.
+    check(data.getInt("version") == F.VERSION)
+                                    ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:115:24: error: unresolved reference 'getString'.
+    val account = data.getString("account").orEmpty()
+                       ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:116:23: error: unresolved reference 'getString'.
+    val cursor = data.getString("cursor").orEmpty()
+                      ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:117:24: error: unresolved reference 'getBoolean'.
+    val hasMore = data.getBoolean("hasMore")
+                       ^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:118:35: error: unresolved reference 'F'.
+    check(account.isNotBlank() && F.validText(account, F.MAX_ACCOUNT_CHARS))
+                                  ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:118:56: error: unresolved reference 'F'.
+    check(account.isNotBlank() && F.validText(account, F.MAX_ACCOUNT_CHARS))
+                                                       ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:119:11: error: unresolved reference 'F'.
+    check(F.validText(cursor, F.MAX_CURSOR_CHARS) && (!hasMore || cursor.isNotEmpty() && cursor != requestedCursor))
+          ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:119:31: error: unresolved reference 'F'.
+    check(F.validText(cursor, F.MAX_CURSOR_CHARS) && (!hasMore || cursor.isNotEmpty() && cursor != requestedCursor))
+                              ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:121:21: error: unresolved reference 'getParcelableArrayList'.
+    val rows = data.getParcelableArrayList<Bundle>("rows") ?: error("Missing favorites page")
+                    ^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:121:44: error: unresolved reference 'Bundle'.
+    val rows = data.getParcelableArrayList<Bundle>("rows") ?: error("Missing favorites page")
+                                           ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:122:24: error: unresolved reference 'F'.
+    check(rows.size <= F.MAX_PAGE_ITEMS)
+                       ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:125:30: error: cannot infer type for value parameter 'row'. Specify it explicitly.
+    val decoded = rows.map { row ->
+                             ^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:126:22: error: unresolved reference 'getString'.
+        val id = row.getString("id").orEmpty()
+                     ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:127:25: error: unresolved reference 'getString'.
+        val title = row.getString("title").orEmpty()
+                        ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:128:27: error: unresolved reference 'getString'.
+        val snippet = row.getString("snippet").orEmpty()
+                          ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:129:24: error: unresolved reference 'getInt'.
+        val type = row.getInt("type")
+                       ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:130:24: error: unresolved reference 'getStringArrayList'.
+        val tags = row.getStringArrayList("tags").orEmpty()
+                       ^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:131:29: error: unresolved reference 'getLong'.
+        val totalSize = row.getLong("totalSize")
+                            ^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:132:30: error: unresolved reference 'getLong'.
+        val updateTime = row.getLong("updateTime")
+                             ^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:133:20: error: unresolved reference 'size'.
+        check(tags.size <= F.MAX_TAGS && tags.all { F.validText(it, F.MAX_TAG_CHARS) })
+                   ^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:133:28: error: unresolved reference 'F'.
+        check(tags.size <= F.MAX_TAGS && tags.all { F.validText(it, F.MAX_TAG_CHARS) })
+                           ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:133:53: error: unresolved reference 'F'.
+        check(tags.size <= F.MAX_TAGS && tags.all { F.validText(it, F.MAX_TAG_CHARS) })
+                                                    ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:133:69: error: unresolved reference 'F'.
+        check(tags.size <= F.MAX_TAGS && tags.all { F.validText(it, F.MAX_TAG_CHARS) })
+                                                                    ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:136:15: error: unresolved reference 'F'.
+        check(F.validText(title, F.MAX_TITLE_CHARS) && F.validText(snippet, F.MAX_SNIPPET_CHARS) && F.validType(type))
+              ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:136:34: error: unresolved reference 'F'.
+        check(F.validText(title, F.MAX_TITLE_CHARS) && F.validText(snippet, F.MAX_SNIPPET_CHARS) && F.validType(type))
+                                 ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:136:56: error: unresolved reference 'F'.
+        check(F.validText(title, F.MAX_TITLE_CHARS) && F.validText(snippet, F.MAX_SNIPPET_CHARS) && F.validType(type))
+                                                       ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:136:77: error: unresolved reference 'F'.
+        check(F.validText(title, F.MAX_TITLE_CHARS) && F.validText(snippet, F.MAX_SNIPPET_CHARS) && F.validType(type))
+                                                                            ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:136:101: error: unresolved reference 'F'.
+        check(F.validText(title, F.MAX_TITLE_CHARS) && F.validText(snippet, F.MAX_SNIPPET_CHARS) && F.validType(type))
+                                                                                                    ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:137:18: error: unresolved reference 'F'.
+        bytes += F.rowBytes(id, title, snippet, tags)
+                 ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:138:24: error: unresolved reference 'F'.
+        check(bytes <= F.MAX_PAGE_BYTES)
+                       ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:139:78: error: argument type mismatch: actual type is 'String', but 'List<String>' was expected.
+        MonitorFavoriteChoice(id, title.ifBlank { "收藏 $id" }, type, snippet, tags, totalSize, updateTime)
+                                                                             ^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:145:141: error: unresolved reference 'Bundle'.
+private suspend fun requestMonitorFavoritePage(model: SettingsModel, account: String, cursor: String, type: Int, search: String): Pair<Int, Bundle?> =
+                                                                                                                                            ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:146:5: error: unresolved reference 'withTimeout'.
+    withTimeout(15000) {
+    ^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:147:9: error: unresolved reference 'suspendCancellableCoroutine'.
+        suspendCancellableCoroutine { continuation ->
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:147:39: error: cannot infer type for value parameter 'continuation'. Specify it explicitly.
+        suspendCancellableCoroutine { continuation ->
+                                      ^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:148:34: error: unresolved reference 'ResultReceiver'.
+            val reply = object : ResultReceiver(null) {
+                                 ^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:149:63: error: unresolved reference 'Bundle'.
+                override fun onReceiveResult(code: Int, data: Bundle?) {
+                                                              ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:150:38: error: unresolved reference 'isActive'.
+                    if (continuation.isActive) continuation.resume(code to data)
+                                     ^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:150:61: error: unresolved reference 'resume'.
+                    if (continuation.isActive) continuation.resume(code to data)
+                                                            ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:150:73: error: cannot infer type for type parameter 'B'. Specify it explicitly.
+                    if (continuation.isActive) continuation.resume(code to data)
+                                                                        ^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:153:27: error: unresolved reference 'Bundle'.
+            val request = Bundle().apply {
+                          ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:153:36: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+            val request = Bundle().apply {
+                                   ^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:153:42: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+            val request = Bundle().apply {
+                                         ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:154:17: error: unresolved reference 'putInt'.
+                putInt("version", F.VERSION)
+                ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:154:35: error: unresolved reference 'F'.
+                putInt("version", F.VERSION)
+                                  ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:155:17: error: unresolved reference 'putString'.
+                putString("account", account)
+                ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:156:17: error: unresolved reference 'putString'.
+                putString("cursor", cursor)
+                ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:157:17: error: unresolved reference 'putInt'.
+                putInt("type", type)
+                ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:158:17: error: unresolved reference 'putString'.
+                putString("search", search)
+                ^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:159:17: error: unresolved reference 'putParcelable'.
+                putParcelable("reply", ReceiverTransport.remote(reply))
+                ^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:159:40: error: unresolved reference 'ReceiverTransport'.
+                putParcelable("reply", ReceiverTransport.remote(reply))
+                                       ^^^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:161:24: error: unresolved reference 'requestGroupLeaveFavorites'.
+            if (!model.requestGroupLeaveFavorites(request) && continuation.isActive) continuation.resume(F.FAILED to null)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:161:76: error: unresolved reference 'isActive'.
+            if (!model.requestGroupLeaveFavorites(request) && continuation.isActive) continuation.resume(F.FAILED to null)
+                                                                           ^^^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:161:99: error: unresolved reference 'resume'.
+            if (!model.requestGroupLeaveFavorites(request) && continuation.isActive) continuation.resume(F.FAILED to null)
+                                                                                                  ^^^^^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:161:106: error: unresolved reference 'F'.
+            if (!model.requestGroupLeaveFavorites(request) && continuation.isActive) continuation.resume(F.FAILED to null)
+                                                                                                         ^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:161:115: error: cannot infer type for type parameter 'A'. Specify it explicitly.
+            if (!model.requestGroupLeaveFavorites(request) && continuation.isActive) continuation.resume(F.FAILED to null)
+                                                                                                                  ^^
+app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt:161:115: error: cannot infer type for type parameter 'B'. Specify it explicitly.
+            if (!model.requestGroupLeaveFavorites(request) && continuation.isActive) continuation.resume(F.FAILED to null)
+                                                                                                                  ^^
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_payment_page_sdk.py", line 39, in <module>
+    subprocess.run([*compiler,'-Xplugin='+str(plugin),'-classpath',app_cp,'-d',str(ui),*map(str,app+app_java)],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Xmx768m', '-cp', '/tmp/pl-kotlin-libs/kotlin-compiler-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-2.3.20.jar:/tmp/pl-kotlin-libs/kotlin-script-runtime-2.4.0.jar:/tmp/pl-kotlin-libs/kotlinx-coroutines-core-jvm-1.8.0.jar:/tmp/pl-kotlin-libs/annotations-13.0.jar:/tmp/pl-kotlin-libs/kxml2-2.3.0.jar:/tmp/pl-kotlin-libs/kotlin-build-tools-api-2.4.0.jar:/tmp/pl-kotlin-libs/kotlin-reflect-1.6.10.jar:/tmp/pl-kotlin-libs/kotlin-daemon-embeddable-2.4.0.jar:/tmp/pl-kotlin-libs/annotations-23.0.0.jar:/tmp/pl-kotlin-libs/kotlin-compose-compiler-plugin-embeddable-2.4.0.jar', 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-Xplugin=/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.0/77913398cd4a9cb385000d56d51501954d1da6db/kotlin-compose-compiler-plugin-embeddable-2.4.0.jar', '-classpath', '/tmp/nice-payment-page-k_hojgt_/ui:/tmp/nice-payment-page-k_hojgt_/runtime:/tmp/nice-payment-page-k_hojgt_/icons-material-symbols-cmp-android-2.2.1.jar:/tmp/nice-payment-page-k_hojgt_/icons-material-symbols-outlined-filled-cmp-android-2.2.1.jar:/tmp/nice-payment-page-k_hojgt_/icons-material-symbols-outlined-cmp-android-2.2.1.jar:/tmp/nice-payment-page-k_hojgt_/miuix-blur-android-0.9.4-rc01.jar:/tmp/nice-payment-page-k_hojgt_/org.luckypray-dexkit-2.0.1.jar:/tmp/nice-payment-page-k_hojgt_/io.github.libxposed-api-102.0.0.jar:/tmp/nice-payment-page-k_hojgt_/activity.jar:/tmp/nice-payment-page-k_hojgt_/material-icons-core.jar:/tmp/nice-payment-page-k_hojgt_/material-icons-extended.jar:/tmp/nice-payment-page-k_hojgt_/activity-compose.jar:/tmp/nice-payment-page-k_hojgt_/material3.jar:/root/.gradle/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common-jvm/2.9.4/ab739bccdb3541983385af169565c7c035d897e7/lifecycle-common-jvm-2.9.4.jar:/root/.gradle/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.9.0/9beade4c1c1569e4f36cbd2c37e02e3e41502601/kotlinx-coroutines-core-jvm-1.9.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5/kotlinx-coroutines-core-jvm-1.8.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.9.0/6cf3b8df5a2ce8c6b0dffe55657a827c405ee2fe/kotlinx-coroutines-android-1.9.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.7.3/1f226780b845ff9206474c05159245d861556249/kotlinx-serialization-core-jvm-1.7.3.jar:/root/.gradle/caches/modules-2/files-2.1/androidx.collection/collection-jvm/1.5.0/7ba2c69414d46ebc2dd76598bdd0a75c54281a57/collection-jvm-1.5.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478/annotations-13.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/8cc20c07506ec18e0834947b84a864bfc094484e/annotations-23.0.0.jar:/root/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/23.0.0/7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05/annotations-23.0.0.jar:/root/.gradle/caches/9.7.0/transforms/64cf60fd8661ca669d9801d421b986aa/transformed/miuix-blur-android-0.9.2-patched/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/af45d72130db5d45dc204553e7bf6f9d/transformed/miuix-shader-android-0.9.2-patched/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/493c28a8c14571b68526c98a04eada35/transformed/navigationevent/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/6240758b1094ec3ac256f65dcb49719c/transformed/miuix/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/b45fafcd773aa141824a36e673d520d3/transformed/shapes/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/8cbc5e1e88cec1b03eea2ee4a2ad8c54/transformed/navigationevent-compose/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/05633de000d4af94911b81a5e53e7e2c/transformed/foundation-layout/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/7a2e2ee52470875207c0713f740fd91d/transformed/animation-core/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/0cf8503e6a2f464e07b92e9d32241191/transformed/animation/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/42ee239029b4dffa4d5b9e9c4e78918e/transformed/material3-window-size-class/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/bb729c9dff4209170e6108b464bb8f61/transformed/ui-unit/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/47aa60c715e02a5537fac4ce7142be22/transformed/ui-graphics/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/a0c89fdac8e9ba4d7ea9585a714583f1/transformed/ui-geometry/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/aa60cb12a0f1eb8fee9da1500a64dc6b/transformed/ui-util/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/d67ae95b35e34b18018f5d597e4db42e/transformed/ui-text/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/a516ded0e6516389467a463ecf621c71/transformed/ui/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/376d8d72fc6cdde4b2d9543210f09ffd/transformed/foundation/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/nice-api-102.0.0/transformed/api-102.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/5a1cee3565b81ad189f68fba750bdb17/transformed/runtime-annotation/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/1ea90294a973459855ac339a540a4d05/transformed/runtime-retain/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/6b45249c37afcb11cb607c6bc97d18a1/transformed/activity-1.7.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/9797708378d105caa94510f038e3e4cc/transformed/activity-ktx-1.7.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/f036491b78fee0a25b041d01107fda65/transformed/autofill-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/5815478cb096dc668662a76f03857aca/transformed/transition-1.6.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/892736a88819f33741f102b5448f20cf/transformed/window-core/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/85dee7f21d11369c451528228ea8766f/transformed/window-1.5.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/dbfcc1461765410d48fbbc6c9a9206f3/transformed/emoji2-1.4.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/83704eaf262289e76feb2bc21b8d3e3b/transformed/customview-poolingcontainer-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/c2c86d3f5e0bbf23187d7ed69d102969/transformed/core-ktx-1.16.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/bd89f25e224b04cd2e4da9bea4caa59e/transformed/dynamicanimation-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/18abff0804e821e568cdd6620a3c902f/transformed/graphics-path-1.0.1/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/02ebed517007beba0abadcf4f94a20ba/transformed/legacy-support-core-utils-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/4e49d62eb1412e2cf46aebd6c3d707fd/transformed/loader-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/eab23436167c8ccf69453b7d6d14495a/transformed/core-1.16.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/c43f0d9efe1b3aef439f2f42ae0dffc9/transformed/lifecycle-livedata-2.9.4/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/c5ca40a45031c19924ea64e7d03a5d73/transformed/lifecycle-livedata-core-2.9.4/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/0d7f50d05ca53bc154483d05722b98d8/transformed/lifecycle-runtime-release/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/f091eab59cf921164a1b0e6abe7231ca/transformed/runtime-saveable/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/24af7a92b6cd36e2e93e60d90e09cfe4/transformed/versionedparcelable-1.1.1/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/8cc3bc517f03e9c51f1ed1df8a32da8a/transformed/fastkv-3.0.1/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/6cdf188d0301690710b4b740438158af/transformed/startup-runtime-1.1.1/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/a1af442eded0bc83e5b43e46422a0aa3/transformed/tracing-1.2.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/4801839ad45e5ed1091d7d9a31af8730/transformed/core-runtime-2.2.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/fdf0a1dcb221a634deba50296ace0afd/transformed/documentfile-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/814f89630827729ec7693799af4ffa18/transformed/localbroadcastmanager-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/4f781003d73e7fb67aedcafa74f13467/transformed/print-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/5b3feabe419ec9e47a7c9f3d8ee0a55e/transformed/material-color-utilities/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/dff512d75d88d13d44dd1f6a6436581d/transformed/cxx-1.2.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/3f849e3a030c0287987e332853947164/transformed/lifecycle-livedata-core-ktx-2.9.4/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/c59d23e1190f0c10f8f458f650bf7cf2/transformed/lifecycle-runtime-ktx/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/c9316326ba19e037fca4b903d2b57ccc/transformed/lifecycle-process-2.9.4/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/a9c96bf1f6ecbdfa07b6f802f34a9e89/transformed/lifecycle-viewmodel-release/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/e990758693d5cffe8b8080f570009228/transformed/lifecycle-viewmodel-savedstate-release/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/b75d2e532455ffd8e8368d972ffd83d8/transformed/lifecycle-viewmodel-2.9.4/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/c993a8f3e2da1a4b26b06805fbc02871/transformed/lifecycle-runtime-compose-release/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/be3bcd48aabd7f833c301e6158931745/transformed/lifecycle-viewmodel-ktx-2.9.4/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/59a928011a73a110cfa19684663c8158/transformed/savedstate/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/563b01c235dd8d7ca4528c3c8499f4de/transformed/savedstate-ktx-1.4.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/65dffc3c09265e635e994c42e3ab8275/transformed/savedstate-compose/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/dde4406c91197b0e31e56b1281d4f123/transformed/runtime/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/595f3eb599d8032c1436c9fac1cc85ed/transformed/core-viewtree-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/dffba08bc5c5a441c1fc44bf100bc24d/transformed/profileinstaller-1.4.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/fe97224d206741764d4f3a0a5c76cd65/transformed/interpolator-1.0.0/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/2b9b413fc95a3b184516da3ea32018b6/transformed/annotation-experimental-1.4.1/jars/classes.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar', '-d', '/tmp/nice-payment-page-k_hojgt_/ui', '/root/Nice/app/src/main/java/com/nice/mm/MainActivity.kt', '/root/Nice/app/src/main/java/com/nice/mm/SettingsModel.kt', '/root/Nice/app/src/main/java/com/nice/mm/EmojiChoiceActivity.kt', '/root/Nice/app/src/main/java/com/nice/mm/ContactAvatarDecoder.kt', '/root/Nice/app/src/main/java/com/nice/mm/MessageDetailsActivity.kt', '/root/Nice/app/src/main/java/com/nice/mm/ForwardActivity.kt', '/root/Nice/app/src/main/java/com/nice/mm/ForwardAvatarLoader.kt', '/root/Nice/app/src/main/java/com/nice/mm/ForwardVoicePlayer.kt', '/root/Nice/app/src/main/java/com/nice/mm/ForwardVoiceControls.kt', '/root/Nice/app/src/main/java/com/nice/mm/GameEmojiActivity.kt', '/root/Nice/app/src/main/java/com/nice/mm/ForwardEditor.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/NiceApp.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/FeatureScreens.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/Components.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/HomePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/FeaturesPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/SettingsPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/LogPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/EnabledFeaturesPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MentionExtensionPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GradientEditor.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/AntiRecallPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/AutoRedPacketPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentStepsEditor.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentBindingsEditor.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentTemplatesEditor.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentControls.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentAlertSettings.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentRecords.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentContactPicker.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentDefaultRule.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentContactAvatar.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PaymentReplyContent.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/AutoTransferPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/TransferRulesEditor.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/CustomBalancePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PluginsPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/ProfileExtensionPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MessageDetailsPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/SwipeQuotePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MediaFeatureNavigation.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/AutomaticExtensionPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MessageForwardPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GameEmojiPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/QuickTerminatePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/HomeExtensionPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/HomeSidePanelPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PinnedGroupDirectory.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PinnedGroupMembers.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/PinnedGroupPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/SnsAntiRecallPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/AnalysisApiProbe.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/ChatUtilityPages.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/ConversationAnalysisPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MemberTitlePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MonetPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/SnsFakeLists.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/SnsFakePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/FloatingExtensionPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/ChatTimeStylePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/TextColorPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/FloatingHomeBarPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/HomeTextColorPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MessageBubblePage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/RoundAvatarPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/ChatRecordPages.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/CustomNotificationPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MeEntryVisibilityPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/MessageMenuGridPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupMemberHistoryPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupRealNameTailPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorVariables.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorEdits.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorPickers.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorScreens.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupRenameEditors.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupRenameMonitorPage.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorControls.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorEditors.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorManagement.kt', '/root/Nice/app/src/main/java/com/nice/mm/contacts/PaymentContact.kt', '/root/Nice/app/src/main/java/com/nice/mm/contacts/ContactSnapshotStore.kt', '/root/Nice/app/src/main/java/com/nice/mm/contacts/ContactDirectory.kt', '/root/Nice/app/src/main/java/com/nice/mm/contacts/ReceiverContactDirectoryTransport.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/theme/NiceTheme.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/choice/CapsuleChoices.kt', '/root/Nice/app/src/main/java/com/nice/mm/ui/choice/CapsuleChoiceOverlay.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/ComposeHomeBar.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/DragGestureInspector.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/FloatingBottomBar.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/HomeBarBackdrop.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/HomeBarCompositionEngine.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/HomeBarColorPolicy.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/ViewBackdrop.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/ViewBackdropCaptureState.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/NativeIconBitmaps.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/HomeBarDrawGuard.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/HomeBarVisibility.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/HomeBarHostView.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/NativeBackdropSource.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/animation/DampedDragAnimation.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/animation/InteractiveHighlight.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/animation/DragTargetUpdates.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/liquid/CombinedBackdrop.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/liquid/InnerShadow.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/liquid/Lens.kt', '/root/Nice/app/src/main/java/com/nice/mm/host/homebar/liquid/Vibrancy.kt', '/tmp/nice-payment-page-k_hojgt_/BuildConfig.java', '/root/Nice/app/src/main/java/com/nice/mm/HostSession.java', '/root/Nice/app/src/main/java/com/nice/mm/ui/FeatureStatusDisplay.java']' returned non-zero exit status 1.

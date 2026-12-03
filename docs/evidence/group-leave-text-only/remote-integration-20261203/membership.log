@@ -1,0 +1,2 @@
+PASS production SQLite projection: full hex/prefix and BMP digits preserved; non-BMP rejected before Java materialization; oversize sentinels retained
+PASS group membership: 53 assertions; provider/canonical identity, immutable inputs, separators, bounds, roomdata/hex, identity gates, warmup/bulk/diff ordering, roomdata-only, and fail-closed cache rejection

@@ -29,14 +29,12 @@ public final class SettingsEntry implements AutoCloseable {
     private record Location(Class<?> parent, Class<?> front) { }
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
     private final com.nice.mm.runtime.host.HostGroupMembersPage customNotificationMembers;
-    private final com.nice.mm.runtime.host.HostGroupLeaveFavoritesPage groupLeaveFavorites;
     private final com.nice.mm.runtime.plugin.PluginManagement plugins;
     private SettingsEntry(Application application, ClassLoader loader, Consumer<Throwable> errors) {
         this.application = application;
         plugins = new com.nice.mm.runtime.plugin.PluginManagement(application, errors);
         transferAccounts = new com.nice.mm.runtime.host.HostTransferAccounts(application, loader);
         customNotificationMembers = new com.nice.mm.runtime.host.HostGroupMembersPage(loader);
-        groupLeaveFavorites = new com.nice.mm.runtime.host.HostGroupLeaveFavoritesPage(loader);
     }
 
     public static void install(Application application, XposedInterface api, ClassLoader loader,
@@ -54,9 +52,6 @@ public final class SettingsEntry implements AutoCloseable {
                 if (code == 20) { contacts.request(data); return; }
                 if (code == 23 && data != null) { pinnedGroups.request(data); return; }
                 if (code == 24 && data != null) { owner.customNotificationMembers.request(data); return; }
-                if (code == com.nice.mm.runtime.config.GroupLeaveFavoritesProtocol.REQUEST && data != null) {
-                    owner.groupLeaveFavorites.request(data); return;
-                }
                 if (code == 21) { owner.transferAccounts.request(data); return; }
                 if (code == 22) {
                     if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
@@ -227,10 +222,7 @@ public final class SettingsEntry implements AutoCloseable {
         try { plugins.close(); }
         finally {
             try { transferAccounts.close(); }
-            finally {
-                try { customNotificationMembers.close(); }
-                finally { groupLeaveFavorites.close(); }
-            }
+            finally { customNotificationMembers.close(); }
         }
     }
 }

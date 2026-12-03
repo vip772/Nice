@@ -68,6 +68,7 @@ public final class ConfigCodec {
         try {
             RetiredPaymentSettings.discard(schema, values);
             RetiredHomeBarSettings.discard(schema, values);
+            RetiredGroupLeaveSettings.discard(schema, values);
             // Exact read-only compatibility: the old startup switch no longer controls execution.
             if (schema.keys().stream().anyMatch(key -> key.id().equals("script_plugins.order"))
                     && values.containsKey("script_plugins.run_on_start")) {

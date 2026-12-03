@@ -1,0 +1,1 @@
+PASS: production video async legacy API, checked event wait and same-worker row verification, exactly-once callbacks, target/id failure, preflight collision, guard/close cancellation, preparation/queue/native failure, rollback debt/retry

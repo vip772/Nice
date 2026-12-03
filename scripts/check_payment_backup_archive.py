@@ -38,15 +38,31 @@ public class PaymentArchiveChecks {
    monitor.put("group_leave_monitor.invite_detail_enable",true);
    monitor.put("group_leave_monitor.reply_enable",true);
    monitor.put("group_leave_monitor.listen_groups","room@chatroom");
-   monitor.put("group_leave_monitor.join_images","[\"nice-media:"+id+"\",\"nice-media:"+id+"\"]");
-   monitor.put("group_leave_monitor.media_sequence",String.join(",",Collections.nCopies(64,"favorite")));
-   monitor.put("group_leave_monitor.join_favorites"," 1 | 2 , 1 ");
-   monitor.put("group_leave_monitor.group_overrides","{\"room@chatroom\":{\"mediaMode\":\"custom\",\"joinImages\":[\"nice-media:"+id+"\"],\"promptType\":\"both\"}}");
-   monitor.put("group_leave_monitor.reply_templates","[{\"id\":\"template\",\"name\":\"测试\",\"mediaMode\":\"custom\",\"leftFiles\":[\"nice-media:"+id+"\"],\"joinText\":\"欢迎：%userName%\"}]");
+   monitor.put("group_leave_monitor.delay_seconds",17);
+   monitor.put("group_leave_monitor.group_overrides","{\"room@chatroom\":{\"promptType\":\"both\",\"joinText\":\"HELLO\"}}");
+   monitor.put("group_leave_monitor.reply_templates","[{\"id\":\"template\",\"name\":\"测试\",\"joinText\":\"欢迎：%userName%\"}]");
    monitor.put("group_leave_monitor.reply_template_bindings","[{\"groupId\":\"room@chatroom\",\"label\":\"群\",\"templateId\":\"template\"}]");
-   var monitorBytes=new ByteArrayOutputStream();PaymentBackupArchive.write(schema,monitor,Map.of(id,media),monitorBytes);
+   var monitorBytes=new ByteArrayOutputStream();PaymentBackupArchive.write(schema,monitor,Map.of(),monitorBytes);
    var monitorRestored=PaymentBackupArchive.read(schema,new ByteArrayInputStream(monitorBytes.toByteArray()),Files.createTempDirectory(root,"monitor").toFile());
-   if(!monitor.equals(monitorRestored.configuration())||!monitorRestored.attachments().keySet().equals(Set.of(id)))throw new AssertionError("monitor archive settings/media lost");
+   if(!monitor.equals(monitorRestored.configuration())||!monitorRestored.attachments().isEmpty())throw new AssertionError("monitor text/card archive lost");
+   var legacySchema=RetiredGroupLeaveSettings.archiveSchema(schema);
+   var legacy=new TreeMap<String,Object>(monitor);
+   legacy.put("group_leave_monitor.join_images","[\"nice-media:"+id+"\",\"nice-media:"+id+"\"]");
+   legacy.put("group_leave_monitor.media_sequence","image,voice,favorite");
+   legacy.put("group_leave_monitor.join_favorites","7|7,2");
+   legacy.put("group_leave_monitor.prompt_delay_ms",54321);
+   legacy.put("group_leave_monitor.group_overrides","{\"room@chatroom\":{\"mediaMode\":\"custom\",\"joinImages\":[\"nice-media:"+id+"\"],\"promptDelayMs\":999,\"promptType\":\"both\",\"joinText\":\"HELLO\"}}");
+   legacy.put("group_leave_monitor.reply_templates","[{\"id\":\"template\",\"name\":\"测试\",\"leftFiles\":[\"nice-media:"+id+"\"],\"joinText\":\"欢迎：%userName%\"}]");
+   var legacyBytes=new ByteArrayOutputStream();PaymentBackupArchive.write(legacySchema,legacy,Map.of(id,media),legacyBytes);
+   var dropped=PaymentBackupArchive.read(schema,new ByteArrayInputStream(legacyBytes.toByteArray()),Files.createTempDirectory(root,"retired").toFile());
+   for(var key:schema.keys())if(!key.id().endsWith("group_overrides")&&!key.id().endsWith("reply_templates")&&!Objects.equals(dropped.configuration().get(key.id()),monitor.get(key.id())))throw new AssertionError("migration changed live setting "+key.id());
+   if(!dropped.attachments().isEmpty()||dropped.configuration().containsKey("group_leave_monitor.join_images")||((String)dropped.configuration().get("group_leave_monitor.group_overrides")).contains("joinImages"))throw new AssertionError("retired media retained");
+   if(!((String)dropped.configuration().get("group_leave_monitor.group_overrides")).contains("HELLO"))throw new AssertionError("live nested reply lost");
+   String icon=com.nice.mm.core.feature.FloatingHomeBarSettings.SLOTS.get(0).icon().id();
+   legacy.put(icon,"nice-media:"+id);legacyBytes.reset();PaymentBackupArchive.write(legacySchema,legacy,Map.of(id,media),legacyBytes);
+   var shared=PaymentBackupArchive.read(schema,new ByteArrayInputStream(legacyBytes.toByteArray()),Files.createTempDirectory(root,"retired-shared").toFile());
+   if(!shared.attachments().keySet().equals(Set.of(id))||!Objects.equals(shared.configuration().get(icon),"nice-media:"+id))throw new AssertionError("retired shared attachment removed another owner");
+   System.out.println("PASS current monitor text/card/global-delay and legacy scalar/nested migration; retired-only attachment removed, shared homebar attachment retained");
    var oldKeys=new ArrayList<SettingKey<?>>(schema.keys());oldKeys.removeIf(k->k.featureId().equals("group_leave_monitor"));
    var oldSchema=new ConfigSchema(oldKeys);var oldBytes=new ByteArrayOutputStream();
    PaymentBackupArchive.write(oldSchema,oldSchema.defaults(),Map.of(),oldBytes);
@@ -59,7 +75,7 @@ public class PaymentArchiveChecks {
    if(atLimitRestored.attachments().size()!=PaymentBackupArchive.MAX_ATTACHMENTS)throw new AssertionError("transport attachment limit reduced");
    allMedia.put("f".repeat(64)+".bin",media);
    try{PaymentBackupArchive.write(schema,monitor,allMedia,new ByteArrayOutputStream());throw new AssertionError("archive excess accepted");}catch(IOException expected){}
-   System.out.println("PASS monitor three-switch/settings/nested-media/repeated-sequence/favorite/bindings archive roundtrip, pre-monitor defaults and exact full transport attachment bound");
+   System.out.println("PASS monitor three-switch/text/card/bindings archive roundtrip, pre-monitor defaults and exact full transport attachment bound");
    for(String name:List.of("../escape","media/../../escape","unknown")){
     var bad=new ByteArrayOutputStream();
     try(var zip=new ZipOutputStream(bad)){zip.putNextEntry(new ZipEntry(name));zip.write(1);zip.closeEntry();}
@@ -105,5 +121,10 @@ public class PaymentArchiveChecks {
 '''
 with tempfile.TemporaryDirectory(prefix='nice-payment-archive-') as tmp:
  p=Path(tmp);(p/'PaymentArchiveChecks.java').write_text(source)
- subprocess.run(['javac','--release','17','-d',tmp,*map(str,(root/'core/src/main/java').rglob('*.java')),str(root/'runtime/src/main/java/com/nice/mm/runtime/config/PaymentBackupArchive.java'),str(p/'PaymentArchiveChecks.java')],check=True)
- subprocess.run(['java','-cp',tmp,'PaymentArchiveChecks'],check=True)
+ stub=p/'ConfigStore.java';stub.write_text('package com.nice.mm.runtime.config; public final class ConfigStore { public static android.net.Uri URI; }')
+ android=Path('/usr/lib/android-sdk/platforms/android-36/android.jar')
+ json_jar=Path('/tmp/join-json-20240303.jar')
+ sources=[*map(str,(root/'core/src/main/java').rglob('*.java')),*[str(root/'runtime/src/main/java/com/nice/mm/runtime/config'/name) for name in ('PaymentBackupArchive.java','PaymentMediaStore.java','GroupLeaveMonitorConfig.java')],str(stub),str(p/'PaymentArchiveChecks.java')]
+ cp=str(json_jar)+':'+str(android)
+ subprocess.run(['javac','--release','17','-cp',cp,'-d',tmp,*sources],check=True)
+ subprocess.run(['java','-cp',tmp+':'+cp,'PaymentArchiveChecks'],check=True)

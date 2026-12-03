@@ -1,0 +1,15 @@
+{
+  "ReplyChecks": "GRAPH {\"templates\":10978,\"bindings\":2758,\"overrideChars\":262144,\"templateChars\":262141,\"bindingChars\":131053,\"estimatedConfigBytes\":8372888,\"templateGraphBytes\":5094016,\"overrideGraphBytes\":1098384,\"bindingGraphBytes\":485504,\"chargedIdentities\":55631}\nPASS: 254 reply capacity, cursor, afterExit, complete values, precedence, mentions and dense graph checks; explicit JVM doubles\n",
+  "graph": {
+    "templates": 10978,
+    "bindings": 2758,
+    "overrideChars": 262144,
+    "templateChars": 262141,
+    "bindingChars": 131053,
+    "estimatedConfigBytes": 8372888,
+    "templateGraphBytes": 5094016,
+    "overrideGraphBytes": 1098384,
+    "bindingGraphBytes": 485504,
+    "chargedIdentities": 55631
+  }
+}

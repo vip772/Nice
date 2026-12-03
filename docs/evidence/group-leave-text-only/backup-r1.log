@@ -1,0 +1,6 @@
+PASS homepage enabled/contact/effect/five attachment slots and binary media archive roundtrip
+PASS current monitor text/card/global-delay and legacy scalar/nested migration; retired-only attachment removed, shared homebar attachment retained
+PASS monitor three-switch/text/card/bindings archive roundtrip, pre-monitor defaults and exact full transport attachment bound
+PASS pre-removal wish archive restores other configuration/media and drops retired fields/presence
+PASS real configured archive/definition and real Session 67-resource rollback at every acquisition, reopen and idempotent close; synthetic handles, not native installer
+PASS real archive configuration/media roundtrip, unknown entry and path traversal rejection

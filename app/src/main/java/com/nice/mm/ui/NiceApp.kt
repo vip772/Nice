@@ -51,7 +51,8 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute?.startsWith(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/template/") == true ->
                 com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/templates"
             featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/groups" ||
-                featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/templates" ->
+                featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/templates" ||
+                featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE + "/batch" ->
                 com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE
             featureRoute == com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE -> Categories.GROUP.route
             featureRoute?.contains('/') == true -> featureRoute?.substringBeforeLast('/')

@@ -13,7 +13,6 @@ import java.security.MessageDigest;
  */
 public final class PaymentMediaFiles {
     private static final java.util.concurrent.atomic.AtomicBoolean COPYING = new java.util.concurrent.atomic.AtomicBoolean();
-    private static final java.util.concurrent.atomic.AtomicBoolean GROUP_MONITOR_COPYING = new java.util.concurrent.atomic.AtomicBoolean();
     private static final long LIMIT = 256L * 1024 * 1024;
     private final Context application;
     private final FeatureContext owner;
@@ -27,14 +26,11 @@ public final class PaymentMediaFiles {
         if (!owner.isActive()) throw new IOException("Inactive media owner");
         String id = reference.substring(PaymentMediaStore.PREFIX.length());
         if (!id.matches("[a-f0-9]{64}(\\.[a-z0-9]{1,10})?")) throw new IOException("Invalid media identity");
-        // The group monitor owns an independent copy slot and inbox; it cannot crowd payment inputs.
-        java.util.concurrent.atomic.AtomicBoolean copying = owner.id().equals("group_leave_monitor")
-                ? GROUP_MONITOR_COPYING : COPYING;
+        java.util.concurrent.atomic.AtomicBoolean copying = COPYING;
         if (!copying.compareAndSet(false, true)) throw new IOException("Media publication busy");
         try {
             String inbox = switch (owner.id()) {
                 case "auto_transfer" -> "nice-transfer-inputs";
-                case "group_leave_monitor" -> "nice-group-leave-inputs";
                 default -> "nice-payment-inputs";
             };
             File directory = new File(application.getFilesDir(), inbox);

@@ -1,0 +1,31 @@
+{
+  "features": 50,
+  "max_cache_bytes": 659488768,
+  "totals": {
+    "modifyingTargets": 447,
+    "handles": 1205,
+    "ownedHandles": 475,
+    "observations": 32,
+    "taskSlots": 142,
+    "cacheEntries": 22455,
+    "cacheBytes": 659456000,
+    "capabilityLeases": 59,
+    "afterTargets": 242,
+    "scopedTargets": 6
+  },
+  "monitor": {
+    "scope": 27,
+    "settings": 27,
+    "backup_settings": 25,
+    "modifyingTargets": 1,
+    "handles": 22,
+    "ownedHandles": 9,
+    "observations": 0,
+    "taskSlots": 65,
+    "cacheEntries": 580,
+    "cacheBytes": 39714816,
+    "capabilityLeases": 2,
+    "afterTargets": 0,
+    "scopedTargets": 2
+  }
+}

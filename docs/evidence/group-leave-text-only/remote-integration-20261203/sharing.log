@@ -1,0 +1,1 @@
+PASS group sharing: 14763 assertions; all nine DML targets/all direct owners, seven transaction targets, both AddMsg targets, 20 generations/two enable orders, independent close, native-once/failure, failed unhook debt/retry, group/legacy capacity isolation; explicit JVM host ABIs

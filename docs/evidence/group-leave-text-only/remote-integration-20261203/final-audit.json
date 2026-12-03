@@ -1,0 +1,67 @@
+{
+  "baseline": "10a05cc8365981bcc85fd97314f50bc82096e68f",
+  "branch": "dev",
+  "head_before_commit": "10a05cc8365981bcc85fd97314f50bc82096e68f",
+  "origin_dev_before_commit": "10a05cc8365981bcc85fd97314f50bc82096e68f",
+  "unmerged_paths": [],
+  "diff_check_rc": 0,
+  "changed_path_count": 203,
+  "changed_text_paths_utf8": 176,
+  "json_files_valid": 18,
+  "latest_receipts": {
+    "sdk.rc": "0",
+    "sns.rc": "0",
+    "reply.rc": "0",
+    "sharing.rc": "0",
+    "config.rc": "0",
+    "ui.rc": "0",
+    "count.rc": "0",
+    "backup.rc": "0",
+    "installer.rc": "0",
+    "queue.rc": "0",
+    "membership.rc": "0",
+    "friend-direct.rc": "0",
+    "floating.rc": "0",
+    "payment-favorite.rc": "0",
+    "payment-video.rc": "0",
+    "payment-media-files.rc": "0",
+    "payment-reply.rc": "0",
+    "payment-root.rc": "0",
+    "project.rc": "0",
+    "choice-ui.rc": "0"
+  },
+  "latest_receipts_nonzero": [],
+  "markdown_links_checked": 4,
+  "broken_local_links": [],
+  "secret_scan_findings": [],
+  "version": "1.0.137",
+  "versionCode": 146,
+  "scope": "No Gradle/APK/device/CI. SDK/targeted regressions only. User authorized a unified Chinese commit and normal push after final audit.",
+  "existing_validation_input_hashes_checked": 1024,
+  "validation_input_mismatches": [],
+  "source_and_test_inputs_frozen": 1795,
+  "binary_or_artifact_paths": [],
+  "non_text_paths": [],
+  "audit_boundary": "Pattern-based credential scan and UTF-8/artifact checks, not a guarantee against all secrets. Input hash checks reuse recorded test inputs and protect exact stage/commit delivery.",
+  "post_test_formatting_only": [
+    {
+      "path": "app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorVariables.kt",
+      "change": "remove redundant blank line at EOF only; original preserved outside repository"
+    },
+    {
+      "path": "docs/evidence/group-leave-text-only/friend-direct-r1.log",
+      "change": "remove redundant blank line at EOF only; original preserved outside repository"
+    }
+  ],
+  "production_logic_changed_after_tests": false,
+  "staged_path_count": 203,
+  "staged_diff_check_rc": 0,
+  "unstaged_paths": [],
+  "untracked_paths": [],
+  "final_source_test_input_count": 1795,
+  "final_source_test_drift": [],
+  "current_entry_links_checked": [
+    "README.md",
+    "AGENTS.md"
+  ]
+}

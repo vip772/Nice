@@ -1,0 +1,34 @@
+{
+  "returncode": 0,
+  "sdk": "/tmp/nice-group-merged-10a05cc-sdk/runtime",
+  "input_count": 182,
+  "stages": {
+    "compile-kotlin": {
+      "returncode": 0,
+      "log": "/tmp/nice-group-merged-10a05cc-friend/compile-kotlin.log"
+    },
+    "compile-java": {
+      "returncode": 0,
+      "log": "/tmp/nice-group-merged-10a05cc-friend/compile-java.log"
+    },
+    "compile-platform": {
+      "returncode": 0,
+      "log": "/tmp/nice-group-merged-10a05cc-friend/compile-platform.log"
+    },
+    "compile-tests": {
+      "returncode": 0,
+      "log": "/tmp/nice-group-merged-10a05cc-friend/compile-tests.log"
+    },
+    "runtime": {
+      "returncode": 0,
+      "log": "/tmp/nice-group-merged-10a05cc-friend/runtime.log"
+    }
+  },
+  "production_substitutions": false,
+  "ui_only": false,
+  "gradle": false,
+  "apk": false,
+  "device": false,
+  "boundary": "Current SDK-compiled Nice production; Android/3180 doubles; not ART/R8/pixels/real decode/performance",
+  "changed_inputs": []
+}

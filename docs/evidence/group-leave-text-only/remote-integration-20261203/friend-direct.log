@@ -1,0 +1,6 @@
+PASS compile-kotlin; log=/tmp/nice-group-merged-10a05cc-friend/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-group-merged-10a05cc-friend/compile-java.log
+PASS compile-platform; log=/tmp/nice-group-merged-10a05cc-friend/compile-platform.log
+PASS compile-tests; log=/tmp/nice-group-merged-10a05cc-friend/compile-tests.log
+PASS runtime; log=/tmp/nice-group-merged-10a05cc-friend/runtime.log
+PASS actual friend-direct/statistics owners, touch, paging and cleanup; JVM boundaries only

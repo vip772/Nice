@@ -71,6 +71,20 @@ public final class GroupLeaveMonitorSettingChecks {
             try { ConfigCodec.decodeCurrentOrLegacy(bytes, backup); throw new AssertionError("corrupt import accepted"); }
             catch (IOException expected) { }
         }
+        check(GroupLeaveMonitorSettings.ALL_SETTINGS.size() == 27, "25 user keys and 2 local operation keys");
+        check(GroupLeaveMonitorSettings.STATE_HEADROOM_BYTES >= 0, "all state components fit the reserve");
+        var oldSchema = com.nice.mm.core.config.RetiredGroupLeaveSettings.archiveSchema(schema);
+        for (boolean backup : new boolean[]{false, true}) {
+            var legacyMedia = new HashMap<String, Object>(oldSchema.defaults());
+            legacyMedia.put(GroupLeaveMonitorSettings.JOIN_TEXT.id(), "preserved");
+            legacyMedia.put(GroupLeaveMonitorSettings.DELAY_SECONDS.id(), 17);
+            legacyMedia.put("group_leave_monitor.join_images", "[]");
+            legacyMedia.put("group_leave_monitor.prompt_delay_ms", 600000);
+            var migrated = ConfigCodec.decode(schema, ConfigCodec.encode(oldSchema, legacyMedia, backup), backup);
+            check(migrated.keySet().equals(schema.defaults().keySet()), "only current schema keys survive");
+            check(migrated.get(GroupLeaveMonitorSettings.JOIN_TEXT.id()).equals("preserved")
+                    && migrated.get(GroupLeaveMonitorSettings.DELAY_SECONDS.id()).equals(17), "live text and overall delay preserved");
+        }
         var operational = new HashMap<String, Object>(schema.defaults());
         operational.put(GroupLeaveMonitorSettings.COUNT_EPOCH.id(), "01234567-89ab-cdef-0123-456789abcdef");
         operational.put(GroupLeaveMonitorSettings.COUNT_RESET_ROOMS.id(), "g@chatroom|h@im.chatroom");
