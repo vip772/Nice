@@ -1,0 +1,70 @@
+{
+  "totals": {
+    "modifyingTargets": 453,
+    "handles": 1211,
+    "ownedHandles": 475,
+    "observations": 32,
+    "taskSlots": 142,
+    "cacheEntries": 22455,
+    "cacheBytes": 659456000,
+    "capabilityLeases": 59,
+    "afterTargets": 242,
+    "scopedTargets": 6
+  },
+  "limits": {
+    "cacheBytes": 659488768,
+    "modifyingTargets": 4096,
+    "handles": 8192,
+    "ownedHandles": 8192,
+    "observations": 4096,
+    "taskSlots": 2048,
+    "cacheEntries": 65536,
+    "capabilityLeases": 1024,
+    "afterTargets": 1024,
+    "scopedTargets": 1024
+  },
+  "feature_budgets": {
+    "mention_extension": {
+      "modifyingTargets": 16,
+      "handles": 32,
+      "ownedHandles": 32,
+      "observations": 8,
+      "taskSlots": 4,
+      "cacheEntries": 64,
+      "cacheBytes": 1048576,
+      "capabilityLeases": 4,
+      "afterTargets": 4,
+      "scopedTargets": 2
+    },
+    "anti_recall": {
+      "modifyingTargets": 16,
+      "handles": 32,
+      "ownedHandles": 32,
+      "observations": 8,
+      "taskSlots": 4,
+      "cacheEntries": 64,
+      "cacheBytes": 1048576,
+      "capabilityLeases": 4,
+      "afterTargets": 3,
+      "scopedTargets": 2
+    }
+  },
+  "features": 51,
+  "generated_modifying_capacity": 541,
+  "generated_handle_capacity": 1573,
+  "delta_from_base": {
+    "modifyingTargets": 0,
+    "handles": 0,
+    "ownedHandles": 0,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 0,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "cache_spare_bytes": 32768,
+  "basis": "Executed UiBudgetSnapshot against current worktree SDK-compiled core classes. Definitions, schema, resource plan and production runtime unchanged from e41ce3e. Admission declarations, not process RAM or actual simultaneous native installations.",
+  "reproduce": "javac --release 17 -cp <current-sdk>/runtime -d <temp> UiBudgetSnapshot.java; java -cp <temp>:<current-sdk>/runtime UiBudgetSnapshot"
+}

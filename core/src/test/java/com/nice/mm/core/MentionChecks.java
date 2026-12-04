@@ -87,6 +87,22 @@ public final class MentionChecks {
         configured.put(MentionExtensionSettings.AVATAR_COLOR.id(), "#ABCDEF,#012345,#6789AB");
         for (boolean backup : new boolean[]{true, false})
             check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, configured, backup), backup).equals(configured));
+        check(MentionExtensionSettings.HIGHLIGHT_COLOR.accepts("#FF001122,#334455"));
+        check(!MentionExtensionSettings.HIGHLIGHT_COLOR.accepts("#112233,#445566,#778899"));
+        check(!MentionExtensionSettings.NOTICE_COLOR.accepts("#112233,#445566"));
+        check(!MentionExtensionSettings.AVATAR_COLOR.accepts("#112233,#445566"));
+        var flags = List.of(MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL,
+                MentionExtensionSettings.HIDDEN, MentionExtensionSettings.EMOJI, MentionExtensionSettings.HIGHLIGHT,
+                MentionExtensionSettings.NOTICE, MentionExtensionSettings.AVATAR);
+        // All independent switch combinations retain command/position/colours, including while hidden.
+        for (int mask = 0; mask < (1 << flags.size()); mask++) {
+            Map<String, Object> state = new HashMap<>(configured);
+            for (int index = 0; index < flags.size(); index++) state.put(flags.get(index).id(), (mask & (1 << index)) != 0);
+            for (boolean backup : new boolean[]{true, false})
+                check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, state, backup), backup).equals(state));
+            for (var key : MentionExtensionSettings.ALL_SETTINGS)
+                if (key.type() != Boolean.class) check(state.get(key.id()).equals(configured.get(key.id())));
+        }
         check(FeatureCatalog.enabled(schema, configured).size() == 2);
         ResourceBudget bytes = new ResourceBudget(32, 32, 1);
         try (BudgetCache<String, Integer> cache = new BudgetCache<>(bytes, "mention", 2)) {
@@ -95,6 +111,6 @@ public final class MentionChecks {
             cache.put("new", 3, 16);
             check(cache.size() == 2 && cache.get("live") == 2 && cache.get("expired") == null);
         }
-        System.out.println("PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, cache expiry capacity reuse");
+        System.out.println("PASS: mention command/token/recipient limit, ordered wire source, hidden/email/blank, labels, complete backup restoration, 128 independent flag combinations/hidden configuration retention and colour-stop validation, cache expiry capacity reuse");
     }
 }

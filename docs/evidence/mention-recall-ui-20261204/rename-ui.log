@@ -1,0 +1,2 @@
+PASS 51 compiled rename UI checks: live snapshots, stale/capacity rejection, atomic delete/picker/batch, inherit vs empty, variables/cursor; not device rendering
+PASS rename UI scroll/action ownership, Nice controls, stable drafts and live patches

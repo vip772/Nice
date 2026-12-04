@@ -1,0 +1,173 @@
+{
+  "baseline_head": "e41ce3e6637a2400e6aa80ae80ce8b63c7ec8cd2",
+  "validation_order": [
+    "project",
+    "visibility",
+    "rows",
+    "sdk",
+    "message",
+    "rename-ui",
+    "choice-ui"
+  ],
+  "results": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "receipt": "Preceding synchronous terminal command returned project exit=0; full project.log retained."
+    },
+    {
+      "name": "visibility",
+      "command": [
+        "python3",
+        "scripts/check_settings_editor_visibility.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "started_utc": "2026-12-04T08:59:52.085213+00:00"
+    },
+    {
+      "name": "rows",
+      "command": [
+        "python3",
+        "scripts/check_settings_rows.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "started_utc": "2026-12-04T08:59:52.206773+00:00"
+    },
+    {
+      "name": "sdk",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "env": {
+        "NICE_SDK_OUTPUT": "/tmp/nice-mention-recall-ui-20261204/sdk"
+      },
+      "exit_code": 0,
+      "started_utc": "2026-12-04T08:59:52.380373+00:00"
+    },
+    {
+      "name": "message",
+      "command": [
+        "python3",
+        "scripts/check_message_details.py"
+      ],
+      "env": {
+        "NICE_MESSAGE_WORK": "/tmp/nice-mention-recall-ui-20261204/message"
+      },
+      "exit_code": 0,
+      "started_utc": "2026-12-04T09:03:26.869215+00:00"
+    },
+    {
+      "name": "rename-ui",
+      "command": [
+        "python3",
+        "scripts/check_group_rename_ui.py",
+        "--classes-dir",
+        "/tmp/nice-mention-recall-ui-20261204/sdk",
+        "--output",
+        "/tmp/nice-mention-recall-ui-20261204/rename-ui"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "started_utc": "2026-12-04T09:06:32.165686+00:00"
+    },
+    {
+      "name": "choice-ui",
+      "command": [
+        "python3",
+        "scripts/check_choice_ui.py"
+      ],
+      "env": {},
+      "exit_code": 0,
+      "started_utc": "2026-12-04T09:06:41.533921+00:00"
+    }
+  ],
+  "verification_input_count": 1776,
+  "verification_changed_inputs": [],
+  "sdk_production_input_count": 955,
+  "sdk_changed_inputs": [],
+  "budget": {
+    "totals": {
+      "modifyingTargets": 453,
+      "handles": 1211,
+      "ownedHandles": 475,
+      "observations": 32,
+      "taskSlots": 142,
+      "cacheEntries": 22455,
+      "cacheBytes": 659456000,
+      "capabilityLeases": 59,
+      "afterTargets": 242,
+      "scopedTargets": 6
+    },
+    "limits": {
+      "cacheBytes": 659488768,
+      "modifyingTargets": 4096,
+      "handles": 8192,
+      "ownedHandles": 8192,
+      "observations": 4096,
+      "taskSlots": 2048,
+      "cacheEntries": 65536,
+      "capabilityLeases": 1024,
+      "afterTargets": 1024,
+      "scopedTargets": 1024
+    },
+    "feature_budgets": {
+      "mention_extension": {
+        "modifyingTargets": 16,
+        "handles": 32,
+        "ownedHandles": 32,
+        "observations": 8,
+        "taskSlots": 4,
+        "cacheEntries": 64,
+        "cacheBytes": 1048576,
+        "capabilityLeases": 4,
+        "afterTargets": 4,
+        "scopedTargets": 2
+      },
+      "anti_recall": {
+        "modifyingTargets": 16,
+        "handles": 32,
+        "ownedHandles": 32,
+        "observations": 8,
+        "taskSlots": 4,
+        "cacheEntries": 64,
+        "cacheBytes": 1048576,
+        "capabilityLeases": 4,
+        "afterTargets": 3,
+        "scopedTargets": 2
+      }
+    },
+    "features": 51,
+    "generated_modifying_capacity": 541,
+    "generated_handle_capacity": 1573,
+    "delta_from_base": {
+      "modifyingTargets": 0,
+      "handles": 0,
+      "ownedHandles": 0,
+      "observations": 0,
+      "taskSlots": 0,
+      "cacheEntries": 0,
+      "cacheBytes": 0,
+      "capabilityLeases": 0,
+      "afterTargets": 0,
+      "scopedTargets": 0
+    },
+    "cache_spare_bytes": 32768,
+    "basis": "Executed UiBudgetSnapshot against current worktree SDK-compiled core classes. Definitions, schema, resource plan and production runtime unchanged from e41ce3e. Admission declarations, not process RAM or actual simultaneous native installations.",
+    "reproduce": "javac --release 17 -cp <current-sdk>/runtime -d <temp> UiBudgetSnapshot.java; java -cp <temp>:<current-sdk>/runtime UiBudgetSnapshot"
+  },
+  "boundaries": [
+    "Static source contracts verify gates and component contracts, not rendered Compose pixels or touch.",
+    "SDK/API102/Compose is compiler validation, not Android Gradle, Lint, D8/R8 or device execution.",
+    "JVM installer/host doubles do not establish ART or WeChat behavior.",
+    "Long-term memory, frame time, GC and scroll performance await same-device measurement.",
+    "No Gradle, APK build, phone operation or CI tracking was performed."
+  ]
+}

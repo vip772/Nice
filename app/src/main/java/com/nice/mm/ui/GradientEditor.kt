@@ -21,13 +21,15 @@ import com.nice.mm.core.config.SettingKey
 import java.util.Locale
 
 @Composable
-internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title: String, colorStops: Int = 3) {
+internal fun GradientEditor(model: SettingsModel, key: SettingKey<String>, title: String,
+                            colorStops: Int = 3, compact: Boolean = false) {
     GradientEditor(
         value = model.value(key),
         defaultValue = key.defaultValue(),
         title = title,
         colorStops = colorStops,
         enabled = !model.busy,
+        compact = compact,
     ) { model.update(key, it) }
 }
 
@@ -40,6 +42,7 @@ internal fun GradientEditor(
     enabled: Boolean = true,
     collapseDuplicate: Boolean = false,
     onRestoreDefault: (() -> Unit)? = null,
+    compact: Boolean = false,
     onSave: (String) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -51,11 +54,15 @@ internal fun GradientEditor(
             List(colorStops) { index -> colors.getOrElse(index) { colors.last() } }
         }
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            GradientPreview(normalized(value).map { Color(android.graphics.Color.parseColor(it)) })
-            TextButton(onClick = { open = true }, enabled = enabled) { Text("编辑颜色") }
+    if (compact) {
+        MonitorAction(title, enabled = enabled) { open = true }
+    } else {
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                GradientPreview(normalized(value).map { Color(android.graphics.Color.parseColor(it)) })
+                TextButton(onClick = { open = true }, enabled = enabled) { Text("编辑颜色") }
+            }
         }
     }
     if (!open) return

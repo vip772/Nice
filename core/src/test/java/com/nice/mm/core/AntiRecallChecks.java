@@ -60,6 +60,17 @@ public final class AntiRecallChecks {
             check(Boolean.TRUE.equals(restored.get(MentionExtensionSettings.ENABLED.id())));
             check(Boolean.FALSE.equals(restored.get(AntiRecallSettings.ENABLED.id())));
         }
+        check(AntiRecallSettings.NOTICE.defaultValue() && AntiRecallSettings.NOTICE_MARKER.defaultValue());
+        var flags = List.of(AntiRecallSettings.ENABLED, AntiRecallSettings.KEEP_SELF,
+                AntiRecallSettings.NOTICE, AntiRecallSettings.NOTICE_MARKER);
+        for (int mask = 0; mask < (1 << flags.size()); mask++) {
+            Map<String, Object> state = new HashMap<>(config);
+            for (int index = 0; index < flags.size(); index++) state.put(flags.get(index).id(), (mask & (1 << index)) != 0);
+            for (boolean backup : new boolean[]{true, false})
+                check(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, state, backup), backup).equals(state));
+            check(state.get(AntiRecallSettings.NOTICE_TEXT.id()).equals("消息已保留"));
+            check(state.get(AntiRecallSettings.NOTICE_TIME_FORMAT.id()).equals("HH:mm:ss"));
+        }
         AtomicInteger recallInstalls = new AtomicInteger(), recallCloses = new AtomicInteger();
         AtomicInteger mentionInstalls = new AtomicInteger();
         FeatureContext[] old = new FeatureContext[1];
@@ -89,6 +100,6 @@ public final class AntiRecallChecks {
             check(!old[0].isActive() && recallCloses.get() == 2 && mentionInstalls.get() == 1);
             registry.close();
         }
-        System.out.println("PASS: revoke/self/invalid target policy, settings backup/upgrade, independent enable/reload/close generations");
+        System.out.println("PASS: revoke/self/invalid target policy, settings backup/upgrade, 16 flag combinations retain hidden notice text/format and original defaults, independent enable/reload/close generations");
     }
 }

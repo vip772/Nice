@@ -4,7 +4,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.TextRange
@@ -14,13 +13,17 @@ import com.nice.mm.core.config.SettingKey
 import com.nice.mm.core.feature.AntiRecallSettings as Settings
 @Composable
 internal fun AntiRecallPage(model: SettingsModel) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("无视撤回", style = MaterialTheme.typography.headlineSmall)
         RecallSwitch(model, Settings.ENABLED, "启用无视撤回")
+        if (!model.value(Settings.ENABLED)) return@Column
+
         RecallSwitch(model, Settings.KEEP_SELF, "保留自己撤回")
         RecallSwitch(model, Settings.NOTICE_MARKER, "撤回标记")
         RecallSwitch(model, Settings.NOTICE, "撤回提示")
-        RecallInput(model, Settings.NOTICE_TEXT, "提示文字", 200)
+        if (model.value(Settings.NOTICE)) {
+            RecallInput(model, Settings.NOTICE_TEXT, "提示文字", 200)
+        }
         if (model.message.isNotEmpty()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -71,10 +74,5 @@ private fun RecallInput(model: SettingsModel, key: SettingKey<String>, title: St
 }
 @Composable
 private fun RecallSwitch(model: SettingsModel, key: SettingKey<Boolean>, title: String) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Switch(checked = model.value(key), onCheckedChange = { model.update(key, it) }, enabled = !model.busy)
-        }
-    }
+    MonitorSwitchRow(title, model.value(key), !model.busy) { model.update(key, it) }
 }

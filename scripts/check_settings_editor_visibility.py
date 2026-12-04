@@ -73,5 +73,53 @@ def check():
           'rename notice/send editor scopes and disabled child-route fallback (source contracts, not rendering)')
 
 
+def check_mention_recall():
+    for filename, prefix, children in (
+            ('MentionExtensionPage.kt', 'Mention', ('ALL', 'HIDDEN', 'EMOJI', 'HIGHLIGHT', 'NOTICE', 'AVATAR')),
+            ('AntiRecallPage.kt', 'Recall', ('KEEP_SELF', 'NOTICE_MARKER', 'NOTICE'))):
+        source = (UI / filename).read_text()
+        page = block(source, 'internal fun ' + filename[:-3] + '(')
+        gate = page.index('if (!model.value(Settings.ENABLED)) return@Column')
+        assert page.index(prefix + 'Switch(model, Settings.ENABLED,') < gate
+        for child in children:
+            assert page.count(prefix + 'Switch(model, Settings.' + child + ',') == 1
+            assert gate < page.index(prefix + 'Switch(model, Settings.' + child + ',')
+        assert 'model.updateAll' not in source and 'defaultValue()' not in source
+        switch = block(source, 'private fun ' + prefix + 'Switch(')
+        assert 'MonitorSwitchRow(title, model.value(key), !model.busy)' in switch
+        assert switch.count('model.update(key, it)') == 1
+    source = (UI / 'MentionExtensionPage.kt').read_text()
+    page = block(source, 'internal fun MentionExtensionPage(')
+    for key, editors in (('ALL', ('MentionInput(model, Settings.COMMAND,',)),
+                         ('HIGHLIGHT', ('GradientEditor(model, Settings.HIGHLIGHT_COLOR,',)),
+                         ('NOTICE', ('GradientEditor(model, Settings.NOTICE_COLOR,',)),
+                         ('AVATAR', ('PaymentChoiceRow(', 'GradientEditor(model, Settings.AVATAR_COLOR,'))):
+        visible = block(page, 'if (model.value(Settings.' + key + '))')
+        for editor in editors:
+            assert page.count(editor) == visible.count(editor) == 1, (key, editor)
+        assert 'Settings.ENABLED' not in visible
+    command = block(source, 'private fun MentionInput(')
+    assert 'remember(saved)' in command and 'key.accepts(text)' in command
+    assert 'model.update(key, text)' in command and 'TextButton(' in command
+    assert 'enabled = valid && text != saved && !model.busy' in command
+    assert 'isError = !valid, enabled = !model.busy' in command
+    assert 'colorStops = 2, compact = true' in block(page, 'if (model.value(Settings.HIGHLIGHT))')
+    assert page.count('compact = true') == 3
+    source = (UI / 'AntiRecallPage.kt').read_text()
+    page = block(source, 'internal fun AntiRecallPage(')
+    notice = block(page, 'if (model.value(Settings.NOTICE))')
+    assert page.count('RecallInput(') == notice.count('RecallInput(') == 1
+    assert 'RecallInput(model, Settings.NOTICE_TEXT, "提示文字", 200)' in notice
+    editor = block(source, 'private fun RecallInput(')
+    for contract in ('TextFieldValue(saved, TextRange(saved.length))', 'LaunchedEffect(saved)',
+                     'DisposableEffect(model) { onDispose { model.flushEdits() } }',
+                     'model.update(key, next.text, deferred = true)', 'model.update(key, next, deferred = true)',
+                     'input.selection.min', 'input.selection.max', 'text.replaceRange(start, end, token)',
+                     '"{name}"', '"{content}"', '"{sendTime}"', '"{recallTime}"'):
+        assert contract in editor, contract
+    print('PASS mention/recall master gates, independent child editor scopes; no configuration reset; '
+          'manual command save and deferred recall/cursor/flush retained (source contracts, not rendering)')
+
 if __name__ == '__main__':
     check()
+    check_mention_recall()
