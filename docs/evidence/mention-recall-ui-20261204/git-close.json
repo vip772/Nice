@@ -1,0 +1,13 @@
+{
+  "commit": "41956169f8c3dc482d62b969337c3bc725d990a1",
+  "branch": "dev",
+  "remote": "origin/dev",
+  "remote_sha": "41956169f8c3dc482d62b969337c3bc725d990a1",
+  "ahead_behind": "0 0",
+  "worktree_clean": true,
+  "push_exit_code": 0,
+  "push_output": "To https://github.com/vip772/Nice.git\n   e41ce3e..4195616  dev -> dev",
+  "post_push_fetch_exit_code": 0,
+  "diff_check_exit_code": 0,
+  "staged_diff_check_exit_code": 0
+}
