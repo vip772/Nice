@@ -1,9 +1,13 @@
 {
-  "commit": "6d3c7926d3accb269f2d614454b00b3be623578a",
-  "origin_dev": "6d3c7926d3accb269f2d614454b00b3be623578a",
-  "push_rc": 0,
-  "fetch_rc": 0,
-  "workspace": "## dev...origin/dev\n?? docs/evidence/dpi-startup-crash-20261205/logs/commit.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/commit.rc\n?? docs/evidence/dpi-startup-crash-20261205/logs/fetch.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/fetch.rc\n?? docs/evidence/dpi-startup-crash-20261205/logs/post-fetch.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/post-fetch.rc\n?? docs/evidence/dpi-startup-crash-20261205/logs/push.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/push.rc\n",
-  "diff_check_rc": 0,
-  "source_state": "修复源码已提交并推送。新版实机启动、显示和长期性能待用户复测。"
+  "source_repair_commit": "6d3c7926d3accb269f2d614454b00b3be623578a",
+  "evidence_commit": "0673e141f930ccd57d6dbfb5050c007b3c296596",
+  "origin_dev_at_evidence_commit": "0673e141f930ccd57d6dbfb5050c007b3c296596",
+  "source_repair_push_rc": 0,
+  "evidence_push_rc": 0,
+  "post_push_fetch_rc": 0,
+  "post_push_workspace": "clean at verification before this metadata-only update",
+  "post_push_diff_check_rc": 0,
+  "authoritative_project_check": "logs/project.log and project.rc, RC=0 before version metadata bump",
+  "post_push_recheck": "project-post was interrupted by terminal timeout and is retained as a failure record, not counted as validation",
+  "device_acceptance": "PENDING USER RETEST"
 }

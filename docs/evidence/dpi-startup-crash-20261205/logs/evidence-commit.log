@@ -1,0 +1,12 @@
+[dev 0673e14] 补充Dpi启动修复交付证据
+ 10 files changed, 80 insertions(+)
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/GIT_CLOSE.json
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/commit.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/commit.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/fetch.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/fetch.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/post-fetch.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/post-fetch.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/project-post.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/push.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/push.rc
