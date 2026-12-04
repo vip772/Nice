@@ -1,0 +1,63 @@
+{
+  "base": "d26275b86427e27c3515e8f8f75ed79ebcbf968c",
+  "source_pl": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "version": "1.0.137/146",
+  "checks": [
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "exit_code": 0,
+      "log": "project.log"
+    },
+    {
+      "command": "python3 scripts/check_group_rename.py",
+      "exit_code": 0,
+      "log": "rename-runtime.log"
+    },
+    {
+      "command": "python3 scripts/check_group_notice_links.py",
+      "exit_code": 0,
+      "log": "notice-links.log"
+    },
+    {
+      "command": "python3 scripts/check_group_leave_sharing.py",
+      "exit_code": 0,
+      "log": "monitor-sharing.log"
+    },
+    {
+      "command": "python3 scripts/check_recall_views.py",
+      "exit_code": 0,
+      "log": "recall-views.log"
+    },
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-rename-adjust-20261204/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "sdk-final.log"
+    },
+    {
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py",
+      "exit_code": 0,
+      "log": "joint-runtime.log"
+    },
+    {
+      "command": "python3 scripts/check_group_rename_ui.py --classes-dir /tmp/nice-rename-adjust-20261204/sdk-final --output /tmp/nice-rename-adjust-20261204/rename-ui-final",
+      "exit_code": 0,
+      "log": "rename-ui-final.log"
+    },
+    {
+      "command": "python3 scripts/check_group_leave_monitor_ui.py --classes-dir /tmp/nice-rename-adjust-20261204/sdk-final --output /tmp/nice-rename-adjust-20261204/leave-ui",
+      "exit_code": 0,
+      "log": "leave-ui.log"
+    }
+  ],
+  "sdk_production_inputs": 950,
+  "verified_inputs": 1749,
+  "changed_inputs": [],
+  "old_production_control": {
+    "log": "old-scheduling.log",
+    "exit_code": 1,
+    "expected": "one admitted drain, not five owner tasks"
+  },
+  "device_acceptance": "pending",
+  "android_r8": "not run",
+  "boundary": "SDK/Compose and JVM with explicit Android/3180 substitutes only; no Gradle/APK/device/CI polling"
+}

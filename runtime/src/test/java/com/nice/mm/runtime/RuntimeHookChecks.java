@@ -19,7 +19,7 @@ public class RuntimeHookChecks {
     interface Action { Object run() throws Throwable; }
     static void check(boolean value) { if (!value) throw new AssertionError(); }
     static Object proxy(Class<?> type, InvocationHandler handler) { return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler); }
-    static XposedInterface api() {
+    public static XposedInterface api() {
         return (XposedInterface) proxy(XposedInterface.class, (self, method, args) -> {
             if (!method.getName().equals("hook")) throw new UnsupportedOperationException();
             Executable executable = (Executable) args[0];
@@ -62,22 +62,38 @@ public class RuntimeHookChecks {
         });
         return hooks.get(method).intercept(chain);
     }
+    @FunctionalInterface private interface RecallCheck { void run(com.nice.mm.core.feature.FeatureContext context) throws Exception; }
     static void recallQueueChecks() throws Exception {
+        recallNoticeCheck(com.nice.mm.runtime.features.antirecall.RecallNoticeChecks::run);
+        recallNoticeCheck(com.nice.mm.runtime.features.antirecall.RecallNoticeChecks::persistent);
+        recallNoticeCheck(com.nice.mm.runtime.features.antirecall.RecallNoticeChecks::reopened);
+        recallNoticeCheck(com.nice.mm.runtime.features.antirecall.RecallNoticeChecks::recovery);
+        com.nice.mm.runtime.features.antirecall.RecallSchedulingChecks.main(new String[0]);
+    }
+    private static void recallNoticeCheck(RecallCheck test) throws Exception {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();
         var config = new HashMap<String,Object>(schema.defaults());
         config.put(com.nice.mm.core.feature.AntiRecallSettings.ENABLED.id(), true);
         config.put(com.nice.mm.core.feature.AntiRecallSettings.NOTICE.id(), true);
         config.put(com.nice.mm.core.feature.AntiRecallSettings.KEEP_SELF.id(), true);
-        try (RuntimeServices services = new RuntimeServices(api(), failure -> { throw new AssertionError(failure); })) {
-            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failure -> { throw new AssertionError(failure); });
-            registry.register(definition(com.nice.mm.core.feature.AntiRecallSettings.ID),
-                    context -> {
-                        com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.run(context);
-                        com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.persistent(context);
-                        com.nice.mm.runtime.features.antirecall.RecallNoticeChecks.recovery(context);
-                    });
-            registry.apply(config,3180); registry.close();
+        var failures = new java.util.concurrent.CopyOnWriteArrayList<Throwable>();
+        try (RuntimeServices services = new RuntimeServices(api(), failures::add)) {
+            var registry = new com.nice.mm.core.feature.FeatureRegistry(schema, services, "com.tencent.mm", failures::add);
+            var context = new java.util.concurrent.atomic.AtomicReference<com.nice.mm.core.feature.FeatureContext>();
+            registry.register(definition(com.nice.mm.core.feature.AntiRecallSettings.ID), context::set);
+            try {
+                registry.apply(config,3180); check(context.get() != null && context.get().isActive());
+                // Assertions must escape the test, not be swallowed by installation error isolation.
+                test.run(context.get());
+                var field = com.nice.mm.core.feature.FeatureContext.class.getDeclaredField("tasks");
+                field.setAccessible(true);
+                var owner = (com.nice.mm.core.lifecycle.TaskOwner) field.get(context.get());
+                long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+                while (owner != null && owner.size() != 0 && System.nanoTime() < deadline) Thread.sleep(1);
+                check(owner == null || owner.size() == 0);
+            } finally { registry.close(); }
         }
+        if (!failures.isEmpty()) throw new AssertionError("recall diagnostic", failures.get(0));
     }
     static void selfRecallChecks() throws Throwable {
         var schema = com.nice.mm.core.config.ConfigSchema.standard();

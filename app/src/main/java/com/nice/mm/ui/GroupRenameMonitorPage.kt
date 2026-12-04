@@ -2,6 +2,8 @@ package com.nice.mm.ui
 
 import android.net.Uri
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,24 +37,28 @@ internal object GroupRenameNavigation {
 }
 
 @Composable
-internal fun GroupRenameMonitorPage(model: SettingsModel, route: String, navigate: (String) -> Unit) {
+internal fun GroupRenameMonitorPage(model: SettingsModel, route: String, navigate: (String) -> Unit, modifier: Modifier = Modifier) {
+    if (GroupRenameNavigation.picker(route)) {
+        GroupRenamePicker(model, route, navigate, modifier)
+        return
+    }
     val templates = remember(model.value(S.TEMPLATES)) { Config.templates(model.value(S.TEMPLATES)) }
     val rules = remember(model.value(S.GROUP_RULES)) { Config.rules(model.value(S.GROUP_RULES)) }
     val group = GroupRenameNavigation.groupId(route)
     val template = GroupRenameNavigation.templateId(route)
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             group != null && Config.isGroup(group) -> GroupRenameRuleEditor(model, group, rules, templates)
             template != null -> GroupRenameTemplateEditor(model, template, templates, navigate)
             route == GroupRenameNavigation.GROUPS -> GroupRenameGroups(model, rules, templates, navigate)
             route == GroupRenameNavigation.TEMPLATES -> GroupRenameTemplates(model, templates, rules, navigate)
             route == GroupRenameNavigation.BATCH -> GroupRenameBatch(model, templates, rules)
-            route == S.ROUTE -> GroupRenameMain(model, navigate)
+            route == S.ROUTE -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) { GroupRenameMain(model, navigate) }
             else -> Text("该配置入口不可用。")
         }
     }
 }
-
 @Composable
 private fun GroupRenameMain(model: SettingsModel, navigate: (String) -> Unit) {
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
@@ -75,7 +81,6 @@ private fun GroupRenameMain(model: SettingsModel, navigate: (String) -> Unit) {
     GroupRenameSettingText(model, S.TEXT, "文本内容")
     GroupRenameSettingText(model, S.CARD_TITLE, "卡片标题")
     GroupRenameSettingText(model, S.CARD_DESC, "卡片描述")
-    RenameVariables()
 }
 
 @Composable
@@ -90,8 +95,10 @@ private fun GroupRenameSettingColor(model: SettingsModel) {
 
 @Composable
 private fun GroupRenameSettingText(model: SettingsModel, key: SettingKey<String>, title: String) {
-    OutlinedTextField(model.value(key), { if (key.accepts(it)) model.update(key, it, deferred = true) },
-        label = { Text(title) }, enabled = !model.busy, modifier = Modifier.fillMaxWidth(), minLines = 2)
+    val variables = if (key == S.NOTICE_TEXT) renameNoticeVariables else renameReplyVariables
+    RenameDraftText(title, model.value(key), !model.busy, variables) {
+        if (key.accepts(it)) model.update(key, it, deferred = true)
+    }
 }
 
 internal val promptValues = listOf("text", "card", "both")
@@ -106,8 +113,8 @@ internal fun GroupRenameChoice(title: String, value: String, values: List<String
 
 @Composable
 internal fun RenameEntry(title: String, enabled: Boolean = true, click: () -> Unit) {
-    OutlinedCard(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+    OutlinedCard(onClick = click, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        Text(title, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -122,11 +129,6 @@ internal fun RenameDelay(value: Int, enabled: Boolean, change: (Int) -> Unit) {
         }
     }, label = { Text("延迟发送（0～600 秒）") }, enabled = enabled, singleLine = true,
         isError = number == null || number !in 0..600, modifier = Modifier.fillMaxWidth())
-}
-
-@Composable
-internal fun RenameVariables() {
-    Text("可用变量：%userName% · %groupNickname% · %oldGroupNickname% · %newGroupNickname% · %userWxid% · %realNameTail% · %gender% · %region% · %groupName% · %time%\n文本、卡片标题和描述可用 || 分隔随机候选；[AtWx=微信ID] 可生成群提及。", style = MaterialTheme.typography.bodySmall)
 }
 
 /** Group-only directory outside Page's scroll container; failed/offline loads never replace saved IDs. */
@@ -157,8 +159,10 @@ internal fun GroupRenamePicker(model: SettingsModel, route: String, navigate: (S
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = { navigate(S.ROUTE) }, Modifier.weight(1f)) { Text("取消") }
             Button(enabled = !model.busy && model.paymentContactsVerified && key.accepts(encoded), modifier = Modifier.weight(1f), onClick = {
-                model.update(key, encoded)
-                navigate(S.ROUTE)
+                if (applyRenamePatch(model) {
+                    if (key == S.LISTEN_GROUPS) selectRenameGroups(model.configuration, selected.toSet())
+                    else mapOf(key to encoded)
+                }) navigate(S.ROUTE)
             }) { Text("保存") }
         }
     }

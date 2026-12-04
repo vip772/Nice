@@ -1,0 +1,1 @@
+PASS recall scheduling: four notices + coalesced recovery use one task; explicit fifth/refused task rollback; retry; pre-start cancellation 20 cycles; running-close actual-exit accounting; 64 completed identities share one charged slot; failure releases identity

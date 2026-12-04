@@ -1,0 +1,10 @@
+Exception in thread "main" java.lang.UnsupportedOperationException: Scoped adapter unavailable
+	at com.nice.mm.core.feature.FeatureResources.scoped(FeatureResources.java:35)
+	at com.nice.mm.core.feature.FeatureContext.lambda$scoped$10(FeatureContext.java:147)
+	at com.nice.mm.core.lifecycle.ResourceScope.acquire(ResourceScope.java:60)
+	at com.nice.mm.core.feature.FeatureController$Session.acquire(FeatureController.java:30)
+	at com.nice.mm.core.feature.FeatureContext.scoped(FeatureContext.java:147)
+	at com.nice.mm.runtime.platform.LocalSystemMessages.<init>(LocalSystemMessages.java:39)
+	at com.nice.mm.runtime.features.antirecall.RecallNotices.<init>(RecallNotices.java:61)
+	at com.nice.mm.runtime.features.antirecall.RecallSchedulingChecks.burstAndRecovery(RecallSchedulingChecks.java:87)
+	at com.nice.mm.runtime.features.antirecall.RecallSchedulingChecks.main(RecallSchedulingChecks.java:79)

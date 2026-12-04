@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: one admitted drain, not five owner tasks
+	at com.nice.mm.runtime.features.antirecall.RecallSchedulingChecks.check(RecallSchedulingChecks.java:15)
+	at com.nice.mm.runtime.features.antirecall.RecallSchedulingChecks.burstAndRecovery(RecallSchedulingChecks.java:95)
+	at com.nice.mm.runtime.features.antirecall.RecallSchedulingChecks.main(RecallSchedulingChecks.java:82)

@@ -1,0 +1,8 @@
+PASS production paused bootstrap preserves preload-before-event order without baseline/hook gap
+PASS production directory primary/overlay/fallback identities, account replacement, copied blobs, deferred hex and bounded capture
+PASS real lane 256 queue bound, pre-capture refusal, running close and blocked cross-generation reopen
+PASS real lane exact 4MiB bound, active synchronous capture, capture rollback and close accounting
+PASS real timers count/byte bounds, platform refusal rollback, 20 reopen rounds, error isolation and invalidation
+PASS production ten variables, random alternatives, XML escaping, source AtWx conversion and unique member metadata
+PASS real installer four switches, successful-write gate, ordered two-stage dispatch, account recovery, rollback and 20 reopen rounds; native sends are explicit doubles
+PASS production rename resource/text checks; Android dispatch and native host remain explicit boundaries

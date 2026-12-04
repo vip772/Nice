@@ -36,8 +36,8 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         GroupLeaveMonitorPage(model, requireNotNull(route), navigate, modifier)
         return
     }
-    if (GroupRenameNavigation.picker(route)) {
-        GroupRenamePicker(model, requireNotNull(route), navigate, modifier)
+    if (GroupRenameNavigation.owns(route)) {
+        GroupRenameMonitorPage(model, requireNotNull(route), navigate, modifier)
         return
     }
     if (CustomNotificationNavigation.owns(route)) {

@@ -12,15 +12,21 @@ import java.lang.reflect.Method;
 import java.util.concurrent.RejectedExecutionException;
 
 /** Worker-only local notices. Retains neither host receivers nor message contents. */
-final class RecallNotices {
+final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup {
     private final FeatureContext context;
     private final Object insertionLock = new Object();
     @FunctionalInterface interface InsertOperation {
         void insert(String talker, long id, String identity, boolean local, String replacement, long recalled) throws Exception;
     }
     private final InsertOperation insertion;
-    private final BudgetCache<String, Boolean> pending, handled;
-    // Separate bounded caches: four in-flight and 64 completed canonical identities.
+    private final java.util.Set<String> pending = new java.util.HashSet<>(), handled = new java.util.HashSet<>();
+    private BudgetCache<String, Object> memory;
+    private record Notice(String key, String talker, long id, String identity, boolean local, String replacement, long recalled) { }
+    private final Object queueLock = new Object();
+    private final java.util.ArrayDeque<Notice> queue = new java.util.ArrayDeque<>();
+    // One shared-pool task drains both notice work and coalesced record recovery.
+    private boolean draining, recoveryQueued, closed;
+    // Four admitted notices (including the executing one); 64 completed canonical identities.
     private final java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
     private String account = "";
     private final java.util.concurrent.atomic.AtomicBoolean loadingRecords = new java.util.concurrent.atomic.AtomicBoolean();
@@ -43,7 +49,7 @@ final class RecallNotices {
         showNotice = context.setting(AntiRecallSettings.NOTICE);
         timeFormat = context.setting(AntiRecallSettings.NOTICE_TIME_FORMAT);
         text = context.setting(AntiRecallSettings.NOTICE_TEXT);
-        pending = context.cache(); handled = context.cache();
+        register();
         Class<?> kernel = Class.forName("gp0.j1", false, loader);
         coreStorage = method(kernel, "x");
         database = field(coreStorage.getReturnType(), "f");
@@ -56,65 +62,133 @@ final class RecallNotices {
     }
 
 
-    RecallNotices(FeatureContext context, InsertOperation insertion) {
-        this.context = context; this.insertion = insertion; pending = context.cache(); handled = context.cache();
+    RecallNotices(FeatureContext context, InsertOperation insertion) throws Exception {
+        this.context = context; this.insertion = insertion; register();
         records = null; rendering = null; showNotice = true; text = timeFormat = "";
         coreStorage = tableName = query = null; database = null; notices = null; messages = null;
     }
-    /** Startup may precede the account database; resume retries without polling or row-bind I/O. */
+    private void register() throws Exception {
+        context.own(this);
+        memory = context.cache(this);
+        // <=4 bounded payloads + 64 canonical keys + collection/account overhead; one shared cache slot.
+        // Separate per-key caches formerly competed with each other and the persisted-record caches.
+        memory.put("recall-notice-state", this, 64L * 1024);
+    }
+    /** Startup may precede the account database; resume coalesces without polling or row-bind I/O. */
     void loadRecords() {
-        if (records == null || !context.isActive() || !loadingRecords.compareAndSet(false, true)) return;
+        if (records == null) return;
         try {
-            context.submit(() -> {
-                try {
-                    synchronized (insertionLock) {
-                        if (!context.isActive()) return;
-                        Object db = database.get(invoke(coreStorage, null));
-                        try (Cursor cursor = (Cursor) invoke(query, db,
-                                "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
-                            if (cursor == null || !cursor.moveToFirst()) return;
-                            String username = cursor.getString(0);
-                            if (username == null || username.isBlank()) return;
-                            records.account(username);
-                        }
-                    }
-                    if (rendering != null) rendering.refresh();
-                } catch (Exception failure) { context.report(failure); }
-                finally { loadingRecords.set(false); }
-            });
-        } catch (Exception failure) {
-            loadingRecords.set(false);
-            context.report(failure);
+            synchronized (queueLock) {
+                if (closed || !context.isActive() || !loadingRecords.compareAndSet(false, true)) return;
+                recoveryQueued = true;
+                schedule();
+            }
+        } catch (Exception failure) { context.report(failure); }
+    }
+    private void recover() throws Exception {
+        synchronized (insertionLock) {
+            if (!context.isActive()) return;
+            Object db = database.get(invoke(coreStorage, null));
+            try (Cursor cursor = (Cursor) invoke(query, db,
+                    "SELECT value FROM userinfo WHERE id=?", new String[]{"2"})) {
+                if (cursor == null || !cursor.moveToFirst()) return;
+                String username = cursor.getString(0);
+                if (username == null || username.isBlank()) return;
+                records.account(username);
+            }
         }
+        if (context.isActive() && rendering != null) rendering.refresh();
     }
     void enqueue(String talker, long serverId) throws Exception { enqueue(talker, serverId, false, ""); }
     void enqueue(String talker, long serverId, String replacement) throws Exception { enqueue(talker, serverId, false, replacement); }
     void enqueueLocal(String talker, long id, String replacement) throws Exception { enqueue(talker, id, true, replacement); }
-    private void enqueue(String talker, long serverId, boolean local, String replacement) throws Exception {
-        if (!context.isActive()) return;
-        String identity = local ? "Nice_anti_recall_local_" + serverId : AntiRecallPolicy.noticeIdentity(serverId);
-        String key = talker + ":" + identity;
-        synchronized (pending) {
-            if (pending.get(key) != null) return;
+    private void enqueue(String talker, long id, boolean local, String replacement) throws Exception {
+        synchronized (queueLock) {
+            if (closed || !context.isActive()) return;
+            if (talker == null || talker.isBlank() || talker.length() > 256 || id <= 0)
+                throw new IllegalArgumentException("Recall notice identity");
+            String identity = local ? "Nice_anti_recall_local_" + id : AntiRecallPolicy.noticeIdentity(id);
+            String key = talker + ":" + identity;
+            if (pending.contains(key)) return;
             if (pending.size() >= 4) throw new RejectedExecutionException("Recall notice capacity");
-            pending.put(key, Boolean.TRUE, 128L + key.length() * 2L);
-        }
-        final long recalled = System.currentTimeMillis();
-        try {
-            context.submit(() -> {
-                try { synchronized (insertionLock) { insertion.insert(talker, serverId, identity, local, replacement, recalled); } }
-                catch (Exception failure) { context.report(failure); }
-                finally {
-                    try { pending.remove(key); }
-                    catch (Exception failure) { context.report(failure); }
-                }
-            });
-        } catch (Exception failure) {
-            pending.remove(key);
-            throw failure;
+            // Only recallName's <=256-character sender prefix is consumed; never retain full host content.
+            String prefix = replacement == null ? "" : replacement.substring(0, Math.min(512, replacement.length()));
+            pending.add(key);
+            queue.addLast(new Notice(key, talker, id, identity, local, prefix, System.currentTimeMillis()));
+            schedule();
         }
     }
-
+    /** queueLock held. Submission rejection rolls back every unstarted payload, not just a flag. */
+    private void schedule() {
+        if (draining) return;
+        draining = true;
+        try { context.submit(this::drain, this::afterExit); }
+        catch (RuntimeException failure) {
+            draining = false;
+            clearQueued();
+            if (!closed && context.isActive()) throw failure;
+        }
+    }
+    private void drain() {
+        for (;;) {
+            Notice notice;
+            boolean recovery;
+            synchronized (queueLock) {
+                if (closed || !context.isActive()) return;
+                recovery = recoveryQueued;
+                if (recovery) { recoveryQueued = false; notice = null; }
+                else notice = queue.pollFirst();
+                if (!recovery && notice == null) return;
+            }
+            try {
+                if (recovery) recover();
+                else synchronized (insertionLock) {
+                    if (context.isActive()) insertion.insert(notice.talker(), notice.id(), notice.identity(),
+                            notice.local(), notice.replacement(), notice.recalled());
+                }
+            } catch (Exception failure) { context.report(failure); }
+            finally {
+                synchronized (queueLock) {
+                    if (recovery) loadingRecords.set(false);
+                    else removePending(notice.key());
+                }
+            }
+        }
+    }
+    /** TaskOwner calls this even for pre-start cancellation, and only after returning its task slot. */
+    private void afterExit() {
+        synchronized (queueLock) {
+            draining = false;
+            if (closed || !context.isActive()) {
+                clearQueued();
+                if (closed) releaseCaches();
+            } else if (recoveryQueued || !queue.isEmpty()) {
+                try { schedule(); } catch (Exception failure) { context.report(failure); }
+            }
+        }
+    }
+    private void removePending(String key) {
+        pending.remove(key);
+    }
+    private void clearQueued() {
+        for (Notice notice : queue) removePending(notice.key());
+        queue.clear(); recoveryQueued = false; loadingRecords.set(false);
+    }
+    private void releaseCaches() {
+        pending.clear(); handled.clear();
+        if (memory != null) memory.close();
+        recent.clear(); account = "";
+    }
+    @Override public void close() {
+        synchronized (queueLock) {
+            closed = true;
+            clearQueued();
+            if (!draining) releaseCaches();
+        }
+    }
+    @Override public boolean cleanupComplete() {
+        synchronized (queueLock) { return closed && !draining; }
+    }
     private void insert(String talker, long serverId, String identity, boolean local, String replacement, long recalled) throws Exception {
         if (!context.isActive()) return;
         if (Looper.myLooper() == Looper.getMainLooper())
@@ -130,7 +204,7 @@ final class RecallNotices {
             String username = cursor.getString(0);
             if (username == null || username.isBlank() || username.length() > 256) throw new IllegalStateException("Recall account unavailable");
             if (!account.equals(username)) {
-                synchronized (pending) {
+                synchronized (queueLock) {
                     for (String completed : recent) handled.remove(completed);
                     recent.clear(); account = username;
                 }
@@ -159,7 +233,7 @@ final class RecallNotices {
         String localIdentity = localId > 0 ? "Nice_anti_recall_local_" + localId : identity;
         // Local identity is stable even if native msgSvrId changes after the callback.
         String completedKey = "done:" + talker + ":" + localIdentity;
-        synchronized (pending) { if (handled.get(completedKey) != null) return; }
+        synchronized (queueLock) { if (handled.contains(completedKey)) return; }
         try (Cursor cursor = (Cursor) invoke(query, db,
                 "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND (reserved=? OR reserved=?) LIMIT 1",
                 new String[]{talker, serverIdentity, localIdentity})) {
@@ -201,11 +275,11 @@ final class RecallNotices {
     }
 
 
-    private void completed(String key) throws Exception {
-        synchronized (pending) {
-            if (handled.get(key) != null || !context.isActive()) return;
+    private void completed(String key) {
+        synchronized (queueLock) {
+            if (handled.contains(key) || !context.isActive()) return;
             if (recent.size() >= 64) handled.remove(recent.removeFirst());
-            handled.put(key, Boolean.TRUE, 128L + key.length() * 2L); recent.addLast(key);
+            handled.add(key); recent.addLast(key);
         }
     }
     private static String recallName(String replacement) {

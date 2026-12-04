@@ -2,7 +2,7 @@ package com.nice.mm.runtime.features.antirecall;
 import com.nice.mm.core.feature.FeatureContext;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-/** Drives both real task workers with local/server aliases of one recall. */
+/** Drives the real task drain with local/server aliases of one recall. */
 public final class RecallNoticeChecks {
     public static void run(FeatureContext context) throws Exception {
         CountDownLatch first = new CountDownLatch(1), release = new CountDownLatch(1), done = new CountDownLatch(2);
@@ -21,22 +21,12 @@ public final class RecallNoticeChecks {
         notices.enqueueLocal("room@chatroom",42,"你撤回了一条消息");
         if (!first.await(5,TimeUnit.SECONDS)) throw new AssertionError("first timeout");
         notices.enqueue("room@chatroom",91,"你撤回了一条消息");
-        try {
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-            boolean blocked = false;
-            while (!blocked && System.nanoTime() < deadline) {
-                for (var entry : Thread.getAllStackTraces().entrySet()) {
-                    if (entry.getKey().getState() != Thread.State.BLOCKED) continue;
-                    for (StackTraceElement frame : entry.getValue())
-                        if (frame.getClassName().equals(RecallNotices.class.getName())) blocked = true;
-                }
-                if (!blocked) Thread.sleep(1);
-            }
-            if (!blocked) throw new AssertionError("second real worker did not contend on persistence lock");
-        } finally { release.countDown(); }
+        // A queued alias must not consume a second worker or enter persistence concurrently.
+        if (done.getCount() != 2 || concurrent.get() != 1) throw new AssertionError("alias entered early");
+        release.countDown();
         if (!done.await(5,TimeUnit.SECONDS) || peak.get()!=1 || inserted.get()!=1)
             throw new AssertionError("concurrent local/server recall insert");
-        System.out.println("PASS: recall notice real worker local/server aliases: serialized persistence, one insert, two completions");
+        System.out.println("PASS: recall notice single-drain local/server aliases: serialized persistence, one insert, two completions");
     }
     /** Restart with persisted marks, account unavailable at install, then ready on resume. */
     public static void recovery(FeatureContext context) throws Exception {
@@ -83,6 +73,20 @@ public final class RecallNoticeChecks {
         while (loading.get() && System.nanoTime() < deadline) Thread.sleep(1);
         if (loading.get()) throw new AssertionError("recovery timeout");
     }
+    /** A real new feature generation owns fresh scoped hooks; do not construct duplicate scopes in one context. */
+    public static void reopened(FeatureContext context) throws Exception {
+        var db = gp0.j1.store.f;
+        int before = db.inserts;
+        var notices = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader());
+        var insert = RecallNotices.class.getDeclaredMethod("insert",String.class,long.class,String.class,boolean.class,String.class,long.class);
+        insert.setAccessible(true);
+        context.submit(() -> {
+            try { insert.invoke(notices,"room",42L,"Nice_anti_recall_local_42",true,"你撤回了一条消息",2000L); }
+            catch (Exception failure) { throw new AssertionError(failure); }
+        }).get(5, TimeUnit.SECONDS);
+        if (db.inserts != before) throw new AssertionError("persisted replay in new generation");
+        System.out.println("PASS: recall persisted identity replay in a fresh feature generation: no duplicate native notice");
+    }
     public static void persistent(FeatureContext context) throws Exception {
         var db = gp0.j1.store.f; db.reset();
         com.tencent.mm.storage.e9.migratedReserved = true;
@@ -110,9 +114,6 @@ public final class RecallNoticeChecks {
                 catch(Exception failure) { throw new AssertionError(failure); }
                 if(db.inserts!=1) throw new AssertionError("server alias");
                 db.hideNotices=false;
-                var reopened = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader());
-                invoke.accept(reopened,"room");
-                if(db.inserts!=1) throw new AssertionError("persisted replay");
                 db.account="two"; invoke.accept(notices,"room");
                 if(db.inserts!=2) throw new AssertionError("account reset");
                 for(int i=0;i<70;i++) invoke.accept(notices,"room"+i);
@@ -124,6 +125,6 @@ public final class RecallNoticeChecks {
         });
         if(!done.await(10,TimeUnit.SECONDS)) throw new AssertionError("persist timeout");
         if(error.get()!=null) throw new AssertionError(error.get());
-        System.out.println("PASS: real RecallNotices persistence path: local identity, server change, completed replay, reload, account reset, 64 completed eviction");
+        System.out.println("PASS: real RecallNotices persistence path: local identity, server change, completed replay, account reset, 64 completed eviction");
     }
 }

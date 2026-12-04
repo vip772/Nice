@@ -1,0 +1,3 @@
+features=50 cacheDeclared=659456000 cacheLimit=659488768 cacheRemaining=32768
+anti_recall resourceLimit=32 settings=6 FeatureBudget[modifyingTargets=16, handles=32, ownedHandles=32, observations=8, taskSlots=4, cacheEntries=64, cacheBytes=1048576, capabilityLeases=4, afterTargets=3, scopedTargets=2]
+group_rename_monitor resourceLimit=16 settings=15 FeatureBudget[modifyingTargets=0, handles=9, ownedHandles=2, observations=0, taskSlots=0, cacheEntries=1, cacheBytes=41943040, capabilityLeases=1, afterTargets=6, scopedTargets=0]
