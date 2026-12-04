@@ -1,0 +1,10 @@
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.config.*;
+public final class NiceOptimizationInventory {
+ public static void main(String[] args) {
+  System.out.println("id\ttitle\tcategory\troute\tswitches\tsettings\tversions\tprocesses\tbudget");
+  for (var f:FeatureDefinitions.all()) System.out.println(f.id()+"\t"+f.title()+"\t"+f.category()+"\t"+f.route()+"\t"+f.activationSwitches().stream().map(SettingKey::id).toList()+"\t"+f.settings().size()+"\t"+f.versions()+"\t"+f.processes()+"\t"+f.budget());
+  var plan=new FeatureResourcePlan(FeatureDefinitions.all());
+  System.err.println("features="+plan.features()+" settings="+ConfigSchema.standard().keys().size()+" cacheBytes="+plan.total(FeatureBudget::cacheBytes)+" cacheLimit="+FeatureResourcePlan.MAX_CACHE_BYTES+" taskSlots="+plan.total(FeatureBudget::taskSlots)+" modifying="+plan.total(FeatureBudget::modifyingTargets));
+ }
+}

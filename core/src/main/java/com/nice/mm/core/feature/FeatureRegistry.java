@@ -49,8 +49,11 @@ public final class FeatureRegistry implements AutoCloseable {
     public synchronized void register(FeatureDefinition definition, Installer installer) {
         Objects.requireNonNull(definition);
         Objects.requireNonNull(installer);
-        if (started || definitions.containsKey(definition.id()) || !schema.keys().containsAll(definition.settings()))
+        if (started || definitions.containsKey(definition.id()))
             throw new IllegalArgumentException("Invalid or late feature registration");
+        for (SettingKey<?> key : definition.settings())
+            if (!schema.contains(key))
+                throw new IllegalArgumentException("Invalid or late feature registration");
         resources.validateDefinition(definition);
         FeatureController controller = new FeatureController(definition.id(), definition.resourceLimit(),
                 failure -> errors.accept(definition.id(), failure), invalidationRevision::incrementAndGet);

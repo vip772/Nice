@@ -1,0 +1,93 @@
+{
+  "baseline": "313773dae2406cab668c958d5a5ff7d3dc2def91",
+  "java": "OpenJDK17 (same major as CI)",
+  "local_sdk": "Android36 / API102 / Kotlin+Compose compiler2.4.0; not AGP release toolchain",
+  "checks": [
+    {
+      "name": "equivalence",
+      "command": "python3 scripts/check_behavior_optimization.py --out BACKUP/equivalence",
+      "exit": 0,
+      "pass_lines": 2,
+      "tail": [
+        "PASS behavior equivalence: 640 assertions; 51 real definition owners x20 cycles; JVM only",
+        "PASS old/current transcripts + binary configuration equal; keep-set and JVM bytecode checks"
+      ],
+      "raw_log": "/sdcard/1-Nice备份/behavior-optimization-20261204/equivalence.log"
+    },
+    {
+      "name": "final-project",
+      "command": "python3 scripts/check_project.py",
+      "exit": 0,
+      "pass_lines": 258,
+      "tail": [
+        "PASS: business feature resource guardrails and prohibited-code fixtures",
+        "PASS: XML, application identity and initial source boundary guardrails",
+        "PASS: no launcher or LSP settings entry, retired sample feature"
+      ],
+      "raw_log": "/sdcard/1-Nice备份/behavior-optimization-20261204/final-project.log"
+    },
+    {
+      "name": "sdk",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-behavior-opt-sdk-20261204 python3 scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "pass_lines": 1,
+      "tail": [
+        "PASS real SettingsModel and all setting UI/routes SDK/Compose compiler; no Gradle/APK/R8"
+      ],
+      "raw_log": "/sdcard/1-Nice备份/behavior-optimization-20261204/sdk.log"
+    },
+    {
+      "name": "runtime-hooks",
+      "command": "fresh SDK runtime + validation.json dependencies; javac current runtime tests (same exclusions as check_payment_joint_sdk.py), then RuntimeHookChecks",
+      "exit": 0,
+      "pass_lines": 25,
+      "tail": [
+        "PASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles",
+        "PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback",
+        "PASS RuntimeHookChecks using fresh current-worktree SDK classes; platform/host doubles, not ART"
+      ],
+      "raw_log": "/sdcard/1-Nice备份/behavior-optimization-20261204/runtime-hooks.log"
+    },
+    {
+      "name": "plugin-script",
+      "command": "python3 scripts/check_plugin_script.py",
+      "exit": 0,
+      "pass_lines": 2,
+      "tail": [
+        "PASS real BeanShell load/unload/message/resume/missing callbacks, local state, 20 reopen cycles, process/file/network/thread/reflection/internal-access denial",
+        "PASS non-cooperative real BeanShell loop terminates with its process; JVM process boundary is not Android isolated-service acceptance"
+      ],
+      "raw_log": "/sdcard/1-Nice备份/behavior-optimization-20261204/plugin-script.log"
+    },
+    {
+      "name": "plugin-services",
+      "command": "python3 scripts/check_plugin_services.py",
+      "exit": 0,
+      "pass_lines": 15,
+      "tail": [
+        "PASS production plugin broker/isolated services: UID/session authentication, four-slot cap, separate bindings, per-plugin stop/death isolation, shutdown acknowledgement after death, late/dead callbacks, 20 cycles, load/event/unload and watchdog cancellation (platform doubles)",
+        "PASS production isolated-service watchdog requests process exit for a real non-cooperative BeanShell loop; kill syscall is a platform double",
+        "PASS service-body regression with real interpreter; Android Binder/UID/SELinux/kill behavior remains pending device validation"
+      ],
+      "raw_log": "/sdcard/1-Nice备份/behavior-optimization-20261204/plugin-services.log"
+    }
+  ],
+  "baseline_failure": {
+    "default_JDK21": "existing Handler fixture this-escape warning with -Werror",
+    "JDK17_baseline_exit": 0,
+    "existing_warning_policy_weakened": false
+  },
+  "feature_declarations_equal": true,
+  "resource_budgets_equal": true,
+  "pending": [
+    "exact baseline APK source SHA and matching mapping",
+    "new release R8/mapping/warnings/artifact comparison",
+    "native ART/UI and same-condition long-term performance",
+    "complete dynamic/reflective reachability beyond static inventory"
+  ],
+  "final_format": {
+    "initial": "generated TSV CRLF/empty final cell flagged by staged diff check",
+    "corrected": "LF and explicit empty-cell dash; no production change",
+    "exit": 0
+  }
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "path": "app/src/main/AndroidManifest.xml",
+    "bytes": 1808
+  },
+  {
+    "path": "app/src/main/res/drawable-hdpi/ic_launcher_foreground.png",
+    "bytes": 2142
+  },
+  {
+    "path": "app/src/main/res/drawable-mdpi/ic_launcher_foreground.png",
+    "bytes": 1336
+  },
+  {
+    "path": "app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png",
+    "bytes": 2869
+  },
+  {
+    "path": "app/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png",
+    "bytes": 4253
+  },
+  {
+    "path": "app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png",
+    "bytes": 5848
+  },
+  {
+    "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "bytes": 228
+  },
+  {
+    "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    "bytes": 228
+  },
+  {
+    "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml",
+    "bytes": 299
+  },
+  {
+    "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml",
+    "bytes": 299
+  },
+  {
+    "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+    "bytes": 1980
+  },
+  {
+    "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+    "bytes": 3106
+  },
+  {
+    "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+    "bytes": 1221
+  },
+  {
+    "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+    "bytes": 1967
+  },
+  {
+    "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+    "bytes": 2610
+  },
+  {
+    "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+    "bytes": 4415
+  },
+  {
+    "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+    "bytes": 3975
+  },
+  {
+    "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+    "bytes": 6752
+  },
+  {
+    "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+    "bytes": 5116
+  },
+  {
+    "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+    "bytes": 8799
+  },
+  {
+    "path": "app/src/main/res/values/strings.xml",
+    "bytes": 855
+  },
+  {
+    "path": "app/src/main/res/values/themes.xml",
+    "bytes": 854
+  },
+  {
+    "path": "app/src/main/res/values-night/themes.xml",
+    "bytes": 796
+  },
+  {
+    "path": "app/src/main/resources/META-INF/xposed/java_init.list",
+    "bytes": 30
+  },
+  {
+    "path": "app/src/main/resources/META-INF/xposed/module.prop",
+    "bytes": 56
+  },
+  {
+    "path": "app/src/main/resources/META-INF/xposed/scope.list",
+    "bytes": 15
+  },
+  {
+    "path": "runtime/src/main/AndroidManifest.xml",
+    "bytes": 1839
+  },
+  {
+    "path": "runtime/src/main/jniLibs/arm64-v8a/libsilk_codec.so",
+    "bytes": 346808
+  },
+  {
+    "path": "runtime/src/main/jniLibs/armeabi-v7a/libsilk_codec.so",
+    "bytes": 284764
+  },
+  {
+    "path": "script-engine/src/main/java/bsh/org/objectweb/asm/LICENSE.txt",
+    "bytes": 1657
+  }
+]

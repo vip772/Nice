@@ -46,7 +46,10 @@ public final class SharedHooks<K, E> implements AutoCloseable {
         boolean installing = true, closing;
         Point(K key) { this.key = key; }
         void dispatch(E event) {
-            for (Listener listener : listeners) {
+            // One immutable snapshot preserves reentrant subscribe/close semantics without an iterator.
+            List<Listener> snapshot = listeners;
+            for (int index = 0, size = snapshot.size(); index < size; index++) {
+                Listener listener = snapshot.get(index);
                 if (!listener.active) continue;
                 try { listener.callback.accept(event); }
                 catch (Throwable failure) { report(failure); }

@@ -1,11 +1,13 @@
 package com.nice.mm.core.config;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 /** Single registry used by persistence, IPC and backup. New settings cannot omit a policy. */
 public final class ConfigSchema {
     /** Registration ceiling only; serialized configurations retain the independent 1 MiB limit. */
     public static final int MAX_SETTINGS = 8192;
+    private static final Pattern SETTING_ID = Pattern.compile("[a-z][a-z0-9_.]{0,79}");
     public static final SettingKey<Boolean> LOGGING_ENABLED = new SettingKey<>(
             "diagnostics.logging_enabled", "diagnostics", Boolean.class, false, 1,
             BackupPolicy.INCLUDE, value -> true);
@@ -13,7 +15,7 @@ public final class ConfigSchema {
     public ConfigSchema(Collection<SettingKey<?>> definitions) {
         Map<String,SettingKey<?>> registered=new TreeMap<>();
         for (SettingKey<?> key:definitions) {
-            if (!key.id().matches("[a-z][a-z0-9_.]{0,79}") ||
+            if (!SETTING_ID.matcher(key.id()).matches() ||
                 !(key.type()==Boolean.class || key.type()==Integer.class || key.type()==String.class) ||
                 registered.put(key.id(),key)!=null) throw new IllegalArgumentException("Invalid or duplicate setting");
         }
@@ -29,13 +31,20 @@ public final class ConfigSchema {
             new SettingKey<>("keep_screen_on.enabled", "retired", Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true)));
     }
     public Collection<SettingKey<?>> keys() { return keys.values(); }
-    public Map<String,Object> defaults() {
+    /** Match the complete registered definition, not merely a setting with the same ID. */
+    public boolean contains(SettingKey<?> key) {
+        return key != null && key.equals(keys.get(key.id()));
+    }
+    private Map<String,Object> mutableDefaults() {
         Map<String,Object> result=new TreeMap<>();
         for (SettingKey<?> key:keys.values()) result.put(key.id(),key.defaultValue());
-        return Collections.unmodifiableMap(result);
+        return result;
+    }
+    public Map<String,Object> defaults() {
+        return Collections.unmodifiableMap(mutableDefaults());
     }
     public Map<String,Object> validate(Map<String,?> input) {
-        Map<String,Object> result=new TreeMap<>(defaults());
+        Map<String,Object> result=mutableDefaults();
         for (Map.Entry<String,?> item:input.entrySet()) {
             SettingKey<?> key=keys.get(item.getKey());
             Object value=item.getValue();

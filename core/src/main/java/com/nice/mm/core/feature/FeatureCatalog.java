@@ -71,11 +71,11 @@ public final class FeatureCatalog {
         Set<String> switches = new HashSet<>();
         for (Entry entry : entries) {
             if (!ids.add(entry.id()) || !switches.add(entry.enabled().id()) ||
-                    !schema.keys().contains(entry.enabled()))
+                    !schema.contains(entry.enabled()))
                 throw new IllegalArgumentException("Invalid feature catalog registration");
             boolean active = false;
             for (SettingKey<Boolean> key : entry.activationSwitches()) {
-                if (!schema.keys().contains(key)) throw new IllegalArgumentException("Unregistered activation switch");
+                if (!schema.contains(key)) throw new IllegalArgumentException("Unregistered activation switch");
                 active |= Boolean.TRUE.equals(values.get(key.id()));
             }
             if (active) result.add(entry);

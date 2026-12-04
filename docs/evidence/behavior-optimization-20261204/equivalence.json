@@ -1,0 +1,25 @@
+{
+  "baseline": "313773dae2406cab668c958d5a5ff7d3dc2def91",
+  "after": "current worktree",
+  "transcript_equal": true,
+  "encoded_configuration_equal": true,
+  "checks": [
+    "CONFIG keys=538 encoded bytes=21942",
+    "REENTRANT [a:next, c:next] errors=3",
+    "PASS behavior equivalence: 640 assertions; 51 real definition owners x20 cycles; JVM only"
+  ],
+  "removed_keep_rules": [
+    "-keep class com.nice.mm.runtime.plugin.PluginApi { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginApi$* { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginCode { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginData { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginFiles { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginHttp { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginMessages { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginUi { public *; }",
+    "-keep class com.nice.mm.runtime.plugin.PluginUi$* { public *; }"
+  ],
+  "proof": "unconditional plugin.** all-members keep covers all nine removed rules",
+  "bytecode": "no List.iterator dispatch call; no values Collection.contains/containsAll call",
+  "boundary": "JDK core behavior + static keep-set equivalence; no release R8, ART, APK size or runtime performance acceptance"
+}

@@ -1,0 +1,39 @@
+{
+  "head": "313773dae2406cab668c958d5a5ff7d3dc2def91",
+  "scope": "tracked production sources; regex sites are review leads, not dead code or full semantic validation",
+  "modules": {
+    "app": {
+      "files": 114,
+      "bytes": 786115,
+      "lines": 15665
+    },
+    "core": {
+      "files": 124,
+      "bytes": 523667,
+      "lines": 9569
+    },
+    "runtime": {
+      "files": 570,
+      "bytes": 5442260,
+      "lines": 111485
+    },
+    "script-engine": {
+      "files": 147,
+      "bytes": 1947503,
+      "lines": 52249
+    }
+  },
+  "source_files": 955,
+  "review_sites": 5780,
+  "non_source_inputs": 30,
+  "identical_non_source_inputs": [
+    [
+      "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml"
+    ],
+    [
+      "app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml",
+      "app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml"
+    ]
+  ]
+}

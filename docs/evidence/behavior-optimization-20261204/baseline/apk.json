@@ -1,0 +1,229 @@
+{
+  "name": "installed-1.0.137-146.apk",
+  "bytes": 5658788,
+  "sha256": "60a4281e27be23a40ad5f9aefc6592186168f7d93aa6056d81c557e4fa78d38c",
+  "source_commit": "unproven; version name/code alone is insufficient",
+  "dex": [
+    {
+      "name": "classes.dex",
+      "bytes": 7542460,
+      "string_ids": 39543,
+      "type_ids": 7452,
+      "method_ids": 43248,
+      "defined_methods": 38953,
+      "defined_classes": 6211
+    }
+  ],
+  "native": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "bytes": 10096,
+      "compressed": 10096
+    },
+    {
+      "name": "lib/arm64-v8a/libdexkit.so",
+      "bytes": 290376,
+      "compressed": 290376
+    },
+    {
+      "name": "lib/arm64-v8a/libsilk_codec.so",
+      "bytes": 346808,
+      "compressed": 346808
+    },
+    {
+      "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+      "bytes": 7252,
+      "compressed": 7252
+    },
+    {
+      "name": "lib/armeabi-v7a/libdexkit.so",
+      "bytes": 188244,
+      "compressed": 188244
+    },
+    {
+      "name": "lib/armeabi-v7a/libsilk_codec.so",
+      "bytes": 284764,
+      "compressed": 284764
+    },
+    {
+      "name": "lib/x86/libandroidx.graphics.path.so",
+      "bytes": 9284,
+      "compressed": 9284
+    },
+    {
+      "name": "lib/x86/libdexkit.so",
+      "bytes": 310872,
+      "compressed": 310872
+    },
+    {
+      "name": "lib/x86_64/libandroidx.graphics.path.so",
+      "bytes": 10760,
+      "compressed": 10760
+    },
+    {
+      "name": "lib/x86_64/libdexkit.so",
+      "bytes": 303192,
+      "compressed": 303192
+    }
+  ],
+  "duplicate_entry_names": [],
+  "xposed_entries": {
+    "META-INF/xposed/java_init.list": [
+      "com.nice.mm.runtime.NiceEntry"
+    ],
+    "META-INF/xposed/module.prop": [
+      "minApiVersion=102",
+      "targetApiVersion=102",
+      "staticScope=true"
+    ],
+    "META-INF/xposed/scope.list": [
+      "com.tencent.mm"
+    ]
+  },
+  "zip_groups": {
+    "META-INF": {
+      "entries": 62,
+      "compressed": 18556,
+      "uncompressed": 51537
+    },
+    "assets": {
+      "entries": 2,
+      "compressed": 8270,
+      "uncompressed": 8270
+    },
+    "dex": {
+      "entries": 1,
+      "compressed": 3600846,
+      "uncompressed": 7542460
+    },
+    "lib": {
+      "entries": 10,
+      "compressed": 1761648,
+      "uncompressed": 1761648
+    },
+    "DebugProbesKt.bin": {
+      "entries": 1,
+      "compressed": 777,
+      "uncompressed": 1728
+    },
+    "kotlin": {
+      "entries": 8,
+      "compressed": 12425,
+      "uncompressed": 54007
+    },
+    "nice-weather.properties": {
+      "entries": 1,
+      "compressed": 74,
+      "uncompressed": 75
+    },
+    "AndroidManifest.xml": {
+      "entries": 1,
+      "compressed": 2434,
+      "uncompressed": 9324
+    },
+    "res": {
+      "entries": 19,
+      "compressed": 52460,
+      "uncompressed": 53532
+    },
+    "resources.arsc": {
+      "entries": 1,
+      "compressed": 101036,
+      "uncompressed": 101036
+    }
+  },
+  "identical_entries": [
+    [
+      "META-INF/androidx.activity_activity-compose.version",
+      "META-INF/androidx.activity_activity-ktx.version",
+      "META-INF/androidx.activity_activity.version"
+    ],
+    [
+      "META-INF/androidx.autofill_autofill.version",
+      "META-INF/androidx.core_core-viewtree.version",
+      "META-INF/androidx.customview_customview-poolingcontainer.version",
+      "META-INF/androidx.interpolator_interpolator.version"
+    ],
+    [
+      "META-INF/androidx.compose.animation_animation-core.version",
+      "META-INF/androidx.compose.animation_animation.version",
+      "META-INF/androidx.compose.foundation_foundation-layout.version",
+      "META-INF/androidx.compose.foundation_foundation.version",
+      "META-INF/androidx.compose.material_material-ripple.version",
+      "META-INF/androidx.compose.runtime_runtime-annotation.version",
+      "META-INF/androidx.compose.runtime_runtime-retain.version",
+      "META-INF/androidx.compose.runtime_runtime-saveable.version",
+      "META-INF/androidx.compose.runtime_runtime.version",
+      "META-INF/androidx.compose.ui_ui-geometry.version",
+      "META-INF/androidx.compose.ui_ui-graphics.version",
+      "META-INF/androidx.compose.ui_ui-text.version",
+      "META-INF/androidx.compose.ui_ui-unit.version",
+      "META-INF/androidx.compose.ui_ui-util.version",
+      "META-INF/androidx.compose.ui_ui.version"
+    ],
+    [
+      "META-INF/androidx.compose.material3_material3.version",
+      "META-INF/androidx.emoji2_emoji2.version",
+      "META-INF/androidx.profileinstaller_profileinstaller.version"
+    ],
+    [
+      "META-INF/androidx.compose.material_material-icons-core.version",
+      "META-INF/androidx.compose.material_material-icons-extended.version"
+    ],
+    [
+      "META-INF/androidx.core_core-ktx.version",
+      "META-INF/androidx.core_core.version"
+    ],
+    [
+      "META-INF/androidx.lifecycle_lifecycle-livedata-core.version",
+      "META-INF/androidx.lifecycle_lifecycle-process.version",
+      "META-INF/androidx.lifecycle_lifecycle-runtime-compose.version",
+      "META-INF/androidx.lifecycle_lifecycle-runtime-ktx.version",
+      "META-INF/androidx.lifecycle_lifecycle-runtime.version",
+      "META-INF/androidx.lifecycle_lifecycle-viewmodel-ktx.version",
+      "META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version",
+      "META-INF/androidx.lifecycle_lifecycle-viewmodel.version"
+    ],
+    [
+      "META-INF/androidx.savedstate_savedstate-compose.version",
+      "META-INF/androidx.savedstate_savedstate-ktx.version",
+      "META-INF/androidx.savedstate_savedstate.version"
+    ],
+    [
+      "META-INF/androidx.startup_startup-runtime.version",
+      "META-INF/androidx.versionedparcelable_versionedparcelable.version"
+    ],
+    [
+      "META-INF/androidx.window_window-core.version",
+      "META-INF/androidx.window_window.version"
+    ],
+    [
+      "META-INF/androidx/annotation/annotation/LICENSE.txt",
+      "META-INF/androidx/collection/collection-ktx/LICENSE.txt",
+      "META-INF/androidx/collection/collection/LICENSE.txt",
+      "META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt",
+      "META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt"
+    ],
+    [
+      "META-INF/kotlinx_coroutines_android.version",
+      "META-INF/kotlinx_coroutines_core.version"
+    ],
+    [
+      "res/0K.xml",
+      "res/BW.xml"
+    ],
+    [
+      "res/6H.xml",
+      "res/IG.xml"
+    ]
+  ],
+  "duplicate_defined_classes": [],
+  "class_families": {
+    "Lcom/nice/": 1986,
+    "Lbsh/": 214,
+    "Lorg/luckypray/": 1,
+    "Lcom/android/dx/": 0,
+    "Lio/github/libxposed/": 0
+  },
+  "verification_boundary": "ZIP/DEX metadata only; no execution, R8 reachability, memory or speed conclusion"
+}

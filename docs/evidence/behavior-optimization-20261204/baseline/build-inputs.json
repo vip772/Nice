@@ -1,0 +1,38 @@
+[
+  {
+    "path": ".github/workflows/android.yml",
+    "bytes": 3810
+  },
+  {
+    "path": "app/build.gradle.kts",
+    "bytes": 3069
+  },
+  {
+    "path": "app/proguard-rules.pro",
+    "bytes": 1743
+  },
+  {
+    "path": "build.gradle.kts",
+    "bytes": 404
+  },
+  {
+    "path": "core/build.gradle.kts",
+    "bytes": 134
+  },
+  {
+    "path": "gradle.properties",
+    "bytes": 158
+  },
+  {
+    "path": "runtime/build.gradle.kts",
+    "bytes": 1087
+  },
+  {
+    "path": "script-engine/build.gradle.kts",
+    "bytes": 127
+  },
+  {
+    "path": "settings.gradle.kts",
+    "bytes": 312
+  }
+]
