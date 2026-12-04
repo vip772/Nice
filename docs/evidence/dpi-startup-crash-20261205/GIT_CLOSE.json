@@ -1,0 +1,9 @@
+{
+  "commit": "6d3c7926d3accb269f2d614454b00b3be623578a",
+  "origin_dev": "6d3c7926d3accb269f2d614454b00b3be623578a",
+  "push_rc": 0,
+  "fetch_rc": 0,
+  "workspace": "## dev...origin/dev\n?? docs/evidence/dpi-startup-crash-20261205/logs/commit.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/commit.rc\n?? docs/evidence/dpi-startup-crash-20261205/logs/fetch.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/fetch.rc\n?? docs/evidence/dpi-startup-crash-20261205/logs/post-fetch.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/post-fetch.rc\n?? docs/evidence/dpi-startup-crash-20261205/logs/push.log\n?? docs/evidence/dpi-startup-crash-20261205/logs/push.rc\n",
+  "diff_check_rc": 0,
+  "source_state": "修复源码已提交并推送。新版实机启动、显示和长期性能待用户复测。"
+}

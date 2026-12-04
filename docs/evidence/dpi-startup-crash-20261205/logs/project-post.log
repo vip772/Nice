@@ -1,0 +1,36 @@
+PASS DPI schema/backup/migration/invalid rejection/process restart latch: 301 assertions
+CONFIG keys=540 encoded bytes=21985
+REENTRANT [a:next, c:next] errors=3
+PASS behavior equivalence: 644 assertions; 52 real definition owners x20 cycles; JVM only
+PASS group rename config/schema/catalog/local+backup/old migration/declared budget
+PASS group rename configuration validation, round-trip semantics and capacity refusal
+PASS source template/group/global precedence, null vs empty, all send modes/orders and four activation combinations
+PASS group rename member/roomdata parser, displayname fallback and unsafe alignment refusal
+PASS group rename baseline, roomdata changes, 15s warmup, bulk suppression, five-second dedup and cleanup
+PASS exact room/byte/dedup limits, unchanged state on refusal, expiration and 9/10 rename threshold
+PASS membership monitor real schema/catalog, eight independent switch combinations, full persistence/backup, old-schema migration and corrupt/type refusal
+friend_direct_cache_bytes=17825792 declared_cache_bytes=659456000 ceiling_bytes=659488768 remaining_bytes=32768
+PASS friend direct: default-off INCLUDE key, independent activation/catalog, persistence/backup/old migration and exact resource partition with one-byte overflow refusal
+PASS history default-off, persistence/backup round trips, old backup migration, corrupt/oversize/type rejection and real catalogs
+PASS group history identity ordering, invalid profiles, and native row anchors
+PLAN features=52, exclusiveModifying=467, handles=1225, owned=475, tasks=142, cacheEntries=22455, cacheBytes=659456000/659488768, after=242, leases=59, sessionObjects=1502; declarations, not measured RAM
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1201, in communicate
+    self.wait()
+  File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2053, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2011, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

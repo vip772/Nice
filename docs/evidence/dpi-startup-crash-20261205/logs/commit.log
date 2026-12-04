@@ -1,0 +1,25 @@
+[dev 6d3c792] 修复Dpi调节污染设备密度基准导致微信循环退出
+ 34 files changed, 4510 insertions(+), 53 deletions(-)
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/DEVICE_EVIDENCE.md
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/PRECOMMIT.json
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/REVIEW.md
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/VALIDATION.json
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/budget.txt
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/dpi.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/dpi.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/homebar.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/homebar.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/host-status.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/host-status.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/monet.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/monet.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/old-startup-counterexample.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/old-startup-counterexample.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/project.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/project.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/sdk.log
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/logs/sdk.rc
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/sdk-inputs.json
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/target-owner-review.txt
+ create mode 100644 docs/evidence/dpi-startup-crash-20261205/verified-inputs.json
+ create mode 100644 scripts/fixtures/dpi/DpiStartupChecks.java
