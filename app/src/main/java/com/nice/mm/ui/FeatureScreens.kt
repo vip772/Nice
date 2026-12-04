@@ -168,6 +168,10 @@ internal object FeatureScreens {
             ConversationAnalysisPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE) {
+            HalfScreenAlbumPage(model)
+            return
+        }
         if (route == QuickReadSettings.ROUTE) {
             QuickReadPage(model)
             return
@@ -279,7 +283,8 @@ internal object FeatureScreens {
                         Text(MessageMenuGridSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                listOf(MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
+                listOf(com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE to com.nice.mm.core.feature.HalfScreenAlbumSettings.TITLE,
+                    MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
                     ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     com.nice.mm.core.feature.InputHintSettings.ROUTE to com.nice.mm.core.feature.InputHintSettings.TITLE,
                     com.nice.mm.core.feature.EditMessageSettings.ROUTE to com.nice.mm.core.feature.EditMessageSettings.TITLE,

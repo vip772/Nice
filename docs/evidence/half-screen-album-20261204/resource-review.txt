@@ -1,0 +1,11 @@
+modifyingTargets: 448 -> 453
+handles: 1206 -> 1211
+ownedHandles: 475 -> 475
+observations: 32 -> 32
+taskSlots: 142 -> 142
+cacheEntries: 22455 -> 22455
+cacheBytes: 659456000 -> 659456000
+capabilityLeases: 59 -> 59
+afterTargets: 242 -> 242
+scopedTargets: 6 -> 6
+cacheLimit=659488768

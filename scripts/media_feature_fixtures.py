@@ -51,9 +51,15 @@ public class a2 {
     result["android/content/pm/PackageInfo.java"] = result["android/content/pm/PackageInfo.java"].replace("public class PackageInfo {", "public class PackageInfo {public String versionName=\"8.0.78\";")
     result['android/content/ContentValues.java'] = result['android/content/ContentValues.java'].replace('public String getAsString', 'public Long getAsLong(String key){Object value=get(key);return value==null?null:((Number)value).longValue();}public String getAsString')
     result['android/util/Xml.java'] = 'package android.util;public class Xml {public static org.xmlpull.v1.XmlPullParser newPullParser(){return new org.kxml2.io.KXmlParser();}}'
+    original_video = result['s61/v2.java']
+    original_video_store = result['s61/d3.java']
     original_vfs = result['com/tencent/mm/vfs/z6.java']
     base = Path(__file__).parent / 'fixtures/media-platform'
     for path in base.rglob('*.java'):
         result[path.relative_to(base).as_posix()] = path.read_text()
     result['com/tencent/mm/vfs/z6.java'] = original_vfs.replace('public class z6 {', 'public class z6 {public static long size;public static long l(String path){return size;}')
+    result['s61/d3.java'] = original_video_store.replace('public class d3 {', 'public class d3 {public static final v2 info=new v2();public static int downloads;public static int K(String path){downloads++;return 0;}').replace('return null;', 'return info;')
+    result['s61/v2.java'] = original_video.replace('public class v2 {', 'public class v2 {public v2(){talker="";}public final android.content.ContentValues values=new android.content.ContentValues();public android.content.ContentValues b(){return values;}')
+    result['androidx/recyclerview/widget/RecyclerView.java'] = '''package androidx.recyclerview.widget;
+public class RecyclerView extends android.view.ViewGroup {public RecyclerView(android.content.Context c){super(c);}public boolean onTouchEvent(android.view.MotionEvent e){return false;}}'''
     return result

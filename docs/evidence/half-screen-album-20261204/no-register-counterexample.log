@@ -1,0 +1,5 @@
+PASS half dispatcher: old/new inputs, request -1/217, session/quote/media extras, private copy, height isolation, camera/friend-direct/preview pass-through and host exception/finally
+Exception in thread "main" java.lang.AssertionError: Same native session registered exactly once
+	at com.nice.mm.runtime.MediaFeatureChecks.check(MediaFeatureChecks.java:27)
+	at com.nice.mm.runtime.HalfScreenAlbumChecks.callbackRegistration(HalfScreenAlbumChecks.java:170)
+	at com.nice.mm.runtime.HalfScreenAlbumChecks.main(HalfScreenAlbumChecks.java:273)

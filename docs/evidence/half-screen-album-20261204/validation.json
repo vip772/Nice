@@ -1,0 +1,72 @@
+{
+  "base_head": "6a60ea9c8765f95f61057762187650544ec7d10d",
+  "branch": "dev",
+  "version_name": "1.0.137",
+  "version_code": 146,
+  "jdk": "17.0.19",
+  "checks": [
+    {
+      "name": "sdk",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_SDK_OUTPUT=/tmp/nice-half-album/final-sdk python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "repository_log": null,
+      "full_log": "/storage/emulated/0/1-Nice备份/half-album-final-20261204/validation/final-sdk.log"
+    },
+    {
+      "name": "media",
+      "command": "mkdir -p /tmp/nice-half-album/final-media; ln -s /tmp/nice-half-album/final-sdk/runtime /tmp/nice-half-album/final-media/sdk; PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_MEDIA_WORK=/tmp/nice-half-album/final-media NICE_MEDIA_FIXTURE_ONLY=1 python3 scripts/check_media_features.py",
+      "exit_code": 0,
+      "repository_log": "media.log",
+      "full_log": "/storage/emulated/0/1-Nice备份/half-album-final-20261204/validation/final-media.log"
+    },
+    {
+      "name": "project",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "exit_code": 0,
+      "repository_log": "project.log",
+      "full_log": "/storage/emulated/0/1-Nice备份/half-album-final-20261204/validation/final-project.log"
+    },
+    {
+      "name": "host-status",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_host_runtime_status.py",
+      "exit_code": 0,
+      "repository_log": "host-status.log",
+      "full_log": "/storage/emulated/0/1-Nice备份/half-album-final-20261204/validation/final-host-status.log"
+    }
+  ],
+  "sdk_production_inputs": 955,
+  "sdk_changed_during_compile": [],
+  "input_manifest": {
+    "path": "/storage/emulated/0/1-Nice备份/half-album-final-20261204/validation/final-inputs.json",
+    "count": 1776,
+    "sha256": "5dcfaaa037713e882a46d288c5bd1b40a6f91ccc4beda85e62de824accebcaab",
+    "verification": "passed: 1776 current production/test/script/resource inputs unchanged since final validation snapshot"
+  },
+  "negative_control": {
+    "source": "original worktree backup source-before-validation.tar.gz:runtime/src/main/java/com/nice/mm/runtime/host/media/HalfScreenAlbumRuntime.java",
+    "compiled_override": "/tmp/nice-half-album/no-register-counterexample",
+    "suite": "com.nice.mm.runtime.HalfScreenAlbumChecks",
+    "expected_exit_code": 1,
+    "actual_exit_code": 1,
+    "expected_failure": "Same native session registered exactly once",
+    "log": "no-register-counterexample.log"
+  },
+  "budget_delta": {
+    "modifying_targets": 5,
+    "generic_handles": 5,
+    "all_other_fields": 0,
+    "global_limits_changed": false,
+    "cache_declared_bytes": 659456000,
+    "cache_limit_bytes": 659488768,
+    "cache_remaining_bytes": 32768
+  },
+  "boundaries": {
+    "local_source_and_tests": "passed; current production source, explicit Android/WeChat boundaries",
+    "gradle_or_apk": "not run",
+    "android_r8": "not verified",
+    "art_native_hooks": "not verified",
+    "real_half_screen_preview_cancel_send": "pending user device acceptance",
+    "same_condition_60_min_performance": "not measured"
+  },
+  "git_close_receipt": "/storage/emulated/0/1-Nice备份/half-album-final-20261204/git-close.json"
+}

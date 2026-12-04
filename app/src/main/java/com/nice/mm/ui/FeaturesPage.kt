@@ -15,13 +15,13 @@ import androidx.compose.ui.unit.dp
 
 internal const val ENABLED_FEATURES_ROUTE = "enabled-features"
 
-internal enum class Categories(val title: String, val route: String) {
-    CHAT("聊天功能", "category-chat"),
-    APPEARANCE("美化功能", "category-appearance"),
-    GROUP("群聊功能", "category-group"),
-    TRANSFER("红包转账", "category-transfer"),
-    MOMENTS("朋友圈", "category-moments"),
-    ADVANCED("黑科技", "category-advanced")
+internal enum class Categories(val title: String, val route: String, val catalogCategory: com.nice.mm.core.feature.FeatureCategory) {
+    CHAT("聊天功能", "category-chat", com.nice.mm.core.feature.FeatureCategory.CHAT),
+    APPEARANCE("美化功能", "category-appearance", com.nice.mm.core.feature.FeatureCategory.APPEARANCE),
+    GROUP("群聊功能", "category-group", com.nice.mm.core.feature.FeatureCategory.GROUP),
+    TRANSFER("红包转账", "category-transfer", com.nice.mm.core.feature.FeatureCategory.TRANSFER),
+    MOMENTS("朋友圈", "category-moments", com.nice.mm.core.feature.FeatureCategory.MOMENTS),
+    ADVANCED("黑科技", "category-advanced", com.nice.mm.core.feature.FeatureCategory.ADVANCED)
 }
 
 @Composable
@@ -110,7 +110,7 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
                 OutlinedButton(
                     onClick = { navigate(category.route) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                ) { Text(category.title) }
+                ) { Text("${category.title}（${com.nice.mm.core.feature.FeatureCatalog.count(category.catalogCategory)}）") }
             }
         }
     }

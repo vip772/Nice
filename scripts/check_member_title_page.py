@@ -59,7 +59,7 @@ def scroll_chain(source, start, expected_prefix, padding=True):
 def route_contract(sources):
     features, screens, app, enabled, activity, model = (sources[name] for name in (
         "FeaturesPage", "FeatureScreens", "NiceApp", "EnabledFeaturesPage", "MainActivity", "SettingsModel"))
-    witness(features, r'GROUP\("群聊功能", "category-group"\)', "group category route")
+    witness(features, r'GROUP\("群聊功能", "category-group", com\.nice\.mm\.core\.feature\.FeatureCategory\.GROUP\)', "group category route")
     witness(features, r"val category = visibleCategories\[index\]\s+OutlinedButton\(\s*onClick = \{ navigate\(category.route\) \}",
             "category grid must dispatch its own route")
     witness(screens, r"category == Categories.GROUP\) \{\s*OutlinedCard\(onClick = \{ navigate\(MemberTitleSettings.ROUTE\) \}",

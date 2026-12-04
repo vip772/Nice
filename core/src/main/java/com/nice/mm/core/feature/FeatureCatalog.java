@@ -14,9 +14,13 @@ import java.util.Objects;
 /** Shared source of navigation/search metadata; never stores callbacks, contexts or views. */
 public final class FeatureCatalog {
     public record Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled,
-                        List<SettingKey<Boolean>> activationSwitches) {
+                        List<SettingKey<Boolean>> activationSwitches, FeatureCategory category) {
         public Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled) {
-            this(id, title, keywords, route, enabled, List.of(enabled));
+            this(id, title, keywords, route, enabled, List.of(enabled), null);
+        }
+        public Entry(String id, String title, String keywords, String route, SettingKey<Boolean> enabled,
+                     List<SettingKey<Boolean>> activationSwitches) {
+            this(id, title, keywords, route, enabled, activationSwitches, null);
         }
         public Entry {
             activationSwitches = List.copyOf(activationSwitches);
@@ -41,8 +45,20 @@ public final class FeatureCatalog {
     }
     private static final List<Entry> ENTRIES = java.util.Collections.unmodifiableList(FeatureDefinitions.all().stream()
             .map(FeatureDefinition::catalogEntry).collect(java.util.stream.Collectors.toList()));
+    private static final Map<FeatureCategory, Integer> COUNTS = categoryCounts();
+    private static Map<FeatureCategory, Integer> categoryCounts() {
+        var counts = new java.util.EnumMap<FeatureCategory, Integer>(FeatureCategory.class);
+        for (Entry entry : ENTRIES)
+            counts.merge(Objects.requireNonNull(entry.category(), "Uncategorized catalog entry"), 1, Integer::sum);
+        return Map.copyOf(counts);
+    }
     private FeatureCatalog() { }
     public static List<Entry> all() { return ENTRIES; }
+    /** Unique definitions, including disabled features, excluding settings and grouping pages. */
+    public static int count(FeatureCategory category) {
+        Objects.requireNonNull(category);
+        return COUNTS.getOrDefault(category, 0);
+    }
     /** Count each catalogued feature once, never unrelated Boolean preferences. */
     public static List<Entry> enabled(ConfigSchema schema, Map<String, ?> configuration) {
         return enabled(ENTRIES, schema, configuration);

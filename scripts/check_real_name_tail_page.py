@@ -88,7 +88,7 @@ require("featureRoute == GroupRealNameTailSettings.ROUTE" in app and "-> Categor
         "back from the new feature route must return to GROUP")
 
 # Existing category/search/enabled/direct entry paths must all retain the registered route.
-require('GROUP("群聊功能", "category-group")' in features, "group category route missing")
+require('GROUP("群聊功能", "category-group", com.nice.mm.core.feature.FeatureCategory.GROUP)' in features, "group category route missing")
 require("FeatureCatalog.search(normalizedQuery).forEach { feature ->" in features
         and "navigate(feature.route())" in features, "search must navigate through the feature route")
 require("rowFeatures.forEach { feature ->" in enabled and "navigate(feature.route())" in enabled,

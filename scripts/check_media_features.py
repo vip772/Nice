@@ -13,6 +13,7 @@ from balance_coexistence_fixtures import extend as balance_extend
 from profile_extension_fixtures import extend as profile_extend
 from message_details_fixtures import extend as message_extend
 from media_feature_fixtures import extend as media_extend
+from half_album_fixtures import extend as half_album_extend
 
 root = Path(__file__).resolve().parents[1]
 source = root / 'scripts/check_custom_balance.py'
@@ -23,7 +24,7 @@ for node in ast.parse(source.read_text()).body:
     nodes.append(node)
 namespace = {'__file__': str(source)}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
-fixtures = media_extend(message_extend(profile_extend(balance_extend(namespace['fixtures'], root))))
+fixtures = half_album_extend(media_extend(message_extend(profile_extend(balance_extend(namespace['fixtures'], root)))))
 java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 
 def run(work):
@@ -57,7 +58,8 @@ def run(work):
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     for suite in ('com.nice.mm.runtime.MediaFeatureChecks', 'com.nice.mm.runtime.host.media.MediaCacheChecks',
-                  'com.nice.mm.runtime.MediaSharingChecks', 'com.nice.mm.runtime.MediaCombinationChecks'):
+                  'com.nice.mm.runtime.MediaSharingChecks', 'com.nice.mm.runtime.MediaCombinationChecks',
+                  'com.nice.mm.runtime.HalfScreenAlbumChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work),
                         '-Dnice.profile.files=' + str(work / 'profile-files'),
                         '-cp', str(xml) + ':' + os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar') + ':' + cp,

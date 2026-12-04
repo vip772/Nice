@@ -11,24 +11,44 @@ import java.util.Set;
 public record FeatureDefinition(String id, String title, String keywords, String route,
                                 SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                                 Set<String> processes, Set<Long> versions, int resourceLimit,
-                                List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget) {
+                                List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget, FeatureCategory category) {
     public FeatureDefinition(String id, String title, String keywords, String route,
                              SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                              Set<String> processes, Set<Long> versions, int resourceLimit) {
         this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
-                List.of(enabled), FeatureBudget.UNDECLARED);
+                List.of(enabled), FeatureBudget.UNDECLARED, null);
     }
     public FeatureDefinition(String id, String title, String keywords, String route,
                              SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                              Set<String> processes, Set<Long> versions, int resourceLimit,
                              List<SettingKey<Boolean>> activationSwitches) {
         this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
-                activationSwitches, FeatureBudget.UNDECLARED);
+                activationSwitches, FeatureBudget.UNDECLARED, null);
     }
     public FeatureDefinition(String id, String title, String keywords, String route,
                              SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                              Set<String> processes, Set<Long> versions, int resourceLimit, FeatureBudget budget) {
-        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit, List.of(enabled), budget);
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit, List.of(enabled), budget, null);
+    }
+    public FeatureDefinition(String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit,
+                             List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
+                activationSwitches, budget, null);
+    }
+    public FeatureDefinition(FeatureCategory category, String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit, FeatureBudget budget) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
+                List.of(enabled), budget, Objects.requireNonNull(category));
+    }
+    public FeatureDefinition(FeatureCategory category, String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit,
+                             List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
+                activationSwitches, budget, Objects.requireNonNull(category));
     }
     public FeatureDefinition {
         Objects.requireNonNull(budget);
@@ -76,6 +96,6 @@ public record FeatureDefinition(String id, String title, String keywords, String
                 values.get(keys.clear().id()) instanceof Integer token && token != 0;
     }
     public FeatureCatalog.Entry catalogEntry() {
-        return new FeatureCatalog.Entry(id, title, keywords, route, enabled, activationSwitches);
+        return new FeatureCatalog.Entry(id, title, keywords, route, enabled, activationSwitches, category);
     }
 }

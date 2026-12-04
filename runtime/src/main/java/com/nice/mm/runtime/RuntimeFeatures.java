@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.HalfScreenAlbumSettings.ID,
+                        context -> com.nice.mm.runtime.features.media.HalfScreenAlbumFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageMenuGridSettings.ID,
                         context -> com.nice.mm.runtime.features.menugrid.MessageMenuGridFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.GroupMemberHistorySettings.ID,

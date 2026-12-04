@@ -10,7 +10,7 @@ public final class MediaSettingChecks {
     private static void check(boolean value) {if(!value)throw new AssertionError();}
     public static void main(String[] args) throws Exception {
         var schema=ConfigSchema.standard();var values=new HashMap<String,Object>(schema.defaults());
-        var ids=Set.of(AutoCacheSettings.ID,AutoOriginalImageSettings.ID,AutoMergeSettings.ID,AutoViewOriginalSettings.ID);
+        var ids=Set.of(AutoCacheSettings.ID,AutoOriginalImageSettings.ID,AutoMergeSettings.ID,AutoViewOriginalSettings.ID,HalfScreenAlbumSettings.ID);
         for(var d:FeatureDefinitions.all())if(ids.contains(d.id())) {
             check(!d.enabledIn(schema.defaults()));check(FeatureCatalog.search(d.title()).stream().anyMatch(e->e.id().equals(d.id())));
             for(var key:d.settings())check(key.backupPolicy()==BackupPolicy.INCLUDE);
@@ -20,7 +20,7 @@ public final class MediaSettingChecks {
         for(boolean backup:new boolean[]{false,true}) {
             var encoded=ConfigCodec.encode(schema,values,backup);var restored=ConfigCodec.decodeCurrentOrLegacy(encoded,backup);
             for(var d:FeatureDefinitions.all())if(ids.contains(d.id()))for(var key:d.settings())check(restored.get(key.id()).equals(values.get(key.id())));
-            check(FeatureCatalog.enabled(schema,restored).stream().filter(e->ids.contains(e.id())).count()==4);
+            check(FeatureCatalog.enabled(schema,restored).stream().filter(e->ids.contains(e.id())).count()==5);
             var oldDefinitions=FeatureDefinitions.all().stream().filter(d->!ids.contains(d.id())).toList();var old=FeatureDefinitions.schema(oldDefinitions);
             var migrated=ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(old,Map.of(ConfigSchema.LOGGING_ENABLED.id(),true),backup),backup);
             check(Boolean.TRUE.equals(migrated.get(ConfigSchema.LOGGING_ENABLED.id())));
@@ -31,6 +31,6 @@ public final class MediaSettingChecks {
         check(!AutoCacheSettings.CHATS.accepts("x".repeat(513)));check(!AutoCacheSettings.CHATS.accepts("a\nb"));
         check(!AutoCacheSettings.CHATS.accepts(String.join("|",Collections.nCopies(513,"x"))));
         var boundary=new ArrayList<String>();for(int i=0;i<512;i++)boundary.add("id_"+i);check(AutoCacheSettings.CHATS.accepts(String.join("|",boundary)));
-        System.out.println("PASS all six media settings: default-off, searchable routes, INCLUDE, full codec backup/persistence roundtrip, four enabled catalog entries, prior-schema migration and corrupt/capacity validation");
+        System.out.println("PASS all seven media settings: default-off, searchable routes, INCLUDE, full codec backup/persistence roundtrip, five enabled catalog entries, prior-schema migration and corrupt/capacity validation");
     }
 }
