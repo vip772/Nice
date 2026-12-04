@@ -49,8 +49,15 @@ public final class SystemTimeStyleChecks {
         }
         void style(String mode, String pattern) {
             values.put(ChatTimeStyleSettings.MODE.id(), mode);
-            values.put(ChatTimeStyleSettings.ENABLED.id(), !mode.equals(ORIGINAL));
+            values.put(ChatTimeStyleSettings.ENABLED.id(), true);
             values.put(ChatTimeStyleSettings.FORMAT.id(), pattern);
+            apply();
+        }
+        void enabled(boolean enabled) {
+            values.put(ChatTimeStyleSettings.ENABLED.id(), enabled);
+            apply();
+        }
+        void apply() {
             registry.apply(values, 3180);
             ChatTimeStyleRuntime.configure(values);
             Handler.drain();
@@ -103,18 +110,56 @@ public final class SystemTimeStyleChecks {
             check(row.time.getText().toString().equals(formatted(row.message.field_createTime, ChatTimeStyleSettings.DEFAULT_TIME_FORMAT)), "Blank source fallback");
             run.bind(row, "new native", View.GONE);
             check(row.time.getVisibility() == View.GONE && row.time.getText().toString().equals("new native"), "No extra native time bars");
-            run.style(ORIGINAL, "HH:mm"); Handler.drain(); run.registry.apply(run.values, 3180);
-            check(row.time.getText().toString().equals("new native") && row.time.getVisibility() == View.GONE, "Original restores latest recycled row");
-            check(nativeHooks.isEmpty(), "Original releases hook");
+            run.enabled(false); Handler.drain(); run.registry.apply(run.values, 3180);
+            check(row.time.getText().toString().equals("new native") && row.time.getVisibility() == View.GONE, "Independent switch restores latest recycled row");
+            check(nativeHooks.isEmpty(), "Independent switch releases hook");
             check(run.errors.isEmpty(), "No behavior errors");
         }
         System.out.println("PASS production time style custom/hidden/original, live updates, recycled rows, fallback and native visibility");
+    }
+    private static void independentSwitch() throws Throwable {
+        for (String mode : List.of(ORIGINAL, CUSTOM, HIDDEN)) try (var run = new Run()) {
+            run.values.put(ChatTimeStyleSettings.MODE.id(), mode);
+            run.values.put(ChatTimeStyleSettings.FORMAT.id(), "HH:mm");
+            run.enabled(false);
+            check(run.state().equals("DISABLED") && run.installations == 0 && nativeHooks.isEmpty(),
+                    "Saved style never activates a disabled feature");
+            var row = new Row();
+            for (int cycle = 0; cycle < 20; cycle++) {
+                run.enabled(true);
+                check(run.state().equals("ENABLED") && nativeHooks.size() == 1, "Switch alone installs saved mode");
+                run.bind(row, "native", View.VISIBLE);
+                check(mode.equals(HIDDEN) ? row.time.getVisibility() == View.GONE
+                        : row.time.getVisibility() == View.VISIBLE && row.time.getText().toString().equals(
+                                mode.equals(CUSTOM) ? formatted(row.message.field_createTime, "HH:mm") : "native"),
+                        "Saved mode applies after reopen");
+                run.enabled(false);
+                run.registry.apply(run.values, 3180); // Reconcile deferred cleanup after the main queue exits.
+                check(row.time.getVisibility() == View.VISIBLE && row.time.getText().toString().equals("native"),
+                        "Switch off restores native text and visibility without resetting style");
+                check(nativeHooks.isEmpty() && budget(run.resources, RuntimeServices.class, "cacheBytes") == 0,
+                        "Switch off releases native hook and cached owner");
+                check(run.values.get(ChatTimeStyleSettings.MODE.id()).equals(mode)
+                        && run.values.get(ChatTimeStyleSettings.FORMAT.id()).equals("HH:mm"),
+                        "Mode and format survive twenty independent toggles");
+            }
+            run.style(CUSTOM, "HH:mm");
+            run.bind(row, "native", View.VISIBLE);
+            int count = run.installations;
+            run.style(ORIGINAL, "HH:mm");
+            check(run.state().equals("ENABLED") && run.installations == count && nativeHooks.size() == 1,
+                    "Original is a style, not the independent activation switch");
+            check(row.time.getText().toString().equals("native"), "Original mode restores native time");
+            run.enabled(false);
+            check(run.errors.isEmpty(), "Independent switching has no lifecycle errors");
+        }
+        System.out.println("PASS independent switch with all three saved modes: defaults off, 60 enable/disable cycles, native restoration, preserved style, zero hook/cache residue and original-mode hot update");
     }
     private static void ownership() throws Throwable {
         for (boolean textChanged : new boolean[]{false,true}) try(var run = new Run()) {
             run.style(HIDDEN, "HH:mm"); var row = new Row(); run.bind(row, "native", View.VISIBLE);
             if(textChanged) row.time.setText("host rebound"); else row.time.setVisibility(4);
-            run.style(ORIGINAL, "HH:mm"); Handler.drain(); run.registry.apply(run.values,3180);
+            run.enabled(false); Handler.drain(); run.registry.apply(run.values,3180);
             check(textChanged ? row.time.getText().toString().equals("host rebound") : row.time.getVisibility() == 4,
                     "Close preserves host replacement of text or visibility");
         }
@@ -122,7 +167,7 @@ public final class SystemTimeStyleChecks {
             run.style(CUSTOM,"HH:mm"); var rows = new ArrayList<Row>();
             for(int i=0;i<129;i++){var row=new Row();rows.add(row);run.bind(row,"native "+i,View.VISIBLE);}
             check(rows.get(128).time.getText().toString().equals("native 128"),"Capacity rejection preserves native row");
-            run.style(ORIGINAL,"HH:mm"); Handler.drain(); run.registry.apply(run.values,3180);
+            run.enabled(false); Handler.drain(); run.registry.apply(run.values,3180);
             for(int i=0;i<rows.size();i++)check(rows.get(i).time.getText().toString().equals("native "+i),"All retained live rows recover");
         }
         System.out.println("PASS text/visibility ownership and 128-live-view capacity/complete restoration");
@@ -136,12 +181,12 @@ public final class SystemTimeStyleChecks {
                     else {other=run.resources.modify(target(),related,call->{observed[0]++;return call.proceed();});run.style(CUSTOM,"HH:mm");}
                     var row=new Row();run.bind(row,"native",View.VISIBLE);
                     check(nativeHooks.size()==1 && observed[0]==1,"Shared physical hook and related owner");
-                    if(closeTimeFirst){run.style(ORIGINAL,"HH:mm");check(nativeHooks.size()==1,"Related survives time close");other.close();}
-                    else {other.close();run.bind(row,"rebound",View.VISIBLE);run.style(ORIGINAL,"HH:mm");}
+                    if(closeTimeFirst){run.enabled(false);check(nativeHooks.size()==1,"Related survives time close");other.close();}
+                    else {other.close();run.bind(row,"rebound",View.VISIBLE);run.enabled(false);}
                     Handler.drain();run.registry.apply(run.values,3180);
                     check(nativeHooks.isEmpty(),"All owners released");
                     for(int cycle=0;cycle<20;cycle++){
-                        run.style(CUSTOM,"HH:mm");run.bind(row,"native",View.VISIBLE);run.style(ORIGINAL,"HH:mm");
+                        run.style(CUSTOM,"HH:mm");run.bind(row,"native",View.VISIBLE);run.enabled(false);
                         Handler.drain();run.registry.apply(run.values,3180);
                     }
                     check(run.errors.isEmpty(),"No lifecycle/adapter errors");
@@ -158,9 +203,9 @@ public final class SystemTimeStyleChecks {
             check(run.state().equals("ENABLED"), "Explicit retry after rollback");
             var row = new Row(); run.bind(row, "native", View.VISIBLE);
             Handler.rejecting = true;
-            try { run.style(ORIGINAL, "HH:mm"); } finally { Handler.rejecting = false; }
+            try { run.enabled(false); } finally { Handler.rejecting = false; }
             check(run.state().equals("FAILED"), "Rejected main cleanup retains failed generation");
-            run.style(ORIGINAL, "HH:mm"); Handler.drain(); run.registry.apply(run.values,3180);
+            run.enabled(false); Handler.drain(); run.registry.apply(run.values,3180);
             check(row.time.getText().toString().equals("native"), "Cleanup retries and restores");
             run.errors.clear();run.style(CUSTOM,"HH:mm");
             check(run.state().equals("ENABLED"), "Can reopen after cleanup retry");
@@ -172,11 +217,11 @@ public final class SystemTimeStyleChecks {
             run.style(HIDDEN,"HH:mm");
             check(row.time.getVisibility()==View.GONE,"Rejected refresh retries on next control event");
             run.style(CUSTOM,"ss");run.values.put(ChatTimeStyleSettings.ENABLED.id(),false);
-            run.values.put(ChatTimeStyleSettings.MODE.id(),ORIGINAL);run.registry.apply(run.values,3180);
+            run.registry.apply(run.values,3180);
             Handler.drain();run.registry.apply(run.values,3180);
             check(row.time.getText().toString().equals("native"),"Queued old refresh cannot write after disable");
         }
         System.out.println("PASS install rollback, main-queue rejection, retained cleanup/retry, refresh retry and late callbacks");
     }
-    public static void main(String[] args) throws Throwable { behavior(); ownership(); sharing(); failures(); }
+    public static void main(String[] args) throws Throwable { behavior(); independentSwitch(); ownership(); sharing(); failures(); }
 }

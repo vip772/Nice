@@ -8,18 +8,31 @@ public final class ChatTimeStyleSettingChecks {
         var schema = ConfigSchema.standard();
         var feature = FeatureDefinitions.all().stream().filter(d -> d.id().equals(ChatTimeStyleSettings.ID)).findFirst().orElseThrow();
         check(!feature.enabledIn(schema.defaults()));
+        check(!ChatTimeStyleSettings.ENABLED.defaultValue());
+        check(feature.activationSwitches().equals(List.of(ChatTimeStyleSettings.ENABLED)));
         for (String mode : List.of("original", "custom", "hidden")) {
-            var values = new HashMap<String,Object>(schema.defaults());
-            values.put(ChatTimeStyleSettings.MODE.id(), mode);
-            values.put(ChatTimeStyleSettings.FORMAT.id(), "yyyy年MM月dd日 HH:mm:ss");
-            values.put(ChatTimeStyleSettings.ENABLED.id(), !mode.equals("original"));
-            for (boolean backup : List.of(false, true)) {
-                var restored = ConfigCodec.decode(schema, ConfigCodec.encode(schema, values, backup), backup);
-                for (var key : ChatTimeStyleSettings.ALL_SETTINGS) {
-                    check(key.backupPolicy() == BackupPolicy.INCLUDE);
-                    check(restored.get(key.id()).equals(values.get(key.id())));
+            for (boolean enabled : List.of(false, true)) {
+                var values = new HashMap<String,Object>(schema.defaults());
+                values.put(ChatTimeStyleSettings.MODE.id(), mode);
+                values.put(ChatTimeStyleSettings.FORMAT.id(), "yyyy年MM月dd日 HH:mm:ss");
+                values.put(ChatTimeStyleSettings.ENABLED.id(), enabled);
+                check(feature.enabledIn(values) == enabled);
+                check(feature.requiresInstallation(values) == enabled);
+                for (boolean backup : List.of(false, true)) {
+                    var restored = ConfigCodec.decode(schema, ConfigCodec.encode(schema, values, backup), backup);
+                    for (var key : ChatTimeStyleSettings.ALL_SETTINGS) {
+                        check(key.backupPolicy() == BackupPolicy.INCLUDE);
+                        check(restored.get(key.id()).equals(values.get(key.id())));
+                    }
+                    check(FeatureCatalog.enabled(schema, restored).stream().anyMatch(e -> e.id().equals(feature.id())) == enabled);
+                    // Updating the switch alone preserves the saved style on disable and reopen.
+                    var toggled = new HashMap<String,Object>(restored);
+                    toggled.put(ChatTimeStyleSettings.ENABLED.id(), !enabled);
+                    var reopened = ConfigCodec.decode(schema, ConfigCodec.encode(schema, toggled, backup), backup);
+                    check(reopened.get(ChatTimeStyleSettings.MODE.id()).equals(mode));
+                    check(reopened.get(ChatTimeStyleSettings.FORMAT.id()).equals(values.get(ChatTimeStyleSettings.FORMAT.id())));
+                    check(feature.enabledIn(reopened) == !enabled);
                 }
-                check(FeatureCatalog.enabled(schema, restored).stream().anyMatch(e -> e.id().equals(feature.id())) == !mode.equals("original"));
             }
         }
         var old = FeatureDefinitions.schema(FeatureDefinitions.all().stream().filter(d -> !d.id().equals(feature.id())).toList());
@@ -29,6 +42,6 @@ public final class ChatTimeStyleSettingChecks {
         check(ChatTimeStyleSettings.FORMAT.accepts("invalid pattern ["));
         check(!ChatTimeStyleSettings.MODE.accepts("all_messages"));
         check(!ChatTimeStyleSettings.FORMAT.accepts("y".repeat(257)));
-        System.out.println("PASS system time style default off, three modes, complete backup/restore, old backup defaults, validation and catalog");
+        System.out.println("PASS system time style independent default-off switch x three modes, preserved style, complete backup/restore, old backup defaults, validation and catalog");
     }
 }

@@ -1,0 +1,70 @@
+{
+  "features": 51,
+  "totals": {
+    "modifyingTargets": 453,
+    "handles": 1211,
+    "ownedHandles": 475,
+    "observations": 32,
+    "taskSlots": 142,
+    "cacheEntries": 22455,
+    "cacheBytes": 659456000,
+    "capabilityLeases": 59,
+    "afterTargets": 242,
+    "scopedTargets": 6
+  },
+  "limits": {
+    "modifyingTargets": 4096,
+    "handles": 8192,
+    "ownedHandles": 8192,
+    "observations": 4096,
+    "taskSlots": 2048,
+    "cacheEntries": 65536,
+    "cacheBytes": 659488768,
+    "capabilityLeases": 1024,
+    "afterTargets": 1024,
+    "scopedTargets": 1024
+  },
+  "feature_budgets": {
+    "chat_time_style": {
+      "modifyingTargets": 0,
+      "handles": 3,
+      "ownedHandles": 2,
+      "observations": 0,
+      "taskSlots": 0,
+      "cacheEntries": 1,
+      "cacheBytes": 1048576,
+      "capabilityLeases": 1,
+      "afterTargets": 1,
+      "scopedTargets": 0
+    },
+    "group_rename_monitor": {
+      "modifyingTargets": 0,
+      "handles": 9,
+      "ownedHandles": 2,
+      "observations": 0,
+      "taskSlots": 0,
+      "cacheEntries": 1,
+      "cacheBytes": 41943040,
+      "capabilityLeases": 1,
+      "afterTargets": 6,
+      "scopedTargets": 0
+    }
+  },
+  "generated_modifying_capacity": 541,
+  "generated_handle_capacity": 1573,
+  "delta": {
+    "modifyingTargets": 0,
+    "handles": 0,
+    "ownedHandles": 0,
+    "observations": 0,
+    "taskSlots": 0,
+    "cacheEntries": 0,
+    "cacheBytes": 0,
+    "capabilityLeases": 0,
+    "afterTargets": 0,
+    "scopedTargets": 0
+  },
+  "cache_spare_bytes": 32768,
+  "basis": "Executed BudgetSnapshot against this turn SDK-compiled core classes; definitions, plan and all production runtime files unchanged from base 1b3d174. Admission weights, not process RAM.",
+  "reproduce": "javac --release 17 -d <temp> $(find core/src/main/java -name \"*.java\") docs/evidence/first-inject-ui-20261204/BudgetSnapshot.java; java -cp <temp> BudgetSnapshot"
+}

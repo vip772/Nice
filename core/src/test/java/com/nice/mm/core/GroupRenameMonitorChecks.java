@@ -60,6 +60,24 @@ public final class GroupRenameMonitorChecks {
         values.put(GroupRenameMonitorSettings.GROUP_RULES.id(), GroupRenameConfig.encodeRules(List.of(
                 new GroupRenameConfig.Rule(ROOM, "群聊", "template-1", "global", "text_first", null, null, null))));
         for (boolean backup : new boolean[]{false, true}) {
+            for (boolean notice : new boolean[]{false, true}) {
+                for (boolean send : new boolean[]{false, true}) {
+                    var toggled = new java.util.HashMap<>(values);
+                    toggled.put(GroupRenameMonitorSettings.NOTICE_ENABLE.id(), notice);
+                    toggled.put(GroupRenameMonitorSettings.SEND_ENABLE.id(), send);
+                    var restored = ConfigCodec.decode(schema, ConfigCodec.encode(schema, toggled, backup), backup);
+                    check(restored.get(GroupRenameMonitorSettings.NOTICE_ENABLE.id()).equals(notice)
+                            && restored.get(GroupRenameMonitorSettings.SEND_ENABLE.id()).equals(send),
+                            "notice and send switches remain independent in all four combinations");
+                    for (var key : GroupRenameMonitorSettings.ALL_SETTINGS) {
+                        check(restored.get(key.id()).equals(toggled.get(key.id())),
+                                "hiding either editor preserves its saved settings: " + key.id());
+                    }
+                    check(FeatureCatalog.enabled(schema, restored).stream().anyMatch(item ->
+                            item.id().equals(GroupRenameMonitorSettings.ID)) == (notice || send),
+                            "catalog counts one feature when either independent switch is on");
+                }
+            }
             byte[] encoded = ConfigCodec.encode(schema, values, backup);
             Map<String, Object> decoded = ConfigCodec.decode(schema, encoded, backup);
             check(Boolean.TRUE.equals(decoded.get(GroupRenameMonitorSettings.NOTICE_ENABLE.id())), "config round trip preserves activation");

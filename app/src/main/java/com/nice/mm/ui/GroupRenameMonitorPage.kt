@@ -38,22 +38,28 @@ internal object GroupRenameNavigation {
 
 @Composable
 internal fun GroupRenameMonitorPage(model: SettingsModel, route: String, navigate: (String) -> Unit, modifier: Modifier = Modifier) {
-    if (GroupRenameNavigation.picker(route)) {
-        GroupRenamePicker(model, route, navigate, modifier)
+    val editorEnabled = if (route == GroupRenameNavigation.NOTICE_GROUPS) {
+        model.value(S.NOTICE_ENABLE)
+    } else {
+        model.value(S.SEND_ENABLE)
+    }
+    val pageRoute = if (editorEnabled) route else S.ROUTE
+    if (GroupRenameNavigation.picker(pageRoute)) {
+        GroupRenamePicker(model, pageRoute, navigate, modifier)
         return
     }
     val templates = remember(model.value(S.TEMPLATES)) { Config.templates(model.value(S.TEMPLATES)) }
     val rules = remember(model.value(S.GROUP_RULES)) { Config.rules(model.value(S.GROUP_RULES)) }
-    val group = GroupRenameNavigation.groupId(route)
-    val template = GroupRenameNavigation.templateId(route)
+    val group = GroupRenameNavigation.groupId(pageRoute)
+    val template = GroupRenameNavigation.templateId(pageRoute)
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             group != null && Config.isGroup(group) -> GroupRenameRuleEditor(model, group, rules, templates)
             template != null -> GroupRenameTemplateEditor(model, template, templates, navigate)
-            route == GroupRenameNavigation.GROUPS -> GroupRenameGroups(model, rules, templates, navigate)
-            route == GroupRenameNavigation.TEMPLATES -> GroupRenameTemplates(model, templates, rules, navigate)
-            route == GroupRenameNavigation.BATCH -> GroupRenameBatch(model, templates, rules)
-            route == S.ROUTE -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            pageRoute == GroupRenameNavigation.GROUPS -> GroupRenameGroups(model, rules, templates, navigate)
+            pageRoute == GroupRenameNavigation.TEMPLATES -> GroupRenameTemplates(model, templates, rules, navigate)
+            pageRoute == GroupRenameNavigation.BATCH -> GroupRenameBatch(model, templates, rules)
+            pageRoute == S.ROUTE -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) { GroupRenameMain(model, navigate) }
             else -> Text("该配置入口不可用。")
         }
@@ -63,24 +69,28 @@ internal fun GroupRenameMonitorPage(model: SettingsModel, route: String, navigat
 private fun GroupRenameMain(model: SettingsModel, navigate: (String) -> Unit) {
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
     PaymentSwitchRow("插入改名系统消息", model.value(S.NOTICE_ENABLE), !model.busy) { model.update(S.NOTICE_ENABLE, it) }
-    GroupRenameSettingText(model, S.NOTICE_TEXT, "系统消息模板")
-    GroupRenameChoice("系统消息适用群", model.value(S.NOTICE_SCOPE), listOf("all", "specific"), listOf("所有群", "指定群"), !model.busy) {
-        model.update(S.NOTICE_SCOPE, it)
+    if (model.value(S.NOTICE_ENABLE)) {
+        GroupRenameSettingText(model, S.NOTICE_TEXT, "系统消息模板")
+        GroupRenameChoice("系统消息适用群", model.value(S.NOTICE_SCOPE), listOf("all", "specific"), listOf("所有群", "指定群"), !model.busy) {
+            model.update(S.NOTICE_SCOPE, it)
+        }
+        if (model.value(S.NOTICE_SCOPE) == "specific") RenameEntry("选择系统消息适用群", !model.busy) { navigate(GroupRenameNavigation.NOTICE_GROUPS) }
+        GroupRenameSettingColor(model)
     }
-    if (model.value(S.NOTICE_SCOPE) == "specific") RenameEntry("选择系统消息适用群", !model.busy) { navigate(GroupRenameNavigation.NOTICE_GROUPS) }
-    GroupRenameSettingColor(model)
     HorizontalDivider()
     PaymentSwitchRow("发送改名提醒", model.value(S.SEND_ENABLE), !model.busy) { model.update(S.SEND_ENABLE, it) }
-    RenameEntry("选择监听群", !model.busy) { navigate(GroupRenameNavigation.LISTEN_GROUPS) }
-    RenameEntry("监听群独立配置", !model.busy) { navigate(GroupRenameNavigation.GROUPS) }
-    RenameEntry("改名模板", !model.busy) { navigate(GroupRenameNavigation.TEMPLATES) }
-    RenameEntry("批量套用模板", !model.busy) { navigate(GroupRenameNavigation.BATCH) }
-    RenameDelay(model.value(S.DELAY_SECONDS), !model.busy) { model.update(S.DELAY_SECONDS, it) }
-    GroupRenameChoice("提醒类型", model.value(S.PROMPT_TYPE), promptValues, promptLabels, !model.busy) { model.update(S.PROMPT_TYPE, it) }
-    if (model.value(S.PROMPT_TYPE) == "both") GroupRenameChoice("发送顺序", model.value(S.BOTH_ORDER), orderValues, orderLabels, !model.busy) { model.update(S.BOTH_ORDER, it) }
-    GroupRenameSettingText(model, S.TEXT, "文本内容")
-    GroupRenameSettingText(model, S.CARD_TITLE, "卡片标题")
-    GroupRenameSettingText(model, S.CARD_DESC, "卡片描述")
+    if (model.value(S.SEND_ENABLE)) {
+        RenameEntry("选择监听群", !model.busy) { navigate(GroupRenameNavigation.LISTEN_GROUPS) }
+        RenameEntry("监听群独立配置", !model.busy) { navigate(GroupRenameNavigation.GROUPS) }
+        RenameEntry("改名模板", !model.busy) { navigate(GroupRenameNavigation.TEMPLATES) }
+        RenameEntry("批量套用模板", !model.busy) { navigate(GroupRenameNavigation.BATCH) }
+        RenameDelay(model.value(S.DELAY_SECONDS), !model.busy) { model.update(S.DELAY_SECONDS, it) }
+        GroupRenameChoice("提醒类型", model.value(S.PROMPT_TYPE), promptValues, promptLabels, !model.busy) { model.update(S.PROMPT_TYPE, it) }
+        if (model.value(S.PROMPT_TYPE) == "both") GroupRenameChoice("发送顺序", model.value(S.BOTH_ORDER), orderValues, orderLabels, !model.busy) { model.update(S.BOTH_ORDER, it) }
+        GroupRenameSettingText(model, S.TEXT, "文本内容")
+        GroupRenameSettingText(model, S.CARD_TITLE, "卡片标题")
+        GroupRenameSettingText(model, S.CARD_DESC, "卡片描述")
+    }
 }
 @Composable
 private fun GroupRenameSettingColor(model: SettingsModel) {

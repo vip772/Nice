@@ -9,10 +9,16 @@ import com.nice.mm.core.feature.ChatTimeStyleSettings as S
 /** Both levels use the existing Nice Page; no nested vertical scroll or private theme. */
 @Composable
 internal fun ChatTimeStylePage(model: SettingsModel, formatPage: Boolean, navigate: (String) -> Unit) {
-    val mode = model.value(S.MODE)
+    val enabled = model.value(S.ENABLED)
+    val editingFormat = formatPage && enabled
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (formatPage) "时间格式" else S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        if (formatPage) {
+        Text(if (editingFormat) "时间格式" else S.TITLE, style = MaterialTheme.typography.headlineSmall)
+        if (!editingFormat) {
+            PaymentSwitchRow(S.TITLE, enabled, !model.busy) { model.update(S.ENABLED, it) }
+        }
+        if (!enabled) return@Column
+        val mode = model.value(S.MODE)
+        if (editingFormat) {
             OutlinedTextField(value = model.value(S.FORMAT),
                 onValueChange = { model.update(S.FORMAT, it.take(256), deferred = true) },
                 enabled = !model.busy, modifier = Modifier.fillMaxWidth(), label = { Text("时间格式") },
@@ -21,8 +27,7 @@ internal fun ChatTimeStylePage(model: SettingsModel, formatPage: Boolean, naviga
             val choices = listOf(S.MODE_ORIGINAL, S.MODE_CUSTOM, S.MODE_HIDDEN)
             PaymentChoiceRow("显示方式", choices.indexOf(mode).coerceAtLeast(0),
                 listOf("微信原样", "自定义", "隐藏"), !model.busy) { index ->
-                val next = choices[index]
-                model.updateAll(mapOf(S.MODE to next, S.ENABLED to (next != S.MODE_ORIGINAL)))
+                model.update(S.MODE, choices[index])
             }
             if (mode == S.MODE_CUSTOM) OutlinedCard(onClick = { navigate(S.ROUTE + "/format") },
                 modifier = Modifier.fillMaxWidth()) {

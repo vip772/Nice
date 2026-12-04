@@ -2,7 +2,7 @@ package com.nice.mm.core.feature;
 import com.nice.mm.core.config.BackupPolicy;
 import com.nice.mm.core.config.SettingKey;
 import java.util.List;
-/** Original mode is off; Nice publishes mode and activation together. */
+/** Activation is an independent opt-in; mode and format survive disabling. */
 public final class ChatTimeStyleSettings {
     public static final String ID = "chat_time_style";
     public static final String TITLE = "系统时间样式";
