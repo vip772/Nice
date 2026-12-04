@@ -31,7 +31,7 @@ public class PaymentResources {public static PaymentResources last;public boolea
  final FeatureContext c;public final Map<Executable,Consumer<FeatureInvocation>> hooks=new HashMap<>();
  public final Map<String,Runnable> tasks=new LinkedHashMap<>(); public final Map<String,Long> delays=new HashMap<>();
  public PaymentResources(FeatureContext c,Object h){this.c=c;last=this;}public boolean isClosed(){return closed||!c.isActive();}
- public void close(){closed=true;tasks.clear();hooks.clear();} public void reportStage(){}
+ public void close(){closed=true;tasks.clear();hooks.clear();} public void reportStage(Throwable failure){}
  public void before(Executable m,Consumer<FeatureInvocation> f){hooks.put(m,f);}
  public boolean post(String k,long d,Runnable f){if(reject||isClosed())return false;tasks.put(k,f);delays.put(k,d);return true;}
  public void cancel(String k){tasks.remove(k);delays.remove(k);}public void fire(String prefix){String k=tasks.keySet().stream().filter(x->x.startsWith(prefix)).findFirst().orElseThrow();tasks.remove(k).run();c.drain();}

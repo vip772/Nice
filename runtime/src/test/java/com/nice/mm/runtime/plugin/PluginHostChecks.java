@@ -54,7 +54,7 @@ public final class PluginHostChecks {
     }
 
     private static final class Fixture implements AutoCloseable {
-        final Application app = new Application();
+        final Application app;
         final Resources resources = new Resources();
         final Path directory;
         final FeatureRegistry registry;
@@ -71,6 +71,10 @@ public final class PluginHostChecks {
 
         Fixture(Path directory, boolean startup) throws Exception {this(directory,startup,"demo");}
         Fixture(Path directory, boolean startup,String selected) throws Exception {
+            this(directory, startup, selected, new Application(), false);
+        }
+        Fixture(Path directory, boolean startup, String selected, Application app, boolean contextStorage) throws Exception {
+            this.app = app;
             this.directory = directory;
             registry =
                     new FeatureRegistry(
@@ -83,7 +87,7 @@ public final class PluginHostChecks {
                             .filter(d -> d.id().equals(ScriptPluginSettings.ID))
                             .findFirst()
                             .orElseThrow(),
-                    feature -> runtime.set(HostPluginRuntime.open(feature, app, directory)));
+                    feature -> runtime.set(contextStorage ? HostPluginRuntime.open(feature, app) : HostPluginRuntime.open(feature, app, directory)));
             registry.apply(configuration(true, startup, selected), 3180L);
             flush();
         }
@@ -155,6 +159,20 @@ public final class PluginHostChecks {
     }
 
     public static void main(String[] args) throws Exception {
+        Path profileRoot = Files.createTempDirectory("nice-plugin-private-profile-");
+        Path media = profileRoot.resolve("Android/media/com.tencent.mm");
+        Path privateDirectory = media.resolve("Nice/脚本插件");
+        Files.createDirectories(privateDirectory.resolve("demo"));
+        Files.writeString(privateDirectory.resolve("demo/main.java"), "void onLoad(){}");
+        Application privateApp = new Application() {
+            @Override public java.io.File[] getExternalMediaDirs() { return new java.io.File[]{media.toFile()}; }
+        };
+        try (Fixture f = new Fixture(privateDirectory, true, "demo", privateApp, true)) {
+            check(f.resources.errors.isEmpty()); f.connect();
+            check(f.load().getData().getString("id", "").equals("demo"));
+            check(f.request(PluginProtocol.LIST).getString("directory", "").equals(privateDirectory.toString()));
+        }
+        System.out.println("PASS public HostPluginRuntime.open uses current-profile Context directory and lists/loads its catalog");
         Path directory = Files.createTempDirectory("nice-plugin-host-");
         Files.createDirectories(directory.resolve("demo"));
         Files.writeString(directory.resolve("demo/main.java"), "void onLoad(){}");

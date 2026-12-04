@@ -126,7 +126,7 @@ public final class RedPacketAutoReply {
                 }
             } finally { if(!admitted)chain.close(); }
             if(admitted)chain.schedule(0);
-        } catch (Throwable e) { resources.reportStage(); }
+        } catch (Throwable e) { resources.reportStage(e); }
     }
 
     private final class ReplyChain implements AutoCloseable {
@@ -142,12 +142,12 @@ public final class RedPacketAutoReply {
             synchronized(this){if(closed)return;plan=index<plans.size()?plans.get(index):null;}
             if(plan==null){close();return;}
             try {if(!resources.post(key,plan.delayMs,()->dispatch(index)))close();}
-            catch(RuntimeException failure){close();resources.reportStage();}
+            catch(RuntimeException failure){close();resources.reportStage(failure);}
         }
         void dispatch(int index){
             synchronized(this){if(closed)return;}
             try { featureContext.submit(()->run(index)); }
-            catch(RuntimeException failure){close();resources.reportStage();}
+            catch(RuntimeException failure){close();resources.reportStage(failure);}
         }
         void run(int index){
             ReplyPlan plan;
@@ -161,7 +161,7 @@ public final class RedPacketAutoReply {
         }
         private void release(){
             if(released)return;released=true;plans=java.util.List.of();
-            try{lease.close();}catch(Exception failure){resources.reportStage();}
+            try{lease.close();}catch(Exception failure){resources.reportStage(failure);}
         }
         @Override public void close(){
             synchronized(this){closed=true;if(!running)release();}
@@ -176,8 +176,8 @@ public final class RedPacketAutoReply {
             }
             formatter.verifyAccount();
             if (!isReplyEnabled()) return;
-            if(!sendByMode(talker, content, sender, atSender, replyMode)) resources.reportStage();
-        } catch (Throwable e) { resources.reportStage(); }
+            if(!sendByMode(talker, content, sender, atSender, replyMode)) resources.reportStage(new IllegalStateException("Payment reply dispatch failed"));
+        } catch (Throwable e) { resources.reportStage(e); }
     }
 
     private boolean isReplyEnabled() {

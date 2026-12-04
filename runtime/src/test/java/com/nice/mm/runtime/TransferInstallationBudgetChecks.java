@@ -269,7 +269,13 @@ public final class TransferInstallationBudgetChecks {
                         set(registry, values, transferFirst ? REDPACKET : TRANSFER, true);
                         check(installed[0] && errors.isEmpty(), "Full production transfer/redpacket co-install");
                         check(nativeHooks.size() == 32, "28 redpacket + three transfer-only + one mention; recall and messages shared");
-                        check(budget(null, RuntimeServices.class, "paymentTargets") == 28, "Redpacket target quota unchanged");
+                        // Five transaction boundaries are billed to database_transaction_sharing,
+                        // not to the legacy paymentTargets ledger: 3 writes + 2 messages + 14 UI + 4 scenes.
+                        check(nativeHooks.keySet().stream().filter(target ->
+                                SharedGroupTransactionTargets.accepts(target, REDPACKET)).count() == 5,
+                                "Five exact transaction boundaries use their declared shared owner");
+                        check(budget(null, RuntimeServices.class, "paymentTargets") == 23,
+                                "Remaining 23 payment targets are billed exactly once");
                         long transferOwned = budget(null, RuntimeServices.class, "TRANSFER_HANDLES");
                         set(registry, values, closeTransferFirst ? TRANSFER : REDPACKET, false);
                         check(nativeHooks.size() == (closeTransferFirst ? 29 : 7), "Independent full feature disable");

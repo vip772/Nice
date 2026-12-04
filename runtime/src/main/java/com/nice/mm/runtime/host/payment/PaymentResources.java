@@ -29,10 +29,10 @@ public final class PaymentResources implements com.nice.mm.core.lifecycle.Deferr
         queue = PaymentMainQueue.open(context);
         context.own(this);
     }
-    /** Only fixed stage errors leave the component. Business message text is deliberately discarded. */
-    public void reportStage() {
-        if (diagnosticsEnabled)
-            context.report(new IllegalStateException("Payment component operation failed"));
+    /** Preserve the original type/site. HostRuntime emits only sanitized classes and module frames,
+     * never exception messages, payment data or a full host stack. */
+    public void reportStage(Throwable failure) {
+        if (diagnosticsEnabled) context.report(java.util.Objects.requireNonNull(failure));
     }
     public void report(Throwable error) { context.report(error); }
     public boolean isClosed() { return closed || !context.isActive(); }

@@ -19,6 +19,14 @@ def main():
     assert main.count('.verticalScroll(') == 1 and 'LazyColumn' not in main
     assert 'selectRenameGroups(model.configuration' in main and 'model.paymentContactsVerified' in main
     assert 'PaymentChoiceRow' in main
+    assert 'GradientEditor(saved, S.WXID_COLOR.defaultValue(), "微信 ID 链接颜色", colorStops = 1' in main, \
+        'Rename link color must reuse the group-monitor spectrum picker with one color stop'
+    assert 'OutlinedTextField(value, { if (it.length <= 9) value = it }' in main
+    assert 'TextButton(onClick = { model.update(S.WXID_COLOR, value) }' in main
+    settings = (ROOT/'core/src/main/java/com/nice/mm/core/feature/GroupRenameMonitorSettings.java').read_text()
+    assert 'public static final SettingKey<String> WXID_COLOR' in settings and '"#576B95"' in settings
+    assert 'TEXT, CARD_TITLE, CARD_DESC, WXID_COLOR, TEMPLATES, GROUP_RULES' in settings and 'BackupPolicy.INCLUDE' in settings
+
     management = (ui/'GroupRenameManagement.kt').read_text()
     assert management.count('LazyColumn(') == 3 and 'height(420.dp)' not in management
     assert 'Role.Checkbox' in management and '全选／取消当前筛选' in management

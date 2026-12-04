@@ -585,7 +585,7 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
             });
         } catch (Throwable e) {
             if (e instanceof java.util.concurrent.RejectedExecutionException) settings.getPaymentHooks().invalidateInstallation();
-            resources.reportStage();
+            resources.reportStage(e);
         }
     }
 

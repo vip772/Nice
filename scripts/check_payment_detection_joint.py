@@ -43,7 +43,7 @@ fixtures[key]="""package com.nice.mm.runtime.host.payment;import java.util.*;imp
  public static final PaymentHookRegistry registry=new PaymentHookRegistry(physical::put,()->true,t->{throw new AssertionError(t);},32,128);
  final FeatureContext context;boolean closed;final List<AutoCloseable> subscriptions=new ArrayList<>();final List<Runnable> releases=new ArrayList<>();
  public PaymentResources(FeatureContext c,Object h){context=c;}public boolean isClosed(){return closed||!context.isActive();}
- public void register(Runnable r){releases.add(r);}public void report(Throwable t){throw new AssertionError(t);}public void reportStage(){throw new AssertionError();}
+ public void register(Runnable r){releases.add(r);}public void report(Throwable t){throw new AssertionError(t);}public void reportStage(Throwable failure){throw new AssertionError();}
  public void before(Executable m,Consumer<FeatureInvocation> c)throws Exception{subscriptions.add(registry.subscribe(m,false,x->{if(!isClosed())c.accept(x);}));}
  public void after(Executable m,Consumer<FeatureInvocation> c)throws Exception{subscriptions.add(registry.subscribe(m,true,x->{if(!isClosed())c.accept(x);}));}
  public void failed(Executable m,Consumer<FeatureInvocation> c)throws Exception{subscriptions.add(registry.subscribeFailure(m,x->{if(!isClosed())c.accept(x);}));}

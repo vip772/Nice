@@ -47,6 +47,38 @@ public final class PluginManagementChecks {
             } catch (Exception failure) { throw new AssertionError(failure); }
         };
         List<Throwable> errors = new CopyOnWriteArrayList<>();
+        // The default constructor must resolve the host Context, including a private profile.
+        for (String user : List.of("owner", "private-profile")) {
+            Path media = root.resolve(user).resolve("Android/media/com.tencent.mm");
+            Application app = new Application() {
+                @Override public java.io.File[] getExternalMediaDirs() {
+                    return new java.io.File[]{media.toFile()};
+                }
+            };
+            Path expected = media.resolve("Nice/脚本插件");
+            check(HostPluginRuntime.directory(app).equals(expected));
+            check(!Files.exists(expected));
+            try (PluginManagement management = new PluginManagement(app, errors::add)) {
+                // No platform storage lookup or directory creation on the settings-entry constructor.
+                check(!Files.exists(expected));
+                Reply list = request(management, PluginProtocol.LIST, "");
+                check(list.code == 0 && list.data.getString("directory", "").equals(expected.toString()));
+                check(list.data.getParcelableArrayList("plugins").isEmpty() && Files.isDirectory(expected));
+                Path plugin = Files.createDirectory(expected.resolve("profile_demo"));
+                Files.writeString(plugin.resolve("main.java"), "void onLoad(){}");
+                check(request(management, PluginProtocol.LIST, "").data.getParcelableArrayList("plugins").size() == 1);
+                check(request(management, PluginProtocol.DELETE, "profile_demo").code == 0 && !Files.exists(plugin));
+            }
+        }
+        for (java.io.File[] unavailable : new java.io.File[][]{null, new java.io.File[0], new java.io.File[]{null, root.toFile()}}) {
+            Application app = new Application() {
+                @Override public java.io.File[] getExternalMediaDirs() { return unavailable; }
+            };
+            try { HostPluginRuntime.directory(app); throw new AssertionError("No cross-profile/volume fallback"); }
+            catch (IllegalStateException expected) { }
+        }
+        check(errors.isEmpty());
+        System.out.println("PASS Context-owned owner/private-profile plugin management: fresh-directory LIST, visible root, independent files/delete, unavailable primary rejected without cross-user fallback");
         try (PluginManagement management = new PluginManagement(new Application(), errors::add, directory)) {
             Reply list = request(management, PluginProtocol.LIST, "");
             check(list.code == 0 && list.data.getParcelableArrayList("plugins").size() == 1);

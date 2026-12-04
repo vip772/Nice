@@ -34,6 +34,8 @@ public final class PaymentInstallationBudgetChecks {
     static int failAt = -1;
     static Executable failTarget;
     static int attempts;
+    private static final Throwable DIAGNOSTIC_FAILURE =
+            new IllegalArgumentException("Payment fixture stage", new UnsupportedOperationException("Fixture cause"));
 
     private static Object proxy(Class<?> type, InvocationHandler action) {
         return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, action);
@@ -102,7 +104,7 @@ public final class PaymentInstallationBudgetChecks {
             silent.hookOpenCallback(); stage(settings, 28, 39);
             database.install(); message.install(); ui.install();
             silent.hookReceiveCallback(); silent.hookOpenCallback(); stage(settings, 28, 39);
-            root.reportStage();
+            root.reportStage(DIAGNOSTIC_FAILURE);
             installed[0] = true;
         });
     }
@@ -146,6 +148,8 @@ public final class PaymentInstallationBudgetChecks {
                         registry.apply(values, 3180);
                         check(installed[0] && nativeHooks.size() == 28, "Reopen full installation");
                         check(errors.size() == 1, "Error diagnostics setting controls component reporting");
+                        check(errors.get(0) == DIAGNOSTIC_FAILURE,
+                                "Diagnostics preserves the exact original throwable, cause and reporting site");
                         values.putAll(AutoRedPacketSettings.patch(values, Map.of("hb_auto_enable", false)));
                         registry.apply(values, 3180); released(services);
                     }

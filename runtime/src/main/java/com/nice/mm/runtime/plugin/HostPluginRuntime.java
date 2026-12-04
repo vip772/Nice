@@ -15,8 +15,14 @@ import java.util.concurrent.RejectedExecutionException;
 /** Generation-owned host adapter. Only bounded detached data crosses the process boundary. */
 public final class HostPluginRuntime
         implements com.nice.mm.core.lifecycle.DeferredCleanup, ServiceConnection {
-    public static final String DIRECTORY =
-            "/storage/emulated/0/Android/media/com.tencent.mm/Nice/脚本插件/";
+    /** Use the host Context's current Android user/volume, never owner-user storage.
+     * Called on the installation/request worker; no fallback across profile boundaries. */
+    static java.nio.file.Path directory(Application application) {
+        java.io.File[] media = application.getExternalMediaDirs();
+        if (media == null || media.length == 0 || media[0] == null)
+            throw new IllegalStateException("Host media storage unavailable");
+        return media[0].toPath().resolve("Nice").resolve("脚本插件");
+    }
     private static volatile HostPluginRuntime current;
     static HostPluginRuntime current() { return current; }
     private volatile java.lang.ref.WeakReference<android.app.Activity> activity = new java.lang.ref.WeakReference<>(null);
@@ -205,7 +211,7 @@ public final class HostPluginRuntime
 
     public static HostPluginRuntime open(FeatureContext feature, Application application)
             throws Exception {
-        return open(feature, application, java.nio.file.Paths.get(DIRECTORY));
+        return open(feature, application, directory(application));
     }
 
     static HostPluginRuntime open(
@@ -688,7 +694,7 @@ public final class HostPluginRuntime
     private Bundle snapshot() {
         Bundle result = new Bundle();
         result.putString("state", scanState);
-        result.putString("directory", DIRECTORY);
+        result.putString("directory", directory.toString());
         ArrayList<Bundle> plugins = new ArrayList<>();
         for (var entry : catalog.values()) {
             Bundle item = new Bundle();

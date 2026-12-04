@@ -171,7 +171,7 @@ public class RedPacketSilentHandler {
                 notifyFailure(state.silentRedPacketMap.get(sendId), sendId, "收红包请求失败");
                 cleanup(sendId);
             }
-            resources.reportStage();
+            resources.reportStage(e);
         }
     }
 
@@ -226,13 +226,13 @@ public class RedPacketSilentHandler {
                         submitWork(sendId, () -> openReceived(info, sendId, timingIdentifier));
                     } catch (Throwable e) {
                         if (activeSendId != null) cleanup(activeSendId);
-                        resources.reportStage();
+                        resources.reportStage(e);
                     }
                 });
 
             return true;
         } catch (Throwable e) {
-            resources.reportStage();
+            resources.reportStage(e);
         }
         return false;
     }
@@ -259,7 +259,7 @@ public class RedPacketSilentHandler {
                 msgType, channelId, sendId, requestNativeUrl,
                 headImg, nickName, requestTalker, "v1.0", timingIdentifier, "");
         if (openRequest == null) {
-            resources.reportStage();
+            resources.reportStage(new IllegalStateException("Payment open request construction failed"));
             notifyFailure(info, sendId, "拆红包请求构造失败");
             cleanup(sendId);
             return;
@@ -270,7 +270,7 @@ public class RedPacketSilentHandler {
 
             if (state.silentOpeningSet.contains(sendId)) scheduleOpenTimeout(sendId);
         } else {
-            resources.reportStage();
+            resources.reportStage(new IllegalStateException("Payment open request dispatch failed"));
             if (!retryOpenLater(info, sendId, "拆红包发包失败")) {
                 notifyFailure(info, sendId, "拆红包发包失败");
                 cleanup(sendId);
@@ -292,7 +292,7 @@ public class RedPacketSilentHandler {
                         notifyFailure(state.silentRedPacketMap.get(sendId), sendId, "红包任务执行失败");
                         cleanup(sendId);
                     }
-                    resources.reportStage();
+                    resources.reportStage(failure);
                 }
             });
             return true;
@@ -301,7 +301,7 @@ public class RedPacketSilentHandler {
                 notifyFailure(state.silentRedPacketMap.get(sendId), sendId, "红包任务队列拒绝");
                 cleanup(sendId);
             }
-            resources.reportStage();
+            resources.reportStage(rejected);
             return false;
         }
     }
@@ -370,7 +370,7 @@ public class RedPacketSilentHandler {
                         String nativeUrl = info != null ? (String) info.get("nativeurl") : null;
                         if (!TextUtils.isEmpty(nativeUrl) && statsCallback != null) {
                             try { statsCallback.incrementStats(nativeUrl); }
-                            catch (Throwable failure) { resources.reportStage(); }
+                            catch (Throwable failure) { resources.reportStage(failure); }
                         }
 
                         if (notifyCallback != null) {
@@ -381,13 +381,13 @@ public class RedPacketSilentHandler {
                         }
                     } catch (Throwable e) {
                         if (activeSendId != null) cleanup(activeSendId);
-                        resources.reportStage();
+                        resources.reportStage(e);
                     }
                 });
 
             return true;
         } catch (Throwable e) {
-            resources.reportStage();
+            resources.reportStage(e);
         }
         return false;
     }
@@ -405,7 +405,7 @@ public class RedPacketSilentHandler {
         String talker = info != null ? (String) info.get("talker") : "";
         String nativeUrl = info != null ? (String) info.get("nativeurl") : "";
         try { failureCallback.onFailed(talker, nativeUrl, sendId, reason); }
-        catch (Throwable failure) { resources.reportStage(); }
+        catch (Throwable failure) { resources.reportStage(failure); }
     }
 
     private void scheduleReceiveTimeout(String sendId) {
@@ -481,7 +481,7 @@ public class RedPacketSilentHandler {
     private boolean sendRetry(Object request) {
         if (resources.isClosed() || !settings.isEnabled()) return false;
         try { return networkDispatcher.send(request); }
-        catch (Throwable failure) { resources.reportStage(); return false; }
+        catch (Throwable failure) { resources.reportStage(failure); return false; }
     }
     private boolean runDelayed(String key, String sendId, long delayMs, Runnable runnable) {
         if (runnable == null) return false;
@@ -491,7 +491,7 @@ public class RedPacketSilentHandler {
                 submitWork(sendId, runnable::run);
             } else cleanup(sendId);
         });
-        if (!accepted) resources.reportStage();
+        if (!accepted) resources.reportStage(new java.util.concurrent.RejectedExecutionException("Payment delayed queue capacity"));
         return accepted;
     }
     private void cancelTask(String key) { resources.cancel(key); }

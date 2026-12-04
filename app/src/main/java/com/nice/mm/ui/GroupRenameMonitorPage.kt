@@ -82,15 +82,18 @@ private fun GroupRenameMain(model: SettingsModel, navigate: (String) -> Unit) {
     GroupRenameSettingText(model, S.CARD_TITLE, "卡片标题")
     GroupRenameSettingText(model, S.CARD_DESC, "卡片描述")
 }
-
 @Composable
 private fun GroupRenameSettingColor(model: SettingsModel) {
     val saved = model.value(S.WXID_COLOR)
     var value by remember(saved) { mutableStateOf(saved) }
+    GradientEditor(saved, S.WXID_COLOR.defaultValue(), "微信 ID 链接颜色", colorStops = 1, enabled = !model.busy) {
+        model.update(S.WXID_COLOR, it)
+    }
     OutlinedTextField(value, { if (it.length <= 9) value = it }, label = { Text("微信 ID 链接颜色") },
         supportingText = { Text("#RRGGBB 或 #AARRGGBB") }, isError = !S.WXID_COLOR.accepts(value),
         enabled = !model.busy, modifier = Modifier.fillMaxWidth(), singleLine = true)
-    TextButton(onClick = { model.update(S.WXID_COLOR, value) }, enabled = !model.busy && value != saved && S.WXID_COLOR.accepts(value)) { Text("应用链接颜色") }
+    TextButton(onClick = { model.update(S.WXID_COLOR, value) },
+        enabled = !model.busy && value != saved && S.WXID_COLOR.accepts(value)) { Text("应用链接颜色") }
 }
 
 @Composable

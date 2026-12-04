@@ -79,7 +79,7 @@ public class RedPacketMessageHook {
             if (TextUtils.isEmpty(content)) return;
             if (content.length() > 262144) {
                 settings.getPaymentHooks().invalidateInstallation();
-                resources.reportStage();
+                resources.reportStage(new java.util.concurrent.RejectedExecutionException("Payment payload capacity"));
                 return;
             }
 
@@ -133,7 +133,7 @@ public class RedPacketMessageHook {
                 callback.onDetected("AddMsg", xml, sender, talker, nativeUrl, exclusiveRecvUser);
             }
         } catch (Throwable e) {
-            resources.reportStage();
+            resources.reportStage(e);
         }
     }
 

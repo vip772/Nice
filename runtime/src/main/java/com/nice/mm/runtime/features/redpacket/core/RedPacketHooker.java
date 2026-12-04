@@ -193,7 +193,7 @@ public class RedPacketHooker {
     // ==================== 工具方法 ====================
 
     private void logx(Object msg) {
-        if (mLogEnabled && isImportantLog(msg)) resources.reportStage();
+        if (mLogEnabled && isImportantLog(msg)) resources.reportStage(new IllegalStateException("Payment component stage failed"));
     }
 
     private boolean isImportantLog(Object msg) {
@@ -390,7 +390,7 @@ public class RedPacketHooker {
             if (!isDestroyed() && settings.isEnabled()) runnable.run();
         });
         if (!accepted && mLogEnabled) {
-            resources.reportStage();
+            resources.reportStage(new java.util.concurrent.RejectedExecutionException("Payment main queue capacity"));
         }
     }
     private void requireHookInstallation() {

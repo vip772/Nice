@@ -29,7 +29,7 @@ public final class PluginManagement implements AutoCloseable {
     private final Path directory;
 
     public PluginManagement(Application application, Consumer<Throwable> errors) {
-        this(application, errors, Path.of(HostPluginRuntime.DIRECTORY));
+        this(application, errors, null);
     }
 
     PluginManagement(Application application, Consumer<Throwable> errors, Path directory) {
@@ -82,7 +82,7 @@ public final class PluginManagement implements AutoCloseable {
                             return;
                         }
                         if (!HostPluginRuntime.attachmentsReleased()) { reply.send(3, null); return; }
-                        PluginArchive.delete(directory, id);
+                        PluginArchive.delete(directory(), id);
                     }
                     if (action == PluginProtocol.DELETE) {
                         Bundle result = new Bundle();
@@ -99,6 +99,10 @@ public final class PluginManagement implements AutoCloseable {
         } catch (RuntimeException rejected) { reply.send(2, null); }
     }
 
+    // Resolve only inside a management worker, including when the plugin platform is disabled.
+    private Path directory() {
+        return directory != null ? directory : HostPluginRuntime.directory(application);
+    }
     private Map<String, Object> configuration() throws IOException {
         Bundle snapshot = application.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
         if (snapshot == null || !snapshot.getBoolean("ok") || snapshot.getByteArray("config") == null)
@@ -109,12 +113,13 @@ public final class PluginManagement implements AutoCloseable {
     private Bundle snapshot(Map<String, Object> configuration) throws IOException {
         Bundle result = new Bundle();
         result.putString("state", "READY");
-        result.putString("directory", HostPluginRuntime.DIRECTORY);
+        Path root = directory();
+        result.putString("directory", root.toString());
         ArrayList<Bundle> plugins = new ArrayList<>();
         Set<String> selected = ScriptPluginSettings.selected((String) configuration.get(ScriptPluginSettings.SELECTED.id()));
         Set<String> missing = new TreeSet<>(selected);
         boolean released = HostPluginRuntime.attachmentsReleased();
-        for (var entry : PluginCatalog.scan(directory)) {
+        for (var entry : PluginCatalog.scan(root)) {
             Bundle item = new Bundle();
             item.putString("id", entry.id());
             item.putString("name", entry.name());
@@ -163,7 +168,7 @@ public final class PluginManagement implements AutoCloseable {
         }
         if (count >= 4) throw new ShareCapacityException();
         Path archive = cache.resolve(id + "-" + UUID.randomUUID() + ".zip");
-        PluginArchive.zip(directory, id, archive);
+        PluginArchive.zip(directory(), id, archive);
         try {
             if (closed || Thread.currentThread().isInterrupted()) throw new IOException("Plugin share cancelled");
             Intent intent = fileShareIntent(application.getClassLoader(), archive);

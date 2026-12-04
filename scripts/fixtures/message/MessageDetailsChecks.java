@@ -30,14 +30,12 @@ public final class MessageDetailsChecks {
         final Map<String,Object> values = new HashMap<>(schema.defaults());
         final FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
         FeatureContext context;
-        Object runtime;
         Session() throws Exception {
             var capabilities=(HostCapabilities)field(services,RuntimeServices.class,"capabilities");
             capabilities.register(HostDomains.DIRECTORY,()->HostDirectory.class.getDeclaredConstructor().newInstance());
             for(var definition:FeatureDefinitions.all()) switch(definition.id()) {
                 case "message_details" -> registry.register(definition,c->{
                     context=c;MessageDetailsFeature.install(c,APP);
-                    // Retrieve the generation's real runtime through its cache ownership anchor.
                 });
                 case "chat_time_style" -> registry.register(definition,c->com.nice.mm.runtime.features.chattime.ChatTimeStyleFeature.install(c,APP));
                 case "mention_extension" -> registry.register(definition,c->MentionExtensionFeature.install(c,APP));
@@ -218,6 +216,77 @@ public final class MessageDetailsChecks {
         }
         System.out.println("PASS production nested full/item/payload binding, original time/type/content click, recycled rows, record enum/placement, disable and failed UI cleanup retry; Android geometry is a fixture");
     }
+    private static Object findOwnedMessageRuntime(Object value, Set<Object> visited, int depth) throws Exception {
+        if (value == null || depth > 12 || !visited.add(value)) return null;
+        Class<?> type = value.getClass();
+        if (type.getName().equals("com.nice.mm.runtime.host.message.MessageDetailsRuntime")) return value;
+        if (value instanceof Iterable<?> items) {
+            for (Object item : items) {
+                Object found = findOwnedMessageRuntime(item, visited, depth + 1);
+                if (found != null) return found;
+            }
+            return null;
+        }
+        if (!type.getName().startsWith("com.nice.mm.")) return null;
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
+                try {
+                    field.setAccessible(true);
+                    Object found = findOwnedMessageRuntime(field.get(value), visited, depth + 1);
+                    if (found != null) return found;
+                } catch (ReflectiveOperationException | RuntimeException ignored) { }
+            }
+        }
+        return null;
+    }
+    private static void finderCleanup() throws Exception {
+        try (var s = new Session()) {
+            s.set(ID, true);
+            s.healthy();
+            Object session = field(s.context, FeatureContext.class, "session");
+            Object scope = field(session, com.nice.mm.core.feature.FeatureController.Session.class, "resources");
+            Object runtime = findOwnedMessageRuntime(
+                    field(scope, com.nice.mm.core.lifecycle.ResourceScope.class, "resources"),
+                    Collections.newSetFromMap(new IdentityHashMap<>()), 0);
+            check(runtime != null, "Locate the installed generation's production message runtime");
+            Method cleanup = runtime.getClass().getDeclaredMethod(
+                    "removeTaggedMessageDetailsViews", View.class, View.class);
+            cleanup.setAccessible(true);
+            Class<?> columns = Class.forName("com.nice.mm.runtime.host.message.MessageDetailsFinderColumn");
+            Object companion = columns.getField("Companion").get(null);
+            Method wrap = companion.getClass().getMethod("wrap", View.class);
+            for (int cycle = 0; cycle < 20; cycle++) {
+                final int round = cycle;
+                mainThread(() -> {
+                    var host = new LinearLayout(APP);
+                    var card = new View(APP);
+                    var params = new LinearLayout.LayoutParams(320, 180);
+                    host.addView(card, params);
+                    ViewGroup column = (ViewGroup) wrap.invoke(companion, card);
+                    var label = new TextView(APP);
+                    label.setTag("nice_message_details_view");
+                    column.addView(label, new LinearLayout.LayoutParams(-1, -2));
+                    cleanup.invoke(runtime, host, label);
+                    check(label.getParent() == column && card.getParent() == column && column.getChildCount() == 2,
+                            "Production keep-label cleanup preserves the wrapped card, cycle " + round);
+                    cleanup.invoke(runtime, host, null);
+                    check(host.getChildCount() == 1 && host.getChildAt(0) == card,
+                            "Production cleanup restores Finder card at its native slot, cycle " + round);
+                    check(card.getParent() == host && card.getLayoutParams() == params,
+                            "Production cleanup preserves native card identity and parameters, cycle " + round);
+                    check(label.getParent() == null && column.getChildCount() == 0 && column.getParent() == null,
+                            "Production cleanup removes label and detached Finder column, cycle " + round);
+                    cleanup.invoke(runtime, host, null);
+                    check(host.getChildCount() == 1 && host.getChildAt(0) == card,
+                            "Repeated production cleanup remains harmless, cycle " + round);
+                    return null;
+                });
+            }
+            s.healthy();
+        }
+        System.out.println("PASS installed production MessageDetailsRuntime cleanup: Finder label removal restores card, safely skips the invalidated child index, preserves slot/params, and remains idempotent across 20 cycles");
+    }
     private static Object call(Object target,String name,Class<?>[] args,Object... values) throws Exception {
         try{return target.getClass().getMethod(name,args).invoke(target,values);}catch(InvocationTargetException failure){if(failure.getCause() instanceof Exception e)throw e;throw new AssertionError(failure.getCause());}
     }
@@ -267,5 +336,5 @@ public final class MessageDetailsChecks {
         }
         System.out.println("PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary");
     }
-    public static void main(String[] args) throws Exception {lifecycle();rollback();bindings();positionAdapterFallbacks();bridgeCases();}
+    public static void main(String[] args) throws Exception { finderCleanup();lifecycle();rollback();bindings();positionAdapterFallbacks();bridgeCases();}
 }

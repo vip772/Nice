@@ -1637,13 +1637,15 @@ internal class MessageDetailsRuntime(
         if (root !is ViewGroup) return
         var index = root.childCount - 1
         while (index >= 0) {
-            val child = root.getChildAt(index)
+            // Removing a label can restore/reparent its Finder card and empty this group.
+            // getChildAt is nullable when that restoration invalidates a remaining index.
+            val child = root.getChildAt(index--) ?: continue
             if (child !== keep && child is TextView && child.tag == TAG_MESSAGE_DETAILS_VIEW) {
                 removeMessageDetailsLabel(child)
             } else {
-                removeTaggedMessageDetailsViews(child, keep)
+                val childCount = (child as? ViewGroup)?.childCount ?: 0
+                if (childCount > 0) removeTaggedMessageDetailsViews(child, keep)
             }
-            index--
         }
     }
 

@@ -177,7 +177,7 @@ internal object FeatureScreens {
             return
         }
         if (route == RemoveRestrictionsSettings.ROUTE || route.startsWith(RemoveRestrictionsSettings.ROUTE + "/")) {
-            RemoveRestrictionsPage(model, route.substringAfter('/', ""), navigate)
+            RemoveRestrictionsPage(model)
             return
         }
         if (route == "swipe-quote") {

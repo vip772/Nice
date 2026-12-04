@@ -141,7 +141,7 @@ public class RedPacketUiAutomator {
                 break;
             }
         } catch (Throwable e) {
-            resources.reportStage();
+            resources.reportStage(e);
             if (e instanceof java.util.concurrent.RejectedExecutionException rejected) throw rejected;
         }
 
@@ -483,7 +483,7 @@ private void startContinuousCheck(Activity activity, String nativeUrl) {
                 }
             };
             if (current.isEnabled() && current.getVisibility() == View.VISIBLE) {
-                try { current.performClick(); } catch (Throwable error) { resources.reportStage(); }
+                try { current.performClick(); } catch (Throwable error) { resources.reportStage(error); }
             } else uiResources.listen(current, listener);
         })) {
             // No posting, no layout listener: the button stays untouched instead of half-registered.
